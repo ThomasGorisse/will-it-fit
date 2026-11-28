@@ -1,5 +1,4 @@
-Neu
-• Mein Zuhause: Räume und Dinge speichern. Umzugsliste teilen: passt, passt knapp oder passt nicht.
-• Aufzug prüfen: Tür, Kabine und Bodendiagonale.
-• AR-Maßband in jedem Raum.
-Alles ist kostenlos. Ohne Werbung und Konto, offline.
+• Kofferraum in 3D prüfen: 20 Fahrzeugprofile, darunter beliebte Modelle. Gemessene und geschätzte Maße sind klar gekennzeichnet.
+• Prüfen, ob der Gegenstand gerade, diagonal oder mit umgeklappten Rücksitzen passt.
+• Eine Karte mit Fahrzeug, Maßen und Ergebnis mit einem Tippen teilen.
+Kostenlos, offline, ohne Werbung oder Konto.
