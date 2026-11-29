@@ -10,6 +10,7 @@ enum Ink {
   static let action = adaptive(0xC2410C, 0xF97316)
   static let onAction = adaptive(0xFFFFFF, 0x140900)
   static let stage = adaptive(0xE9E6DE, 0x15171A)
+  static let surface = adaptive(0xEDEBE5, 0x1A1B1E)
   static func verdict(_ tone: VerdictTone) -> Color {
     switch tone {
     case .fits: return adaptive(0x059669, 0x34D399)

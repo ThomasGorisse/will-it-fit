@@ -36,14 +36,21 @@ No signing team is stored; select your personal team for real-device development
 
 - `WillItFitApp/WillItFitApp.swift`: app state, navigation, unit persistence,
   `onOpenURL` and browsing-web activity intake.
-- `Screens.swift`, `Theme.swift`: Home → Check (Door / Hall / Lift / Car boot),
-  Pass and Settings. Editorial rows, no card dashboard. Light/dark hex tokens from
+- `Screens.swift`, `Theme.swift`: Home (preset tiles with the Android thumbnails, or your own sizes) →
+  Check (Door / Boot / Hall / Lift) and Settings. Editorial rows, no card dashboard. Light/dark hex tokens from
   `.ref-uiux.md` §2.4; emerald is reserved for FITS. Text/CTA fills use the guideline's
   contrast-safe `#C2410C`, with `#EA580C` for the light-mode object/accent.
-- `BootView.swift`: all 20 named vehicles from `BootPresets`, source links and
-  estimate notice, RealityKit boot outline and object box in the core's best carry
-  and floor angle. Folded-seat length follows the verdict. Drag orbits; pinch zooms.
-  Save writes a PNG to the app's Files directory; Share opens the system share sheet.
+- `FitStage.swift`: the Android fit screen's 3D stage in RealityKit. Door: a real doorway in a
+  wall on oak parquet, the object carried through on the Android loop (or stopped against the frame).
+  Boot: the car body, open tailgate, seats (folded when the verdict needs them) and the object inside,
+  or on the ground behind the car when it does not fit. Lift: cabin and landing doors. Drag orbits,
+  pinch zooms, Recenter returns to the framed view.
+- `Models/*.usdz`: the Android furniture (`app/src/main/assets/models/*.glb`, our own procedural
+  geometry from `tools/furniture/make_furniture.py`) converted with Blender, metres, Y up, origin
+  bottom-centre; each is stretched to the exact typed width × height × depth.
+- `HallPlan.swift`: the hallway from above, the object at the core's turning angle.
+- `FitAnswer.swift`, `ShareCard.swift`: Android's verdict wording per space, and the answer as a
+  1080 × 1920 card (3D view or plan, verdict, object, space) for the share sheet.
 - `MeasureView.swift`: permission handling, LiDAR RoomPlan doors/openings, explicit
   opening selection, and a two-point AR raycast tape on supported non-LiDAR devices
   (also selectable on LiDAR). Tape endpoints must hit the same detected plane.
@@ -59,7 +66,11 @@ No signing team is stored; select your personal team for real-device development
   The existing Sprint 1 fit engine is otherwise unchanged; see `WillItFitCore/PARITY.md`.
 - `WillItFitApp/Assets.xcassets`: supplied 1024 × 1024 opaque single-size AppIcon.
 
-## Move & Buy Pass
+## Move & Buy Pass (off, as on Android)
+
+Android 3.1.0+ is free at 100 % (`PREMIUM_ON = false`). iOS mirrors it with `Premium.on = false`
+in `Screens.swift`: every check is open, no StoreKit call is made and Settings shows no Pass. The
+code and tests below stay ready for the day the switch is turned on.
 
 The Xcode run scheme selects the local StoreKit configuration. No App Store Connect
 configuration was changed. Prices in UI come only from `Product.displayPrice`.
@@ -108,3 +119,16 @@ and one without it: permission denial, scan/no-opening/error flow, tape accuracy
 background/resume, Check updates, gesture rendering, Save/Share and light/dark/Dynamic
 Type. Run the local StoreKit tests and pending/restore/refund flows on a working
 simulator. Real purchases additionally require App Store Connect setup in a later task.
+
+## Credits
+
+- `WillItFitApp/Models/studio_small_08.hdr`: [Studio Small 08](https://polyhaven.com/a/studio_small_08)
+  by Sergej Majboroda, Poly Haven, CC0-1.0. Image-based lighting of the 3D stage (iOS 18+).
+- `Models/sofa2.usdz`: [Rivet Sloane sofa](https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B072PZC1KS.glb)
+  by Amazon.com (Amazon Berkeley Objects), CC-BY-4.0. Converted to USDZ, stretched to the preset's sizes.
+- `Models/sofa3.usdz`: [Sofa (IKEA Nockeby)](https://sketchfab.com/3d-models/sofa-ikea-nockeby-db5d6bbf7f34482ca1be89456fcc4070)
+  by Filipe.Soares, CC-BY-4.0. Converted to USDZ, stretched to the preset's sizes.
+- `Models/bike.usdz`: [Bicycle](https://sketchfab.com/3d-models/bicycle-197dd882a69846e0825e80566996cbba)
+  by TheDrone, CC-BY-4.0. Converted to USDZ, stretched to the preset's sizes.
+- The other furniture and the parquet: our own procedural geometry (`tools/furniture`), shared with Android.
+  Real scanned or product models for them are still to come (see `ASSETS_BAR_2026`).

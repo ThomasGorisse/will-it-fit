@@ -12,10 +12,10 @@ settings:
     SWIFT_VERSION: '5.0'
     IPHONEOS_DEPLOYMENT_TARGET: '17.0'
     TARGETED_DEVICE_FAMILY: '1,2'
-    MARKETING_VERSION: '0.2.0'
-    CURRENT_PROJECT_VERSION: 2
+    MARKETING_VERSION: '3.2.0'
+    CURRENT_PROJECT_VERSION: 3
     CODE_SIGN_STYLE: Automatic
-    DEVELOPMENT_TEAM: ''
+    DEVELOPMENT_TEAM: 5G3DZ3TH45
 targets:
   WillItFit:
     type: application
@@ -30,7 +30,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
-        NSCameraUsageDescription: Measure a doorway or hallway with your camera. Scans stay on your device.
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Place the object in your room at its real size, and measure a doorway or hallway. Nothing leaves your device.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UILaunchScreen: {}

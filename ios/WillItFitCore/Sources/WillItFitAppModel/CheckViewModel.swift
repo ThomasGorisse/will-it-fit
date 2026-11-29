@@ -46,8 +46,9 @@ public struct LengthInput: Equatable, Sendable {
   }
   private static func display(_ cm: Float, _ unit: LengthUnit) -> String {
     // Display rounding never mutates canonical centimetres.
-    String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), unit.fromCm(cm))
-      .replacingOccurrences(of: #"\.?0+$"#, with: "", options: .regularExpression)
+    // One decimal, as on Android ("40.4 in", "78 cm"); the canonical centimetres keep full precision.
+    String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), unit.fromCm(cm))
+      .replacingOccurrences(of: #"\.0$"#, with: "", options: .regularExpression)
   }
 }
 
