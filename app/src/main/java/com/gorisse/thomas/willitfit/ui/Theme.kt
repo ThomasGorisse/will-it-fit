@@ -2,108 +2,86 @@ package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// The scheme from one source colour, deep teal #1F6F78.
-private val Light = lightColorScheme(
-    primary = Color(0xFF00696F), onPrimary = Color.White,
-    primaryContainer = Color(0xFF9DF0F7), onPrimaryContainer = Color(0xFF002022),
-    secondary = Color(0xFF4A6365), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCCE8EA), onSecondaryContainer = Color(0xFF051F21),
-    // Warm paper surfaces, as in the target: the teal reads better on them than on mint.
-    surface = Color(0xFFFAF7F2), onSurface = Color(0xFF1C1B1A),
-    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF8F4EE),
-    surfaceContainer = Color(0xFFF2EDE6), surfaceContainerHigh = Color(0xFFEDE7DF),
-    surfaceContainerHighest = Color(0xFFE7E1D8),
-    onSurfaceVariant = Color(0xFF3F4949), outline = Color(0xFF6F7979), outlineVariant = Color(0xFFBEC8C9),
-)
-
-private val Dark = darkColorScheme(
-    primary = Color(0xFF80D4DB), onPrimary = Color(0xFF00363A),
-    primaryContainer = Color(0xFF004F54), onPrimaryContainer = Color(0xFF9DF0F7),
-    secondary = Color(0xFFB1CBCE), onSecondary = Color(0xFF1B3436),
-    secondaryContainer = Color(0xFF324B4D), onSecondaryContainer = Color(0xFFCCE8EA),
-    surface = Color(0xFF0E1415), onSurface = Color(0xFFDEE4E4),
-    surfaceContainerLowest = Color(0xFF090F10), surfaceContainerLow = Color(0xFF171D1E),
-    surfaceContainer = Color(0xFF1B2122), surfaceContainerHigh = Color(0xFF252B2C),
-    surfaceContainerHighest = Color(0xFF303637),
-    onSurfaceVariant = Color(0xFFBEC8C9), outline = Color(0xFF899393), outlineVariant = Color(0xFF3F4949),
-)
-
 /**
- * The 2026 palette (Dieter Rams warm stone, one industrial vermilion), the same tokens as the iOS
- * app's `Ink`: the fit screens (door, boot, hallway, lift), their sheet and the AR overlay speak it.
- * Emerald is the "yes, it fits" badge and nothing else.
+ * The studio's shared art direction (`StudioTokens`, `WifPalette`): Warm Stone with one mineral
+ * teal (#00646A by day, #58C4CB at night), light by default, warm basalt #131210 at night. No
+ * vermilion, no cold blue-green, no violet: one accent per app.
+ *
+ * The named colours below are the few the 3D stages and the drawn plans need beyond the scheme,
+ * all taken from [WifPalette] or warmed to sit with it.
  */
 object Palette2026 {
-    val WarmStone = Color(0xFFF4F3EF)
-    val DeepGraphite = Color(0xFF111214)
-    val Vermilion = Color(0xFFEA580C)
-    val EmeraldLight = Color(0xFF059669)
-    val EmeraldDark = Color(0xFF34D399)
+    val WarmStone = WifPalette.Light.background
+    /** Warm basalt: the night background, and the ink drawn on the light plans. */
+    val DeepGraphite = WifPalette.Dark.background
+    val EmeraldLight = WifPalette.Light.success
+    val EmeraldDark = WifPalette.Dark.success
 
     // The 3D stage's wall behind the sheet, as a material: the scene's sun and night lamp darken
-    // it, so night starts lighter than graphite to land on it (a #26282C wall rendered pitch black).
-    val StageLight = Color(0xFFE9E6DE)
-    val StageDark = Color(0xFF5A5D63)
+    // it, so night starts lighter than basalt to land on it (a #26282C wall rendered pitch black).
+    val StageLight = Color(0xFFE9E5DC)
+    val StageDark = Color(0xFF5E5A54)
 
     // The object's footprint on the drawn hallway plan: neutral ink, where it was the brand teal.
-    val PlanObjectLight = Color(0xFF55585F)
-    val PlanObjectDark = Color(0xFF8E929A)
+    val PlanObjectLight = WifPalette.Light.textSecondary
+    val PlanObjectDark = Color(0xFF9C968C)
 }
 
-/** Semantic colours the charter adds to M3: emerald for "it goes through", and only that. */
+/** Semantic colours the charter adds to M3: green for "it goes through", and only that. */
 object FitColors {
-    @Composable fun success(): Color = if (isSystemInDarkTheme()) Palette2026.EmeraldDark else Palette2026.EmeraldLight
+    @Composable fun success(): Color = StudioTheme.colors.success
 }
 
-private val FitLight = Light.copy(
-    primary = Palette2026.Vermilion, onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDBCB), onPrimaryContainer = Color(0xFF3A1300),
-    // Segmented buttons and the round tonal buttons: neutral stone, vermilion ink. No teal, no brown.
-    secondary = Color(0xFF55585F), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE4E2DB), onSecondaryContainer = Color(0xFF9A3412),
-    background = Palette2026.WarmStone, onBackground = Color(0xFF141517),
-    surface = Palette2026.WarmStone, onSurface = Color(0xFF141517),
-    surfaceContainerLowest = Color.White, surfaceContainerLow = Palette2026.WarmStone,
-    surfaceContainer = Color(0xFFEDEBE5), surfaceContainerHigh = Color(0xFFE7E5DE),
-    surfaceContainerHighest = Color(0xFFE1DED7),
-    onSurfaceVariant = Color(0xFF55585F), outline = Color(0xFF7D8088), outlineVariant = Color(0xFFCFCDC6),
-)
+/** The full studio palette of the current theme, for what M3's roles do not name (hairline, accentOnBg). */
+val LocalStudioColors = staticCompositionLocalOf { WifPalette.Light }
 
-private val FitDark = Dark.copy(
-    primary = Palette2026.Vermilion, onPrimary = Color.White,
-    primaryContainer = Color(0xFF7A2A00), onPrimaryContainer = Color(0xFFFFDBCB),
-    secondary = Color(0xFFC5C7CD), onSecondary = Color(0xFF2B2C30),
-    secondaryContainer = Color(0xFF2B2C30), onSecondaryContainer = Color(0xFFFDBA8C),
-    background = Palette2026.DeepGraphite, onBackground = Color(0xFFF2F1ED),
-    surface = Palette2026.DeepGraphite, onSurface = Color(0xFFF2F1ED),
-    surfaceContainerLowest = Color(0xFF0B0C0D), surfaceContainerLow = Palette2026.DeepGraphite,
-    surfaceContainer = Color(0xFF1A1B1E), surfaceContainerHigh = Color(0xFF222326),
-    surfaceContainerHighest = Color(0xFF2B2C30),
-    onSurfaceVariant = Color(0xFF9FA3AB), outline = Color(0xFF6E727A), outlineVariant = Color(0xFF34363B),
-)
+object StudioTheme {
+    val colors: StudioColorScheme
+        @Composable @ReadOnlyComposable get() = LocalStudioColors.current
+}
 
 /**
- * The fit screens and the AR overlay in the 2026 palette. The home screen's 3D room keeps its own
- * colours; only what this wraps changes.
+ * Inter is not bundled: the system sans with the studio's six-role scale. Every figure in the app
+ * is a size that changes as it is typed or measured, so every style takes tabular figures: a
+ * "187 cm" never shifts when it becomes "188 cm".
  */
-@Composable
-fun Palette2026Theme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) FitDark else FitLight,
-        typography = MaterialTheme.typography, shapes = MaterialTheme.shapes, content = content,
+private val WifTypography = StudioTokens.Type.materialTypography().let { t ->
+    fun androidx.compose.ui.text.TextStyle.tnum() = copy(fontFeatureSettings = StudioTokens.Type.TabularNumerals)
+    t.copy(
+        displayLarge = t.displayLarge.tnum(), displayMedium = t.displayMedium.tnum(), displaySmall = t.displaySmall.tnum(),
+        headlineLarge = t.headlineLarge.tnum(), headlineMedium = t.headlineMedium.tnum(), headlineSmall = t.headlineSmall.tnum(),
+        titleLarge = t.titleLarge.tnum(), titleMedium = t.titleMedium.tnum(), titleSmall = t.titleSmall.tnum(),
+        bodyLarge = t.bodyLarge.tnum(), bodyMedium = t.bodyMedium.tnum(), bodySmall = t.bodySmall.tnum(),
+        labelLarge = t.labelLarge.tnum(), labelMedium = t.labelMedium.tnum(), labelSmall = t.labelSmall.tnum(),
     )
 }
 
 @Composable
 fun WillItFitTheme(content: @Composable () -> Unit) {
+    // Light unless the phone is in dark mode; never the wallpaper's colours: the furniture, the
+    // buttons and the store captures all speak the same teal.
     val dark = isSystemInDarkTheme()
-    // The brand teal on every phone, not the wallpaper's colours: the furniture, the buttons
-    // and the store captures all speak the same colour.
-    val scheme = if (dark) Dark else Light
-    MaterialTheme(colorScheme = scheme, content = content)
+    val studio = WifPalette.forTheme(dark)
+    CompositionLocalProvider(LocalStudioColors provides studio) {
+        MaterialTheme(
+            colorScheme = studio.toMaterialColorScheme(dark),
+            typography = WifTypography,
+            shapes = StudioTokens.Shape.materialShapes(),
+            content = content,
+        )
+    }
 }
+
+/**
+ * The fit screens (door, boot, hallway, lift) and the AR overlay. They used to switch to a
+ * vermilion scheme of their own; the common art direction keeps one teal across the app, so this
+ * is now the app theme itself, kept as a name for the screens that wrap themselves in it.
+ */
+@Composable
+fun Palette2026Theme(content: @Composable () -> Unit) = WillItFitTheme(content)

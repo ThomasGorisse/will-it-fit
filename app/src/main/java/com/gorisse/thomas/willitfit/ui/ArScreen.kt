@@ -61,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.google.ar.core.Frame
 import com.google.ar.core.Session
+import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.scene.FurnitureTeal
@@ -83,6 +84,7 @@ import io.github.sceneview.ar.AutoPlacementNode
 import io.github.sceneview.ar.AutoPlacementScene
 import io.github.sceneview.ar.AutoPlacementState
 import io.github.sceneview.ar.PlacementPhase
+import io.github.sceneview.ar.rememberArGuidanceState
 import io.github.sceneview.ar.replay.ARSessionProbe
 import io.github.sceneview.ar.replay.LocalARSessionProbe
 import io.github.sceneview.math.Position
@@ -158,6 +160,11 @@ fun ArScreen(
     // SceneView draws its own card while ARCore cannot run ("Couldn't start AR" and its Try
     // again, install, update): ours stays away then, so the screen says one thing at a time.
     var arCoreCard by remember { mutableStateOf(false) }
+    // Our own coaching card (WifCoachingOverlay) reads the same guidance SceneView's would, and
+    // stays silent under the same cards: ARCore unavailable, camera refused.
+    var cameraDenied by remember { mutableStateOf(false) }
+    var trackingFailure by remember { mutableStateOf<TrackingFailureReason?>(null) }
+    val guidance = rememberArGuidanceState(state, trackingFailureReason = trackingFailure)
     var showHint by remember { mutableStateOf(false) }
     LaunchedEffect(state.hasPlacement) {
         if (state.hasPlacement) { showHint = true; delay(4_000); showHint = false }
@@ -209,12 +216,17 @@ fun ArScreen(
                 engine = engine,
                 modelLoader = modelLoader,
                 materialLoader = materialLoader,
-                coachingContentPadding = PaddingValues(bottom = 132.dp),
+                // SceneView's coaching drew its points in SceneView blue: ours is drawn below, in
+                // the studio glass and Will It Fit's teal.
+                coaching = false,
+                coachingContentPadding = PaddingValues(bottom = CoachingBottom),
                 // The light-estimated shadow fell on ARCore's plane polygons, which cut it with
                 // hard straight edges and swung it away under a lamp: the object keeps only its
                 // soft contact shadow, as Scene Viewer and AR Quick Look draw.
                 groundShadows = false,
                 onARCoreAvailability = { arCoreCard = it != null },
+                onTrackingFailureChanged = { trackingFailure = it },
+                onCameraPermissionStateChanged = { cameraDenied = it != null },
             ) { placement ->
                 // SceneView draws the contact shadow and the footprint ring for a sized node.
                 AutoPlacementNode(placement, state, size = dims.toSize()) { opacity ->
@@ -259,29 +271,31 @@ fun ArScreen(
         }
 
         if (!capturing) {
-            OverlayIconButton(
+            WifCoachingOverlay(
+                guidance = guidance,
+                trackingFailure = trackingFailure,
+                suppressed = arCoreCard || cameraDenied,
+                contentPadding = PaddingValues(top = 56.dp, bottom = CoachingBottom),
+            )
+            StatusBarScrim()
+            OverlayBackButton(
                 onClick = onBack,
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                label = stringResource(R.string.action_back),
-                size = 48.dp,
                 modifier = Modifier.statusBarsPadding().padding(12.dp)
                     .onGloballyPositioned { backBottom = it.positionInParent().y + it.size.height },
             )
-            Surface(
-                modifier = Modifier.align(Alignment.TopCenter).formWidth().statusBarsPadding().padding(top = 18.dp)
+            // One chip, one syntax: "1:1 · 87 × 37 × 33 in". The name and "real size" go to
+            // TalkBack; the size is locked in AR, so the chip always reads 1:1.
+            MeasureChip(
+                dimensions = summary,
+                realSize = true,
+                description = "$name, $realSize",
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding()
+                    .padding(top = 20.dp, start = 72.dp, end = 72.dp)
                     .onGloballyPositioned { titleBottom = it.positionInParent().y + it.size.height },
-                color = ArOverlay.Label,
-                contentColor = ArOverlay.Content,
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(name, style = MaterialTheme.typography.labelLarge)
-                    Text(realSize, style = MaterialTheme.typography.labelMedium)
-                }
-            }
+            )
 
             Column(
-                Modifier.align(Alignment.BottomCenter).formWidth().fillMaxWidth().navigationBarsPadding().padding(bottom = 24.dp)
+                Modifier.align(Alignment.BottomCenter).formWidth().fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)
                     .onGloballyPositioned { controlsTop = it.positionInParent().y },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -329,32 +343,26 @@ fun ArScreen(
                     enter = fadeIn() + slideInVertically { it / 3 },
                     exit = fadeOut(),
                 ) {
-                    Button(
+                    StudioPrimaryButton(
+                        text = stringResource(R.string.ar_recenter),
                         onClick = recenter,
-                        modifier = Modifier.padding(bottom = 16.dp).heightIn(min = 48.dp),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                    ) {
-                        Icon(Icons.Outlined.CenterFocusStrong, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.ar_recenter), style = MaterialTheme.typography.labelLarge)
-                    }
+                        icon = Icons.Outlined.CenterFocusStrong,
+                        containerColor = ArOverlay.Accent,
+                        contentColor = ArOverlay.OnAccent,
+                        modifier = Modifier.padding(bottom = 16.dp),
+                    )
                 }
                 AnimatedVisibility(showHint && placed && !showRecenter, enter = fadeIn(), exit = fadeOut()) {
-                    Surface(
-                        color = ArOverlay.Label, contentColor = ArOverlay.Content, shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.padding(bottom = 16.dp),
-                    ) {
+                    OverMediaSurface(modifier = Modifier.padding(bottom = 16.dp), shape = StudioTokens.Shape.Sm) {
                         Text(
                             stringResource(R.string.ar_hint_placed),
                             style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                         )
                     }
                 }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(32.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                // One floating toolbar for the camera's three controls (component 6).
+                ArToolbar {
                     OverlayIconButton(
                         onClick = { state.rotateBy(90f) },
                         icon = Icons.Outlined.Rotate90DegreesCw,
@@ -369,7 +377,7 @@ fun ArScreen(
                     // The same action as the Recenter button (the anchor goes, the object lands
                     // again in the middle of the view), under the same name: while that labelled
                     // button shows, this one steps aside so the screen offers it once.
-                    Box(Modifier.size(56.dp)) {
+                    Box(Modifier.size(StudioTokens.Component.ArDockItemSize)) {
                         androidx.compose.animation.AnimatedVisibility(!showRecenter, enter = fadeIn(), exit = fadeOut()) {
                             OverlayIconButton(
                                 onClick = recenter,
@@ -384,6 +392,9 @@ fun ArScreen(
         }
     }
 }
+
+/** Room the coaching card leaves for the toolbar and its cards at the bottom. */
+private val CoachingBottom = 96.dp
 
 /**
  * Where the AR camera stands, in the scene's world, for the tags to face it. AutoPlacementScene
@@ -468,11 +479,10 @@ private fun StatusCard(card: ArCard, onKeepLooking: () -> Unit, onPlaceAgain: ()
         ArCard.LOST -> R.string.ar_lost_title to R.string.ar_lost_detail
         ArCard.CAMERA -> R.string.ar_camera_title to R.string.ar_camera_detail
     }
-    Surface(
+    OverMediaSurface(
         color = ArOverlay.Card,
-        contentColor = ArOverlay.Content,
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp).widthIn(max = 420.dp),
+        shape = StudioTokens.Shape.Md,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).widthIn(max = 420.dp),
     ) {
         Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 10.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 8.dp))
@@ -480,34 +490,34 @@ private fun StatusCard(card: ArCard, onKeepLooking: () -> Unit, onPlaceAgain: ()
             Text(
                 stringResource(detail),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.82f),
+                color = ArOverlay.ContentMuted,
                 modifier = Modifier.padding(end = 8.dp),
             )
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 if (card != ArCard.CAMERA) {
                     TextButton(onClick = onBack, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
                         Text(stringResource(R.string.action_back))
                     }
                     Spacer(Modifier.size(8.dp))
                 }
-                Button(
+                StudioPrimaryButton(
+                    text = stringResource(
+                        when (card) {
+                            ArCard.NO_FLOOR -> R.string.ar_keep_looking
+                            ArCard.LOST -> R.string.ar_reset
+                            ArCard.CAMERA -> R.string.action_back
+                        },
+                    ),
                     onClick = when (card) {
                         ArCard.NO_FLOOR -> onKeepLooking
                         ArCard.LOST -> onPlaceAgain
                         ArCard.CAMERA -> onBack
                     },
-                ) {
-                    Text(
-                        stringResource(
-                            when (card) {
-                                ArCard.NO_FLOOR -> R.string.ar_keep_looking
-                                ArCard.LOST -> R.string.ar_reset
-                                ArCard.CAMERA -> R.string.action_back
-                            },
-                        ),
-                    )
-                }
+                    minHeight = 48.dp,
+                    containerColor = ArOverlay.Accent,
+                    contentColor = ArOverlay.OnAccent,
+                )
             }
         }
     }

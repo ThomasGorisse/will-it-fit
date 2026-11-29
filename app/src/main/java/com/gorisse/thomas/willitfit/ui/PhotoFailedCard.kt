@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -40,10 +41,9 @@ fun PhotoFailedCard(
     modifier: Modifier = Modifier,
     retryEnabled: Boolean = true,
 ) {
-    Surface(
+    OverMediaSurface(
         color = ArOverlay.Card,
-        contentColor = ArOverlay.Content,
-        shape = RoundedCornerShape(20.dp),
+        shape = StudioTokens.Shape.Md,
         modifier = modifier
             .padding(start = 16.dp, end = 16.dp, bottom = 20.dp)
             .widthIn(max = 420.dp)
@@ -59,18 +59,23 @@ fun PhotoFailedCard(
             Text(
                 stringResource(reason.message),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.82f),
+                color = ArOverlay.ContentMuted,
                 modifier = Modifier.padding(end = 8.dp),
             )
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
                     Text(stringResource(R.string.action_dismiss))
                 }
                 Spacer(Modifier.size(8.dp))
-                Button(onClick = onRetry, enabled = retryEnabled) {
-                    Text(stringResource(R.string.action_try_again))
-                }
+                StudioPrimaryButton(
+                    text = stringResource(R.string.action_try_again),
+                    onClick = onRetry,
+                    enabled = retryEnabled,
+                    minHeight = 48.dp,
+                    containerColor = ArOverlay.Accent,
+                    contentColor = ArOverlay.OnAccent,
+                )
             }
         }
     }

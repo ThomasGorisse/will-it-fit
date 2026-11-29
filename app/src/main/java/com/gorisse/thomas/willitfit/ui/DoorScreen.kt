@@ -413,16 +413,16 @@ fun DoorScreen(
             )
         }
 
-        Surface(
+        StudioSheet(
             // Never over the back and share buttons: with very large text the sheet stops below
             // them and scrolls.
             modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp)
                 .then(if (carBoot) Modifier.heightIn(max = bootSheetMaxHeight) else Modifier)
                 .formWidth().fillMaxWidth().onSizeChanged { sheetPx = it.height },
-            color = scheme.surfaceContainerLow,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         ) {
-            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 20.dp, bottom = 16.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
+                SheetHandle()
+                Spacer(Modifier.height(10.dp))
                 // Allow large accessibility text to scroll; at 360 dp the compact labels fit together.
                 val windowWidth = LocalWindowInfo.current.containerSize.width
                 val compact = windowWidth <= with(density) { 400.dp.roundToPx() } || density.fontScale > 1f
