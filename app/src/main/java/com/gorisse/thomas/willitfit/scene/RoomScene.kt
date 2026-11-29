@@ -109,6 +109,15 @@ data class RoomPalette(
 }
 
 // The room is fixed; the object stands against the back wall, as you would push it.
+/**
+ * Where the floor lamp stands, metres right of the object's centre, for an object [width] wide
+ * with tags at [labelScale]: past the height post (OFFSET 7 cm + heightOffset 20 cm out from the
+ * side), the depth tag beyond it (3 cm gap, one tag wide, turned to the camera) and the lamp's
+ * 14 cm foot, with a few centimetres to spare.
+ */
+internal fun lampX(width: Float, labelScale: Float): Float =
+    width / 2f + 0.07f + 0.2f + 0.03f + 0.34f * labelScale + 0.18f
+
 private const val BACK_WALL_Z = -1.5f
 private const val LEFT_WALL_X = -2.3f
 private const val ROOM_WIDTH = 6.5f
@@ -147,8 +156,9 @@ fun RoomScene(
     val shown = dims.copy(widthCm = w, depthCm = d, heightCm = h)
 
     // The object's marks wait for the object: on a first launch its model takes seconds to load,
-    // and the marks stood alone on an empty floor until then.
-    var objectShown by remember { mutableStateOf(false) }
+    // and the marks stood alone on an empty floor until then. Per model: kept across a switch,
+    // the bike's lines stood on an empty floor while its file loaded (Pixel 9, 2026-11-29).
+    var objectShown by remember(modelFile(dims.shape, dims.presetId)) { mutableStateOf(false) }
 
     // A short pop each time the silhouette changes (sofa -> bed), and when it first appears.
     val pop = remember { Animatable(1f) }
@@ -176,6 +186,8 @@ fun RoomScene(
     // Object pushed against the back wall, centred left-right.
     val objZ = BACK_WALL_Z + WALL_T / 2f + 0.04f + dims.depthCm / 200f
     val size = max(dims.widthCm, max(dims.depthCm, dims.heightCm)) / 100f
+    // The tags grow with the object, to stay readable from the step back the camera takes.
+    val labelScale = (size / 1.4f).coerceIn(1f, 1.8f)
     // Near eye level and three-quarter front, like the product shot of the target picture.
     // Framed on what the camera actually sees: the width and depth as they turn towards it, or
     // the height with its tag on top, whichever is larger; deep objects (a bed) come nearer the
@@ -247,9 +259,10 @@ fun RoomScene(
     ) {
         Node(rotation = Rotation(y = sway), position = Position(0f, 0f, objZ)) {
             Node(position = Position(0f, 0f, -objZ)) {
-                // The floor lamp stands right of the object and of its height line, as in the
-                // target, whatever its width, and stays whole in the frame.
-                Room(palette, lampX = shown.widthCm / 200f + 0.4f)
+                // The floor lamp stands right of the object, beyond its height line and its
+                // depth tag: at 40 cm out, the bike's depth tag sat on the lamp's foot and its
+                // pole ran through the tag (Pixel 9, 2026-11-29).
+                Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
             }
             val look = rememberFurnitureLook(accent, roomLit = true)
             Node(scale = Scale(pop.value)) {
@@ -263,11 +276,13 @@ fun RoomScene(
                     format = { formatLength(it * 100f, unit) },
                     lineColor = Color.White,
                     labelText = labelText, labelBackground = labelBackground,
-                    labelScale = (size / 1.4f).coerceIn(1f, 1.8f),
+                    labelScale = labelScale,
                     facing = { cameraNode.worldPosition },
                     heightOffset = 0.2f,
-                    // The camera's right, flat: its view direction turned a quarter.
-                    heightTagSide = sqrt(dir.first * dir.first + dir.third * dir.third).let { Direction(dir.third / it, 0f, -dir.first / it) },
+                    // The camera's left, flat: the tag starts just right of the post and runs
+                    // back over the object. Run to the camera's right, it left the frame on wide
+                    // objects (the bike's "105 cm" cut at the screen edge, Pixel 9).
+                    heightTagSide = sqrt(dir.first * dir.first + dir.third * dir.third).let { Direction(-dir.third / it, 0f, dir.first / it) },
                 )
             }
         }
