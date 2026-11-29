@@ -63,15 +63,21 @@ enum class LengthUnit(val symbol: String) {
  * trailing unit ("220 cm", "86,5in", "34\"").
  */
 fun parseLength(text: String, unit: LengthUnit): Float? {
-    val cleaned = text.trim().lowercase(Locale.ROOT)
-        .removeSuffix("cm").removeSuffix("in").removeSuffix("\"")
+    val input = text.trim().lowercase(Locale.ROOT)
+    val suffix = listOf("cm", "in", "\"").firstOrNull { input.endsWith(it) }
+    val writtenUnit = when (suffix) {
+        "cm" -> LengthUnit.CM
+        "in", "\"" -> LengthUnit.INCH
+        else -> unit
+    }
+    val cleaned = input.removeSuffix(suffix.orEmpty())
         .replace(" ", "").replace(' '.toString(), "")
         .replace(',', '.')
     if (cleaned.isEmpty() || cleaned.count { it == '.' } > 1) return null
     if (!cleaned.all { it.isDigit() || it == '.' }) return null
     val value = cleaned.toFloatOrNull() ?: return null
     if (value <= 0f || !value.isFinite()) return null
-    return unit.toCm(value)
+    return writtenUnit.toCm(value)
 }
 
 /**

@@ -127,7 +127,7 @@ struct CheckView: View {
           if let url = state.check.sellerURL {
             ShareLink(item: url) { Label("Share object dimensions", systemImage: "square.and.arrow.up") }
           }
-          Text("Allow room for hands, handles and packaging. Hallways assume a level carry; lifts check the door and static cabin placement.")
+          Text("Allow room for hands, handles and packaging. Hallways assume a level carry; lift checks assume an open lobby and a level carry.")
             .font(.footnote).foregroundStyle(Ink.muted)
         }
       }
@@ -143,8 +143,10 @@ struct VerdictView: View {
       Divider().padding(.bottom, 12)
       Text(verdict.headline).font(.system(.largeTitle, weight: .semibold)).foregroundStyle(Ink.verdict(verdict.tone))
         .accessibilityIdentifier("verdict")
-      Text("\(formatMargin(verdict.marginCm, state.check.unit)) \(verdict.tone == .fails ? "over" : "spare")")
-        .font(.title2).monospacedDigit()
+      if verdict.tone != .checkEntry {
+        Text("\(formatMargin(verdict.marginCm, state.check.unit)) \(verdict.tone == .fails ? "over" : "spare")")
+          .font(.title2).monospacedDigit()
+      }
       Text(verdict.detail).foregroundStyle(Ink.muted)
     }.accessibilityElement(children: .combine)
   }

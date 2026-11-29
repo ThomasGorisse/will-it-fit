@@ -224,14 +224,17 @@ fun DoorScreen(
     val planObject = if (dark) Palette2026.PlanObjectDark else Palette2026.PlanObjectLight
     val bootBackground = (if (dark) RoomPalette.FitNight else RoomPalette.FitDay).wall.toArgb()
 
+    val checkEntry = elevator && !liftVerdict.fits && liftVerdict.limit == LiftLimit.ENTRY
     val answerId = when {
+        checkEntry -> R.string.lift_check_entry
         carBoot && bootVerdict.rearSeatsDown -> R.string.boot_yes_seats_down
         carBoot && bootVerdict.diagonal -> R.string.boot_yes_diagonal
         else -> answerFor(space, verdict.fits, verdict.isTight)
     }
     val answer = stringResource(answerId)
     val marginCore = if (elevator) {
-        if (verdict.fits) stringResource(R.string.hall_margin_spare, formatMargin(verdict.marginCm, unit), stringResource(liftVerdict.limit.label()))
+        if (checkEntry) stringResource(R.string.lift_inside_only)
+        else if (verdict.fits) stringResource(R.string.hall_margin_spare, formatMargin(verdict.marginCm, unit), stringResource(liftVerdict.limit.label()))
         else stringResource(R.string.lift_margin_over, formatMargin(verdict.marginCm, unit), stringResource(liftVerdict.limit.label()))
     } else if (hallway) {
         if (verdict.fits) stringResource(
@@ -245,7 +248,7 @@ fun DoorScreen(
         if (verdict.fits) R.string.door_margin_spare else R.string.door_margin_over,
         formatMargin(verdict.marginCm, unit),
     )
-    val margin = marginCore + " · " + stringResource(
+    val margin = if (checkEntry) marginCore else marginCore + " · " + stringResource(
         // In a boot the object faces the opening, in a hallway the way you walk, not a door.
         when {
             verdict.carry != Carry.UPRIGHT || space == 0 || elevator -> verdict.carry.label()
@@ -253,7 +256,7 @@ fun DoorScreen(
             else -> R.string.carry_upright_hall
         },
     ) + if (carBoot && bootVerdict.diagonal) " · " + stringResource(R.string.boot_diagonal_angle, formatNumber(bootVerdict.angleDeg, LengthUnit.CM)) else ""
-    val liftMargin = if (elevator && liftVerdict.diagonal) " · " + stringResource(R.string.lift_diagonally) else ""
+    val liftMargin = if (elevator && !checkEntry && liftVerdict.diagonal) " · " + stringResource(R.string.lift_diagonally) else ""
     val objectLine = stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit))
     val hallLabels = HallLabels(
         width = "${formatNumber(hall.widthCm, unit)} ${unit.symbol}",
@@ -359,6 +362,7 @@ fun DoorScreen(
                     },
                     save = { bitmap ->
                         val color = when {
+                            checkEntry -> 0xFFF2C46D.toInt()
                             !verdict.fits -> 0xFFFFB4AB.toInt() // the dark scheme's error
                             verdict.isTight -> 0xFFF2C46D.toInt()
                             else -> Palette2026.EmeraldDark.toArgb() // FitColors.success, dark
@@ -368,7 +372,9 @@ fun DoorScreen(
                         savePhoto(
                             context, bitmap, answer, if (elevator) margin + liftMargin else if (space != 0) marginCore else margin, listOf(objectLine, doorLine),
                             signature, color,
+                            // Neither yes nor no: no mark, the headline says what to check.
                             verdict = when {
+                                checkEntry -> null
                                 !verdict.fits -> CardVerdict.NO
                                 verdict.isTight -> CardVerdict.TIGHT
                                 else -> CardVerdict.FITS
@@ -465,9 +471,13 @@ fun DoorScreen(
                     } else AnimatedContent(answerId, label = "verdict") { shownAnswer ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                if (verdict.fits) Icons.Outlined.CheckCircle else Icons.Outlined.Cancel,
+                                when {
+                                    checkEntry -> Icons.Outlined.Straighten
+                                    verdict.fits -> Icons.Outlined.CheckCircle
+                                    else -> Icons.Outlined.Cancel
+                                },
                                 contentDescription = null,
-                                tint = if (verdict.fits) FitColors.success() else scheme.error,
+                                tint = if (checkEntry) scheme.tertiary else if (verdict.fits) FitColors.success() else scheme.error,
                                 modifier = Modifier.size(32.dp),
                             )
                             Spacer(Modifier.width(12.dp))
@@ -712,6 +722,7 @@ private fun answerFor(space: Int, fits: Boolean, tight: Boolean): Int = when (sp
 }
 
 private fun LiftLimit.label(): Int = when (this) {
+    LiftLimit.ENTRY -> R.string.lift_limit_entry
     LiftLimit.DOOR_WIDTH -> R.string.lift_limit_door_width
     LiftLimit.DOOR_HEIGHT -> R.string.lift_limit_door_height
     LiftLimit.CABIN_FLOOR -> R.string.lift_limit_floor

@@ -1,7 +1,7 @@
 package com.gorisse.thomas.willitfit.fit
 
 /** One answer of moving day, whatever the space: through, tight, or blocked, and by how much. */
-data class Pass(val fits: Boolean, val isTight: Boolean, val marginCm: Float)
+data class Pass(val fits: Boolean, val isTight: Boolean, val marginCm: Float, val liftLimit: LiftLimit? = null)
 
 /** The home's spaces; a lift is included only once measured. */
 data class Home(val door: Door, val hall: Hall, val boot: Boot, val lift: Lift? = null)
@@ -15,7 +15,7 @@ data class MovingDayRow(val door: Pass, val hall: Pass, val boot: Pass, val lift
 fun movingDay(obj: Dimensions, home: Home): MovingDayRow = MovingDayRow(
     door = checkDoor(obj, home.door).let { Pass(it.fits, it.isTight, it.marginCm) },
     hall = checkHall(obj, home.hall).let { Pass(it.fits, it.isTight, it.marginCm) },
-    lift = home.lift?.let { checkLift(obj, it) }?.let { Pass(it.fits, it.isTight, it.marginCm) },
+    lift = home.lift?.let { checkLift(obj, it) }?.let { Pass(it.fits, it.isTight, it.marginCm, it.limit) },
     boot = checkBoot(obj, home.boot).let { Pass(it.fits, it.isTight, it.marginCm) },
 )
 

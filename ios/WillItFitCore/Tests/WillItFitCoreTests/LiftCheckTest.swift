@@ -35,10 +35,11 @@ final class LiftCheckTest: XCTestCase {
   // Kotlin: longThinObjectOnlyFitsDiagonally
   func testLongThinObjectOnlyFitsDiagonally() {
     let obj = D(140, 10, 200)
-    let v = checkLift(obj, L(20, 210, 110, 110, 210))
+    XCTAssertFalse(checkLift(obj, L(20, 210, 110, 110, 210)).fits)
+    let v = checkLift(obj, L(110, 210, 110, 110, 210))
     XCTAssertTrue(v.fits)
     XCTAssertTrue(v.diagonal)
-    eq(Carry.uprightSideways, v.carry)
+    XCTAssertTrue(v.carry.isUpright)
     eq(45, v.angleDeg, 0.01)
     eq(110 - 150 / sqrt(Float(2)), v.marginCm, 0.01)
   }
@@ -53,12 +54,31 @@ final class LiftCheckTest: XCTestCase {
     XCTAssertTrue(liftFloor(30, 160, 100, 125).0 < 0)
   }
 
-  // Kotlin: turnedFloorPlacementIsNotDiagonal
-  func testTurnedFloorPlacementIsNotDiagonal() {
-    let v = checkLift(D(90, 120, 180), L(100, 200, 125, 100, 210))
+  // Kotlin: cabinPlacementAloneDoesNotProveEntry
+  func testCabinPlacementAloneDoesNotProveEntry() {
+    let v = checkLift(D(200, 78, 190), L(82, 200, 205, 90, 210))
+    XCTAssertFalse(v.fits)
+    eq(LiftLimit.entry, v.limit)
+    XCTAssertFalse(checkLift(D(200, 78, 190), L(82, 200, 420, 90, 210)).fits)
+    XCTAssertFalse(checkLift(D(90, 120, 180), L(100, 200, 125, 100, 210)).fits)
+  }
+
+  // Kotlin: pivotHasRoomForTheWholeSweep
+  func testPivotHasRoomForTheWholeSweep() {
+    let v = checkLift(D(120, 50, 180), L(85, 190, 220, 85, 200))
     XCTAssertTrue(v.fits)
-    eq(90, v.angleDeg, 0)
+    eq(90, v.angleDeg)
     XCTAssertFalse(v.diagonal)
+  }
+
+  // Kotlin: twoMetreSofaCanSlideInDiagonallyOrStraight
+  func testTwoMetreSofaCanSlideInDiagonallyOrStraight() {
+    let sofa = D(200, 45, 105)
+    let lift = L(100, 195, 170, 198, 210)
+    let diagonal = checkLift(sofa, lift)
+    XCTAssertTrue(diagonal.fits && diagonal.diagonal)
+    let straight = checkLift(sofa, edit(lift) { $0.cabinDepthCm = 210 })
+    XCTAssertTrue(straight.fits && !straight.diagonal)
   }
 
   // Kotlin: tallWardrobeCannotClearDoorOrCabin
@@ -102,10 +122,12 @@ final class LiftCheckTest: XCTestCase {
 
   // Kotlin: exactStraightClearanceCountsAsATightFit
   func testExactStraightClearanceCountsAsATightFit() {
-    let v = checkLift(D(60, 80, 100), L(60, 100, 80, 60, 100))
+    let obj = D(60, 80, 100)
+    XCTAssertFalse(checkLift(obj, L(60, 100, 80, 60, 100)).fits)
+    let v = checkLift(obj, L(60, 100, 60, 80, 100))
     XCTAssertTrue(v.fits)
     XCTAssertTrue(v.isTight)
-    eq(90, v.angleDeg, 0)
+    eq(0, v.angleDeg, 0)
   }
 
   // Kotlin: typicalSizesFollowTheUnit

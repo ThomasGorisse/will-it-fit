@@ -75,13 +75,19 @@ public enum LengthUnit: String, Codable, CaseIterable, Sendable {
 public func parseLength(_ text: String, _ unit: LengthUnit) -> Float? {
   var s = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(
     with: Locale(identifier: "en_US_POSIX"))
-  for suffix in ["cm", "in", "\""] { if s.hasSuffix(suffix) { s.removeLast(suffix.count) } }
+  let writtenUnit: LengthUnit
+  if let suffix = ["cm", "in", "\""].first(where: { s.hasSuffix($0) }) {
+    writtenUnit = suffix == "cm" ? .cm : .inch
+    s.removeLast(suffix.count)
+  } else {
+    writtenUnit = unit
+  }
   s = s.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "\u{00a0}", with: "")
     .replacingOccurrences(of: ",", with: ".")
   guard !s.isEmpty, s.filter({ $0 == "." }).count <= 1,
     s.allSatisfy({ $0.isNumber || $0 == "." }), let value = Float(s), value > 0, value.isFinite
   else { return nil }
-  return unit.toCm(value)
+  return writtenUnit.toCm(value)
 }
 public func parseUsableLength(_ text: String, _ unit: LengthUnit) -> Float? {
   guard let value = parseLength(text, unit), validLengths([value]) else { return nil }

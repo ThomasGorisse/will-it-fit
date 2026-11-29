@@ -80,6 +80,7 @@ import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.LiftLimit
 import com.gorisse.thomas.willitfit.fit.Pass
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.formatDimensions
@@ -307,6 +308,10 @@ private fun ThingCard(
 @Composable
 private fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthUnit) {
     val scheme = MaterialTheme.colorScheme
+    if (!pass.fits && pass.liftLimit == LiftLimit.ENTRY) {
+        Text(stringResource(R.string.lift_check_entry), style = MaterialTheme.typography.labelLarge)
+        return
+    }
     val margin = formatMargin(pass.marginCm, unit)
     val said = stringResource(
         if (!pass.fits) R.string.home_my_pass_no else if (pass.isTight) R.string.home_my_pass_tight else R.string.home_my_pass_yes,

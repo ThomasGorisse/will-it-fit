@@ -10,7 +10,7 @@ public func movingDay(_ obj: Dimensions, _ home: Home) -> MovingDayRow {
     door: Pass(fits: d.fits, isTight: d.isTight, marginCm: d.marginCm),
     hall: Pass(fits: h.fits, isTight: h.isTight, marginCm: h.marginCm),
     boot: Pass(fits: b.fits, isTight: b.isTight, marginCm: b.marginCm),
-    lift: l.map { Pass(fits: $0.fits, isTight: $0.isTight, marginCm: $0.marginCm) })
+    lift: l.map { Pass(fits: $0.fits, isTight: $0.isTight, marginCm: $0.marginCm, liftLimit: $0.limit) })
 }
 /// Explicit insertion-index tie break preserves Kotlin's stable grouping.
 public func orderMovingDay<T>(_ rows: [(T, MovingDayRow)], bootTyped: Bool) -> [(T, MovingDayRow)] {

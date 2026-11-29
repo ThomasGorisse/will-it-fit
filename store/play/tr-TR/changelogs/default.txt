@@ -1,4 +1,5 @@
 Yenilikler
+• Artık eşyanın asansör kapısından içeri alınıp alınamayacağı da kontrol ediliyor. Yazılan birimler ve fit ile inç cinsinden paylaşılan ölçüler doğru okunuyor.
 • Evim: alanları ve adlandırılmış eşyaları kaydedin. Taşınma listesi paylaşın: sığar, zar zor sığar veya sığmaz.
 • Asansörü kontrol edin: kapı, kabin ve zemin köşegeni.
 • Her alanda AR mezura.
