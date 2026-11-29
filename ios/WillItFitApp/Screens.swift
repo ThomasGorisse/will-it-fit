@@ -206,6 +206,9 @@ struct CheckView: View {
           }
           UnitPicker()
         }
+        NavigationLink(value: Route.place) {
+          Label("See it in your room with AR", systemImage: "arkit").font(.headline)
+        }.accessibilityIdentifier("placeAR").disabled(state.check.object == nil)
         if state.check.space == .door || state.check.space == .hall {
           NavigationLink(value: Route.measure) {
             Label(state.check.space == .door ? "Measure the door with AR" : "Measure the hallway with AR", systemImage: "ruler")

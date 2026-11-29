@@ -1,0 +1,1 @@
+furniture,fit,door,measure,ruler,moving,sofa,fridge,boot,trunk,car,lift,hallway,AR,tape,size,3D

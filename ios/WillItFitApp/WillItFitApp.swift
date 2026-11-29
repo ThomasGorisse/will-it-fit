@@ -29,7 +29,7 @@ import WillItFitAppModel
     path.append(.check)
   }
 }
-enum Route: Hashable { case check, measure, settings }
+enum Route: Hashable { case check, measure, place, settings }
 
 @main struct WillItFitApp: App {
   @State private var state = AppState()
@@ -64,6 +64,7 @@ struct RootView: View {
           switch route {
           case .check: CheckView()
           case .measure: MeasureView()
+          case .place: PlaceView()
           case .settings: SettingsView()
           }
         }
