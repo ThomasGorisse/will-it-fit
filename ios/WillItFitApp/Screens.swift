@@ -3,33 +3,49 @@ import StoreKit
 import WillItFitCore
 import WillItFitAppModel
 
+/// Android 3.1.0+ is free at 100 % (`PremiumPolicy.PREMIUM_ON = false`); iOS mirrors it. The
+/// Move & Buy Pass code stays ready behind this switch.
+enum Premium { static let on = false }
+
 struct HomeView: View {
   @Environment(AppState.self) private var state
+  @State private var customOpen = false
+  private let columns = [GridItem(.adaptive(minimum: 150), spacing: 14)]
   var body: some View {
     Page {
       Eyebrow(text: "Before you lift")
-      Text("Know it fits.")
-        .font(.system(.largeTitle, design: .default, weight: .semibold))
-      Text("Start with the object. We’ll find a way through.").font(.title3).foregroundStyle(Ink.muted)
-      VStack(alignment: .leading, spacing: 16) {
-        Eyebrow(text: "01 / Your object")
-        Picker("Object preset", selection: Binding(get: { state.check.preset?.id ?? "custom" }, set: { id in
-          if let preset = Preset.byId(id) { state.check.select(preset) }
-          else { state.check.preset = nil; state.check.name = "Custom item" }
-        })) {
-          Text("Custom dimensions").tag("custom")
-          ForEach(Preset.allCases, id: \.self) { Text($0.title).tag($0.id) }
-        }.pickerStyle(.menu).labelsHidden().accessibilityLabel("Object preset")
-        TextField("Object name", text: Binding(get: { state.check.name }, set: { state.check.name = $0 }))
-          .font(.title2).accessibilityIdentifier("objectName")
-        UnitPicker()
-        ForEach(MeasureField.object, id: \.self) { LengthRow(field: $0) }
+      VStack(alignment: .leading, spacing: 10) {
+        Text("Will it fit?").font(.system(size: 40, weight: .bold)).accessibilityAddTraits(.isHeader)
+        Text("Through the door, round the hallway, into the lift or the car boot. Pick the object.")
+          .font(.title3).foregroundStyle(Ink.muted)
       }
-      Button { state.path.append(.check) } label: {
-        HStack { Text("Check the fit"); Spacer(); Image(systemName: "arrow.right") }
-      }.buttonStyle(PrimaryAction()).disabled(state.check.object == nil).accessibilityIdentifier("checkFit")
-      Text("A rectangular estimate. Remove packaging and measure the narrowest point.")
-        .font(.footnote).foregroundStyle(Ink.muted)
+      LazyVGrid(columns: columns, spacing: 14) {
+        ForEach(Preset.allCases, id: \.self) { preset in
+          Button { state.open(preset) } label: { PresetTile(preset: preset, unit: state.check.unit) }
+            .buttonStyle(.plain).accessibilityIdentifier("preset_\(preset.id)")
+        }
+      }
+      VStack(alignment: .leading, spacing: 16) {
+        Button { withAnimation { customOpen.toggle() } } label: {
+          HStack {
+            Label("Your own sizes", systemImage: "ruler").font(.headline)
+            Spacer()
+            Image(systemName: customOpen ? "chevron.up" : "chevron.down").foregroundStyle(Ink.muted)
+          }
+        }.foregroundStyle(Ink.foreground).accessibilityIdentifier("customToggle")
+        if customOpen {
+          TextField("Object name", text: Binding(get: { state.check.name }, set: { state.check.name = $0 }))
+            .font(.title3).accessibilityIdentifier("objectName")
+          UnitPicker()
+          ForEach(MeasureField.object, id: \.self) { LengthRow(field: $0) }
+          Button { state.path.append(.check) } label: {
+            HStack { Text("Check the fit"); Spacer(); Image(systemName: "arrow.right") }
+          }.buttonStyle(PrimaryAction()).disabled(state.check.object == nil).accessibilityIdentifier("checkFit")
+          Text("A rectangular estimate. Measure the narrowest point, packaging included.")
+            .font(.footnote).foregroundStyle(Ink.muted)
+        }
+      }
+      .padding(18).background(Ink.surface, in: RoundedRectangle(cornerRadius: 16))
     }
     .navigationTitle("Will It Fit").navigationBarTitleDisplayMode(.inline)
     .toolbar {
@@ -38,6 +54,23 @@ struct HomeView: View {
           .accessibilityLabel("Settings")
       }
     }
+  }
+}
+
+struct PresetTile: View {
+  let preset: Preset
+  let unit: LengthUnit
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Image("preset_\(preset.id)").resizable().scaledToFit().frame(height: 96).frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+      Text(preset.title).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.foreground)
+      Text(formatDimensions(preset.dimensions, unit)).font(.caption).monospacedDigit().foregroundStyle(Ink.muted)
+        .lineLimit(1).minimumScaleFactor(0.8)
+    }
+    .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+    .background(Ink.surface, in: RoundedRectangle(cornerRadius: 16))
+    .contentShape(RoundedRectangle(cornerRadius: 16))
   }
 }
 
@@ -78,92 +111,191 @@ struct FeatureGate<Content: View>: View {
   let feature: PassFeature
   @ViewBuilder var content: Content
   var body: some View {
-    TimelineView(.periodic(from: .now, by: 1)) { timeline in
-      if pass.entitlement.allows(feature, at: timeline.date) { content }
-      else {
-        VStack(alignment: .leading, spacing: 20) {
-          Eyebrow(text: "Move & Buy Pass")
-          Text("Every tight spot.").font(.largeTitle.weight(.semibold))
-          Text("Unlock hallway turns, lifts, car boots and their AR tape. Door checks stay free.")
-            .foregroundStyle(Ink.muted)
-          Button("Choose a pass") { state.showPass = true }.buttonStyle(PrimaryAction())
-        }.padding(24).frame(maxWidth: 640).frame(maxWidth: .infinity, maxHeight: .infinity)
-          .background(Ink.background)
+    if !Premium.on { content } else {
+      TimelineView(.periodic(from: .now, by: 1)) { timeline in
+        if pass.entitlement.allows(feature, at: timeline.date) { content }
+        else {
+          VStack(alignment: .leading, spacing: 20) {
+            Eyebrow(text: "Move & Buy Pass")
+            Text("Every tight spot.").font(.largeTitle.weight(.semibold))
+            Text("Unlock hallway turns, lifts, car boots and their AR tape. Door checks stay free.")
+              .foregroundStyle(Ink.muted)
+            Button("Choose a pass") { state.showPass = true }.buttonStyle(PrimaryAction())
+          }.padding(24).frame(maxWidth: 640).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Ink.background)
+        }
       }
     }
   }
 }
 
+/// Android's fit screen: the 3D stage on top, the sheet below with the four spaces, the object,
+/// the answer and the sizes of the space.
 struct CheckView: View {
   @Environment(AppState.self) private var state
+  @Environment(\.colorScheme) private var scheme
+  @StateObject private var stage = StageHandle()
+  @State private var share: ShareImage?
+  @State private var sharing = false
+  private static let order: [Space] = [.door, .boot, .hall, .lift]
   var body: some View {
-    VStack(spacing: 0) {
-      Picker("Space", selection: Binding(get: { state.check.space }, set: { state.check.space = $0 })) {
-        ForEach([Space.door, .hall, .lift, .boot], id: \.self) { Text($0.title).tag($0) }
-      }.pickerStyle(.segmented).padding(.horizontal, 24).padding(.vertical, 12)
-      FeatureGate(feature: state.check.space.passFeature) {
-        Page {
-          Eyebrow(text: "02 / \(state.check.space.title)")
-          if let object = state.check.object {
-            Text(state.check.name).font(.title2.weight(.medium))
-            Text(formatDimensions(object, state.check.unit)).monospacedDigit().foregroundStyle(Ink.muted)
-          }
-          UnitPicker()
-          if state.check.space == .boot { CarPicker() }
-          else {
-            VStack(spacing: 18) {
-              ForEach(MeasureField.space(state.check.space), id: \.self) { LengthRow(field: $0) }
+    GeometryReader { geo in
+      let answer = state.check.answer()
+      let stageHeight = max(260, geo.size.height * 0.42)
+      VStack(spacing: 0) {
+        Group {
+          if let hall = answer?.hall {
+            HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit).padding(.horizontal, 16)
+          } else if let content = answer?.stage {
+            FitStage(content: content, handle: stage)
+          } else {
+            ZStack {
+              Ink.stage
+              Text("Enter valid sizes to see it in 3D.").foregroundStyle(Ink.muted)
             }
           }
-          if let verdict = state.check.verdict { VerdictView(verdict: verdict) }
-          else { Text("Complete valid dimensions to see a verdict.").foregroundStyle(Ink.muted) }
-          if state.check.space == .boot {
-            NavigationLink(value: Route.boot) { Label("Explore in 3D", systemImage: "cube") }
-              .buttonStyle(PrimaryAction()).disabled(state.check.object == nil)
-          }
-          if state.check.space == .door || state.check.space == .hall {
-            NavigationLink(value: Route.measure) { Label("Measure with camera", systemImage: "viewfinder") }
-          }
-          if let url = state.check.sellerURL {
-            ShareLink(item: url) { Label("Share object dimensions", systemImage: "square.and.arrow.up") }
-          }
-          Text("Allow room for hands, handles and packaging. Hallways assume a level carry; lifts check the door and static cabin placement.")
-            .font(.footnote).foregroundStyle(Ink.muted)
+        }
+        .frame(height: stageHeight).frame(maxWidth: .infinity).background(Ink.stage)
+        FeatureGate(feature: state.check.space.passFeature) {
+          sheet(answer)
         }
       }
     }
-    .background(Ink.background).navigationTitle("Check").navigationBarTitleDisplayMode(.inline)
+    .background(Ink.background)
+    .navigationTitle(state.check.space.title).navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button { Task { await makeCard() } } label: { Image(systemName: "square.and.arrow.up") }
+          .accessibilityLabel("Share the answer").disabled(sharing || state.check.answer() == nil)
+          .accessibilityIdentifier("shareAnswer")
+      }
+    }
+    .sheet(item: $share) { item in
+      ActivitySheet(items: [item.image] + (state.check.sellerURL.map { [$0 as Any] } ?? []))
+    }
+  }
+
+  @ViewBuilder private func sheet(_ answer: FitAnswer?) -> some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 22) {
+        Picker("Space", selection: Binding(get: { state.check.space }, set: { state.check.space = $0 })) {
+          ForEach(Self.order, id: \.self) { Text($0.short).tag($0) }
+        }.pickerStyle(.segmented).accessibilityIdentifier("space")
+        if let object = state.check.object {
+          VStack(alignment: .leading, spacing: 6) {
+            Text("\(state.check.name) · \(formatDimensions(object, state.check.unit))")
+              .monospacedDigit().foregroundStyle(Ink.muted)
+            Button("Change object or sizes") { state.path = [] }.font(.subheadline.weight(.semibold))
+          }
+        }
+        if let answer { AnswerView(answer: answer) }
+        else { Text("Complete valid sizes to see the answer.").foregroundStyle(Ink.muted) }
+        if state.check.space == .boot { CarPicker() }
+        else {
+          VStack(spacing: 14) {
+            ForEach(MeasureField.space(state.check.space), id: \.self) { LengthRow(field: $0) }
+          }
+          UnitPicker()
+        }
+        if state.check.space == .door || state.check.space == .hall {
+          NavigationLink(value: Route.measure) {
+            Label(state.check.space == .door ? "Measure the door with AR" : "Measure the hallway with AR", systemImage: "ruler")
+              .font(.headline)
+          }.accessibilityIdentifier("measureAR")
+        }
+        Text(note).font(.footnote).foregroundStyle(Ink.muted)
+      }
+      .frame(maxWidth: 640, alignment: .leading).padding(.horizontal, 24).padding(.vertical, 20)
+      .frame(maxWidth: .infinity)
+    }
+    .scrollDismissesKeyboard(.interactively)
+    .background(Ink.background).foregroundStyle(Ink.foreground)
+    .toolbar {
+      ToolbarItemGroup(placement: .keyboard) {
+        Spacer()
+        Button("Done") {
+          UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
+      }
+    }
+  }
+
+  private var note: String {
+    switch state.check.space {
+    case .door: return "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles."
+    case .hall: return "Wall to wall at the narrowest point. Turning through a door? Enter its width as Width after turn. Carried level, without tilting."
+    case .lift: return "Door and cabin, inside the rails. The object stands in the cabin; it is not tilted in the doorway."
+    case .boot: return "Catalogue sizes include estimates. Check your model year, trim and the narrowest point of the opening."
+    }
+  }
+
+  private func makeCard() async {
+    guard let answer = state.check.answer(), let object = state.check.object else { return }
+    sharing = true
+    defer { sharing = false }
+    let dark = scheme == .dark
+    var picture: UIImage?
+    if let hall = answer.hall {
+      let plan = HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit)
+        .padding(40).frame(width: 1080, height: 1080).background(Ink.adaptiveResolved(0xF4F3EF, 0x1F2023, dark))
+        .environment(\.colorScheme, scheme)
+      let r = ImageRenderer(content: plan); r.scale = 1
+      picture = r.uiImage
+    } else {
+      picture = await stage.snapshot()
+    }
+    let card = ShareCard(picture: picture, answer: answer, objectName: state.check.name,
+      objectSizes: formatDimensions(object, state.check.unit),
+      space: state.check.space == .boot ? state.check.car.title : state.check.space.title, dark: dark)
+    if let image = ShareCard.render(card) { share = ShareImage(image: image) }
   }
 }
-struct VerdictView: View {
-  @Environment(AppState.self) private var state
-  let verdict: VerdictPresentation
+
+extension Space {
+  var short: String {
+    switch self { case .door: return "Door"; case .hall: return "Hall"; case .lift: return "Lift"; case .boot: return "Boot" }
+  }
+}
+
+struct AnswerView: View {
+  let answer: FitAnswer
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Divider().padding(.bottom, 12)
-      Text(verdict.headline).font(.system(.largeTitle, weight: .semibold)).foregroundStyle(Ink.verdict(verdict.tone))
-        .accessibilityIdentifier("verdict")
-      Text("\(formatMargin(verdict.marginCm, state.check.unit)) \(verdict.tone == .fails ? "over" : "spare")")
-        .font(.title2).monospacedDigit()
-      Text(verdict.detail).foregroundStyle(Ink.muted)
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(alignment: .firstTextBaseline, spacing: 12) {
+        Image(systemName: answer.tone == .fails ? "xmark.circle" : "checkmark.circle")
+          .font(.title.weight(.medium)).foregroundStyle(Ink.verdict(answer.tone))
+        Text(answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
+      }
+      Text(answer.detail).font(.body).monospacedDigit()
     }.accessibilityElement(children: .combine)
   }
 }
+
 struct CarPicker: View {
   @Environment(AppState.self) private var state
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Picker("Car", selection: Binding(get: { state.check.car }, set: { state.check.car = $0 })) {
-        ForEach(BootPreset.vehicles, id: \.self) { Text($0.title).tag($0) }
-      }.pickerStyle(.menu)
+      Menu {
+        Picker("Car", selection: Binding(get: { state.check.car }, set: { state.check.car = $0 })) {
+          ForEach(BootPreset.vehicles, id: \.self) { Text($0.title).tag($0) }
+        }
+      } label: {
+        HStack(spacing: 6) {
+          Text(state.check.car.title).font(.headline)
+          Image(systemName: "chevron.down").font(.footnote.weight(.bold))
+        }
+      }.accessibilityIdentifier("carPicker")
       let b = state.check.car.boot
-      Text("Opening \(formatLength(b.openingWidthCm, state.check.unit)) × \(formatLength(b.openingHeightCm, state.check.unit))")
-        .font(.footnote).foregroundStyle(Ink.muted)
-      Text("Catalogue dimensions include estimates. Verify your model year, trim and narrowest opening.")
-        .font(.footnote).foregroundStyle(Ink.muted)
+      let u = state.check.unit
+      Text("Opening \(formatLength(b.openingWidthCm, u)) × \(formatLength(b.openingHeightCm, u))")
+        .monospacedDigit()
+      Text("Inside \(formatLength(b.lengthCm, u)) long × \(formatLength(b.widthCm, u)) wide × \(formatLength(b.heightCm, u)) high"
+           + (b.seatsDownLengthCm.map { " · \(formatLength($0, u)) seats down" } ?? ""))
+        .monospacedDigit().foregroundStyle(Ink.muted)
       if let source = state.check.car.sourceUrl, let url = URL(string: source) {
-        Link("Dimension source", destination: url).font(.footnote)
+        Link("Where these sizes come from", destination: url).font(.footnote)
       }
+      UnitPicker()
     }
   }
 }
@@ -219,15 +351,18 @@ struct SettingsView: View {
       Eyebrow(text: "Make it yours")
       Text("Settings").font(.largeTitle.weight(.semibold))
       UnitPicker()
+      if Premium.on {
+        Divider()
+        Button("Move & Buy Pass") { state.showPass = true }
+        Button("Restore purchases") { Task { await pass.restore() } }.disabled(pass.busy)
+        if pass.busy { ProgressView() }
+        if let message = pass.message { Text(message).font(.footnote) }
+      }
       Divider()
-      Button("Move & Buy Pass") { state.showPass = true }
-      Button("Restore purchases") { Task { await pass.restore() } }.disabled(pass.busy)
-      if pass.busy { ProgressView() }
-      if let message = pass.message { Text(message).font(.footnote) }
-      Divider()
-      Text("Camera measurements are processed on this device. No account is needed.").foregroundStyle(Ink.muted)
+      Text("Free, offline, no account and no ads. Camera measurements stay on this device.").foregroundStyle(Ink.muted)
       Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!)
-      Text("Will It Fit · 0.2.0").font(.footnote).foregroundStyle(Ink.muted)
+      Text("Will It Fit · \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+        .font(.footnote).foregroundStyle(Ink.muted)
     }.navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
   }
 }

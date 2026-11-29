@@ -1,0 +1,41 @@
+name: iOS
+
+# The iOS app: core package tests, then the app built and its full test suite run on a simulator.
+# No signing, no secrets, no upload.
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Core package tests
+        run: swift test --package-path WillItFitCore
+      - name: Generate the project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build and test on a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in sorted(d.items(), reverse=True) if 'iOS' in r for x in l if x['name'].startswith('iPhone')))")
+          echo "Simulator $UDID"
+          set -o pipefail
+          xcodebuild test -scheme WillItFit -destination "id=$UDID" \
+            CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" | tail -n 120

@@ -24,8 +24,12 @@ import WillItFitAppModel
     }
     check.importItem(item); path = [.check]; showPass = false
   }
+  func open(_ preset: Preset) {
+    check.select(preset)
+    path.append(.check)
+  }
 }
-enum Route: Hashable { case check, boot, measure, settings }
+enum Route: Hashable { case check, measure, settings }
 
 @main struct WillItFitApp: App {
   @State private var state = AppState()
@@ -35,9 +39,9 @@ enum Route: Hashable { case check, boot, measure, settings }
     WindowGroup {
       RootView().environment(state).environment(pass)
         .tint(Ink.action)
-        .task { await pass.load() }
+        .task { if Premium.on { await pass.load() } }
         .onChange(of: scenePhase) { _, phase in
-          if phase == .active { Task { await pass.refresh() } }
+          if phase == .active, Premium.on { Task { await pass.refresh() } }
         }
         .onOpenURL { state.receive($0) }
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
@@ -56,7 +60,6 @@ struct RootView: View {
         .navigationDestination(for: Route.self) { route in
           switch route {
           case .check: CheckView()
-          case .boot: BootView()
           case .measure: MeasureView()
           case .settings: SettingsView()
           }

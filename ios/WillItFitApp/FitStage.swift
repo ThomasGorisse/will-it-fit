@@ -1,0 +1,498 @@
+import SwiftUI
+import RealityKit
+import Combine
+import WillItFitCore
+import WillItFitAppModel
+
+/// What the stage shows: the object, the space it goes into and the core's answer.
+enum StageContent: Equatable {
+  case door(Dimensions, Door, DoorVerdict)
+  case boot(Dimensions, Boot, BootVerdict)
+  case lift(Dimensions, Lift, LiftVerdict)
+}
+
+/// The 3D stage above the sheet, as on Android: the object at its real size, carried the way the
+/// core says, through a doorway, into a car boot or a lift cabin. Drag orbits, pinch zooms,
+/// Recenter returns to the framed view.
+@MainActor final class StageHandle: ObservableObject {
+  weak var view: ARView?
+  var recenter: () -> Void = {}
+  /// Holds the object in the doorway (or against the frame) for a picture.
+  var hold: (Bool) -> Void = { _ in }
+  @Published var moved = false
+  func snapshot() async -> UIImage? {
+    guard let view else { return nil }
+    hold(true)
+    try? await Task.sleep(nanoseconds: 120_000_000)
+    return await withCheckedContinuation { continuation in
+      view.snapshot(saveToHDR: false) { image in
+        Task { @MainActor in self.hold(false); continuation.resume(returning: image) }
+      }
+    }
+  }
+}
+
+struct FitStage: View {
+  let content: StageContent
+  @ObservedObject var handle: StageHandle
+  var body: some View {
+    ZStack(alignment: .bottomTrailing) {
+      StageView(content: content, handle: handle)
+        .accessibilityLabel("3D view of the object and the space. Drag to orbit, pinch to zoom.")
+      if handle.moved {
+        Button { handle.recenter() } label: {
+          Label("Recenter", systemImage: "scope").font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 14).padding(.vertical, 9)
+            .background(.regularMaterial, in: Capsule())
+        }
+        .foregroundStyle(Ink.action).padding(14).accessibilityIdentifier("recenter")
+        .transition(.opacity)
+      }
+    }
+    .animation(.easeOut(duration: 0.2), value: handle.moved)
+  }
+}
+
+private struct StageView: UIViewRepresentable {
+  let content: StageContent
+  let handle: StageHandle
+  @Environment(\.colorScheme) private var colorScheme
+  func makeCoordinator() -> StageCoordinator { StageCoordinator(handle: handle) }
+  func makeUIView(context: Context) -> ARView {
+    let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+    view.renderOptions.insert(.disableMotionBlur)
+    context.coordinator.attach(view)
+    return view
+  }
+  func updateUIView(_ view: ARView, context: Context) {
+    handle.view = view
+    context.coordinator.show(content, dark: colorScheme == .dark)
+  }
+  static func dismantleUIView(_ view: ARView, coordinator: StageCoordinator) { coordinator.detach() }
+}
+
+// MARK: - Palette (Android RoomPalette.FitDay / FitNight)
+
+struct StagePalette {
+  let dark: Bool
+  var wall: UIColor { Ink.ui(dark ? 0x5A5D63 : 0xE9E6DE) }
+  var floor: UIColor { Ink.ui(dark ? 0x4A4C52 : 0xCFCBC2) }
+  var skirting: UIColor { Ink.ui(dark ? 0x6E7178 : 0xF4F3EF) }
+  var ground: UIColor { Ink.ui(dark ? 0x3A3C41 : 0xC9C6BE) }
+  var background: UIColor { Ink.ui(dark ? 0x111214 : 0xE9E6DE) }
+}
+
+func mat(_ color: UIColor, roughness: Float = 0.9, metallic: Bool = false) -> SimpleMaterial {
+  SimpleMaterial(color: color, roughness: .float(roughness), isMetallic: metallic)
+}
+
+/// Adds a box, centred on [position], to [parent].
+@discardableResult
+func cube(_ parent: Entity, _ size: SIMD3<Float>, _ position: SIMD3<Float>, _ material: SimpleMaterial) -> ModelEntity {
+  let entity = ModelEntity(mesh: .generateBox(size: size), materials: [material])
+  entity.position = position
+  parent.addChild(entity)
+  return entity
+}
+
+private func deg(_ d: Float) -> Float { d * .pi / 180 }
+
+// MARK: - Furniture
+
+enum Furniture {
+  private static var cache: [String: Entity] = [:]
+  static func file(_ dims: Dimensions) -> String {
+    switch dims.shape {
+    case .sofa: return dims.presetId == Preset.sofa2.id ? "sofa2" : "sofa3"
+    case .bed: return "bed"
+    case .wardrobe: return "wardrobe"
+    case .fridge: return "fridge"
+    case .washer: return "washer"
+    case .tv: return "tv"
+    case .bike: return "bike"
+    case .stroller: return "stroller"
+    case .box: return "box"
+    }
+  }
+  /// A bundled model (`Models/*.usdz`, converted from the Android GLBs made by
+  /// `tools/furniture/make_furniture.py`), or nil.
+  static func model(_ name: String) -> Entity? {
+    if let cached = cache[name] { return cached.clone(recursive: true) }
+    guard let url = Bundle.main.url(forResource: name, withExtension: "usdz"),
+      let entity = try? Entity.load(contentsOf: url) else { return nil }
+    cache[name] = entity
+    return entity.clone(recursive: true)
+  }
+  /// The object, bottom-centre on the origin, front toward +Z, stretched to exactly
+  /// width × height × depth.
+  static func entity(_ dims: Dimensions) -> Entity {
+    let w = dims.widthCm / 100, h = dims.heightCm / 100, d = dims.depthCm / 100
+    let holder = Entity()
+    if let model = model(file(dims)) {
+      let bounds = model.visualBounds(relativeTo: nil)
+      let e = bounds.extents
+      if e.x > 0.001, e.y > 0.001, e.z > 0.001 {
+        model.scale = [w / e.x, h / e.y, d / e.z]
+        let c = bounds.center
+        model.position = [-c.x * w / e.x, -bounds.min.y * h / e.y, -c.z * d / e.z]
+        holder.addChild(model)
+        return holder
+      }
+    }
+    // A plain parcel if a model is ever missing: never an empty floor.
+    cube(holder, [w, h, d], [0, h / 2, 0], mat(Ink.ui(0xC8A272), roughness: 0.85))
+    return holder
+  }
+  /// Carried as the core says: lifted by half its "up" side, turned about its own centre.
+  static func carried(_ dims: Dimensions, _ carry: Carry, yaw: Float = 0) -> Entity {
+    let outerYaw = Entity()
+    outerYaw.orientation = simd_quatf(angle: deg(yaw), axis: [0, 1, 0])
+    let outer = Entity()
+    switch carry {
+    case .uprightSideways, .onItsSideSideways, .onItsBackSideways:
+      outer.orientation = simd_quatf(angle: deg(90), axis: [0, 1, 0])
+    default: break
+    }
+    let inner = Entity()
+    switch carry {
+    case .onItsSide, .onItsSideSideways: inner.orientation = simd_quatf(angle: deg(90), axis: [0, 0, 1])
+    case .onItsBack, .onItsBackSideways: inner.orientation = simd_quatf(angle: deg(-90), axis: [1, 0, 0])
+    default: break
+    }
+    let object = entity(dims)
+    object.position = [0, -dims.heightCm / 200, 0]
+    inner.addChild(object); outer.addChild(inner); outerYaw.addChild(outer)
+    return outerYaw
+  }
+  static func shadow(_ parent: Entity, footprint: SIMD2<Float>, at position: SIMD3<Float>, dark: Bool) {
+    // A soft dark pool where the object meets the floor: it stands, it does not hover.
+    let pool = mat(UIColor(white: 0, alpha: dark ? 0.35 : 0.18), roughness: 1)
+    cube(parent, [footprint.x + 0.08, 0.001, footprint.y + 0.08], position + [0, 0.002, 0], pool)
+  }
+}
+
+// MARK: - Coordinator
+
+@MainActor final class StageCoordinator: NSObject {
+  let handle: StageHandle
+  weak var view: ARView?
+  private var camera = PerspectiveCamera()
+  private var homeYaw: Float = 0, homePitch: Float = 0, homeDistance: Float = 4
+  private var yaw: Float = 0, pitch: Float = 0, distance: Float = 4
+  private var target = SIMD3<Float>(0, 0.5, 0)
+  private var shown: StageContent?
+  private var shownDark: Bool?
+  private var update: Cancellable?
+  private var mover: Entity?
+  private var path: (start: Float, end: Float, fits: Bool, contact: Float)?
+  private var clock: TimeInterval = 0
+  private var holding = false
+  private var lastSize: CGSize = .zero
+
+  init(handle: StageHandle) { self.handle = handle }
+
+  func attach(_ view: ARView) {
+    self.view = view
+    handle.view = view
+    handle.recenter = { [weak self] in self?.recenter() }
+    handle.hold = { [weak self] in self?.holding = $0; self?.tick(0) }
+    let pan = UIPanGestureRecognizer(target: self, action: #selector(pan(_:)))
+    let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinch(_:)))
+    view.addGestureRecognizer(pan); view.addGestureRecognizer(pinch)
+    update = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
+      MainActor.assumeIsolated { self?.tick(event.deltaTime) }
+    }
+  }
+  func detach() { update?.cancel(); update = nil }
+
+  func show(_ content: StageContent, dark: Bool) {
+    guard let view else { return }
+    let sizeChanged = view.bounds.size != lastSize
+    guard shown != content || shownDark != dark || sizeChanged else { return }
+    let reframe = shown != content || sizeChanged
+    shown = content; shownDark = dark; lastSize = view.bounds.size
+    view.scene.anchors.removeAll()
+    let palette = StagePalette(dark: dark)
+    view.environment.background = .color(palette.background)
+    let anchor = AnchorEntity(world: .zero)
+    let bounds: (center: SIMD3<Float>, half: SIMD3<Float>)
+    mover = nil; path = nil
+    switch content {
+    case let .door(dims, door, verdict): bounds = buildDoor(anchor, dims, door, verdict, palette)
+    case let .boot(dims, boot, verdict): bounds = buildBoot(anchor, dims, boot, verdict, palette)
+    case let .lift(dims, lift, verdict): bounds = buildLift(anchor, dims, lift, verdict, palette)
+    }
+    // A low sun from the front right that throws the object's shadow on the floor; warm at night.
+    let sun = DirectionalLight()
+    sun.light.intensity = dark ? 1400 : 3200
+    sun.light.color = dark ? UIColor(red: 1, green: 0.86, blue: 0.7, alpha: 1) : .white
+    sun.shadow = DirectionalLightComponent.Shadow(maximumDistance: 12, depthBias: 2)
+    sun.look(at: .zero, from: [3.3, 4.2, 2.7], relativeTo: nil)
+    anchor.addChild(sun)
+    let fill = DirectionalLight()
+    fill.light.intensity = dark ? 300 : 900
+    fill.look(at: .zero, from: [-3, 2, 4], relativeTo: nil)
+    anchor.addChild(fill)
+    camera = PerspectiveCamera()
+    camera.camera.fieldOfViewInDegrees = Self.verticalFov
+    anchor.addChild(camera)
+    view.scene.addAnchor(anchor)
+    if reframe { frame(bounds) }
+    applyCamera()
+  }
+
+  // Android's DEFAULT_FOCAL_LENGTH_MM = 28 on a 24 mm-high frame.
+  static let verticalFov: Float = 2 * atan(12 / 28) * 180 / .pi
+  /// Front-right and above, a three-quarter view down into the space (Android VIEW_DIRECTION).
+  static let viewDirection = simd_normalize(SIMD3<Float>(-0.42, -0.42, -0.8))
+
+  private func frame(_ b: (center: SIMD3<Float>, half: SIMD3<Float>)) {
+    target = b.center
+    let dir = Self.viewDirection
+    homeYaw = atan2(-dir.x, -dir.z)
+    homePitch = asin(-dir.y)
+    let size = view?.bounds.size ?? CGSize(width: 390, height: 360)
+    let aspect = Float(max(size.width, 1) / max(size.height, 1))
+    let vHalf = Self.verticalFov * .pi / 360
+    let hHalf = atan(tan(vHalf) * aspect)
+    // Fit every corner of the box inside 88 % of the width and 78 % of the height.
+    let back = -dir
+    let right = simd_normalize(simd_cross([0, 1, 0], back))
+    let up = simd_cross(back, right)
+    var needed: Float = 0.5
+    for sx in [-1, 1] as [Float] { for sy in [-1, 1] as [Float] { for sz in [-1, 1] as [Float] {
+      let p = SIMD3<Float>(sx, sy, sz) * b.half
+      let x = abs(simd_dot(p, right)), y = abs(simd_dot(p, up)), z = simd_dot(p, back)
+      needed = max(needed, x / (tan(hHalf) * 0.88) + z, y / (tan(vHalf) * 0.78) + z)
+    } } }
+    homeDistance = needed
+    recenter()
+  }
+  func recenter() {
+    yaw = homeYaw; pitch = homePitch; distance = homeDistance
+    handle.moved = false
+    applyCamera()
+  }
+  private func applyCamera() {
+    let offset = SIMD3<Float>(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * distance
+    camera.look(at: target, from: target + offset, relativeTo: nil)
+  }
+  @objc private func pan(_ g: UIPanGestureRecognizer) {
+    let t = g.translation(in: g.view)
+    yaw -= Float(t.x) * 0.008
+    pitch = min(1.35, max(0.04, pitch + Float(t.y) * 0.006))
+    g.setTranslation(.zero, in: g.view)
+    handle.moved = true
+    applyCamera()
+  }
+  @objc private func pinch(_ g: UIPinchGestureRecognizer) {
+    distance = min(homeDistance * 3, max(homeDistance * 0.35, distance / Float(g.scale)))
+    g.scale = 1
+    handle.moved = true
+    applyCamera()
+  }
+
+  // The door loop, as on Android: wait, carry to the doorway, a beat framed by it, through,
+  // back. A miss stops against the frame.
+  private func tick(_ dt: TimeInterval) {
+    guard let mover, let path else { return }
+    clock = (clock + dt).truncatingRemainder(dividingBy: 5.6)
+    let t = Float(clock)
+    func ease(_ x: Float) -> Float { x * x * (3 - 2 * x) }
+    func seg(_ a: Float, _ b: Float) -> Float { ease(min(1, max(0, (t - a) / (b - a)))) }
+    var progress: Float
+    if path.fits {
+      if t < 0.7 { progress = 0 } else if t < 2.1 { progress = 0.5 * seg(0.7, 2.1) }
+      else if t < 3.1 { progress = 0.5 } else if t < 4.2 { progress = 0.5 + 0.5 * seg(3.1, 4.2) }
+      else if t < 4.8 { progress = 1 } else { progress = 1 - seg(4.8, 5.6) }
+    } else {
+      if t < 0.7 { progress = 0 } else if t < 3.0 { progress = seg(0.7, 3.0) }
+      else if t < 4.3 { progress = 1 } else { progress = 1 - seg(4.3, 5.6) }
+    }
+    if holding { progress = path.fits ? 0.5 : 1 }
+    let z = path.fits ? path.start + (path.end - path.start) * progress
+      : path.start + (path.contact - path.start) * progress
+    mover.position.z = z
+  }
+
+  // MARK: Door
+
+  private static let wallT: Float = 0.12
+  private static let startGap: Float = 0.55
+
+  private func buildDoor(_ root: Entity, _ dims: Dimensions, _ door: Door, _ v: DoorVerdict,
+                         _ p: StagePalette) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
+    let across = dims.side(v.carry.across) / 100, up = dims.side(v.carry.up) / 100
+    let along = dims.side(v.carry.along) / 100
+    let dw = door.widthCm / 100, dh = door.heightCm / 100
+    let t = Self.wallT
+    let wall = mat(p.wall, roughness: 0.95), floor = mat(p.floor, roughness: 0.6)
+    let frame = mat(Ink.ui(0xF4F1EC), roughness: 0.45), skirting = mat(p.skirting, roughness: 0.6)
+    let leaf = mat(Ink.ui(0xEDE8E0), roughness: 0.5), brass = mat(Ink.ui(0xB89A62), roughness: 0.35, metallic: true)
+    let oak = mat(Ink.ui(0xD3AE80), roughness: 0.55)
+    cube(root, [60, 0.04, 60], [0, -0.021, 0], floor)
+    if let parquet = Furniture.model(p.dark ? "floor_night" : "floor") {
+      parquet.position = [0, 0.001, 1.2]
+      root.addChild(parquet)
+      for i in -3...1 { for j in 0...1 where !(i == 0 && j == 0) {
+        let copy = parquet.clone(recursive: true)
+        copy.position = [Float(i) * 6.5, 0.001, 1.2 + Float(j) * 6]
+        root.addChild(copy)
+      } }
+    }
+    let wallW: Float = 16, wallH = max(4.5, dh + 0.4), half = dw / 2
+    cube(root, [wallW, wallH, t], [0, wallH / 2, -3.6], wall)
+    let sideW = wallW / 2 - half
+    cube(root, [sideW, wallH, t], [-(half + sideW / 2), wallH / 2, 0], wall)
+    cube(root, [sideW, wallH, t], [half + sideW / 2, wallH / 2, 0], wall)
+    cube(root, [dw, wallH - dh, t], [0, dh + (wallH - dh) / 2, 0], wall)
+    cube(root, [60, 12, t], [0, wallH + 6, 0], wall)
+    let cw: Float = 0.07
+    for face in [1, -1] as [Float] {
+      let z = face * (t / 2 + 0.009)
+      cube(root, [cw, dh + cw, 0.018], [-half - cw / 2, (dh + cw) / 2, z], frame)
+      cube(root, [cw, dh + cw, 0.018], [half + cw / 2, (dh + cw) / 2, z], frame)
+      cube(root, [dw + 2 * cw, cw, 0.018], [0, dh + cw / 2, z], frame)
+      let run = wallW / 2 - half - cw
+      cube(root, [run, 0.08, 0.014], [-(half + cw + run / 2), 0.04, face * (t / 2 + 0.007)], skirting)
+      cube(root, [run, 0.08, 0.014], [half + cw + run / 2, 0.04, face * (t / 2 + 0.007)], skirting)
+    }
+    cube(root, [0.002, dh, t], [-half + 0.001, dh / 2, 0], frame)
+    cube(root, [0.002, dh, t], [half - 0.001, dh / 2, 0], frame)
+    cube(root, [dw, 0.002, t], [0, dh - 0.001, 0], frame)
+    cube(root, [dw, 0.003, t + 0.02], [0, 0.0015, 0], oak)
+    // The door, hinged on the left jamb at the far face, open past square into the next room.
+    let hinge = Entity()
+    hinge.position = [-half - 0.005, 0, -t / 2]
+    hinge.orientation = simd_quatf(angle: deg(105), axis: [0, 1, 0])
+    root.addChild(hinge)
+    let leafW = dw - 0.02
+    cube(hinge, [leafW, dh - 0.01, 0.04], [leafW / 2, (dh - 0.01) / 2, -0.02], leaf)
+    for z in [0.012, -0.052] as [Float] {
+      // A lever handle on each face (a rounded bar: cylinders need iOS 18).
+      let handle = ModelEntity(mesh: .generateBox(size: [0.13, 0.018, 0.018], cornerRadius: 0.009), materials: [brass])
+      handle.position = [leafW - 0.07, 1.02, z]
+      hinge.addChild(handle)
+    }
+    cube(root, [0.08, 0.08, 0.01], [half + cw + 0.16, 1.1, t / 2 + 0.005], frame)
+    // The object, carried along the path.
+    let mover = Entity()
+    let object = Furniture.carried(dims, v.carry)
+    object.position = [0, up / 2, 0]
+    mover.addChild(object)
+    root.addChild(mover)
+    let start = along / 2 + Self.startGap
+    path = (start, -(along / 2 + 0.5), v.fits, t / 2 + along / 2 + 0.005)
+    mover.position.z = start
+    self.mover = mover
+    clock = 0
+    let halfW = max(dw / 2 + 0.06, across / 2), top = max(dh + 0.06, up)
+    let back = -(t / 2 + 0.015), front = along + Self.startGap
+    return ([0, top / 2, (front + back) / 2], [halfW, top / 2, (front - back) / 2])
+  }
+
+  // MARK: Boot
+
+  private func buildBoot(_ root: Entity, _ dims: Dimensions, _ bootIn: Boot, _ v: BootVerdict,
+                         _ p: StagePalette) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
+    let boot = bootIn.forVerdict(v)
+    let w = boot.widthCm / 100, h = boot.heightCm / 100, l = boot.lengthCm / 100
+    let ow = boot.openingWidthCm / 100, oh = boot.openingHeightCm / 100
+    let fp = bootFootprint(dims, v.carry, v.angleDeg)
+    let across = fp.0 / 100, up = dims.side(v.carry.up) / 100, along = fp.1 / 100
+    let interiorW = max(w + 0.24, ow), bodyW = max(interiorW + 0.12, ow + 0.24)
+    let trimH = min(h, oh) * 0.65, archH = min(0.24, trimH * 0.7)
+    let seatH = max(h, oh), hatchLength = oh * 0.9
+    let top = max(seatH + 0.18, oh + 0.14 + hatchLength * 0.42, up) + 0.06
+    let bottom: Float = -0.44
+    let halfW = max(bodyW, across) / 2 + 0.06
+    let outsideZ = 0.4 + along / 2
+    let front = max(hatchLength, v.fits ? 0.24 : outsideZ + along / 2)
+    let rear = l + seatH * (v.rearSeatsDown ? 1 : 0.18) + 0.12
+    let d = p.dark
+    let carpet = mat(Ink.ui(d ? 0x46423E : 0x625D57), roughness: 1)
+    let trim = mat(Ink.ui(d ? 0x403E3B : 0x4C4A47), roughness: 0.85)
+    let seats = mat(Ink.ui(d ? 0x363431 : 0x44413E), roughness: 1)
+    let body = mat(Ink.ui(d ? 0x9AA1A6 : 0xC4CBCF), roughness: 0.3, metallic: true)
+    let seal = mat(Ink.ui(d ? 0x191B1D : 0x2D3032), roughness: 0.95)
+    let ground = mat(p.ground, roughness: 0.95)
+    let glass = mat(Ink.ui(d ? 0x5F8797 : 0x7A9CA8).withAlphaComponent(0.4), roughness: 0.2)
+    cube(root, [interiorW, 0.04, l], [0, -0.02, -l / 2], carpet)
+    let span = max(40, (rear + front + bodyW + up) * 8)
+    cube(root, [span, span / 2, 0.1], [0, bottom + span / 4, -rear - 4], mat(p.wall, roughness: 0.95))
+    cube(root, [span, 0.04, span], [0, bottom - 0.02, -l / 2], ground)
+    cube(root, [bodyW, 0.4, l + 0.18], [0, -0.24, -l / 2 + 0.05], body)
+    cube(root, [bodyW, 0.08, 0.24], [0, -0.08, 0.08], body)
+    cube(root, [ow, 0.025, 0.18], [0, -0.0125, 0.055], trim)
+    let archW = (interiorW - w) / 2, pillarW = (bodyW - ow) / 2
+    for s in [-1, 1] as [Float] {
+      cube(root, [0.06, trimH, l], [s * (interiorW + 0.06) / 2, trimH / 2, -l / 2], trim)
+      if archW > 0.001 {
+        cube(root, [archW, archH, l * 0.55], [s * (w + archW) / 2, archH / 2, -l * 0.55], carpet)
+        cube(root, [archW * 0.75, 0.025, l * 0.43], [s * (interiorW / 2 - archW * 0.375), archH + 0.0125, -l * 0.55], trim)
+      }
+      cube(root, [pillarW, oh + 0.08, 0.12], [s * (ow + pillarW) / 2, (oh + 0.08) / 2, -0.035], body)
+      cube(root, [0.018, oh, 0.025], [s * (ow / 2 + 0.009), oh / 2, 0.035], seal)
+      cube(root, [0.07, 0.035, l], [s * (interiorW / 2 + 0.01), trimH, -l / 2], body)
+      cube(root, [0.018, 0.018, l], [s * (interiorW / 2 - 0.009), h + 0.009, -l / 2], trim)
+    }
+    cube(root, [ow, 0.08, 0.12], [0, oh + 0.04, -0.035], body)
+    cube(root, [ow, 0.018, 0.025], [0, oh + 0.009, 0.035], seal)
+    // Raised tailgate: hinge above the opening, frame and translucent glass toward the viewer.
+    let hatch = Entity()
+    hatch.position = [0, oh + 0.1, -0.035]
+    hatch.orientation = simd_quatf(angle: deg(-25), axis: [1, 0, 0])
+    root.addChild(hatch)
+    for s in [-1, 1] as [Float] { cube(hatch, [0.055, 0.035, hatchLength], [s * (ow + 0.055) / 2, 0, hatchLength / 2], body) }
+    for z in [0, hatchLength] { cube(hatch, [ow + 0.11, 0.04, 0.055], [0, 0, z], body) }
+    cube(hatch, [ow, 0.012, hatchLength * 0.75], [0, 0, hatchLength * 0.48], glass)
+    // Split seat backs and headrests close the far end; folded flat when the verdict needs them.
+    let seatPivot = Entity()
+    seatPivot.position = [0, 0, -l - 0.05]
+    seatPivot.orientation = simd_quatf(angle: deg(v.rearSeatsDown ? -85 : -10), axis: [1, 0, 0])
+    root.addChild(seatPivot)
+    for s in [-1, 1] as [Float] {
+      cube(seatPivot, [interiorW / 2 - 0.012, seatH, 0.08], [s * interiorW / 4, seatH / 2, 0], seats)
+      cube(seatPivot, [interiorW * 0.22, 0.14, 0.09], [s * interiorW / 4, seatH + 0.06, -0.015], seats)
+    }
+    cube(root, [interiorW, 0.018, 0.025], [0, h + 0.009, -l * 0.12], trim)
+    cube(root, [interiorW, 0.018, 0.025], [0, h + 0.009, -l + 0.0125], trim)
+    // Inside when it fits; otherwise waiting on the ground behind the car, the way it would go in.
+    let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg)
+    object.position = v.fits ? [0, up / 2, -l / 2] : [0, bottom + up / 2, outsideZ]
+    root.addChild(object)
+    return ([0, (top + bottom) / 2, (front - rear) / 2], [halfW, (top - bottom) / 2, (front + rear) / 2 + 0.06])
+  }
+
+  // MARK: Lift
+
+  private func buildLift(_ root: Entity, _ dims: Dimensions, _ lift: Lift, _ v: LiftVerdict,
+                         _ p: StagePalette) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
+    let w = lift.cabinWidthCm / 100, d = lift.cabinDepthCm / 100, h = lift.cabinHeightCm / 100
+    let ow = lift.doorWidthCm / 100, oh = lift.doorHeightCm / 100
+    let up = dims.side(v.carry.up) / 100, across = dims.side(v.carry.across) / 100
+    let along = dims.side(v.carry.along) / 100
+    let a = v.angleDeg * .pi / 180
+    let fw = across * cos(a) + along * sin(a), fd = across * sin(a) + along * cos(a)
+    let outsideZ = fd / 2 + 0.08
+    let front: Float = v.fits ? 0.1 : fd + 0.08
+    let steel = mat(Ink.ui(p.dark ? 0x888A88 : 0xCDD0CB), roughness: 0.6, metallic: true)
+    let floor = mat(p.floor, roughness: 0.95)
+    cube(root, [40, 0.04, 40], [0, -0.06, 0], floor)
+    cube(root, [40, 20, 0.1], [0, 9, -d - 2], mat(p.wall, roughness: 1))
+    cube(root, [w, 0.04, d], [0, -0.02, -d / 2], mat(Ink.ui(p.dark ? 0x3A3C41 : 0x9C988F), roughness: 0.9))
+    cube(root, [w + 0.08, h, 0.04], [0, h / 2, -d - 0.02], steel)
+    for s in [-1, 1] as [Float] {
+      cube(root, [0.04, h, d], [s * (w / 2 + 0.02), h / 2, -d / 2], steel)
+      // The landing doors, slid open beside the opening.
+      cube(root, [ow / 2, oh, 0.06], [s * ow * 0.75, oh / 2, 0.03], steel)
+    }
+    cube(root, [ow + 0.12, 0.08, 0.1], [0, oh + 0.04, 0], steel)
+    let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg)
+    object.position = v.fits ? [0, up / 2, -d / 2] : [0, up / 2 - 0.04, outsideZ]
+    root.addChild(object)
+    let halfW = max(w / 2 + 0.1, fw / 2 + 0.05, ow * 1.0)
+    let top = max(h, up) + 0.1
+    return ([0, top / 2, (front - d) / 2], [halfW, top / 2, (front + d) / 2 + 0.05])
+  }
+}
