@@ -1,3 +1,4 @@
+• Die Prüfung berücksichtigt jetzt auch den Weg in die Kabine. Eingegebene Einheiten und geteilte Maße in Fuß und Zoll werden korrekt gelesen.
 • Kofferraum in 3D prüfen: 20 Fahrzeugprofile, darunter beliebte Modelle. Gemessene und geschätzte Maße sind klar gekennzeichnet.
 • Prüfen, ob der Gegenstand gerade, diagonal oder mit umgeklappten Rücksitzen passt.
 • Eine Karte mit Fahrzeug, Maßen und Ergebnis mit einem Tippen teilen.

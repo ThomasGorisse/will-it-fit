@@ -31,7 +31,7 @@ data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Flo
  * Null when no side between [Dimensions.MIN_CM] and [Dimensions.MAX_CM] is found.
  */
 fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
-    val tokens = tokenize(text)
+    val tokens = tokenize(text) ?: return null
     val chains = chains(tokens)
     val order = orderHint(tokens)
     val sides = arrayOfNulls<Float>(3)
@@ -103,7 +103,7 @@ private val TIMES_WORDS = setOf("x", "by")
 /** Small words between a size and its name, skipped: "83 cm de haut", "Largeur de 223 cm". */
 private val FILLERS = setOf("de", "di", "of", "em")
 
-private fun tokenize(text: String): List<Token> {
+private fun tokenize(text: String): List<Token>? {
     val s = Normalizer.normalize(text, Normalizer.Form.NFD)
         .replace(Regex("\\p{Mn}+"), "")
         .lowercase()
@@ -135,10 +135,28 @@ private fun tokenize(text: String): List<Token> {
                 word(s.substring(i, j), followedByDigit = j < s.length && s[j].isDigit(), out)
                 i = j
             }
+            c == '\'' || c == '’' || c == '′' -> { out += Token.Per(30.48f); i++ }
             c == '"' -> { out += Token.Per(LengthUnit.CM_PER_INCH); i++ }
             c.isWhitespace() || c == ':' || c == '=' || c == '.' || c == '(' || c == ')' -> i++
             else -> { out += Token.Other; i++ }
         }
+    }
+    // Collapse feet and inches before either chains or named sides can start at the inch part.
+    var k = 0
+    while (k + 2 < out.size) {
+        val feet = out[k] as? Token.Num
+        if (feet != null && out[k + 1] == Token.Per(30.48f)) {
+            var next = k + 2
+            while (out.getOrNull(next) == Token.Other) next++
+            val inches = out.getOrNull(next) as? Token.Num
+            if (inches != null) {
+                if (next != k + 2 || !inches.value.isFinite() ||
+                    out.getOrNull(next + 1) != Token.Per(LengthUnit.CM_PER_INCH)) return null
+                out[k] = Token.Num(feet.value * 12f + inches.value)
+                out.subList(k + 1, k + 3).clear()
+            }
+        }
+        k++
     }
     return out
 }
@@ -157,11 +175,11 @@ private val MARKED_THOUSANDS_MM = Regex("(\\d{1,3})[.,](\\d{3}) ?mm\\b")
 private fun number(s: String, start: Int): Pair<Float, Int> {
     MIXED_FRACTION.matchAt(s, start)?.let { m ->
         val (whole, top, bottom) = m.destructured
-        return whole.toFloat() + top.toFloat() / bottom.toFloat().coerceAtLeast(1f) to m.range.last + 1
+        return whole.toFloat() + top.toFloat() / bottom.toFloat() to m.range.last + 1
     }
     FRACTION.matchAt(s, start)?.let { m ->
         val (top, bottom) = m.destructured
-        return top.toFloat() / bottom.toFloat().coerceAtLeast(1f) to m.range.last + 1
+        return top.toFloat() / bottom.toFloat() to m.range.last + 1
     }
     // "1 200 x 600 x 750 mm": a space between thousands.
     SPACED_THOUSANDS.matchAt(s, start)?.let { m ->
@@ -227,7 +245,9 @@ private fun chains(tokens: List<Token>): List<List<Item>> {
         }
         // Bare numbers with nothing to say they are sizes ("2 x 3-seat") are not taken.
         val bare = chain.all { it.cmPer == null && it.role == null } && chain.any { it.value < 10f }
-        if (chain.size in 2..3 && !bare) { found += chain; i = j } else i++
+        // A dangling separator belongs to a broken chain; do not salvage its tail as W × D.
+        val complete = tokens.getOrNull(i - 1) != Token.Times && tokens.getOrNull(j - 1) != Token.Times
+        if (chain.size in 2..3 && !bare && complete) { found += chain; i = j } else i++
     }
     return found
 }

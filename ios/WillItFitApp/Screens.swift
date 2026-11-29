@@ -236,7 +236,7 @@ struct CheckView: View {
     switch state.check.space {
     case .door: return "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles."
     case .hall: return "Wall to wall at the narrowest point. Turning through a door? Enter its width as Width after turn. Carried level, without tilting."
-    case .lift: return "Door and cabin, inside the rails. The object stands in the cabin; it is not tilted in the doorway."
+    case .lift: return "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway."
     case .boot: return "Catalogue sizes include estimates. Check your model year, trim and the narrowest point of the opening."
     }
   }
@@ -267,6 +267,17 @@ struct CheckView: View {
   }
 }
 
+extension VerdictTone {
+  /// A cross for no, a check for yes, and an exclamation for the lift entrance to check.
+  var symbol: String {
+    switch self {
+    case .fails: return "xmark.circle"
+    case .checkEntry: return "exclamationmark.circle"
+    case .fits, .tight: return "checkmark.circle"
+    }
+  }
+}
+
 extension Space {
   var short: String {
     switch self { case .door: return "Door"; case .hall: return "Hall"; case .lift: return "Lift"; case .boot: return "Boot" }
@@ -278,7 +289,7 @@ struct AnswerView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Image(systemName: answer.tone == .fails ? "xmark.circle" : "checkmark.circle")
+        Image(systemName: answer.tone.symbol)
           .font(.title.weight(.medium)).foregroundStyle(Ink.verdict(answer.tone))
         Text(answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
       }

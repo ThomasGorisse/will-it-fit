@@ -19,6 +19,19 @@ final class DimensionsTest: XCTestCase {
     eq(87.63, parseLength("34.5\"", .inch)!, 0.01)
   }
 
+  // Kotlin: written units keep their verdict when the field is reparsed
+  func testWrittenUnitsKeepTheirVerdictWhenTheFieldIsReparsed() throws {
+    for unit in LengthUnit.allCases {
+      let inches = try XCTUnwrap(parseUsableLength("34\"", unit))
+      let cm = try XCTUnwrap(parseUsableLength("80 cm", unit))
+      eq(86.36, inches, 0.001)
+      eq(inches, parseLength("34 in", unit))
+      eq(80, cm)
+      XCTAssertFalse(checkDoor(D(inches, 110, 120), O(82, 200)).fits)
+      XCTAssertTrue(checkDoor(D(cm, 110, 120), O(82, 200)).fits)
+    }
+  }
+
   // Kotlin: refuses what is not a positive length
   func testRefusesWhatIsNotAPositiveLength() {
     for text in ["", " ", "abc", "-3", "0", "1.2.3", "12a", ","] {

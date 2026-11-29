@@ -213,11 +213,14 @@
     <string name="lift_opening">Abertura da porta</string>
     <string name="lift_inside">Interior da cabine</string>
     <string name="lift_depth">Profundidade</string>
-    <string name="lift_help">Meça a abertura livre e a cabine útil. Passagem reta e depois giro no piso; a manobra de entrada não é simulada.</string>
+    <string name="lift_help">Meça o vão livre da porta e o espaço interno da cabine. O cálculo considera um hall livre e o objeto transportado sem inclinação.</string>
     <string name="lift_example_help">Usando um elevador típico até você informar suas medidas</string>
     <string name="lift_margin_over">%1$s a mais · %2$s</string>
     <string name="lift_limit_door_width">largura da porta</string>
     <string name="lift_limit_door_height">altura da porta</string>
+    <string name="lift_check_entry">Confira a entrada do elevador</string>
+    <string name="lift_inside_only">O objeto cabe na cabine. Confira se há espaço para manobrar ao passar pela porta.</string>
+    <string name="lift_limit_entry">espaço de manobra</string>
     <string name="lift_limit_floor">piso da cabine</string>
     <string name="lift_limit_height">altura da cabine</string>
     <string name="lift_diagonally">na diagonal</string>

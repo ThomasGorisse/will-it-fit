@@ -52,17 +52,22 @@ public struct LengthInput: Equatable, Sendable {
   }
 }
 
-public enum VerdictTone: Equatable, Sendable { case fits, tight, fails }
+public enum VerdictTone: Equatable, Sendable { case fits, tight, fails, checkEntry }
 public struct VerdictPresentation: Equatable, Sendable {
   public let tone: VerdictTone
   public let marginCm: Float
   public let carry: Carry
   public let detail: String
   public var headline: String {
-    switch tone { case .fits: return "It fits."; case .tight: return "A tight fit."; case .fails: return "It won’t fit." }
+    switch tone {
+    case .fits: return "It fits."
+    case .tight: return "A tight fit."
+    case .fails: return "It won’t fit."
+    case .checkEntry: return "Check the lift entrance."
+    }
   }
-  public init(fits: Bool, marginCm: Float, carry: Carry, detail: String) {
-    tone = !fits ? .fails : marginCm < DoorVerdict.tightCm ? .tight : .fits
+  public init(fits: Bool, marginCm: Float, carry: Carry, detail: String, checkEntry: Bool = false) {
+    tone = checkEntry ? .checkEntry : !fits ? .fails : marginCm < DoorVerdict.tightCm ? .tight : .fits
     self.marginCm = marginCm; self.carry = carry; self.detail = detail
   }
 }
@@ -125,8 +130,10 @@ public struct CheckViewModel: Sendable {
     case .lift:
       let v = checkLift(object, Lift(doorWidthCm: n(.liftDoorWidth), doorHeightCm: n(.liftDoorHeight),
         cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)))
+      let checkEntry = !v.fits && v.limit == .entry
       return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry,
-        detail: v.carry.title + (v.diagonal ? " · Floor diagonal" : ""))
+        detail: checkEntry ? "It fits inside the cabin. Check the space to manoeuvre through the door." :
+          v.carry.title + (v.diagonal ? " · Floor diagonal" : ""), checkEntry: checkEntry)
     case .boot:
       let v = checkCarBoot(object, car.boot)
       return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry,

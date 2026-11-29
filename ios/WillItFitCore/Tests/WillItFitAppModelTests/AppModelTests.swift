@@ -9,6 +9,20 @@ final class AppModelTests: XCTestCase {
     XCTAssertEqual(VerdictPresentation(fits: true, marginCm: 0, carry: .upright, detail: "").tone, .tight)
     XCTAssertEqual(VerdictPresentation(fits: false, marginCm: -1, carry: .upright, detail: "").tone, .fails)
   }
+  func testLiftEntryHeadlineSurvivesAUnitSwitch() {
+    var model = CheckViewModel(unit: .inch)
+    model.space = .lift
+    model.edit(.objectWidth, text: "200 cm")
+    model.setCm(.objectDepth, 78)
+    model.setCm(.objectHeight, 190)
+    model.setCm(.liftDoorWidth, 82)
+    model.setCm(.liftWidth, 205)
+    model.setCm(.liftDepth, 90)
+    XCTAssertEqual(model.verdict?.tone, .checkEntry)
+    model.setUnit(.cm)
+    XCTAssertEqual(model.inputs[.objectWidth]?.text, "200")
+    XCTAssertEqual(model.verdict?.tone, .checkEntry)
+  }
   func testEverySpaceUsesCoreVerdict() throws {
     var model = CheckViewModel()
     model.select(.washer)

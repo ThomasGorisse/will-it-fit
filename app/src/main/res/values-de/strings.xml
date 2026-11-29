@@ -213,11 +213,14 @@
     <string name="lift_opening">Türöffnung</string>
     <string name="lift_inside">Innenraum der Kabine</string>
     <string name="lift_depth">Tiefe</string>
-    <string name="lift_help">Lichte Türöffnung und nutzbare Kabine messen. Gerade durch die Tür, dann auf dem Boden gedreht; das Einfahren wird nicht simuliert.</string>
+    <string name="lift_help">Miss die lichte Türöffnung und den Innenraum der Kabine. Die Prüfung setzt einen freien Vorraum voraus und geht davon aus, dass der Gegenstand beim Tragen nicht gekippt wird.</string>
     <string name="lift_example_help">Bis zu deinen Maßen wird ein typischer Aufzug verwendet</string>
     <string name="lift_margin_over">%1$s zu groß · %2$s</string>
     <string name="lift_limit_door_width">Türbreite</string>
     <string name="lift_limit_door_height">Türhöhe</string>
+    <string name="lift_check_entry">Einfahrt in den Aufzug prüfen</string>
+    <string name="lift_inside_only">Der Gegenstand passt in die Kabine. Prüfe, ob genug Platz zum Hineinmanövrieren ist.</string>
+    <string name="lift_limit_entry">Platz zum Manövrieren</string>
     <string name="lift_limit_floor">Kabinenboden</string>
     <string name="lift_limit_height">Kabinenhöhe</string>
     <string name="lift_diagonally">diagonal</string>

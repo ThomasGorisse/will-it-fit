@@ -55,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -107,6 +108,7 @@ fun HomeScreen(
     var fieldsValid by remember { mutableStateOf(true) }
     val dark = isSystemInDarkTheme()
     val scheme = MaterialTheme.colorScheme
+    val studio = StudioTheme.colors
     // Short phones (5", 16:9, or a big font) keep at least half the screen for the room.
     val compact = configuration.screenHeightDp < 760
     val buttonHeight = if (compact) 48.dp else 52.dp
@@ -116,8 +118,9 @@ fun HomeScreen(
             unit = unit,
             accent = FurnitureTeal,
             palette = if (dark) RoomPalette.Night else RoomPalette.Day,
-            labelText = Color(0xFF1C1B1F),
-            labelBackground = Color(0xF2FFFFFF),
+            // The tags read like the studio's cards: the theme's surface and text, light or dark.
+            labelText = studio.text,
+            labelBackground = studio.surface.copy(alpha = 0.95f),
             modifier = Modifier.fillMaxSize(),
             // SceneView resolves end padding with the layout direction and centres the camera
             // in the space beside the pane. Bottom sheets keep the phone's existing framing.
@@ -125,7 +128,7 @@ fun HomeScreen(
                 bottom = (with(density) { sheetPx.toDp() } - 28.dp).coerceAtLeast(0.dp),
             ),
         )
-        Surface(
+        StudioSheet(
             // The pane fills a wide window's end edge; smaller windows keep the bottom sheet.
             // With very large text the content still scrolls clear of the system bars.
             modifier = if (sidePane) {
@@ -134,15 +137,15 @@ fun HomeScreen(
                 Modifier.align(Alignment.BottomCenter).statusBarsPadding().formWidth()
                     .fillMaxWidth().onSizeChanged { sheetPx = it.height }
             },
-            color = scheme.surfaceContainerLow,
-            shape = if (sidePane) RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp)
-            else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            shape = if (sidePane) SidePaneShape else StudioTokens.Shape.top(),
         ) {
             Column(
                 Modifier.then(if (sidePane) Modifier.statusBarsPadding() else Modifier)
                     .verticalScroll(rememberScrollState()).navigationBarsPadding()
-                    .padding(top = if (compact) 12.dp else 16.dp, bottom = 12.dp),
+                    .padding(bottom = 12.dp),
             ) {
+                if (!sidePane) SheetHandle()
+                Spacer(Modifier.height(if (sidePane) 16.dp else if (compact) 4.dp else 8.dp))
                 Row(
                     Modifier.padding(start = 24.dp, end = 12.dp).fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -150,7 +153,7 @@ fun HomeScreen(
                     Column(Modifier.weight(1f)) {
                         Text(
                             stringResource(R.string.home_title),
-                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.titleLarge,
                         )
                         Text(
                             text = when (dims.source) {
@@ -210,34 +213,23 @@ fun HomeScreen(
                     Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
+                    // One primary answer; the door is the secondary one (stone, hairline).
+                    StudioPrimaryButton(
+                        text = stringResource(R.string.action_ar),
                         onClick = onAr,
                         enabled = arAvailable && dims.isValid && fieldsValid,
-                        // A minimum, not a height: a label on two lines (large text) still fits.
-                        modifier = Modifier.fillMaxWidth().heightIn(min = buttonHeight),
-                    ) {
-                        Icon(Icons.Outlined.ViewInAr, null, Modifier.size(ButtonDefaults.IconSize))
-                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.action_ar), style = MaterialTheme.typography.titleMedium)
-                    }
-                    FilledTonalButton(
+                        icon = Icons.Outlined.ViewInAr,
+                        minHeight = buttonHeight,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    StudioSecondaryButton(
+                        text = stringResource(R.string.action_door),
                         onClick = onDoor,
                         enabled = dims.isValid && fieldsValid,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = buttonHeight),
-                        // In the evening a solid deep teal, as in the target, not a grey-teal tone.
-                        colors = if (dark) {
-                            ButtonDefaults.filledTonalButtonColors(
-                                containerColor = scheme.primaryContainer,
-                                contentColor = scheme.onPrimaryContainer,
-                            )
-                        } else {
-                            ButtonDefaults.filledTonalButtonColors()
-                        },
-                    ) {
-                        Icon(Icons.Outlined.DoorFront, null, Modifier.size(ButtonDefaults.IconSize))
-                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.action_door), style = MaterialTheme.typography.titleMedium)
-                    }
+                        icon = Icons.Outlined.DoorFront,
+                        minHeight = buttonHeight,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 if (!arAvailable) {
                     Text(
@@ -350,7 +342,7 @@ internal fun PresetCard(
     wrapLabel: Boolean = false,
     image: @Composable () -> Unit,
 ) {
-    val scheme = MaterialTheme.colorScheme
+    val studio = StudioTheme.colors
     Card(
         onClick = onClick,
         // As wide as its name needs ("Canapé 3 places", "Waschmaschine"), never cut with an ellipsis.
@@ -359,12 +351,14 @@ internal fun PresetCard(
             role = Role.RadioButton
             if (description != null) contentDescription = description
         },
-        shape = RoundedCornerShape(12.dp),
+        // The studio's one selection grammar: a 2 dp accent border on a 10 % accent tint; at
+        // rest a flat card on the surface with a 1 dp hairline, no shadow.
+        shape = StudioTokens.Shape.Sm,
         colors = CardDefaults.cardColors(
-            containerColor = if (selected) scheme.secondaryContainer else scheme.surfaceContainerHigh,
-            contentColor = if (selected) scheme.onSecondaryContainer else scheme.onSurface,
+            containerColor = if (selected) studio.selectionTint.compositeOver(studio.surface) else studio.surface,
+            contentColor = studio.text,
         ),
-        border = if (selected) BorderStroke(2.dp, scheme.primary) else null,
+        border = if (selected) studio.selectedBorder else studio.hairline,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp, start = 10.dp, end = 10.dp),

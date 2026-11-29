@@ -213,11 +213,14 @@
     <string name="lift_opening">Apertura della porta</string>
     <string name="lift_inside">Interno della cabina</string>
     <string name="lift_depth">Profondità</string>
-    <string name="lift_help">Misura l’apertura libera e la cabina utile. Passaggio diritto e poi rotazione sul pavimento; la manovra d’ingresso non è simulata.</string>
+    <string name="lift_help">Misura la luce della porta e lo spazio interno della cabina. Il calcolo presuppone un pianerottolo libero e un oggetto trasportato senza inclinarlo.</string>
     <string name="lift_example_help">Usiamo un ascensore tipico finché non inserisci le tue misure</string>
     <string name="lift_margin_over">%1$s di troppo · %2$s</string>
     <string name="lift_limit_door_width">larghezza porta</string>
     <string name="lift_limit_door_height">altezza porta</string>
+    <string name="lift_check_entry">Verifica l’ingresso in ascensore</string>
+    <string name="lift_inside_only">L’oggetto sta nella cabina. Verifica lo spazio per farlo passare dalla porta.</string>
+    <string name="lift_limit_entry">spazio di manovra</string>
     <string name="lift_limit_floor">pavimento della cabina</string>
     <string name="lift_limit_height">altezza cabina</string>
     <string name="lift_diagonally">in diagonale</string>

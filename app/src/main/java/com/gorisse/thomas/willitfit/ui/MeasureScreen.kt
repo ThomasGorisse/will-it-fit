@@ -182,10 +182,8 @@ private fun TapeOverlay(
         // The length, on the line.
         if (lengthCm != null && startPx != null && endPx != null) {
             val mid = Offset((startPx.x + endPx.x) / 2f, (startPx.y + endPx.y) / 2f)
-            Surface(
-                color = ArOverlay.Label,
-                contentColor = Color.White,
-                shape = RoundedCornerShape(10.dp),
+            OverMediaSurface(
+                shape = StudioTokens.Shape.Pill,
                 modifier = Modifier.layout { measurable, constraints ->
                     val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
                     layout(constraints.maxWidth, constraints.maxHeight) {
@@ -204,18 +202,11 @@ private fun TapeOverlay(
             }
         }
 
-        OverlayIconButton(
-            onClick = onBack,
-            icon = Icons.AutoMirrored.Outlined.ArrowBack,
-            label = stringResource(R.string.action_back),
-            size = 48.dp,
-            modifier = Modifier.statusBarsPadding().padding(12.dp),
-        )
-        Surface(
-            modifier = Modifier.align(Alignment.TopCenter).formWidth().statusBarsPadding().padding(top = 18.dp, start = 72.dp, end = 72.dp),
-            color = ArOverlay.Label,
-            contentColor = Color.White,
-            shape = RoundedCornerShape(12.dp),
+        StatusBarScrim()
+        OverlayBackButton(onClick = onBack, modifier = Modifier.statusBarsPadding().padding(12.dp))
+        OverMediaSurface(
+            modifier = Modifier.align(Alignment.TopCenter).formWidth().statusBarsPadding().padding(top = 12.dp, start = 72.dp, end = 72.dp),
+            shape = StudioTokens.Shape.Sm,
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.tape_title), style = MaterialTheme.typography.labelLarge)
@@ -234,14 +225,11 @@ private fun TapeOverlay(
         }
 
         Column(
-            Modifier.align(Alignment.BottomCenter).formWidth().fillMaxWidth().navigationBarsPadding().padding(bottom = 24.dp),
+            Modifier.align(Alignment.BottomCenter).formWidth().fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             lastUse?.takeIf { !done && points.isEmpty() }?.let { (target, cm) ->
-                Surface(
-                    color = ArOverlay.Label, contentColor = Color.White, shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.padding(bottom = 16.dp),
-                ) {
+                OverMediaSurface(modifier = Modifier.padding(bottom = 16.dp), shape = StudioTokens.Shape.Sm) {
                     Text(
                         stringResource(R.string.tape_set, stringResource(target.label()), formatLength(cm, unit)),
                         style = MaterialTheme.typography.bodyMedium,
@@ -252,10 +240,9 @@ private fun TapeOverlay(
             AnimatedContent(done, label = "tape") { measured ->
                 if (measured && lengthCm != null) {
                     val usable = usableTapeCm(lengthCm)
-                    Surface(
+                    OverMediaSurface(
                         color = ArOverlay.Card,
-                        contentColor = Color.White,
-                        shape = RoundedCornerShape(20.dp),
+                        shape = StudioTokens.Shape.Md,
                         modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 420.dp),
                     ) {
                         // Five space targets must stay reachable with large text or a short screen.
@@ -265,7 +252,7 @@ private fun TapeOverlay(
                             Text(
                                 stringResource(R.string.tape_accuracy),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.78f),
+                                color = ArOverlay.ContentMuted,
                                 modifier = Modifier.padding(end = 8.dp),
                             )
                             Spacer(Modifier.height(10.dp))
@@ -297,7 +284,7 @@ private fun TapeOverlay(
                         }
                     }
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ArToolbar {
                         OverlayIconButton(
                             onClick = { anchors.removeLastOrNull()?.detach() },
                             icon = Icons.AutoMirrored.Outlined.Undo,
@@ -313,7 +300,7 @@ private fun TapeOverlay(
                         if (used.isNotEmpty()) {
                             OverlayIconButton(onClick = onBack, icon = Icons.Outlined.Check, label = stringResource(R.string.tape_done))
                         } else {
-                            Spacer(Modifier.size(56.dp))
+                            Spacer(Modifier.size(StudioTokens.Component.ArDockItemSize))
                         }
                     }
                 }
@@ -322,7 +309,7 @@ private fun TapeOverlay(
     }
 }
 
-private val TapeAccent = Color(0xFF4DB6AC)
+private val TapeAccent = ArOverlay.Accent
 
 /** Where the dot aims: a surface ARCore tracks, and the pose on it. */
 private class Aim(val trackable: Trackable, val pose: Pose)

@@ -213,11 +213,14 @@
     <string name="lift_opening">Ouverture de la porte</string>
     <string name="lift_inside">Intérieur de la cabine</string>
     <string name="lift_depth">Profondeur</string>
-    <string name="lift_help">Mesurez l’ouverture libre et la cabine utile. Passage droit puis rotation au sol ; la manœuvre d’entrée n’est pas simulée.</string>
+    <string name="lift_help">Mesurez l’ouverture et l’intérieur de la cabine. Le calcul suppose un palier dégagé et un objet porté sans l’incliner.</string>
     <string name="lift_example_help">Un ascenseur type est utilisé en attendant vos mesures</string>
     <string name="lift_margin_over">%1$s de trop · %2$s</string>
     <string name="lift_limit_door_width">largeur de porte</string>
     <string name="lift_limit_door_height">hauteur de porte</string>
+    <string name="lift_check_entry">Vérifiez l’entrée dans l’ascenseur</string>
+    <string name="lift_inside_only">L’objet tient dans la cabine. Vérifiez la place pour le faire entrer.</string>
+    <string name="lift_limit_entry">espace de manœuvre</string>
     <string name="lift_limit_floor">sol de la cabine</string>
     <string name="lift_limit_height">hauteur de cabine</string>
     <string name="lift_diagonally">en diagonale</string>

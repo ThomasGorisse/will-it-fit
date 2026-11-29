@@ -35,6 +35,22 @@ final class SizeTextTest: XCTestCase {
     assertSides(60, 60, 85, "600 x 600 x 850 mm")
   }
 
+  // Kotlin: feet and inches are a single side in a shared listing
+  func testFeetAndInchesAreASingleSideInASharedListing() throws {
+    for width in ["3'6\"", "3' 6\"", "3’6”", "3′6″", "3 ft 6 in"] {
+      let text = "\(width) x 38\" x 40\""
+      assertSides(106.68, 96.52, 101.6, text)
+      let obj = try XCTUnwrap(sizesFromText(text, .cm)).applyTo(D(1, 1, 1))
+      XCTAssertFalse(checkDoor(obj, O(90, 200)).fits)
+    }
+    assertSides(106.68, nil, nil, "Largeur : 3 ft 6 in")
+    assertSides(182.88, 91.44, 60.96, "6' x 3' x 2'")
+    XCTAssertNil(sizesFromText("3' 6 x 38\" x 40\"", .cm))
+    XCTAssertNil(sizesFromText("3'-6\" x 38\" x 40\"", .cm))
+    XCTAssertNil(sizesFromText("3' 1/0\" x 38\" x 40\"", .cm))
+    XCTAssertNil(sizesFromText("3 ft six in x 38\" x 40\"", .cm))
+  }
+
   // Kotlin: letters on the numbers say which side is which
   func testLettersOnTheNumbersSayWhichSideIsWhich() {
     assertSides(223, 98, 83, "Dimensions du produit : 98P x 223L x 83H centimètres")

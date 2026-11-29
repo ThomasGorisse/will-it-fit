@@ -68,11 +68,19 @@ extension CheckViewModel {
         let d = cm(.liftDepth), let h = cm(.liftHeight) else { return nil }
       let lift = Lift(doorWidthCm: dw, doorHeightCm: dh, cabinWidthCm: w, cabinDepthCm: d, cabinHeightCm: h)
       let v = checkLift(object, lift)
+      // The core's third answer: it fits in the cabin, but the turn in through the door depends
+      // on the landing. Neither yes nor no, and no margin.
+      if !v.fits && v.limit == .entry {
+        return FitAnswer(tone: .checkEntry, headline: "Check the lift entrance",
+          detail: "It fits inside the cabin. Check the space to manoeuvre through the door.",
+          stage: .lift(object, lift, v), hall: nil)
+      }
       let t = tone(v.fits, v.marginCm)
       let headline = t == .fits ? "Yes, it fits in the lift" : t == .tight ? "Yes, but it is a tight fit" : "No, it will not fit in the lift"
       let limit: String
       switch v.limit {
       case .doorWidth: limit = "door width"; case .doorHeight: limit = "door height"
+      case .entry: limit = "entrance"
       case .cabinFloor: limit = "cabin floor"; case .cabinHeight: limit = "cabin height"
       }
       let margin = v.fits ? "\(len(v.marginCm)) to spare" : "\(len(v.marginCm)) too big"

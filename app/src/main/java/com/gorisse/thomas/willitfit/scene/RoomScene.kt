@@ -93,17 +93,17 @@ data class RoomPalette(
 
         /**
          * The fit screens' stage (door, boot, hallway, lift) in the 2026 palette: warm stone by
-         * day, deep graphite by night, instead of the cream and brown taupe the home room keeps.
+         * day, warm basalt by night, instead of the cream and brown taupe the home room keeps.
          */
         val FitDay = Day.copy(
             wall = Palette2026.StageLight, floor = Color(0xFFCFCBC2), skirting = Palette2026.WarmStone,
-            planWall = Palette2026.WarmStone, planLine = Color(0xFF8A8D94), planInk = Color(0xFF141517),
-            ground = Color(0xFFC9C6BE),
+            planWall = Palette2026.WarmStone, planLine = Color(0xFF8C867C), planInk = Color(0xFF191816),
+            ground = Color(0xFFC9C5BC),
         )
         val FitNight = Night.copy(
-            wall = Palette2026.StageDark, floor = Color(0xFF4A4C52), skirting = Color(0xFF6E7178),
-            planWall = Color(0xFF1F2023), planLine = Palette2026.DeepGraphite, planInk = Color(0xFFF2F1ED),
-            ground = Color(0xFF3A3C41),
+            wall = Palette2026.StageDark, floor = Color(0xFF4E4A44), skirting = Color(0xFF726C64),
+            planWall = Color(0xFF1E1C19), planLine = Palette2026.DeepGraphite, planInk = Color(0xFFF3F0EA),
+            ground = Color(0xFF3E3A35),
         )
     }
 }

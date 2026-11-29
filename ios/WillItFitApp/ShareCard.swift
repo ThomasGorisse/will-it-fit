@@ -16,8 +16,13 @@ struct ShareCard: View {
     let bg = Ink.adaptiveResolved(0xF4F3EF, 0x111214, dark)
     let fg = Ink.adaptiveResolved(0x141517, 0xF2F1ED, dark)
     let muted = Ink.adaptiveResolved(0x55585F, 0x9FA3AB, dark)
-    let verdict = Ink.adaptiveResolved(answer.tone == .fails ? 0xB91C1C : answer.tone == .tight ? 0xB45309 : 0x059669,
-                                       answer.tone == .fails ? 0xF87171 : answer.tone == .tight ? 0xFBBF24 : 0x34D399, dark)
+    let verdict: Color = {
+      switch answer.tone {
+      case .fails: return Ink.adaptiveResolved(0xB91C1C, 0xF87171, dark)
+      case .tight, .checkEntry: return Ink.adaptiveResolved(0xB45309, 0xFBBF24, dark)
+      case .fits: return Ink.adaptiveResolved(0x059669, 0x34D399, dark)
+      }
+    }()
     VStack(alignment: .leading, spacing: 0) {
       Group {
         if let picture {
@@ -28,7 +33,7 @@ struct ShareCard: View {
       VStack(alignment: .leading, spacing: 26) {
         Text(space.uppercased()).font(.system(size: 30, weight: .semibold)).tracking(5).foregroundStyle(muted)
         HStack(alignment: .firstTextBaseline, spacing: 18) {
-          Image(systemName: answer.tone == .fails ? "xmark.circle" : "checkmark.circle")
+          Image(systemName: answer.tone.symbol)
             .font(.system(size: 64, weight: .medium)).foregroundStyle(verdict)
           Text(answer.headline).font(.system(size: 72, weight: .bold)).foregroundStyle(fg)
             .lineLimit(2).minimumScaleFactor(0.6)
