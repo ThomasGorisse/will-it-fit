@@ -254,7 +254,7 @@ struct CheckView: View {
     var picture: UIImage?
     if let hall = answer.hall {
       let plan = HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name)
-        .padding(40).frame(width: 1080, height: 1300).background(Ink.adaptiveResolved(0xF4F3EF, 0x1F2023, dark))
+        .padding(40).frame(width: 1080, height: 1330).background(Ink.adaptiveResolved(0xF4F3EF, 0x1F2023, dark))
         .environment(\.colorScheme, scheme)
       let r = ImageRenderer(content: plan); r.scale = 1
       picture = r.uiImage

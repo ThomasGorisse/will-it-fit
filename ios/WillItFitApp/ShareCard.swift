@@ -29,7 +29,7 @@ struct ShareCard: View {
           Image(uiImage: picture).resizable().scaledToFill()
         } else { Rectangle().fill(Ink.adaptiveResolved(0xE9E6DE, 0x15171A, dark)) }
       }
-      .frame(width: 1080, height: 1300).clipped()
+      .frame(width: 1080, height: 1330).clipped()
       VStack(alignment: .leading, spacing: 22) {
         Text(space.uppercased()).font(.system(size: 30, weight: .semibold)).tracking(5).foregroundStyle(muted)
         HStack(alignment: .firstTextBaseline, spacing: 18) {
@@ -48,7 +48,7 @@ struct ShareCard: View {
         }
       }
       .padding(.horizontal, 72).padding(.top, 52).padding(.bottom, 56)
-      .frame(width: 1080, height: 620, alignment: .topLeading)
+      .frame(width: 1080, height: 590, alignment: .topLeading)
     }
     .frame(width: 1080, height: 1920).background(bg)
   }

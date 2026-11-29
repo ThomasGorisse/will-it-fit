@@ -71,7 +71,11 @@ struct HallPlan: View {
       if !name.isEmpty {
         var label = context
         label.translateBy(x: center.x, y: center.y)
-        label.rotate(by: theta + .degrees(along >= across ? 90 : 0))
+        // Along the long side, but never upside down: kept within ±90°.
+        var turn = Double(verdict.angleDeg) + (along >= across ? 90 : 0)
+        while turn > 90 { turn -= 180 }
+        while turn <= -90 { turn += 180 }
+        label.rotate(by: .degrees(turn))
         label.draw(Text(verbatim: name).font(.system(size: 13, weight: .semibold)).foregroundStyle(wallFill),
           at: .zero, anchor: .center)
       }
