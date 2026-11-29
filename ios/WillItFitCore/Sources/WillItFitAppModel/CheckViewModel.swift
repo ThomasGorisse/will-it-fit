@@ -1,0 +1,177 @@
+import Foundation
+import WillItFitCore
+
+public enum MeasureField: String, CaseIterable, Sendable {
+  case objectWidth, objectDepth, objectHeight, doorWidth, doorHeight
+  case hallWidth, hallTurn, hallHeight
+  case liftDoorWidth, liftDoorHeight, liftWidth, liftDepth, liftHeight
+  public var title: String {
+    switch self {
+    case .objectWidth, .doorWidth, .hallWidth: return "Width"
+    case .objectDepth: return "Depth"
+    case .objectHeight, .doorHeight: return "Height"
+    case .hallTurn: return "Width after turn"
+    case .hallHeight: return "Ceiling height"
+    case .liftDoorWidth: return "Door width"
+    case .liftDoorHeight: return "Door height"
+    case .liftWidth: return "Cabin width"
+    case .liftDepth: return "Cabin depth"
+    case .liftHeight: return "Cabin height"
+    }
+  }
+  public static let object: [Self] = [.objectWidth, .objectDepth, .objectHeight]
+  public static func space(_ space: Space) -> [Self] {
+    switch space {
+    case .door: return [.doorWidth, .doorHeight]
+    case .hall: return [.hallWidth, .hallTurn, .hallHeight]
+    case .lift: return [.liftDoorWidth, .liftDoorHeight, .liftWidth, .liftDepth, .liftHeight]
+    case .boot: return []
+    }
+  }
+}
+
+public struct LengthInput: Equatable, Sendable {
+  public private(set) var text: String
+  public private(set) var cm: Float?
+  public init(cm: Float, unit: LengthUnit) {
+    self.cm = cm
+    self.text = Self.display(cm, unit)
+  }
+  public mutating func edit(_ text: String, unit: LengthUnit) {
+    self.text = text
+    cm = parseUsableLength(text, unit)
+  }
+  public mutating func displayUnit(_ unit: LengthUnit) {
+    if let cm { text = Self.display(cm, unit) }
+  }
+  private static func display(_ cm: Float, _ unit: LengthUnit) -> String {
+    // Display rounding never mutates canonical centimetres.
+    String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), unit.fromCm(cm))
+      .replacingOccurrences(of: #"\.?0+$"#, with: "", options: .regularExpression)
+  }
+}
+
+public enum VerdictTone: Equatable, Sendable { case fits, tight, fails }
+public struct VerdictPresentation: Equatable, Sendable {
+  public let tone: VerdictTone
+  public let marginCm: Float
+  public let carry: Carry
+  public let detail: String
+  public var headline: String {
+    switch tone { case .fits: return "It fits."; case .tight: return "A tight fit."; case .fails: return "It won’t fit." }
+  }
+  public init(fits: Bool, marginCm: Float, carry: Carry, detail: String) {
+    tone = !fits ? .fails : marginCm < DoorVerdict.tightCm ? .tight : .fits
+    self.marginCm = marginCm; self.carry = carry; self.detail = detail
+  }
+}
+
+public struct CheckViewModel: Sendable {
+  public private(set) var unit: LengthUnit
+  public private(set) var inputs: [MeasureField: LengthInput] = [:]
+  public var name = "3-seat sofa"
+  public var preset: Preset? = .sofa3
+  public var space: Space = .door
+  public var car: BootPreset = .estate
+  public init(unit: LengthUnit = .cm) {
+    self.unit = unit
+    let defaults: [MeasureField: Float] = [
+      .objectWidth: 220, .objectDepth: 95, .objectHeight: 85, .doorWidth: 78, .doorHeight: 200,
+      .hallWidth: 100, .hallTurn: 100, .hallHeight: 240,
+      .liftDoorWidth: 80, .liftDoorHeight: 200, .liftWidth: 110, .liftDepth: 140, .liftHeight: 220]
+    for (field, value) in defaults { inputs[field] = LengthInput(cm: value, unit: unit) }
+  }
+  public mutating func edit(_ field: MeasureField, text: String) {
+    inputs[field]?.edit(text, unit: unit)
+    if MeasureField.object.contains(field) { preset = nil }
+  }
+  public mutating func setCm(_ field: MeasureField, _ cm: Float) {
+    guard usableTapeCm(cm) != nil else { return }
+    inputs[field] = LengthInput(cm: cm, unit: unit)
+  }
+  public mutating func setUnit(_ unit: LengthUnit) {
+    self.unit = unit
+    for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
+  }
+  public mutating func select(_ preset: Preset) {
+    self.preset = preset; name = preset.title
+    setObject(preset.dimensions)
+  }
+  public mutating func importItem(_ item: SellerItem) {
+    preset = nil; name = item.name.isEmpty ? "Shared item" : item.name
+    setObject(item.dimensions)
+    space = .door
+  }
+  private mutating func setObject(_ d: Dimensions) {
+    setCm(.objectWidth, d.widthCm); setCm(.objectDepth, d.depthCm); setCm(.objectHeight, d.heightCm)
+  }
+  public var object: Dimensions? {
+    guard let w = inputs[.objectWidth]?.cm, let d = inputs[.objectDepth]?.cm,
+      let h = inputs[.objectHeight]?.cm else { return nil }
+    return Dimensions(widthCm: w, depthCm: d, heightCm: h, source: preset == nil ? .typed : .preset, presetId: preset?.id)
+  }
+  public var verdict: VerdictPresentation? {
+    guard let object, MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
+    func n(_ field: MeasureField) -> Float { inputs[field]!.cm! }
+    switch space {
+    case .door:
+      let v = checkDoor(object, Door(widthCm: n(.doorWidth), heightCm: n(.doorHeight)))
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry, detail: v.carry.title)
+    case .hall:
+      let v = checkHall(object, Hall(widthCm: n(.hallWidth), turnWidthCm: n(.hallTurn), ceilingCm: n(.hallHeight)))
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry,
+        detail: "\(v.carry.title) · \(v.limit.rawValue.lowercased()) limits the turn")
+    case .lift:
+      let v = checkLift(object, Lift(doorWidthCm: n(.liftDoorWidth), doorHeightCm: n(.liftDoorHeight),
+        cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)))
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry,
+        detail: v.carry.title + (v.diagonal ? " · Floor diagonal" : ""))
+    case .boot:
+      let v = checkCarBoot(object, car.boot)
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry,
+        detail: v.carry.title + (v.rearSeatsDown ? " · Rear seats folded" : "") + (v.diagonal ? " · Floor diagonal" : ""))
+    }
+  }
+  public var sellerURL: URL? { object.flatMap { SellerItem(dimensions: $0, name: name).url } }
+}
+
+extension Preset {
+  public var title: String {
+    switch self {
+    case .sofa2: return "2-seat sofa"; case .sofa3: return "3-seat sofa"
+    case .bed140: return "Double bed 140"; case .bed160: return "Double bed 160"
+    case .wardrobe: return "Wardrobe"; case .fridge: return "Fridge"; case .washer: return "Washing machine"
+    case .tv55: return "55-inch TV"; case .tv65: return "65-inch TV"; case .bike: return "Bicycle"
+    case .stroller: return "Stroller"
+    }
+  }
+}
+extension Space {
+  public var title: String {
+    switch self { case .door: return "Door"; case .hall: return "Hall"; case .lift: return "Lift"; case .boot: return "Car boot" }
+  }
+}
+extension Carry {
+  public var title: String {
+    switch self {
+    case .upright: return "Carry upright"; case .uprightSideways: return "Upright, turned sideways"
+    case .onItsSide: return "Lay on its side"; case .onItsSideSideways: return "On its side, turned sideways"
+    case .onItsBack: return "Lay on its back"; case .onItsBackSideways: return "On its back, turned sideways"
+    }
+  }
+}
+extension BootPreset {
+  public static var vehicles: [Self] { allCases.filter { !$0.generic } }
+  public var title: String {
+    switch self {
+    case .estate: return "Peugeot 308 SW"; case .peugeot2008: return "Peugeot 2008"; case .peugeot3008: return "Peugeot 3008"
+    case .clio: return "Renault Clio"; case .captur: return "Renault Captur"; case .kangoo: return "Renault Kangoo"
+    case .golf: return "Volkswagen Golf"; case .tiguan: return "Volkswagen Tiguan"; case .modelY: return "Tesla Model Y"
+    case .model3: return "Tesla Model 3"; case .duster: return "Dacia Duster"; case .yaris: return "Toyota Yaris"
+    case .rav4: return "Toyota RAV4"; case .berlingo: return "Citroën Berlingo"; case .x1: return "BMW X1"
+    case .octavia: return "Škoda Octavia"; case .crv: return "Honda CR-V"; case .tucson: return "Hyundai Tucson"
+    case .f150: return "Ford F-150"; case .van6m3: return "Renault Trafic 6 m³"
+    default: return rawValue.capitalized
+    }
+  }
+}

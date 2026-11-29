@@ -15,3 +15,9 @@ keystore.properties
 # Swift Package Manager build products
 /ios/WillItFitCore/.build/
 /ios/WillItFitCore/.swiftpm/
+
+# XcodeGen output and local Xcode state (project.yml is authoritative)
+/ios/*.xcodeproj/
+/ios/.derivedData/
+*.xcuserstate
+xcuserdata/

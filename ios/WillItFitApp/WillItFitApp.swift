@@ -1,0 +1,70 @@
+import SwiftUI
+import Observation
+import WillItFitCore
+import WillItFitAppModel
+
+@MainActor @Observable final class AppState {
+  var check: CheckViewModel
+  var path: [Route] = []
+  var showPass = false
+  var linkError: String?
+  init() {
+    let unit = UserDefaults.standard.string(forKey: "lengthUnit").flatMap(LengthUnit.init(rawValue:))
+      ?? LengthUnit.defaultFor(.current)
+    check = CheckViewModel(unit: unit)
+  }
+  func setUnit(_ unit: LengthUnit) {
+    check.setUnit(unit)
+    UserDefaults.standard.set(unit.rawValue, forKey: "lengthUnit")
+  }
+  func receive(_ url: URL) {
+    guard let item = SellerItem.parse(url: url) else {
+      linkError = "This item link is invalid. Use a Will It Fit seller link with W×D×H between 1 and 1000 cm."
+      return
+    }
+    check.importItem(item); path = [.check]; showPass = false
+  }
+}
+enum Route: Hashable { case check, boot, measure, settings }
+
+@main struct WillItFitApp: App {
+  @State private var state = AppState()
+  @State private var pass = PassStore()
+  @Environment(\.scenePhase) private var scenePhase
+  var body: some Scene {
+    WindowGroup {
+      RootView().environment(state).environment(pass)
+        .tint(Ink.action)
+        .task { await pass.load() }
+        .onChange(of: scenePhase) { _, phase in
+          if phase == .active { Task { await pass.refresh() } }
+        }
+        .onOpenURL { state.receive($0) }
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+          if let url = activity.webpageURL { state.receive(url) }
+        }
+    }
+  }
+}
+
+struct RootView: View {
+  @Environment(AppState.self) private var state
+  var body: some View {
+    @Bindable var state = state
+    NavigationStack(path: $state.path) {
+      HomeView()
+        .navigationDestination(for: Route.self) { route in
+          switch route {
+          case .check: CheckView()
+          case .boot: BootView()
+          case .measure: MeasureView()
+          case .settings: SettingsView()
+          }
+        }
+    }
+    .sheet(isPresented: $state.showPass) { PassView() }
+    .alert("Couldn’t open item", isPresented: Binding(get: { state.linkError != nil }, set: { if !$0 { state.linkError = nil } })) {
+      Button("OK") { state.linkError = nil }
+    } message: { Text(state.linkError ?? "") }
+  }
+}

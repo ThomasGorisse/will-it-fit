@@ -1,95 +1,110 @@
 # Will It Fit iOS
 
-Sprint 1 supplies [`WillItFitCore`](WillItFitCore), a standalone Swift package with
-Swift tools 5.9, iOS 17 / macOS 14 minimums, and no external dependencies. It imports
-only Foundation; the tests use XCTest. It can be consumed by a future app as a
-local package. There is no iOS app or Xcode project in this sprint.
+Native SwiftUI shell, iOS 17+, using RealityKit, ARKit and RoomPlan. The app consumes
+the local `WillItFitCore` package; there are no external dependencies or SceneViewSwift.
+Bundle ID: `com.gorisse.thomas.willitfit`. Display name: **Will It Fit**.
 
-The package ports all 12 Kotlin files in `app/src/main/java/com/gorisse/thomas/willitfit/fit/`:
+## Build and test
 
-- Dimensions, cm/inch parsing and formatting, provenance and preset matching.
-- Door, right-angle hallway, lift cabin and car boot checks, including floor
-  diagonals and optional rear-seat folding.
-- All 11 object presets and all 25 boot profiles: 20 named vehicles plus 5 generic
-  shapes. Source URLs and per-field estimate flags are retained.
-- Moving-day checks and stable ordering, shared links, boot-share captions,
-  six-language listing-size parsing and pure two-point tape/projection math.
-- `Codable`, `Equatable`, `Sendable` value models. Dimensions are centimetres stored
-  as `Float`; tape points are metres. `Dimensions.toSize()` returns a pure `Size3D`
-  in metres with X = width, Y = height, Z = depth, replacing SceneView's math type.
+`project.yml` is the source of truth. The generated `.xcodeproj` is ignored: local
+builds and CI must run XcodeGen first. `WillItFitApp/Info.plist` and the commented
+associated-domains entitlement are retained as reviewable app configuration.
 
-The algorithms retain Android's bounds (1–1000 cm), tight threshold (<2 cm),
-orientation preferences, search resolution and rounding. The fit model remains a
-rectangular approximation: the hallway assumes a level carry, the lift tests a
-static placement after the door, and the boot uses a conservative entry corridor.
-Callers should validate door/hall inputs with `isValid`, as Android does.
-
-## Use and verify
-
-```swift
-import WillItFitCore
-
-let object = Preset.sofa3.dimensions
-let boot = BootPreset.estate.boot
-let verdict = checkCarBoot(object, boot)
-let recommendedSpace = boot.forVerdict(verdict)
-```
-
-From the repository root, after checking that at least 6 GiB remain free:
+Check disk space first and stop if less than **8 GiB** is available:
 
 ```sh
 df -h /
+cd ios
+/opt/homebrew/bin/xcodegen generate
+/usr/bin/lockf -k /tmp/mac-build.lock xcodebuild -scheme WillItFit \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' build test
+```
+
+Pure core and view-model tests also run without an iOS runtime:
+
+```sh
 cd ios/WillItFitCore
 /usr/bin/lockf -k /tmp/mac-build.lock swift test
 ```
 
-This environment rejects SwiftPM's nested sandbox before compiling the manifest
-(`sandbox-exec: sandbox_apply: Operation not permitted`). Validation here uses
-`/usr/bin/lockf -k /tmp/mac-build.lock swift test --disable-sandbox` inside the
-session's existing filesystem sandbox. This is a SwiftPM-only macOS test run;
-no simulator, device, Gradle or `xcodebuild` command is involved.
+In environments that reject SwiftPM's nested `sandbox-exec`, use
+`swift test --disable-sandbox` inside the existing host sandbox. The native Xcode
+suite includes the same package tests plus app link-intake and StoreKit tests.
+No signing team is stored; select your personal team for real-device development.
 
-The suite contains 113 one-for-one Android cases, with their original expected
-values and tolerances, plus 3 Swift-specific checks for Kotlin rounding/Float
-ordering and the dependency-free size/Codable adapters. See
-[`PARITY.md`](WillItFitCore/PARITY.md) and the sprint's
-[`IOS_SPRINT1.md`](../IOS_SPRINT1.md) for coverage and execution results.
+## App flow and files
 
-## Later sprints
+- `WillItFitApp/WillItFitApp.swift`: app state, navigation, unit persistence,
+  `onOpenURL` and browsing-web activity intake.
+- `Screens.swift`, `Theme.swift`: Home → Check (Door / Hall / Lift / Car boot),
+  Pass and Settings. Editorial rows, no card dashboard. Light/dark hex tokens from
+  `.ref-uiux.md` §2.4; emerald is reserved for FITS. Text/CTA fills use the guideline's
+  contrast-safe `#C2410C`, with `#EA580C` for the light-mode object/accent.
+- `BootView.swift`: all 20 named vehicles from `BootPresets`, source links and
+  estimate notice, RealityKit boot outline and object box in the core's best carry
+  and floor angle. Folded-seat length follows the verdict. Drag orbits; pinch zooms.
+  Save writes a PNG to the app's Files directory; Share opens the system share sheet.
+- `MeasureView.swift`: permission handling, LiDAR RoomPlan doors/openings, explicit
+  opening selection, and a two-point AR raycast tape on supported non-LiDAR devices
+  (also selectable on LiDAR). Tape endpoints must hit the same detected plane.
+  Width/height feed Check; hallway tape also measures the width after the turn.
+  RoomPlan hall intake fills entrance width and clear height only, leaving the turn
+  width for separate measurement. Backgrounding and view removal stop camera sessions.
+  Simulator Measure shows a real-camera/LiDAR requirement and manual-entry route.
+- `PassStore.swift`, `MoveAndBuy.storekit`: verified StoreKit 2 purchase history,
+  transaction updates, restore, pending/cancel/error states, revocation handling.
+- `WillItFitCore/Sources/WillItFitAppModel`: Foundation-only check/view-model,
+  validation, canonical cm storage, unit formatting and entitlement/gating policy.
+- `WillItFitCore/Sources/WillItFitCore/SellerItem.swift`: seller parser and export.
+  The existing Sprint 1 fit engine is otherwise unchanged; see `WillItFitCore/PARITY.md`.
+- `WillItFitApp/Assets.xcassets`: supplied 1024 × 1024 opaque single-size AppIcon.
 
-The local planning reference's §3 describes a wider MVP. The current sprint is
-limited to the reusable core above; the remaining work is:
+## Move & Buy Pass
 
-1. SwiftUI shell: size entry in cm/inches, 11 presets, navigation and local package
-   integration; assets and localization belong to the app sprint.
-2. AR placement at true scale, contact shadows, dimensions, photos and supported
-   LiDAR occlusion. Add RoomPlan door scanning with a two-point ARKit tape fallback
-   on unsupported devices or when the scan cannot produce a usable door.
-3. Interactive door/hall/lift simulations and the boot simulator with the 20
-   named vehicles (and generic shapes), carrying orientation and folding advice.
-   Add a share card (PNG/PDF), shared-link intake and the listing Share Extension.
-4. StoreKit 2 **Move & Buy Pass**: €3.99 for 7 days and €9.99 lifetime, with the
-   full route, LiDAR tools and HD export. The 7-day product type (non-renewing
-   subscription versus consumable with entitlement expiry) remains an app-level
-   decision. Then app/store localization, preview video, web banner and launch.
+The Xcode run scheme selects the local StoreKit configuration. No App Store Connect
+configuration was changed. Prices in UI come only from `Product.displayPrice`.
 
-No purchase code, preferences, assets, UI, AR sessions or store configuration are
-part of this package. These prices are the requested planning targets.
-
-## Open rendering decision
-
-The reference proposes SceneViewSwift, but SceneView's `DEPRECATION.md` explicitly
-identifies **4.68.0 as its last release**, with no new releases or issue/PR triage.
-The notice was read in the local sibling `sceneview` checkout; upstream reference:
-[SceneView deprecation notice](https://github.com/sceneview/sceneview/blob/main/DEPRECATION.md).
-It also says published tags remain installable and the Apache 2.0 sources remain
-available to fork/vendor. This contradicts the reference's assumption of an
-actively maintained Swift SDK.
-
-| Option | Benefits | Costs and risks |
+| Product | Local price | Type / access |
 | --- | --- | --- |
-| Pin SceneViewSwift exactly to 4.68.0 | Reuse its existing placement, shadows, capture and glTF loading abstractions; potentially less initial integration work. | End-of-life dependency; the app owns future OS/toolchain fixes and may need to fork/vendor it. RoomPlan still needs app integration. |
-| Plain RealityKit / ARKit (+ RoomPlan) | Direct platform integration, no end-of-life SceneViewSwift layer, native access to scanning and reconstruction. | More placement/capture/shadow glue to implement and verify; plan a USDZ asset pipeline or a separate glTF solution. |
+| `wif_pass_7d` | €3.99 | Non-renewing subscription; 604800 seconds from verified purchase date |
+| `wif_pass_lifetime` | €9.99 | Non-consumable; no expiry |
 
-**No option is selected.** Sprint 1 has no rendering dependency, so either option
-can use the same core. Device verification belongs to those later app sprints.
+The Android policy is explicit in `data/PremiumPolicy.kt`, although Android currently
+sets `PREMIUM_ON = false`. iOS mirrors the **defined policy with gates enabled**:
+
+| Free | Pass |
+| --- | --- |
+| Door check, door tape, RoomPlan scan, object-link sharing, Settings | Hall, Lift and Boot checks (including 3D Boot), hall tape |
+
+The fallback of gating only AR scan and 3D save/share was not used because the Android
+policy is readable. Boot save/share is accessible with Boot access; sharing itself
+has no extra gate. Seller-item links contain an object, not a promised shared space
+check, so they do not bypass the Hall/Lift/Boot gates. Android grandfathering and its
+separate read-only shared-check format are not ported in this new iOS app.
+
+Seven-day expiry is evaluated against the current time, including while a screen is
+open. Refunds/revocations are excluded from verified history. Restoring a 7-day pass
+keeps the original expiry; repurchase starts a new seven-day window without stacking.
+
+## Seller links
+
+Example: `https://thomasgorisse.github.io/willitfit/?o=60x60x85&name=Washer`.
+The parser mirrors the live `shared-item.js` read on 2026-11-29: W×D×H in cm, ASCII
+complete decimals, 1–1000 bounds, seven characters per component, first duplicate
+parameter wins, form decoding, control-character removal and 60 Unicode code points
+for names. Display units do not change incoming or exported centimetres.
+
+The handler accepts HTTPS on `thomasgorisse.github.io/willitfit/` (also without its
+trailing slash). Invalid links leave the current object intact and show an error.
+`WillItFit.entitlements` prepares associated domains **in a comment**. Universal-link
+launching is not enabled until the website serves the correct AASA association for
+the app's signing team and that entitlement is uncommented. No website change was made.
+
+## Verification and device QA
+
+See [`../IOS_SPRINT2.md`](../IOS_SPRINT2.md) for this sprint's actual results. Compilation
+checks do not establish visual or camera correctness. Verify on an iPhone with LiDAR
+and one without it: permission denial, scan/no-opening/error flow, tape accuracy,
+background/resume, Check updates, gesture rendering, Save/Share and light/dark/Dynamic
+Type. Run the local StoreKit tests and pending/restore/refund flows on a working
+simulator. Real purchases additionally require App Store Connect setup in a later task.

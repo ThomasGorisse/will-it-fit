@@ -1,0 +1,36 @@
+{
+  "identifier" : "BC4AB491-535C-4DF1-8502-859B0178DD12",
+  "nonRenewingSubscriptions" : [
+    {
+      "displayPrice" : "3.99",
+      "familyShareable" : false,
+      "internalID" : "70000001",
+      "localizations" : [{"description" : "All checks and AR tape for seven days. No automatic renewal.", "displayName" : "Move & Buy Pass — 7 days", "locale" : "en_US"}],
+      "productID" : "wif_pass_7d",
+      "referenceName" : "Move & Buy Pass 7 days",
+      "type" : "NonRenewingSubscription"
+    }
+  ],
+  "products" : [
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : false,
+      "internalID" : "70000002",
+      "localizations" : [{"description" : "All checks and AR tape, forever. One purchase.", "displayName" : "Move & Buy Pass — Lifetime", "locale" : "en_US"}],
+      "productID" : "wif_pass_lifetime",
+      "referenceName" : "Move & Buy Pass Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [],
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [],
+  "version" : {"major" : 3, "minor" : 0}
+}
