@@ -32,7 +32,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -135,8 +134,9 @@ fun ArToolbar(modifier: Modifier = Modifier, content: @Composable RowScope.() ->
     val shape = RoundedCornerShape(StudioTokens.Component.ArDockRadius)
     CompositionLocalProvider(LocalContentColor provides ArOverlay.Content) {
         Row(
+            // No drop shadow: through the smoked glass it drew a dark band across the bar
+            // (Pixel 4a). The double hairline lifts it off any picture.
             modifier
-                .shadow(StudioTokens.Elevation.Floating, shape, clip = false)
                 .overMedia(shape)
                 .heightIn(min = StudioTokens.Component.ArDockHeight - StudioTokens.OverMedia.EdgeWidth * 2)
                 .padding(StudioTokens.Component.ArDockPadding - StudioTokens.OverMedia.EdgeWidth),
@@ -231,7 +231,7 @@ fun MeasureChip(
             Text(
                 buildAnnotatedString {
                     if (realSize) withStyle(SpanStyle(color = status, fontWeight = FontWeight.SemiBold)) { append("1:1") }
-                    withStyle(SpanStyle(color = ArOverlay.ContentMuted)) { append(if (realSize) "  ·  " else "") }
+                    withStyle(SpanStyle(color = ArOverlay.ContentMuted)) { append(if (realSize) " · " else "") }
                     append(dimensions)
                 },
                 style = style,
