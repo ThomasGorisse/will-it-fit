@@ -438,13 +438,14 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
     if let parquet = Furniture.model(p.dark ? "floor_night" : "floor") {
       parquet.position = [0, 0.001, 1.2]
       root.addChild(parquet)
-      for i in -3...1 { for j in 0...1 where !(i == 0 && j == 0) {
+      // Wide enough for an iPad's landscape-shaped stage: no edge of the floor in view.
+      for i in -5...4 { for j in -1...2 where !(i == 0 && j == 0) {
         let copy = parquet.clone(recursive: true)
         copy.position = [Float(i) * 6.5, 0.001, 1.2 + Float(j) * 6]
         root.addChild(copy)
       } }
     }
-    let wallW: Float = 16, wallH = max(4.5, dh + 0.4), half = dw / 2
+    let wallW: Float = 44, wallH = max(4.5, dh + 0.4), half = dw / 2
     cube(root, [wallW, wallH, t], [0, wallH / 2, -3.6], wall)
     let sideW = wallW / 2 - half
     cube(root, [sideW, wallH, t], [-(half + sideW / 2), wallH / 2, 0], wall)
