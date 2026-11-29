@@ -36,6 +36,37 @@ jobs:
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in sorted(d.items(), reverse=True) if 'iOS' in r for x in l if x['name'].startswith('iPhone')))")
           echo "Simulator $UDID"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
           set -o pipefail
           xcodebuild test -scheme WillItFit -destination "id=$UDID" \
             CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" | tail -n 120
+      - name: Captures, light and dark
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/WillItFit.app"
+          OUT="$RUNNER_TEMP/captures"; mkdir -p "$OUT"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" "$APP"
+          ID=com.gorisse.thomas.willitfit
+          for mode in light dark; do
+            xcrun simctl ui "$UDID" appearance "$mode"
+            for spec in home door:sofa3 door:wardrobe boot:washer:ESTATE boot:wardrobe:OCTAVIA hall:wardrobe lift:fridge settings; do
+              xcrun simctl terminate "$UDID" "$ID" || true
+              xcrun simctl launch "$UDID" "$ID" -demo "$spec"
+              sleep 7
+              xcrun simctl io "$UDID" screenshot "$OUT/$mode-${spec//:/-}.png"
+            done
+            xcrun simctl terminate "$UDID" "$ID" || true
+            xcrun simctl launch "$UDID" "$ID" -demo boot:wardrobe:OCTAVIA -demoCard 1
+            sleep 10
+            cp "$(xcrun simctl get_app_container "$UDID" "$ID" data)/Documents/card.png" "$OUT/$mode-share-card.png" || echo "no card"
+          done
+          ls -la "$OUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-captures
+          path: ${{ runner.temp }}/captures/
+          if-no-files-found: ignore
+          retention-days: 14

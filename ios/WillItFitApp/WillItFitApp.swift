@@ -44,6 +44,9 @@ enum Route: Hashable { case check, measure, settings }
           if phase == .active, Premium.on { Task { await pass.refresh() } }
         }
         .onOpenURL { state.receive($0) }
+        #if DEBUG
+        .onAppear { Demo.apply(state) }
+        #endif
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
           if let url = activity.webpageURL { state.receive(url) }
         }

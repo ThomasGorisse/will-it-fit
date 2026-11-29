@@ -173,6 +173,15 @@ struct CheckView: View {
     .sheet(item: $share) { item in
       ActivitySheet(items: [item.image] + (state.check.sellerURL.map { [$0 as Any] } ?? []))
     }
+    #if DEBUG
+    .task {
+      guard Demo.card else { return }
+      try? await Task.sleep(nanoseconds: 3_000_000_000)
+      guard let image = await cardImage(), let data = image.pngData() else { return }
+      let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("card.png")
+      try? data.write(to: url)
+    }
+    #endif
   }
 
   @ViewBuilder private func sheet(_ answer: FitAnswer?) -> some View {
@@ -230,9 +239,13 @@ struct CheckView: View {
   }
 
   private func makeCard() async {
-    guard let answer = state.check.answer(), let object = state.check.object else { return }
     sharing = true
     defer { sharing = false }
+    if let image = await cardImage() { share = ShareImage(image: image) }
+  }
+
+  private func cardImage() async -> UIImage? {
+    guard let answer = state.check.answer(), let object = state.check.object else { return nil }
     let dark = scheme == .dark
     var picture: UIImage?
     if let hall = answer.hall {
@@ -247,7 +260,7 @@ struct CheckView: View {
     let card = ShareCard(picture: picture, answer: answer, objectName: state.check.name,
       objectSizes: formatDimensions(object, state.check.unit),
       space: state.check.space == .boot ? state.check.car.title : state.check.space.title, dark: dark)
-    if let image = ShareCard.render(card) { share = ShareImage(image: image) }
+    return ShareCard.render(card)
   }
 }
 
