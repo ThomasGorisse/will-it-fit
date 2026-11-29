@@ -71,12 +71,22 @@ try:
             continue
         base = f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}/listings/{l}/phoneScreenshots"
         api.call("DELETE", base)
-        for i in range(1, 6):
+        for i in range(1, 7):
             img = frames / l / f"{i}.jpg"
+            if not img.exists():
+                continue
             r = urllib.request.Request(f"{sp.ANDROIDPUBLISHER_BASE}/upload{base}?uploadType=media", data=img.read_bytes(), method="POST")
             r.add_header("Authorization", f"Bearer {api.token}"); r.add_header("Content-Type", "image/jpeg")
             with urllib.request.urlopen(r) as resp: resp.read()
         got = api.call("GET", base).get("images", [])
+        # Feature graphic (1024x500 RGB PNG, default language en-US + localized decks)
+        fg = root / "feature-graphic.png"
+        if fg.exists():
+            fbase = f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}/listings/{l}/featureGraphic"
+            api.call("DELETE", fbase)
+            r = urllib.request.Request(f"{sp.ANDROIDPUBLISHER_BASE}/upload{fbase}?uploadType=media", data=fg.read_bytes(), method="POST")
+            r.add_header("Authorization", f"Bearer {api.token}"); r.add_header("Content-Type", "image/png")
+            with urllib.request.urlopen(r) as resp: resp.read()
         # The 512 px icon of the listing (icon-512.png, the same art as the launcher icon).
         icon = root / "icon-512.png"
         if icon.exists():
@@ -85,7 +95,7 @@ try:
             r = urllib.request.Request(f"{sp.ANDROIDPUBLISHER_BASE}/upload{ibase}?uploadType=media", data=icon.read_bytes(), method="POST")
             r.add_header("Authorization", f"Bearer {api.token}"); r.add_header("Content-Type", "image/png")
             with urllib.request.urlopen(r) as resp: resp.read()
-        print(f"{l}: {text['title']!r}, {len(got)} phone screenshots" + (", icon" if icon.exists() else "") + " in the edit")
+        print(f"{l}: {text['title']!r}, {len(got)} phone screenshots" + (", featureGraphic" if fg.exists() else "") + (", icon" if icon.exists() else "") + " in the edit")
     if commit:
         api.call("POST", f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}:commit"); ok = True
         print(f"COMMITTED vc{vc}: " + ("internal only" if internal_only else f"production {fraction:.0%}, internal 100%, screenshots"))

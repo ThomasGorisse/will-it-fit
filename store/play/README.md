@@ -29,17 +29,11 @@ All caption glyphs and text bounds are checked. Each locale frames its own captu
 Slide 5 is the evening view; slide 6 reuses `frames/free-offline-art.png`, staged artwork
 made with built-in imagegen (prompt: `frames/free-offline-art-prompt.txt`). No upload occurs.
 
-### 2026 phone screenshots (en-US, staged, not uploaded)
+### 2026 phone screenshots, feature graphic & icon (real Pixel 4a 3.2.0 captures)
 
-`en-US/images/phoneScreenshots/1-car-boot-3d.png`, `2-hallway-turns.png`, `3-lift-check.png`:
-1080×1920 RGB, no alpha, 2026 palette (Warm Stone / Graphite / Vermilion), inches, from the
-design-system 2026 pack of 2026-11-29. `check.py` checks their format. `publish.py` still sends
-`frames/out/<locale>/1-5.jpg`; switching en-US to these three is a decision for the next upload.
-Left out of that pack on purpose:
-- doorway shot: its caption promised tilting and diagonal checks; the app and this listing say
-  "straight through, without tilting";
-- dark car-boot shot: its caption names IKEA, a third-party trademark in a store graphic;
-- room shot: the old teal palette (teal sofa, chips and buttons);
-- feature graphic: a generated photo of a real estate car with a "±1 cm" badge, while the app says
-  boot heights are estimated; the real-capture `feature-graphic.png` stays;
-- icon: not the launcher icon (white sofa on orange), so it would not match the installed app.
+Generated with `node store/tools/build_store_assets.mjs` using the shared DA Commune HTML/Playwright store kit (frameless studio cards, zero fake phone bezels, zero status bar clutter, zero AI rooms):
+- `en-US/images/phoneScreenshots/1-car-boot-3d.png` … `6-dark-mode-offline.png`: `1080×1920` 8-bit RGB PNG without alpha, built from real Pixel 4a Android 3.2.0 (DA Commune Vermilion) captures.
+- `frames/out/<locale>/1.jpg` … `6.jpg` (`en-US`, `fr-FR`, `de-DE`, `es-ES`, `it-IT`, `pt-BR`) + `contact-<locale>.png`: localized framed decks ready for `publish.py`.
+- `feature-graphic.png`: `1024×500` 8-bit RGB PNG without alpha, composed from real Pixel 4a 3.2.0 renders (Car Boot PASS + 3D Room Sofa) + official icon.
+- `icon-512.png`: `512×512` 8-bit RGB PNG synced 1:1 with Android adaptive `ic_launcher_foreground.png` (`#D8460C` background) and iOS `AppIcon.png` (Direction A — Tactile Instruments).
+- `publish.py`: uploads slides 1–6, `feature-graphic.png`, and `icon-512.png` per localized graphic deck.

@@ -17,3 +17,9 @@ secondary Lifestyle. Free, no in-app purchase while `Premium.on = false`.
 
 App privacy: **Data Not Collected** (no account, no analytics, no network calls; camera frames
 stay on the device). Age rating: 4+. Export compliance: `ITSAppUsesNonExemptEncryption = false`.
+
+### Screenshots (iPhone 6.9", 1320×2868 RGB)
+
+`en-US/images/iphone-6.9/01-car-boot-3d.png` … `06-share-verdict.png`: 6 frameless DA Commune
+slides built from real RealityKit iOS captures (no fake phone bezels, no AI rooms, strict 8-bit
+RGB without alpha), matching the `AppIcon.png` (Direction A — Tactile Instruments).
