@@ -1,4 +1,5 @@
 Novedades
+• Nuevo diseño: colores más cálidos y controles AR más claros.
 • Ahora también se comprueba la entrada al elevador. Se leen correctamente las unidades escritas y las medidas compartidas en pies y pulgadas.
 • Mi hogar: guarda espacios y objetos con nombre. Comparte una lista para la mudanza: cabe, cabe justo o no cabe.
 • Revisa el elevador: puerta, cabina y diagonal del piso.

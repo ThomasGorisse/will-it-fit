@@ -1,4 +1,5 @@
 Nowości
+• Nowy wygląd: cieplejsze kolory i czytelniejsze przyciski AR.
 • Sprawdzamy także, czy przedmiot da się wnieść do windy. Wpisane jednostki i udostępnione wymiary w stopach i calach są poprawnie odczytywane.
 • Mój dom: zapisuj przestrzenie i przedmioty z nazwami. Udostępnij listę na przeprowadzkę: mieści się, mieści się na styk lub się nie mieści.
 • Sprawdź windę: drzwi, kabinę i przekątną podłogi.

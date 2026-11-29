@@ -1,5 +1,5 @@
+• Nuovo look: colori più caldi e comandi AR più chiari.
 • La verifica considera anche l’ingresso in ascensore. Le unità digitate e le misure condivise in piedi e pollici vengono lette correttamente.
-• Controlla il bagagliaio in 3D: scegli tra 20 profili di veicoli, inclusi modelli popolari. Le misure rilevate e quelle stimate sono chiaramente indicate.
-• Scopri se l’oggetto entra dritto, in diagonale o con i sedili posteriori abbattuti.
-• Condividi una scheda con veicolo, misure e risultato con un tocco.
+• Controlla il bagagliaio in 3D con 20 profili di veicoli; le misure rilevate e quelle stimate sono chiaramente indicate.
+• Scopri se entra dritto, in diagonale o con i sedili posteriori abbattuti, e condividi il risultato con un tocco.
 Gratis, offline, senza pubblicità né account.
