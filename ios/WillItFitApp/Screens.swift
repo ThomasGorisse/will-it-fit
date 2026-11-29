@@ -194,7 +194,7 @@ struct CheckView: View {
           VStack(alignment: .leading, spacing: 6) {
             Text("\(state.check.name) · \(formatDimensions(object, state.check.unit))")
               .monospacedDigit().foregroundStyle(Ink.muted)
-            Button("Change object or sizes") { state.path = [] }.font(.subheadline.weight(.semibold))
+            Button("Change object or sizes") { state.path = [] }.font(.subheadline.weight(.semibold)).foregroundStyle(Ink.action)
           }
         }
         if let answer { AnswerView(answer: answer) }
@@ -208,12 +208,12 @@ struct CheckView: View {
         }
         NavigationLink(value: Route.place) {
           Label("See it in your room with AR", systemImage: "arkit").font(.headline)
-        }.accessibilityIdentifier("placeAR").disabled(state.check.object == nil)
+        }.foregroundStyle(Ink.action).accessibilityIdentifier("placeAR").disabled(state.check.object == nil)
         if state.check.space == .door || state.check.space == .hall {
           NavigationLink(value: Route.measure) {
             Label(state.check.space == .door ? "Measure the door with AR" : "Measure the hallway with AR", systemImage: "ruler")
               .font(.headline)
-          }.accessibilityIdentifier("measureAR")
+          }.foregroundStyle(Ink.action).accessibilityIdentifier("measureAR")
         }
         Text(note).font(.footnote).foregroundStyle(Ink.muted)
       }
@@ -309,7 +309,7 @@ struct CarPicker: View {
            + (b.seatsDownLengthCm.map { " · \(formatLength($0, u)) seats down" } ?? ""))
         .monospacedDigit().foregroundStyle(Ink.muted)
       if let source = state.check.car.sourceUrl, let url = URL(string: source) {
-        Link("Where these sizes come from", destination: url).font(.footnote)
+        Link("Where these sizes come from", destination: url).font(.footnote.weight(.semibold)).foregroundStyle(Ink.action)
       }
       UnitPicker()
     }
@@ -376,7 +376,7 @@ struct SettingsView: View {
       }
       Divider()
       Text("Free, offline, no account and no ads. Camera measurements stay on this device.").foregroundStyle(Ink.muted)
-      Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!)
+      Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!).foregroundStyle(Ink.action)
       Text("Will It Fit · \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
         .font(.footnote).foregroundStyle(Ink.muted)
     }.navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)

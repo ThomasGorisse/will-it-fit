@@ -49,8 +49,12 @@ struct HallPlan: View {
       route.addLine(to: pt(leg - 12, b / 2))
       context.stroke(route, with: .color(ink.opacity(0.45)), style: StrokeStyle(lineWidth: 2, dash: [7, 6]))
       // The object at the turn, at the core's angle.
-      let center = pt(a * 0.55, b * 0.55)
+      // Turned by the core's angle from the first leg toward the second, its inner long edge
+      // against the inner corner: what is left toward the outer walls is the margin.
       let theta = Angle.degrees(Double(verdict.angleDeg))
+      let t = CGFloat(theta.radians)
+      let inward = CGPoint(x: cos(t), y: sin(t))
+      let center = pt(a - inward.x * (across / 2 + 1), b - inward.y * (across / 2 + 1))
       var footprint = Path(CGRect(x: -across * scale / 2, y: -along * scale / 2, width: across * scale, height: along * scale))
       footprint = footprint.applying(CGAffineTransform(rotationAngle: CGFloat(theta.radians)))
         .applying(CGAffineTransform(translationX: center.x, y: center.y))
