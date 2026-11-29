@@ -150,10 +150,15 @@ enum Furniture {
   }
   /// The object, bottom-centre on the origin, front toward +Z, stretched to exactly
   /// width × height × depth.
-  static func entity(_ dims: Dimensions) -> Entity {
+  static func entity(_ dims: Dimensions, miss: Bool = false) -> Entity {
     let w = dims.widthCm / 100, h = dims.heightCm / 100, d = dims.depthCm / 100
     let holder = Entity()
-    if let model = model(file(dims)) {
+    let name = file(dims)
+    // The scanned sofas carry their cloth in a texture: a miss loads their crimson bake, so the
+    // legs keep their wood or metal. The plain models are recoloured in place.
+    let scanned = name == "sofa2" || name == "sofa3"
+    if let model = (miss && scanned ? model(name + "_miss") : nil) ?? model(name) {
+      if miss && !scanned { paintMiss(model) }
       let bounds = model.visualBounds(relativeTo: nil)
       let e = bounds.extents
       if e.x > 0.001, e.y > 0.001, e.z > 0.001 {
@@ -168,8 +173,27 @@ enum Furniture {
     cube(holder, [w, h, d], [0, h / 2, 0], mat(Ink.ui(0xC8A272), roughness: 0.85))
     return holder
   }
+  /// The cloth when the object does not fit, as Android's FurnitureMiss: a cold crimson, a clear
+  /// step away from the vermilion cloth (A93C14).
+  static func paintMiss(_ entity: Entity) {
+    if var model = entity.components[ModelComponent.self] {
+      model.materials = model.materials.map { material in
+        guard var pbr = material as? PhysicallyBasedMaterial, isCloth(pbr.baseColor.tint) else { return material }
+        pbr.baseColor.tint = Ink.ui(0x8E1B34)
+        return pbr
+      }
+      entity.components.set(model)
+    }
+    for child in entity.children { paintMiss(child) }
+  }
+  /// The vermilion cloth, in sRGB or linear: red well above green and blue.
+  private static func isCloth(_ color: UIColor) -> Bool {
+    var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+    color.getRed(&r, green: &g, blue: &b, alpha: &a)
+    return r > 0.3 && g < r * 0.5 && b < r * 0.3
+  }
   /// Carried as the core says: lifted by half its "up" side, turned about its own centre.
-  static func carried(_ dims: Dimensions, _ carry: Carry, yaw: Float = 0) -> Entity {
+  static func carried(_ dims: Dimensions, _ carry: Carry, yaw: Float = 0, miss: Bool = false) -> Entity {
     let outerYaw = Entity()
     outerYaw.orientation = simd_quatf(angle: deg(yaw), axis: [0, 1, 0])
     let outer = Entity()
@@ -184,7 +208,7 @@ enum Furniture {
     case .onItsBack, .onItsBackSideways: inner.orientation = simd_quatf(angle: deg(-90), axis: [1, 0, 0])
     default: break
     }
-    let object = entity(dims)
+    let object = entity(dims, miss: miss)
     object.position = [0, -dims.heightCm / 200, 0]
     inner.addChild(object); outer.addChild(inner); outerYaw.addChild(outer)
     return outerYaw
@@ -438,8 +462,9 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
     if let parquet = Furniture.model(p.dark ? "floor_night" : "floor") {
       parquet.position = [0, 0.001, 1.2]
       root.addChild(parquet)
-      // Wide enough for an iPad's landscape-shaped stage: no edge of the floor in view.
-      for i in -5...4 { for j in -1...2 where !(i == 0 && j == 0) {
+      // Nine tiles reach both edges even on an iPad's wide stage; every extra copy costs the
+      // first, cold build of the scene (39 of them kept the first screen blank past 7 s in CI).
+      for i in -3...1 { for j in 0...1 where !(i == 0 && j == 0) {
         let copy = parquet.clone(recursive: true)
         copy.position = [Float(i) * 6.5, 0.001, 1.2 + Float(j) * 6]
         root.addChild(copy)
@@ -483,7 +508,7 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
     // The object, carried along the path.
     let mover = Entity()
     Furniture.shadow(mover, footprint: [across, along], at: .zero, dark: p.dark)
-    let object = Furniture.carried(dims, v.carry)
+    let object = Furniture.carried(dims, v.carry, miss: !v.fits)
     object.position = [0, up / 2, 0]
     mover.addChild(object)
     root.addChild(mover)
@@ -574,7 +599,7 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
     cube(root, [interiorW, 0.018, 0.025], [0, h + 0.009, -l * 0.12], trim)
     cube(root, [interiorW, 0.018, 0.025], [0, h + 0.009, -l + 0.0125], trim)
     // Inside when it fits; otherwise waiting on the ground behind the car, the way it would go in.
-    let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg)
+    let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg, miss: !v.fits)
     object.position = v.fits ? [0, up / 2, -l / 2] : [0, bottom + up / 2, outsideZ]
     root.addChild(object)
     Furniture.shadow(root, footprint: [across, along], at: [0, v.fits ? 0 : bottom, v.fits ? -l / 2 : outsideZ], dark: p.dark)
@@ -613,7 +638,7 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
       cube(root, [0.1, oh + 0.1, 0.08], [s * (ow / 2 + 0.05), (oh + 0.1) / 2, 0.075], panel)
     }
     cube(root, [ow + 0.2, 0.1, 0.08], [0, oh + 0.05, 0.075], panel)
-    let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg)
+    let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg, miss: !v.fits)
     object.position = v.fits ? [0, up / 2, -d / 2] : [0, up / 2 - 0.04, outsideZ]
     root.addChild(object)
     Furniture.shadow(root, footprint: [fw, fd], at: [0, v.fits ? 0 : -0.04, v.fits ? -d / 2 : outsideZ], dark: p.dark)

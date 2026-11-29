@@ -125,9 +125,9 @@ simulator. Real purchases additionally require App Store Connect setup in a late
 - `WillItFitApp/Models/studio_small_08.hdr`: [Studio Small 08](https://polyhaven.com/a/studio_small_08)
   by Sergej Majboroda, Poly Haven, CC0-1.0. Image-based lighting of the 3D stage (iOS 18+).
 - `Models/sofa2.usdz`: [Rivet Sloane sofa](https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/S/B072PZC1KS.glb)
-  by Amazon.com (Amazon Berkeley Objects), CC-BY-4.0. Converted to USDZ, stretched to the preset's sizes.
+  by Amazon.com (Amazon Berkeley Objects), CC-BY-4.0. Converted to USDZ, fabric recoloured to the brand vermilion (A93C14, as Android's cloth since #82; `*_miss.usdz` is the crimson 8E1B34 bake shown on a miss), stretched to the preset's sizes.
 - `Models/sofa3.usdz`: [Sofa (IKEA Nockeby)](https://sketchfab.com/3d-models/sofa-ikea-nockeby-db5d6bbf7f34482ca1be89456fcc4070)
-  by Filipe.Soares, CC-BY-4.0. Converted to USDZ, stretched to the preset's sizes.
+  by Filipe.Soares, CC-BY-4.0. Converted to USDZ, fabric recoloured to the brand vermilion (A93C14, as Android's cloth since #82; `*_miss.usdz` is the crimson 8E1B34 bake shown on a miss), stretched to the preset's sizes.
 - `Models/bike.usdz`: [Bicycle](https://sketchfab.com/3d-models/bicycle-197dd882a69846e0825e80566996cbba)
   by TheDrone, CC-BY-4.0. Converted to USDZ, stretched to the preset's sizes.
 - The other furniture and the parquet: our own procedural geometry (`tools/furniture`), shared with Android.
