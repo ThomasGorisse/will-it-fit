@@ -1,6 +1,7 @@
 import SwiftUI
 import RealityKit
 import Combine
+import ImageIO
 import WillItFitCore
 import WillItFitAppModel
 
@@ -82,13 +83,35 @@ struct StagePalette {
   var background: UIColor { Ink.ui(dark ? 0x111214 : 0xE9E6DE) }
 }
 
-func mat(_ color: UIColor, roughness: Float = 0.9, metallic: Bool = false) -> SimpleMaterial {
-  SimpleMaterial(color: color, roughness: .float(roughness), isMetallic: metallic)
+/// A PBR material: base colour, roughness and a metallic amount (0…1), as Filament's on Android.
+func mat(_ color: UIColor, roughness: Float = 0.9, metallic: Bool = false, metalness: Float? = nil) -> RealityKit.Material {
+  var m = PhysicallyBasedMaterial()
+  m.baseColor = .init(tint: color)
+  m.roughness = .init(floatLiteral: roughness)
+  m.metallic = .init(floatLiteral: metalness ?? (metallic ? 0.45 : 0))
+  return m
+}
+/// See-through: glass, the contact shadow.
+func clear(_ color: UIColor, opacity: Float) -> RealityKit.Material {
+  var m = UnlitMaterial(color: color)
+  m.blending = .transparent(opacity: .init(floatLiteral: opacity))
+  return m
+}
+
+/// The studio light (Poly Haven "Studio Small 08", CC0) as image-based lighting, iOS 18+.
+@MainActor enum StudioLight {
+  static let resource: EnvironmentResource? = {
+    guard #available(iOS 18.0, *),
+      let url = Bundle.main.url(forResource: "studio_small_08", withExtension: "hdr"),
+      let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+      let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+    return try? EnvironmentResource(equirectangular: image, withName: "studio")
+  }()
 }
 
 /// Adds a box, centred on [position], to [parent].
 @discardableResult
-func cube(_ parent: Entity, _ size: SIMD3<Float>, _ position: SIMD3<Float>, _ material: SimpleMaterial) -> ModelEntity {
+func cube(_ parent: Entity, _ size: SIMD3<Float>, _ position: SIMD3<Float>, _ material: RealityKit.Material) -> ModelEntity {
   let entity = ModelEntity(mesh: .generateBox(size: size), materials: [material])
   entity.position = position
   parent.addChild(entity)
@@ -164,10 +187,10 @@ enum Furniture {
     inner.addChild(object); outer.addChild(inner); outerYaw.addChild(outer)
     return outerYaw
   }
+  /// A soft dark pool where the object meets the floor, so it stands rather than hovers.
   static func shadow(_ parent: Entity, footprint: SIMD2<Float>, at position: SIMD3<Float>, dark: Bool) {
-    // A soft dark pool where the object meets the floor: it stands, it does not hover.
-    let pool = mat(UIColor(white: 0, alpha: dark ? 0.35 : 0.18), roughness: 1)
-    cube(parent, [footprint.x + 0.08, 0.001, footprint.y + 0.08], position + [0, 0.002, 0], pool)
+    cube(parent, [footprint.x + 0.3, 0.001, footprint.y + 0.3], position + [0, 0.003, 0], clear(.black, opacity: dark ? 0.22 : 0.12))
+    cube(parent, [footprint.x + 0.04, 0.001, footprint.y + 0.04], position + [0, 0.004, 0], clear(.black, opacity: dark ? 0.35 : 0.22))
   }
 }
 
@@ -214,6 +237,10 @@ enum Furniture {
     view.scene.anchors.removeAll()
     let palette = StagePalette(dark: dark)
     view.environment.background = .color(palette.background)
+    if let studio = StudioLight.resource {
+      view.environment.lighting.resource = studio
+      view.environment.lighting.intensityExponent = dark ? -0.6 : 0.2
+    }
     let anchor = AnchorEntity(world: .zero)
     let bounds: (center: SIMD3<Float>, half: SIMD3<Float>)
     mover = nil; path = nil
@@ -377,6 +404,7 @@ enum Furniture {
     cube(root, [0.08, 0.08, 0.01], [half + cw + 0.16, 1.1, t / 2 + 0.005], frame)
     // The object, carried along the path.
     let mover = Entity()
+    Furniture.shadow(mover, footprint: [across, along], at: .zero, dark: p.dark)
     let object = Furniture.carried(dims, v.carry)
     object.position = [0, up / 2, 0]
     mover.addChild(object)
@@ -413,10 +441,10 @@ enum Furniture {
     let carpet = mat(Ink.ui(d ? 0x46423E : 0x625D57), roughness: 1)
     let trim = mat(Ink.ui(d ? 0x403E3B : 0x4C4A47), roughness: 0.85)
     let seats = mat(Ink.ui(d ? 0x363431 : 0x44413E), roughness: 1)
-    let body = mat(Ink.ui(d ? 0x9AA1A6 : 0xC4CBCF), roughness: 0.3, metallic: true)
+    let body = mat(Ink.ui(d ? 0x9AA1A6 : 0xB9C0C5), roughness: 0.35, metalness: 0.35)
     let seal = mat(Ink.ui(d ? 0x191B1D : 0x2D3032), roughness: 0.95)
     let ground = mat(p.ground, roughness: 0.95)
-    let glass = mat(Ink.ui(d ? 0x5F8797 : 0x7A9CA8).withAlphaComponent(0.4), roughness: 0.2)
+    let glass = clear(Ink.ui(d ? 0x2E3E45 : 0x4E6670), opacity: 0.45)
     cube(root, [interiorW, 0.04, l], [0, -0.02, -l / 2], carpet)
     let span = max(40, (rear + front + bodyW + up) * 8)
     cube(root, [span, span / 2, 0.1], [0, bottom + span / 4, -rear - 4], mat(p.wall, roughness: 0.95))
@@ -461,6 +489,7 @@ enum Furniture {
     let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg)
     object.position = v.fits ? [0, up / 2, -l / 2] : [0, bottom + up / 2, outsideZ]
     root.addChild(object)
+    Furniture.shadow(root, footprint: [across, along], at: [0, v.fits ? 0 : bottom, v.fits ? -l / 2 : outsideZ], dark: p.dark)
     return ([0, (top + bottom) / 2, (front - rear) / 2], [halfW, (top - bottom) / 2, (front + rear) / 2 + 0.06])
   }
 
@@ -476,7 +505,7 @@ enum Furniture {
     let fw = across * cos(a) + along * sin(a), fd = across * sin(a) + along * cos(a)
     let outsideZ = fd / 2 + 0.08
     let front: Float = v.fits ? 0.1 : fd + 0.08
-    let steel = mat(Ink.ui(p.dark ? 0x888A88 : 0xCDD0CB), roughness: 0.6, metallic: true)
+    let steel = mat(Ink.ui(p.dark ? 0xA3A6AA : 0xCDD0CB), roughness: 0.4, metalness: 0.5)
     let floor = mat(p.floor, roughness: 0.95)
     cube(root, [40, 0.04, 40], [0, -0.06, 0], floor)
     cube(root, [40, 20, 0.1], [0, 9, -d - 2], mat(p.wall, roughness: 1))
@@ -491,6 +520,7 @@ enum Furniture {
     let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg)
     object.position = v.fits ? [0, up / 2, -d / 2] : [0, up / 2 - 0.04, outsideZ]
     root.addChild(object)
+    Furniture.shadow(root, footprint: [fw, fd], at: [0, v.fits ? 0 : -0.04, v.fits ? -d / 2 : outsideZ], dark: p.dark)
     let halfW = max(w / 2 + 0.1, fw / 2 + 0.05, ow * 1.0)
     let top = max(h, up) + 0.1
     return ([0, top / 2, (front - d) / 2], [halfW, top / 2, (front + d) / 2 + 0.05])

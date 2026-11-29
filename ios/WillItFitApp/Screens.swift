@@ -217,7 +217,7 @@ struct CheckView: View {
         }
         Text(note).font(.footnote).foregroundStyle(Ink.muted)
       }
-      .frame(maxWidth: 640, alignment: .leading).padding(.horizontal, 24).padding(.vertical, 20)
+      .frame(maxWidth: 640, alignment: .leading).padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 48)
       .frame(maxWidth: .infinity)
     }
     .scrollDismissesKeyboard(.interactively)

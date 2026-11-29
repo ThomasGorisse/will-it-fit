@@ -119,3 +119,9 @@ and one without it: permission denial, scan/no-opening/error flow, tape accuracy
 background/resume, Check updates, gesture rendering, Save/Share and light/dark/Dynamic
 Type. Run the local StoreKit tests and pending/restore/refund flows on a working
 simulator. Real purchases additionally require App Store Connect setup in a later task.
+
+## Credits
+
+- `WillItFitApp/Models/studio_small_08.hdr`: [Studio Small 08](https://polyhaven.com/a/studio_small_08)
+  by Sergej Majboroda, Poly Haven, CC0-1.0. Image-based lighting of the 3D stage (iOS 18+).
+- Furniture and parquet: our own procedural geometry (`tools/furniture`), shared with Android.

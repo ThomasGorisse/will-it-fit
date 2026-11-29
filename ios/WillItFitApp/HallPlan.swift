@@ -66,11 +66,19 @@ struct HallPlan: View {
       var w2 = Path(); w2.move(to: pt(leg - 8, 0)); w2.addLine(to: pt(leg - 8, b))
       context.stroke(w1, with: .color(ink.opacity(0.7)), style: dash)
       context.stroke(w2, with: .color(ink.opacity(0.7)), style: dash)
-      let font = Font.system(size: 15, weight: .medium).monospacedDigit()
-      context.draw(Text(formatLength(hall.widthCm, unit)).font(font).foregroundStyle(ink),
-                   at: pt(a / 2, leg - 8), anchor: .bottom)
-      context.draw(Text(formatLength(hall.turnWidthCm, unit)).font(font).foregroundStyle(ink),
-                   at: CGPoint(x: pt(leg - 8, b / 2).x - 6, y: pt(leg - 8, b / 2).y), anchor: .trailing)
+      // Each width on its own chip, so the dashed line never runs through the figures.
+      let font = Font.system(size: 15, weight: .semibold).monospacedDigit()
+      func chip(_ text: String, at point: CGPoint) {
+        let resolved = context.resolve(Text(verbatim: text).font(font).foregroundStyle(ink))
+        let size = resolved.measure(in: CGSize(width: 200, height: 40))
+        let rect = CGRect(x: point.x - size.width / 2 - 7, y: point.y - size.height / 2 - 3,
+                          width: size.width + 14, height: size.height + 6)
+        context.fill(Path(roundedRect: rect, cornerRadius: 6), with: .color(wallFill))
+        context.stroke(Path(roundedRect: rect, cornerRadius: 6), with: .color(line.opacity(0.6)), lineWidth: 1)
+        context.draw(resolved, at: point, anchor: .center)
+      }
+      chip(formatLength(hall.widthCm, unit), at: pt(a / 2, leg - 8))
+      chip(formatLength(hall.turnWidthCm, unit), at: pt(leg - 8, b / 2))
     }
     .accessibilityLabel("Hallway plan: the object turning the corner, \(verdict.fits ? "it makes the turn" : "it does not make the turn").")
   }
