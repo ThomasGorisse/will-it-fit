@@ -126,7 +126,7 @@ fun LiftScene(
         }
         CubeNode(size = Size(ow + 0.12f, 0.08f, 0.1f), position = Position(0f, oh + 0.04f, 0f), materialInstance = wall)
         CylinderNode(radius = 0.018f, height = w * 0.8f, position = Position(0f, minOf(1f, h * 0.5f), -d + 0.09f), rotation = Rotation(z = 90f), materialInstance = wall)
-        val look = rememberFurnitureLook(if (verdict.fits) accent else Color(0xFFB65D54), roomLit = true)
+        val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
         Node(position = Position(0f, up / 2f, if (verdict.fits) -d / 2f else outsideZ), rotation = Rotation(y = verdict.angleDeg)) {
             Node(rotation = outerRotation(verdict.carry)) {
                 Node(rotation = innerRotation(verdict.carry)) {

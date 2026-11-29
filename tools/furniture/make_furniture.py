@@ -26,9 +26,11 @@ MATERIALS = {
     #            sRGB hex   rough  metal
     # Upholstery: matte, with glTF sheen (KHR_materials_sheen) and a low specular
     # (KHR_materials_specular) so Filament's ubershader shades it like wool or velvet.
-    # fabric_soft is the same teal: the target's cushions match the frame.
-    "fabric": ("225254", 1.0, 0.0),
-    "fabric_soft": ("225254", 1.0, 0.0),
+    # fabric_soft is the same cloth: the target's cushions match the frame. A deep vermilion,
+    # the brand's (Warm Stone / Graphite / Vermilion), a step darker than the UI's C2410C: the
+    # room's warm sun lifts it, and a lighter cloth reads as orange plastic.
+    "fabric": ("A93C14", 1.0, 0.0),
+    "fabric_soft": ("A93C14", 1.0, 0.0),
     "wood": ("C49A6C", 0.55, 0.0),
     "dark": ("2A2B2F", 0.60, 0.0),
     "metal": ("B9BEC5", 0.30, 0.9),
@@ -62,7 +64,7 @@ def srgb_to_linear(c):
 
 
 FABRICS = ("fabric", "fabric_soft")
-SHEEN_TINT = "3A6E70"  # a breath above the cloth; anything lighter reads as cyan on the phone
+SHEEN_TINT = "C4562C"  # a breath above the cloth; anything lighter reads as a satin sheen
 
 # Oak parquet (floor.glb) and its dark-theme walnut twin (floor_night.glb): same material names.
 # Close tones: the app's sun is strong, and wide steps read as a patchwork, not as oak.

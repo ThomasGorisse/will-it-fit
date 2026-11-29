@@ -72,7 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gorisse.thomas.willitfit.data.RecentSizes
 import com.gorisse.thomas.willitfit.R
-import com.gorisse.thomas.willitfit.scene.FurnitureTeal
+import com.gorisse.thomas.willitfit.scene.FurnitureFabric
 import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.LengthUnit
@@ -116,7 +116,7 @@ fun HomeScreen(
         RoomScene(
             dims = dims,
             unit = unit,
-            accent = FurnitureTeal,
+            accent = FurnitureFabric,
             palette = if (dark) RoomPalette.Night else RoomPalette.Day,
             // The tags read like the studio's cards: the theme's surface and text, light or dark.
             labelText = studio.text,
