@@ -1,5 +1,7 @@
 package com.gorisse.thomas.willitfit.scene
 
+import com.gorisse.thomas.willitfit.ui.Palette2026
+
 import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
@@ -65,18 +67,43 @@ data class RoomPalette(
     val rug: Color,
     val curtain: Color,
     val isNight: Boolean,
+    /** The hallway plan's walls, their outline and its writing (2D, drawn). */
+    val planWall: Color,
+    val planLine: Color,
+    val planInk: Color,
+    /** The ground the car stands on in the boot check. */
+    val ground: Color,
 ) {
     companion object {
         val Day = RoomPalette(
             wall = Color(0xFFF5E9D9), floor = Color(0xFFB59C80), skirting = Color(0xFFF7F4EF),
             window = Color(0xFFFFF7E6), lamp = Color(0xFFFFE2B0), rug = Color(0xFFC4B8A6),
             curtain = Color(0xFFF2EADF), isNight = false,
+            planWall = Color(0xFFE4D6C3), planLine = Color(0xFF8A7866), planInk = Color(0xFF3B3129),
+            ground = Color(0xFFB6B2AA),
         )
         val Night = RoomPalette(
             // Warm taupe walls, a dusky window and a dim rug: lamp-lit, not a cold grey box.
             wall = Color(0xFF7A6656), floor = Color(0xFF6E5038), skirting = Color(0xFF7A6C60),
             window = Color(0xFF2C3646), lamp = Color(0xFFFFC27A), rug = Color(0xFF6B5F52),
             curtain = Color(0xFF7C6C5C), isNight = true,
+            planWall = Color(0xFF3A2F27), planLine = Color(0xFF221B16), planInk = Color(0xFFF3E9DD),
+            ground = Color(0xFF514D48),
+        )
+
+        /**
+         * The fit screens' stage (door, boot, hallway, lift) in the 2026 palette: warm stone by
+         * day, deep graphite by night, instead of the cream and brown taupe the home room keeps.
+         */
+        val FitDay = Day.copy(
+            wall = Palette2026.StageLight, floor = Color(0xFFCFCBC2), skirting = Palette2026.WarmStone,
+            planWall = Palette2026.WarmStone, planLine = Color(0xFF8A8D94), planInk = Color(0xFF141517),
+            ground = Color(0xFFC9C6BE),
+        )
+        val FitNight = Night.copy(
+            wall = Palette2026.StageDark, floor = Color(0xFF4A4C52), skirting = Color(0xFF6E7178),
+            planWall = Color(0xFF1F2023), planLine = Palette2026.DeepGraphite, planInk = Color(0xFFF2F1ED),
+            ground = Color(0xFF3A3C41),
         )
     }
 }

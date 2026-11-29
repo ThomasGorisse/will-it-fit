@@ -173,9 +173,9 @@ private fun DrawScope.drawHall(
     dp: Float,
 ) {
     val hall = plan.hall
-    val wallMass = if (palette.isNight) Color(0xFF3A2F27) else Color(0xFFE4D6C3)
-    val wallLine = if (palette.isNight) Color(0xFF221B16) else Color(0xFF8A7866)
-    val ink = if (palette.isNight) Color(0xFFF3E9DD) else Color(0xFF3B3129)
+    val wallMass = palette.planWall
+    val wallLine = palette.planLine
+    val ink = palette.planInk
     val miss = Color(0xFFD9534F)
     drawRect(wallMass)
 

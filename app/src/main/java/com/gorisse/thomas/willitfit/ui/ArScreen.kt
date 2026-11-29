@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Rotate90DegreesCw
@@ -165,6 +168,21 @@ fun ArScreen(
         if (state.hasPlacement) { showHint = true; delay(4_000); showHint = false }
     }
     val placed = state.phase == PlacementPhase.PLACED || state.phase == PlacementPhase.ADJUSTING
+    // Seen on a 65" TV: the object slid off the side of the picture and nothing said how to get
+    // it back. Out of the frame's middle for a moment, a Recenter button brings it in front.
+    var outOfView by remember { mutableStateOf(false) }
+    var showRecenter by remember { mutableStateOf(false) }
+    LaunchedEffect(outOfView, state.phase) {
+        if (outOfView && state.phase == PlacementPhase.PLACED) { delay(RECENTER_DELAY_MS); showRecenter = true }
+        else showRecenter = false
+    }
+    val recenter: () -> Unit = {
+        // The anchor goes and the search starts again from the middle of the view: the object
+        // lands on the floor (or plane) the camera is looking at, at the same real size.
+        showRecenter = false
+        outOfView = false
+        state.resetPlacement(SystemClock.uptimeMillis())
+    }
     val scheme = MaterialTheme.colorScheme
     val name = objectName(dims)
     val summary = formatDimensions(dims, unit)
@@ -215,6 +233,11 @@ fun ArScreen(
                             val gap = gapToBox(getLocalPosition(camera.position()), box)
                             if (!near && gap < NEAR_HIDE_M) near = true
                             else if (near && gap > NEAR_SHOW_M) near = false
+                            // The middle of the box, where it shows on the screen: off it, or
+                            // behind the phone, the object is out of view.
+                            val base = worldPosition
+                            val centre = Position(base.x, base.y + box.heightCm / 200f, base.z)
+                            outOfView = camera.isOutOfView(centre)
                         }
                     })
                     val presence by animateFloatAsState(if (near) 0f else 1f, tween(150), label = "near")
@@ -305,7 +328,22 @@ fun ArScreen(
                         onBack = onBack,
                     )
                 }
-                AnimatedVisibility(showHint && placed, enter = fadeIn(), exit = fadeOut()) {
+                AnimatedVisibility(
+                    showRecenter && !arCoreCard && card == null,
+                    enter = fadeIn() + slideInVertically { it / 3 },
+                    exit = fadeOut(),
+                ) {
+                    Button(
+                        onClick = recenter,
+                        modifier = Modifier.padding(bottom = 16.dp).heightIn(min = 48.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                    ) {
+                        Icon(Icons.Outlined.CenterFocusStrong, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.ar_recenter), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+                AnimatedVisibility(showHint && placed && !showRecenter, enter = fadeIn(), exit = fadeOut()) {
                     Surface(
                         color = Color(0xCC141218), contentColor = Color.White, shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.padding(bottom = 16.dp),
@@ -364,11 +402,23 @@ private class CameraWatch(private val outer: ARSessionProbe?) : ARSessionProbe {
      * How high [world] appears on the screen, -1 at the bottom edge and 1 at the top, or null
      * behind the camera or before it tracks.
      */
-    fun screenY(world: Position): Float? {
+    fun screenY(world: Position): Float? = toClip(world)?.let { it[1] / it[3] }
+
+    /**
+     * Whether [world] is out of the middle of the picture: past [RECENTER_EDGE] of the way to an
+     * edge, or behind the camera. False until the camera tracks.
+     */
+    fun isOutOfView(world: Position): Boolean {
+        if (!projects) return false
+        val c = toClip(world) ?: return true
+        return abs(c[0] / c[3]) > RECENTER_EDGE || abs(c[1] / c[3]) > RECENTER_EDGE
+    }
+
+    private fun toClip(world: Position): FloatArray? {
         if (!projects) return null
         point[0] = world.x; point[1] = world.y; point[2] = world.z; point[3] = 1f
         Matrix.multiplyMV(clip, 0, viewProjection, 0, point, 0)
-        return if (clip[3] > 0f) clip[1] / clip[3] else null
+        return if (clip[3] > 0f) clip else null
     }
 
     override fun onSessionFrame(session: Session, frame: Frame, nodes: List<io.github.sceneview.node.Node>) {
@@ -383,6 +433,11 @@ private class CameraWatch(private val outer: ARSessionProbe?) : ARSessionProbe {
         projects = true
     }
 }
+
+/** How far from the middle (1 = the edge) the object's centre may wander before Recenter shows. */
+private const val RECENTER_EDGE = 0.8f
+/** And for how long: a sweep of the phone across the room is not a lost object. */
+private const val RECENTER_DELAY_MS = 800L
 
 private const val NEAR_HIDE_M = 0.15f
 private const val NEAR_SHOW_M = 0.30f

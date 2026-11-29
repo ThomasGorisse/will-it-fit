@@ -28,6 +28,7 @@
     <string name="ar_photo">Scatta una foto</string>
     <string name="ar_turn">Ruota di un quarto</string>
     <string name="ar_reset">Riposiziona</string>
+    <string name="ar_recenter">Ricentra</string>
     <string name="ar_no_floor_title">Pavimento non ancora trovato</string>
     <string name="ar_no_floor_detail">Punta il telefono verso il pavimento e muovilo piano da un lato all\'altro. Una buona luce aiuta.</string>
     <string name="ar_keep_looking">Continua a cercare</string>

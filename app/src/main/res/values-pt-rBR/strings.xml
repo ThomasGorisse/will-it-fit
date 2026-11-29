@@ -28,6 +28,7 @@
     <string name="ar_photo">Tirar foto</string>
     <string name="ar_turn">Girar um quarto</string>
     <string name="ar_reset">Posicionar de novo</string>
+    <string name="ar_recenter">Recentralizar</string>
     <string name="ar_no_floor_title">O chão ainda não foi encontrado</string>
     <string name="ar_no_floor_detail">Aponte o celular para o chão e mova devagar de um lado para o outro. Uma boa luz ajuda.</string>
     <string name="ar_keep_looking">Continuar procurando</string>

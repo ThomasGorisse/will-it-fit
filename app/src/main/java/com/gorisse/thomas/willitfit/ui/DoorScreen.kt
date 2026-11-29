@@ -221,7 +221,8 @@ fun DoorScreen(
     var shot by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
     val measurer = rememberTextMeasurer()
-    val bootBackground = (if (dark) RoomPalette.Night else RoomPalette.Day).wall.toArgb()
+    val planObject = if (dark) Palette2026.PlanObjectDark else Palette2026.PlanObjectLight
+    val bootBackground = (if (dark) RoomPalette.FitNight else RoomPalette.FitDay).wall.toArgb()
 
     val answerId = when {
         carBoot && bootVerdict.rearSeatsDown -> R.string.boot_yes_seats_down
@@ -305,20 +306,20 @@ fun DoorScreen(
         )
         if (elevator) LiftScene(
             dims = dims, lift = lift, verdict = liftVerdict,
-            accent = FurnitureTeal, palette = if (dark) RoomPalette.Night else RoomPalette.Day,
+            accent = FurnitureTeal, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
         ) else if (hallway) HallScene(
             dims = dims, hall = hall, verdict = hallVerdict, labels = hallLabels,
-            accent = FurnitureTeal, palette = if (dark) RoomPalette.Night else RoomPalette.Day,
+            accent = planObject, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
         ) else if (carBoot) BootScene(
             dims = dims, boot = shownBoot, verdict = bootVerdict,
-            accent = FurnitureTeal, palette = if (dark) RoomPalette.Night else RoomPalette.Day,
+            accent = FurnitureTeal, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
         ) else DoorScene(
             dims = dims, door = door, verdict = verdict,
             accent = FurnitureTeal,
-            palette = if (dark) RoomPalette.Night else RoomPalette.Day,
+            palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = Modifier.fillMaxSize(),
             contentPadding = scenePadding,
             hold = holding,
@@ -345,8 +346,8 @@ fun DoorScreen(
                         if (hallway) PhotoResult.Success(
                             // Drawn, not read back from the screen: the plan is not a 3D scene.
                             hallPicture(
-                                dims, hall, hallVerdict, hallLabels, FurnitureTeal,
-                                if (dark) RoomPalette.Night else RoomPalette.Day, measurer, density,
+                                dims, hall, hallVerdict, hallLabels, planObject,
+                                if (dark) RoomPalette.FitNight else RoomPalette.FitDay, measurer, density,
                                 // Drawn to the card's picture frame, so nothing of the plan is cut.
                                 width = CARD_WIDTH, height = CARD_SCENE_HEIGHT,
                             ).asAndroidBitmap(),
@@ -358,10 +359,10 @@ fun DoorScreen(
                     },
                     save = { bitmap ->
                         val color = when {
-                            !verdict.fits -> 0xFFFFB4AB // the dark scheme's error
-                            verdict.isTight -> 0xFFF2C46D
-                            else -> 0xFF8DD99A // FitColors.success, dark
-                        }.toInt()
+                            !verdict.fits -> 0xFFFFB4AB.toInt() // the dark scheme's error
+                            verdict.isTight -> 0xFFF2C46D.toInt()
+                            else -> Palette2026.EmeraldDark.toArgb() // FitColors.success, dark
+                        }
                         // The card: the answer, then the margin in large (with how it is carried
                         // through a door; the picture shows how it lies elsewhere), then the sizes.
                         savePhoto(
