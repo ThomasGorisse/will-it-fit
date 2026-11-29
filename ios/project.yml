@@ -1,0 +1,89 @@
+name: WillItFit
+options:
+  bundleIdPrefix: com.gorisse.thomas
+  deploymentTarget:
+    iOS: '17.0'
+  xcodeVersion: '27.2'
+packages:
+  WillItFitCore:
+    path: WillItFitCore
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+    TARGETED_DEVICE_FAMILY: '1,2'
+    MARKETING_VERSION: '0.2.0'
+    CURRENT_PROJECT_VERSION: 2
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ''
+targets:
+  WillItFit:
+    type: application
+    platform: iOS
+    sources:
+      - path: WillItFitApp
+        excludes: ['Info.plist', '*.entitlements']
+    info:
+      path: WillItFitApp/Info.plist
+      properties:
+        CFBundleDisplayName: Will It Fit
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        NSCameraUsageDescription: Measure a doorway or hallway with your camera. Scans stay on your device.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+    entitlements:
+      path: WillItFitApp/WillItFit.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gorisse.thomas.willitfit
+        PRODUCT_NAME: WillItFit
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - package: WillItFitCore
+        product: WillItFitCore
+      - package: WillItFitCore
+        product: WillItFitAppModel
+      - sdk: SwiftUI.framework
+      - sdk: RealityKit.framework
+      - sdk: ARKit.framework
+      - sdk: RoomPlan.framework
+      - sdk: StoreKit.framework
+  WillItFitTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - WillItFitAppTests
+      - path: MoveAndBuy.storekit
+        buildPhase: resources
+      - WillItFitCore/Tests/WillItFitCoreTests
+      - WillItFitCore/Tests/WillItFitAppModelTests
+    dependencies:
+      - target: WillItFit
+      - package: WillItFitCore
+        product: WillItFitCore
+      - package: WillItFitCore
+        product: WillItFitAppModel
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gorisse.thomas.willitfit.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  WillItFit:
+    build:
+      targets:
+        WillItFit: all
+        WillItFitTests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: MoveAndBuy.storekit
+    test:
+      config: Debug
+      targets: [WillItFitTests]
+      gatherCoverageData: true
