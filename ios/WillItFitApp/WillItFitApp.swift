@@ -12,6 +12,7 @@ import WillItFitAppModel
     let unit = UserDefaults.standard.string(forKey: "lengthUnit").flatMap(LengthUnit.init(rawValue:))
       ?? LengthUnit.defaultFor(.current)
     check = CheckViewModel(unit: unit)
+    check.name = Preset.sofa3.label
   }
   func setUnit(_ unit: LengthUnit) {
     check.setUnit(unit)
@@ -19,13 +20,14 @@ import WillItFitAppModel
   }
   func receive(_ url: URL) {
     guard let item = SellerItem.parse(url: url) else {
-      linkError = "This item link is invalid. Use a Will It Fit seller link with W×D×H between 1 and 1000 cm."
+      linkError = String(localized: "This item link is invalid. Use a Will It Fit seller link with W×D×H between 1 and 1000 cm.")
       return
     }
     check.importItem(item); path = [.check]; showPass = false
   }
   func open(_ preset: Preset) {
     check.select(preset)
+    check.name = preset.label
     path.append(.check)
   }
 }

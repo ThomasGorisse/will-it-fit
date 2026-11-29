@@ -64,7 +64,7 @@ struct PresetTile: View {
     VStack(alignment: .leading, spacing: 6) {
       Image("preset_\(preset.id)").resizable().scaledToFit().frame(height: 96).frame(maxWidth: .infinity)
         .accessibilityHidden(true)
-      Text(preset.title).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.foreground)
+      Text(preset.label).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.foreground)
       Text(formatDimensions(preset.dimensions, unit)).font(.caption).monospacedDigit().foregroundStyle(Ink.muted)
         .lineLimit(1).minimumScaleFactor(0.8)
     }
@@ -89,9 +89,9 @@ struct LengthRow: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       HStack(alignment: .firstTextBaseline) {
-        Text(field.title)
+        Text(field.label)
         Spacer()
-        TextField(field.title, text: Binding(get: { state.check.inputs[field]?.text ?? "" }, set: { state.check.edit(field, text: $0) }))
+        TextField(field.label, text: Binding(get: { state.check.inputs[field]?.text ?? "" }, set: { state.check.edit(field, text: $0) }))
           .keyboardType(.decimalPad).multilineTextAlignment(.trailing).monospacedDigit()
           .frame(maxWidth: 150).accessibilityIdentifier(field.rawValue)
         Text(state.check.unit.symbol).foregroundStyle(Ink.muted).frame(width: 26, alignment: .trailing)
@@ -163,7 +163,7 @@ struct CheckView: View {
       }
     }
     .background(Ink.background)
-    .navigationTitle(state.check.space.title).navigationBarTitleDisplayMode(.inline)
+    .navigationTitle(state.check.space.label).navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         Button { Task { await makeCard() } } label: { Image(systemName: "square.and.arrow.up") }
@@ -193,7 +193,7 @@ struct CheckView: View {
         }.pickerStyle(.segmented).accessibilityIdentifier("space")
         if let object = state.check.object {
           VStack(alignment: .leading, spacing: 6) {
-            Text("\(state.check.name) · \(formatDimensions(object, state.check.unit))")
+            Text(verbatim: "\(state.check.name) · \(formatDimensions(object, state.check.unit))")
               .monospacedDigit().foregroundStyle(Ink.muted)
             Button("Change object or sizes") { state.path = [] }.font(.subheadline.weight(.semibold)).foregroundStyle(Ink.action)
           }
@@ -212,7 +212,7 @@ struct CheckView: View {
         }.foregroundStyle(Ink.action).accessibilityIdentifier("placeAR").disabled(state.check.object == nil)
         if state.check.space == .door || state.check.space == .hall {
           NavigationLink(value: Route.measure) {
-            Label(state.check.space == .door ? "Measure the door with AR" : "Measure the hallway with AR", systemImage: "ruler")
+            Label(state.check.space == .door ? String(localized: "Measure the door with AR") : String(localized: "Measure the hallway with AR"), systemImage: "ruler")
               .font(.headline)
           }.foregroundStyle(Ink.action).accessibilityIdentifier("measureAR")
         }
@@ -235,10 +235,10 @@ struct CheckView: View {
 
   private var note: String {
     switch state.check.space {
-    case .door: return "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles."
-    case .hall: return "Wall to wall at the narrowest point. Turning through a door? Enter its width as Width after turn. Carried level, without tilting."
-    case .lift: return "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway."
-    case .boot: return "Catalogue sizes include estimates. Check your model year, trim and the narrowest point of the opening."
+    case .door: return String(localized: "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles.")
+    case .hall: return String(localized: "Wall to wall at the narrowest point. Turning through a door? Enter its width as Width after turn. Carried level, without tilting.")
+    case .lift: return String(localized: "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway.")
+    case .boot: return String(localized: "Catalogue sizes include estimates. Check your model year, trim and the narrowest point of the opening.")
     }
   }
 
@@ -264,7 +264,7 @@ struct CheckView: View {
     let card = ShareCard(picture: picture, answer: answer, objectName: state.check.name,
       objectSizes: formatDimensions(object, state.check.unit)
         + (state.check.space == .boot ? " · \(state.check.car.title)" : ""),
-      space: state.check.space.title, dark: dark)
+      space: state.check.space.label, dark: dark)
     return ShareCard.render(card)
   }
 }
@@ -282,7 +282,10 @@ extension VerdictTone {
 
 extension Space {
   var short: String {
-    switch self { case .door: return "Door"; case .hall: return "Hall"; case .lift: return "Lift"; case .boot: return "Boot" }
+    switch self {
+    case .door: return String(localized: "Door"); case .hall: return String(localized: "Hall")
+    case .lift: return String(localized: "Lift"); case .boot: return String(localized: "Boot")
+    }
   }
 }
 
@@ -293,9 +296,9 @@ struct AnswerView: View {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
         Image(systemName: answer.tone.symbol)
           .font(.title.weight(.medium)).foregroundStyle(Ink.verdict(answer.tone))
-        Text(answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
+        Text(verbatim: answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
       }
-      Text(answer.detail).font(.body).monospacedDigit()
+      Text(verbatim: answer.detail).font(.body).monospacedDigit()
     }.accessibilityElement(children: .combine)
   }
 }
@@ -318,8 +321,8 @@ struct CarPicker: View {
       let u = state.check.unit
       Text("Opening \(formatLength(b.openingWidthCm, u)) × \(formatLength(b.openingHeightCm, u))")
         .monospacedDigit()
-      Text("Inside \(formatLength(b.lengthCm, u)) long × \(formatLength(b.widthCm, u)) wide × \(formatLength(b.heightCm, u)) high"
-           + (b.seatsDownLengthCm.map { " · \(formatLength($0, u)) seats down" } ?? ""))
+      Text(verbatim: String(localized: "Inside \(formatLength(b.lengthCm, u)) long × \(formatLength(b.widthCm, u)) wide × \(formatLength(b.heightCm, u)) high")
+           + (b.seatsDownLengthCm.map { String(localized: " · \(formatLength($0, u)) seats down") } ?? ""))
         .monospacedDigit().foregroundStyle(Ink.muted)
       if let source = state.check.car.sourceUrl, let url = URL(string: source) {
         Link("Where these sizes come from", destination: url).font(.footnote.weight(.semibold)).foregroundStyle(Ink.action)

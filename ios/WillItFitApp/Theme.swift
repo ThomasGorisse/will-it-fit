@@ -53,8 +53,8 @@ struct Page<Content: View>: View {
   }
 }
 struct Eyebrow: View {
-  let text: String
+  let text: LocalizedStringKey
   var body: some View {
-    Text(text.uppercased()).font(.caption.weight(.semibold)).tracking(2).foregroundStyle(Ink.muted)
+    Text(text).textCase(.uppercase).font(.caption.weight(.semibold)).tracking(2).foregroundStyle(Ink.muted)
   }
 }

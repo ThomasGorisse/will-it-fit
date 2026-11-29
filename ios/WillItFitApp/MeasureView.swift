@@ -23,7 +23,7 @@ struct ScannedOpening: Identifiable {
   var openings: [ScannedOpening] = []
   var distanceCm: Float?
   var target: MeasureField = .doorWidth
-  var message = "Move slowly. Scan the doorway and the wall around it."
+  var message = String(localized: "Move slowly. Scan the doorway and the wall around it.")
   @ObservationIgnored weak var roomView: RoomCaptureView?
   @ObservationIgnored weak var tapeView: ARView?
   @ObservationIgnored var resetTape: (() -> Void)?
@@ -42,13 +42,13 @@ struct ScannedOpening: Identifiable {
   }
   func finishRoom() {
     guard !finishing else { return }
-    finishing = true; message = "Processing openings…"
+    finishing = true; message = String(localized: "Processing openings…")
     roomView?.captureSession.stop()
   }
   func restart() {
     openings = []; distanceCm = nil; finished = false; finishing = false
     active = true; restartID = UUID()
-    message = useTape || !Self.lidarSupported ? "Tap two points on the same detected plane." : "Scan the doorway and the wall around it."
+    message = useTape || !Self.lidarSupported ? String(localized: "Tap two points on the same detected plane.") : String(localized: "Scan the doorway and the wall around it.")
   }
 }
 
@@ -119,16 +119,16 @@ struct MeasureView: View {
   private var tapeContent: some View {
     VStack(alignment: .leading, spacing: 18) {
       Picker("Measure", selection: $capture.target) {
-        ForEach(targets, id: \.self) { Text($0.title).tag($0) }
+        ForEach(targets, id: \.self) { Text($0.label).tag($0) }
       }.onAppear { capture.target = targets[0] }
         .onChange(of: capture.target) { _, _ in capture.resetTape?() }
       TapeCamera(controller: capture).id(capture.restartID)
         .frame(height: 360).clipShape(RoundedRectangle(cornerRadius: 12))
       if let cm = capture.distanceCm {
         Text(formatLength(cm, state.check.unit)).font(.largeTitle).monospacedDigit()
-        Button("Use for \(capture.target.title.lowercased())") {
+        Button("Use for \(capture.target.label.lowercased())") {
           state.check.setCm(capture.target, cm)
-          capture.message = "Applied to \(capture.target.title.lowercased()). Measure another side or return to Check."
+          capture.message = String(localized: "Applied to \(capture.target.label.lowercased()). Measure another side or return to Check.")
           capture.resetTape?()
         }.buttonStyle(PrimaryAction())
       }
@@ -195,7 +195,7 @@ struct RoomScanner: UIViewRepresentable {
       Task { @MainActor in
         guard visible else { return }
         if let error {
-          controller.message = "Scan stopped: \(error.localizedDescription). Try the 2-point tape."
+          controller.message = String(localized: "Scan stopped: \(error.localizedDescription). Try the 2-point tape.")
           controller.finishing = false; controller.finished = true
           return
         }
@@ -208,9 +208,9 @@ struct RoomScanner: UIViewRepresentable {
             return ScannedOpening(id: surface.identifier, widthCm: w, heightCm: h)
           }.sorted { $0.widthCm < $1.widthCm }
           controller.message = controller.openings.isEmpty
-            ? "No usable door or opening found. Try a wider scan or use 2-point tape."
-            : "Choose the opening you want to check."
-        } catch { controller.message = "Couldn’t process the scan. Use 2-point tape. \(error.localizedDescription)" }
+            ? String(localized: "No usable door or opening found. Try a wider scan or use 2-point tape.")
+            : String(localized: "Choose the opening you want to check.")
+        } catch { controller.message = String(localized: "Couldn’t process the scan. Use 2-point tape. \(error.localizedDescription)") }
         controller.finishing = false; controller.finished = true
       }
     }
@@ -237,7 +237,7 @@ struct TapeCamera: UIViewRepresentable {
     NSLayoutConstraint.activate([coaching.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       coaching.trailingAnchor.constraint(equalTo: view.trailingAnchor), coaching.topAnchor.constraint(equalTo: view.topAnchor),
       coaching.bottomAnchor.constraint(equalTo: view.bottomAnchor)])
-    controller.message = "Move the camera to detect a plane, then tap two endpoints on it."
+    controller.message = String(localized: "Move the camera to detect a plane, then tap two endpoints on it.")
     return view
   }
   func updateUIView(_ uiView: ARView, context: Context) {}
@@ -256,27 +256,27 @@ struct TapeCamera: UIViewRepresentable {
     init(_ controller: MeasurementController) { self.controller = controller }
     @MainActor func reset() {
       anchors.forEach { $0.removeFromParent() }; anchors = []; first = nil
-      controller.distanceCm = nil; controller.message = "Tap two endpoints on the same detected plane."
+      controller.distanceCm = nil; controller.message = String(localized: "Tap two endpoints on the same detected plane.")
     }
     @MainActor @objc func tap(_ gesture: UITapGestureRecognizer) {
       guard let view else { return }
       if controller.distanceCm != nil { reset() }
       let hits = view.raycast(from: gesture.location(in: view), allowing: .existingPlaneGeometry, alignment: .any)
       guard let hit = hits.first, let plane = hit.anchor as? ARPlaneAnchor else {
-        controller.message = "No plane here yet. Move slowly, then tap the wall or floor."; return
+        controller.message = String(localized: "No plane here yet. Move slowly, then tap the wall or floor."); return
       }
       let column = hit.worldTransform.columns.3
       let point = SIMD3<Float>(column.x, column.y, column.z)
       if let first, first.plane != plane.identifier {
-        controller.message = "Use two points on the same plane. Reset to choose a new surface."; return
+        controller.message = String(localized: "Use two points on the same plane. Reset to choose a new surface."); return
       }
       if let first {
         let cm = tapeCm(TapePoint(x: first.point.x, y: first.point.y, z: first.point.z), TapePoint(x: point.x, y: point.y, z: point.z))
         guard let usable = usableTapeCm(cm) else {
-          controller.message = "Choose endpoints between 1 and 1000 cm apart."; return
+          controller.message = String(localized: "Choose endpoints between 1 and 1000 cm apart."); return
         }
         controller.distanceCm = usable
-        controller.message = "Check the endpoints, then apply this measurement."
+        controller.message = String(localized: "Check the endpoints, then apply this measurement.")
         let delta = point - first.point
         let line = ModelEntity(mesh: .generateBox(size: [0.004, 0.004, simd_length(delta)]),
           materials: [UnlitMaterial(color: Ink.ui(0xEA580C))])
@@ -286,7 +286,7 @@ struct TapeCamera: UIViewRepresentable {
         view.scene.addAnchor(anchor); anchors.append(anchor)
       } else {
         first = (point, plane.identifier)
-        controller.message = "First point set. Tap the other end on the same plane."
+        controller.message = String(localized: "First point set. Tap the other end on the same plane.")
       }
       let anchor = AnchorEntity(world: point)
       anchor.addChild(ModelEntity(mesh: .generateSphere(radius: 0.009), materials: [UnlitMaterial(color: Ink.ui(0xEA580C))]))
@@ -295,13 +295,13 @@ struct TapeCamera: UIViewRepresentable {
     func session(_ session: ARSession, didFailWithError error: Error) {
       Task { @MainActor in
         guard visible else { return }
-        reset(); controller.message = "Camera tracking failed. \(error.localizedDescription)"
+        reset(); controller.message = String(localized: "Camera tracking failed. \(error.localizedDescription)")
       }
     }
     func sessionWasInterrupted(_ session: ARSession) {
       Task { @MainActor in
         guard visible else { return }
-        reset(); controller.message = "Camera interrupted. Return to Check and reopen Measure."
+        reset(); controller.message = String(localized: "Camera interrupted. Return to Check and reopen Measure.")
       }
     }
   }

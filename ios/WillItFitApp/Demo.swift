@@ -16,7 +16,7 @@ enum Demo {
   @MainActor static func apply(_ state: AppState) {
     guard let spec = arguments["-demo"] else { return }
     let parts = spec.split(separator: ":").map(String.init)
-    if parts.count > 1, let preset = Preset.byId(parts[1]) { state.check.select(preset) }
+    if parts.count > 1, let preset = Preset.byId(parts[1]) { state.check.select(preset); state.check.name = preset.label }
     if parts.count > 2, let car = BootPreset(rawValue: parts[2]) { state.check.car = car }
     switch parts.first {
     case "door": state.check.space = .door; state.path = [.check]

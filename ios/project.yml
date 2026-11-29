@@ -1,6 +1,7 @@
 name: WillItFit
 options:
   bundleIdPrefix: com.gorisse.thomas
+  developmentLanguage: en
   deploymentTarget:
     iOS: '17.0'
   xcodeVersion: '27.2'
@@ -27,6 +28,7 @@ targets:
       path: WillItFitApp/Info.plist
       properties:
         CFBundleDisplayName: Will It Fit
+        CFBundleLocalizations: [en, fr]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
