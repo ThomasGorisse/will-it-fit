@@ -1,4 +1,5 @@
 What's new
+• New look: warmer colours and clearer AR controls.
 • Lift checks now account for getting through the door. Typed units and shared feet-and-inches measurements are read correctly.
 • My home: save spaces and named things. Share a moving-day list of what fits, barely fits or won't fit.
 • Check the lift: door, cabin and floor diagonal.

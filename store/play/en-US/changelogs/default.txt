@@ -1,5 +1,5 @@
+• New look: warmer colors and clearer AR controls.
 • Lift checks now account for getting through the door. Typed units and shared feet-and-inches measurements are read correctly.
-• Check your car's trunk in 3D: choose from 20 vehicle profiles, including popular models. Measured and estimated dimensions are clearly marked.
-• See whether your object fits straight, diagonally or with the rear seats folded.
-• Share a card with the vehicle, dimensions and result in one tap.
+• Check your car's trunk in 3D with 20 vehicle profiles; measured and estimated dimensions are clearly marked.
+• See if it fits straight, diagonally or with the rear seats folded, and share the result in one tap.
 Free, offline, no ads or account.

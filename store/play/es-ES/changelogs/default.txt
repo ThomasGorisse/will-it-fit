@@ -1,5 +1,5 @@
+• Nuevo diseño: colores más cálidos y controles de RA más claros.
 • Se comprueba también la entrada al ascensor. Se interpretan bien las unidades escritas y las medidas compartidas en pies y pulgadas.
-• Comprueba el maletero en 3D: elige entre 20 perfiles de vehículos, con modelos populares. Las medidas reales y estimadas se distinguen claramente.
-• Mira si el objeto cabe recto, en diagonal o con los asientos traseros abatidos.
-• Comparte una tarjeta con el vehículo, las medidas y el resultado con un toque.
+• Comprueba el maletero en 3D con 20 perfiles de vehículos; las medidas reales y estimadas se distinguen claramente.
+• Mira si cabe recto, en diagonal o con los asientos traseros abatidos, y comparte el resultado con un toque.
 Gratis, sin conexión, sin anuncios ni cuenta.

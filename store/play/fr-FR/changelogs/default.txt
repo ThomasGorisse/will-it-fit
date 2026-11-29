@@ -1,5 +1,5 @@
+• Nouveau look : des couleurs plus chaudes et des commandes AR plus lisibles.
 • Le calcul vérifie aussi l’entrée dans l’ascenseur. Les unités saisies et les mesures partagées en pieds et pouces sont bien prises en compte.
-• Testez le coffre en 3D : 20 profils de véhicules, dont des modèles populaires. Les dimensions mesurées et estimées sont clairement indiquées.
-• Voyez si l’objet passe droit, en diagonale ou avec les sièges arrière rabattus.
-• Partagez une fiche avec le véhicule, les dimensions et le résultat en un geste.
+• Testez le coffre en 3D avec 20 profils de véhicules ; les dimensions mesurées et estimées sont clairement indiquées.
+• Voyez si l’objet passe droit, en diagonale ou sièges rabattus, et partagez le résultat en un geste.
 Gratuit, hors ligne, sans pub ni compte.
