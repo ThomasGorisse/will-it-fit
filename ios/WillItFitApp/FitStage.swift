@@ -464,8 +464,9 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
     if let parquet = Furniture.model(p.dark ? "floor_night" : "floor") {
       parquet.position = [0, 0.001, 1.2]
       root.addChild(parquet)
-      // Wide enough for an iPad's landscape-shaped stage: no edge of the floor in view.
-      for i in -5...4 { for j in -1...2 where !(i == 0 && j == 0) {
+      // Nine tiles reach both edges even on an iPad's wide stage; every extra copy costs the
+      // first, cold build of the scene (39 of them kept the first screen blank past 7 s in CI).
+      for i in -3...1 { for j in 0...1 where !(i == 0 && j == 0) {
         let copy = parquet.clone(recursive: true)
         copy.position = [Float(i) * 6.5, 0.001, 1.2 + Float(j) * 6]
         root.addChild(copy)
