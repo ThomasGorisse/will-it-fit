@@ -1,0 +1,99 @@
+# Kotlin → Swift parity
+
+The baseline is the 12 files under `app/src/main/java/com/gorisse/thomas/willitfit/fit/`
+in this worktree, with all 13 matching Kotlin test files under `app/src/test`.
+Each Swift test method carries the source Kotlin method name in a comment. Short
+constructors and assertion helpers are test-only; all expected values, tolerances,
+loops and permutations retain the source cases. Android code is read-only.
+
+## Numeric and algorithm behavior
+
+- All source `Float` data and Float arithmetic remain Swift `Float`. Searches use
+  `Double` trigonometry at the same points, then narrow to Float as Kotlin does.
+- Bounds are inclusive 1…1000 cm; a fitting margin below 2 cm is tight, including
+  an exact fit. No added safety allowance is introduced.
+- Six `Carry` cases retain declaration order. Door/hall/lift prefer upright fits;
+  boot chooses the largest margin. Equal scores preserve the source order.
+  Miss ranking and first limiting-axis ties follow Kotlin. Moving-day groups keep
+  insertion order and continue to use seats-up `checkBoot`, as the source does.
+- Hall sweeps 0.1…89.9° in 0.1° steps. Lift/boot floor search sweeps 0.1…90°,
+  then refines ±0.1° in 200 subdivisions. Straight placements win first; boot
+  folding is recommended only when seats up fail and folding produces a fit.
+- Kotlin `roundToInt` rounds half ties toward positive infinity and saturates at
+  signed 32-bit limits. A helper preserves that behavior instead of using Swift's
+  default ties-away-from-zero rounding. Tape rounding retains Float multiplication
+  before rounding. Float total ordering and NaN-propagating minima are explicit
+  for door/hall, whose Kotlin entry points have no validation guard.
+- Preset values, identity, silhouettes, whole-inch rounding, source URLs and
+  estimate sets are preserved. All 20 named cars and 5 generic profiles exist.
+- Shared links retain field order, tenths, preset-name tolerance, last duplicate
+  key behavior, form `+` decoding, 512 UTF-16-unit limit and door → boot → hall →
+  lift priority. A malformed optional folded length leaves legacy boot data usable.
+- SizeText retains tokenization, role resolution, fractions, mixed metre spelling,
+  thousands/millimetre rules and first-value precedence. Tape remains pure math,
+  including column-major projection and the original asymmetry: object tape edits
+  do not validate, while space edits validate and retain the supplied precision.
+
+## Adaptations and exact-parity limits
+
+There is no known fit-algorithm difference for the finite inputs covered by the
+ported suite. This is tested case parity, not an exhaustive mathematical proof or
+a claim of bit-identical JVM/Darwin behavior for every possible string/Float.
+
+1. **Renderer adapter:** Kotlin `Dimensions.toSize()` constructs SceneView's `Size`.
+   Swift returns the local Codable `Size3D` with the same metre conversion and
+   X/Y/Z mapping. This preserves the math without importing a renderer.
+2. **Exceptions:** Kotlin `roundToInt(NaN)` throws `IllegalArgumentException`.
+   The internal Swift helper uses a precondition failure; its public formatters
+   therefore require a non-NaN value. Swift cannot offer the same catchable JVM
+   exception through a non-throwing Swift signature. Validated data avoids this
+   path; boot/lift reject non-finite inputs just as the source does.
+3. **Trigonometry:** Java Math and Darwin libm need not produce bit-identical last
+   bits. The search steps, operation order and Float narrowing are retained; the
+   original tolerances are unchanged. No JVM execution was performed in this
+   sprint (Gradle is forbidden), so there is no new cross-runtime bitwise oracle.
+4. **Text/locale libraries:** Foundation normalization, regex and Unicode character
+   classification replace JVM Normalizer/Regex/Char, and Apple Locale supplies
+   region and decimal separator data. All six source-language parser/caption
+   cases are tested, including accented words, NBSP, inches and French decimals.
+   Behavior for arbitrary supplementary Unicode digits/graphemes or different
+   ICU/CLDR versions is not guaranteed identical to JVM UTF-16 processing.
+5. **URL decoding:** Foundation rejects invalid percent-encoded UTF-8; Java's
+   URLDecoder replaces malformed byte sequences with a replacement character.
+   The numeric protocol and known preset IDs reject those values either way;
+   arbitrary malformed text is not promised byte-for-byte equivalence.
+6. **Share templates:** Swift handles `%1$s`, `%s` and `%%`, which cover all shipped
+   labels, with injected templates and locale decimal separators. It does not
+   implement Java Formatter's unrelated numeric/width/precision conversions or
+   its exception behavior for malformed arbitrary templates. Six locale label
+   fixtures are copied into test-only Swift data, so tests do not read Android XML
+   or depend on the checkout layout at runtime.
+7. **Serialization:** Codable is a native Swift addition. It is not an Android
+   preferences/billing persistence port or a promise to decode Android storage.
+   The shared URL protocol is the existing interchange format.
+
+## Coverage
+
+| Kotlin test file | Kotlin @Test cases | Swift XCTest cases |
+| --- | ---: | ---: |
+| DimensionsTest | 15 | 15 |
+| DoorCheckTest | 11 | 11 |
+| HallCheckTest | 10 | 10 |
+| LiftCheckTest | 10 | 10 |
+| BootCheckTest | 8 | 8 |
+| CarBootCheckTest | 11 | 11 |
+| BootCatalogueTest | 4 | 4 |
+| MovingDayTest | 5 | 5 |
+| PresetSourcesTest | 4 | 4 |
+| SharedCheckTest | 11 | 11 |
+| SizeTextTest | 9 | 9 |
+| TapeTest | 9 | 9 |
+| BootShareTextTest | 6 | 6 |
+| **Ported total** | **113** | **113** |
+| SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 3 |
+| **Swift total** | — | **116** |
+
+The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
+projects four box corners for every passing result. Caption fixtures cover all
+six shipped UI locales and all five caption outcomes. Kotlin test counts are
+source counts, not a claim that the Android tests were executed during this sprint.

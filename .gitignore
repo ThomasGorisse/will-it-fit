@@ -9,3 +9,9 @@ captures/
 *.jks
 *.keystore
 keystore.properties
+
+# Local iOS planning reference (never commit)
+/.ios-plan-reference.md
+# Swift Package Manager build products
+/ios/WillItFitCore/.build/
+/ios/WillItFitCore/.swiftpm/
