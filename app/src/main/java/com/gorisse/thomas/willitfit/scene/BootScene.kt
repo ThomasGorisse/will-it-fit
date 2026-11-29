@@ -130,7 +130,7 @@ fun BootScene(
         val seatColor = if (palette.isNight) Color(0xFF363431) else Color(0xFF44413E)
         val bodyColor = if (palette.isNight) Color(0xFF9AA1A6) else Color(0xFFC4CBCF)
         val sealColor = if (palette.isNight) Color(0xFF191B1D) else Color(0xFF2D3032)
-        val groundColor = if (palette.isNight) Color(0xFF514D48) else Color(0xFFB6B2AA)
+        val groundColor = palette.ground
         val carpet = remember(materialLoader) { materialLoader.createColorInstance(carpetColor, roughness = 1f) }
         val trim = remember(materialLoader) { materialLoader.createColorInstance(trimColor, roughness = 0.85f) }
         val seats = remember(materialLoader) { materialLoader.createColorInstance(seatColor, roughness = 1f) }

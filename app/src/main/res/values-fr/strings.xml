@@ -28,6 +28,7 @@
     <string name="ar_photo">Prendre une photo</string>
     <string name="ar_turn">Tourner d\'un quart</string>
     <string name="ar_reset">Replacer</string>
+    <string name="ar_recenter">Recentrer</string>
     <string name="ar_no_floor_title">Le sol n\'est pas encore trouvé</string>
     <string name="ar_no_floor_detail">Pointez le téléphone vers le sol et bougez-le lentement de gauche à droite. Une bonne lumière aide.</string>
     <string name="ar_keep_looking">Continuer à chercher</string>

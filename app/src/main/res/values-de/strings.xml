@@ -28,6 +28,7 @@
     <string name="ar_photo">Foto aufnehmen</string>
     <string name="ar_turn">Um 90° drehen</string>
     <string name="ar_reset">Neu platzieren</string>
+    <string name="ar_recenter">Zentrieren</string>
     <string name="ar_no_floor_title">Noch kein Boden gefunden</string>
     <string name="ar_no_floor_detail">Richte das Handy auf den Boden und bewege es langsam hin und her. Gutes Licht hilft.</string>
     <string name="ar_keep_looking">Weitersuchen</string>
