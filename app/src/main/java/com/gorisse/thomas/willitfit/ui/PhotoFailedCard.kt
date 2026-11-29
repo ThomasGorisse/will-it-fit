@@ -41,8 +41,8 @@ fun PhotoFailedCard(
     retryEnabled: Boolean = true,
 ) {
     Surface(
-        color = Color(0xE6141218),
-        contentColor = Color.White,
+        color = ArOverlay.Card,
+        contentColor = ArOverlay.Content,
         shape = RoundedCornerShape(20.dp),
         modifier = modifier
             .padding(start = 16.dp, end = 16.dp, bottom = 20.dp)
