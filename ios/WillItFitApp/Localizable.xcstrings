@@ -1,0 +1,1787 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    " · %@ seats down": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %@ sièges rabattus"
+          }
+        }
+      }
+    },
+    " · rear seats down": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · sièges arrière rabattus"
+          }
+        }
+      }
+    },
+    "%@ to spare": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de marge"
+          }
+        }
+      }
+    },
+    "%@ to spare · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de marge · %@"
+          }
+        }
+      }
+    },
+    "%@ to spare · %@ · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de marge · %@ · %@"
+          }
+        }
+      }
+    },
+    "%@ too big": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de trop"
+          }
+        }
+      }
+    },
+    "%@ too long for the boot · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop long pour le coffre · %@"
+          }
+        }
+      }
+    },
+    "%@ too long to make the turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop long pour le virage"
+          }
+        }
+      }
+    },
+    "%@ too tall for the boot · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop haut pour le coffre · %@"
+          }
+        }
+      }
+    },
+    "%@ too tall for the ceiling": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop haut pour le plafond"
+          }
+        }
+      }
+    },
+    "%@ too tall for the opening · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop haut pour l’ouverture · %@"
+          }
+        }
+      }
+    },
+    "%@ too wide for the boot · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop large pour le coffre · %@"
+          }
+        }
+      }
+    },
+    "%@ too wide for the hallway": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop large pour le couloir"
+          }
+        }
+      }
+    },
+    "%@ too wide for the opening · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop large pour l’ouverture · %@"
+          }
+        }
+      }
+    },
+    ", across the floor": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", en diagonale"
+          }
+        }
+      }
+    },
+    "04 / Measure the opening": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "04 / Mesurer l’ouverture"
+          }
+        }
+      }
+    },
+    "2-point AR tape": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mètre AR en 2 points"
+          }
+        }
+      }
+    },
+    "2-seat sofa": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canapé 2 places"
+          }
+        }
+      }
+    },
+    "3-seat sofa": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canapé 3 places"
+          }
+        }
+      }
+    },
+    "3D models: sofas by Amazon.com (Amazon Berkeley Objects) and Filipe Soares, bicycle by TheDrone, CC BY 4.0. Studio light: Poly Haven, CC0.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèles 3D : canapés d’Amazon.com (Amazon Berkeley Objects) et de Filipe Soares, vélo de TheDrone, CC BY 4.0. Lumière de studio : Poly Haven, CC0."
+          }
+        }
+      }
+    },
+    "3D view of the object and the space. Drag to orbit, pinch to zoom.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vue 3D de l’objet et de l’espace. Glissez pour tourner, pincez pour zoomer."
+          }
+        }
+      }
+    },
+    "55-inch TV": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 55 pouces"
+          }
+        }
+      }
+    },
+    "65-inch TV": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 65 pouces"
+          }
+        }
+      }
+    },
+    "A camera needs a real device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La caméra demande un vrai appareil."
+          }
+        }
+      }
+    },
+    "A little certainty.\nFor the big move.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un peu de certitude.\nPour le grand déménagement."
+          }
+        }
+      }
+    },
+    "A rectangular estimate. Measure the narrowest point, packaging included.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une estimation rectangulaire. Mesurez au point le plus étroit, emballage compris."
+          }
+        }
+      }
+    },
+    "AR isn’t available on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La réalité augmentée n’est pas disponible sur cet appareil."
+          }
+        }
+      }
+    },
+    "AR measurement needs a device with a supported camera.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mesure en AR demande un appareil avec une caméra compatible."
+          }
+        }
+      }
+    },
+    "AR tape needs an iPhone or iPad with a camera and ARKit. Room scanning also needs LiDAR. Enter dimensions manually on this simulator.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mètre AR demande un iPhone ou un iPad avec caméra et ARKit. Le scan de pièce demande aussi le LiDAR. Sur ce simulateur, saisissez les dimensions à la main."
+          }
+        }
+      }
+    },
+    "Allow camera access to measure.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez la caméra pour mesurer."
+          }
+        }
+      }
+    },
+    "Applied to %@. Measure another side or return to Check.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appliqué à : %@. Mesurez un autre côté ou revenez à la vérification."
+          }
+        }
+      }
+    },
+    "Back to manual dimensions": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir à la saisie"
+          }
+        }
+      }
+    },
+    "Back to the check": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir à la vérification"
+          }
+        }
+      }
+    },
+    "Before you lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant de porter"
+          }
+        }
+      }
+    },
+    "Bicycle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vélo"
+          }
+        }
+      }
+    },
+    "Boot": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coffre"
+          }
+        }
+      }
+    },
+    "Cabin depth": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profondeur de cabine"
+          }
+        }
+      }
+    },
+    "Cabin height": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauteur de cabine"
+          }
+        }
+      }
+    },
+    "Cabin width": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largeur de cabine"
+          }
+        }
+      }
+    },
+    "Camera interrupted. Return to Check and reopen Measure.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caméra interrompue. Revenez à la vérification et rouvrez la mesure."
+          }
+        }
+      }
+    },
+    "Camera paused.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caméra en pause."
+          }
+        }
+      }
+    },
+    "Camera tracking failed. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le suivi de la caméra a échoué. %@"
+          }
+        }
+      }
+    },
+    "Car": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voiture"
+          }
+        }
+      }
+    },
+    "Car boot": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coffre de voiture"
+          }
+        }
+      }
+    },
+    "Catalogue sizes include estimates. Check your model year, trim and the narrowest point of the opening.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les cotes du catalogue comprennent des estimations. Vérifiez l’année, la finition et le point le plus étroit de l’ouverture."
+          }
+        }
+      }
+    },
+    "Ceiling height": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauteur sous plafond"
+          }
+        }
+      }
+    },
+    "Centimetres": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centimètres"
+          }
+        }
+      }
+    },
+    "Change object or sizes": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer d’objet ou de cotes"
+          }
+        }
+      }
+    },
+    "Check the endpoints, then apply this measurement.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez les deux points, puis appliquez la mesure."
+          }
+        }
+      }
+    },
+    "Check the fit": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier si ça passe"
+          }
+        }
+      }
+    },
+    "Check the lift entrance": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez l’entrée de l’ascenseur"
+          }
+        }
+      }
+    },
+    "Checking camera permission…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification de l’accès à la caméra…"
+          }
+        }
+      }
+    },
+    "Choose endpoints between 1 and 1000 cm apart.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez deux points distants de 1 à 1000 cm."
+          }
+        }
+      }
+    },
+    "Choose the opening you want to check.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez l’ouverture à vérifier."
+          }
+        }
+      }
+    },
+    "Complete valid sizes to see the answer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez des cotes valides pour voir la réponse."
+          }
+        }
+      }
+    },
+    "Couldn’t open item": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir l’objet"
+          }
+        }
+      }
+    },
+    "Couldn’t process the scan. Use 2-point tape. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de traiter le scan. Utilisez le mètre en 2 points. %@"
+          }
+        }
+      }
+    },
+    "Depth": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profondeur"
+          }
+        }
+      }
+    },
+    "Done": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Done — return to Check": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé, revenir à la vérification"
+          }
+        }
+      }
+    },
+    "Door": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte"
+          }
+        }
+      }
+    },
+    "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte et cabine, à l’intérieur des rails. On suppose un palier dégagé et un objet porté à plat, sans l’incliner dans la porte."
+          }
+        }
+      }
+    },
+    "Door height": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauteur de porte"
+          }
+        }
+      }
+    },
+    "Door width": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largeur de porte"
+          }
+        }
+      }
+    },
+    "Double bed 140": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lit double 140"
+          }
+        }
+      }
+    },
+    "Double bed 160": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lit double 160"
+          }
+        }
+      }
+    },
+    "Enter dimensions manually": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisir les dimensions"
+          }
+        }
+      }
+    },
+    "Enter valid sizes to see it in 3D.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez des cotes valides pour le voir en 3D."
+          }
+        }
+      }
+    },
+    "Finish scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer le scan"
+          }
+        }
+      }
+    },
+    "First point set. Tap the other end on the same plane.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premier point posé. Touchez l’autre extrémité sur le même plan."
+          }
+        }
+      }
+    },
+    "For a hall, this fills the entrance width and clear height only. Measure the width after the turn separately.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour un couloir, cela remplit seulement la largeur d’entrée et la hauteur libre. Mesurez à part la largeur après le virage."
+          }
+        }
+      }
+    },
+    "Free, offline, no account and no ads. Camera measurements stay on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit, hors ligne, sans compte ni publicité. Les mesures à la caméra restent sur cet appareil."
+          }
+        }
+      }
+    },
+    "Fridge": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réfrigérateur"
+          }
+        }
+      }
+    },
+    "Hall": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couloir"
+          }
+        }
+      }
+    },
+    "Hallway plan: the object turning the corner, %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan du couloir : l’objet dans le virage, %@."
+          }
+        }
+      }
+    },
+    "Height": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauteur"
+          }
+        }
+      }
+    },
+    "In your room": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chez vous"
+          }
+        }
+      }
+    },
+    "Inches": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pouces"
+          }
+        }
+      }
+    },
+    "Inside %@ long × %@ wide × %@ high": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intérieur %@ de long × %@ de large × %@ de haut"
+          }
+        }
+      }
+    },
+    "It fits inside the cabin. Check the space to manoeuvre through the door.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça tient dans la cabine. Vérifiez la place pour manœuvrer par la porte."
+          }
+        }
+      }
+    },
+    "Know before you lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sachez-le avant de porter"
+          }
+        }
+      }
+    },
+    "Lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascenseur"
+          }
+        }
+      }
+    },
+    "Make it yours": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À votre goût"
+          }
+        }
+      }
+    },
+    "Measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurer"
+          }
+        }
+      }
+    },
+    "Measure the clear opening, not the frame. Confirm camera estimates with a physical tape before moving.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurez le passage libre, pas le cadre. Confirmez les mesures de la caméra avec un vrai mètre avant de déménager."
+          }
+        }
+      }
+    },
+    "Measure the door with AR": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurer la porte en AR"
+          }
+        }
+      }
+    },
+    "Measure the hallway with AR": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurer le couloir en AR"
+          }
+        }
+      }
+    },
+    "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurez l’ouverture au plus étroit, d’un montant à l’autre. Gardez de la place pour les mains et les poignées."
+          }
+        }
+      }
+    },
+    "Measurement method": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méthode de mesure"
+          }
+        }
+      }
+    },
+    "Move slowly. Scan the doorway and the wall around it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bougez lentement. Scannez la porte et le mur autour."
+          }
+        }
+      }
+    },
+    "Move the camera to detect a plane, then tap two endpoints on it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bougez la caméra pour détecter un plan, puis touchez deux points dessus."
+          }
+        }
+      }
+    },
+    "No LiDAR required. Move the camera to detect a wall or floor.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas besoin de LiDAR. Bougez la caméra pour détecter un mur ou le sol."
+          }
+        }
+      }
+    },
+    "No plane here yet. Move slowly, then tap the wall or floor.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de plan ici. Bougez lentement, puis touchez le mur ou le sol."
+          }
+        }
+      }
+    },
+    "No usable door or opening found. Try a wider scan or use 2-point tape.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune porte ni ouverture exploitable. Élargissez le scan ou utilisez le mètre en 2 points."
+          }
+        }
+      }
+    },
+    "No, it will not fit in the lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non, ça ne rentre pas dans l’ascenseur"
+          }
+        }
+      }
+    },
+    "No, it won’t fit in the boot": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça ne rentre pas dans le coffre"
+          }
+        }
+      }
+    },
+    "No, it won’t go through": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non, ça ne passe pas"
+          }
+        }
+      }
+    },
+    "No, it won’t make the turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non, ça ne passe pas le virage"
+          }
+        }
+      }
+    },
+    "Object name": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom de l’objet"
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les Réglages"
+          }
+        }
+      }
+    },
+    "Opening %@ × %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouverture %@ × %@"
+          }
+        }
+      }
+    },
+    "Photo": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        }
+      }
+    },
+    "Placing the object in your room uses the camera and ARKit on an iPhone or iPad. The 3D check works here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placer l’objet chez vous utilise la caméra et ARKit d’un iPhone ou d’un iPad. La vérification en 3D fonctionne ici."
+          }
+        }
+      }
+    },
+    "Point at the floor, then tap where it goes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visez le sol, puis touchez l’endroit où le poser."
+          }
+        }
+      }
+    },
+    "Privacy policy": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
+          }
+        }
+      }
+    },
+    "Processing openings…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyse des ouvertures…"
+          }
+        }
+      }
+    },
+    "Processing…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyse…"
+          }
+        }
+      }
+    },
+    "Recenter": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recentrer"
+          }
+        }
+      }
+    },
+    "Reset points": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les points"
+          }
+        }
+      }
+    },
+    "Resume measurement": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre la mesure"
+          }
+        }
+      }
+    },
+    "Room scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan de pièce"
+          }
+        }
+      }
+    },
+    "Scan again": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner à nouveau"
+          }
+        }
+      }
+    },
+    "Scan stopped: %@. Try the 2-point tape.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan arrêté : %@. Essayez le mètre en 2 points."
+          }
+        }
+      }
+    },
+    "Scan the doorway and the wall around it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannez la porte et le mur autour."
+          }
+        }
+      }
+    },
+    "See it in your room with AR": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le voir chez vous en AR"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
+          }
+        }
+      }
+    },
+    "Share the answer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager la réponse"
+          }
+        }
+      }
+    },
+    "Space": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espace"
+          }
+        }
+      }
+    },
+    "Stroller": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poussette"
+          }
+        }
+      }
+    },
+    "Tap two endpoints on the same detected plane.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez deux points sur le même plan détecté."
+          }
+        }
+      }
+    },
+    "Tap two points on the same detected plane.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez deux points sur le même plan détecté."
+          }
+        }
+      }
+    },
+    "This item link is invalid. Use a Will It Fit seller link with W×D×H between 1 and 1000 cm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien d’objet n’est pas valide. Utilisez un lien vendeur Will It Fit avec L×P×H entre 1 et 1000 cm."
+          }
+        }
+      }
+    },
+    "Through the door, round the hallway, into the lift or the car boot. Pick the object.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par la porte, dans le virage du couloir, dans l’ascenseur ou le coffre. Choisissez l’objet."
+          }
+        }
+      }
+    },
+    "Units": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unités"
+          }
+        }
+      }
+    },
+    "Use 2-point tape": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser le mètre en 2 points"
+          }
+        }
+      }
+    },
+    "Use a dimension equivalent to 1–1000 cm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez une cote entre 1 et 1000 cm."
+          }
+        }
+      }
+    },
+    "Use for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser pour : %@"
+          }
+        }
+      }
+    },
+    "Use opening %lld · %@ × %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser l’ouverture %lld · %@ × %@"
+          }
+        }
+      }
+    },
+    "Use two points on the same plane. Reset to choose a new surface.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisez deux points sur le même plan. Effacez pour choisir une autre surface."
+          }
+        }
+      }
+    },
+    "Wall to wall at the narrowest point. Turning through a door? Enter its width as Width after turn. Carried level, without tilting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’un mur à l’autre, au plus étroit. Le virage passe par une porte ? Saisissez sa largeur comme largeur après le virage. Porté à plat, sans l’incliner."
+          }
+        }
+      }
+    },
+    "Wardrobe": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armoire"
+          }
+        }
+      }
+    },
+    "Washing machine": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lave-linge"
+          }
+        }
+      }
+    },
+    "Where these sizes come from": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’où viennent ces cotes"
+          }
+        }
+      }
+    },
+    "Width": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largeur"
+          }
+        }
+      }
+    },
+    "Width after turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largeur après le virage"
+          }
+        }
+      }
+    },
+    "Will It Fit": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        }
+      }
+    },
+    "Will It Fit · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit · %@"
+          }
+        }
+      }
+    },
+    "Will it fit?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça passe ?"
+          }
+        }
+      }
+    },
+    "Yes, but it is a tight fit": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, mais c’est juste"
+          }
+        }
+      }
+    },
+    "Yes, but it’s tight": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, mais c’est juste"
+          }
+        }
+      }
+    },
+    "Yes, but it’s tight in the boot": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça rentre, mais c’est juste"
+          }
+        }
+      }
+    },
+    "Yes, but the turn is tight": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, mais le virage est juste"
+          }
+        }
+      }
+    },
+    "Yes, it fits in the boot": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça rentre dans le coffre"
+          }
+        }
+      }
+    },
+    "Yes, it fits in the lift": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, ça rentre dans l’ascenseur"
+          }
+        }
+      }
+    },
+    "Yes, it goes through": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, ça passe"
+          }
+        }
+      }
+    },
+    "Yes, it makes the turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, ça passe le virage"
+          }
+        }
+      }
+    },
+    "You can still enter dimensions manually.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez toujours saisir les dimensions à la main."
+          }
+        }
+      }
+    },
+    "Your own sizes": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos propres cotes"
+          }
+        }
+      }
+    },
+    "cabin floor": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sol de la cabine"
+          }
+        }
+      }
+    },
+    "cabin height": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hauteur de la cabine"
+          }
+        }
+      }
+    },
+    "ceiling": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plafond"
+          }
+        }
+      }
+    },
+    "door height": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hauteur de porte"
+          }
+        }
+      }
+    },
+    "door width": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "largeur de porte"
+          }
+        }
+      }
+    },
+    "entrance": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "entrée"
+          }
+        }
+      }
+    },
+    "hallway width": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "largeur du couloir"
+          }
+        }
+      }
+    },
+    "on its back": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur le dos"
+          }
+        }
+      }
+    },
+    "on its back, turned": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur le dos, tourné"
+          }
+        }
+      }
+    },
+    "on its side": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur le côté"
+          }
+        }
+      }
+    },
+    "on its side, turned": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur le côté, tourné"
+          }
+        }
+      }
+    },
+    "the turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le virage"
+          }
+        }
+      }
+    },
+    "upright": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "debout"
+          }
+        }
+      }
+    },
+    "upright, turned sideways": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "debout, tourné de côté"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

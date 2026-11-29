@@ -28,7 +28,7 @@ struct PlaceView: View {
           PlaceARView(object: object, handle: place).ignoresSafeArea()
           VStack(spacing: 12) {
             Text(place.placed ? "\(state.check.name) · \(formatDimensions(object, state.check.unit))"
-                 : "Point at the floor, then tap where it goes.")
+                 : String(localized: "Point at the floor, then tap where it goes."))
               .font(.subheadline.weight(.semibold)).monospacedDigit()
               .padding(.horizontal, 14).padding(.vertical, 9)
               .background(Color.black.opacity(0.55), in: Capsule()).foregroundStyle(.white)
