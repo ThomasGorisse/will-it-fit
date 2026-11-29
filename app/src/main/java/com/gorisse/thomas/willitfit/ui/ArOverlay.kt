@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.ui
 
+import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,13 +30,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -62,7 +66,7 @@ object ArOverlay {
     val Content = StudioTokens.OverMedia.Content
     val ContentMuted = StudioTokens.OverMedia.ContentMuted
     val ContentDisabled = Color.White.copy(alpha = 0.42f)
-    /** Will It Fit's teal, its night value: it reads on the smoked glass in either theme. */
+    /** Will It Fit's vermilion, its night value (#FB923C): it reads on the smoked glass in either theme. */
     val Accent = WifPalette.Dark.accent
     val OnAccent = WifPalette.Dark.onAccent
     val Success = WifPalette.Dark.success
@@ -101,6 +105,15 @@ fun OverMediaSurface(
  */
 @Composable
 fun BoxScope.StatusBarScrim() {
+    // White clock and battery on the veil, light theme included: dark icons on it were unreadable.
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val wasLight = controller?.isAppearanceLightStatusBars
+        controller?.isAppearanceLightStatusBars = false
+        onDispose { if (wasLight != null) controller.isAppearanceLightStatusBars = wasLight }
+    }
     Box(
         Modifier.align(Alignment.TopCenter).fillMaxWidth()
             .windowInsetsTopHeight(WindowInsets.statusBars)
@@ -149,7 +162,7 @@ fun ArToolbar(modifier: Modifier = Modifier, content: @Composable RowScope.() ->
 
 /**
  * A 48 dp control in the [ArToolbar], its corners concentric with the bar's (22 dp). [active]
- * fills it with the teal. Disabled, the icon fades: the bar itself stays where it is.
+ * fills it with the vermilion. Disabled, the icon fades: the bar itself stays where it is.
  */
 @Composable
 fun OverlayIconButton(

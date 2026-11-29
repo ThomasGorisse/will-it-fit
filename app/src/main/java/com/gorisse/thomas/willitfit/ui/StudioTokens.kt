@@ -415,7 +415,13 @@ data class StudioColorScheme(
     }
 }
 
-/** Palette Will It Fit — Matière : Warm Stone / Mineral Teal (polarité par défaut : Clair). */
+/**
+ * Palette Will It Fit — Matière : Warm Stone / Vermilion (polarité par défaut : Clair).
+ * Correction QG du 29/11 : l'accent de Will It Fit est le vermillon de `Palette2026` (#71, fiche
+ * Play 3.2.0), pas le teal de la DA d'origine. Clair : CTA `#C2410C` (blanc dessus 5,2:1),
+ * `#EA580C` réservé au graphisme et au grand texte. Sombre : basalte chaud, accent `#FB923C`.
+ * Le succès reste en Emerald, et seulement pour « ça passe ».
+ */
 @Immutable
 object WifPalette {
     const val DefaultIsDark: Boolean = false
@@ -427,26 +433,29 @@ object WifPalette {
         border = Color(0xFF3E3A34),
         text = Color(0xFFF3F0EA),
         textSecondary = Color(0xFFAEA89E),
-        accent = Color(0xFF58C4CB),
-        onAccent = Color(0xFF042224),
-        accentOnBg = Color(0xFF6CD2D9),
-        success = Color(0xFF4ADE80),
+        accent = Color(0xFFFB923C), // 8,5:1 avec onAccent
+        onAccent = Color(0xFF1C0A02),
+        accentOnBg = Color(0xFFFDA766), // 7,6:1 sur surfaceHigh
+        success = Color(0xFF34D399), // Emerald 400
         error = Color(0xFFF87171),
     )
 
     val Light: StudioColorScheme = StudioColorScheme(
-        background = Color(0xFFF4F1EA),
+        background = Color(0xFFF4F3EF), // Palette2026.WarmStone
         surface = Color(0xFFFDFCFA),
         surfaceHigh = Color(0xFFE7E2D8),
         border = Color(0xFFD1CBC0),
         text = Color(0xFF191816),
         textSecondary = Color(0xFF55524B),
-        accent = Color(0xFF00646A),
+        accent = Color(0xFFC2410C), // blanc dessus 5,2:1
         onAccent = Color(0xFFFFFFFF),
-        accentOnBg = Color(0xFF005C61),
-        success = Color(0xFF146C43),
+        accentOnBg = Color(0xFF9A3412), // 5,7:1 sur surfaceHigh
+        success = Color(0xFF047857), // Emerald 700
         error = Color(0xFFB91C1C),
     )
+
+    /** Le vermillon de marque, pour le graphisme et le grand texte seulement (pas un fond de CTA). */
+    val Vermilion: Color = Color(0xFFEA580C)
 
     fun forTheme(isDark: Boolean): StudioColorScheme = if (isDark) Dark else Light
 }

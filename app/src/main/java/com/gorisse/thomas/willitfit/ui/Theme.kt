@@ -9,15 +9,17 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * The studio's shared art direction (`StudioTokens`, `WifPalette`): Warm Stone with one mineral
- * teal (#00646A by day, #58C4CB at night), light by default, warm basalt #131210 at night. No
- * vermilion, no cold blue-green, no violet: one accent per app.
+ * The studio's shared art direction (`StudioTokens`, `WifPalette`): Warm Stone with one vermilion
+ * (CTA #C2410C by day, #FB923C at night), light by default, warm basalt #131210 at night. No teal
+ * in the chrome, no cold blue-green, no violet: one accent per app, emerald only for "it fits".
  *
  * The named colours below are the few the 3D stages and the drawn plans need beyond the scheme,
  * all taken from [WifPalette] or warmed to sit with it.
  */
 object Palette2026 {
     val WarmStone = WifPalette.Light.background
+    /** The brand vermilion, for graphics and large text; buttons take the scheme's accent. */
+    val Vermilion = WifPalette.Vermilion
     /** Warm basalt: the night background, and the ink drawn on the light plans. */
     val DeepGraphite = WifPalette.Dark.background
     val EmeraldLight = WifPalette.Light.success
@@ -64,8 +66,8 @@ private val WifTypography = StudioTokens.Type.materialTypography().let { t ->
 
 @Composable
 fun WillItFitTheme(content: @Composable () -> Unit) {
-    // Light unless the phone is in dark mode; never the wallpaper's colours: the furniture, the
-    // buttons and the store captures all speak the same teal.
+    // Light unless the phone is in dark mode; never the wallpaper's colours: the buttons, the AR
+    // overlay and the store captures all speak the same vermilion.
     val dark = isSystemInDarkTheme()
     val studio = WifPalette.forTheme(dark)
     CompositionLocalProvider(LocalStudioColors provides studio) {
@@ -80,8 +82,8 @@ fun WillItFitTheme(content: @Composable () -> Unit) {
 
 /**
  * The fit screens (door, boot, hallway, lift) and the AR overlay. They used to switch to a
- * vermilion scheme of their own; the common art direction keeps one teal across the app, so this
- * is now the app theme itself, kept as a name for the screens that wrap themselves in it.
+ * vermilion scheme of their own over a teal app; the whole app now speaks vermilion, so this is
+ * the app theme itself, kept as a name for the screens that wrap themselves in it.
  */
 @Composable
 fun Palette2026Theme(content: @Composable () -> Unit) = WillItFitTheme(content)

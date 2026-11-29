@@ -67,7 +67,7 @@ import kotlin.math.abs
 /**
  * Will It Fit's own coaching card, in place of SceneView's built-in one: same states and same
  * words (SceneView's translated strings), but the studio's smoked glass and double hairline, and
- * Will It Fit's teal where SceneView lit its points in its own blue (#A4C1FF).
+ * Will It Fit's vermilion where SceneView lit its points in its own blue (#A4C1FF).
  *
  * [AutoPlacementScene] runs with `coaching = false`; this reads the same [ArGuidanceState].
  */
@@ -128,7 +128,7 @@ fun BoxScope.WifCoachingOverlay(
                         }
                     }
                 }
-                // The reason chip astride the card's top edge, in the teal: the one accent.
+                // The reason chip astride the card's top edge, in the vermilion: the one accent.
                 if (chip != null) {
                     Text(
                         chip,
@@ -224,7 +224,7 @@ private fun hintLabel(hint: ArTrackingHint, failure: TrackingFailureReason?): St
 
 /**
  * A phone sweeping over a floor drawn in perspective; the points it has passed over light up in
- * the teal. Held still with animations off (a still pose, half the points lit).
+ * the vermilion. Held still with animations off (a still pose, half the points lit).
  */
 @Composable
 private fun CoachIllustration(cue: ArGuidanceCue, motion: Boolean, modifier: Modifier) {

@@ -217,7 +217,7 @@ fun ArScreen(
                 modelLoader = modelLoader,
                 materialLoader = materialLoader,
                 // SceneView's coaching drew its points in SceneView blue: ours is drawn below, in
-                // the studio glass and Will It Fit's teal.
+                // the studio glass and Will It Fit's vermilion.
                 coaching = false,
                 coachingContentPadding = PaddingValues(bottom = CoachingBottom),
                 // The light-estimated shadow fell on ARCore's plane polygons, which cut it with
