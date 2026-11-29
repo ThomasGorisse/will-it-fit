@@ -90,7 +90,7 @@ fun ResultScreen(file: File, dims: Dimensions, unit: LengthUnit, onBack: () -> U
                         Image(
                             it, contentDescription = stringResource(R.string.result_title),
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.clip(RoundedCornerShape(16.dp)),
+                            modifier = Modifier.clip(StudioTokens.Shape.Md),
                         )
                     }
                 }
@@ -100,13 +100,15 @@ fun ResultScreen(file: File, dims: Dimensions, unit: LengthUnit, onBack: () -> U
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = onRetake, modifier = Modifier.weight(1f).height(56.dp)) {
-                            Icon(Icons.Outlined.PhotoCamera, null, Modifier.size(ButtonDefaults.IconSize))
-                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                            Text(stringResource(R.string.result_retake), maxLines = 1)
-                        }
+                        StudioSecondaryButton(
+                            text = stringResource(R.string.result_retake),
+                            onClick = onRetake,
+                            icon = Icons.Outlined.PhotoCamera,
+                            modifier = Modifier.weight(1f),
+                        )
                         if (canSaveToGallery) {
-                            FilledTonalButton(
+                            StudioSecondaryButton(
+                                text = stringResource(if (saved) R.string.result_saved else R.string.result_save),
                                 onClick = {
                                     saving = true
                                     scope.launch {
@@ -117,19 +119,18 @@ fun ResultScreen(file: File, dims: Dimensions, unit: LengthUnit, onBack: () -> U
                                     }
                                 },
                                 enabled = bitmap != null && !saved && !saving,
-                                modifier = Modifier.weight(1f).height(56.dp),
-                            ) {
-                                Icon(if (saved) Icons.Outlined.Check else Icons.Outlined.Download, null, Modifier.size(ButtonDefaults.IconSize))
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                                Text(stringResource(if (saved) R.string.result_saved else R.string.result_save), maxLines = 1)
-                            }
+                                icon = if (saved) Icons.Outlined.Check else Icons.Outlined.Download,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
-                    Button(onClick = { sharePhoto(context, file, chooser, message) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                        Icon(Icons.Outlined.Share, null, Modifier.size(ButtonDefaults.IconSize))
-                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.result_share))
-                    }
+                    // The one primary action of the screen.
+                    StudioPrimaryButton(
+                        text = stringResource(R.string.result_share),
+                        onClick = { sharePhoto(context, file, chooser, message) },
+                        icon = Icons.Outlined.Share,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }
