@@ -366,12 +366,19 @@ fun ArScreen(
                         label = stringResource(R.string.ar_photo),
                         onClick = shoot,
                     )
-                    OverlayIconButton(
-                        onClick = { state.resetPlacement(SystemClock.uptimeMillis()) },
-                        icon = Icons.Outlined.Refresh,
-                        label = stringResource(R.string.ar_reset),
-                        enabled = state.hasPlacement,
-                    )
+                    // The same action as the Recenter button (the anchor goes, the object lands
+                    // again in the middle of the view), under the same name: while that labelled
+                    // button shows, this one steps aside so the screen offers it once.
+                    Box(Modifier.size(56.dp)) {
+                        androidx.compose.animation.AnimatedVisibility(!showRecenter, enter = fadeIn(), exit = fadeOut()) {
+                            OverlayIconButton(
+                                onClick = recenter,
+                                icon = Icons.Outlined.Refresh,
+                                label = stringResource(R.string.ar_recenter),
+                                enabled = state.hasPlacement,
+                            )
+                        }
+                    }
                 }
             }
         }

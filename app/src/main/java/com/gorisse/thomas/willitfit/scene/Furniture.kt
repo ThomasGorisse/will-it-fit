@@ -34,6 +34,7 @@ import io.github.sceneview.node.ContactShadowContext
 import io.github.sceneview.node.RenderableNode
 import io.github.sceneview.rememberModelInstance
 import kotlin.math.atan2
+import kotlinx.coroutines.delay
 import kotlin.math.hypot
 import io.github.sceneview.node.Node as NodeImpl
 
@@ -160,10 +161,30 @@ fun SceneScope.Furniture(
     if (file != null && bundled) {
         // A new file gets its own load; nothing is drawn for the few frames it takes, not even
         // its shadow: on a first launch the pool and the marks stood alone on the floor for
-        // seconds before the sofa came.
-        key(file) { ModelFurniture(file, dims, look, contactShadow, onShown) }
+        // seconds before the sofa came. A file that never comes (seen with the bike on a Pixel
+        // 9: its lines on an empty floor) gives way to the silhouette after MODEL_FALLBACK_MS.
+        key(file) {
+            ModelFurniture(file, dims, look, contactShadow, onShown) {
+                SilhouetteFurniture(dims, look, shape, contactShadow, onShown)
+            }
+        }
         return
     }
+    SilhouetteFurniture(dims, look, shape, contactShadow, onShown)
+}
+
+/** How long a bundled model may take before the built silhouette stands in for it. */
+private const val MODEL_FALLBACK_MS = 4_000L
+
+/** The object built from boxes, bars and rings, stretched to [dims]. */
+@Composable
+private fun SceneScope.SilhouetteFurniture(
+    dims: Dimensions,
+    look: FurnitureLook,
+    shape: Shape,
+    contactShadow: Boolean,
+    onShown: () -> Unit,
+) {
     if (contactShadow) ContactShadows(dims, look)
     LaunchedEffect(Unit) { onShown() }
     val base = baseSize(shape, dims)
@@ -224,7 +245,7 @@ private fun SceneScope.Pool(look: FurnitureLook, intensity: Float, position: Pos
 }
 
 /** The modelled object for a shape, as an asset path. */
-private fun modelFile(shape: Shape, presetId: String?): String? = when (shape) {
+internal fun modelFile(shape: Shape, presetId: String?): String? = when (shape) {
     Shape.SOFA -> if (presetId == Preset.SOFA_2.id) "models/sofa2.glb" else "models/sofa3.glb"
     Shape.BED -> "models/bed.glb"
     Shape.WARDROBE -> "models/wardrobe.glb"
@@ -252,6 +273,7 @@ private fun SceneScope.ModelFurniture(
     look: FurnitureLook,
     contactShadow: Boolean,
     onShown: () -> Unit,
+    fallback: @Composable SceneScope.() -> Unit,
 ) {
     val asked = remember(file) { SystemClock.uptimeMillis() }
     // Each placement loads its own instance. One shared across a reset was not safe: SceneView
@@ -265,7 +287,18 @@ private fun SceneScope.ModelFurniture(
             onShown()
         }
     }
-    if (instance == null) return
+    var late by remember(file) { mutableStateOf(false) }
+    LaunchedEffect(file) {
+        delay(MODEL_FALLBACK_MS)
+        late = true
+    }
+    if (instance == null) {
+        if (late) {
+            LaunchedEffect(Unit) { Log.w("WillItFit", "$file not ready after $MODEL_FALLBACK_MS ms: silhouette") }
+            fallback()
+        }
+        return
+    }
     if (contactShadow) ContactShadows(dims, look)
     val box = remember(instance) { instance.asset.boundingBox }
     val he = box.halfExtent
