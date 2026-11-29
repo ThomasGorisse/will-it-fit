@@ -15,5 +15,9 @@ secondary Lifestyle. Free, no in-app purchase while `Premium.on = false`.
 | Privacy policy URL | `en-US/privacy_url.txt` | |
 | TestFlight "What to test" | `en-US/what_to_test.txt` | 4000 |
 
+French (`fr-FR/`): the same files, worded as Android's `values-fr` and the Play `fr-FR` listing.
+The app is universal (iPhone and iPad): CI captures the largest iPad in light and dark
+(`ios-captures` artifact, `ipad/`), the source for the 13-inch screenshots.
+
 App privacy: **Data Not Collected** (no account, no analytics, no network calls; camera frames
 stay on the device). Age rating: 4+. Export compliance: `ITSAppUsesNonExemptEncryption = false`.

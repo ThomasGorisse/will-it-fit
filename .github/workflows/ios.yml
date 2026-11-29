@@ -75,6 +75,30 @@ jobs:
             xcrun simctl io "$UDID" screenshot "$OUT/fr-light-${spec//:/-}.png"
           done
           ls -la "$OUT"
+      - name: Captures on the largest iPad, light and dark
+        run: |
+          # The app ships for iPad too (TARGETED_DEVICE_FAMILY 1,2): its layout is checked here,
+          # on the largest iPad the runner has (13-inch screenshots for the App Store).
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/WillItFit.app"
+          OUT="$RUNNER_TEMP/captures/ipad"; mkdir -p "$OUT"
+          xcrun simctl shutdown "$UDID" || true
+          PAD=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[x for r,v in sorted(d.items(), reverse=True) if 'iOS' in r for x in v if x['name'].startswith('iPad Pro') and '13' in x['name']] or [x for r,v in sorted(d.items(), reverse=True) if 'iOS' in r for x in v if x['name'].startswith('iPad')]; print(l[0]['udid'])")
+          echo "iPad $PAD"
+          xcrun simctl boot "$PAD" || true
+          xcrun simctl bootstatus "$PAD" -b
+          xcrun simctl status_bar "$PAD" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3
+          xcrun simctl install "$PAD" "$APP"
+          ID=com.gorisse.thomas.willitfit
+          for mode in light dark; do
+            xcrun simctl ui "$PAD" appearance "$mode"
+            for spec in home door:sofa3 boot:bike:ESTATE hall:wardrobe lift:fridge; do
+              xcrun simctl terminate "$PAD" "$ID" || true
+              xcrun simctl launch "$PAD" "$ID" -demo "$spec"
+              sleep 8
+              xcrun simctl io "$PAD" screenshot "$OUT/$mode-${spec//:/-}.png"
+            done
+          done
+          ls -la "$OUT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
