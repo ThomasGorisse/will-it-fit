@@ -64,7 +64,7 @@ import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
 import com.gorisse.thomas.willitfit.R
-import com.gorisse.thomas.willitfit.scene.FurnitureTeal
+import com.gorisse.thomas.willitfit.scene.FurnitureFabric
 import com.gorisse.thomas.willitfit.capture.PhotoFailure
 import com.gorisse.thomas.willitfit.capture.PhotoResult
 import com.gorisse.thomas.willitfit.capture.captureScene
@@ -249,7 +249,7 @@ fun ArScreen(
                     })
                     val presence by animateFloatAsState(if (near) 0f else 1f, tween(150), label = "near")
                     val look = rememberFurnitureLook(
-                        FurnitureTeal, opacity = opacity * presence, transparent = true, selectable = true,
+                        FurnitureFabric, opacity = opacity * presence, transparent = true, selectable = true,
                     )
                     // The marks wait for the object, should it still be loading.
                     var objectShown by remember { mutableStateOf(false) }

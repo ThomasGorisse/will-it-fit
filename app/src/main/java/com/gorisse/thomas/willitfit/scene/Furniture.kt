@@ -54,9 +54,9 @@ class FurnitureLook internal constructor(
     val selectable: Boolean,
 ) {
     /** The colours the modelled furniture's fabrics take, and how present it is (AR fade). */
-    var accent: Color by mutableStateOf(FurnitureTeal)
+    var accent: Color by mutableStateOf(FurnitureFabric)
         internal set
-    var accentSoft: Color by mutableStateOf(FurnitureTeal)
+    var accentSoft: Color by mutableStateOf(FurnitureFabric)
         internal set
     var opacity: Float by mutableFloatStateOf(1f)
         internal set
@@ -79,10 +79,18 @@ internal fun NodeImpl.makeFixedSelectable() {
 }
 
 /**
- * The object's own fabric, the same on every phone (not the wallpaper's colour): a deep teal,
- * darker than the UI's, because the room's sun lifts it and a lighter cloth reads as cyan.
+ * The object's own fabric, the same on every phone (not the wallpaper's colour): a deep
+ * vermilion, the brand's, a step darker than the UI's C2410C, because the room's sun lifts it
+ * and a lighter cloth reads as orange plastic. The GLBs carry the same cloth and sheen
+ * (tools/furniture/make_furniture.py), so the thumbnails and the 3D object match.
  */
-val FurnitureTeal = Color(0xFF225254)
+val FurnitureFabric = Color(0xFFA93C14)
+
+/**
+ * The object when it does not fit (boot, lift): a cold crimson, a clear step away from the
+ * vermilion cloth, where the old brick red was a near neighbour of it.
+ */
+val FurnitureMiss = Color(0xFF8E1B34)
 
 private val Oak = Color(0xFFB98B5E)
 
@@ -262,7 +270,7 @@ private fun Context.hasAsset(path: String): Boolean =
 
 /**
  * One glTF object, stretched from its own bounding box to [dims]. Its `fabric` and
- * `fabric_soft` materials take the look's colours, so the object wears the brand teal like the
+ * `fabric_soft` materials take the look's colours, so the object wears the brand vermilion like the
  * silhouettes did. glTF materials are opaque, so the AR fade becomes a cut: the object shows
  * once it is more than half there.
  */

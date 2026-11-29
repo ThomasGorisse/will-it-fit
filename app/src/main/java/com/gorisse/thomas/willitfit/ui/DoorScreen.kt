@@ -111,7 +111,7 @@ import com.gorisse.thomas.willitfit.capture.captureScene
 import com.gorisse.thomas.willitfit.capture.savePhoto
 import com.gorisse.thomas.willitfit.capture.sharePhoto
 import com.gorisse.thomas.willitfit.capture.takePhoto
-import com.gorisse.thomas.willitfit.scene.FurnitureTeal
+import com.gorisse.thomas.willitfit.scene.FurnitureFabric
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.SharedCheck
@@ -310,7 +310,7 @@ fun DoorScreen(
         )
         if (elevator) LiftScene(
             dims = dims, lift = lift, verdict = liftVerdict,
-            accent = FurnitureTeal, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
+            accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
         ) else if (hallway) HallScene(
             dims = dims, hall = hall, verdict = hallVerdict, labels = hallLabels,
@@ -318,11 +318,11 @@ fun DoorScreen(
             modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
         ) else if (carBoot) BootScene(
             dims = dims, boot = shownBoot, verdict = bootVerdict,
-            accent = FurnitureTeal, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
+            accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
         ) else DoorScene(
             dims = dims, door = door, verdict = verdict,
-            accent = FurnitureTeal,
+            accent = FurnitureFabric,
             palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = Modifier.fillMaxSize(),
             contentPadding = scenePadding,

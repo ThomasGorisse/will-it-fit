@@ -86,7 +86,7 @@ import com.gorisse.thomas.willitfit.fit.checkHall
 import com.gorisse.thomas.willitfit.fit.checkLift
 import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.scene.BootScene
-import com.gorisse.thomas.willitfit.scene.FurnitureTeal
+import com.gorisse.thomas.willitfit.scene.FurnitureFabric
 import com.gorisse.thomas.willitfit.scene.HallLabels
 import com.gorisse.thomas.willitfit.scene.HallScene
 import com.gorisse.thomas.willitfit.scene.LiftScene
@@ -202,17 +202,17 @@ private fun PaywallHero(feature: PremiumFeature, dims: Dimensions, unit: LengthU
             feature == PremiumFeature.HALL && hall?.isValid == true -> HallScene(
                 dims = dims, hall = hall, verdict = checkHall(dims, hall),
                 labels = HallLabels(formatLength(hall.widthCm, unit), formatLength(hall.turnWidthCm, unit)),
-                accent = FurnitureTeal, palette = palette, modifier = sceneModifier, contentPadding = scenePadding,
+                accent = FurnitureFabric, palette = palette, modifier = sceneModifier, contentPadding = scenePadding,
             )
             feature == PremiumFeature.BOOT && boot?.isValid == true -> BootScene(
                 dims = dims, boot = boot, verdict = checkBoot(dims, boot),
-                accent = FurnitureTeal, palette = palette, modifier = sceneModifier, contentPadding = scenePadding,
+                accent = FurnitureFabric, palette = palette, modifier = sceneModifier, contentPadding = scenePadding,
             )
             feature == PremiumFeature.LIFT && lift?.isValid == true -> LiftScene(
                 dims = dims, lift = lift, verdict = checkLift(dims, lift),
-                accent = FurnitureTeal, palette = palette, modifier = sceneModifier, contentPadding = scenePadding,
+                accent = FurnitureFabric, palette = palette, modifier = sceneModifier, contentPadding = scenePadding,
             )
-            else -> RoomScene(dims = dims, unit = unit, accent = FurnitureTeal, palette = palette,
+            else -> RoomScene(dims = dims, unit = unit, accent = FurnitureFabric, palette = palette,
                 labelText = Color(0xFF1C1B1F), labelBackground = Color(0xF2FFFFFF),
                 modifier = sceneModifier, contentPadding = scenePadding)
         }

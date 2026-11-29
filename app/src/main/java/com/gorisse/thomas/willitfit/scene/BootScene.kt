@@ -215,7 +215,7 @@ fun BootScene(
         }
         CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l * 0.12f), materialInstance = trim)
         CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l + 0.0125f), materialInstance = trim)
-        val look = rememberFurnitureLook(if (verdict.fits) accent else Color(0xFFB65D54), roomLit = true)
+        val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
         Node(position = if (verdict.fits) Position(0f, up / 2f, -l / 2f) else Position(0f, bottom + up / 2f, outsideZ),
             rotation = Rotation(y = verdict.angleDeg)) {
             Node(rotation = outerRotation(verdict.carry)) {

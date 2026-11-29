@@ -194,7 +194,11 @@ fun RoomScene(
     // lens at the front, so they stand further back. Aimed a little right of the object, so it
     // sits left of centre and its depth and height tags keep the room on the right.
     val ow = dims.widthCm / 100f; val od = dims.depthCm / 100f; val oh = dims.heightCm / 100f
-    val seen = max(0.91f * ow + 0.41f * od, oh + 0.27f * od + 0.3f)
+    // The depth tag reaches past the object's right side: the height post (7 + 20 cm out), a
+    // 3 cm gap, then the tag itself. Left out of the framing, it ran off the right edge on wide
+    // objects ("105 cm" of the bike, "29 cm" of the 65" TV, Pixel 9 and 4a, 2026-11-29).
+    val tagReach = 0.3f + 0.34f * labelScale
+    val seen = max(0.91f * ow + 0.41f * od + 0.45f * tagReach, oh + 0.27f * od + 0.3f)
     // Taller, narrower phones (a Pixel 4a or 9, about 2.2:1) see less width than a 2:1 screen,
     // so the camera steps back in proportion and the object and its tags keep their margins.
     // The whole window, edge to edge: screenHeightDp leaves the system bars out and reads 2:1.
@@ -202,7 +206,7 @@ fun RoomScene(
     val narrow = (window.height.toFloat() / window.width.coerceAtLeast(1)).coerceIn(2f, 2.6f) / 2f
     // A step further back than a product shot: the room (rug, lamp, window) gives the scale.
     val dist = (1.2f * seen + 0.5f * od + 0.9f) * narrow * 1.1f
-    val target = Position(0.11f * seen, oh * 0.5f, objZ)
+    val target = Position(0.11f * seen + 0.3f * tagReach, oh * 0.5f, objZ)
     val dir = Triple(0.45f, 0.3f, 1f).let { (x, y, z) ->
         val n = sqrt(x * x + y * y + z * z); Triple(x / n, y / n, z / n)
     }
