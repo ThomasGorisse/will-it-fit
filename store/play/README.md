@@ -28,3 +28,18 @@ Outputs: `frames/out/<locale>/1.jpg`–`6.jpg`, 1242×2208 RGB, plus 1572×465
 All caption glyphs and text bounds are checked. Each locale frames its own captures.
 Slide 5 is the evening view; slide 6 reuses `frames/free-offline-art.png`, staged artwork
 made with built-in imagegen (prompt: `frames/free-offline-art-prompt.txt`). No upload occurs.
+
+### 2026 phone screenshots (en-US, staged, not uploaded)
+
+`en-US/images/phoneScreenshots/1-car-boot-3d.png`, `2-hallway-turns.png`, `3-lift-check.png`:
+1080×1920 RGB, no alpha, 2026 palette (Warm Stone / Graphite / Vermilion), inches, from the
+design-system 2026 pack of 2026-11-29. `check.py` checks their format. `publish.py` still sends
+`frames/out/<locale>/1-5.jpg`; switching en-US to these three is a decision for the next upload.
+Left out of that pack on purpose:
+- doorway shot: its caption promised tilting and diagonal checks; the app and this listing say
+  "straight through, without tilting";
+- dark car-boot shot: its caption names IKEA, a third-party trademark in a store graphic;
+- room shot: the old teal palette (teal sofa, chips and buttons);
+- feature graphic: a generated photo of a real estate car with a "±1 cm" badge, while the app says
+  boot heights are estimated; the real-capture `feature-graphic.png` stays;
+- icon: not the launcher icon (white sofa on orange), so it would not match the installed app.

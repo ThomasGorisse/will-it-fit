@@ -76,6 +76,23 @@ def main():
     except (OSError, ValueError, struct.error) as exc:
         errors.append(f"feature-graphic.png: {exc}")
 
+    # Staged 2026 phone screenshots (<locale>/images/phoneScreenshots/*.png): Play takes 8-bit
+    # RGB without alpha, each side 320-3840 px, the long side at most twice the short one.
+    for shot in sorted(ROOT.glob("*/images/phoneScreenshots/*.png")):
+        name = shot.relative_to(ROOT)
+        try:
+            header = shot.read_bytes()[:33]
+            if len(header) != 33 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+                raise ValueError("not a PNG with an IHDR header")
+            width, height, depth, color = struct.unpack(">IIBB", header[16:26])
+            if (depth, color) != (8, 2):
+                raise ValueError(f"expected 8-bit RGB without alpha; got depth {depth}, color {color}")
+            if not (320 <= min(width, height) and max(width, height) <= 3840 and max(width, height) <= 2 * min(width, height)):
+                raise ValueError(f"{width}x{height} is outside Play's phone screenshot bounds")
+            print(f"{name}: {width}x{height}, 8-bit RGB, no alpha")
+        except (OSError, ValueError, struct.error) as exc:
+            errors.append(f"{name}: {exc}")
+
     try:
         if not (ROOT / "README.md").read_text(encoding="utf-8").strip():
             errors.append("README.md is empty")
