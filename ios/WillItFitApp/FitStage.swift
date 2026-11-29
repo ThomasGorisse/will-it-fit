@@ -154,8 +154,11 @@ enum Furniture {
     let w = dims.widthCm / 100, h = dims.heightCm / 100, d = dims.depthCm / 100
     let holder = Entity()
     let name = file(dims)
-    if let model = model(name) {
-      if miss { paintMiss(model, textured: name == "sofa2" || name == "sofa3") }
+    // The scanned sofas carry their cloth in a texture: a miss loads their crimson bake, so the
+    // legs keep their wood or metal. The plain models are recoloured in place.
+    let scanned = name == "sofa2" || name == "sofa3"
+    if let model = (miss && scanned ? model(name + "_miss") : nil) ?? model(name) {
+      if miss && !scanned { paintMiss(model) }
       let bounds = model.visualBounds(relativeTo: nil)
       let e = bounds.extents
       if e.x > 0.001, e.y > 0.001, e.z > 0.001 {
@@ -171,22 +174,17 @@ enum Furniture {
     return holder
   }
   /// The cloth when the object does not fit, as Android's FurnitureMiss: a cold crimson, a clear
-  /// step away from the vermilion cloth (A93C14). Plain cloths are recoloured; the scanned sofas'
-  /// vermilion textures are tinted toward it.
-  static func paintMiss(_ entity: Entity, textured: Bool) {
+  /// step away from the vermilion cloth (A93C14).
+  static func paintMiss(_ entity: Entity) {
     if var model = entity.components[ModelComponent.self] {
       model.materials = model.materials.map { material in
-        guard var pbr = material as? PhysicallyBasedMaterial else { return material }
-        if textured {
-          if pbr.baseColor.texture != nil { pbr.baseColor.tint = UIColor(red: 0.84, green: 0.45, blue: 1, alpha: 1) }
-        } else if isCloth(pbr.baseColor.tint) {
-          pbr.baseColor.tint = Ink.ui(0x8E1B34)
-        }
+        guard var pbr = material as? PhysicallyBasedMaterial, isCloth(pbr.baseColor.tint) else { return material }
+        pbr.baseColor.tint = Ink.ui(0x8E1B34)
         return pbr
       }
       entity.components.set(model)
     }
-    for child in entity.children { paintMiss(child, textured: textured) }
+    for child in entity.children { paintMiss(child) }
   }
   /// The vermilion cloth, in sRGB or linear: red well above green and blue.
   private static func isCloth(_ color: UIColor) -> Bool {
