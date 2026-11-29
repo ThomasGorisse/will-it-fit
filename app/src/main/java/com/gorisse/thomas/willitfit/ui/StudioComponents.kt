@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
@@ -146,3 +147,37 @@ fun StudioSheet(
 
 /** Start corners only, for the pane a wide window docks on its end edge. */
 val SidePaneShape = RoundedCornerShape(topStart = StudioTokens.Radius.Lg, bottomStart = StudioTokens.Radius.Lg)
+
+/**
+ * A round 48 dp button over a 3D stage (door, boot, hallway, lift): the opaque `surface` with a
+ * hairline and the floating elevation, so it stands off a beige or a dark wall alike.
+ */
+@Composable
+fun SceneIconButton(onClick: () -> Unit, icon: ImageVector, label: String, modifier: Modifier = Modifier) {
+    val c = StudioTheme.colors
+    Surface(
+        onClick = onClick,
+        shape = androidx.compose.foundation.shape.CircleShape,
+        color = c.surface,
+        contentColor = c.text,
+        border = c.hairline,
+        shadowElevation = StudioTokens.Elevation.Floating,
+        modifier = modifier.size(StudioTokens.Space.TouchMin),
+    ) {
+        Box(contentAlignment = Alignment.Center) { Icon(icon, label) }
+    }
+}
+
+/** The active tab of a segmented row: the accent at 16 % with its label in `accentOnBg` (component 1's grammar). */
+@Composable
+fun studioSegmentedColors(): androidx.compose.material3.SegmentedButtonColors {
+    val c = StudioTheme.colors
+    return androidx.compose.material3.SegmentedButtonDefaults.colors(
+        activeContainerColor = c.navActivePill.compositeOver(c.surface),
+        activeContentColor = c.accentOnBg,
+        activeBorderColor = c.accent,
+        inactiveContainerColor = c.surface,
+        inactiveContentColor = c.textSecondary,
+        inactiveBorderColor = c.border,
+    )
+}

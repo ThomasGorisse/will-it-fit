@@ -361,7 +361,14 @@ fun ArScreen(
                         )
                     }
                 }
-                // One floating toolbar for the camera's three controls (component 6).
+                // One floating toolbar for the camera's three controls (component 6), once there is
+                // an object to turn or shoot: while the coaching or a card speaks, a bar of greyed
+                // controls under it was dead weight (relecture Gemini, 29/11).
+                AnimatedVisibility(
+                    state.hasPlacement && !arCoreCard && card == null,
+                    enter = fadeIn(StudioTokens.Motion.fast()) + slideInVertically(StudioTokens.Motion.enter()) { it / 2 },
+                    exit = fadeOut(StudioTokens.Motion.fast()),
+                ) {
                 ArToolbar {
                     OverlayIconButton(
                         onClick = { state.rotateBy(90f) },
@@ -387,6 +394,7 @@ fun ArScreen(
                             )
                         }
                     }
+                }
                 }
             }
         }

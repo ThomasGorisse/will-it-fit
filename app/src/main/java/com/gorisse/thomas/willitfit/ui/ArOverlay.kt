@@ -57,12 +57,16 @@ import com.gorisse.thomas.willitfit.R
  * black outside), readable at night as on a white wall, light or dark mode.
  */
 object ArOverlay {
-    /** Behind a control, a chip, a hint. */
-    val Scrim = StudioTokens.OverMedia.GlassSurface
+    /**
+     * Behind a control, a chip, a hint: the studio's 80 % smoked glass (#CC121419), in Will It
+     * Fit's warm basalt rather than the cold slate (relecture Gemini, 29/11) — same opacity, so
+     * the same ≥ 12:1 for white text on a white wall.
+     */
+    val Scrim = Color(0xCC131210)
     /** Behind a title, a hint or a dimension tag. */
-    val Label = StudioTokens.OverMedia.GlassSurface
+    val Label = Scrim
     /** Behind a card with several lines and buttons: a little denser, for body text. */
-    val Card = Color(0xF0121419)
+    val Card = Color(0xF0131210)
     val Content = StudioTokens.OverMedia.Content
     val ContentMuted = StudioTokens.OverMedia.ContentMuted
     val ContentDisabled = Color.White.copy(alpha = 0.42f)

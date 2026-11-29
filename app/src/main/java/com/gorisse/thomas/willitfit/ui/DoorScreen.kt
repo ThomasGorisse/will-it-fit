@@ -324,10 +324,12 @@ fun DoorScreen(
             contentPadding = scenePadding,
             hold = holding,
         )
-        FilledTonalIconButton(
+        SceneIconButton(
             onClick = onBack,
-            modifier = Modifier.statusBarsPadding().padding(12.dp).size(48.dp),
-        ) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back)) }
+            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+            label = stringResource(R.string.action_back),
+            modifier = Modifier.statusBarsPadding().padding(12.dp),
+        )
         val share: () -> Unit = share@{
             val activity = context as? Activity ?: return@share
             if (shot?.isActive == true) return@share // one picture at a time, saving included
@@ -391,10 +393,12 @@ fun DoorScreen(
                 }
             }
         }
-        if (fieldsValid) FilledTonalIconButton(
+        if (fieldsValid) SceneIconButton(
             onClick = share,
-            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp).size(48.dp),
-        ) { Icon(Icons.Outlined.Share, stringResource(R.string.door_share)) }
+            icon = Icons.Outlined.Share,
+            label = stringResource(R.string.door_share),
+            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(12.dp),
+        )
 
         var shownFailure by remember { mutableStateOf(PhotoFailure.COPY_FAILED) }
         photoFailure?.let { shownFailure = it }
@@ -443,6 +447,7 @@ fun DoorScreen(
                                 photoFailure = null
                             },
                             shape = SegmentedButtonDefaults.itemShape(i, 4),
+                            colors = studioSegmentedColors(),
                             icon = { if (i != 0 && !canUse(spaceFeature(i), premiumState)) PremiumLock() },
                             contentPadding = PaddingValues(horizontal = 8.dp),
                             label = { Text(stringResource(label), maxLines = 1, style = MaterialTheme.typography.labelMedium) },
