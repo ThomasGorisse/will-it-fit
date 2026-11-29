@@ -21,5 +21,6 @@ stay on the device). Age rating: 4+. Export compliance: `ITSAppUsesNonExemptEncr
 ### Screenshots (iPhone 6.9", 1320×2868 RGB)
 
 `en-US/images/iphone-6.9/01-car-boot-3d.png` … `06-share-verdict.png`: 6 frameless DA Commune
-slides built from real RealityKit iOS captures (no fake phone bezels, no AI rooms, strict 8-bit
-RGB without alpha), matching the `AppIcon.png` (Direction A — Tactile Instruments).
+slides built from **real CI RealityKit iOS captures** (`ios.yml` `ios-captures` artifact — zero
+fake phone bezels, zero clipped bottom controls, strict 8-bit RGB without alpha).
+`AppIcon.png` remains on `main` until Thomas selects an icon track from `gemini/icones`.
