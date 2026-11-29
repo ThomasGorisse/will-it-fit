@@ -55,7 +55,7 @@ jobs:
           ID=com.gorisse.thomas.willitfit
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance "$mode"
-            for spec in home door:sofa3 door:wardrobe boot:washer:ESTATE boot:wardrobe:OCTAVIA hall:wardrobe lift:fridge settings; do
+            for spec in home door:sofa3 door:wardrobe boot:washer:ESTATE boot:wardrobe:OCTAVIA boot:bike:ESTATE hall:wardrobe lift:fridge settings; do
               xcrun simctl terminate "$UDID" "$ID" || true
               xcrun simctl launch "$UDID" "$ID" -demo "$spec"
               sleep 7

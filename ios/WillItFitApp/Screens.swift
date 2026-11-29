@@ -145,7 +145,8 @@ struct CheckView: View {
       VStack(spacing: 0) {
         Group {
           if let hall = answer?.hall {
-            HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit).padding(.horizontal, 16)
+            HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name)
+              .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.horizontal, 16)
           } else if let content = answer?.stage {
             FitStage(content: content, handle: stage)
           } else {
@@ -252,8 +253,8 @@ struct CheckView: View {
     let dark = scheme == .dark
     var picture: UIImage?
     if let hall = answer.hall {
-      let plan = HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit)
-        .padding(40).frame(width: 1080, height: 1080).background(Ink.adaptiveResolved(0xF4F3EF, 0x1F2023, dark))
+      let plan = HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name)
+        .padding(40).frame(width: 1080, height: 1300).background(Ink.adaptiveResolved(0xF4F3EF, 0x1F2023, dark))
         .environment(\.colorScheme, scheme)
       let r = ImageRenderer(content: plan); r.scale = 1
       picture = r.uiImage
@@ -261,8 +262,9 @@ struct CheckView: View {
       picture = await stage.snapshot()
     }
     let card = ShareCard(picture: picture, answer: answer, objectName: state.check.name,
-      objectSizes: formatDimensions(object, state.check.unit),
-      space: state.check.space == .boot ? state.check.car.title : state.check.space.title, dark: dark)
+      objectSizes: formatDimensions(object, state.check.unit)
+        + (state.check.space == .boot ? " · \(state.check.car.title)" : ""),
+      space: state.check.space.title, dark: dark)
     return ShareCard.render(card)
   }
 }
@@ -388,6 +390,8 @@ struct SettingsView: View {
       Divider()
       Text("Free, offline, no account and no ads. Camera measurements stay on this device.").foregroundStyle(Ink.muted)
       Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!).foregroundStyle(Ink.action)
+      Text("3D models: sofas by Amazon.com (Amazon Berkeley Objects) and Filipe Soares, bicycle by TheDrone, CC BY 4.0. Studio light: Poly Haven, CC0.")
+        .font(.footnote).foregroundStyle(Ink.muted)
       Text("Will It Fit · \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
         .font(.footnote).foregroundStyle(Ink.muted)
     }.navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)

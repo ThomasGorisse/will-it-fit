@@ -76,11 +76,13 @@ private struct StageView: UIViewRepresentable {
 
 struct StagePalette {
   let dark: Bool
-  var wall: UIColor { Ink.ui(dark ? 0x5A5D63 : 0xE9E6DE) }
+  var wall: UIColor { Ink.ui(dark ? 0x4B4743 : 0xE7E1D6) }
   var floor: UIColor { Ink.ui(dark ? 0x4A4C52 : 0xCFCBC2) }
   var skirting: UIColor { Ink.ui(dark ? 0x6E7178 : 0xF4F3EF) }
   var ground: UIColor { Ink.ui(dark ? 0x3A3C41 : 0xC9C6BE) }
-  var background: UIColor { Ink.ui(dark ? 0x111214 : 0xE9E6DE) }
+  var background: UIColor { Ink.ui(dark ? 0x1C1D20 : 0xE4E0D8) }
+  /// The studio sweep under the car and the lift: one matte surface from floor to backdrop.
+  var sweep: UIColor { Ink.ui(dark ? 0x34363B : 0xDDD8CE) }
 }
 
 /// A PBR material: base colour, roughness and a metallic amount (0…1), as Filament's on Android.
@@ -187,10 +189,85 @@ enum Furniture {
     inner.addChild(object); outer.addChild(inner); outerYaw.addChild(outer)
     return outerYaw
   }
-  /// A soft dark pool where the object meets the floor, so it stands rather than hovers.
-  static func shadow(_ parent: Entity, footprint: SIMD2<Float>, at position: SIMD3<Float>, dark: Bool) {
-    cube(parent, [footprint.x + 0.3, 0.001, footprint.y + 0.3], position + [0, 0.003, 0], clear(.black, opacity: dark ? 0.22 : 0.12))
-    cube(parent, [footprint.x + 0.04, 0.001, footprint.y + 0.04], position + [0, 0.004, 0], clear(.black, opacity: dark ? 0.35 : 0.22))
+  /// A soft dark pool where the object meets the floor, so it stands rather than hovers: dense
+  /// under the footprint, fading out over 20 cm (a blurred contact shadow, as Filament's on Android).
+  @MainActor static func shadow(_ parent: Entity, footprint: SIMD2<Float>, at position: SIMD3<Float>, dark: Bool) {
+    let size = footprint + SIMD2<Float>(0.4, 0.4)
+    var m = UnlitMaterial(color: .black)
+    if let texture = SoftShadow.texture {
+      m.blending = .transparent(opacity: .init(scale: dark ? 0.62 : 0.42, texture: .init(texture)))
+    } else {
+      m.blending = .transparent(opacity: .init(floatLiteral: dark ? 0.3 : 0.18))
+    }
+    let pool = ModelEntity(mesh: .generatePlane(width: size.x, depth: size.y), materials: [m])
+    pool.position = position + [0, 0.004, 0]
+    parent.addChild(pool)
+  }
+}
+
+/// A rounded-rectangle falloff, white in the middle and black at the edge, for the contact shadow.
+@MainActor enum SoftShadow {
+  static let texture: TextureResource? = {
+    let n = 128
+    // RGBA with every channel the same, whichever channel the opacity map reads.
+    var pixels = [UInt8](repeating: 0, count: n * n * 4)
+    for y in 0..<n { for x in 0..<n {
+      let u = abs((Float(x) + 0.5) / Float(n) * 2 - 1), v = abs((Float(y) + 0.5) / Float(n) * 2 - 1)
+      let dx = max(0, (u - 0.62) / 0.38), dy = max(0, (v - 0.62) / 0.38)
+      let d = min(1, (dx * dx + dy * dy).squareRoot())
+      let s = 1 - d * d * (3 - 2 * d)
+      let value = UInt8(255 * s * s)
+      for c in 0..<4 { pixels[(y * n + x) * 4 + c] = value }
+    } }
+    guard let provider = CGDataProvider(data: Data(pixels) as CFData),
+      let image = CGImage(width: n, height: n, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: n * 4,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+        provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
+    return try? TextureResource.generate(from: image, options: .init(semantic: .raw))
+  }()
+}
+
+/// A photo studio sweep: a floor that curves up into a backdrop, with no horizon line. The floor
+/// runs from z = front to z = back at height y, then bends up with the given radius.
+func sweep(_ parent: Entity, y: Float, front: Float, back: Float, radius: Float, material: RealityKit.Material) {
+  let width: Float = 120, height: Float = 60
+  var profile: [(SIMD2<Float>, SIMD2<Float>)] = [([y, front], [1, 0]), ([y, back], [1, 0])]
+  for i in 1...12 {
+    let a = Float(i) / 12 * .pi / 2
+    profile.append(([y + radius - radius * cos(a), back - radius * sin(a)], [cos(a), sin(a)]))
+  }
+  profile.append(([y + radius + height, back - radius], [0, 1]))
+  var positions: [SIMD3<Float>] = [], normals: [SIMD3<Float>] = [], indices: [UInt32] = []
+  for (p, n) in profile {
+    positions += [[-width / 2, p.x, p.y], [width / 2, p.x, p.y]]
+    normals += [[0, n.x, n.y], [0, n.x, n.y]]
+  }
+  for i in 0..<UInt32(profile.count - 1) {
+    let a = 2 * i, b = a + 1, c = a + 2, d = a + 3
+    indices += [a, b, c, b, d, c]
+  }
+  var descriptor = MeshDescriptor(name: "sweep")
+  descriptor.positions = MeshBuffers.Positions(positions)
+  descriptor.normals = MeshBuffers.Normals(normals)
+  descriptor.primitives = .triangles(indices)
+  guard let mesh = try? MeshResource.generate(from: [descriptor]) else { return }
+  parent.addChild(ModelEntity(mesh: mesh, materials: [material]))
+}
+
+/// A wheel: tyre and rim, axle along X. Cylinders need iOS 18; before that, a rounded block.
+func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Float>, tyre: RealityKit.Material, rim: RealityKit.Material, side: Float) {
+  let holder = Entity()
+  holder.position = position
+  holder.orientation = simd_quatf(angle: .pi / 2, axis: [0, 0, 1])
+  parent.addChild(holder)
+  if #available(iOS 18.0, *) {
+    holder.addChild(ModelEntity(mesh: .generateCylinder(height: width, radius: radius), materials: [tyre]))
+    let hub = ModelEntity(mesh: .generateCylinder(height: 0.012, radius: radius * 0.62), materials: [rim])
+    // The cylinder's axis is local Y, which the quarter turn sends to world -X.
+    hub.position = [0, -side * (width / 2 + 0.002), 0]
+    holder.addChild(hub)
+  } else {
+    holder.addChild(ModelEntity(mesh: .generateBox(size: [width, radius * 2, radius * 2], cornerRadius: radius * 0.9), materials: [tyre]))
   }
 }
 
@@ -443,12 +520,11 @@ enum Furniture {
     let seats = mat(Ink.ui(d ? 0x363431 : 0x44413E), roughness: 1)
     let body = mat(Ink.ui(d ? 0x9AA1A6 : 0xB9C0C5), roughness: 0.35, metalness: 0.35)
     let seal = mat(Ink.ui(d ? 0x191B1D : 0x2D3032), roughness: 0.95)
-    let ground = mat(p.ground, roughness: 0.95)
+    let studio = mat(p.sweep, roughness: 1)
     let glass = clear(Ink.ui(d ? 0x2E3E45 : 0x4E6670), opacity: 0.45)
     cube(root, [interiorW, 0.04, l], [0, -0.02, -l / 2], carpet)
-    let span = max(40, (rear + front + bodyW + up) * 8)
-    cube(root, [span, span / 2, 0.1], [0, bottom + span / 4, -rear - 4], mat(p.wall, roughness: 0.95))
-    cube(root, [span, 0.04, span], [0, bottom - 0.02, -l / 2], ground)
+    sweep(root, y: bottom, front: 60, back: -rear - 2.5, radius: 2.2, material: studio)
+    Furniture.shadow(root, footprint: [bodyW + 0.1, rear + 0.3], at: [0, bottom, (0.25 - rear) / 2], dark: d)
     cube(root, [bodyW, 0.4, l + 0.18], [0, -0.24, -l / 2 + 0.05], body)
     cube(root, [bodyW, 0.08, 0.24], [0, -0.08, 0.08], body)
     cube(root, [ow, 0.025, 0.18], [0, -0.0125, 0.055], trim)
@@ -465,6 +541,17 @@ enum Furniture {
       cube(root, [0.018, 0.018, l], [s * (interiorW / 2 - 0.009), h + 0.009, -l / 2], trim)
     }
     cube(root, [ow, 0.08, 0.12], [0, oh + 0.04, -0.035], body)
+    // What makes it read as a car from behind: rear wheels, a bumper, tail lights.
+    let tyre = mat(Ink.ui(0x17181A), roughness: 0.9), rim = mat(Ink.ui(0xC9CCD0), roughness: 0.3, metalness: 0.9)
+    let bumper = mat(Ink.ui(d ? 0x24262A : 0x2E3135), roughness: 0.7)
+    var lamp = PhysicallyBasedMaterial()
+    lamp.baseColor = .init(tint: Ink.ui(0xB3121B)); lamp.roughness = 0.25
+    lamp.emissiveColor = .init(color: Ink.ui(0xE0222C)); lamp.emissiveIntensity = d ? 1.2 : 0.5
+    for s in [-1, 1] as [Float] {
+      wheel(root, radius: 0.31, width: 0.21, at: [s * (bodyW / 2 - 0.04), bottom + 0.31, -0.42], tyre: tyre, rim: rim, side: s)
+      cube(root, [0.05, max(0.14, oh * 0.32), 0.03], [s * (bodyW / 2 - 0.035), oh * 0.55, 0.035], lamp)
+    }
+    cube(root, [bodyW + 0.04, 0.17, 0.12], [0, bottom + 0.2, 0.16], bumper)
     cube(root, [ow, 0.018, 0.025], [0, oh + 0.009, 0.035], seal)
     // Raised tailgate: hinge above the opening, frame and translucent glass toward the viewer.
     let hatch = Entity()
@@ -505,18 +592,26 @@ enum Furniture {
     let fw = across * cos(a) + along * sin(a), fd = across * sin(a) + along * cos(a)
     let outsideZ = fd / 2 + 0.08
     let front: Float = v.fits ? 0.1 : fd + 0.08
-    let steel = mat(Ink.ui(p.dark ? 0xA3A6AA : 0xCDD0CB), roughness: 0.4, metalness: 0.5)
-    let floor = mat(p.floor, roughness: 0.95)
-    cube(root, [40, 0.04, 40], [0, -0.06, 0], floor)
-    cube(root, [40, 20, 0.1], [0, 9, -d - 2], mat(p.wall, roughness: 1))
-    cube(root, [w, 0.04, d], [0, -0.02, -d / 2], mat(Ink.ui(p.dark ? 0x3A3C41 : 0x9C988F), roughness: 0.9))
+    // Brushed stainless: metal enough to take the studio light, rough enough not to mirror it.
+    let steel = mat(Ink.ui(p.dark ? 0xB4B7BB : 0xC9CCCF), roughness: 0.32, metalness: 0.9)
+    let panel = mat(Ink.ui(0x1E2023), roughness: 0.4)
+    let button = mat(Ink.ui(0xD8DADC), roughness: 0.3, metalness: 0.8)
+    sweep(root, y: -0.04, front: 60, back: -d - 1.6, radius: 1.6, material: mat(p.sweep, roughness: 1))
+    cube(root, [w, 0.04, d], [0, -0.02, -d / 2], mat(Ink.ui(p.dark ? 0x2E2F33 : 0x6F6B64), roughness: 0.85))
     cube(root, [w + 0.08, h, 0.04], [0, h / 2, -d - 0.02], steel)
+    // A handrail across the back wall and the button panel by the door, at hand height.
+    cube(root, [w * 0.8, 0.035, 0.035], [0, 0.92, -d + 0.05], steel)
+    cube(root, [0.012, 0.42, 0.11], [w / 2 - 0.006, 1.15, -0.16], panel)
+    for row in 0..<4 { for col in 0..<2 {
+      cube(root, [0.01, 0.028, 0.028], [w / 2 - 0.014, 1.04 + Float(row) * 0.07, -0.19 + Float(col) * 0.06], button)
+    } }
     for s in [-1, 1] as [Float] {
       cube(root, [0.04, h, d], [s * (w / 2 + 0.02), h / 2, -d / 2], steel)
-      // The landing doors, slid open beside the opening.
-      cube(root, [ow / 2, oh, 0.06], [s * ow * 0.75, oh / 2, 0.03], steel)
+      // The landing doors, slid open beside the opening, in their frame.
+      cube(root, [ow / 2, oh, 0.05], [s * ow * 0.75, oh / 2, 0.03], steel)
+      cube(root, [0.1, oh + 0.1, 0.08], [s * (ow / 2 + 0.05), (oh + 0.1) / 2, 0.075], panel)
     }
-    cube(root, [ow + 0.12, 0.08, 0.1], [0, oh + 0.04, 0], steel)
+    cube(root, [ow + 0.2, 0.1, 0.08], [0, oh + 0.05, 0.075], panel)
     let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg)
     object.position = v.fits ? [0, up / 2, -d / 2] : [0, up / 2 - 0.04, outsideZ]
     root.addChild(object)
