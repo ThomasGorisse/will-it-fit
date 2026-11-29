@@ -1,7 +1,6 @@
 package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -28,7 +26,6 @@ import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -53,8 +50,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.google.ar.core.Anchor
@@ -188,7 +183,7 @@ private fun TapeOverlay(
         if (lengthCm != null && startPx != null && endPx != null) {
             val mid = Offset((startPx.x + endPx.x) / 2f, (startPx.y + endPx.y) / 2f)
             Surface(
-                color = Color(0xE0141218),
+                color = ArOverlay.Label,
                 contentColor = Color.White,
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.layout { measurable, constraints ->
@@ -209,13 +204,16 @@ private fun TapeOverlay(
             }
         }
 
-        FilledTonalIconButton(
+        OverlayIconButton(
             onClick = onBack,
-            modifier = Modifier.statusBarsPadding().padding(12.dp).size(48.dp),
-        ) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back)) }
+            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+            label = stringResource(R.string.action_back),
+            size = 48.dp,
+            modifier = Modifier.statusBarsPadding().padding(12.dp),
+        )
         Surface(
             modifier = Modifier.align(Alignment.TopCenter).formWidth().statusBarsPadding().padding(top = 18.dp, start = 72.dp, end = 72.dp),
-            color = Color(0xCC141218),
+            color = ArOverlay.Label,
             contentColor = Color.White,
             shape = RoundedCornerShape(12.dp),
         ) {
@@ -241,7 +239,7 @@ private fun TapeOverlay(
         ) {
             lastUse?.takeIf { !done && points.isEmpty() }?.let { (target, cm) ->
                 Surface(
-                    color = Color(0xCC141218), contentColor = Color.White, shape = RoundedCornerShape(12.dp),
+                    color = ArOverlay.Label, contentColor = Color.White, shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.padding(bottom = 16.dp),
                 ) {
                     Text(
@@ -255,7 +253,7 @@ private fun TapeOverlay(
                 if (measured && lengthCm != null) {
                     val usable = usableTapeCm(lengthCm)
                     Surface(
-                        color = Color(0xE6141218),
+                        color = ArOverlay.Card,
                         contentColor = Color.White,
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 420.dp),
@@ -300,16 +298,20 @@ private fun TapeOverlay(
                     }
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
-                        FilledTonalIconButton(
+                        OverlayIconButton(
                             onClick = { anchors.removeLastOrNull()?.detach() },
+                            icon = Icons.AutoMirrored.Outlined.Undo,
+                            label = stringResource(R.string.tape_undo),
                             enabled = anchors.isNotEmpty(),
-                            modifier = Modifier.size(56.dp),
-                        ) { Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.tape_undo)) }
-                        AddPoint(enabled = aimPoint != null, label = stringResource(R.string.tape_add), onClick = add)
+                        )
+                        OverlayShutter(
+                            enabled = aimPoint != null,
+                            label = stringResource(R.string.tape_add),
+                            onClick = add,
+                            icon = Icons.Outlined.Add,
+                        )
                         if (used.isNotEmpty()) {
-                            FilledTonalIconButton(onClick = onBack, modifier = Modifier.size(56.dp)) {
-                                Icon(Icons.Outlined.Check, stringResource(R.string.tape_done))
-                            }
+                            OverlayIconButton(onClick = onBack, icon = Icons.Outlined.Check, label = stringResource(R.string.tape_done))
                         } else {
                             Spacer(Modifier.size(56.dp))
                         }
@@ -392,28 +394,6 @@ private fun configureTape(session: Session, config: Config) {
     config.focusMode = Config.FocusMode.AUTO
     config.instantPlacementMode = Config.InstantPlacementMode.DISABLED
     if (session.isDepthModeSupported(Config.DepthMode.AUTOMATIC)) config.depthMode = Config.DepthMode.AUTOMATIC
-}
-
-/** The camera-app shutter, with a + in it: 76 dp. */
-@Composable
-private fun AddPoint(enabled: Boolean, label: String, onClick: () -> Unit) {
-    val alpha = if (enabled) 1f else 0.4f
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        shape = CircleShape,
-        color = Color.Transparent,
-        border = BorderStroke(4.dp, Color.White.copy(alpha = alpha)),
-        modifier = Modifier.size(76.dp).semantics { contentDescription = label },
-    ) {
-        Box(Modifier.padding(8.dp)) {
-            Surface(shape = CircleShape, color = Color.White.copy(alpha = alpha), modifier = Modifier.fillMaxSize()) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Add, null, tint = Color(0xFF141218), modifier = Modifier.size(32.dp))
-                }
-            }
-        }
-    }
 }
 
 /** "width", "door height": the side a length goes to, as the buttons name it. */

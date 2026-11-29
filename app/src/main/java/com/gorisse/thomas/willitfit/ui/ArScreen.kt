@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CenterFocusStrong
@@ -35,7 +33,6 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Rotate90DegreesCw
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -61,8 +58,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.google.ar.core.Frame
 import com.google.ar.core.Session
@@ -252,7 +247,7 @@ fun ArScreen(
                         format = { formatLength(it * 100f, unit) },
                         lineColor = Color.White,
                         labelText = Color.White,
-                        labelBackground = Color(0xE0141218),
+                        labelBackground = ArOverlay.Label,
                         selectable = true,
                         // Seen from behind or from the side, the tags read backwards ("mo 501"):
                         // they turn to the camera, as in the 3D room.
@@ -264,18 +259,19 @@ fun ArScreen(
         }
 
         if (!capturing) {
-            FilledTonalIconButton(
+            OverlayIconButton(
                 onClick = onBack,
-                modifier = Modifier.statusBarsPadding().padding(12.dp).size(48.dp)
+                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                label = stringResource(R.string.action_back),
+                size = 48.dp,
+                modifier = Modifier.statusBarsPadding().padding(12.dp)
                     .onGloballyPositioned { backBottom = it.positionInParent().y + it.size.height },
-            ) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.action_back))
-            }
+            )
             Surface(
                 modifier = Modifier.align(Alignment.TopCenter).formWidth().statusBarsPadding().padding(top = 18.dp)
                     .onGloballyPositioned { titleBottom = it.positionInParent().y + it.size.height },
-                color = Color(0xCC141218),
-                contentColor = Color.White,
+                color = ArOverlay.Label,
+                contentColor = ArOverlay.Content,
                 shape = RoundedCornerShape(12.dp),
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -345,7 +341,7 @@ fun ArScreen(
                 }
                 AnimatedVisibility(showHint && placed && !showRecenter, enter = fadeIn(), exit = fadeOut()) {
                     Surface(
-                        color = Color(0xCC141218), contentColor = Color.White, shape = RoundedCornerShape(12.dp),
+                        color = ArOverlay.Label, contentColor = ArOverlay.Content, shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.padding(bottom = 16.dp),
                     ) {
                         Text(
@@ -359,21 +355,23 @@ fun ArScreen(
                     horizontalArrangement = Arrangement.spacedBy(32.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    FilledTonalIconButton(
+                    OverlayIconButton(
                         onClick = { state.rotateBy(90f) },
+                        icon = Icons.Outlined.Rotate90DegreesCw,
+                        label = stringResource(R.string.ar_turn),
                         enabled = placed,
-                        modifier = Modifier.size(56.dp),
-                    ) { Icon(Icons.Outlined.Rotate90DegreesCw, stringResource(R.string.ar_turn)) }
-                    Shutter(
+                    )
+                    OverlayShutter(
                         enabled = placed,
                         label = stringResource(R.string.ar_photo),
                         onClick = shoot,
                     )
-                    FilledTonalIconButton(
+                    OverlayIconButton(
                         onClick = { state.resetPlacement(SystemClock.uptimeMillis()) },
+                        icon = Icons.Outlined.Refresh,
+                        label = stringResource(R.string.ar_reset),
                         enabled = state.hasPlacement,
-                        modifier = Modifier.size(56.dp),
-                    ) { Icon(Icons.Outlined.Refresh, stringResource(R.string.ar_reset)) }
+                    )
                 }
             }
         }
@@ -464,8 +462,8 @@ private fun StatusCard(card: ArCard, onKeepLooking: () -> Unit, onPlaceAgain: ()
         ArCard.CAMERA -> R.string.ar_camera_title to R.string.ar_camera_detail
     }
     Surface(
-        color = Color(0xE6141218),
-        contentColor = Color.White,
+        color = ArOverlay.Card,
+        contentColor = ArOverlay.Content,
         shape = RoundedCornerShape(20.dp),
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp).widthIn(max = 420.dp),
     ) {
@@ -504,23 +502,6 @@ private fun StatusCard(card: ArCard, onKeepLooking: () -> Unit, onPlaceAgain: ()
                     )
                 }
             }
-        }
-    }
-}
-
-/** The camera-app shutter: a white disc in a white ring, 76 dp. */
-@Composable
-private fun Shutter(enabled: Boolean, label: String, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        enabled = enabled,
-        shape = CircleShape,
-        color = Color.Transparent,
-        border = BorderStroke(4.dp, Color.White.copy(alpha = if (enabled) 1f else 0.4f)),
-        modifier = Modifier.size(76.dp).semantics { contentDescription = label },
-    ) {
-        Box(Modifier.padding(8.dp)) {
-            Surface(shape = CircleShape, color = Color.White.copy(alpha = if (enabled) 1f else 0.4f), modifier = Modifier.fillMaxSize()) {}
         }
     }
 }
