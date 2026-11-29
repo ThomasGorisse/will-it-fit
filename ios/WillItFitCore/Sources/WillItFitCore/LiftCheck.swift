@@ -18,16 +18,18 @@ extension Lift {
 }
 extension LiftVerdict { public var isTight: Bool { fits && marginCm < DoorVerdict.tightCm } }
 
-func liftFloor(_ across: Float, _ along: Float, _ width: Float, _ depth: Float) -> (Float, Float) {
+func liftFloor(_ across: Float, _ along: Float, _ width: Float, _ depth: Float, _ opening: Float = .infinity) -> (Float, Float) {
   func gap(_ deg: Double) -> Float {
     let t = deg * Double.pi / 180
-    return Float(
-      min(
-        Double(width) - Double(across) * cos(t) - Double(along) * sin(t),
-        Double(depth) - Double(across) * sin(t) - Double(along) * cos(t)))
+    let c = cos(t), s = sin(t)
+    let floor = min(Double(width) - Double(across) * c - Double(along) * s,
+                    Double(depth) - Double(across) * s - Double(along) * c)
+    if opening == .infinity { return Float(floor) }
+    let slit = min(Double(across) / c, Double(across) * c + Double(along) * s)
+    return Float(min(floor, Double(opening) - slit))
   }
-  let straight = min(width - across, depth - along)
-  let turned = min(width - along, depth - across)
+  let straight = min(width - across, depth - along, opening - across)
+  let turned = min(width - along, depth - across, opening - along)
   if max(straight, turned) >= 0 { return straight >= turned ? (straight, 0) : (turned, 90) }
   var bestAngle = 0.0
   var best = straight
@@ -51,7 +53,25 @@ func liftFloor(_ across: Float, _ along: Float, _ width: Float, _ depth: Float) 
   }
   return (best, Float(bestAngle))
 }
-/// Static cabin placement after passing the opening, without simulating the entry manoeuvre.
+/// Mirror the path towards the farther wall so it works for any doorway offset.
+private func liftEntry(_ across: Float, _ along: Float, _ lift: Lift) -> (Float, Float) {
+  let door = min(lift.doorWidthCm, lift.cabinWidthCm), depth = lift.cabinDepthCm
+  let straight = min(door - across, depth - along)
+  if straight >= 0 { return (straight, 0) }
+  let run = (Double(lift.cabinWidthCm) + Double(door)) / 2
+  let sweepGap = Float(run - hypot(Double(across), Double(along)))
+  if sweepGap >= 0 && across < min(door, depth) {
+    // Bound the interpolation error of the corner constraint between turn() samples.
+    let step = Double.pi / 1800
+    let padded = Float(Double(across) + Double(door + depth + 2 * along) * step * step / 8).nextUp
+    let turnGap = turn(door, depth, padded).longestCm.nextDown - along
+    let pivot = min(sweepGap, door - padded, depth - padded, turnGap)
+    if pivot >= 0 { return (pivot, 90) }
+  }
+  let width = Float(run)
+  return liftFloor(across, along, Double(width) > run ? width.nextDown : width, depth, door)
+}
+
 public func checkLift(_ obj: Dimensions, _ lift: Lift) -> LiftVerdict {
   guard obj.isValid && lift.isValid else {
     return LiftVerdict(
@@ -60,16 +80,21 @@ public func checkLift(_ obj: Dimensions, _ lift: Lift) -> LiftVerdict {
   let all: [(LiftVerdict, Double)] = Carry.allCases.map { carry in
     let across = obj.side(carry.across)
     let up = obj.side(carry.up)
-    let (floor, angle) = liftFloor(
-      across, obj.side(carry.along), lift.cabinWidthCm, lift.cabinDepthCm)
+    let along = obj.side(carry.along)
+    let (floor, floorAngle) = liftFloor(
+      across, along, lift.cabinWidthCm, lift.cabinDepthCm)
     let gaps: [(LiftLimit, Float)] = [
       (.doorWidth, lift.doorWidthCm - across), (.doorHeight, lift.doorHeightCm - up),
       (.cabinHeight, lift.cabinHeightCm - up), (.cabinFloor, floor),
     ]
-    let (limit, margin) = gaps.min { $0.1 < $1.1 }!
+    let (staticLimit, staticMargin) = gaps.min { $0.1 < $1.1 }!
+    let (entry, entryAngle) = staticMargin >= 0 ? liftEntry(across, along, lift) : (staticMargin, floorAngle)
+    let limit: LiftLimit = entry < staticMargin ? .entry : staticLimit
+    let margin: Float = limit == .entry && entry < 0 ? 0 : min(entry, staticMargin)
+    let angle = entry < 0 ? floorAngle : entryAngle
     return (
       LiftVerdict(
-        fits: margin >= 0, carry: carry, marginCm: margin, limit: limit,
+        fits: entry >= 0, carry: carry, marginCm: margin, limit: limit,
         diagonal: angle > 0 && angle < 90, angleDeg: angle),
       gaps.reduce(0.0) { $0 + Double(min($1.1, 0)) }
     )

@@ -153,7 +153,9 @@ public struct Pass: Codable, Equatable, Sendable {
   public var fits: Bool
   public var isTight: Bool
   public var marginCm: Float
-  public init(fits: Bool, isTight: Bool, marginCm: Float) {
+  public var liftLimit: LiftLimit?
+  public init(fits: Bool, isTight: Bool, marginCm: Float, liftLimit: LiftLimit? = nil) {
+    self.liftLimit = liftLimit
     self.fits = fits
     self.isTight = isTight
     self.marginCm = marginCm

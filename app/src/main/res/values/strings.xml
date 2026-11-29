@@ -240,11 +240,14 @@
     <string name="lift_opening">Door opening</string>
     <string name="lift_inside">Inside the cabin</string>
     <string name="lift_depth">Depth</string>
-    <string name="lift_help">Measure the clear door opening and usable cabin. Checked straight through the door, then turned on the floor; the entry manoeuvre is not simulated.</string>
+    <string name="lift_help">Measure the clear opening and the inside of the cabin. The check assumes an open lobby and a level carry.</string>
     <string name="lift_example_help">Using a typical lift until you enter yours</string>
     <string name="lift_margin_over">%1$s too big · %2$s</string>
     <string name="lift_limit_door_width">door width</string>
     <string name="lift_limit_door_height">door height</string>
+    <string name="lift_check_entry">Check the lift entrance</string>
+    <string name="lift_inside_only">It fits inside the cabin. Check the space to manoeuvre through the door.</string>
+    <string name="lift_limit_entry">space to manoeuvre</string>
     <string name="lift_limit_floor">cabin floor</string>
     <string name="lift_limit_height">cabin height</string>
     <string name="lift_diagonally">diagonally</string>

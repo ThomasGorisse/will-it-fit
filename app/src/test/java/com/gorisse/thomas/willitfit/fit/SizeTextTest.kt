@@ -1,6 +1,7 @@
 package com.gorisse.thomas.willitfit.fit
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -24,6 +25,22 @@ class SizeTextTest {
         assertSides(223f, 98f, 83f, "Canapé 3 places, 223 X 98 X 83 cm, très bon état")
         assertSides(223f, 98f, 83f, "2,23 x 0,98 x 0,83 m")
         assertSides(60f, 60f, 85f, "600 x 600 x 850 mm")
+    }
+
+    @Test
+    fun `feet and inches are a single side in a shared listing`() {
+        for (width in listOf("3'6\"", "3' 6\"", "3’6”", "3′6″", "3 ft 6 in")) {
+            val text = "$width x 38\" x 40\""
+            assertSides(106.68f, 96.52f, 101.6f, text)
+            val obj = sizesFromText(text, LengthUnit.CM)!!.applyTo(Dimensions(1f, 1f, 1f))
+            assertFalse(checkDoor(obj, Door(90f, 200f)).fits)
+        }
+        assertSides(106.68f, null, null, "Largeur : 3 ft 6 in")
+        assertSides(182.88f, 91.44f, 60.96f, "6' x 3' x 2'")
+        assertNull(cm("3' 6 x 38\" x 40\""))
+        assertNull(cm("3'-6\" x 38\" x 40\""))
+        assertNull(cm("3' 1/0\" x 38\" x 40\""))
+        assertNull(cm("3 ft six in x 38\" x 40\""))
     }
 
     @Test

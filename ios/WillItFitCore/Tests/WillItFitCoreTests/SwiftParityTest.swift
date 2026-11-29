@@ -4,7 +4,7 @@ import XCTest
 @testable import WillItFitCore
 
 /// Supplemental tests for differences between Kotlin/JVM and Swift standard libraries.
-/// These are separate from the 113 one-for-one Android cases.
+/// These supplement the one-for-one Android cases.
 final class SwiftParityTest: XCTestCase {
   func testKotlinRoundingTiesAndInt32Saturation() {
     eq(1, kotlinRoundToInt(0.5))
@@ -31,6 +31,14 @@ final class SwiftParityTest: XCTestCase {
     XCTAssertTrue(v.fits)
     eq(Carry.uprightSideways, v.carry)
     eq(18, v.marginCm)
+  }
+
+  func testPrimeSymbolsAndExplicitUnitsReachTheLiftVerdict() throws {
+    let shared = try XCTUnwrap(sizesFromText("3′6″ x 38″ x 40″", .cm)).applyTo(D(1, 1, 1))
+    let typed = try XCTUnwrap(parseLength("42 in", .cm))
+    eq(typed, shared.widthCm)
+    let lift = L(90, 200, 110, 110, 210)
+    XCTAssertFalse(checkLift(shared, lift).fits)
   }
 
   func testStandaloneSizeAxesAndCodableData() throws {

@@ -24,6 +24,20 @@ class DimensionsTest {
     }
 
     @Test
+    fun `written units keep their verdict when the field is reparsed`() {
+        val door = Door(82f, 200f)
+        for (unit in LengthUnit.entries) {
+            val inches = parseUsableLength("34\"", unit)!!
+            val cm = parseUsableLength("80 cm", unit)!!
+            assertEquals(86.36f, inches, 0.001f)
+            assertEquals(inches, parseLength("34 in", unit)!!, 0f)
+            assertEquals(80f, cm, 0f)
+            assertFalse(checkDoor(Dimensions(inches, 110f, 120f), door).fits)
+            assertTrue(checkDoor(Dimensions(cm, 110f, 120f), door).fits)
+        }
+    }
+
+    @Test
     fun `refuses what is not a positive length`() {
         listOf("", " ", "abc", "-3", "0", "1.2.3", "12a", ",").forEach {
             assertNull("\"$it\" should not parse", parseLength(it, LengthUnit.CM))

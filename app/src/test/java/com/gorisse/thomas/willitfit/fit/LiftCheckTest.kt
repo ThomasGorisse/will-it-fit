@@ -27,10 +27,12 @@ class LiftCheckTest {
 
     @Test fun longThinObjectOnlyFitsDiagonally() {
         val obj = Dimensions(140f, 10f, 200f)
-        val v = checkLift(obj, Lift(20f, 210f, 110f, 110f, 210f))
+        val lift = Lift(110f, 210f, 110f, 110f, 210f)
+        assertFalse(checkLift(obj, lift.copy(doorWidthCm = 20f)).fits)
+        val v = checkLift(obj, lift)
         assertTrue(v.fits)
         assertTrue(v.diagonal)
-        assertEquals(Carry.UPRIGHT_SIDEWAYS, v.carry)
+        assertTrue(v.carry.isUpright)
         assertEquals(45f, v.angleDeg, 0.01f)
         assertEquals(110f - 150f / kotlin.math.sqrt(2f), v.marginCm, 0.01f)
     }
@@ -44,11 +46,30 @@ class LiftCheckTest {
         assertTrue(liftFloor(30f, 160f, 100f, 125f).first < 0f)
     }
 
-    @Test fun turnedFloorPlacementIsNotDiagonal() {
-        val v = checkLift(Dimensions(90f, 120f, 180f), Lift(100f, 200f, 125f, 100f, 210f))
+    @Test fun cabinPlacementAloneDoesNotProveEntry() {
+        val lift = Lift(82f, 200f, 205f, 90f, 210f)
+        val v = checkLift(Dimensions(200f, 78f, 190f), lift)
+        assertFalse(v.fits)
+        assertEquals(LiftLimit.ENTRY, v.limit)
+        // Even with ample room along the front wall, the door/depth corner is too tight.
+        assertFalse(checkLift(Dimensions(200f, 78f, 190f), lift.copy(cabinWidthCm = 420f)).fits)
+        assertFalse(checkLift(Dimensions(90f, 120f, 180f), Lift(100f, 200f, 125f, 100f, 210f)).fits)
+    }
+
+    @Test fun pivotHasRoomForTheWholeSweep() {
+        val v = checkLift(Dimensions(120f, 50f, 180f), Lift(85f, 190f, 220f, 85f, 200f))
         assertTrue(v.fits)
         assertEquals(90f, v.angleDeg, 0f)
         assertFalse(v.diagonal)
+    }
+
+    @Test fun twoMetreSofaCanSlideInDiagonallyOrStraight() {
+        val sofa = Dimensions(200f, 45f, 105f)
+        val lift = Lift(100f, 195f, 170f, 198f, 210f)
+        val diagonal = checkLift(sofa, lift)
+        assertTrue(diagonal.fits && diagonal.diagonal)
+        val straight = checkLift(sofa, lift.copy(cabinDepthCm = 210f))
+        assertTrue(straight.fits && !straight.diagonal)
     }
 
     @Test fun tallWardrobeCannotClearDoorOrCabin() {
@@ -79,10 +100,12 @@ class LiftCheckTest {
     }
 
     @Test fun exactStraightClearanceCountsAsATightFit() {
-        val v = checkLift(Dimensions(60f, 80f, 100f), Lift(60f, 100f, 80f, 60f, 100f))
+        val obj = Dimensions(60f, 80f, 100f)
+        assertFalse(checkLift(obj, Lift(60f, 100f, 80f, 60f, 100f)).fits)
+        val v = checkLift(obj, Lift(60f, 100f, 60f, 80f, 100f))
         assertTrue(v.fits)
         assertTrue(v.isTight)
-        assertEquals(90f, v.angleDeg, 0f)
+        assertEquals(0f, v.angleDeg, 0f)
     }
 
     @Test fun typicalSizesFollowTheUnit() {

@@ -108,7 +108,7 @@ extension TextSizes {
   }
 }
 public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSizes? {
-  let tokens = tokenize(text)
+  guard let tokens = tokenize(text) else { return nil }
   let runs = chains(tokens)
   let order = orderHint(tokens)
   var sides: [Float?] = [nil, nil, nil]
@@ -137,10 +137,10 @@ private func match(_ pattern: String, _ chars: [Character], _ start: Int) -> [St
 }
 private func number(_ s: [Character], _ start: Int) -> (Float, Int) {
   if let m = match(#"(\d+) (\d+)/(\d+)"#, s, start) {
-    return (Float(m[1])! + Float(m[2])! / max(Float(m[3])!, 1), start + m[0].count)
+    return (Float(m[1])! + Float(m[2])! / Float(m[3])!, start + m[0].count)
   }
   if let m = match(#"(\d+)/(\d+)"#, s, start) {
-    return (Float(m[1])! / max(Float(m[2])!, 1), start + m[0].count)
+    return (Float(m[1])! / Float(m[2])!, start + m[0].count)
   }
   if let m = match(#"(\d{1,3}) (\d{3})(?![\d.,/])"#, s, start) {
     return (Float(m[1] + m[2])!, start + m[0].count)
@@ -156,7 +156,7 @@ private func number(_ s: [Character], _ start: Int) -> (Float, Int) {
   }
   return (Float(String(s[start..<j]).replacingOccurrences(of: ",", with: ".")) ?? .nan, j)
 }
-private func tokenize(_ text: String) -> [Token] {
+private func tokenize(_ text: String) -> [Token]? {
   var s = text.decomposedStringWithCanonicalMapping.replacingOccurrences(
     of: #"\p{Mn}+"#, with: "", options: .regularExpression
   ).lowercased()
@@ -186,6 +186,9 @@ private func tokenize(_ text: String) -> [Token] {
       while j < chars.count && chars[j].isLetter { j += 1 }
       word(String(chars[i..<j]), j < chars.count && chars[j].isNumber, &out)
       i = j
+    } else if ["'", "’", "′"].contains(c) {
+      out.append(.per(30.48))
+      i += 1
     } else if c == "\"" {
       out.append(.per(LengthUnit.cmPerInch))
       i += 1
@@ -195,6 +198,21 @@ private func tokenize(_ text: String) -> [Token] {
       out.append(.other)
       i += 1
     }
+  }
+  // Fold a compound before either chains or named sides can start at the inch part.
+  var k = 0
+  while k + 2 < out.count {
+    if case .num(let feet) = out[k], out[k + 1] == .per(30.48) {
+      var next = k + 2
+      while token(out, next) == .other { next += 1 }
+      if case .num(let inches)? = token(out, next) {
+        guard next == k + 2, inches.isFinite, token(out, next + 1) == .per(LengthUnit.cmPerInch)
+        else { return nil }
+        out[k] = .num(feet * 12 + inches)
+        out.removeSubrange((k + 1)...(k + 2))
+      }
+    }
+    k += 1
   }
   return out
 }
@@ -280,7 +298,8 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
     }
     let bare =
       chain.allSatisfy { $0.cmPer == nil && $0.role == nil } && chain.contains { $0.value < 10 }
-    if (2...3).contains(chain.count) && !bare {
+    let complete = token(tokens, i - 1) != .times && token(tokens, j - 1) != .times
+    if (2...3).contains(chain.count) && !bare && complete {
       found.append(chain)
       i = j
     } else {
