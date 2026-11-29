@@ -49,7 +49,7 @@ fun PhotoFailedCard(
             .widthIn(max = 420.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
-        Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 10.dp)) {
+        Column(Modifier.padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 16.dp)) {
             Text(
                 stringResource(R.string.photo_failed_title),
                 style = MaterialTheme.typography.titleMedium,

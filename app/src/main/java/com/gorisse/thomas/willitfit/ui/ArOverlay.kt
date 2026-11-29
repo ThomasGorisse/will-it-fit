@@ -248,7 +248,7 @@ fun MeasureChip(
             Text(
                 buildAnnotatedString {
                     if (realSize) withStyle(SpanStyle(color = status, fontWeight = FontWeight.SemiBold)) { append("1:1") }
-                    withStyle(SpanStyle(color = ArOverlay.ContentMuted)) { append(if (realSize) " · " else "") }
+                    withStyle(SpanStyle(color = ArOverlay.Content)) { append(if (realSize) " · " else "") }
                     append(dimensions)
                 },
                 style = style,

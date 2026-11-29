@@ -40,6 +40,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Straighten
@@ -635,7 +636,8 @@ fun DoorScreen(
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
                     )
                 }
-                if (arAvailable) TextButton(
+                // A secondary pill like the home screen's, not a bare link (relecture Gemini, 29/11).
+                if (arAvailable) Button(
                     onClick = {
                         onMeasure(when (space) {
                             1 -> TapeSet.BOOT
@@ -644,7 +646,14 @@ fun DoorScreen(
                             else -> TapeSet.DOOR
                         })
                     },
-                    modifier = Modifier.padding(start = 12.dp, top = 4.dp),
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth()
+                        .heightIn(min = StudioTokens.Component.PrimaryButtonHeight),
+                    shape = StudioTokens.Shape.Pill,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = StudioTheme.colors.surfaceHigh, contentColor = StudioTheme.colors.text,
+                    ),
+                    border = StudioTheme.colors.hairline,
+                    elevation = null,
                 ) {
                     if (space != 0 && !canUse(spaceFeature(space), premiumState)) PremiumLock()
                     Icon(Icons.Outlined.Straighten, null, Modifier.size(ButtonDefaults.IconSize))

@@ -492,7 +492,7 @@ private fun StatusCard(card: ArCard, onKeepLooking: () -> Unit, onPlaceAgain: ()
         shape = StudioTokens.Shape.Md,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).widthIn(max = 420.dp),
     ) {
-        Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 10.dp)) {
+        Column(Modifier.padding(start = 20.dp, end = 16.dp, top = 18.dp, bottom = 16.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 8.dp))
             Spacer(Modifier.height(6.dp))
             Text(

@@ -175,7 +175,7 @@ fun studioSegmentedColors(): androidx.compose.material3.SegmentedButtonColors {
     return androidx.compose.material3.SegmentedButtonDefaults.colors(
         activeContainerColor = c.navActivePill.compositeOver(c.surface),
         activeContentColor = c.accentOnBg,
-        activeBorderColor = c.accent,
+        activeBorderColor = c.border,
         inactiveContainerColor = c.surface,
         inactiveContentColor = c.textSecondary,
         inactiveBorderColor = c.border,

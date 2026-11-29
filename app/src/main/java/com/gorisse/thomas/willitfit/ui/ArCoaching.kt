@@ -285,7 +285,7 @@ private fun DrawScope.drawSweep(phase: Float, dim: Float, lit: Boolean) {
     val coneL = at((u - 0.12f).coerceIn(0f, 1f), 0.35f)
     val coneR = at((u + 0.12f).coerceIn(0f, 1f), 0.35f)
     val cone = Path().apply {
-        moveTo(phoneX, phoneY + h * 0.30f); lineTo(coneR.x, coneR.y); lineTo(coneL.x, coneL.y); close()
+        moveTo(phoneX, phoneY + 44.dp.toPx() + 2.dp.toPx()); lineTo(coneR.x, coneR.y); lineTo(coneL.x, coneL.y); close()
     }
     drawPath(cone, ArOverlay.Accent.copy(alpha = 0.18f * dim))
     // The phone, upright, in outline.
