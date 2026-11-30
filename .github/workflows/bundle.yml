@@ -1,34 +1,142 @@
 name: Release bundle
 
-# The unsigned release AAB, built here so a release no longer needs room on the Mac. No secrets:
-# the upload key stays with Thomas, who signs the AAB (jarsigner) before publish.py sends it.
+# The release AAB, built here so a release no longer needs room on the Mac, signed with the upload
+# key and sent to Play by store/play/publish.py when the secrets are there.
 # versionCode = epoch minutes at build time, as the 2.x deploy workflow and local builds do.
+#
+# Secrets (repository secrets; without them the signing and sending steps say so and stop cleanly):
+#   WIF_UPLOAD_KEYSTORE_BASE64    the upload keystore, `base64 -i <file>`
+#   WIF_UPLOAD_KEYSTORE_PASSWORD  its store password
+#   WIF_UPLOAD_KEY_ALIAS          the key alias in it
+#   WIF_UPLOAD_KEY_PASSWORD       the key password
+#   PLAY_SERVICE_ACCOUNT_JSON     the Play service-account JSON key, the whole file as text
+#
+# A push to release/** builds and signs, and never sends. Sending is a manual run (Actions →
+# Release bundle → Run workflow):
+#   track=internal                     new build on the internal track (test get_apk.py's APK)
+#   track=production version_code=N    promotes build N, already on internal, with listing + screenshots
+#   track=production, no version_code  new build straight to production (skips the internal test)
+#   commit unticked = dry run: Play validates the edit, nothing ships.
 on:
   workflow_dispatch:
+    inputs:
+      track:
+        description: Where to send it
+        type: choice
+        options: [none, internal, production]
+        default: none
+      version_code:
+        description: 'production only: promote this versionCode (already on internal) instead of a new build'
+        default: ''
+      fraction:
+        description: Production rollout fraction (1 = everyone)
+        default: '1'
+      commit:
+        description: Commit the Play edit (unticked = dry run)
+        type: boolean
+        default: false
   push:
     branches: ['release/**']
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
 
 jobs:
   bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      TRACK: ${{ inputs.track || 'none' }}
+      VERSION_CODE: ${{ inputs.version_code || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
+        if: env.VERSION_CODE == ''
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+        if: env.VERSION_CODE == ''
       - name: Unsigned release AAB
+        id: build
+        if: env.VERSION_CODE == ''
         run: |
           vc=$(( $(date +%s) / 60 ))
           name=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           ./gradlew :app:bundleRelease -PversionCode=$vc --console=plain
           mkdir -p out
           cp app/build/outputs/bundle/release/app-release.aab "out/will-it-fit-$name-vc$vc-unsigned.aab"
+          echo "base=will-it-fit-$name-vc$vc" >> "$GITHUB_OUTPUT"
           echo "versionName $name, versionCode $vc" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: steps.build.outcome == 'success'
         with:
           name: will-it-fit-release-unsigned
-          path: out/*.aab
+          path: out/*-unsigned.aab
           retention-days: 30
+
+      - name: Sign with the upload key
+        id: sign
+        if: steps.build.outcome == 'success'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WIF_UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.WIF_UPLOAD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.WIF_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.WIF_UPLOAD_KEY_PASSWORD }}
+          BASE: ${{ steps.build.outputs.base }}
+        run: |
+          missing=""
+          for s in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!s}" ] || missing="$missing WIF_UPLOAD_$s"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::Not signed, secret(s) missing:$missing"
+            echo "Not signed, secret(s) missing:$missing" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          umask 077
+          ks="$RUNNER_TEMP/upload.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ks"
+          cp "out/$BASE-unsigned.aab" "out/$BASE.aab"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$ks" \
+            -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD "out/$BASE.aab" "$KEY_ALIAS" > /dev/null
+          rm -f "$ks"
+          jarsigner -verify "out/$BASE.aab" | grep -q "jar verified"
+          # The certificate's fingerprint is public: Play Console → App signing shows the upload
+          # key's, to compare.
+          keytool -printcert -jarfile "out/$BASE.aab" | grep -m1 'SHA256:' | sed 's/^ */Upload certificate /' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "aab=out/$BASE.aab" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.aab != ''
+        with:
+          name: will-it-fit-release-signed
+          path: ${{ steps.sign.outputs.aab }}
+          retention-days: 30
+
+      - name: Send to Play
+        if: github.event_name == 'workflow_dispatch' && env.TRACK != 'none'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          AAB: ${{ steps.sign.outputs.aab }}
+          FRACTION: ${{ inputs.fraction }}
+          COMMIT: ${{ inputs.commit && 'commit' || 'dry' }}
+        run: |
+          if [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "::notice::Not sent: secret PLAY_SERVICE_ACCOUNT_JSON missing"
+            echo "Not sent: PLAY_SERVICE_ACCOUNT_JSON missing" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          target="${VERSION_CODE:-$AAB}"
+          if [ -z "$target" ]; then
+            echo "::notice::Not sent: no signed AAB (see the signing step) and no version_code"
+            echo "Not sent: nothing signed to send" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ "$TRACK" = internal ] && [ -n "$VERSION_CODE" ]; then
+            echo "::error::version_code is for promoting to production; internal takes a new build"; exit 1
+          fi
+          umask 077
+          export PLAY_SERVICE_ACCOUNT_JSON="$RUNNER_TEMP/play-sa.json"
+          printf '%s' "$SERVICE_ACCOUNT" > "$PLAY_SERVICE_ACCOUNT_JSON"
+          extra=""; [ "$TRACK" = internal ] && extra=internal-only
+          python3 store/play/publish.py "$target" "${FRACTION:-1}" "$COMMIT" $extra | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f "$PLAY_SERVICE_ACCOUNT_JSON"
