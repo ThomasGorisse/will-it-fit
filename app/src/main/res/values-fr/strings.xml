@@ -31,6 +31,9 @@
     <string name="ar_recenter">Recentrer</string>
     <string name="ar_no_floor_title">Le sol n\'est pas encore trouvé</string>
     <string name="ar_no_floor_detail">Pointez le téléphone vers le sol et bougez-le lentement de gauche à droite. Une bonne lumière aide.</string>
+    <string name="ar_raised_title">C\'est un lit ou une table ?</string>
+    <string name="ar_raised_detail">Un meuble se pose au sol. Visez le sol avec le téléphone, puis replacez-le.</string>
+    <string name="ar_keep_here">Le laisser ici</string>
     <string name="ar_keep_looking">Continuer à chercher</string>
     <string name="ar_lost_title">Repère perdu</string>
     <string name="ar_lost_detail">Revenez vers l\'endroit où il était, ou replacez-le.</string>

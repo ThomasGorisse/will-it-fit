@@ -31,6 +31,9 @@
     <string name="ar_recenter">Recentralizar</string>
     <string name="ar_no_floor_title">O chão ainda não foi encontrado</string>
     <string name="ar_no_floor_detail">Aponte o celular para o chão e mova devagar de um lado para o outro. Uma boa luz ajuda.</string>
+    <string name="ar_raised_title">Isso é uma cama ou uma mesa?</string>
+    <string name="ar_raised_detail">Móveis ficam no chão. Aponte o celular para o chão e posicione de novo.</string>
+    <string name="ar_keep_here">Deixar aqui</string>
     <string name="ar_keep_looking">Continuar procurando</string>
     <string name="ar_lost_title">A posição se perdeu</string>
     <string name="ar_lost_detail">Aponte de novo para onde ele estava ou posicione outra vez.</string>

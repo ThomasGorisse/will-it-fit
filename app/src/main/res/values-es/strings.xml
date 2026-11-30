@@ -31,6 +31,9 @@
     <string name="ar_recenter">Recentrar</string>
     <string name="ar_no_floor_title">Aún no se encuentra el suelo</string>
     <string name="ar_no_floor_detail">Apunta el móvil al suelo y muévelo despacio de un lado a otro. Con buena luz va mejor.</string>
+    <string name="ar_raised_title">¿Es una cama o una mesa?</string>
+    <string name="ar_raised_detail">Los muebles van en el suelo. Apunta el móvil al suelo y vuelve a colocarlo.</string>
+    <string name="ar_keep_here">Dejarlo aquí</string>
     <string name="ar_keep_looking">Seguir buscando</string>
     <string name="ar_lost_title">Se perdió la posición</string>
     <string name="ar_lost_detail">Vuelve a apuntar adonde estaba o colócalo de nuevo.</string>

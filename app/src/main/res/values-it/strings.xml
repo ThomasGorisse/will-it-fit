@@ -31,6 +31,9 @@
     <string name="ar_recenter">Ricentra</string>
     <string name="ar_no_floor_title">Pavimento non ancora trovato</string>
     <string name="ar_no_floor_detail">Punta il telefono verso il pavimento e muovilo piano da un lato all\'altro. Una buona luce aiuta.</string>
+    <string name="ar_raised_title">È un letto o un tavolo?</string>
+    <string name="ar_raised_detail">I mobili stanno sul pavimento. Punta il telefono verso il pavimento e riposizionalo.</string>
+    <string name="ar_keep_here">Lascialo qui</string>
     <string name="ar_keep_looking">Continua a cercare</string>
     <string name="ar_lost_title">Posizione persa</string>
     <string name="ar_lost_detail">Torna a inquadrare il punto dov\'era, o riposizionalo.</string>
