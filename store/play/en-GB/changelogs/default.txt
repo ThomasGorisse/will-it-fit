@@ -1,5 +1,5 @@
 What's new
-• New look: warmer colours and clearer AR controls.
+• AR: furniture now stands on the floor. Set down on a bed or a table, it moves to the floor, or the app asks you to point at it.
 • Lift checks now account for getting through the door. Typed units and shared feet-and-inches measurements are read correctly.
 • My home: save spaces and named things. Share a moving-day list of what fits, barely fits or won't fit.
 • Check the lift: door, cabin and floor diagonal.

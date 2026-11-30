@@ -1,6 +1,5 @@
 Nieuw
-• Nieuw uiterlijk: warmere kleuren en duidelijkere AR-knoppen.
-• De controle houdt nu ook rekening met de ingang van de lift. Ingetypte eenheden en gedeelde maten in voet en inch worden correct gelezen.
+• AR: meubels staan nu op de vloer. Komen ze op een bed of tafel terecht, dan gaan ze naar de vloer, of vraagt de app je op de vloer te richten.
 • Mijn huis: bewaar ruimtes en voorwerpen met een naam. Deel een verhuislijst: past, past net of past niet.
 • Controleer de lift: deur, cabine en vloerdiagonaal.
 • AR-meetlint in elke ruimte.

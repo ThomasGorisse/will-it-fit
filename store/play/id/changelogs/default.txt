@@ -1,6 +1,5 @@
 Yang baru
-• Tampilan baru: warna lebih hangat dan tombol AR lebih jelas.
-• Pemeriksaan kini memperhitungkan cara memasukkan barang melalui pintu lift. Satuan yang diketik dan ukuran dalam kaki dan inci yang dibagikan kini terbaca dengan benar.
+• AR: furnitur kini berdiri di lantai. Jika jatuh di kasur atau meja, furnitur turun ke lantai, atau aplikasi meminta Anda mengarahkan ke lantai.
 • Rumah saya: simpan ruang dan benda bernama. Bagikan daftar pindahan: muat, pas-pasan, atau tidak muat.
 • Periksa lift: pintu, kabin, dan diagonal lantai.
 • Meteran AR di setiap ruang.

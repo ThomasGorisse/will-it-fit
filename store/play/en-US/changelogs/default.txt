@@ -1,5 +1,4 @@
-• New look: warmer colors and clearer AR controls.
-• Lift checks now account for getting through the door. Typed units and shared feet-and-inches measurements are read correctly.
+• AR: furniture now stands on the floor. Set down on a bed or a table, it moves to the floor, or the app asks you to point at it.
 • Check your car's trunk in 3D with 20 vehicle profiles; measured and estimated dimensions are clearly marked.
 • See if it fits straight, diagonally or with the rear seats folded, and share the result in one tap.
 Free, offline, no ads or account.

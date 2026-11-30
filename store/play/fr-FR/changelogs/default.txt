@@ -1,5 +1,4 @@
-• Nouveau look : des couleurs plus chaudes et des commandes AR plus lisibles.
-• Le calcul vérifie aussi l’entrée dans l’ascenseur. Les unités saisies et les mesures partagées en pieds et pouces sont bien prises en compte.
+• AR : le meuble se pose désormais au sol. Posé sur un lit ou une table, il descend au sol, ou l’app vous demande de viser le sol.
 • Testez le coffre en 3D avec 20 profils de véhicules ; les dimensions mesurées et estimées sont clairement indiquées.
 • Voyez si l’objet passe droit, en diagonale ou sièges rabattus, et partagez le résultat en un geste.
 Gratuit, hors ligne, sans pub ni compte.
