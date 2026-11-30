@@ -31,7 +31,7 @@ jobs:
           name: test-reports
           path: app/build/reports/tests/
           if-no-files-found: ignore
-          # Read when a run fails, the same week. Releases are built locally, not here.
+          # Read when a run fails, the same week. The release AAB comes from bundle.yml.
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
