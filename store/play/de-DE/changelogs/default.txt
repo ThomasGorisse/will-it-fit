@@ -1,5 +1,4 @@
-• Neues Design: wärmere Farben und klarere AR-Bedienelemente.
-• Die Prüfung berücksichtigt jetzt auch den Weg in die Kabine. Eingegebene Einheiten und geteilte Maße in Fuß und Zoll werden korrekt gelesen.
+• AR: Möbel stehen jetzt auf dem Boden. Landen sie auf einem Bett oder Tisch, gehen sie auf den Boden, oder die App bittet dich, auf den Boden zu zielen.
 • Kofferraum in 3D prüfen: 20 Fahrzeugprofile, gemessene und geschätzte Maße klar gekennzeichnet.
 • Sehen, ob es gerade, diagonal oder mit umgeklappten Rücksitzen passt, und das Ergebnis mit einem Tippen teilen.
 Kostenlos, offline, ohne Werbung oder Konto.

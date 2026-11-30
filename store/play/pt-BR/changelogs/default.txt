@@ -1,5 +1,4 @@
-• Novo visual: cores mais quentes e controles de RA mais claros.
-• A verificação inclui a entrada no elevador. As unidades digitadas e as medidas compartilhadas em pés e polegadas são lidas corretamente.
+• RA: os móveis agora ficam no chão. Se caírem em uma cama ou mesa, descem até o chão, ou o app pede para você apontar para o chão.
 • Confira o porta-malas em 3D com 20 perfis de veículos; as medidas aferidas e estimadas estão claramente identificadas.
 • Veja se cabe reto, na diagonal ou com os bancos traseiros rebatidos, e compartilhe o resultado com um toque.
 Grátis, offline, sem anúncios nem conta.

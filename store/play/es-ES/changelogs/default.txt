@@ -1,5 +1,4 @@
-• Nuevo diseño: colores más cálidos y controles de RA más claros.
-• Se comprueba también la entrada al ascensor. Se interpretan bien las unidades escritas y las medidas compartidas en pies y pulgadas.
+• RA: los muebles ahora se colocan en el suelo. Si caen sobre una cama o una mesa, bajan al suelo o la app te pide apuntar al suelo.
 • Comprueba el maletero en 3D con 20 perfiles de vehículos; las medidas reales y estimadas se distinguen claramente.
 • Mira si cabe recto, en diagonal o con los asientos traseros abatidos, y comparte el resultado con un toque.
 Gratis, sin conexión, sin anuncios ni cuenta.

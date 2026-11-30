@@ -1,6 +1,5 @@
 Nyheter
-• Ny design: varmare färger och tydligare AR-knappar.
-• Kontrollen tar nu hänsyn till vägen in i hissen. Angivna enheter och delade mått i fot och tum tolkas korrekt.
+• AR: möbler står nu på golvet. Hamnar de på en säng eller ett bord flyttas de ner till golvet, eller så ber appen dig rikta mot golvet.
 • Mitt hem: spara utrymmen och namngivna föremål. Dela en flyttlista: får plats, får precis plats eller får inte plats.
 • Kontrollera hissen: dörr, hisskorg och golvets diagonal.
 • AR-måttband i varje utrymme.

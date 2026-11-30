@@ -1,5 +1,4 @@
-• Nuovo look: colori più caldi e comandi AR più chiari.
-• La verifica considera anche l’ingresso in ascensore. Le unità digitate e le misure condivise in piedi e pollici vengono lette correttamente.
+• AR: ora i mobili stanno sul pavimento. Se finiscono su un letto o un tavolo, scendono a terra, oppure l’app ti chiede di inquadrare il pavimento.
 • Controlla il bagagliaio in 3D con 20 profili di veicoli; le misure rilevate e quelle stimate sono chiaramente indicate.
 • Scopri se entra dritto, in diagonale o con i sedili posteriori abbattuti, e condividi il risultato con un tocco.
 Gratis, offline, senza pubblicità né account.
