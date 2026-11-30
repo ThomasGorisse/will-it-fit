@@ -31,6 +31,9 @@
     <string name="ar_recenter">Zentrieren</string>
     <string name="ar_no_floor_title">Noch kein Boden gefunden</string>
     <string name="ar_no_floor_detail">Richte das Handy auf den Boden und bewege es langsam hin und her. Gutes Licht hilft.</string>
+    <string name="ar_raised_title">Ist das ein Bett oder ein Tisch?</string>
+    <string name="ar_raised_detail">Möbel stehen auf dem Boden. Richte das Handy auf den Boden und platziere es neu.</string>
+    <string name="ar_keep_here">Hier lassen</string>
     <string name="ar_keep_looking">Weitersuchen</string>
     <string name="ar_lost_title">Position verloren</string>
     <string name="ar_lost_detail">Richte das Handy wieder dorthin, wo es stand, oder platziere es neu.</string>

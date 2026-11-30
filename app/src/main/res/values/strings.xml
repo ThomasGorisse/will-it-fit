@@ -35,6 +35,9 @@
     <string name="ar_recenter">Recenter</string>
     <string name="ar_no_floor_title">No floor found yet</string>
     <string name="ar_no_floor_detail">Point the phone at the floor and move it slowly from side to side. Good light helps.</string>
+    <string name="ar_raised_title">Is that a bed or a table?</string>
+    <string name="ar_raised_detail">Furniture stands on the floor. Point the phone at the floor, then place it again.</string>
+    <string name="ar_keep_here">Keep it here</string>
     <string name="ar_keep_looking">Keep looking</string>
     <string name="ar_lost_title">Lost the spot</string>
     <string name="ar_lost_detail">Point back to where it stood, or place it again.</string>

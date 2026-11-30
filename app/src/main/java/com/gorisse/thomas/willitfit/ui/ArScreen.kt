@@ -41,6 +41,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -170,6 +171,11 @@ fun ArScreen(
         if (state.hasPlacement) { showHint = true; delay(4_000); showHint = false }
     }
     val placed = state.phase == PlacementPhase.PLACED || state.phase == PlacementPhase.ADJUSTING
+    // The object landed on a bed or a table with no lower floor tracked yet (FloorRest, #83): a
+    // card asks to point at the floor, until the user keeps it there or a floor shows up.
+    var raised by remember { mutableStateOf(false) }
+    var keptRaised by remember { mutableStateOf(false) }
+    LaunchedEffect(state.placementsCreated) { keptRaised = false }
     // Seen on a 65" TV: the object slid off the side of the picture and nothing said how to get
     // it back. Out of the frame's middle for a moment, a Recenter button brings it in front.
     var outOfView by remember { mutableStateOf(false) }
@@ -230,6 +236,22 @@ fun ArScreen(
             ) { placement ->
                 // SceneView draws the contact shadow and the footprint ring for a sized node.
                 AutoPlacementNode(placement, state, size = dims.toSize()) { opacity ->
+                    // Every object stands on the floor (#83): set down on a bed or a table above
+                    // the tracked floor, it goes down to it with its marks. `placement.pose` is no
+                    // state: reading the phase recomposes this after each placement and each
+                    // committed drag, and the floor and camera heights are states of their own.
+                    @Suppress("UNUSED_VARIABLE") val phase = state.phase
+                    val placedY = placement.pose.ty()
+                    val drop = FloorRest.drop(state.floorHeight, placedY)
+                    val onBed = FloorRest.looksRaised(state.floorHeight, state.cameraHeight, placedY)
+                    SideEffect {
+                        raised = onBed
+                        // SceneView's ring and shadow stay at the anchor, on the bed: once the
+                        // object is down, it draws its own shadow on the floor and no ring.
+                        state.showsSelectionRing = drop == 0f
+                        state.showsContactShadow = drop == 0f
+                    }
+                    Node(position = Position(y = drop)) {
                     // Walk into the washer and its white top filled the whole screen: the object
                     // gives way when the phone comes within 15 cm of it and returns past 30 cm,
                     // leaving its lines and sizes to show where it stands.
@@ -253,7 +275,7 @@ fun ArScreen(
                     )
                     // The marks wait for the object, should it still be loading.
                     var objectShown by remember { mutableStateOf(false) }
-                    Furniture(dims, look, contactShadow = false, onShown = { objectShown = true })
+                    Furniture(dims, look, contactShadow = drop != 0f, onShown = { objectShown = true })
                     if (objectShown && state.guide.dimensions) DimensionMarks(
                         size = dims.toSize(),
                         format = { formatLength(it * 100f, unit) },
@@ -266,6 +288,7 @@ fun ArScreen(
                         facing = camera::position,
                         clearance = clearance,
                     )
+                    }
                 }
             }
         }
@@ -305,7 +328,7 @@ fun ArScreen(
                     PlacementPhase.NO_SURFACE -> ArCard.NO_FLOOR
                     PlacementPhase.RECOVERY_FAILED -> ArCard.LOST
                     PlacementPhase.CAMERA_ERROR -> ArCard.CAMERA
-                    else -> null
+                    else -> if (raised && placed && !keptRaised) ArCard.RAISED else null
                 }
                 // A failed photo speaks only when the scene has nothing more urgent to say.
                 val failure = photoFailure.takeIf { card == null && !arCoreCard }
@@ -336,6 +359,7 @@ fun ArScreen(
                         onKeepLooking = { state.keepScanning(SystemClock.uptimeMillis()) },
                         onPlaceAgain = { state.resetPlacement(SystemClock.uptimeMillis()) },
                         onBack = onBack,
+                        onKeepHere = { keptRaised = true },
                     )
                 }
                 AnimatedVisibility(
@@ -477,15 +501,22 @@ internal fun gapToBox(p: Position, dims: Dimensions): Float {
     return sqrt(dx * dx + dy * dy + dz * dz)
 }
 
-private enum class ArCard { NO_FLOOR, LOST, CAMERA }
+private enum class ArCard { NO_FLOOR, LOST, CAMERA, RAISED }
 
 /** What went wrong, in one line and one hint, with the way on: above the bottom bar. */
 @Composable
-private fun StatusCard(card: ArCard, onKeepLooking: () -> Unit, onPlaceAgain: () -> Unit, onBack: () -> Unit) {
+private fun StatusCard(
+    card: ArCard,
+    onKeepLooking: () -> Unit,
+    onPlaceAgain: () -> Unit,
+    onBack: () -> Unit,
+    onKeepHere: () -> Unit = {},
+) {
     val (title, detail) = when (card) {
         ArCard.NO_FLOOR -> R.string.ar_no_floor_title to R.string.ar_no_floor_detail
         ArCard.LOST -> R.string.ar_lost_title to R.string.ar_lost_detail
         ArCard.CAMERA -> R.string.ar_camera_title to R.string.ar_camera_detail
+        ArCard.RAISED -> R.string.ar_raised_title to R.string.ar_raised_detail
     }
     OverMediaSurface(
         color = ArOverlay.Card,
@@ -504,8 +535,13 @@ private fun StatusCard(card: ArCard, onKeepLooking: () -> Unit, onPlaceAgain: ()
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 if (card != ArCard.CAMERA) {
-                    TextButton(onClick = onBack, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-                        Text(stringResource(R.string.action_back))
+                    // On a bed or a table, the way out is to keep the object there, not to leave.
+                    val raisedCard = card == ArCard.RAISED
+                    TextButton(
+                        onClick = if (raisedCard) onKeepHere else onBack,
+                        colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+                    ) {
+                        Text(stringResource(if (raisedCard) R.string.ar_keep_here else R.string.action_back))
                     }
                     Spacer(Modifier.size(8.dp))
                 }
@@ -515,12 +551,14 @@ private fun StatusCard(card: ArCard, onKeepLooking: () -> Unit, onPlaceAgain: ()
                             ArCard.NO_FLOOR -> R.string.ar_keep_looking
                             ArCard.LOST -> R.string.ar_reset
                             ArCard.CAMERA -> R.string.action_back
+                            ArCard.RAISED -> R.string.ar_reset
                         },
                     ),
                     onClick = when (card) {
                         ArCard.NO_FLOOR -> onKeepLooking
                         ArCard.LOST -> onPlaceAgain
                         ArCard.CAMERA -> onBack
+                        ArCard.RAISED -> onPlaceAgain
                     },
                     minHeight = 48.dp,
                     containerColor = ArOverlay.Accent,
