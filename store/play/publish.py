@@ -3,8 +3,8 @@ text (title, short and full description), plus framed phone screenshots and the 
 (icon-512.png) for locales with a frames/out/<locale>/ folder, in one edit. Text-only locales
 use the default language graphics.
 
-Uses the PlayApi client of ~/Projects/ar-model-viewer/store/scripts/sync-play.py (its own
-`upload` refuses an AAB without Firebase, and reads ARMV's notes).
+Uses play_api.py next to it (the service-account key from PLAY_SERVICE_ACCOUNT_JSON), so it runs
+the same on the Mac and in .github/workflows/bundle.yml.
 
   python3 publish.py <signed.aab | versionCode> <fraction> dry|commit [internal-only]
 
@@ -12,10 +12,10 @@ Uses the PlayApi client of ~/Projects/ar-model-viewer/store/scripts/sync-play.py
   internal-only  internal track only, no production, no screenshots: test the Play-signed
                  APK first (get_apk.py), then reference the same versionCode for production.
 """
-import sys, json, importlib.util, urllib.request
+import sys, json, urllib.request
 from pathlib import Path
-spec = importlib.util.spec_from_file_location("sp", str(Path.home() / "Projects/ar-model-viewer/store/scripts/sync-play.py"))
-sp = importlib.util.module_from_spec(spec); spec.loader.exec_module(sp)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import play_api as sp  # standard library only, runs in CI too
 aab, fraction, commit = Path(sys.argv[1]), float(sys.argv[2]), sys.argv[3] == "commit"
 internal_only = "internal-only" in sys.argv
 pkg = "com.gorisse.thomas.willitfit"

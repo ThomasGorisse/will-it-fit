@@ -1,6 +1,8 @@
 Google Play listing assets for Will It Fit 3.x. On Play since 2026-11-15 (3.0.0); 3.0.1 and the framed
 slides 1-5 of each locale sent on 2026-11-16 with `publish.py` (see its docstring; `get_apk.py` fetches
 the Play-signed APK to test before production).
+From CI: `.github/workflows/bundle.yml` builds, signs with the upload key and runs publish.py, from
+repository secrets (names at the top of that file); without them it stops after the unsigned AAB.
 Locales: all 16 codes in locales.json; en-US, fr-FR, de-DE, es-ES, it-IT and pt-BR have localized graphics.
 Text-only locales (no frames/out/<locale>/ folder) upload listing text and release notes without screenshots or an icon; Play uses the default language graphics.
 Each locale contains a title, short description, plain-text full description and changelogs/default.txt.

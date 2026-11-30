@@ -1,9 +1,9 @@
 """Download Play's universal APK for a versionCode: python3 get_apk.py <versionCode> <out.apk>.
 Install it with `adb install -r -i com.android.vending` (or its licence check closes the app)."""
-import sys, json, importlib.util, urllib.request
+import sys, json, urllib.request
 from pathlib import Path
-spec = importlib.util.spec_from_file_location("sp", str(Path.home() / "Projects/ar-model-viewer/store/scripts/sync-play.py"))
-sp = importlib.util.module_from_spec(spec); spec.loader.exec_module(sp)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import play_api as sp  # standard library only, runs in CI too
 api = sp.PlayApi(); pkg = "com.gorisse.thomas.willitfit"; vc = sys.argv[1]; out = Path(sys.argv[2])
 res = api.call("GET", f"/androidpublisher/v3/applications/{pkg}/generatedApks/{vc}")
 for g in res.get("generatedApks", []):
