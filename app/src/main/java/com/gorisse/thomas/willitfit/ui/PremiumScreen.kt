@@ -5,6 +5,8 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -309,9 +311,10 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                         Triple("BOOT", R.string.space_boot, R.drawable.space_boot),
                         Triple("LIFT", R.string.space_lift, R.drawable.space_lift),
                     ).chunked(2).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        // Both cards of a row as tall as the taller, should a label wrap.
+                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             row.forEach { (key, label, picture) ->
-                                SpaceCard(stringResource(label), picture, key in spaces, Modifier.weight(1f)) {
+                                SpaceCard(stringResource(label), picture, key in spaces, Modifier.weight(1f).fillMaxHeight()) {
                                     onSpaces(if (key in spaces) spaces - key else spaces + key)
                                 }
                             }
@@ -339,12 +342,11 @@ private fun SpaceCard(label: String, @DrawableRes picture: Int, chosen: Boolean,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = if (chosen) scheme.secondaryContainer else scheme.surfaceContainerHigh),
         border = BorderStroke(2.dp, if (chosen) scheme.primary else Color.Transparent)) {
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
                 Image(painterResource(picture), null, contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).padding(8.dp))
-                Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp),
-                    minLines = 2)
+                Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
             }
             Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,
                 Modifier.align(Alignment.TopEnd).padding(12.dp).size(24.dp),
