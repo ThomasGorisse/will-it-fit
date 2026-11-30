@@ -1,9 +1,13 @@
 package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -22,12 +26,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.DoorFront
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Elevator
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Straighten
@@ -304,14 +306,15 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                     }
                 } else {
                     listOf(
-                        Triple("DOOR", R.string.space_door, Icons.Outlined.DoorFront),
-                        Triple("HALL", R.string.onboarding_hall, Icons.Outlined.TurnRight),
-                        Triple("BOOT", R.string.space_boot, Icons.Outlined.DirectionsCar),
-                        Triple("LIFT", R.string.space_lift, Icons.Outlined.Elevator),
+                        Triple("DOOR", R.string.space_door, R.drawable.space_door),
+                        Triple("HALL", R.string.onboarding_hall, R.drawable.space_hall),
+                        Triple("BOOT", R.string.space_boot, R.drawable.space_boot),
+                        Triple("LIFT", R.string.space_lift, R.drawable.space_lift),
                     ).chunked(2).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            row.forEach { (key, label, icon) ->
-                                SpaceCard(stringResource(label), icon, key in spaces, Modifier.weight(1f)) {
+                        // Both cards of a row as tall as the taller, should a label wrap.
+                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEach { (key, label, picture) ->
+                                SpaceCard(stringResource(label), picture, key in spaces, Modifier.weight(1f).fillMaxHeight()) {
                                     onSpaces(if (key in spaces) spaces - key else spaces + key)
                                 }
                             }
@@ -326,21 +329,28 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
     }
 }
 
-/** A large target and explicit check mark make these independent choices easy to recognise. */
+/**
+ * A large target and explicit check mark make these independent choices easy to recognise. Each
+ * passage is drawn as a miniature, the vermilion sofa going through it, in the style of the object
+ * thumbnails of the first step (tools/furniture/make_spaces.py): the first page had pictures, this
+ * one only icons in empty cards.
+ */
 @Composable
-private fun SpaceCard(label: String, icon: ImageVector, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun SpaceCard(label: String, @DrawableRes picture: Int, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Card(onClick = onClick, modifier = modifier.semantics { selected = chosen; role = Role.Checkbox },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = if (chosen) scheme.secondaryContainer else scheme.surfaceContainerHigh),
-        border = if (chosen) BorderStroke(2.dp, scheme.primary) else null) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 160.dp).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Icon(icon, null, Modifier.size(32.dp), tint = scheme.primary)
-                if (chosen) Icon(Icons.Outlined.CheckCircle, null, Modifier.size(20.dp), tint = scheme.primary)
+        border = BorderStroke(2.dp, if (chosen) scheme.primary else Color.Transparent)) {
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                Image(painterResource(picture), null, contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).padding(8.dp))
+                Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
             }
-            Text(label, style = MaterialTheme.typography.titleMedium)
+            Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,
+                Modifier.align(Alignment.TopEnd).padding(12.dp).size(24.dp),
+                tint = if (chosen) scheme.primary else scheme.outline)
         }
     }
 }
