@@ -27,7 +27,9 @@ android {
             applicationIdSuffix = ".debug"
             // Phones and the Apple-silicon emulator are all arm64: a lighter APK for the shared
             // test devices, whose storage runs out first.
-            ndk { abiFilters += "arm64-v8a" }
+            // The GitHub emulator is x86_64: qa-captures.yml passes -PqaAbi=x86_64, or Filament
+            // runs under ARM translation there and crashes in FEngine::loop.
+            ndk { abiFilters += (project.findProperty("qaAbi") as String?) ?: "arm64-v8a" }
         }
         release {
             isMinifyEnabled = true
