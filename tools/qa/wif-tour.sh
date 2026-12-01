@@ -36,10 +36,14 @@ tap_text() {
   done
   echo "not found: \"$1\""; return 1
 }
+# A slow emulator may say the app "isn't responding" while Filament starts: wait, and say so.
+dismiss_anr() {
+  local xy; xy=$(center_of "Wait"); [ -n "$xy" ] && { a input tap $xy; echo "ANR dialog: tapped Wait"; sleep 3; }
+}
 # A shared check, opened in the app as from a link.
 open_check() {  # open_check <name> <fragment>
   a am start -W -a android.intent.action.VIEW -d "'$LINK#$2'" -p "$P" >/dev/null 2>&1
-  sleep "$WAIT"; shot "$1"
+  sleep "$WAIT"; dismiss_anr; shot "$1"
 }
 
 [ -n "${APK:-}" ] && [ -f "$APK" ] && adb install -r "$APK" >/dev/null && echo "installed $APK"
