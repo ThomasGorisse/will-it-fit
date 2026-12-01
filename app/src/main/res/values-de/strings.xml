@@ -56,8 +56,8 @@
     <string name="action_try_again">Noch einmal</string>
     <string name="action_dismiss">Schließen</string>
     <string name="door_enter">Gib die Türmaße ein</string>
-    <string name="door_width">Türbreite</string>
-    <string name="door_height">Türhöhe</string>
+    <string name="door_width">Breite</string>
+    <string name="door_height">Höhe</string>
     <string name="door_help">Miss die lichte Öffnung im Rahmen. Gerade hindurch, ohne Kippen.</string>
     <string name="door_yes">Ja, das passt durch</string>
     <string name="door_tight">Ja, aber knapp</string>
@@ -143,8 +143,8 @@
     <string name="boot_limit_length">Kofferraumlänge</string>
     <string name="boot_limit_width">Kofferraumbreite</string>
     <string name="boot_limit_height">Kofferraumhöhe</string>
-    <string name="boot_over_opening_width">%1$s zu breit für die Öffnung</string>
-    <string name="boot_over_opening_height">%1$s zu hoch für die Öffnung</string>
+    <string name="boot_over_opening_width">%1$s zu breit für die Kofferraumöffnung</string>
+    <string name="boot_over_opening_height">%1$s zu hoch für die Kofferraumöffnung</string>
     <string name="boot_over_length">%1$s zu lang für den Kofferraum</string>
     <string name="boot_over_width">%1$s zu breit für den Kofferraum</string>
     <string name="boot_over_height">%1$s zu hoch für den Kofferraum</string>
@@ -154,9 +154,9 @@
     <string name="hall_yes">Ja, es kommt um die Ecke</string>
     <string name="hall_tight">Ja, aber die Ecke wird eng</string>
     <string name="hall_no">Nein, es kommt nicht um die Ecke</string>
-    <string name="hall_width">Flurbreite</string>
-    <string name="hall_turn">Nach der Ecke</string>
-    <string name="hall_ceiling">Deckenhöhe</string>
+    <string name="hall_width">Breite</string>
+    <string name="hall_turn">Nach Ecke</string>
+    <string name="hall_ceiling">Decke</string>
     <string name="hall_help">Von Wand zu Wand an der engsten Stelle. Biegst du in eine Tür ab? Gib ihre Breite bei Nach der Ecke ein. Waagerecht getragen, ohne Kippen.</string>
     <string name="hall_margin_spare">%1$s Spielraum · %2$s</string>
     <string name="hall_limit_width">Flurbreite</string>
@@ -329,7 +329,7 @@
     <string name="stairs_width">Breite</string>
     <string name="stairs_headroom">Kopfhöhe</string>
     <string name="stairs_rise">Stufenhöhe</string>
-    <string name="stairs_going">Auftrittstiefe</string>
+    <string name="stairs_going">Auftritt</string>
     <string name="stairs_turn">Vierteldrehung am Podest</string>
     <string name="stairs_help">Gerade Treppenläufe und Vierteldrehungen am Podest. Wendeltreppen werden nicht berücksichtigt.</string>
     <string name="stairs_enter">Treppenmaße eingeben</string>
@@ -337,10 +337,20 @@
     <string name="stairs_tight">Ja, aber es wird eng</string>
     <string name="stairs_no">Nein, es geht nicht die Treppe hoch</string>
     <string name="stairs_margin_spare">%1$s Platz übrig</string>
-    <string name="stairs_over_width">Für die Treppe %1$s zu breit</string>
-    <string name="stairs_over_headroom">Stößt auf der Schräge um %1$s an die Decke</string>
-    <string name="stairs_over_turn">Kommt nicht ums Podest (%1$s zu lang)</string>
+    <string name="stairs_over_width">%1$s zu breit für die Treppe</string>
+    <string name="stairs_over_headroom">%1$s zu hoch für die Treppendecke</string>
+    <string name="stairs_over_turn">%1$s zu lang für die Podestkurve</string>
     <string name="stairs_measure">Treppe messen</string>
     <string name="photo_stairs">Treppe %1$s</string>
     <string name="stairs_limit_turn">Podest</string>
+    <string name="ar_unsupported_title">Dieses Handy kann kein AR</string>
+    <string name="ar_unsupported_detail">Die 3D-Prüfungen funktionieren auch ohne.</string>
+    <string name="ar_back_to_check">Zurück zur Prüfung</string>
+    <string name="door_over_width">%1$s zu breit für die Tür</string>
+    <string name="door_over_height">%1$s zu hoch für die Tür</string>
+    <string name="lift_over_door_width">%1$s zu breit für die Aufzugtür</string>
+    <string name="lift_over_door_height">%1$s zu hoch für die Aufzugtür</string>
+    <string name="lift_over_floor">%1$s zu groß für den Kabinenboden</string>
+    <string name="lift_over_height">%1$s zu hoch für die Kabine</string>
+    <string name="lift_over_entry">%1$s Platz fehlen zum Einladen in den Aufzug</string>
 </resources>

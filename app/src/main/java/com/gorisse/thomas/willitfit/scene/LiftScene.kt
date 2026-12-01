@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.scene
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -100,38 +101,42 @@ fun LiftScene(
         lightDirection = Direction(-0.55f, -0.7f, -0.45f)
     }
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
-    SceneView(
-        modifier = modifier.onSizeChanged { viewSize = it },
-        environmentLoader = environmentLoader, environment = environment,
-        engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
-        autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
-        mainLightNode = sun,
-        fillLightNode = rememberFillLightNode(engine) {
-            intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
-        },
-    ) {
-        val wallColor = if (palette.isNight) Color(0xFF888A88) else Color(0xFFCDD0CB)
-        val wall = remember(materialLoader) { materialLoader.createColorInstance(wallColor, metallic = 0.35f, roughness = 0.6f) }
-        val floor = remember(materialLoader) { materialLoader.createColorInstance(palette.floor, roughness = 0.95f) }
-        val backdrop = remember(materialLoader) { materialLoader.createColorInstance(palette.wall, roughness = 1f) }
-        SideEffect { wall.setColor(wallColor); floor.setColor(palette.floor); backdrop.setColor(palette.wall) }
-        CubeNode(size = Size(40f, 0.04f, 40f), position = Position(0f, -0.06f, 0f), materialInstance = floor, apply = { isShadowReceiver = true })
-        CubeNode(size = Size(40f, 20f, 0.1f), position = Position(0f, 9f, -d - 2f), materialInstance = backdrop)
-        CubeNode(size = Size(w, 0.04f, d), position = Position(0f, -0.02f, -d / 2f), materialInstance = floor, apply = { isShadowReceiver = true })
-        CubeNode(size = Size(w + 0.08f, h, 0.04f), position = Position(0f, h / 2f, -d - 0.02f), materialInstance = wall)
-        for (side in listOf(-1f, 1f)) {
-            CubeNode(size = Size(0.04f, h, d), position = Position(side * (w / 2f + 0.02f), h / 2f, -d / 2f), materialInstance = wall)
-            // Retracted doors sit outside the clear opening, even in a narrow cabin.
-            CubeNode(size = Size(ow / 2f, oh, 0.06f), position = Position(side * ow * 0.75f, oh / 2f, 0.03f), materialInstance = wall)
-        }
-        CubeNode(size = Size(ow + 0.12f, 0.08f, 0.1f), position = Position(0f, oh + 0.04f, 0f), materialInstance = wall)
-        CylinderNode(radius = 0.018f, height = w * 0.8f, position = Position(0f, minOf(1f, h * 0.5f), -d + 0.09f), rotation = Rotation(z = 90f), materialInstance = wall)
-        val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
-        Node(position = Position(0f, up / 2f, if (verdict.fits) -d / 2f else outsideZ), rotation = Rotation(y = verdict.angleDeg)) {
-            Node(rotation = outerRotation(verdict.carry)) {
-                Node(rotation = innerRotation(verdict.carry)) {
-                    Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                        Furniture(dims, look, contactShadow = false)
+    var objectShown by remember { mutableStateOf(false) }
+    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+        SceneView(
+            modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
+            environmentLoader = environmentLoader, environment = environment,
+            onFrame = onFrame,
+            engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
+            autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
+            mainLightNode = sun,
+            fillLightNode = rememberFillLightNode(engine) {
+                intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
+            },
+        ) {
+            val wallColor = if (palette.isNight) Color(0xFF888A88) else Color(0xFFCDD0CB)
+            val wall = remember(materialLoader) { materialLoader.createColorInstance(wallColor, metallic = 0.35f, roughness = 0.6f) }
+            val floor = remember(materialLoader) { materialLoader.createColorInstance(palette.floor, roughness = 0.95f) }
+            val backdrop = remember(materialLoader) { materialLoader.createColorInstance(palette.wall, roughness = 1f) }
+            SideEffect { wall.setColor(wallColor); floor.setColor(palette.floor); backdrop.setColor(palette.wall) }
+            CubeNode(size = Size(40f, 0.04f, 40f), position = Position(0f, -0.06f, 0f), materialInstance = floor, apply = { isShadowReceiver = true })
+            CubeNode(size = Size(40f, 20f, 0.1f), position = Position(0f, 9f, -d - 2f), materialInstance = backdrop)
+            CubeNode(size = Size(w, 0.04f, d), position = Position(0f, -0.02f, -d / 2f), materialInstance = floor, apply = { isShadowReceiver = true })
+            CubeNode(size = Size(w + 0.08f, h, 0.04f), position = Position(0f, h / 2f, -d - 0.02f), materialInstance = wall)
+            for (side in listOf(-1f, 1f)) {
+                CubeNode(size = Size(0.04f, h, d), position = Position(side * (w / 2f + 0.02f), h / 2f, -d / 2f), materialInstance = wall)
+                // Retracted doors sit outside the clear opening, even in a narrow cabin.
+                CubeNode(size = Size(ow / 2f, oh, 0.06f), position = Position(side * ow * 0.75f, oh / 2f, 0.03f), materialInstance = wall)
+            }
+            CubeNode(size = Size(ow + 0.12f, 0.08f, 0.1f), position = Position(0f, oh + 0.04f, 0f), materialInstance = wall)
+            CylinderNode(radius = 0.018f, height = w * 0.8f, position = Position(0f, minOf(1f, h * 0.5f), -d + 0.09f), rotation = Rotation(z = 90f), materialInstance = wall)
+            val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
+            Node(position = Position(0f, up / 2f, if (verdict.fits) -d / 2f else outsideZ), rotation = Rotation(y = verdict.angleDeg)) {
+                Node(rotation = outerRotation(verdict.carry)) {
+                    Node(rotation = innerRotation(verdict.carry)) {
+                        Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
+                            Furniture(dims, look, contactShadow = false, onShown = { objectShown = true })
+                        }
                     }
                 }
             }

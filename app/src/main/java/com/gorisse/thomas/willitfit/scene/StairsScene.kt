@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.scene
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,22 +77,28 @@ fun StairsScene(
     val landingZ = -d - w / 2f
     val objectY = if (stairs.turn) top + up / 2f else top / 2f + rise + up / (2f * kotlin.math.cos(pitch).toFloat())
     val objectZ = if (stairs.turn) landingZ else -d / 2f
-    val objectReach = if (stairs.turn) (across + along) / 2f else across / 2f
-    // Include all tags, wall outlines, the entire carry (including misses), and the second flight.
-    val left = -maxOf(w / 2f + 0.85f, objectReach + 0.12f)
-    val right = maxOf(if (stairs.turn) w / 2f + going * 3 else w / 2f + 0.85f, objectReach + 0.12f)
-    val back = minOf(if (stairs.turn) -d - w else -d, objectZ - maxOf(tiltedD, along) / 2f) - 0.2f
-    val front = maxOf(0.9f, objectZ + tiltedD / 2f + 0.1f)
+    val turn = Math.toRadians(verdict.turnAngleDeg.toDouble())
+    val objectReach = if (stairs.turn) (across * kotlin.math.abs(kotlin.math.cos(turn)) +
+        along * kotlin.math.abs(kotlin.math.sin(turn))).toFloat() / 2f else across / 2f
+    val depthReach = if (stairs.turn) (across * kotlin.math.abs(kotlin.math.sin(turn)) +
+        along * kotlin.math.abs(kotlin.math.cos(turn))).toFloat() / 2f else tiltedD / 2f
+    // Frame the flight, carry and readable tags, rather than the empty volume above the
+    // far wall. Include the landing and second flight when the carry turns.
+    val left = -maxOf(w / 2f + 0.95f, objectReach + 0.12f)
+    val right = maxOf(w / 2f + 0.95f, if (stairs.turn) w / 2f + going * 3 else 0f, objectReach + 0.12f)
+    val back = minOf(if (stairs.turn) -d - w else -d, objectZ - depthReach) - 0.2f
+    val front = maxOf(0.9f, objectZ + depthReach + 0.1f)
     val marginPosition = when (verdict.limit) {
         StairsLimit.WIDTH -> Position(-w / 2f - 0.35f, rise + 0.35f, 0.5f)
         StairsLimit.HEADROOM -> Position(w / 2f + 0.35f, rise + h / 2f, 0.5f)
         StairsLimit.TURN -> Position(w / 2f + 0.35f, top + up + 0.25f, landingZ)
     }
-    val ceiling = maxOf(top + h + rise + 0.2f, top + rise * 3,
-        objectY + maxOf(up, tiltedH) / 2f, marginPosition.y + 0.2f)
+    val subjectTop = maxOf(if (stairs.turn) top + rise * 3 else top,
+        objectY + (if (stairs.turn) up else tiltedH) / 2f,
+        rise + h + 0.3f, marginPosition.y + 0.25f)
     val bounds = Aabb(
-        center = Position((left + right) / 2f, ceiling / 2f, (front + back) / 2f),
-        halfExtent = Position((right - left) / 2f, ceiling / 2f + 0.1f, (front - back) / 2f),
+        center = Position((left + right) / 2f, subjectTop / 2f, (front + back) / 2f),
+        halfExtent = Position((right - left) / 2f, subjectTop / 2f + 0.1f, (front - back) / 2f),
     )
     val limitLabel = stringResource(when (verdict.limit) {
         StairsLimit.WIDTH -> R.string.hall_width
@@ -110,7 +117,7 @@ fun StairsScene(
     val view = fitCameraToBounds(
         bounds, direction = VIEW_DIRECTION,
         verticalFovDegrees = verticalFovDegreesForFocalLength(DEFAULT_FOCAL_LENGTH_MM),
-        aspect = aspect.toDouble(), widthFill = 0.88f, heightFill = 0.78f,
+        aspect = aspect.toDouble(), widthFill = 0.94f, heightFill = 0.9f,
     )
     // The tags turn to face this camera.
     val cameraNode = rememberCameraNode(engine)
@@ -131,65 +138,80 @@ fun StairsScene(
         lightDirection = Direction(-0.55f, -0.7f, -0.45f)
     }
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
-    SceneView(
-        modifier = modifier.onSizeChanged { viewSize = it },
-        environmentLoader = environmentLoader, environment = environment,
-        engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
-        autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
-        cameraNode = cameraNode,
-        mainLightNode = sun,
-        fillLightNode = rememberFillLightNode(engine) {
-            intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
-        },
-    ) {
-        val wallColor = if (palette.isNight) Color(0xFF888A88) else Color(0xFFCDD0CB)
-        val wall = remember(materialLoader) { materialLoader.createColorInstance(wallColor, metallic = 0.35f, roughness = 0.6f) }
-        val floor = remember(materialLoader) { materialLoader.createColorInstance(palette.floor, roughness = 0.95f) }
-        SideEffect { wall.setColor(wallColor); floor.setColor(palette.floor) }
-        val ink = remember(materialLoader) { materialLoader.createUnlitColorInstance(Color.White) }
-        CubeNode(size = Size(40f, 0.04f, 40f), position = Position(0f, -0.06f, 0f), materialInstance = floor, apply = { isShadowReceiver = true })
-        for (i in 0 until 9) {
-            val stepTop = rise * (i + 1)
-            val z = -going * (i + 0.5f)
-            CubeNode(size = Size(w, stepTop, going), position = Position(0f, stepTop / 2f, z), materialInstance = floor,
-                apply = { isShadowReceiver = true })
-            // Far wall is solid; near wall is a low cutaway, with its ceiling edge above.
-            CubeNode(size = Size(0.04f, h, going), position = Position(-w / 2f - 0.02f, stepTop + h / 2f, z), materialInstance = wall)
-            CubeNode(size = Size(0.04f, 0.12f, going), position = Position(w / 2f + 0.02f, stepTop + 0.06f, z), materialInstance = wall)
-        }
-        val slopeLength = kotlin.math.hypot(d, top)
-        for (side in listOf(-1f, 1f)) {
-            CubeNode(size = Size(0.035f, 0.035f, slopeLength),
-                position = Position(side * (w / 2f + 0.02f), top / 2f + h + rise, -d / 2f),
-                rotation = Rotation(x = verdict.pitchDeg), materialInstance = wall)
-        }
-        if (stairs.turn) {
-            CubeNode(size = Size(w, 0.08f, w), position = Position(0f, top - 0.04f, landingZ), materialInstance = floor)
-            for (i in 0 until 3) {
-                val stepTop = top + rise * (i + 1)
-                CubeNode(size = Size(going, stepTop, w),
-                    position = Position(w / 2f + going * (i + 0.5f), stepTop / 2f, landingZ), materialInstance = floor)
+    var objectShown by remember { mutableStateOf(false) }
+    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+        SceneView(
+            modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
+            environmentLoader = environmentLoader, environment = environment,
+            onFrame = onFrame,
+            engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
+            autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
+            cameraNode = cameraNode,
+            mainLightNode = sun,
+            fillLightNode = rememberFillLightNode(engine) {
+                intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
+            },
+        ) {
+            val wallColor = if (palette.isNight) Color(0xFF888A88) else Color(0xFFCDD0CB)
+            val wall = remember(materialLoader) { materialLoader.createColorInstance(wallColor, metallic = 0.35f, roughness = 0.6f) }
+            val floor = remember(materialLoader) { materialLoader.createColorInstance(palette.floor, roughness = 0.95f) }
+            val backdrop = remember(materialLoader) { materialLoader.createColorInstance(palette.wall, roughness = 0.95f) }
+            SideEffect { wall.setColor(wallColor); floor.setColor(palette.floor); backdrop.setColor(palette.wall) }
+            // A room beyond the cutaway, as in DoorScene. These extensions never cast a
+            // shadow across the flight, and stand behind the landing and the far stair wall.
+            val outer = 96f
+            val wallHeight = maxOf(16f, subjectTop + h)
+            CubeNode(size = Size(outer, wallHeight, 0.12f),
+                position = Position(0f, wallHeight / 2f, back - 0.5f), materialInstance = backdrop,
+                apply = { isShadowCaster = false })
+            CubeNode(size = Size(0.12f, wallHeight, outer),
+                position = Position(left - 0.5f, wallHeight / 2f, 0f), materialInstance = backdrop,
+                apply = { isShadowCaster = false })
+            val ink = remember(materialLoader) { materialLoader.createUnlitColorInstance(Color.White) }
+            CubeNode(size = Size(40f, 0.04f, 40f), position = Position(0f, -0.06f, 0f), materialInstance = floor, apply = { isShadowReceiver = true })
+            for (i in 0 until 9) {
+                val stepTop = rise * (i + 1)
+                val z = -going * (i + 0.5f)
+                CubeNode(size = Size(w, stepTop, going), position = Position(0f, stepTop / 2f, z), materialInstance = floor,
+                    apply = { isShadowReceiver = true })
+                // Far wall is solid; near wall is a low cutaway, with its ceiling edge above.
+                CubeNode(size = Size(0.04f, h, going), position = Position(-w / 2f - 0.02f, stepTop + h / 2f, z), materialInstance = wall)
+                CubeNode(size = Size(0.04f, 0.12f, going), position = Position(w / 2f + 0.02f, stepTop + 0.06f, z), materialInstance = wall)
             }
-        }
-        // Marks live in front of the cutaway, never behind a wall or the furniture.
-        CubeNode(size = Size(w, 0.012f, 0.012f), position = Position(0f, rise, 0.12f), materialInstance = ink)
-        CubeNode(size = Size(0.012f, h, 0.012f), position = Position(w / 2f + 0.12f, rise + h / 2f, 0.12f), materialInstance = ink)
-        TextNode(text = formatLength(stairs.widthCm, unit), widthMeters = 0.55f, heightMeters = 0.14f,
-            position = Position(0f, rise + 0.1f, 0.5f), cameraPositionProvider = { cameraNode.worldPosition })
-        TextNode(text = formatLength(stairs.headroomCm, unit), widthMeters = 0.55f, heightMeters = 0.14f,
-            position = Position(w / 2f + 0.35f, rise + h + 0.12f, 0.35f), cameraPositionProvider = { cameraNode.worldPosition })
-        TextNode(text = "$limitLabel ${if (verdict.marginCm < 0f) "−" else "+"}${formatMargin(verdict.marginCm, unit)}",
-            widthMeters = 0.8f, heightMeters = 0.2f,
-            position = marginPosition,
-            textColor = (if (verdict.fits) Color.White else FurnitureMiss).toArgb(),
-            cameraPositionProvider = { cameraNode.worldPosition })
-        val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
-        Node(position = Position(0f, objectY, objectZ),
-            rotation = if (stairs.turn) Rotation(y = verdict.turnAngleDeg) else Rotation(x = verdict.pitchDeg)) {
-            Node(rotation = outerRotation(verdict.carry)) {
-                Node(rotation = innerRotation(verdict.carry)) {
-                    Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                        Furniture(dims, look, contactShadow = false)
+            val slopeLength = kotlin.math.hypot(d, top)
+            for (side in listOf(-1f, 1f)) {
+                CubeNode(size = Size(0.035f, 0.035f, slopeLength),
+                    position = Position(side * (w / 2f + 0.02f), top / 2f + h + rise, -d / 2f),
+                    rotation = Rotation(x = verdict.pitchDeg), materialInstance = wall)
+            }
+            if (stairs.turn) {
+                CubeNode(size = Size(w, 0.08f, w), position = Position(0f, top - 0.04f, landingZ), materialInstance = floor)
+                for (i in 0 until 3) {
+                    val stepTop = top + rise * (i + 1)
+                    CubeNode(size = Size(going, stepTop, w),
+                        position = Position(w / 2f + going * (i + 0.5f), stepTop / 2f, landingZ), materialInstance = floor)
+                }
+            }
+            // Marks live in front of the cutaway, never behind a wall or the furniture.
+            CubeNode(size = Size(w, 0.012f, 0.012f), position = Position(0f, rise, 0.12f), materialInstance = ink)
+            CubeNode(size = Size(0.012f, h, 0.012f), position = Position(w / 2f + 0.12f, rise + h / 2f, 0.12f), materialInstance = ink)
+            TextNode(text = formatLength(stairs.widthCm, unit), widthMeters = 0.85f, heightMeters = 0.22f,
+                position = Position(0f, rise + 0.1f, 0.5f), cameraPositionProvider = { cameraNode.worldPosition })
+            TextNode(text = formatLength(stairs.headroomCm, unit), widthMeters = 0.85f, heightMeters = 0.22f,
+                position = Position(w / 2f + 0.35f, rise + h + 0.12f, 0.35f), cameraPositionProvider = { cameraNode.worldPosition })
+            TextNode(text = "$limitLabel ${if (verdict.marginCm < 0f) "−" else "+"}${formatMargin(verdict.marginCm, unit)}",
+                widthMeters = 1.15f, heightMeters = 0.28f,
+                position = marginPosition,
+                textColor = (if (verdict.fits) Color.White else FurnitureMiss).toArgb(),
+                cameraPositionProvider = { cameraNode.worldPosition })
+            val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
+            Node(position = Position(0f, objectY, objectZ),
+                rotation = if (stairs.turn) Rotation(y = verdict.turnAngleDeg) else Rotation(x = verdict.pitchDeg)) {
+                Node(rotation = outerRotation(verdict.carry)) {
+                    Node(rotation = innerRotation(verdict.carry)) {
+                        Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
+                            Furniture(dims, look, contactShadow = false, onShown = { objectShown = true })
+                        }
                     }
                 }
             }

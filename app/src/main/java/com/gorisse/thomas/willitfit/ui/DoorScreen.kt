@@ -42,6 +42,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Straighten
@@ -248,15 +249,11 @@ fun DoorScreen(
     val answer = stringResource(answerId)
     val marginCore = if (staircase) {
         if (verdict.fits) stringResource(R.string.stairs_margin_spare, formatMargin(verdict.marginCm, unit))
-        else stringResource(when (stairsVerdict.limit) {
-            StairsLimit.WIDTH -> R.string.stairs_over_width
-            StairsLimit.HEADROOM -> R.string.stairs_over_headroom
-            StairsLimit.TURN -> R.string.stairs_over_turn
-        }, formatMargin(verdict.marginCm, unit))
+        else stringResource(stairsVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
     } else if (elevator) {
         if (checkEntry) stringResource(R.string.lift_inside_only)
         else if (verdict.fits) stringResource(R.string.hall_margin_spare, formatMargin(verdict.marginCm, unit), stringResource(liftVerdict.limit.label()))
-        else stringResource(R.string.lift_margin_over, formatMargin(verdict.marginCm, unit), stringResource(liftVerdict.limit.label()))
+        else stringResource(liftVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
     } else if (hallway) {
         if (verdict.fits) stringResource(
             R.string.hall_margin_spare, formatMargin(verdict.marginCm, unit), stringResource(hallVerdict.limit.label()),
@@ -266,7 +263,7 @@ fun DoorScreen(
             R.string.boot_margin_spare, formatMargin(verdict.marginCm, unit), stringResource(bootVerdict.limit.label()),
         ) else stringResource(bootVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
     } else stringResource(
-        if (verdict.fits) R.string.door_margin_spare else R.string.door_margin_over,
+        if (verdict.fits) R.string.door_margin_spare else verdict.limit.overLabel(),
         formatMargin(verdict.marginCm, unit),
     )
     val margin = if (checkEntry) marginCore else marginCore + " · " + stringResource(
@@ -712,7 +709,7 @@ fun DoorScreen(
                     )
                 }
                 // A secondary pill like the home screen's, not a bare link (relecture Gemini, 29/11).
-                if (arAvailable) Button(
+                if (arAvailable) OutlinedButton(
                     onClick = {
                         onMeasure(when (space) {
                             1 -> TapeSet.BOOT
@@ -725,11 +722,8 @@ fun DoorScreen(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth()
                         .heightIn(min = StudioTokens.Component.PrimaryButtonHeight),
                     shape = StudioTokens.Shape.Pill,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = StudioTheme.colors.surfaceHigh, contentColor = StudioTheme.colors.text,
-                    ),
-                    border = StudioTheme.colors.hairline,
-                    elevation = null,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.primary),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, scheme.primary),
                 ) {
                     if (space != 0 && !canUse(spaceFeature(space), premiumState)) PremiumLock()
                     Icon(Icons.Outlined.Straighten, null, Modifier.size(ButtonDefaults.IconSize))
@@ -817,26 +811,12 @@ private fun HallLimit.label(): Int = when (this) {
     HallLimit.CEILING -> R.string.hall_limit_ceiling
 }
 
-private fun HallLimit.overLabel(): Int = when (this) {
-    HallLimit.WIDTH -> R.string.hall_over_width
-    HallLimit.TURN -> R.string.hall_over_turn
-    HallLimit.CEILING -> R.string.hall_over_ceiling
-}
-
 private fun BootLimit.label(): Int = when (this) {
     BootLimit.OPENING_WIDTH -> R.string.boot_limit_opening_width
     BootLimit.OPENING_HEIGHT -> R.string.boot_limit_opening_height
     BootLimit.LENGTH -> R.string.boot_limit_length
     BootLimit.WIDTH -> R.string.boot_limit_width
     BootLimit.HEIGHT -> R.string.boot_limit_height
-}
-
-private fun BootLimit.overLabel(): Int = when (this) {
-    BootLimit.OPENING_WIDTH -> R.string.boot_over_opening_width
-    BootLimit.OPENING_HEIGHT -> R.string.boot_over_opening_height
-    BootLimit.LENGTH -> R.string.boot_over_length
-    BootLimit.WIDTH -> R.string.boot_over_width
-    BootLimit.HEIGHT -> R.string.boot_over_height
 }
 
 /** "Get a note when new checks arrive?": shown once, under a first "yes". */

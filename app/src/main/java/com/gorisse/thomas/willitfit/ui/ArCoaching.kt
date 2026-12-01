@@ -78,7 +78,9 @@ fun BoxScope.WifCoachingOverlay(
     suppressed: Boolean,
     contentPadding: PaddingValues,
 ) {
-    val cue = if (suppressed) ArGuidanceCue.NONE else guidance.cue
+    // Remove immediately on an error: an exit fade can still overlap the error card.
+    if (suppressed) return
+    val cue = guidance.cue
     val motion = rememberMotionEnabled()
     val card = cue != ArGuidanceCue.NONE && cue != ArGuidanceCue.SURFACE_FOUND
     // Kept through the exit fade, so the card does not go blank while it leaves.

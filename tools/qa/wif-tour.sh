@@ -63,6 +63,8 @@ shot 03-home
 # Every passage, from a link. A three-seat sofa, 220 x 95 x 85 cm.
 O="o=220x95x85&p=sofa3"
 open_check 04-door "$O&door=83x204"
+# The door result once more, later: does the camera settle and the object come into view?
+sleep 15; dismiss_anr; shot 04b-door-later
 open_check 05-boot "o=60x60x85&p=washer&boot=100x75x105x100x80"
 open_check 06-hall "$O&hall=90x90x240"
 open_check 07-lift "$O&lift=80x200x110x140x220"

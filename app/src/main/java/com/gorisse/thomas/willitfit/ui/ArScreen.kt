@@ -82,6 +82,7 @@ import com.gorisse.thomas.willitfit.scene.Furniture
 import com.gorisse.thomas.willitfit.scene.rememberFurnitureLook
 import io.github.sceneview.ar.ARHapticFeedback
 import io.github.sceneview.ar.AutoPlacementNode
+import io.github.sceneview.ar.ARCoreAvailability
 import io.github.sceneview.ar.AutoPlacementScene
 import io.github.sceneview.ar.AutoPlacementState
 import io.github.sceneview.ar.PlacementPhase
@@ -160,7 +161,8 @@ fun ArScreen(
     var shot by remember { mutableStateOf<Job?>(null) }
     // SceneView draws its own card while ARCore cannot run ("Couldn't start AR" and its Try
     // again, install, update): ours stays away then, so the screen says one thing at a time.
-    var arCoreCard by remember { mutableStateOf(false) }
+    var availability by remember { mutableStateOf<ARCoreAvailability?>(null) }
+    val arCoreCard = availability != null
     // Our own coaching card (WifCoachingOverlay) reads the same guidance SceneView's would, and
     // stays silent under the same cards: ARCore unavailable, camera refused.
     var cameraDenied by remember { mutableStateOf(false) }
@@ -230,7 +232,7 @@ fun ArScreen(
                 // hard straight edges and swung it away under a lamp: the object keeps only its
                 // soft contact shadow, as Scene Viewer and AR Quick Look draw.
                 groundShadows = false,
-                onARCoreAvailability = { arCoreCard = it != null },
+                onARCoreAvailability = { availability = it },
                 onTrackingFailureChanged = { trackingFailure = it },
                 onCameraPermissionStateChanged = { cameraDenied = it != null },
             ) { placement ->
@@ -293,11 +295,12 @@ fun ArScreen(
             }
         }
 
+        if (availability == ARCoreAvailability.Unsupported) UnsupportedArCard(onBack)
         if (!capturing) {
             WifCoachingOverlay(
                 guidance = guidance,
                 trackingFailure = trackingFailure,
-                suppressed = arCoreCard || cameraDenied,
+                suppressed = arCoreCard || cameraDenied || state.phase == PlacementPhase.CAMERA_ERROR,
                 contentPadding = PaddingValues(top = 56.dp, bottom = CoachingBottom),
             )
             StatusBarScrim()
@@ -308,7 +311,7 @@ fun ArScreen(
             )
             // One chip, one syntax: "1:1 · 87 × 37 × 33 in". The name and "real size" go to
             // TalkBack; the size is locked in AR, so the chip always reads 1:1.
-            MeasureChip(
+            if (!arCoreCard && !cameraDenied && state.phase != PlacementPhase.CAMERA_ERROR) MeasureChip(
                 dimensions = summary,
                 realSize = true,
                 description = "$name, $realSize",
@@ -317,7 +320,7 @@ fun ArScreen(
                     .onGloballyPositioned { titleBottom = it.positionInParent().y + it.size.height },
             )
 
-            Column(
+            if (!arCoreCard && !cameraDenied) Column(
                 Modifier.align(Alignment.BottomCenter).formWidth().fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)
                     .onGloballyPositioned { controlsTop = it.positionInParent().y },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -363,7 +366,7 @@ fun ArScreen(
                     )
                 }
                 AnimatedVisibility(
-                    showRecenter && !arCoreCard && card == null,
+                    showRecenter && !arCoreCard && !cameraDenied && card == null,
                     enter = fadeIn() + slideInVertically { it / 3 },
                     exit = fadeOut(),
                 ) {
@@ -376,7 +379,7 @@ fun ArScreen(
                         modifier = Modifier.padding(bottom = 16.dp),
                     )
                 }
-                AnimatedVisibility(showHint && placed && !showRecenter, enter = fadeIn(), exit = fadeOut()) {
+                AnimatedVisibility(showHint && placed && !showRecenter && !arCoreCard && !cameraDenied, enter = fadeIn(), exit = fadeOut()) {
                     OverMediaSurface(modifier = Modifier.padding(bottom = 16.dp), shape = StudioTokens.Shape.Sm) {
                         Text(
                             stringResource(R.string.ar_hint_placed),
@@ -389,7 +392,7 @@ fun ArScreen(
                 // an object to turn or shoot: while the coaching or a card speaks, a bar of greyed
                 // controls under it was dead weight (relecture Gemini, 29/11).
                 AnimatedVisibility(
-                    state.hasPlacement && !arCoreCard && card == null,
+                    state.hasPlacement && !arCoreCard && !cameraDenied && card == null,
                     enter = fadeIn(StudioTokens.Motion.fast()) + slideInVertically(StudioTokens.Motion.enter()) { it / 2 },
                     exit = fadeOut(StudioTokens.Motion.fast()),
                 ) {

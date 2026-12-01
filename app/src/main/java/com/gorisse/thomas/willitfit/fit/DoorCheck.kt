@@ -45,6 +45,8 @@ fun Dimensions.side(side: Side): Float = when (side) {
     Side.HEIGHT -> heightCm
 }
 
+enum class DoorLimit { WIDTH, HEIGHT }
+
 /**
  * The answer to "does it go through the door?".
  *
@@ -52,8 +54,9 @@ fun Dimensions.side(side: Side): Float = when (side) {
  * @property carry the way to carry it: the best one that fits, or the closest miss.
  * @property marginCm the smallest gap left around it (on the tighter of the two sides), or,
  *   when it does not fit, minus how much it is too big.
+ * @property limit the side with the smallest clearance in the chosen carry (width wins a tie).
  */
-data class DoorVerdict(val fits: Boolean, val carry: Carry, val marginCm: Float) {
+data class DoorVerdict(val fits: Boolean, val carry: Carry, val marginCm: Float, val limit: DoorLimit = DoorLimit.WIDTH) {
     /** Fits, with less than [TIGHT_CM] to spare: hands and door frame will touch. */
     val isTight: Boolean get() = fits && marginCm < TIGHT_CM
 
@@ -71,6 +74,7 @@ fun checkDoor(obj: Dimensions, door: Door): DoorVerdict {
     fun gaps(c: Carry) = (door.widthCm - obj.side(c.across)) to (door.heightCm - obj.side(c.up))
     fun margin(c: Carry) = gaps(c).let { (a, b) -> minOf(a, b) }
 
+    fun limit(c: Carry) = gaps(c).let { (width, height) -> if (width <= height) DoorLimit.WIDTH else DoorLimit.HEIGHT }
     val fitting = Carry.entries.filter { margin(it) >= 0f }
     if (fitting.isNotEmpty()) {
         val best = fitting.sortedWith(
@@ -78,8 +82,8 @@ fun checkDoor(obj: Dimensions, door: Door): DoorVerdict {
                 .thenByDescending { margin(it) }
                 .thenBy { it.ordinal },
         ).first()
-        return DoorVerdict(fits = true, carry = best, marginCm = margin(best))
+        return DoorVerdict(fits = true, carry = best, marginCm = margin(best), limit = limit(best))
     }
     val closest = Carry.entries.sortedWith(compareByDescending<Carry> { margin(it) }.thenBy { it.ordinal }).first()
-    return DoorVerdict(fits = false, carry = closest, marginCm = margin(closest))
+    return DoorVerdict(fits = false, carry = closest, marginCm = margin(closest), limit = limit(closest))
 }

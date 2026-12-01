@@ -13,6 +13,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -240,54 +241,57 @@ fun RoomScene(
     // at the default 1024 over the whole view, a wardrobe's own frame laid a jagged streak down its
     // door.
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 10f; normalBias = 3f } }
-    SceneView(
-        modifier = modifier,
-        engine = engine,
-        modelLoader = modelLoader,
-        materialLoader = materialLoader,
-        environmentLoader = environmentLoader,
-        view = view,
-        environment = environment,
-        fillLightNode = rememberFillLightNode(engine) {
-            intensity = if (palette.isNight) 600f else DEFAULT_FILL_LIGHT_INTENSITY
-        },
-        autoCenterContent = false,
-        contentPadding = contentPadding,
-        cameraNode = cameraNode,
-        cameraManipulator = manipulator,
-        mainLightNode = sun,
-        onTouchEvent = { e: MotionEvent, _ ->
-            lastTouch = android.os.SystemClock.uptimeMillis()
-            false
-        },
-    ) {
-        Node(rotation = Rotation(y = sway), position = Position(0f, 0f, objZ)) {
-            Node(position = Position(0f, 0f, -objZ)) {
-                // The floor lamp stands right of the object, beyond its height line and its
-                // depth tag: at 40 cm out, the bike's depth tag sat on the lamp's foot and its
-                // pole ran through the tag (Pixel 9, 2026-11-29).
-                Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
-            }
-            val look = rememberFurnitureLook(accent, roomLit = true)
-            Node(scale = Scale(pop.value)) {
-                Furniture(shown, look, onShown = { objectShown = true })
-            }
-            // Over the rug (1.4 cm at its top), which hid the width line where it crossed it: the
-            // marks stand 1.6 cm up. SceneView's DimensionMarks draws its floor lines on the floor.
-            if (objectShown) Node(position = Position(y = 0.016f)) {
-                DimensionMarks(
-                    size = shown.toSize(), labels = dims.toSize(),
-                    format = { formatLength(it * 100f, unit) },
-                    lineColor = Color.White,
-                    labelText = labelText, labelBackground = labelBackground,
-                    labelScale = labelScale,
-                    facing = { cameraNode.worldPosition },
-                    heightOffset = 0.2f,
-                    // The camera's left, flat: the tag starts just right of the post and runs
-                    // back over the object. Run to the camera's right, it left the frame on wide
-                    // objects (the bike's "105 cm" cut at the screen edge, Pixel 9).
-                    heightTagSide = sqrt(dir.first * dir.first + dir.third * dir.third).let { Direction(-dir.third / it, 0f, dir.first / it) },
-                )
+    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+        SceneView(
+            modifier = Modifier.fillMaxSize(),
+            onFrame = onFrame,
+            engine = engine,
+            modelLoader = modelLoader,
+            materialLoader = materialLoader,
+            environmentLoader = environmentLoader,
+            view = view,
+            environment = environment,
+            fillLightNode = rememberFillLightNode(engine) {
+                intensity = if (palette.isNight) 600f else DEFAULT_FILL_LIGHT_INTENSITY
+            },
+            autoCenterContent = false,
+            contentPadding = contentPadding,
+            cameraNode = cameraNode,
+            cameraManipulator = manipulator,
+            mainLightNode = sun,
+            onTouchEvent = { e: MotionEvent, _ ->
+                lastTouch = android.os.SystemClock.uptimeMillis()
+                false
+            },
+        ) {
+            Node(rotation = Rotation(y = sway), position = Position(0f, 0f, objZ)) {
+                Node(position = Position(0f, 0f, -objZ)) {
+                    // The floor lamp stands right of the object, beyond its height line and its
+                    // depth tag: at 40 cm out, the bike's depth tag sat on the lamp's foot and its
+                    // pole ran through the tag (Pixel 9, 2026-11-29).
+                    Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
+                }
+                val look = rememberFurnitureLook(accent, roomLit = true)
+                Node(scale = Scale(pop.value)) {
+                    Furniture(shown, look, onShown = { objectShown = true })
+                }
+                // Over the rug (1.4 cm at its top), which hid the width line where it crossed it: the
+                // marks stand 1.6 cm up. SceneView's DimensionMarks draws its floor lines on the floor.
+                if (objectShown) Node(position = Position(y = 0.016f)) {
+                    DimensionMarks(
+                        size = shown.toSize(), labels = dims.toSize(),
+                        format = { formatLength(it * 100f, unit) },
+                        lineColor = Color.White,
+                        labelText = labelText, labelBackground = labelBackground,
+                        labelScale = labelScale,
+                        facing = { cameraNode.worldPosition },
+                        heightOffset = 0.2f,
+                        // The camera's left, flat: the tag starts just right of the post and runs
+                        // back over the object. Run to the camera's right, it left the frame on wide
+                        // objects (the bike's "105 cm" cut at the screen edge, Pixel 9).
+                        heightTagSide = sqrt(dir.first * dir.first + dir.third * dir.third).let { Direction(-dir.third / it, 0f, dir.first / it) },
+                    )
+                }
             }
         }
     }
