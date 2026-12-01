@@ -36,6 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -77,6 +78,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.Boot
@@ -459,11 +461,16 @@ fun DoorScreen(
             Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
                 SheetHandle()
                 Spacer(Modifier.height(10.dp))
-                // Allow large accessibility text to scroll; at 360 dp the compact labels fit together.
-                val windowWidth = LocalWindowInfo.current.containerSize.width
-                val compact = windowWidth <= with(density) { 400.dp.roundToPx() } || density.fontScale > 1f
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp).padding(bottom = 12.dp)) {
-                    listOf(R.string.space_door, if (compact) R.string.space_boot_short else R.string.space_boot, if (compact) R.string.space_hall_short else R.string.space_hall, R.string.space_lift, R.string.space_stairs).forEachIndexed { i, label ->
+                // Five passages share the width, each label shrinking to fit its segment (Kofferraum,
+                // Ascenseur at 360 dp). Only large accessibility text scrolls, the chosen one kept in view:
+                // the stairs, fifth, were off screen in French.
+                val scrollTabs = density.fontScale > 1f
+                val tabScroll = rememberScrollState()
+                LaunchedEffect(space, scrollTabs, tabScroll.maxValue) {
+                    if (scrollTabs) tabScroll.animateScrollTo(tabScroll.maxValue * space / 4)
+                }
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().then(if (scrollTabs) Modifier.horizontalScroll(tabScroll) else Modifier).padding(horizontal = 8.dp).padding(bottom = 12.dp)) {
+                    listOf(R.string.space_door, R.string.space_boot_short, R.string.space_hall_short, R.string.space_lift, R.string.space_stairs).forEachIndexed { i, label ->
                         SegmentedButton(
                             selected = space == i,
                             onClick = {
@@ -483,7 +490,11 @@ fun DoorScreen(
                             colors = studioSegmentedColors(),
                             icon = { if (i != 0 && !canUse(spaceFeature(i), premiumState)) PremiumLock() },
                             contentPadding = PaddingValues(horizontal = 8.dp),
-                            label = { Text(stringResource(label), maxLines = 1, style = MaterialTheme.typography.labelMedium) },
+                            label = {
+                                val style = MaterialTheme.typography.labelMedium
+                                Text(stringResource(label), maxLines = 1, softWrap = false, style = style,
+                                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize))
+                            },
                         )
                     }
                 }
@@ -543,7 +554,7 @@ fun DoorScreen(
                 if (staircase) key(space) {
                     LengthFields(
                         readOnly = readOnly, onReadOnlyClick = { onRequirePremium(PremiumFeature.STAIRS) },
-                        labels = listOf(stringResource(R.string.hall_width), stringResource(R.string.stairs_headroom)),
+                        labels = listOf(stringResource(R.string.stairs_width), stringResource(R.string.stairs_headroom)),
                         values = listOf(stairs.widthCm, stairs.headroomCm), unit = unit,
                         onChange = { i, cm ->
                             stairs = if (i == 0) stairs.copy(widthCm = cm) else stairs.copy(headroomCm = cm)
