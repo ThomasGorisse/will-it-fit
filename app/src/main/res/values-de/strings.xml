@@ -176,8 +176,8 @@
     <string name="settings_news_body">Neue Prüfungen und Tipps, höchstens zweimal im Monat.</string>
     <string name="reminder_title">Ein neues Sofa im Blick?</string>
     <string name="reminder_body">Prüfe vor der Lieferung, ob es durch die Tür passt.</string>
-    <string name="whats_new_title">Neu: Passt es in den Aufzug?</string>
-    <string name="whats_new_body">Miss den Aufzug einmal und sieh, was mit nach oben passt: stehend, liegend oder schräg.</string>
+    <string name="whats_new_title">Neu: Geht es die Treppe hoch?</string>
+    <string name="whats_new_body">Miss deine Treppe einmal und sieh, wie das Sofa hochkommt: aufrecht, auf der Seite oder ums Podest.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Mein Zuhause</string>
@@ -325,4 +325,21 @@
     <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
     <string name="boot_car_f150">Ford F-150 · Ladefläche 5.5 ft (2024)</string>
     <string name="boot_car_van_6m3">6-m³-Transporter · Renault Trafic L1H1 (5,8 m³)</string>
+    <string name="space_stairs">Treppe</string>
+    <string name="stairs_headroom">Kopfhöhe</string>
+    <string name="stairs_rise">Stufenhöhe</string>
+    <string name="stairs_going">Auftrittstiefe</string>
+    <string name="stairs_turn">Vierteldrehung am Podest</string>
+    <string name="stairs_help">Gerade Treppenläufe und Vierteldrehungen am Podest. Wendeltreppen werden nicht berücksichtigt.</string>
+    <string name="stairs_enter">Treppenmaße eingeben</string>
+    <string name="stairs_yes">Ja, es geht die Treppe hoch</string>
+    <string name="stairs_tight">Ja, aber es wird eng</string>
+    <string name="stairs_no">Nein, es geht nicht die Treppe hoch</string>
+    <string name="stairs_margin_spare">%1$s Platz übrig</string>
+    <string name="stairs_over_width">Für die Treppe %1$s zu breit</string>
+    <string name="stairs_over_headroom">Stößt auf der Schräge um %1$s an die Decke</string>
+    <string name="stairs_over_turn">Kommt nicht ums Podest (%1$s zu lang)</string>
+    <string name="stairs_measure">Treppe messen</string>
+    <string name="photo_stairs">Treppe %1$s</string>
+    <string name="stairs_limit_turn">Podest</string>
 </resources>

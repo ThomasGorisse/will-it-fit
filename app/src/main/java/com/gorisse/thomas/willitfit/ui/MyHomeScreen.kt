@@ -79,6 +79,8 @@ import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.Lift
+import com.gorisse.thomas.willitfit.fit.Stairs as Staircase
+import androidx.compose.material.icons.outlined.Stairs
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.LiftLimit
 import com.gorisse.thomas.willitfit.fit.Pass
@@ -91,7 +93,7 @@ import com.gorisse.thomas.willitfit.fit.movingDay
 import com.gorisse.thomas.willitfit.fit.orderMovingDay
 
 /** Which of the home's spaces the person measured; the others are the typical ones. */
-data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, val lift: Boolean = false)
+data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, val lift: Boolean = false, val stairs: Boolean = false)
 
 /**
  * "My home": the front door, the hallway and the car, typed once in the checks, and the person's
@@ -122,7 +124,7 @@ fun MyHomeScreen(
         stringResource(R.string.home_my_share_door),
         stringResource(R.string.home_my_share_turn),
         stringResource(R.string.home_my_share_car),
-        bootTyped = typed.boot, lift = stringResource(R.string.space_lift),
+        bootTyped = typed.boot, lift = stringResource(R.string.space_lift), stairs = stringResource(R.string.space_stairs),
     )
     var editingName by rememberSaveable { mutableStateOf<String?>(null) }
     val editing = things.firstOrNull { it.name == editingName }
@@ -185,6 +187,12 @@ fun MyHomeScreen(
                     },
                     typed.lift, onClick = { onSpace(3) },
                 )
+                SpaceItem(
+                    Icons.Outlined.Stairs, stringResource(R.string.space_stairs),
+                    (home.stairs ?: Staircase.typicalFor(unit)).let {
+                        "${formatNumber(it.widthCm, unit)} × ${formatLength(it.headroomCm, unit)}"
+                    }, typed.stairs, onClick = { onSpace(4) },
+                )
                 Spacer(Modifier.height(8.dp))
                 SectionTitle(stringResource(R.string.home_my_moving_day))
                 if (things.isNotEmpty()) {
@@ -211,6 +219,7 @@ fun MyHomeScreen(
                             Triple(Icons.Outlined.DoorFront, stringResource(R.string.space_door), row.door),
                             Triple(Icons.Outlined.TurnRight, stringResource(R.string.space_hall), row.hall),
                             row.lift?.let { Triple(Icons.Outlined.Elevator, stringResource(R.string.space_lift), it) },
+                            row.stairs?.let { Triple(Icons.Outlined.Stairs, stringResource(R.string.space_stairs), it) },
                             if (typed.boot) Triple(Icons.Outlined.DirectionsCar, stringResource(R.string.space_boot), row.boot) else null,
                         ), onClick = { onPick(thing.dims) }, onRemove = { onRemove(thing) },
                             onLongClick = { editingName = thing.name }, editable = premium)

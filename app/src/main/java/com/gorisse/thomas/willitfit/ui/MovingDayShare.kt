@@ -17,6 +17,7 @@ fun movingDayChecklist(
     car: String,
     bootTyped: Boolean,
     lift: String = "Lift",
+    stairs: String = "Stairs",
 ): String {
     fun answer(name: String, pass: Pass): String =
         if (!pass.fits && pass.liftLimit == LiftLimit.ENTRY) "$name ?"
@@ -27,6 +28,7 @@ fun movingDayChecklist(
             listOfNotNull(
                 answer(door, row.door), answer(turn, row.hall),
                 row.lift?.let { answer(lift, it) },
+                row.stairs?.let { answer(stairs, it) },
                 if (bootTyped) answer(car, row.boot) else null,
             ).joinToString(" · ")
     } + "\n\nhttps://play.google.com/store/apps/details?id=com.gorisse.thomas.willitfit"

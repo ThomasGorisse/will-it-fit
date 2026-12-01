@@ -400,5 +400,7 @@ fun TapeTarget.label(): Int = when (this) {
     TapeTarget.HALL_CEILING -> R.string.tape_side_hall_ceiling
     TapeTarget.CABIN_WIDTH -> R.string.tape_side_cabin_width
     TapeTarget.CABIN_DEPTH -> R.string.tape_side_cabin_depth
+    TapeTarget.STAIRS_WIDTH -> R.string.hall_width
+    TapeTarget.STAIRS_HEADROOM -> R.string.stairs_headroom
     TapeTarget.CABIN_HEIGHT -> R.string.tape_side_cabin_height
 }

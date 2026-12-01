@@ -176,8 +176,8 @@
     <string name="settings_news_body">Nouvelles vérifications et astuces, deux fois par mois au plus.</string>
     <string name="reminder_title">Un canapé en vue ?</string>
     <string name="reminder_body">Vérifiez qu\'il passe la porte avant la livraison.</string>
-    <string name="whats_new_title">Nouveau : ça rentre dans l\'ascenseur ?</string>
-    <string name="whats_new_body">Mesurez l\'ascenseur une fois et voyez ce qui monte : debout, couché ou en diagonale.</string>
+    <string name="whats_new_title">Nouveau : ça monte dans l’escalier ?</string>
+    <string name="whats_new_body">Mesurez votre escalier une fois et voyez comment le canapé monte : debout, sur le côté ou en tournant sur le palier.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Mon logement</string>
@@ -325,4 +325,21 @@
     <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
     <string name="boot_car_f150">Ford F-150 · benne 5.5 ft (2024)</string>
     <string name="boot_car_van_6m3">Fourgon 6 m³ · Renault Trafic L1H1 (5,8 m³)</string>
+    <string name="space_stairs">Escalier</string>
+    <string name="stairs_headroom">Hauteur libre</string>
+    <string name="stairs_rise">Hauteur de marche</string>
+    <string name="stairs_going">Profondeur de marche</string>
+    <string name="stairs_turn">Virage sur un palier</string>
+    <string name="stairs_help">Volées droites et paliers en quart de tour. Les escaliers en colimaçon ne sont pas couverts.</string>
+    <string name="stairs_enter">Saisissez les dimensions de l’escalier</string>
+    <string name="stairs_yes">Oui, ça monte</string>
+    <string name="stairs_tight">Oui, mais ça passe juste</string>
+    <string name="stairs_no">Non, ça ne monte pas</string>
+    <string name="stairs_margin_spare">%1$s de marge</string>
+    <string name="stairs_over_width">Trop large pour l’escalier de %1$s</string>
+    <string name="stairs_over_headroom">Touche le plafond dans la pente de %1$s</string>
+    <string name="stairs_over_turn">Ne tourne pas sur le palier (%1$s de trop en longueur)</string>
+    <string name="stairs_measure">Mesurer l’escalier</string>
+    <string name="photo_stairs">Escalier %1$s</string>
+    <string name="stairs_limit_turn">Palier</string>
 </resources>

@@ -176,8 +176,8 @@
     <string name="settings_news_body">Novas verificações e dicas, no máximo duas vezes por mês.</string>
     <string name="reminder_title">De olho num sofá novo?</string>
     <string name="reminder_body">Confira se ele passa pela porta antes da entrega.</string>
-    <string name="whats_new_title">Novo: cabe no elevador?</string>
-    <string name="whats_new_body">Meça o elevador uma vez e veja o que sobe: em pé, deitado ou na diagonal.</string>
+    <string name="whats_new_title">Novidade: será que sobe pela escada?</string>
+    <string name="whats_new_body">Meça sua escada uma vez e veja como o sofá sobe: em pé, de lado ou fazendo a curva no patamar.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Minha casa</string>
@@ -325,4 +325,21 @@
     <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
     <string name="boot_car_f150">Ford F-150 · caçamba 5.5 ft (2024)</string>
     <string name="boot_car_van_6m3">Furgão de 6 m³ · Renault Trafic L1H1 (5,8 m³)</string>
+    <string name="space_stairs">Escada</string>
+    <string name="stairs_headroom">Altura livre</string>
+    <string name="stairs_rise">Altura do degrau</string>
+    <string name="stairs_going">Profundidade do degrau</string>
+    <string name="stairs_turn">Faz uma curva no patamar</string>
+    <string name="stairs_help">Lances retos e patamares com curva de 90°. Escadas em caracol não estão incluídas.</string>
+    <string name="stairs_enter">Digite as medidas da escada</string>
+    <string name="stairs_yes">Sim, sobe pela escada</string>
+    <string name="stairs_tight">Sim, mas passa justo</string>
+    <string name="stairs_no">Não, não sobe pela escada</string>
+    <string name="stairs_margin_spare">%1$s de folga</string>
+    <string name="stairs_over_width">Largo demais para a escada por %1$s</string>
+    <string name="stairs_over_headroom">Bate no teto na inclinação por %1$s</string>
+    <string name="stairs_over_turn">Não faz a curva no patamar (%1$s a mais no comprimento)</string>
+    <string name="stairs_measure">Medir a escada</string>
+    <string name="photo_stairs">Escada %1$s</string>
+    <string name="stairs_limit_turn">Patamar</string>
 </resources>

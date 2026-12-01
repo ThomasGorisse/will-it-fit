@@ -33,7 +33,7 @@ class PremiumPolicyTest {
             val always = feature in setOf(PremiumFeature.DOOR, PremiumFeature.ROOM, PremiumFeature.SHARE, PremiumFeature.SETTINGS)
             listOf(PremiumState.FREE, PremiumState.UNKNOWN).forEach { state ->
                 assertEquals(always, canUse(feature, state))
-                assertEquals(always || feature in setOf(PremiumFeature.HALL, PremiumFeature.BOOT, PremiumFeature.LIFT),
+                assertEquals(always || feature in setOf(PremiumFeature.HALL, PremiumFeature.BOOT, PremiumFeature.LIFT, PremiumFeature.STAIRS),
                     canUse(feature, state, openedFromSharedLink = true))
             }
         }

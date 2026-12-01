@@ -176,8 +176,8 @@
     <string name="settings_news_body">Nuevas comprobaciones y consejos, dos veces al mes como mucho.</string>
     <string name="reminder_title">¿Pensando en un sofá nuevo?</string>
     <string name="reminder_body">Comprueba que pasa por la puerta antes de que llegue.</string>
-    <string name="whats_new_title">Nuevo: ¿cabe en el ascensor?</string>
-    <string name="whats_new_body">Mide el ascensor una vez y mira qué sube: de pie, tumbado o en diagonal.</string>
+    <string name="whats_new_title">Nuevo: ¿sube por la escalera?</string>
+    <string name="whats_new_body">Mide tu escalera una vez y mira cómo sube el sofá: de pie, de lado o girando en el rellano.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Mi casa</string>
@@ -325,4 +325,21 @@
     <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
     <string name="boot_car_f150">Ford F-150 · caja 5.5 ft (2024)</string>
     <string name="boot_car_van_6m3">Furgón 6 m³ · Renault Trafic L1H1 (5,8 m³)</string>
+    <string name="space_stairs">Escalera</string>
+    <string name="stairs_headroom">Altura libre</string>
+    <string name="stairs_rise">Altura del peldaño</string>
+    <string name="stairs_going">Fondo del peldaño</string>
+    <string name="stairs_turn">Gira en un rellano</string>
+    <string name="stairs_help">Tramos rectos y rellanos de cuarto de vuelta. No incluye escaleras de caracol.</string>
+    <string name="stairs_enter">Introduce las medidas de la escalera</string>
+    <string name="stairs_yes">Sí, sube por la escalera</string>
+    <string name="stairs_tight">Sí, pero pasa justo</string>
+    <string name="stairs_no">No, no sube por la escalera</string>
+    <string name="stairs_margin_spare">Sobran %1$s</string>
+    <string name="stairs_over_width">Demasiado ancho para la escalera por %1$s</string>
+    <string name="stairs_over_headroom">Choca con el techo en la pendiente por %1$s</string>
+    <string name="stairs_over_turn">No gira en el rellano (%1$s de largo de más)</string>
+    <string name="stairs_measure">Medir la escalera</string>
+    <string name="photo_stairs">Escalera %1$s</string>
+    <string name="stairs_limit_turn">Rellano</string>
 </resources>

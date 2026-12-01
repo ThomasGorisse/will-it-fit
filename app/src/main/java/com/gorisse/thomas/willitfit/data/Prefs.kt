@@ -8,6 +8,7 @@ import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
+import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Hall
 import com.gorisse.thomas.willitfit.fit.LengthUnit
@@ -87,6 +88,25 @@ class Prefs(context: Context) : CheckStore {
         }
         set(h) = p.edit().putFloat("hall_w", h.widthCm).putFloat("hall_t", h.turnWidthCm)
             .putFloat("hall_c", h.ceilingCm).apply()
+
+    override var stairsSelected: Boolean
+        get() = p.getBoolean("stairs_selected", false)
+        set(value) = p.edit { putBoolean("stairs_selected", value) }
+
+    val stairsTyped: Boolean get() = p.contains("stairs_w")
+
+    override var stairs: Stairs
+        get() {
+            val t = Stairs.typicalFor(unit)
+            return Stairs(p.getFloat("stairs_w", t.widthCm), p.getFloat("stairs_h", t.headroomCm),
+                p.getFloat("stairs_r", t.riseCm), p.getFloat("stairs_g", t.goingCm),
+                p.getBoolean("stairs_turn", false)).takeIf { it.isValid } ?: t
+        }
+        set(value) = p.edit {
+            putFloat("stairs_w", value.widthCm); putFloat("stairs_h", value.headroomCm)
+            putFloat("stairs_r", value.riseCm); putFloat("stairs_g", value.goingCm)
+            putBoolean("stairs_turn", value.turn)
+        }
 
     override var liftSelected: Boolean
         get() = p.getBoolean("lift_selected", false)

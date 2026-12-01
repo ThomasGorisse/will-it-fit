@@ -99,4 +99,23 @@ class SharedCheckTest {
             assertNull(it, SharedCheck.parse(it))
         }
     }
+
+    @Test fun stairsLinkRoundTripsBothLandingsAndUnits() {
+        for (unit in LengthUnit.entries) for (turn in listOf(false, true)) {
+            val stairs = Stairs.typicalFor(unit).copy(turn = turn)
+            val check = SharedCheck(Dimensions(60f, 60f, 85f), Space.STAIRS, stairs = stairs, unit = unit)
+            val parsed = SharedCheck.parse(check.query())!!
+            assertEquals(Space.STAIRS, parsed.space)
+            assertEquals(unit, parsed.unit)
+            assertEquals(turn, parsed.stairs!!.turn)
+            assertEquals(stairs.widthCm, parsed.stairs.widthCm, 0.06f)
+            assertEquals(stairs.headroomCm, parsed.stairs.headroomCm, 0.06f)
+            assertEquals(stairs.riseCm, parsed.stairs.riseCm, 0.06f)
+            assertEquals(stairs.goingCm, parsed.stairs.goingCm, 0.06f)
+        }
+        for (bad in listOf("80x200x18x25x2", "80x200x9x25x0", "NaNx200x18x25x0", "80x200x18x25")) {
+            assertEquals(null, SharedCheck.parse("o=60x60x85&stairs=$bad")!!.space)
+        }
+    }
+
 }

@@ -5,10 +5,10 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** The space a check was about. */
-enum class Space(val key: String) { DOOR("door"), BOOT("boot"), HALL("hall"), LIFT("lift") }
+enum class Space(val key: String) { DOOR("door"), BOOT("boot"), HALL("hall"), LIFT("lift"), STAIRS("stairs") }
 
 /**
- * A check, as a link carries it: the object, and the door, boot, hallway or lift it was checked
+ * A check, as a link carries it: the object, and the door, boot, hallway, lift or stairs it was checked
  * against. Sizes travel in centimetres to the tenth; the receiver reads them in their own unit.
  * [unit] is the sender's, only for the web page that shows the sizes as they were typed.
  *
@@ -24,6 +24,7 @@ data class SharedCheck(
     val boot: Boot? = null,
     val hall: Hall? = null,
     val lift: Lift? = null,
+    val stairs: Stairs? = null,
     val unit: LengthUnit = LengthUnit.CM,
 ) {
     /** The sizes as the link carries them, without "#". Keys are short: the link goes into a chat message. */
@@ -38,6 +39,7 @@ data class SharedCheck(
             }
             Space.HALL -> hall?.let { add("hall=" + join(it.widthCm, it.turnWidthCm, it.ceilingCm)) }
             Space.LIFT -> lift?.let { add("lift=" + join(it.doorWidthCm, it.doorHeightCm, it.cabinWidthCm, it.cabinDepthCm, it.cabinHeightCm)) }
+            Space.STAIRS -> stairs?.let { add("stairs=" + join(it.widthCm, it.headroomCm, it.riseCm, it.goingCm, if (it.turn) 1f else 0f)) }
             null -> Unit
         }
         if (unit == LengthUnit.INCH) add("u=in")
@@ -101,6 +103,10 @@ data class SharedCheck(
             numbers(params["lift"], 5)?.let { Lift(it[0], it[1], it[2], it[3], it[4]) }?.takeIf { it.isValid }?.let {
                 return SharedCheck(dims, Space.LIFT, lift = it, unit = unit)
             }
+            numbers(params["stairs"], 5)?.takeIf { it[4] == 0f || it[4] == 1f }
+                ?.let { Stairs(it[0], it[1], it[2], it[3], it[4] == 1f) }?.takeIf { it.isValid }?.let {
+                    return SharedCheck(dims, Space.STAIRS, stairs = it, unit = unit)
+                }
             return SharedCheck(dims, unit = unit)
         }
 

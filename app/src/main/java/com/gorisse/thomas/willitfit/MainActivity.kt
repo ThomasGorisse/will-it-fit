@@ -132,11 +132,13 @@ class MainActivity : ComponentActivity() {
         // A note from the app (News): it opens the screen of what it speaks of.
         val noted = if (savedInstanceState == null) intent.getStringExtra(News.EXTRA_OPEN) else null
         if (linked != null || shortcut != null || incoming != null || noted != null) prefs.onboardingDone = true
+        if (noted in listOf(News.OPEN_DOOR, News.OPEN_TAPE, News.OPEN_BOOT, News.OPEN_HALL, News.OPEN_LIFT, News.OPEN_STAIRS)) prefs.stairsSelected = noted == News.OPEN_STAIRS
         when (noted) {
             News.OPEN_DOOR, News.OPEN_TAPE -> { prefs.liftSelected = false; prefs.carBoot = false; prefs.hallway = false }
             News.OPEN_BOOT -> { prefs.liftSelected = false; prefs.carBoot = true; prefs.hallway = false }
             News.OPEN_HALL -> { prefs.liftSelected = false; prefs.hallway = true }
             News.OPEN_LIFT -> prefs.liftSelected = true
+            News.OPEN_STAIRS -> prefs.liftSelected = false
         }
         if (linked == null && !prefs.referrerRead) {
             referrerPending = true
@@ -269,6 +271,7 @@ class MainActivity : ComponentActivity() {
                     var doorFromMyHome by rememberSaveable { mutableStateOf(false) }
                     /** Space indices stay in Prefs so the check and tape agree. */
                     fun selectSpace(feature: PremiumFeature) {
+                        prefs.stairsSelected = feature == PremiumFeature.STAIRS
                         prefs.liftSelected = feature == PremiumFeature.LIFT
                         prefs.hallway = feature == PremiumFeature.HALL
                         prefs.carBoot = feature == PremiumFeature.BOOT
@@ -317,6 +320,7 @@ class MainActivity : ComponentActivity() {
                         val feature = when (noted) {
                             News.OPEN_HALL -> PremiumFeature.HALL
                             News.OPEN_BOOT -> PremiumFeature.BOOT
+                            News.OPEN_STAIRS -> PremiumFeature.STAIRS
                             News.OPEN_LIFT -> PremiumFeature.LIFT
                             News.OPEN_TAPE -> PremiumFeature.TAPE
                             News.OPEN_MY_HOME -> PremiumFeature.MY_HOME
@@ -430,6 +434,7 @@ class MainActivity : ComponentActivity() {
                                         TapeSet.DOOR -> { door = door.withTape(target, cm); prefs.door = door }
                                         TapeSet.BOOT -> prefs.boot = (shared?.boot ?: prefs.boot).withTape(target, cm)
                                         TapeSet.HALL -> prefs.hall = (shared?.hall ?: prefs.hall).withTape(target, cm)
+                                        TapeSet.STAIRS -> prefs.stairs = (shared?.stairs ?: prefs.stairs).withTape(target, cm)
                                         TapeSet.LIFT -> prefs.lift = (shared?.lift ?: prefs.lift).withTape(target, cm)
                                         TapeSet.OBJECT -> {
                                             dims = dims.withTape(target, cm); if (dims.isValid) prefs.dimensions = dims
@@ -443,8 +448,8 @@ class MainActivity : ComponentActivity() {
                             Route.MY_HOME -> {
                                 var things by remember { mutableStateOf(prefs.myThings) }
                                 MyHomeScreen(
-                                    home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }),
-                                    typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped),
+                                    home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped }),
+                                    typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped, prefs.stairsTyped),
                                     things = things,
                                     current = dims,
                                     unit = unit,
@@ -463,9 +468,10 @@ class MainActivity : ComponentActivity() {
                                         }
                                     },
                                     onSpace = { space ->
-                                        val saved = when (space) { 1 -> prefs.bootTyped; 2 -> prefs.hallTyped; 3 -> prefs.liftTyped; else -> prefs.doorTyped }
-                                        val feature = when (space) { 1 -> PremiumFeature.BOOT; 2 -> PremiumFeature.HALL; 3 -> PremiumFeature.LIFT; else -> PremiumFeature.DOOR }
+                                        val saved = when (space) { 1 -> prefs.bootTyped; 2 -> prefs.hallTyped; 3 -> prefs.liftTyped; 4 -> prefs.stairsTyped; else -> prefs.doorTyped }
+                                        val feature = when (space) { 1 -> PremiumFeature.BOOT; 2 -> PremiumFeature.HALL; 3 -> PremiumFeature.LIFT; 4 -> PremiumFeature.STAIRS; else -> PremiumFeature.DOOR }
                                         if (!premium && !saved && space != 0) { requireFeature(feature); return@MyHomeScreen }
+                                        prefs.stairsSelected = space == 4
                                         prefs.liftSelected = space == 3; prefs.carBoot = space == 1; prefs.hallway = space == 2
                                         readOnlyCheck = !premium && saved
                                         doorVerdictSeen = false; doorFromMyHome = true; route = Route.DOOR

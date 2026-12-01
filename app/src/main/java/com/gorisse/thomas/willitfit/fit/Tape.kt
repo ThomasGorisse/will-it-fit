@@ -7,13 +7,14 @@ enum class TapeTarget {
     WIDTH, DEPTH, HEIGHT, DOOR_WIDTH, DOOR_HEIGHT,
     BOOT_OPENING_WIDTH, BOOT_OPENING_HEIGHT, BOOT_LENGTH, BOOT_WIDTH, BOOT_HEIGHT,
     HALL_WIDTH, HALL_TURN_WIDTH, HALL_CEILING,
-    CABIN_WIDTH, CABIN_DEPTH, CABIN_HEIGHT;
+    CABIN_WIDTH, CABIN_DEPTH, CABIN_HEIGHT, STAIRS_WIDTH, STAIRS_HEADROOM;
 
     companion object {
         val OBJECT = listOf(WIDTH, DEPTH, HEIGHT)
         val DOOR = listOf(DOOR_WIDTH, DOOR_HEIGHT)
         val BOOT = listOf(BOOT_OPENING_WIDTH, BOOT_OPENING_HEIGHT, BOOT_LENGTH, BOOT_WIDTH, BOOT_HEIGHT)
         val HALL = listOf(HALL_WIDTH, HALL_TURN_WIDTH, HALL_CEILING)
+        val STAIRS = listOf(STAIRS_WIDTH, STAIRS_HEADROOM)
         val LIFT = listOf(DOOR_WIDTH, DOOR_HEIGHT, CABIN_WIDTH, CABIN_DEPTH, CABIN_HEIGHT)
     }
 }
@@ -21,7 +22,7 @@ enum class TapeTarget {
 /** Saved with the route so rotation keeps the tape's destination. */
 enum class TapeSet(val targets: List<TapeTarget>) {
     OBJECT(TapeTarget.OBJECT), DOOR(TapeTarget.DOOR), BOOT(TapeTarget.BOOT),
-    HALL(TapeTarget.HALL), LIFT(TapeTarget.LIFT),
+    HALL(TapeTarget.HALL), LIFT(TapeTarget.LIFT), STAIRS(TapeTarget.STAIRS),
 }
 
 /** A point in the AR world, in metres. */
@@ -109,4 +110,14 @@ fun projectToView(viewProjection: FloatArray, p: TapePoint, width: Float, height
     val cw = m[3] * p.x + m[7] * p.y + m[11] * p.z + m[15]
     if (cw <= 1e-4f) return null
     return ((cx / cw + 1f) / 2f * width) to ((1f - cy / cw) / 2f * height)
+}
+
+/** Only flight width and vertical headroom are measured with the tape. */
+fun Stairs.withTape(target: TapeTarget, cm: Float): Stairs {
+    if (usableTapeCm(cm) == null) return this
+    return when (target) {
+        TapeTarget.STAIRS_WIDTH -> copy(widthCm = cm)
+        TapeTarget.STAIRS_HEADROOM -> copy(headroomCm = cm)
+        else -> this
+    }
 }
