@@ -1,11 +1,13 @@
 package com.gorisse.thomas.willitfit.ui
 
 import android.app.Activity
+import com.gorisse.thomas.willitfit.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -255,6 +257,23 @@ fun MeasureChip(
                 color = ArOverlay.Content,
                 maxLines = 2,
             )
+        }
+    }
+}
+
+/** Unsupported is permanent: give a way back to the working 3D check, never a retry loop. */
+@Composable
+fun UnsupportedArCard(onBack: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+        OverMediaSurface(modifier = Modifier.padding(24.dp), shape = StudioTokens.Shape.Md, color = ArOverlay.Card) {
+            Column(Modifier.padding(20.dp)) {
+                Text(stringResource(R.string.ar_unsupported_title),
+                    style = StudioTokens.Type.Card)
+                Text(stringResource(R.string.ar_unsupported_detail),
+                    modifier = Modifier.padding(vertical = 12.dp), style = StudioTokens.Type.Body)
+                StudioPrimaryButton(text = stringResource(R.string.ar_back_to_check),
+                    onClick = onBack, containerColor = ArOverlay.Accent, contentColor = ArOverlay.OnAccent)
+            }
         }
     }
 }

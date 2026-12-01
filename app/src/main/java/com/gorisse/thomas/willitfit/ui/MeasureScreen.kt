@@ -70,7 +70,9 @@ import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.fit.projectToView
 import com.gorisse.thomas.willitfit.fit.tapeCm
 import com.gorisse.thomas.willitfit.fit.usableTapeCm
-import io.github.sceneview.ar.ARScene
+import io.github.sceneview.ar.ARSceneView
+import io.github.sceneview.ar.ARCoreAvailability
+import io.github.sceneview.ar.ARCoreAvailabilityOverlay
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
@@ -97,18 +99,34 @@ fun MeasureScreen(
     // No detach on leaving: the AR scene is already closing its session by then, and ARCore
     // forbids touching its anchors once it closes. Closing the session releases them.
 
+    var unavailable by remember { mutableStateOf<ARCoreAvailability?>(null) }
+    var cameraDenied by remember { mutableStateOf(false) }
+    var sessionFailed by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().onSizeChanged { tape.viewSize = it }) {
-        ARScene(
+        ARSceneView(
             modifier = Modifier.fillMaxSize(),
             engine = engine,
             modelLoader = modelLoader,
             materialLoader = materialLoader,
             // The dotted surfaces show where the dot can land.
-            planeRenderer = true,
+            planeRenderer = unavailable == null && !cameraDenied && !sessionFailed,
+            onARCoreAvailability = { unavailable = it },
+            onCameraPermissionStateChanged = { cameraDenied = it != null },
+            onSessionFailed = { sessionFailed = true },
+            onSessionResumed = { sessionFailed = false },
+            arCoreAvailabilityOverlay = { state ->
+                if (state.availability == ARCoreAvailability.Unsupported) UnsupportedArCard(onBack)
+                else ARCoreAvailabilityOverlay(state)
+            },
             sessionConfiguration = { session, config -> configureTape(session, config) },
             onSessionUpdated = { _, frame -> tape.onFrame(frame) },
         )
-        TapeOverlay(tape, unit, targets, onUse, onBack)
+        if (unavailable == null && !cameraDenied && !sessionFailed) {
+            TapeOverlay(tape, unit, targets, onUse, onBack)
+        } else {
+            StatusBarScrim()
+            OverlayBackButton(onClick = onBack, modifier = Modifier.statusBarsPadding().padding(12.dp))
+        }
     }
 }
 

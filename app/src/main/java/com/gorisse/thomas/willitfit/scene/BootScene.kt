@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.scene
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -113,115 +114,119 @@ fun BootScene(
         lightDirection = Direction(-0.55f, -0.7f, -0.45f)
     }
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
-    SceneView(
-        modifier = modifier.onSizeChanged { viewSize = it },
-        environmentLoader = environmentLoader, environment = environment,
-        engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
-        autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
-        mainLightNode = sun,
-        fillLightNode = rememberFillLightNode(engine) {
-            intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
-        },
-    ) {
-        // At night the boot stood as one dark block on a dark floor: the paint and the trim keep
-        // enough light to read as a car, the seal alone stays dark to draw the opening.
-        val carpetColor = if (palette.isNight) Color(0xFF46423E) else Color(0xFF625D57)
-        val trimColor = if (palette.isNight) Color(0xFF403E3B) else Color(0xFF4C4A47)
-        val seatColor = if (palette.isNight) Color(0xFF363431) else Color(0xFF44413E)
-        val bodyColor = if (palette.isNight) Color(0xFF9AA1A6) else Color(0xFFC4CBCF)
-        val sealColor = if (palette.isNight) Color(0xFF191B1D) else Color(0xFF2D3032)
-        val groundColor = palette.ground
-        val carpet = remember(materialLoader) { materialLoader.createColorInstance(carpetColor, roughness = 1f) }
-        val trim = remember(materialLoader) { materialLoader.createColorInstance(trimColor, roughness = 0.85f) }
-        val seats = remember(materialLoader) { materialLoader.createColorInstance(seatColor, roughness = 1f) }
-        val body = remember(materialLoader) { materialLoader.createColorInstance(bodyColor, metallic = 0.45f, roughness = 0.3f) }
-        val seal = remember(materialLoader) { materialLoader.createColorInstance(sealColor, roughness = 0.95f) }
-        val ground = remember(materialLoader) { materialLoader.createColorInstance(groundColor, roughness = 0.95f) }
-        SideEffect {
-            carpet.setColor(carpetColor); trim.setColor(trimColor); seats.setColor(seatColor)
-            body.setColor(bodyColor); seal.setColor(sealColor); ground.setColor(groundColor)
-        }
-        // The floor stays at zero so every verdict orientation rests on the carpet.
-        CubeNode(
-            size = Size(interiorW, 0.04f, l), position = Position(0f, -0.02f, -l / 2f),
-            materialInstance = carpet, apply = { isShadowReceiver = true },
-        )
-        val groundSpan = maxOf(40f, (rear + front + bodyW + up) * 8f)
-        // A wall in the room's colour behind the car fills the view above the ground.
-        val backdrop = remember(materialLoader) { materialLoader.createColorInstance(palette.wall, roughness = 0.95f) }
-        SideEffect { backdrop.setColor(palette.wall) }
-        CubeNode(
-            size = Size(groundSpan, groundSpan / 2f, 0.1f), position = Position(0f, bottom + groundSpan / 4f, -rear - 4f),
-            materialInstance = backdrop, apply = { isShadowCaster = false },
-        )
-        CubeNode(
-            size = Size(groundSpan, 0.04f, groundSpan), position = Position(0f, bottom - 0.02f, -l / 2f),
-            materialInstance = ground, apply = { isShadowReceiver = true; isShadowCaster = false },
-        )
-        // A solid lower body connects the load floor to the ground behind the bumper.
-        CubeNode(size = Size(bodyW, 0.4f, l + 0.18f), position = Position(0f, -0.24f, -l / 2f + 0.05f), materialInstance = body)
-        CubeNode(size = Size(bodyW, 0.08f, 0.24f), position = Position(0f, -0.08f, 0.08f), materialInstance = body)
-        CubeNode(size = Size(ow, 0.025f, 0.18f), position = Position(0f, -0.0125f, 0.055f), materialInstance = trim)
-        val archW = (interiorW - w) / 2f
-        val pillarW = (bodyW - ow) / 2f
-        for (side in listOf(-1f, 1f)) {
+    var objectShown by remember { mutableStateOf(false) }
+    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+        SceneView(
+            modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
+            environmentLoader = environmentLoader, environment = environment,
+            onFrame = onFrame,
+            engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
+            autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
+            mainLightNode = sun,
+            fillLightNode = rememberFillLightNode(engine) {
+                intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
+            },
+        ) {
+            // At night the boot stood as one dark block on a dark floor: the paint and the trim keep
+            // enough light to read as a car, the seal alone stays dark to draw the opening.
+            val carpetColor = if (palette.isNight) Color(0xFF46423E) else Color(0xFF625D57)
+            val trimColor = if (palette.isNight) Color(0xFF403E3B) else Color(0xFF4C4A47)
+            val seatColor = if (palette.isNight) Color(0xFF363431) else Color(0xFF44413E)
+            val bodyColor = if (palette.isNight) Color(0xFF9AA1A6) else Color(0xFFC4CBCF)
+            val sealColor = if (palette.isNight) Color(0xFF191B1D) else Color(0xFF2D3032)
+            val groundColor = palette.ground
+            val carpet = remember(materialLoader) { materialLoader.createColorInstance(carpetColor, roughness = 1f) }
+            val trim = remember(materialLoader) { materialLoader.createColorInstance(trimColor, roughness = 0.85f) }
+            val seats = remember(materialLoader) { materialLoader.createColorInstance(seatColor, roughness = 1f) }
+            val body = remember(materialLoader) { materialLoader.createColorInstance(bodyColor, metallic = 0.45f, roughness = 0.3f) }
+            val seal = remember(materialLoader) { materialLoader.createColorInstance(sealColor, roughness = 0.95f) }
+            val ground = remember(materialLoader) { materialLoader.createColorInstance(groundColor, roughness = 0.95f) }
+            SideEffect {
+                carpet.setColor(carpetColor); trim.setColor(trimColor); seats.setColor(seatColor)
+                body.setColor(bodyColor); seal.setColor(sealColor); ground.setColor(groundColor)
+            }
+            // The floor stays at zero so every verdict orientation rests on the carpet.
             CubeNode(
-                size = Size(0.06f, trimH, l),
-                position = Position(side * (interiorW + 0.06f) / 2f, trimH / 2f, -l / 2f), materialInstance = trim,
+                size = Size(interiorW, 0.04f, l), position = Position(0f, -0.02f, -l / 2f),
+                materialInstance = carpet, apply = { isShadowReceiver = true },
             )
-            // The inner arch faces leave exactly the entered usable width.
+            val groundSpan = maxOf(40f, (rear + front + bodyW + up) * 8f)
+            // A wall in the room's colour behind the car fills the view above the ground.
+            val backdrop = remember(materialLoader) { materialLoader.createColorInstance(palette.wall, roughness = 0.95f) }
+            SideEffect { backdrop.setColor(palette.wall) }
             CubeNode(
-                size = Size(archW, archH, l * 0.55f),
-                position = Position(side * (w + archW) / 2f, archH / 2f, -l * 0.55f), materialInstance = carpet,
+                size = Size(groundSpan, groundSpan / 2f, 0.1f), position = Position(0f, bottom + groundSpan / 4f, -rear - 4f),
+                materialInstance = backdrop, apply = { isShadowCaster = false },
             )
             CubeNode(
-                size = Size(archW * 0.75f, 0.025f, l * 0.43f),
-                position = Position(side * (interiorW / 2f - archW * 0.375f), archH + 0.0125f, -l * 0.55f), materialInstance = trim,
+                size = Size(groundSpan, 0.04f, groundSpan), position = Position(0f, bottom - 0.02f, -l / 2f),
+                materialInstance = ground, apply = { isShadowReceiver = true; isShadowCaster = false },
             )
-            CubeNode(
-                size = Size(pillarW, oh + 0.08f, 0.12f),
-                position = Position(side * (ow + pillarW) / 2f, (oh + 0.08f) / 2f, -0.035f), materialInstance = body,
-            )
-            // Rubber sits outside the clear opening, rather than reducing its dimensions.
-            CubeNode(size = Size(0.018f, oh, 0.025f), position = Position(side * (ow / 2f + 0.009f), oh / 2f, 0.035f), materialInstance = seal)
-            CubeNode(size = Size(0.07f, 0.035f, l), position = Position(side * (interiorW / 2f + 0.01f), trimH, -l / 2f), materialInstance = body)
-        }
-        CubeNode(size = Size(ow, 0.08f, 0.12f), position = Position(0f, oh + 0.04f, -0.035f), materialInstance = body)
-        CubeNode(size = Size(ow, 0.018f, 0.025f), position = Position(0f, oh + 0.009f, 0.035f), materialInstance = seal)
-        // Raised tailgate: hinge above the opening, frame and glass extending toward the viewer.
-        // Keep glass translucent so the hatch does not hide the measured space from above.
-        val glassColor = if (palette.isNight) Color(0x665F8797) else Color(0x667A9CA8)
-        val glass = remember(materialLoader) { materialLoader.createColorInstance(glassColor, roughness = 0.2f) }
-        SideEffect { glass.setColor(glassColor) }
-        Node(position = Position(0f, oh + 0.1f, -0.035f), rotation = Rotation(x = -25f)) {
+            // A solid lower body connects the load floor to the ground behind the bumper.
+            CubeNode(size = Size(bodyW, 0.4f, l + 0.18f), position = Position(0f, -0.24f, -l / 2f + 0.05f), materialInstance = body)
+            CubeNode(size = Size(bodyW, 0.08f, 0.24f), position = Position(0f, -0.08f, 0.08f), materialInstance = body)
+            CubeNode(size = Size(ow, 0.025f, 0.18f), position = Position(0f, -0.0125f, 0.055f), materialInstance = trim)
+            val archW = (interiorW - w) / 2f
+            val pillarW = (bodyW - ow) / 2f
             for (side in listOf(-1f, 1f)) {
-                CubeNode(size = Size(0.055f, 0.035f, hatchLength), position = Position(side * (ow + 0.055f) / 2f, 0f, hatchLength / 2f), materialInstance = body)
+                CubeNode(
+                    size = Size(0.06f, trimH, l),
+                    position = Position(side * (interiorW + 0.06f) / 2f, trimH / 2f, -l / 2f), materialInstance = trim,
+                )
+                // The inner arch faces leave exactly the entered usable width.
+                CubeNode(
+                    size = Size(archW, archH, l * 0.55f),
+                    position = Position(side * (w + archW) / 2f, archH / 2f, -l * 0.55f), materialInstance = carpet,
+                )
+                CubeNode(
+                    size = Size(archW * 0.75f, 0.025f, l * 0.43f),
+                    position = Position(side * (interiorW / 2f - archW * 0.375f), archH + 0.0125f, -l * 0.55f), materialInstance = trim,
+                )
+                CubeNode(
+                    size = Size(pillarW, oh + 0.08f, 0.12f),
+                    position = Position(side * (ow + pillarW) / 2f, (oh + 0.08f) / 2f, -0.035f), materialInstance = body,
+                )
+                // Rubber sits outside the clear opening, rather than reducing its dimensions.
+                CubeNode(size = Size(0.018f, oh, 0.025f), position = Position(side * (ow / 2f + 0.009f), oh / 2f, 0.035f), materialInstance = seal)
+                CubeNode(size = Size(0.07f, 0.035f, l), position = Position(side * (interiorW / 2f + 0.01f), trimH, -l / 2f), materialInstance = body)
             }
-            for (z in listOf(0f, hatchLength)) {
-                CubeNode(size = Size(ow + 0.11f, 0.04f, 0.055f), position = Position(0f, 0f, z), materialInstance = body)
+            CubeNode(size = Size(ow, 0.08f, 0.12f), position = Position(0f, oh + 0.04f, -0.035f), materialInstance = body)
+            CubeNode(size = Size(ow, 0.018f, 0.025f), position = Position(0f, oh + 0.009f, 0.035f), materialInstance = seal)
+            // Raised tailgate: hinge above the opening, frame and glass extending toward the viewer.
+            // Keep glass translucent so the hatch does not hide the measured space from above.
+            val glassColor = if (palette.isNight) Color(0x665F8797) else Color(0x667A9CA8)
+            val glass = remember(materialLoader) { materialLoader.createColorInstance(glassColor, roughness = 0.2f) }
+            SideEffect { glass.setColor(glassColor) }
+            Node(position = Position(0f, oh + 0.1f, -0.035f), rotation = Rotation(x = -25f)) {
+                for (side in listOf(-1f, 1f)) {
+                    CubeNode(size = Size(0.055f, 0.035f, hatchLength), position = Position(side * (ow + 0.055f) / 2f, 0f, hatchLength / 2f), materialInstance = body)
+                }
+                for (z in listOf(0f, hatchLength)) {
+                    CubeNode(size = Size(ow + 0.11f, 0.04f, 0.055f), position = Position(0f, 0f, z), materialInstance = body)
+                }
+                CubeNode(size = Size(ow, 0.012f, hatchLength * 0.75f), position = Position(0f, 0f, hatchLength * 0.48f), materialInstance = glass)
             }
-            CubeNode(size = Size(ow, 0.012f, hatchLength * 0.75f), position = Position(0f, 0f, hatchLength * 0.48f), materialInstance = glass)
-        }
-        // Reclined split seat backs and headrests identify the far end as a car interior.
-        Node(position = Position(0f, 0f, -l - 0.05f), rotation = Rotation(x = if (verdict.rearSeatsDown) -85f else -10f)) {
+            // Reclined split seat backs and headrests identify the far end as a car interior.
+            Node(position = Position(0f, 0f, -l - 0.05f), rotation = Rotation(x = if (verdict.rearSeatsDown) -85f else -10f)) {
+                for (side in listOf(-1f, 1f)) {
+                    CubeNode(size = Size(interiorW / 2f - 0.012f, seatH, 0.08f), position = Position(side * interiorW / 4f, seatH / 2f, 0f), materialInstance = seats)
+                    CubeNode(size = Size(interiorW * 0.22f, 0.14f, 0.09f), position = Position(side * interiorW / 4f, seatH + 0.06f, -0.015f), materialInstance = seats)
+                }
+            }
+            // Shelf edges mark the height without a roof hiding the load from above.
             for (side in listOf(-1f, 1f)) {
-                CubeNode(size = Size(interiorW / 2f - 0.012f, seatH, 0.08f), position = Position(side * interiorW / 4f, seatH / 2f, 0f), materialInstance = seats)
-                CubeNode(size = Size(interiorW * 0.22f, 0.14f, 0.09f), position = Position(side * interiorW / 4f, seatH + 0.06f, -0.015f), materialInstance = seats)
+                CubeNode(size = Size(0.018f, 0.018f, l), position = Position(side * (interiorW / 2f - 0.009f), h + 0.009f, -l / 2f), materialInstance = trim)
             }
-        }
-        // Shelf edges mark the height without a roof hiding the load from above.
-        for (side in listOf(-1f, 1f)) {
-            CubeNode(size = Size(0.018f, 0.018f, l), position = Position(side * (interiorW / 2f - 0.009f), h + 0.009f, -l / 2f), materialInstance = trim)
-        }
-        CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l * 0.12f), materialInstance = trim)
-        CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l + 0.0125f), materialInstance = trim)
-        val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
-        Node(position = if (verdict.fits) Position(0f, up / 2f, -l / 2f) else Position(0f, bottom + up / 2f, outsideZ),
-            rotation = Rotation(y = verdict.angleDeg)) {
-            Node(rotation = outerRotation(verdict.carry)) {
-                Node(rotation = innerRotation(verdict.carry)) {
-                    Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                        Furniture(dims, look, contactShadow = false)
+            CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l * 0.12f), materialInstance = trim)
+            CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l + 0.0125f), materialInstance = trim)
+            val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
+            Node(position = if (verdict.fits) Position(0f, up / 2f, -l / 2f) else Position(0f, bottom + up / 2f, outsideZ),
+                rotation = Rotation(y = verdict.angleDeg)) {
+                Node(rotation = outerRotation(verdict.carry)) {
+                    Node(rotation = innerRotation(verdict.carry)) {
+                        Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
+                            Furniture(dims, look, contactShadow = false, onShown = { objectShown = true })
+                        }
                     }
                 }
             }

@@ -324,7 +324,8 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                 }
                 Spacer(Modifier.height(4.dp))
             }
-            Button(onClick = onNext, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)
+            Button(onClick = onNext, enabled = canContinueOnboarding(step, selectedPreset, spaces),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)
                 .heightIn(min = 52.dp)) { Text(stringResource(R.string.onboarding_next)) }
         }
     }

@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
@@ -62,7 +65,10 @@ fun LengthFields(
                         text = t
                         parseUsableLength(t, unit)?.let { onChange(i, it) }
                     },
-                    label = { Text(label, maxLines = 1) },
+                    label = {
+                        Text(label, maxLines = 1, softWrap = false,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = LocalTextStyle.current.fontSize))
+                    },
                     suffix = { Text(unit.symbol) },
                     singleLine = true,
                     isError = error,
