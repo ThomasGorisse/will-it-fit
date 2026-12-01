@@ -1,6 +1,4 @@
-Nyheter
-• AR: möbler står nu på golvet. Hamnar de på en säng eller ett bord flyttas de ner till golvet, eller så ber appen dig rikta mot golvet.
-• Mitt hem: spara utrymmen och namngivna föremål. Dela en flyttlista: får plats, får precis plats eller får inte plats.
-• Kontrollera hissen: dörr, hisskorg och golvets diagonal.
-• AR-måttband i varje utrymme.
-Allt är gratis. Inga annonser, inget konto, offline.
+• Nytt: går det upp för trappan? Ange bredd, fri höjd och stegmått en gång och se hur det går upp: stående, på sidan eller runt ett vilplan med 90°-sväng.
+• Nu fem passager: dörr, bagageutrymme, hallsväng, hiss och trappa – alla i 3D med den avgörande marginalen.
+• Tydligare svar: utslaget visar vilken sida som tar emot, och 3D-vyn blinkar inte längre svart.
+Gratis, offline, utan reklam eller konto.

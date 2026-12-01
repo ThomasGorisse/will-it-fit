@@ -1,4 +1,4 @@
-• RA: los muebles ahora se colocan en el suelo. Si caen sobre una cama o una mesa, bajan al suelo o la app te pide apuntar al suelo.
-• Comprueba el maletero en 3D con 20 perfiles de vehículos; las medidas reales y estimadas se distinguen claramente.
-• Mira si cabe recto, en diagonal o con los asientos traseros abatidos, y comparte el resultado con un toque.
+• Nuevo: ¿sube por la escalera? Introduce una vez el ancho, la altura libre y el tamaño de los escalones para ver cómo pasa: de pie, de lado o por un descansillo de 90°.
+• Ahora cinco espacios: puerta, maletero, pasillo con giro, ascensor y escalera, cada uno en 3D con el margen decisivo.
+• Respuestas más claras: el veredicto indica qué lado bloquea y la vista 3D ya no parpadea en negro.
 Gratis, sin conexión, sin anuncios ni cuenta.

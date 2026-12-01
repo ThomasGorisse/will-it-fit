@@ -1,6 +1,4 @@
-Nowości
-• AR: meble stoją teraz na podłodze. Gdy trafią na łóżko lub stół, schodzą na podłogę albo aplikacja prosi o wycelowanie w podłogę.
-• Mój dom: zapisuj przestrzenie i przedmioty z nazwami. Udostępnij listę na przeprowadzkę: mieści się, mieści się na styk lub się nie mieści.
-• Sprawdź windę: drzwi, kabinę i przekątną podłogi.
-• Miarka AR w każdej przestrzeni.
-Wszystko bezpłatnie. Bez reklam i konta, offline.
+• Nowość: czy wejdzie po schodach? Wpisz raz szerokość, prześwit nad schodami i wymiary stopni, a zobaczysz, jak wejdzie: pionowo, na boku czy przez spocznik 90°.
+• Teraz pięć przejść: drzwi, bagażnik, zakręt w korytarzu, winda i schody — każde w 3D z decydującym zapasem.
+• Jaśniejsze odpowiedzi: werdykt wskazuje, który bok blokuje, a widok 3D nie miga już na czarno.
+Za darmo, offline, bez reklam i konta.

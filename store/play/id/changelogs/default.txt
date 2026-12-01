@@ -1,6 +1,4 @@
-Yang baru
-• AR: furnitur kini berdiri di lantai. Jika jatuh di kasur atau meja, furnitur turun ke lantai, atau aplikasi meminta Anda mengarahkan ke lantai.
-• Rumah saya: simpan ruang dan benda bernama. Bagikan daftar pindahan: muat, pas-pasan, atau tidak muat.
-• Periksa lift: pintu, kabin, dan diagonal lantai.
-• Meteran AR di setiap ruang.
-Semuanya gratis. Tanpa iklan, tanpa akun, offline.
+• Baru: muat naik tangga? Masukkan sekali lebar, tinggi bebas di atas tangga, dan ukuran anak tangga untuk melihat caranya naik: tegak, miring, atau lewat bordes 90°.
+• Kini lima jalur: pintu, bagasi mobil, belokan lorong, lift, dan tangga—masing-masing dalam 3D dengan celah penentunya.
+• Jawaban lebih jelas: hasilnya menunjukkan sisi mana yang mentok, dan tampilan 3D tidak lagi berkedip hitam.
+Gratis, offline, tanpa iklan atau akun.

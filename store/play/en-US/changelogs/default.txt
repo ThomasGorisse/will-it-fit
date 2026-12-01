@@ -1,4 +1,4 @@
-• AR: furniture now stands on the floor. Set down on a bed or a table, it moves to the floor, or the app asks you to point at it.
-• Check your car's trunk in 3D with 20 vehicle profiles; measured and estimated dimensions are clearly marked.
-• See if it fits straight, diagonally or with the rear seats folded, and share the result in one tap.
+• New: will it go up the stairs? Enter the width, headroom and step size once and see how it goes up: upright, on its side, or round a quarter landing.
+• Five passages now: door, car boot, hallway turn, lift and stairs, each drawn in 3D with the margin that decides.
+• Clearer answers: the verdict says which side stops it, and the 3D view no longer flashes black.
 Free, offline, no ads or account.
