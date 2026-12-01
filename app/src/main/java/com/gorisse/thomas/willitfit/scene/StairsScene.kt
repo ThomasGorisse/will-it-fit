@@ -35,6 +35,7 @@ import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Size
 import io.github.sceneview.rememberCameraManipulator
+import io.github.sceneview.rememberCameraNode
 import io.github.sceneview.rememberEnvironment
 import io.github.sceneview.rememberEnvironmentLoader
 import io.github.sceneview.rememberEngine
@@ -111,6 +112,8 @@ fun StairsScene(
         verticalFovDegrees = verticalFovDegreesForFocalLength(DEFAULT_FOCAL_LENGTH_MM),
         aspect = aspect.toDouble(), widthFill = 0.88f, heightFill = 0.78f,
     )
+    // The tags turn to face this camera.
+    val cameraNode = rememberCameraNode(engine)
     val manipulator = rememberCameraManipulator(
         orbitHomePosition = view?.eye ?: Position(2f, 2f, 3f),
         targetPosition = view?.target ?: bounds.center,
@@ -133,6 +136,7 @@ fun StairsScene(
         environmentLoader = environmentLoader, environment = environment,
         engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
         autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
+        cameraNode = cameraNode,
         mainLightNode = sun,
         fillLightNode = rememberFillLightNode(engine) {
             intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
