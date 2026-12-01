@@ -106,6 +106,7 @@ fun PremiumLock() {
 fun PremiumFeature.headline(): Int = when (this) {
     PremiumFeature.HALL -> R.string.premium_headline_hall
     PremiumFeature.BOOT -> R.string.premium_headline_boot
+    PremiumFeature.STAIRS -> R.string.whats_new_title
     PremiumFeature.LIFT -> R.string.premium_headline_lift
     PremiumFeature.TAPE -> R.string.premium_headline_tape
     PremiumFeature.MY_HOME -> R.string.premium_headline_home

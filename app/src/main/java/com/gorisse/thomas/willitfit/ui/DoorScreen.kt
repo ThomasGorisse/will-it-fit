@@ -36,6 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -77,6 +78,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.Boot
@@ -84,6 +86,10 @@ import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.forVerdict
 import com.gorisse.thomas.willitfit.fit.Lift
+import com.gorisse.thomas.willitfit.fit.StairsLimit
+import com.gorisse.thomas.willitfit.fit.checkStairs
+import com.gorisse.thomas.willitfit.scene.StairsScene
+import androidx.compose.material3.Switch
 import com.gorisse.thomas.willitfit.fit.LiftLimit
 import com.gorisse.thomas.willitfit.fit.checkLift
 import com.gorisse.thomas.willitfit.scene.LiftScene
@@ -152,8 +158,8 @@ fun DoorScreen(
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { Prefs(context) }
-    // Keep the persisted space indices: door 0, boot 1, hallway 2, lift 3.
-    val savedSpace = { if (prefs.liftSelected) 3 else if (prefs.hallway) 2 else if (prefs.carBoot) 1 else 0 }
+    // Keep the persisted space indices: door 0, boot 1, hallway 2, lift 3, stairs 4.
+    val savedSpace = { if (prefs.stairsSelected) 4 else if (prefs.liftSelected) 3 else if (prefs.hallway) 2 else if (prefs.carBoot) 1 else 0 }
     var space by remember { mutableIntStateOf(if (!canUse(PremiumFeature.HALL, premiumState, openedReadOnly)) 0 else savedSpace()) }
     // Play confirms a subscription a moment after the screen opens: until the person picks a
     // segment, the space they were on comes back as soon as access is known.
@@ -162,6 +168,11 @@ fun DoorScreen(
         if (!spacePicked && space == 0 && canUse(PremiumFeature.HALL, premiumState, openedReadOnly)) space = savedSpace()
     }
     val readOnly = (openedReadOnly || space != 0) && !canUse(PremiumFeature.MY_HOME, premiumState)
+    val staircase = space == 4
+    var stairs by remember { mutableStateOf(shared?.stairs ?: prefs.stairs) }
+    var stairsFlightValid by remember(space) { mutableStateOf(true) }
+    var stairsStepValid by remember(space) { mutableStateOf(true) }
+    val stairsVerdict = remember(dims, stairs) { checkStairs(dims, stairs) }
     val elevator = space == 3
     var lift by remember { mutableStateOf(shared?.lift ?: prefs.lift) }
     var liftTyped by remember { mutableStateOf(shared?.lift != null || prefs.liftTyped) }
@@ -181,6 +192,7 @@ fun DoorScreen(
     val bootSheetMaxHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() * 0.62f }
     val hallVerdict = checkHall(dims, hall)
     val verdict = when {
+        staircase -> DoorVerdict(stairsVerdict.fits, stairsVerdict.carry, stairsVerdict.marginCm)
         elevator -> DoorVerdict(liftVerdict.fits, liftVerdict.carry, liftVerdict.marginCm)
         carBoot -> DoorVerdict(bootVerdict.fits, bootVerdict.carry, bootVerdict.marginCm)
         hallway -> DoorVerdict(hallVerdict.fits, hallVerdict.carry, hallVerdict.marginCm)
@@ -193,6 +205,7 @@ fun DoorScreen(
     var doorValid by remember(space) { mutableStateOf(true) }
     val fieldsValid = when {
         carBoot -> openingValid && insideValid && foldedLengthValid && boot.isValid && dims.isValid
+        staircase -> stairsFlightValid && stairsStepValid && stairs.isValid && dims.isValid
         elevator -> openingValid && insideValid
         hallway -> hallValid
         else -> doorValid
@@ -233,7 +246,14 @@ fun DoorScreen(
         else -> answerFor(space, verdict.fits, verdict.isTight)
     }
     val answer = stringResource(answerId)
-    val marginCore = if (elevator) {
+    val marginCore = if (staircase) {
+        if (verdict.fits) stringResource(R.string.stairs_margin_spare, formatMargin(verdict.marginCm, unit))
+        else stringResource(when (stairsVerdict.limit) {
+            StairsLimit.WIDTH -> R.string.stairs_over_width
+            StairsLimit.HEADROOM -> R.string.stairs_over_headroom
+            StairsLimit.TURN -> R.string.stairs_over_turn
+        }, formatMargin(verdict.marginCm, unit))
+    } else if (elevator) {
         if (checkEntry) stringResource(R.string.lift_inside_only)
         else if (verdict.fits) stringResource(R.string.hall_margin_spare, formatMargin(verdict.marginCm, unit), stringResource(liftVerdict.limit.label()))
         else stringResource(R.string.lift_margin_over, formatMargin(verdict.marginCm, unit), stringResource(liftVerdict.limit.label()))
@@ -263,7 +283,9 @@ fun DoorScreen(
         width = "${formatNumber(hall.widthCm, unit)} ${unit.symbol}",
         turnWidth = "${formatNumber(hall.turnWidthCm, unit)} ${unit.symbol}",
     )
-    val doorLine = if (elevator) stringResource(
+    val doorLine = if (staircase) stringResource(R.string.photo_stairs,
+        "${formatNumber(stairs.widthCm, unit)} × ${formatNumber(stairs.headroomCm, unit)} ${unit.symbol}",
+    ) else if (elevator) stringResource(
         R.string.photo_lift,
         "${formatNumber(lift.doorWidthCm, unit)} × ${formatNumber(lift.doorHeightCm, unit)}",
         "${formatNumber(lift.cabinWidthCm, unit)} × ${formatNumber(lift.cabinDepthCm, unit)} × ${formatNumber(lift.cabinHeightCm, unit)} ${unit.symbol}",
@@ -284,6 +306,7 @@ fun DoorScreen(
     val checkLink = {
         when (space) {
             1 -> SharedCheck(dims, Space.BOOT, boot = boot, unit = unit)
+            4 -> SharedCheck(dims, Space.STAIRS, stairs = stairs, unit = unit)
             3 -> SharedCheck(dims, Space.LIFT, lift = lift, unit = unit)
             2 -> SharedCheck(dims, Space.HALL, hall = hall, unit = unit)
             else -> SharedCheck(dims, Space.DOOR, door = door, unit = unit)
@@ -308,7 +331,11 @@ fun DoorScreen(
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
             bottom = (with(density) { sheetPx.toDp() } - 28.dp).coerceAtLeast(0.dp),
         )
-        if (elevator) LiftScene(
+        if (staircase) StairsScene(
+            dims = dims, stairs = stairs, verdict = stairsVerdict, unit = unit,
+            accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
+            modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
+        ) else if (elevator) LiftScene(
             dims = dims, lift = lift, verdict = liftVerdict,
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
@@ -434,11 +461,16 @@ fun DoorScreen(
             Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
                 SheetHandle()
                 Spacer(Modifier.height(10.dp))
-                // Allow large accessibility text to scroll; at 360 dp the compact labels fit together.
-                val windowWidth = LocalWindowInfo.current.containerSize.width
-                val compact = windowWidth <= with(density) { 400.dp.roundToPx() } || density.fontScale > 1f
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp).padding(bottom = 12.dp)) {
-                    listOf(R.string.space_door, if (compact) R.string.space_boot_short else R.string.space_boot, if (compact) R.string.space_hall_short else R.string.space_hall, R.string.space_lift).forEachIndexed { i, label ->
+                // Five passages share the width, each label shrinking to fit its segment (Kofferraum,
+                // Ascenseur at 360 dp). Only large accessibility text scrolls, the chosen one kept in view:
+                // the stairs, fifth, were off screen in French.
+                val scrollTabs = density.fontScale > 1f
+                val tabScroll = rememberScrollState()
+                LaunchedEffect(space, scrollTabs, tabScroll.maxValue) {
+                    if (scrollTabs) tabScroll.animateScrollTo(tabScroll.maxValue * space / 4)
+                }
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().then(if (scrollTabs) Modifier.horizontalScroll(tabScroll) else Modifier).padding(horizontal = 8.dp).padding(bottom = 12.dp)) {
+                    listOf(R.string.space_door, R.string.space_boot_short, R.string.space_hall_short, R.string.space_lift, R.string.space_stairs).forEachIndexed { i, label ->
                         SegmentedButton(
                             selected = space == i,
                             onClick = {
@@ -448,16 +480,21 @@ fun DoorScreen(
                                 }
                                 onSegmentChanged()
                                 space = i; spacePicked = true
+                                prefs.stairsSelected = i == 4
                                 prefs.liftSelected = i == 3
                                 prefs.carBoot = i == 1
                                 prefs.hallway = i == 2
                                 photoFailure = null
                             },
-                            shape = SegmentedButtonDefaults.itemShape(i, 4),
+                            shape = SegmentedButtonDefaults.itemShape(i, 5),
                             colors = studioSegmentedColors(),
                             icon = { if (i != 0 && !canUse(spaceFeature(i), premiumState)) PremiumLock() },
                             contentPadding = PaddingValues(horizontal = 8.dp),
-                            label = { Text(stringResource(label), maxLines = 1, style = MaterialTheme.typography.labelMedium) },
+                            label = {
+                                val style = MaterialTheme.typography.labelMedium
+                                Text(stringResource(label), maxLines = 1, softWrap = false, style = style,
+                                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize))
+                            },
                         )
                     }
                 }
@@ -471,7 +508,7 @@ fun DoorScreen(
                     Spacer(Modifier.height(8.dp))
                     if (!fieldsValid) {
                         Text(
-                            stringResource(when (space) { 3 -> R.string.lift_enter; 1 -> R.string.boot_enter; 2 -> R.string.hall_enter; else -> R.string.door_enter }),
+                            stringResource(when (space) { 4 -> R.string.stairs_enter; 3 -> R.string.lift_enter; 1 -> R.string.boot_enter; 2 -> R.string.hall_enter; else -> R.string.door_enter }),
                             style = MaterialTheme.typography.headlineSmall,
                         )
                     } else AnimatedContent(answerId, label = "verdict") { shownAnswer ->
@@ -514,7 +551,35 @@ fun DoorScreen(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                if (elevator) key(space) {
+                if (staircase) key(space) {
+                    LengthFields(
+                        readOnly = readOnly, onReadOnlyClick = { onRequirePremium(PremiumFeature.STAIRS) },
+                        labels = listOf(stringResource(R.string.stairs_width), stringResource(R.string.stairs_headroom)),
+                        values = listOf(stairs.widthCm, stairs.headroomCm), unit = unit,
+                        onChange = { i, cm ->
+                            stairs = if (i == 0) stairs.copy(widthCm = cm) else stairs.copy(headroomCm = cm)
+                            prefs.stairs = stairs
+                        }, modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { stairsFlightValid = it },
+                    )
+                    LengthFields(
+                        readOnly = readOnly, onReadOnlyClick = { onRequirePremium(PremiumFeature.STAIRS) },
+                        labels = listOf(stringResource(R.string.stairs_rise), stringResource(R.string.stairs_going)),
+                        values = listOf(stairs.riseCm, stairs.goingCm), unit = unit,
+                        onChange = { i, cm ->
+                            stairs = if (i == 0) stairs.copy(riseCm = cm) else stairs.copy(goingCm = cm)
+                            prefs.stairs = stairs
+                        }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onValidChange = { stairsStepValid = it },
+                    )
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.stairs_turn), Modifier.weight(1f))
+                        Switch(checked = stairs.turn, onCheckedChange = {
+                            if (readOnly) onRequirePremium(PremiumFeature.STAIRS)
+                            else { stairs = stairs.copy(turn = it); prefs.stairs = stairs }
+                        })
+                    }
+                    Text(stringResource(R.string.stairs_help), style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
+                } else if (elevator) key(space) {
                     val updateLift: (Lift) -> Unit = { lift = it; prefs.lift = it; liftTyped = true }
                     Text(stringResource(R.string.lift_opening), modifier = Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.titleSmall)
                     LengthFields(
@@ -652,6 +717,7 @@ fun DoorScreen(
                         onMeasure(when (space) {
                             1 -> TapeSet.BOOT
                             2 -> TapeSet.HALL
+                            4 -> TapeSet.STAIRS
                             3 -> TapeSet.LIFT
                             else -> TapeSet.DOOR
                         })
@@ -671,6 +737,7 @@ fun DoorScreen(
                     Text(stringResource(when (space) {
                         1 -> R.string.boot_measure
                         2 -> R.string.hall_measure
+                        4 -> R.string.stairs_measure
                         3 -> R.string.lift_measure
                         else -> R.string.door_measure
                     }))
@@ -730,6 +797,7 @@ private fun BootPreset?.provenanceLabel(): Int = when {
 
 private fun answerFor(space: Int, fits: Boolean, tight: Boolean): Int = when (space) {
     1 -> if (!fits) R.string.boot_no else if (tight) R.string.boot_tight else R.string.boot_yes
+    4 -> if (!fits) R.string.stairs_no else if (tight) R.string.stairs_tight else R.string.stairs_yes
     3 -> if (!fits) R.string.lift_no else if (tight) R.string.lift_tight else R.string.lift_yes
     2 -> if (!fits) R.string.hall_no else if (tight) R.string.hall_tight else R.string.hall_yes
     else -> if (!fits) R.string.door_no else if (tight) R.string.door_tight else R.string.door_yes
@@ -804,6 +872,7 @@ private fun NewsOfferCard(onYes: () -> Unit, onNo: () -> Unit) {
 private fun spaceFeature(index: Int): PremiumFeature = when (index) {
     1 -> PremiumFeature.BOOT
     2 -> PremiumFeature.HALL
+    4 -> PremiumFeature.STAIRS
     3 -> PremiumFeature.LIFT
     else -> PremiumFeature.DOOR
 }

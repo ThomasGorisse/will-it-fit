@@ -17,7 +17,7 @@ const val PREMIUM_ON = false
 enum class PremiumState { FREE, PURCHASED, GRANDFATHERED, UNKNOWN }
 
 /** Only the space checks may be read through a link without an entitlement. */
-enum class PremiumFeature { DOOR, HALL, BOOT, LIFT, TAPE, MY_HOME, ROOM, SHARE, SETTINGS }
+enum class PremiumFeature { DOOR, HALL, BOOT, LIFT, STAIRS, TAPE, MY_HOME, ROOM, SHARE, SETTINGS }
 
 /**
  * Free versions were the only ones in production until this date (UTC); premium ships after it.
@@ -37,7 +37,7 @@ fun grandfatherDecision(firstInstallTime: Long, lastUpdateTime: Long, answers: I
 fun canUse(feature: PremiumFeature, state: PremiumState, openedFromSharedLink: Boolean = false): Boolean =
     state == PremiumState.PURCHASED || state == PremiumState.GRANDFATHERED ||
         feature in setOf(PremiumFeature.DOOR, PremiumFeature.ROOM, PremiumFeature.SHARE, PremiumFeature.SETTINGS) ||
-        openedFromSharedLink && feature in setOf(PremiumFeature.HALL, PremiumFeature.BOOT, PremiumFeature.LIFT)
+        openedFromSharedLink && feature in setOf(PremiumFeature.HALL, PremiumFeature.BOOT, PremiumFeature.LIFT, PremiumFeature.STAIRS)
 
 /** The listing promises a ruler; only spaces with premium checks keep a premium tape. */
 fun canUseTape(set: TapeSet, state: PremiumState): Boolean =

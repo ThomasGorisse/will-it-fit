@@ -54,4 +54,15 @@ class MovingDayShareTest {
         )
         assertTrue(text.startsWith("Carton — 10 × 20 × 30 in · porte ✓ +2 in · virage ✗ −1 in · coffre ✓ +0 in"))
     }
+
+    @Test fun measuredStairsAppearInThePersonsUnitAndLocale() {
+        val thing = Thing("Box", Dimensions(40f, 30f, 20f))
+        val measured = row.copy(stairs = Pass(false, false, -5.08f))
+        val text = movingDayChecklist(listOf(thing to measured), LengthUnit.INCH,
+            "porte", "virage", "coffre", false, stairs = "escalier")
+        assertTrue(text.contains("escalier ✗ −2 in"))
+        assertTrue(!movingDayChecklist(listOf(thing to row), LengthUnit.CM,
+            "porte", "virage", "coffre", false, stairs = "escalier").contains("escalier"))
+    }
+
 }

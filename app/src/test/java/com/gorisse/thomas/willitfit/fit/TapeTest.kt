@@ -130,4 +130,15 @@ class TapeTest {
         assertEquals(500f, ur.second, 1e-3f)
         assertNull(projectToView(m, TapePoint(0f, 0f, 1f), 1000f, 2000f))
     }
+
+    @Test fun stairsTapeOnlyChangesWidthAndVerticalHeadroom() {
+        val stairs = Stairs.TYPICAL
+        assertEquals(listOf(TapeTarget.STAIRS_WIDTH, TapeTarget.STAIRS_HEADROOM), TapeSet.STAIRS.targets)
+        assertEquals(stairs.copy(widthCm = 95f), stairs.withTape(TapeTarget.STAIRS_WIDTH, 95f))
+        assertEquals(stairs.copy(headroomCm = 210f), stairs.withTape(TapeTarget.STAIRS_HEADROOM, 210f))
+        assertEquals(stairs, stairs.withTape(TapeTarget.HEIGHT, 210f))
+        assertEquals(stairs, stairs.withTape(TapeTarget.STAIRS_WIDTH, Float.NaN))
+        assertEquals(stairs, stairs.withTape(TapeTarget.STAIRS_HEADROOM, 0f))
+    }
+
 }

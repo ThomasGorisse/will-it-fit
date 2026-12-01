@@ -63,4 +63,18 @@ class MovingDayTest {
         )
         assertEquals(emptyList<Pair<String, MovingDayRow>>(), orderMovingDay<String>(emptyList(), bootTyped = false))
     }
+
+    @Test fun onlyMeasuredStairsCountAndTheirOwnCheckDeterminesTheResult() {
+        val obj = Dimensions(60f, 60f, 85f)
+        val unmeasured = movingDay(obj, home)
+        assertEquals(null, unmeasured.stairs)
+        val stairs = Stairs.TYPICAL.copy(widthCm = 50f)
+        val blocked = movingDay(obj, home.copy(stairs = stairs))
+        assertFalse(blocked.getsIn)
+        assertEquals(checkStairs(obj, stairs).marginCm, blocked.stairs!!.marginCm, 0.001f)
+        val tight = unmeasured.copy(stairs = Pass(true, true, 1f))
+        assertEquals(listOf("blocked", "tight", "clear"), orderMovingDay(
+            listOf("clear" to unmeasured, "tight" to tight, "blocked" to blocked), false).map { it.first })
+    }
+
 }

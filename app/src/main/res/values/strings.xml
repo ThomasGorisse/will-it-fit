@@ -201,10 +201,10 @@
     <string name="settings_news_body">New checks and tips, twice a month at most.</string>
     <string name="reminder_title">Eyeing a new sofa?</string>
     <string name="reminder_body">Check it fits your door before it\'s delivered.</string>
-    <string name="whats_new_title">New: will it fit in the lift?</string>
-    <string name="whats_new_body">Measure your lift once and see what goes up: standing, on its side or across the floor.</string>
+    <string name="whats_new_title">New: will it go up the stairs?</string>
+    <string name="whats_new_body">Measure your staircase once and see how the sofa goes up: standing, on its side, or round the landing.</string>
     <!-- Which screen the version's note opens: door, boot, hall, tape or home. -->
-    <string name="whats_new_open" translatable="false">lift</string>
+    <string name="whats_new_open" translatable="false">stairs</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">My home</string>
@@ -337,4 +337,22 @@
     <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
     <string name="boot_car_f150">Ford F-150 · bed 5.5 ft (2024)</string>
     <string name="boot_car_van_6m3">6 m³ van · Renault Trafic L1H1 (5.8 m³)</string>
+    <string name="space_stairs">Stairs</string>
+    <string name="stairs_width">Stair width</string>
+    <string name="stairs_headroom">Headroom</string>
+    <string name="stairs_rise">Step height</string>
+    <string name="stairs_going">Step depth</string>
+    <string name="stairs_turn">Turns on a landing</string>
+    <string name="stairs_help">Straight flights and quarter landings. Spiral stairs aren\'t covered.</string>
+    <string name="stairs_enter">Enter the staircase sizes</string>
+    <string name="stairs_yes">Yes, it goes up the stairs</string>
+    <string name="stairs_tight">Yes, but the stairs are tight</string>
+    <string name="stairs_no">No, it won\'t go up the stairs</string>
+    <string name="stairs_margin_spare">%1$s to spare</string>
+    <string name="stairs_over_width">Too wide for the stairs by %1$s</string>
+    <string name="stairs_over_headroom">Hits the ceiling on the slope by %1$s</string>
+    <string name="stairs_over_turn">Can\'t make the turn on the landing (%1$s too long)</string>
+    <string name="stairs_measure">Measure the stairs</string>
+    <string name="photo_stairs">Stairs %1$s</string>
+    <string name="stairs_limit_turn">Landing</string>
 </resources>

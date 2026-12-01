@@ -11,6 +11,11 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
+import kotlinx.coroutines.delay
+import io.github.sceneview.ar.replay.LocalARSessionProbe
+import io.github.sceneview.ar.replay.ARReplayProbe
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Composable
 import android.widget.Toast
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.activity.ComponentActivity
@@ -132,11 +137,13 @@ class MainActivity : ComponentActivity() {
         // A note from the app (News): it opens the screen of what it speaks of.
         val noted = if (savedInstanceState == null) intent.getStringExtra(News.EXTRA_OPEN) else null
         if (linked != null || shortcut != null || incoming != null || noted != null) prefs.onboardingDone = true
+        if (noted in listOf(News.OPEN_DOOR, News.OPEN_TAPE, News.OPEN_BOOT, News.OPEN_HALL, News.OPEN_LIFT, News.OPEN_STAIRS)) prefs.stairsSelected = noted == News.OPEN_STAIRS
         when (noted) {
             News.OPEN_DOOR, News.OPEN_TAPE -> { prefs.liftSelected = false; prefs.carBoot = false; prefs.hallway = false }
             News.OPEN_BOOT -> { prefs.liftSelected = false; prefs.carBoot = true; prefs.hallway = false }
             News.OPEN_HALL -> { prefs.liftSelected = false; prefs.hallway = true }
             News.OPEN_LIFT -> prefs.liftSelected = true
+            News.OPEN_STAIRS -> prefs.liftSelected = false
         }
         if (linked == null && !prefs.referrerRead) {
             referrerPending = true
@@ -149,384 +156,394 @@ class MainActivity : ComponentActivity() {
             intent.sizeShortcutId()?.let { ShortcutManagerCompat.reportShortcutUsed(this, it) }
         }
         publishSizeShortcuts(this, prefs)
+        // Debug only: AR screens replay a recorded ARCore session instead of the camera
+        // (SceneView's replay bench), so placement is tested without a phone in hand.
+        val replay = replayProbe(intent)
         setContent {
-            WillItFitTheme {
-                Surface(color = MaterialTheme.colorScheme.surface) {
-                    val context = LocalContext.current
-                    val arAvailable = remember {
-                        runCatching { !ArCoreApk.getInstance().checkAvailability(context).isUnsupported }.getOrDefault(false)
-                    }
-                    var route by rememberSaveable {
-                        mutableStateOf(
-                            when {
-                                noted == TrialReminder.OPEN_SETTINGS -> Route.SETTINGS
-                                shortcut != null || linked?.space != null || noted == News.OPEN_DOOR -> Route.DOOR
-                                linked != null || incoming != null || noted != null -> Route.HOME
-                                !prefs.onboardingDone && !early -> Route.START
-                                else -> Route.HOME
-                            },
-                        )
-                    }
-                    val premiumState by billing.state.collectAsStateWithLifecycle()
-                    val plans by billing.plans.collectAsStateWithLifecycle()
-                    val billingAvailable by billing.available.collectAsStateWithLifecycle()
-                    val locale = LocalConfiguration.current.locales[0]
-                    val offerPlans = if (BuildConfig.DEBUG && qaPlans) samplePremiumPlans(locale)
-                        else plans.map { it.toUi(locale) }
-                    val premium = canUse(PremiumFeature.MY_HOME, premiumState)
-                    var paywall by rememberSaveable { mutableStateOf<PremiumFeature?>(null) }
-                    var onboardingOffer by rememberSaveable { mutableStateOf(false) }
-                    var readOnlyCheck by rememberSaveable { mutableStateOf(linked != null) }
-                    var doorRevision by rememberSaveable { mutableStateOf(0) }
-                    var selectedPreset by rememberSaveable { mutableStateOf(prefs.dimensions.presetId) }
-                    var chosenSpaces by rememberSaveable { mutableStateOf(prefs.onboardingSpaces.ifEmpty { setOf("DOOR") }.toList()) }
-                    LaunchedEffect(referrerPending) {
-                        if (route == Route.START && !referrerPending && referredCheck == null) {
+            replay?.let { ReplayVerdictLog(it) }
+            CompositionLocalProvider(LocalARSessionProbe provides replay) {
+                WillItFitTheme {
+                    Surface(color = MaterialTheme.colorScheme.surface) {
+                        val context = LocalContext.current
+                        val arAvailable = remember {
+                            runCatching { !ArCoreApk.getInstance().checkAvailability(context).isUnsupported }.getOrDefault(false)
+                        }
+                        var route by rememberSaveable {
+                            mutableStateOf(
+                                when {
+                                    noted == TrialReminder.OPEN_SETTINGS -> Route.SETTINGS
+                                    shortcut != null || linked?.space != null || noted == News.OPEN_DOOR -> Route.DOOR
+                                    linked != null || incoming != null || noted != null -> Route.HOME
+                                    !prefs.onboardingDone && !early -> Route.START
+                                    else -> Route.HOME
+                                },
+                            )
+                        }
+                        val premiumState by billing.state.collectAsStateWithLifecycle()
+                        val plans by billing.plans.collectAsStateWithLifecycle()
+                        val billingAvailable by billing.available.collectAsStateWithLifecycle()
+                        val locale = LocalConfiguration.current.locales[0]
+                        val offerPlans = if (BuildConfig.DEBUG && qaPlans) samplePremiumPlans(locale)
+                            else plans.map { it.toUi(locale) }
+                        val premium = canUse(PremiumFeature.MY_HOME, premiumState)
+                        var paywall by rememberSaveable { mutableStateOf<PremiumFeature?>(null) }
+                        var onboardingOffer by rememberSaveable { mutableStateOf(false) }
+                        var readOnlyCheck by rememberSaveable { mutableStateOf(linked != null) }
+                        var doorRevision by rememberSaveable { mutableStateOf(0) }
+                        var selectedPreset by rememberSaveable { mutableStateOf(prefs.dimensions.presetId) }
+                        var chosenSpaces by rememberSaveable { mutableStateOf(prefs.onboardingSpaces.ifEmpty { setOf("DOOR") }.toList()) }
+                        LaunchedEffect(referrerPending) {
+                            if (route == Route.START && !referrerPending && referredCheck == null) {
+                                prefs.onboardingDone = true
+                                route = Route.ONBOARD_OBJECT
+                            }
+                        }
+                        var photoPath by rememberSaveable { mutableStateOf<String?>(null) }
+                        var recentSizes by remember { mutableStateOf(prefs.recentSizes) }
+                        var dims by remember { mutableStateOf(prefs.dimensions) }
+                        // A shared check shows the sender's space until the person leaves it; the
+                        // query survives a recreation, the saved home is never written from it.
+                        var sharedQuery by rememberSaveable { mutableStateOf(linked?.query()) }
+                        val shared = remember(sharedQuery) { sharedQuery?.let { SharedCheck.parse(it) } }
+                        var door by remember { mutableStateOf(shared?.door ?: prefs.door) }
+                        var unit by remember { mutableStateOf(prefs.unit) }
+                        LaunchedEffect(Unit) {
+                            if (linked != null) Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
+                        }
+                        // Installed from a shared link: the first launch opens the check it carried,
+                        // unless the person already went somewhere.
+                        LaunchedEffect(referredCheck) {
+                            val check = referredCheck ?: return@LaunchedEffect
+                            referredCheck = null
+                            if (route !in setOf(Route.HOME, Route.START, Route.ONBOARD_OBJECT, Route.ONBOARD_SPACES)) return@LaunchedEffect
                             prefs.onboardingDone = true
-                            route = Route.ONBOARD_OBJECT
+                            paywall = null
+                            readOnlyCheck = true
+                            prefs.takeCheck(check)
+                            sharedQuery = check.query()
+                            dims = prefs.dimensions; door = check.door ?: prefs.door
+                            route = if (check.space != null) Route.DOOR else Route.HOME
+                            Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
                         }
-                    }
-                    var photoPath by rememberSaveable { mutableStateOf<String?>(null) }
-                    var recentSizes by remember { mutableStateOf(prefs.recentSizes) }
-                    var dims by remember { mutableStateOf(prefs.dimensions) }
-                    // A shared check shows the sender's space until the person leaves it; the
-                    // query survives a recreation, the saved home is never written from it.
-                    var sharedQuery by rememberSaveable { mutableStateOf(linked?.query()) }
-                    val shared = remember(sharedQuery) { sharedQuery?.let { SharedCheck.parse(it) } }
-                    var door by remember { mutableStateOf(shared?.door ?: prefs.door) }
-                    var unit by remember { mutableStateOf(prefs.unit) }
-                    LaunchedEffect(Unit) {
-                        if (linked != null) Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
-                    }
-                    // Installed from a shared link: the first launch opens the check it carried,
-                    // unless the person already went somewhere.
-                    LaunchedEffect(referredCheck) {
-                        val check = referredCheck ?: return@LaunchedEffect
-                        referredCheck = null
-                        if (route !in setOf(Route.HOME, Route.START, Route.ONBOARD_OBJECT, Route.ONBOARD_SPACES)) return@LaunchedEffect
-                        prefs.onboardingDone = true
-                        paywall = null
-                        readOnlyCheck = true
-                        prefs.takeCheck(check)
-                        sharedQuery = check.query()
-                        dims = prefs.dimensions; door = check.door ?: prefs.door
-                        route = if (check.space != null) Route.DOOR else Route.HOME
-                        Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
-                    }
-                    LaunchedEffect(Unit) {
-                        if (incoming == null) return@LaunchedEffect
-                        // Text from anywhere: a text it cannot read finds nothing, never closes the app.
-                        val found = runCatching { sizesFromText(incoming, unit) }.getOrNull()
-                        val message = if (found == null) {
-                            getString(R.string.text_sizes_none)
-                        } else {
-                            dims = found.applyTo(dims)
-                            if (dims.isValid) prefs.dimensions = dims
-                            getString(R.string.text_sizes_found, formatDimensions(dims, unit))
-                        }
-                        Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
-                    }
-                    // An answer is an AR photo taken or a door verdict seen. Back home after the
-                    // second one is a pause after something that worked: Play's rating sheet is
-                    // asked for then, and once more much later (ReviewPolicy).
-                    var lastRoute by rememberSaveable { mutableStateOf(route) }
-                    var doorVerdictSeen by rememberSaveable { mutableStateOf(false) }
-                    LaunchedEffect(route) {
-                        // Same route again: the activity was recreated (rotation), nothing happened.
-                        if (route == lastRoute) return@LaunchedEffect
-                        // A verdict seen counts on the way back, whether to home or to My home that opened it.
-                        val backFromVerdict = (route == Route.HOME || route == Route.MY_HOME) && lastRoute == Route.DOOR && doorVerdictSeen
-                        if (route == Route.RESULT || backFromVerdict) {
-                            prefs.answers += 1
-                            recentSizes = RecentSizes.add(recentSizes, dims)
-                            prefs.recentSizes = recentSizes
-                            publishSizeShortcuts(this@MainActivity, prefs)
-                        }
-                        if (route == Route.HOME && !reviewInFlight && ReviewPolicy.shouldAsk(prefs.review, System.currentTimeMillis())) {
-                            reviewInFlight = true
-                            askForRating(this@MainActivity) { ran ->
-                                reviewInFlight = false
-                                // Counted only once Play's flow ran to its end, not when asked.
-                                if (ran) prefs.review = ReviewPolicy.requested(prefs.review, System.currentTimeMillis())
+                        LaunchedEffect(Unit) {
+                            if (incoming == null) return@LaunchedEffect
+                            // Text from anywhere: a text it cannot read finds nothing, never closes the app.
+                            val found = runCatching { sizesFromText(incoming, unit) }.getOrNull()
+                            val message = if (found == null) {
+                                getString(R.string.text_sizes_none)
+                            } else {
+                                dims = found.applyTo(dims)
+                                if (dims.isValid) prefs.dimensions = dims
+                                getString(R.string.text_sizes_found, formatDimensions(dims, unit))
                             }
+                            Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
                         }
-                        lastRoute = route
-                    }
-                    // News and tips, as Settings shows it: on, and let through by Android.
-                    var newsOn by remember { mutableStateOf(News.allowed(this@MainActivity, prefs)) }
-                    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                        // Refused before: Android no longer asks, its settings are where it comes back.
-                        if (!granted) openNotificationSettings()
-                        newsOn = News.allowed(this@MainActivity, prefs)
-                    }
-                    LifecycleResumeEffect(Unit) {
-                        newsOn = News.allowed(this@MainActivity, prefs)
-                        onPauseOrDispose { }
-                    }
-                    // Which sizes the tape fills, kept across rotation; a tape note measures the door.
-                    var measureSet by rememberSaveable { mutableStateOf(if (noted == News.OPEN_TAPE) TapeSet.DOOR else TapeSet.OBJECT) }
-                    // A space opened from My home goes back there.
-                    var doorFromMyHome by rememberSaveable { mutableStateOf(false) }
-                    /** Space indices stay in Prefs so the check and tape agree. */
-                    fun selectSpace(feature: PremiumFeature) {
-                        prefs.liftSelected = feature == PremiumFeature.LIFT
-                        prefs.hallway = feature == PremiumFeature.HALL
-                        prefs.carBoot = feature == PremiumFeature.BOOT
-                    }
-                    /** A purchase continues the feature that opened the offer. */
-                    fun openFeature(feature: PremiumFeature) {
-                        when (feature) {
-                            PremiumFeature.TAPE -> route = if (arAvailable) Route.MEASURE else Route.HOME
-                            PremiumFeature.MY_HOME -> route = Route.MY_HOME
-                            else -> {
-                                selectSpace(feature); doorRevision++; readOnlyCheck = false
-                                doorVerdictSeen = false; route = Route.DOOR
+                        // An answer is an AR photo taken or a door verdict seen. Back home after the
+                        // second one is a pause after something that worked: Play's rating sheet is
+                        // asked for then, and once more much later (ReviewPolicy).
+                        var lastRoute by rememberSaveable { mutableStateOf(route) }
+                        var doorVerdictSeen by rememberSaveable { mutableStateOf(false) }
+                        LaunchedEffect(route) {
+                            // Same route again: the activity was recreated (rotation), nothing happened.
+                            if (route == lastRoute) return@LaunchedEffect
+                            // A verdict seen counts on the way back, whether to home or to My home that opened it.
+                            val backFromVerdict = (route == Route.HOME || route == Route.MY_HOME) && lastRoute == Route.DOOR && doorVerdictSeen
+                            if (route == Route.RESULT || backFromVerdict) {
+                                prefs.answers += 1
+                                recentSizes = RecentSizes.add(recentSizes, dims)
+                                prefs.recentSizes = recentSizes
+                                publishSizeShortcuts(this@MainActivity, prefs)
                             }
-                        }
-                    }
-                    /** Only a deliberate premium action opens an offer after welcome. */
-                    fun requireFeature(feature: PremiumFeature) {
-                        if (feature == PremiumFeature.TAPE && premiumState == PremiumState.UNKNOWN) {
-                            // Wait on the tape route for Play instead of flashing an offer.
-                            openFeature(feature)
-                        } else if (if (feature == PremiumFeature.TAPE) canUseTape(measureSet, premiumState)
-                            else canUse(feature, premiumState)) openFeature(feature) else {
-                            onboardingOffer = false; paywall = feature
-                        }
-                    }
-                    /** Closing or skipping welcome always gives the door answer first. */
-                    fun finishWelcome() {
-                        prefs.onboardingDone = true
-                        selectSpace(PremiumFeature.DOOR)
-                        readOnlyCheck = false; doorFromMyHome = false; doorRevision++
-                        route = Route.DOOR
-                    }
-                    /** Back and the visible close button do exactly the same thing. */
-                    fun closeOffer() {
-                        paywall = null
-                        if (onboardingOffer) { onboardingOffer = false; finishWelcome() }
-                    }
-                    LaunchedEffect(premiumState) {
-                        if (premium && paywall != null) {
-                            val feature = paywall ?: return@LaunchedEffect
-                            paywall = null; onboardingOffer = false; prefs.onboardingDone = true
-                            openFeature(feature)
-                        }
-                    }
-                    LaunchedEffect(Unit) {
-                        val feature = when (noted) {
-                            News.OPEN_HALL -> PremiumFeature.HALL
-                            News.OPEN_BOOT -> PremiumFeature.BOOT
-                            News.OPEN_LIFT -> PremiumFeature.LIFT
-                            News.OPEN_TAPE -> PremiumFeature.TAPE
-                            News.OPEN_MY_HOME -> PremiumFeature.MY_HOME
-                            else -> null
-                        }
-                        if (feature != null) requireFeature(feature)
-                    }
-                    LaunchedEffect(route) {
-                        if (sharedQuery != null && route != Route.DOOR && route != Route.MEASURE) {
-                            sharedQuery = null; door = prefs.door
-                        }
-                    }
-                    BackHandler(enabled = route != Route.HOME && paywall == null) {
-                        if (route == Route.ONBOARD_OBJECT || route == Route.ONBOARD_SPACES || route == Route.START) {
-                            if (route == Route.ONBOARD_SPACES) route = Route.ONBOARD_OBJECT else finishWelcome()
-                            return@BackHandler
-                        }
-                        route = when {
-                            route == Route.RESULT -> Route.AR
-                            route == Route.MEASURE && measureSet != TapeSet.OBJECT -> Route.DOOR
-                            route == Route.DOOR && doorFromMyHome -> Route.MY_HOME
-                            else -> Route.HOME
-                        }
-                    }
-                    // No cross-fade: two scenes (or a scene and the AR camera) never run at once.
-                    if (paywall == null) run {
-                        when (route) {
-                            Route.START -> Unit
-                            Route.ONBOARD_OBJECT, Route.ONBOARD_SPACES -> OnboardingScreen(
-                                step = if (route == Route.ONBOARD_OBJECT) 1 else 2,
-                                selectedPreset = selectedPreset, spaces = chosenSpaces.toSet(),
-                                onPreset = { preset ->
-                                    selectedPreset = preset?.id
-                                    dims = preset?.dimensionsIn(unit) ?: dims.copy(source = DimensionSource.TYPED, presetId = null)
-                                    prefs.dimensions = dims
-                                },
-                                onSpaces = { chosenSpaces = it.toList(); prefs.onboardingSpaces = it },
-                                onNext = {
-                                    if (route == Route.ONBOARD_OBJECT) route = Route.ONBOARD_SPACES else {
-                                        prefs.onboardingDone = true
-                                        val feature = chosenSpaces.firstNotNullOfOrNull { name ->
-                                            PremiumFeature.entries.firstOrNull { it.name == name && it != PremiumFeature.DOOR }
-                                        } ?: PremiumFeature.DOOR
-                                        if (premium) openFeature(feature) else { onboardingOffer = true; paywall = feature }
-                                    }
-                                },
-                                onSkip = { finishWelcome() },
-                                onBack = { if (route == Route.ONBOARD_SPACES) route = Route.ONBOARD_OBJECT else finishWelcome() },
-                            )
-                            Route.HOME -> HomeScreen(
-                                dims = dims, unit = unit, arAvailable = arAvailable, recentSizes = recentSizes, premium = premium,
-                                onDims = { dims = it; if (it.isValid) prefs.dimensions = it },
-                                onAr = { route = Route.AR },
-                                onDoor = {
-                                    readOnlyCheck = false; doorVerdictSeen = false; doorFromMyHome = false
-                                    if (!premium) selectSpace(PremiumFeature.DOOR)
-                                    route = Route.DOOR
-                                },
-                                onSettings = { route = Route.SETTINGS },
-                                onMyHome = {
-                                    if (premium || prefs.hadPremium || prefs.myThings.isNotEmpty()) route = Route.MY_HOME
-                                    else requireFeature(PremiumFeature.MY_HOME)
-                                },
-                                onMeasure = {
-                                    measureSet = TapeSet.OBJECT
-                                    if (canUseTape(measureSet, premiumState)) openFeature(PremiumFeature.TAPE)
-                                    else requireFeature(PremiumFeature.TAPE)
-                                },
-                            )
-                            Route.AR -> Palette2026Theme { ArScreen(
-                                dims = dims, unit = unit,
-                                onBack = { route = Route.HOME },
-                                onPhoto = { photoPath = it.path; route = Route.RESULT },
-                            ) }
-                            Route.RESULT -> photoPath?.let { File(it) }?.takeIf { it.exists() }?.let { file ->
-                                ResultScreen(file, dims, unit, onBack = { route = Route.HOME }, onRetake = { route = Route.AR })
-                            } ?: LaunchedEffect(Unit) { route = Route.HOME }
-                            Route.DOOR -> key(doorRevision) { Palette2026Theme { DoorScreen(
-                                dims = dims, door = door, unit = unit,
-                                onDoor = { door = it; if (it.isValid) prefs.door = it },
-                                onVerdictShown = { doorVerdictSeen = true },
-                                onBack = { route = if (doorFromMyHome) Route.MY_HOME else Route.HOME },
-                                onEditObject = { route = Route.HOME },
-                                arAvailable = arAvailable,
-                                onMeasure = {
-                                    measureSet = it
-                                    if (canUseTape(measureSet, premiumState)) openFeature(PremiumFeature.TAPE)
-                                    else requireFeature(PremiumFeature.TAPE)
-                                },
-                                premiumState = premiumState, openedReadOnly = readOnlyCheck, shared = shared,
-                                onRequirePremium = { requireFeature(it) },
-                                onSegmentChanged = { readOnlyCheck = false },
-                            ) } }
-                            Route.MEASURE -> if (!canUseTape(measureSet, premiumState)) {
-                                // Play answers a moment after a recreation: a subscriber back on the tape
-                                // waits for that answer here, and only a confirmed free state leaves.
-                                LaunchedEffect(measureSet, premiumState) {
-                                    if (premiumState != PremiumState.FREE) return@LaunchedEffect
-                                    route = Route.HOME
-                                    requireFeature(PremiumFeature.TAPE)
+                            if (route == Route.HOME && !reviewInFlight && ReviewPolicy.shouldAsk(prefs.review, System.currentTimeMillis())) {
+                                reviewInFlight = true
+                                askForRating(this@MainActivity) { ran ->
+                                    reviewInFlight = false
+                                    // Counted only once Play's flow ran to its end, not when asked.
+                                    if (ran) prefs.review = ReviewPolicy.requested(prefs.review, System.currentTimeMillis())
                                 }
-                            } else MeasureScreen(
-                                unit = unit,
-                                targets = measureSet.targets,
-                                onUse = { target, cm ->
-                                    if (!canUseTape(measureSet, premiumState)) {
-                                        if (premiumState == PremiumState.FREE) requireFeature(PremiumFeature.TAPE)
-                                        return@MeasureScreen
-                                    }
-                                    when (measureSet) {
-                                        TapeSet.DOOR -> { door = door.withTape(target, cm); prefs.door = door }
-                                        TapeSet.BOOT -> prefs.boot = (shared?.boot ?: prefs.boot).withTape(target, cm)
-                                        TapeSet.HALL -> prefs.hall = (shared?.hall ?: prefs.hall).withTape(target, cm)
-                                        TapeSet.LIFT -> prefs.lift = (shared?.lift ?: prefs.lift).withTape(target, cm)
-                                        TapeSet.OBJECT -> {
-                                            dims = dims.withTape(target, cm); if (dims.isValid) prefs.dimensions = dims
+                            }
+                            lastRoute = route
+                        }
+                        // News and tips, as Settings shows it: on, and let through by Android.
+                        var newsOn by remember { mutableStateOf(News.allowed(this@MainActivity, prefs)) }
+                        val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                            // Refused before: Android no longer asks, its settings are where it comes back.
+                            if (!granted) openNotificationSettings()
+                            newsOn = News.allowed(this@MainActivity, prefs)
+                        }
+                        LifecycleResumeEffect(Unit) {
+                            newsOn = News.allowed(this@MainActivity, prefs)
+                            onPauseOrDispose { }
+                        }
+                        // Which sizes the tape fills, kept across rotation; a tape note measures the door.
+                        var measureSet by rememberSaveable { mutableStateOf(if (noted == News.OPEN_TAPE) TapeSet.DOOR else TapeSet.OBJECT) }
+                        // A space opened from My home goes back there.
+                        var doorFromMyHome by rememberSaveable { mutableStateOf(false) }
+                        /** Space indices stay in Prefs so the check and tape agree. */
+                        fun selectSpace(feature: PremiumFeature) {
+                            prefs.stairsSelected = feature == PremiumFeature.STAIRS
+                            prefs.liftSelected = feature == PremiumFeature.LIFT
+                            prefs.hallway = feature == PremiumFeature.HALL
+                            prefs.carBoot = feature == PremiumFeature.BOOT
+                        }
+                        /** A purchase continues the feature that opened the offer. */
+                        fun openFeature(feature: PremiumFeature) {
+                            when (feature) {
+                                PremiumFeature.TAPE -> route = if (arAvailable) Route.MEASURE else Route.HOME
+                                PremiumFeature.MY_HOME -> route = Route.MY_HOME
+                                else -> {
+                                    selectSpace(feature); doorRevision++; readOnlyCheck = false
+                                    doorVerdictSeen = false; route = Route.DOOR
+                                }
+                            }
+                        }
+                        /** Only a deliberate premium action opens an offer after welcome. */
+                        fun requireFeature(feature: PremiumFeature) {
+                            if (feature == PremiumFeature.TAPE && premiumState == PremiumState.UNKNOWN) {
+                                // Wait on the tape route for Play instead of flashing an offer.
+                                openFeature(feature)
+                            } else if (if (feature == PremiumFeature.TAPE) canUseTape(measureSet, premiumState)
+                                else canUse(feature, premiumState)) openFeature(feature) else {
+                                onboardingOffer = false; paywall = feature
+                            }
+                        }
+                        /** Closing or skipping welcome always gives the door answer first. */
+                        fun finishWelcome() {
+                            prefs.onboardingDone = true
+                            selectSpace(PremiumFeature.DOOR)
+                            readOnlyCheck = false; doorFromMyHome = false; doorRevision++
+                            route = Route.DOOR
+                        }
+                        /** Back and the visible close button do exactly the same thing. */
+                        fun closeOffer() {
+                            paywall = null
+                            if (onboardingOffer) { onboardingOffer = false; finishWelcome() }
+                        }
+                        LaunchedEffect(premiumState) {
+                            if (premium && paywall != null) {
+                                val feature = paywall ?: return@LaunchedEffect
+                                paywall = null; onboardingOffer = false; prefs.onboardingDone = true
+                                openFeature(feature)
+                            }
+                        }
+                        LaunchedEffect(Unit) {
+                            val feature = when (noted) {
+                                News.OPEN_HALL -> PremiumFeature.HALL
+                                News.OPEN_BOOT -> PremiumFeature.BOOT
+                                News.OPEN_STAIRS -> PremiumFeature.STAIRS
+                                News.OPEN_LIFT -> PremiumFeature.LIFT
+                                News.OPEN_TAPE -> PremiumFeature.TAPE
+                                News.OPEN_MY_HOME -> PremiumFeature.MY_HOME
+                                else -> null
+                            }
+                            if (feature != null) requireFeature(feature)
+                        }
+                        LaunchedEffect(route) {
+                            if (sharedQuery != null && route != Route.DOOR && route != Route.MEASURE) {
+                                sharedQuery = null; door = prefs.door
+                            }
+                        }
+                        BackHandler(enabled = route != Route.HOME && paywall == null) {
+                            if (route == Route.ONBOARD_OBJECT || route == Route.ONBOARD_SPACES || route == Route.START) {
+                                if (route == Route.ONBOARD_SPACES) route = Route.ONBOARD_OBJECT else finishWelcome()
+                                return@BackHandler
+                            }
+                            route = when {
+                                route == Route.RESULT -> Route.AR
+                                route == Route.MEASURE && measureSet != TapeSet.OBJECT -> Route.DOOR
+                                route == Route.DOOR && doorFromMyHome -> Route.MY_HOME
+                                else -> Route.HOME
+                            }
+                        }
+                        // No cross-fade: two scenes (or a scene and the AR camera) never run at once.
+                        if (paywall == null) run {
+                            when (route) {
+                                Route.START -> Unit
+                                Route.ONBOARD_OBJECT, Route.ONBOARD_SPACES -> OnboardingScreen(
+                                    step = if (route == Route.ONBOARD_OBJECT) 1 else 2,
+                                    selectedPreset = selectedPreset, spaces = chosenSpaces.toSet(),
+                                    onPreset = { preset ->
+                                        selectedPreset = preset?.id
+                                        dims = preset?.dimensionsIn(unit) ?: dims.copy(source = DimensionSource.TYPED, presetId = null)
+                                        prefs.dimensions = dims
+                                    },
+                                    onSpaces = { chosenSpaces = it.toList(); prefs.onboardingSpaces = it },
+                                    onNext = {
+                                        if (route == Route.ONBOARD_OBJECT) route = Route.ONBOARD_SPACES else {
+                                            prefs.onboardingDone = true
+                                            val feature = chosenSpaces.firstNotNullOfOrNull { name ->
+                                                PremiumFeature.entries.firstOrNull { it.name == name && it != PremiumFeature.DOOR }
+                                            } ?: PremiumFeature.DOOR
+                                            if (premium) openFeature(feature) else { onboardingOffer = true; paywall = feature }
                                         }
+                                    },
+                                    onSkip = { finishWelcome() },
+                                    onBack = { if (route == Route.ONBOARD_SPACES) route = Route.ONBOARD_OBJECT else finishWelcome() },
+                                )
+                                Route.HOME -> HomeScreen(
+                                    dims = dims, unit = unit, arAvailable = arAvailable, recentSizes = recentSizes, premium = premium,
+                                    onDims = { dims = it; if (it.isValid) prefs.dimensions = it },
+                                    onAr = { route = Route.AR },
+                                    onDoor = {
+                                        readOnlyCheck = false; doorVerdictSeen = false; doorFromMyHome = false
+                                        if (!premium) selectSpace(PremiumFeature.DOOR)
+                                        route = Route.DOOR
+                                    },
+                                    onSettings = { route = Route.SETTINGS },
+                                    onMyHome = {
+                                        if (premium || prefs.hadPremium || prefs.myThings.isNotEmpty()) route = Route.MY_HOME
+                                        else requireFeature(PremiumFeature.MY_HOME)
+                                    },
+                                    onMeasure = {
+                                        measureSet = TapeSet.OBJECT
+                                        if (canUseTape(measureSet, premiumState)) openFeature(PremiumFeature.TAPE)
+                                        else requireFeature(PremiumFeature.TAPE)
+                                    },
+                                )
+                                Route.AR -> Palette2026Theme { ArScreen(
+                                    dims = dims, unit = unit,
+                                    onBack = { route = Route.HOME },
+                                    onPhoto = { photoPath = it.path; route = Route.RESULT },
+                                ) }
+                                Route.RESULT -> photoPath?.let { File(it) }?.takeIf { it.exists() }?.let { file ->
+                                    ResultScreen(file, dims, unit, onBack = { route = Route.HOME }, onRetake = { route = Route.AR })
+                                } ?: LaunchedEffect(Unit) { route = Route.HOME }
+                                Route.DOOR -> key(doorRevision) { Palette2026Theme { DoorScreen(
+                                    dims = dims, door = door, unit = unit,
+                                    onDoor = { door = it; if (it.isValid) prefs.door = it },
+                                    onVerdictShown = { doorVerdictSeen = true },
+                                    onBack = { route = if (doorFromMyHome) Route.MY_HOME else Route.HOME },
+                                    onEditObject = { route = Route.HOME },
+                                    arAvailable = arAvailable,
+                                    onMeasure = {
+                                        measureSet = it
+                                        if (canUseTape(measureSet, premiumState)) openFeature(PremiumFeature.TAPE)
+                                        else requireFeature(PremiumFeature.TAPE)
+                                    },
+                                    premiumState = premiumState, openedReadOnly = readOnlyCheck, shared = shared,
+                                    onRequirePremium = { requireFeature(it) },
+                                    onSegmentChanged = { readOnlyCheck = false },
+                                ) } }
+                                Route.MEASURE -> if (!canUseTape(measureSet, premiumState)) {
+                                    // Play answers a moment after a recreation: a subscriber back on the tape
+                                    // waits for that answer here, and only a confirmed free state leaves.
+                                    LaunchedEffect(measureSet, premiumState) {
+                                        if (premiumState != PremiumState.FREE) return@LaunchedEffect
+                                        route = Route.HOME
+                                        requireFeature(PremiumFeature.TAPE)
                                     }
-                                    // Measuring a shown space is making it one's own.
-                                    if (measureSet != TapeSet.OBJECT) sharedQuery = null
-                                },
-                                onBack = { route = if (measureSet != TapeSet.OBJECT) Route.DOOR else Route.HOME },
-                            )
-                            Route.MY_HOME -> {
-                                var things by remember { mutableStateOf(prefs.myThings) }
-                                MyHomeScreen(
-                                    home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }),
-                                    typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped),
-                                    things = things,
-                                    current = dims,
+                                } else MeasureScreen(
                                     unit = unit,
-                                    premium = premium,
-                                    onRequirePremium = { requireFeature(PremiumFeature.MY_HOME) },
-                                    onAdd = { if (premium) { things = MyThings.add(things, it); prefs.myThings = things } },
-                                    onRemove = { if (premium) { things = MyThings.remove(things, it.name); prefs.myThings = things } },
-                                    onRename = { thing, name ->
-                                        if (premium) { things = MyThings.rename(things, thing.name, name); prefs.myThings = things }
+                                    targets = measureSet.targets,
+                                    onUse = { target, cm ->
+                                        if (!canUseTape(measureSet, premiumState)) {
+                                            if (premiumState == PremiumState.FREE) requireFeature(PremiumFeature.TAPE)
+                                            return@MeasureScreen
+                                        }
+                                        when (measureSet) {
+                                            TapeSet.DOOR -> { door = door.withTape(target, cm); prefs.door = door }
+                                            TapeSet.BOOT -> prefs.boot = (shared?.boot ?: prefs.boot).withTape(target, cm)
+                                            TapeSet.HALL -> prefs.hall = (shared?.hall ?: prefs.hall).withTape(target, cm)
+                                            TapeSet.STAIRS -> prefs.stairs = (shared?.stairs ?: prefs.stairs).withTape(target, cm)
+                                            TapeSet.LIFT -> prefs.lift = (shared?.lift ?: prefs.lift).withTape(target, cm)
+                                            TapeSet.OBJECT -> {
+                                                dims = dims.withTape(target, cm); if (dims.isValid) prefs.dimensions = dims
+                                            }
+                                        }
+                                        // Measuring a shown space is making it one's own.
+                                        if (measureSet != TapeSet.OBJECT) sharedQuery = null
                                     },
-                                    onPick = {
-                                        dims = it; prefs.dimensions = it
-                                        if (premium) route = Route.HOME else {
-                                            selectSpace(PremiumFeature.DOOR); readOnlyCheck = true
-                                            doorFromMyHome = true; doorVerdictSeen = false; route = Route.DOOR
+                                    onBack = { route = if (measureSet != TapeSet.OBJECT) Route.DOOR else Route.HOME },
+                                )
+                                Route.MY_HOME -> {
+                                    var things by remember { mutableStateOf(prefs.myThings) }
+                                    MyHomeScreen(
+                                        home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped }),
+                                        typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped, prefs.stairsTyped),
+                                        things = things,
+                                        current = dims,
+                                        unit = unit,
+                                        premium = premium,
+                                        onRequirePremium = { requireFeature(PremiumFeature.MY_HOME) },
+                                        onAdd = { if (premium) { things = MyThings.add(things, it); prefs.myThings = things } },
+                                        onRemove = { if (premium) { things = MyThings.remove(things, it.name); prefs.myThings = things } },
+                                        onRename = { thing, name ->
+                                            if (premium) { things = MyThings.rename(things, thing.name, name); prefs.myThings = things }
+                                        },
+                                        onPick = {
+                                            dims = it; prefs.dimensions = it
+                                            if (premium) route = Route.HOME else {
+                                                selectSpace(PremiumFeature.DOOR); readOnlyCheck = true
+                                                doorFromMyHome = true; doorVerdictSeen = false; route = Route.DOOR
+                                            }
+                                        },
+                                        onSpace = { space ->
+                                            val saved = when (space) { 1 -> prefs.bootTyped; 2 -> prefs.hallTyped; 3 -> prefs.liftTyped; 4 -> prefs.stairsTyped; else -> prefs.doorTyped }
+                                            val feature = when (space) { 1 -> PremiumFeature.BOOT; 2 -> PremiumFeature.HALL; 3 -> PremiumFeature.LIFT; 4 -> PremiumFeature.STAIRS; else -> PremiumFeature.DOOR }
+                                            if (!premium && !saved && space != 0) { requireFeature(feature); return@MyHomeScreen }
+                                            prefs.stairsSelected = space == 4
+                                            prefs.liftSelected = space == 3; prefs.carBoot = space == 1; prefs.hallway = space == 2
+                                            readOnlyCheck = !premium && saved
+                                            doorVerdictSeen = false; doorFromMyHome = true; route = Route.DOOR
+                                        },
+                                        onBack = { route = Route.HOME },
+                                    )
+                                }
+                                Route.SETTINGS -> SettingsScreen(
+                                    unit = unit,
+                                    premiumState = premiumState,
+                                    onPremium = { onboardingOffer = false; paywall = PremiumFeature.DOOR },
+                                    onManagePremium = {
+                                        runCatching { startActivity(Intent(Intent.ACTION_VIEW,
+                                            "https://play.google.com/store/account/subscriptions?sku=${Billing.PRODUCT_ID}&package=$packageName".toUri())) }
+                                    },
+                                    newsOn = newsOn,
+                                    onNews = { on ->
+                                        if (!on) {
+                                            News.turnOff(this@MainActivity); newsOn = false
+                                        } else {
+                                            // The person's yes is kept; Android may still have to let
+                                            // the notes through. The switch shows on once it does
+                                            // (checked again on every return, Android's settings included).
+                                            News.turnOn(this@MainActivity)
+                                            when {
+                                                Build.VERSION.SDK_INT >= 33 && !notificationsGranted() ->
+                                                    askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                                !News.allowed(this@MainActivity) -> openNotificationSettings()
+                                            }
+                                            newsOn = News.allowed(this@MainActivity)
                                         }
                                     },
-                                    onSpace = { space ->
-                                        val saved = when (space) { 1 -> prefs.bootTyped; 2 -> prefs.hallTyped; 3 -> prefs.liftTyped; else -> prefs.doorTyped }
-                                        val feature = when (space) { 1 -> PremiumFeature.BOOT; 2 -> PremiumFeature.HALL; 3 -> PremiumFeature.LIFT; else -> PremiumFeature.DOOR }
-                                        if (!premium && !saved && space != 0) { requireFeature(feature); return@MyHomeScreen }
-                                        prefs.liftSelected = space == 3; prefs.carBoot = space == 1; prefs.hallway = space == 2
-                                        readOnlyCheck = !premium && saved
-                                        doorVerdictSeen = false; doorFromMyHome = true; route = Route.DOOR
+                                    onUnit = { new ->
+                                        // A typical size and the typical door follow the unit, to the
+                                        // whole inch or centimetre; what the person typed stays theirs.
+                                        val preset = Preset.byId(dims.presetId)
+                                        if (dims.source == DimensionSource.PRESET && preset != null) {
+                                            dims = preset.dimensionsIn(new); prefs.dimensions = dims
+                                        }
+                                        // A door never typed in is the default, not a measure: it follows too.
+                                        if (!prefs.doorTyped) door = Door.typicalFor(new)
+                                        unit = new; prefs.unit = new
+                                        publishSizeShortcuts(this@MainActivity, prefs)
                                     },
                                     onBack = { route = Route.HOME },
                                 )
                             }
-                            Route.SETTINGS -> SettingsScreen(
-                                unit = unit,
-                                premiumState = premiumState,
-                                onPremium = { onboardingOffer = false; paywall = PremiumFeature.DOOR },
-                                onManagePremium = {
-                                    runCatching { startActivity(Intent(Intent.ACTION_VIEW,
-                                        "https://play.google.com/store/account/subscriptions?sku=${Billing.PRODUCT_ID}&package=$packageName".toUri())) }
-                                },
-                                newsOn = newsOn,
-                                onNews = { on ->
-                                    if (!on) {
-                                        News.turnOff(this@MainActivity); newsOn = false
-                                    } else {
-                                        // The person's yes is kept; Android may still have to let
-                                        // the notes through. The switch shows on once it does
-                                        // (checked again on every return, Android's settings included).
-                                        News.turnOn(this@MainActivity)
-                                        when {
-                                            Build.VERSION.SDK_INT >= 33 && !notificationsGranted() ->
-                                                askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                            !News.allowed(this@MainActivity) -> openNotificationSettings()
-                                        }
-                                        newsOn = News.allowed(this@MainActivity)
-                                    }
-                                },
-                                onUnit = { new ->
-                                    // A typical size and the typical door follow the unit, to the
-                                    // whole inch or centimetre; what the person typed stays theirs.
-                                    val preset = Preset.byId(dims.presetId)
-                                    if (dims.source == DimensionSource.PRESET && preset != null) {
-                                        dims = preset.dimensionsIn(new); prefs.dimensions = dims
-                                    }
-                                    // A door never typed in is the default, not a measure: it follows too.
-                                    if (!prefs.doorTyped) door = Door.typicalFor(new)
-                                    unit = new; prefs.unit = new
-                                    publishSizeShortcuts(this@MainActivity, prefs)
-                                },
-                                onBack = { route = Route.HOME },
-                            )
                         }
-                    }
-                    paywall?.let { feature ->
-                        Dialog(onDismissRequest = { closeOffer() }, properties = DialogProperties(
-                            usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
-                        )) {
-                            PaywallScreen(feature, offerPlans, billingAvailable || (BuildConfig.DEBUG && qaPlans),
-                                dims = dims, unit = unit, hall = prefs.hall, boot = prefs.boot, lift = prefs.lift,
-                                onClose = { closeOffer() }, onBuy = { chosen ->
-                                    if (BuildConfig.DEBUG && qaPlans) {
-                                        Toast.makeText(this@MainActivity, "QA: no purchase", Toast.LENGTH_SHORT).show()
-                                    } else plans.firstOrNull { it.id == chosen.id }?.let {
-                                        billing.purchase(this@MainActivity, it)
-                                    }
-                                })
+                        paywall?.let { feature ->
+                            Dialog(onDismissRequest = { closeOffer() }, properties = DialogProperties(
+                                usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
+                            )) {
+                                PaywallScreen(feature, offerPlans, billingAvailable || (BuildConfig.DEBUG && qaPlans),
+                                    dims = dims, unit = unit, hall = prefs.hall, boot = prefs.boot, lift = prefs.lift,
+                                    onClose = { closeOffer() }, onBuy = { chosen ->
+                                        if (BuildConfig.DEBUG && qaPlans) {
+                                            Toast.makeText(this@MainActivity, "QA: no purchase", Toast.LENGTH_SHORT).show()
+                                        } else plans.firstOrNull { it.id == chosen.id }?.let {
+                                            billing.purchase(this@MainActivity, it)
+                                        }
+                                    })
+                            }
                         }
                     }
                 }
@@ -624,6 +641,31 @@ private fun askForRating(activity: Activity, onDone: (ran: Boolean) -> Unit) {
         manager.launchReviewFlow(activity, request.result).addOnCompleteListener {
             Log.i("WillItFit", "rating flow done")
             onDone(it.isSuccessful)
+        }
+    }
+}
+
+/**
+ * Debug builds only: `adb shell am start ... --es ar_playback_file <file>` makes every AR scene
+ * replay that recorded session (planes, anchors) instead of the camera. The file must sit in the
+ * app's own external files folder, so no other app can make it open an arbitrary file.
+ */
+private fun Activity.replayProbe(intent: Intent?): ARReplayProbe? {
+    if (!BuildConfig.DEBUG) return null
+    val base = getExternalFilesDir(null)?.canonicalPath ?: return null
+    val file = intent?.getStringExtra("ar_playback_file")?.let(::File) ?: return null
+    if (!file.isFile || !file.canonicalPath.startsWith(base)) return null
+    return ARReplayProbe(file)
+}
+
+/** The replay's progress, once a second, for `adb logcat -s ARReplay`. */
+@Composable
+private fun ReplayVerdictLog(probe: ARReplayProbe) {
+    LaunchedEffect(probe) {
+        while (true) {
+            delay(1_000)
+            val o = probe.observe()
+            Log.i("ARReplay", "frames=${o.frames} plane=${o.firstPlaneFrame} anchors=${o.trackedAnchors} models=${o.visibleModels}")
         }
     }
 }
