@@ -1,6 +1,4 @@
-Nieuw
-• AR: meubels staan nu op de vloer. Komen ze op een bed of tafel terecht, dan gaan ze naar de vloer, of vraagt de app je op de vloer te richten.
-• Mijn huis: bewaar ruimtes en voorwerpen met een naam. Deel een verhuislijst: past, past net of past niet.
-• Controleer de lift: deur, cabine en vloerdiagonaal.
-• AR-meetlint in elke ruimte.
-Alles is gratis. Geen advertenties of account, offline.
+• Nieuw: past het de trap op? Vul één keer breedte, doorloophoogte en afmeting van de treden in en zie hoe het naar boven gaat: rechtop, op zijn kant of via een bordes met kwartslag.
+• Nu vijf doorgangen: deur, kofferbak, gangbocht, lift en trap, elk in 3D met de doorslaggevende speling.
+• Duidelijkere antwoorden: het oordeel laat zien welke zijde blokkeert en de 3D-weergave flitst niet meer zwart.
+Gratis, offline, zonder reclame of account.

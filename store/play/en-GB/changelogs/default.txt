@@ -1,7 +1,4 @@
-What's new
-• AR: furniture now stands on the floor. Set down on a bed or a table, it moves to the floor, or the app asks you to point at it.
-• Lift checks now account for getting through the door. Typed units and shared feet-and-inches measurements are read correctly.
-• My home: save spaces and named things. Share a moving-day list of what fits, barely fits or won't fit.
-• Check the lift: door, cabin and floor diagonal.
-• AR tape in every space.
-Everything is free. No ads, no account, offline.
+• New: will it fit up the stairs? Enter the width, headroom and step size once to see how it goes up: upright, on its side, or round a quarter landing.
+• Five passages now: door, car boot, hallway turn, lift and stairs, each shown in 3D with the margin that decides it.
+• Clearer answers: the verdict shows which side blocks it, and the 3D view no longer flashes black.
+Free, offline, no ads or account.

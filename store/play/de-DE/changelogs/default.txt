@@ -1,4 +1,4 @@
-• AR: Möbel stehen jetzt auf dem Boden. Landen sie auf einem Bett oder Tisch, gehen sie auf den Boden, oder die App bittet dich, auf den Boden zu zielen.
-• Kofferraum in 3D prüfen: 20 Fahrzeugprofile, gemessene und geschätzte Maße klar gekennzeichnet.
-• Sehen, ob es gerade, diagonal oder mit umgeklappten Rücksitzen passt, und das Ergebnis mit einem Tippen teilen.
-Kostenlos, offline, ohne Werbung oder Konto.
+• Neu: Passt es die Treppe hoch? Gib einmal Breite, Kopffreiheit und Stufenmaße ein und sieh, wie es hochgeht: aufrecht, seitlich oder über ein 90°-Podest.
+• Jetzt fünf Engstellen: Tür, Kofferraum, Flurkurve, Aufzug und Treppe – jeweils in 3D mit dem entscheidenden Spielraum.
+• Klarere Ergebnisse: Das Urteil zeigt, welche Seite blockiert, und die 3D-Ansicht flackert nicht mehr schwarz.
+Kostenlos, offline, ohne Werbung und ohne Konto.

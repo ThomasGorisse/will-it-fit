@@ -1,4 +1,4 @@
-• AR : le meuble se pose désormais au sol. Posé sur un lit ou une table, il descend au sol, ou l’app vous demande de viser le sol.
-• Testez le coffre en 3D avec 20 profils de véhicules ; les dimensions mesurées et estimées sont clairement indiquées.
-• Voyez si l’objet passe droit, en diagonale ou sièges rabattus, et partagez le résultat en un geste.
+• Nouveau : ça passe dans l’escalier ? Entrez une fois la largeur, la hauteur libre et la taille des marches, et voyez comment il monte : debout, sur le côté ou par un palier quart-tournant.
+• Cinq passages désormais : porte, coffre, couloir avec virage, ascenseur et escalier, chacun en 3D avec la marge qui décide.
+• Des réponses plus claires : le verdict dit quel côté bloque, et la vue 3D ne clignote plus en noir.
 Gratuit, hors ligne, sans pub ni compte.

@@ -1,6 +1,4 @@
-Yenilikler
-• AR: Mobilyalar artık zeminde duruyor. Yatağa veya masaya konursa zemine iner ya da uygulama zemine doğrultmanızı ister.
-• Evim: alanları ve adlandırılmış eşyaları kaydedin. Taşınma listesi paylaşın: sığar, zar zor sığar veya sığmaz.
-• Asansörü kontrol edin: kapı, kabin ve zemin köşegeni.
-• Her alanda AR mezura.
-Her şey ücretsiz. Reklam ve hesap yok, çevrimdışı.
+• Yeni: merdivenden çıkar mı? Genişlik, baş üstü boşluğu ve basamak ölçüsünü bir kez girin; nasıl çıkacağını görün: dik, yan veya 90° dönüşlü sahanlıktan.
+• Artık beş geçiş: kapı, bagaj, koridor dönüşü, asansör ve merdiven; her biri belirleyici payıyla 3D görünür.
+• Daha net yanıtlar: sonuç hangi tarafın takıldığını gösterir ve 3D görünüm artık siyah yanıp sönmez.
+Ücretsiz, çevrimdışı, reklamsız ve hesapsız.

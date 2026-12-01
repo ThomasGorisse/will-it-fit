@@ -1,6 +1,4 @@
-Novedades
-• AR: los muebles ahora se colocan en el piso. Si caen sobre una cama o una mesa, bajan al piso o la app te pide apuntar al piso.
-• Mi hogar: guarda espacios y objetos con nombre. Comparte una lista para la mudanza: cabe, cabe justo o no cabe.
-• Revisa el elevador: puerta, cabina y diagonal del piso.
-• Cinta AR en cada espacio.
-Todo es gratis. Sin anuncios ni cuenta, sin conexión.
+• Nuevo: ¿sube por la escalera? Ingresa una vez el ancho, la altura libre y el tamaño de los escalones para ver cómo pasa: vertical, de lado o por un descanso de 90°.
+• Ahora cinco espacios: puerta, maletero del auto, pasillo con giro, ascensor y escalera, cada uno en 3D con el margen decisivo.
+• Respuestas más claras: el resultado indica qué lado bloquea y la vista 3D ya no parpadea en negro.
+Gratis, sin conexión, sin anuncios ni cuenta.
