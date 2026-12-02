@@ -1,4 +1,3 @@
-• Neu: Miss eine Tür mit zwei Fingertipps. Tippe in AR auf den Boden am Fuß jeder Seite des Türrahmens: Die Breite fließt direkt in die Prüfung ein.
-• Das AR-Maßband funktioniert weiterhin mit Punkt und +, und jetzt auch überall, wo du tippst.
-• Flüssigeres 3D: kein schwarzes Aufblitzen mehr, während eine Ansicht auf langsameren Handys lädt.
-Kostenlos, offline, ohne Werbung und ohne Konto.
+Neu: Teile eine Möbelanzeige mit Will It Fit und sieh sofort, ob das Möbelstück reinpasst: Tür, Treppe, Aufzug, Flur und dein Auto. Die App nennt die Stelle, die blockiert, und du kannst es für den Umzug speichern.
+Das Ergebnis des AR-Maßbands rückt zur Seite, damit du die angetippten Punkte siehst.
+Ein neues Icon im Terrakotta der App.

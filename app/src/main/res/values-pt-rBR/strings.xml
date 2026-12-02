@@ -176,8 +176,8 @@
     <string name="settings_news_body">Novas verificações e dicas, no máximo duas vezes por mês.</string>
     <string name="reminder_title">De olho num sofá novo?</string>
     <string name="reminder_body">Confira se ele passa pela porta antes da entrega.</string>
-    <string name="whats_new_title">Novidade: meça uma porta com dois toques</string>
-    <string name="whats_new_body">Em AR, toque no chão ao pé de cada lado do batente da porta: a largura vai direto para a verificação.</string>
+    <string name="whats_new_title">Novo: compartilhe um anúncio</string>
+    <string name="whats_new_body">Compartilhe o anúncio de um móvel com o Will It Fit: ele diz na hora se passa pela porta, corredor, escada e elevador, e se cabe no carro.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Minha casa</string>

@@ -27,10 +27,10 @@ ROOT = Path(__file__).resolve().parent
 CAPTURES = ROOT.parent / "screenshots" / "phone"
 OUT = ROOT / "out"
 LOCALES = ("en-US", "fr-FR", "de-DE", "es-ES", "it-IT", "pt-BR")
-# Promise first, then every tight spot, then AR, then My home.
-# Slide 6 is artwork, not the app, and is not uploaded.
-SLIDES = ("7-verdict", "8-hall", "9-lift", "1-sofa", "10-home", "6-free")
-UPLOADED = 5
+# The listing answered for the whole home first (3.5.0), then the promise, every tight spot, AR
+# and My home. The last slide is artwork, not the app, and is not uploaded.
+SLIDES = ("11-listing", "7-verdict", "8-hall", "9-lift", "1-sofa", "10-home", "6-free")
+UPLOADED = 6
 SIZE = WIDTH, HEIGHT = 1242, 2208
 MARGIN = 104
 TEXT_WIDTH = WIDTH - 2 * MARGIN
@@ -220,8 +220,9 @@ def save_rgb(image, path):
 def contact_sheet(locale):
     thumb_size = (248, 441)
     gutter = 12
-    sheet = Image.new("RGB", (6 * thumb_size[0] + 7 * gutter, thumb_size[1] + 2 * gutter), "#E4DED6")
-    for index in range(1, 7):
+    n = len(SLIDES)
+    sheet = Image.new("RGB", (n * thumb_size[0] + (n + 1) * gutter, thumb_size[1] + 2 * gutter), "#E4DED6")
+    for index in range(1, n + 1):
         with Image.open(OUT / locale / f"{index}.jpg") as slide:
             thumb = slide.resize(thumb_size, Image.Resampling.LANCZOS)
         sheet.paste(thumb, (gutter + (index - 1) * (thumb_size[0] + gutter), gutter))
@@ -241,14 +242,14 @@ def main():
     locales = tuple(dict.fromkeys(args.locale or LOCALES))
     for locale in locales:
         bases = [phone_slide(i, phone(CAPTURES / locale / f"{slide}.jpg"))
-                 for i, slide in enumerate(SLIDES[:5], 1)] + [art]
+                 for i, slide in enumerate(SLIDES[:-1], 1)] + [art]
         for index, (slide, base) in enumerate(zip(SLIDES, bases), 1):
             canvas = base.copy()
             add_copy(canvas, captions[locale][slide], index)
             save_rgb(canvas, OUT / locale / f"{index}.jpg")
         contact_sheet(locale)
-        print(f"{locale}: 6 JPEGs, 1242x2208 RGB; contact-{locale}.png, 1572x465")
-    print(f"Done: {6 * len(locales)} slides + {len(locales)} contact sheets in {OUT}")
+        print(f"{locale}: {len(SLIDES)} JPEGs, 1242x2208 RGB; contact-{locale}.png")
+    print(f"Done: {len(SLIDES) * len(locales)} slides + {len(locales)} contact sheets in {OUT}")
 
 
 if __name__ == "__main__":

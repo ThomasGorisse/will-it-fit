@@ -1,4 +1,3 @@
-• Nytt: mät en dörr med två tryck. Tryck i AR på golvet vid foten av varje sida av dörrkarmen: bredden går direkt in i kontrollen.
-• AR-måttbandet fungerar fortfarande med punkten och +, och nu även där du trycker.
-• Smidigare 3D: ingen svart blixt längre medan en vy laddas på långsammare telefoner.
-Gratis, offline, utan reklam eller konto.
+Nytt: dela en möbelannons till Will It Fit och se direkt om möbeln går in: dörr, trappa, hiss, hall och din bil. Appen visar stället som blockerar, och du kan spara den till flyttdagen.
+AR-måttbandets resultat flyttar sig åt sidan så att du ser punkterna du tryckte på.
+En ny ikon, i appens terrakotta.

@@ -176,8 +176,8 @@
     <string name="settings_news_body">Nouvelles vérifications et astuces, deux fois par mois au plus.</string>
     <string name="reminder_title">Un canapé en vue ?</string>
     <string name="reminder_body">Vérifiez qu\'il passe la porte avant la livraison.</string>
-    <string name="whats_new_title">Nouveau : une porte mesurée en deux touchers</string>
-    <string name="whats_new_body">En AR, touchez le sol au pied de chaque montant : la largeur passe directement dans la vérification.</string>
+    <string name="whats_new_title">Nouveau : partagez une annonce</string>
+    <string name="whats_new_body">Partagez une annonce de meuble vers Will It Fit : l’app dit tout de suite s’il passe la porte, le couloir, l’escalier et l’ascenseur, et s’il entre dans la voiture.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Mon logement</string>

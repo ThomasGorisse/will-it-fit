@@ -50,7 +50,7 @@ try:
         print(f"internal stays on vc{newest}, newer than vc{vc}")
     else:
         api.call("PUT", f"{tracks}/internal", body={"releases": [sp._release_body([vc], notes, None)]})
-    # Phone screenshots: the framed, captioned slides 1-5 of each locale replace the raw captures.
+    # Phone screenshots: the framed, captioned slides 1-6 of each locale replace the raw captures.
     frames = root / "frames/out"
     for l in ([] if internal_only else locales):
         # The listing text: title, short and full description, as in <locale>/*.txt.
@@ -71,7 +71,7 @@ try:
             continue
         base = f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}/listings/{l}/phoneScreenshots"
         api.call("DELETE", base)
-        for i in range(1, 6):
+        for i in range(1, 7):  # make_frames.UPLOADED
             img = frames / l / f"{i}.jpg"
             r = urllib.request.Request(f"{sp.ANDROIDPUBLISHER_BASE}/upload{base}?uploadType=media", data=img.read_bytes(), method="POST")
             r.add_header("Authorization", f"Bearer {api.token}"); r.add_header("Content-Type", "image/jpeg")

@@ -1,4 +1,3 @@
-• Nouveau : mesurez une porte en deux touchers. En AR, touchez le sol au pied de chaque montant : la largeur passe directement dans la vérification.
-• Le mètre AR marche toujours avec le point et +, et maintenant aussi là où vous touchez.
-• 3D plus douce : plus de flash noir pendant le chargement d'une vue sur les téléphones lents.
-Gratuit, hors ligne, sans pub ni compte.
+Nouveau : partagez une annonce de meuble vers Will It Fit et voyez tout de suite s'il entre : porte, escalier, ascenseur, couloir et voiture. L'app nomme l'endroit qui bloque, et vous pouvez le garder pour le déménagement.
+Le résultat du mètre AR se décale pour laisser voir les points touchés.
+Une nouvelle icône, au terracotta de l'app.

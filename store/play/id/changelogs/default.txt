@@ -1,4 +1,3 @@
-• Baru: ukur pintu dengan dua sentuhan. Di AR, sentuh lantai di kaki tiap sisi kusen pintu: lebarnya langsung masuk ke pengecekan.
-• Meteran AR tetap bisa dipakai dengan titik dan +, dan kini juga di mana saja yang disentuh.
-• 3D lebih mulus: tidak ada lagi kedipan hitam saat tampilan dimuat di ponsel yang lebih lambat.
-Gratis, offline, tanpa iklan atau akun.
+Baru: bagikan iklan furnitur ke Will It Fit dan langsung lihat apakah muat masuk: pintu, tangga, lift, lorong, dan mobil. Aplikasi menyebutkan bagian yang menghalangi, dan bisa disimpan untuk hari pindahan.
+Hasil meteran AR bergeser ke samping agar titik yang disentuh tetap terlihat.
+Ikon baru dengan warna terakota khas aplikasi.

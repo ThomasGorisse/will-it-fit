@@ -176,8 +176,8 @@
     <string name="settings_news_body">Neue Prüfungen und Tipps, höchstens zweimal im Monat.</string>
     <string name="reminder_title">Ein neues Sofa im Blick?</string>
     <string name="reminder_body">Prüfe vor der Lieferung, ob es durch die Tür passt.</string>
-    <string name="whats_new_title">Neu: Tür mit zwei Fingertipps messen</string>
-    <string name="whats_new_body">Tippe in AR auf den Boden am Fuß jeder Seite des Türrahmens: Die Breite fließt direkt in die Prüfung ein.</string>
+    <string name="whats_new_title">Neu: Angebot teilen, Antwort erhalten</string>
+    <string name="whats_new_body">Teile ein Möbelangebot mit Will It Fit: Die App sagt sofort, ob es durch Tür, Flur, Treppe und Aufzug passt und ins Auto.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Mein Zuhause</string>
