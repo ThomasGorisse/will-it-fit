@@ -28,6 +28,25 @@ object MyThings {
         return if (i >= 0) things.toMutableList().also { it[i] = entry } else (things + entry).take(MAX)
     }
 
+    /**
+     * Keeps an object that came with a name it did not choose (a listing's): never over another
+     * thing. The same name with the same sides is already kept; a name taken by other sides gets
+     * " (2)", " (3)"… Null when it cannot be kept: the list is full, or the sides are not valid.
+     */
+    fun keep(things: List<Thing>, name: String, dims: Dimensions): List<Thing>? {
+        if (!dims.isValid) return null
+        val base = cleanName(name).ifEmpty { return null }
+        val same = things.firstOrNull { it.name.equals(base, ignoreCase = true) }
+        if (same != null && same.dims.widthCm == dims.widthCm && same.dims.depthCm == dims.depthCm &&
+            same.dims.heightCm == dims.heightCm) return things
+        if (things.size >= MAX) return null
+        val free = (sequenceOf(base) + (2..MAX + 1).asSequence().map { n ->
+            val tag = " ($n)"
+            base.take(MAX_NAME - tag.length).trimEnd() + tag
+        }).first { canName(things, it) }
+        return things + Thing(free, dims.copy(source = DimensionSource.TYPED))
+    }
+
     fun remove(things: List<Thing>, name: String): List<Thing> = things.filterNot { it.name == name }
 
     fun canName(things: List<Thing>, name: String, exceptName: String? = null): Boolean {

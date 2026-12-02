@@ -79,7 +79,6 @@ import com.gorisse.thomas.willitfit.ui.MeasureScreen
 import com.gorisse.thomas.willitfit.ui.HomeTyped
 import com.gorisse.thomas.willitfit.ui.MyHomeScreen
 import com.gorisse.thomas.willitfit.data.MyThings
-import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.listingName
 import com.gorisse.thomas.willitfit.ui.ListingSheet
 import com.gorisse.thomas.willitfit.fit.Home
@@ -377,6 +376,7 @@ class MainActivity : ComponentActivity() {
                         }
                         if (listingOpen && route == Route.HOME && paywall == null) ListingSheet(
                             name = listingTitle, dims = dims, unit = unit, kept = listingKept,
+                            canKeep = { MyThings.keep(prefs.myThings, it, dims) != null },
                             home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped }),
                             typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped, prefs.stairsTyped),
                             onSee = { space ->
@@ -385,7 +385,7 @@ class MainActivity : ComponentActivity() {
                             },
                             onKeep = { name ->
                                 if (premium) {
-                                    prefs.myThings = MyThings.add(prefs.myThings, Thing(name, dims)); listingKept = true
+                                    MyThings.keep(prefs.myThings, name, dims)?.let { prefs.myThings = it; listingKept = true }
                                 } else { listingOpen = false; requireFeature(PremiumFeature.MY_HOME) }
                             },
                             onDismiss = { listingOpen = false },

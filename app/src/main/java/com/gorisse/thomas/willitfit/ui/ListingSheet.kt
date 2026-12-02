@@ -64,6 +64,8 @@ fun ListingSheet(
     typed: HomeTyped,
     unit: LengthUnit,
     kept: Boolean,
+    /** Whether it can be kept under that name: not when My home is full (as in My home itself). */
+    canKeep: (String) -> Boolean,
     onSee: (Space) -> Unit,
     onKeep: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -125,7 +127,7 @@ fun ListingSheet(
                 Text(stringResource(R.string.listing_see, stringResource(verdict.worst.label())))
             }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { onKeep(title) }, enabled = !kept && dims.isValid, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { onKeep(title) }, enabled = !kept && canKeep(title), modifier = Modifier.fillMaxWidth()) {
                 if (kept) {
                     Icon(Icons.Outlined.Check, null, Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
