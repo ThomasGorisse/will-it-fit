@@ -1,41 +1,35 @@
-Apakah sofa itu muat di ruang tamu? Bisakah kulkas melewati pintu? Will It Fit membantu Anda membayangkan ruang yang dibutuhkan furnitur, saat menata rumah atau menyiapkan pindahan.
+Menemukan sofa secara online? Bagikan iklannya ke Will It Fit dan langsung dapatkan jawabannya: apakah bisa melewati pintu, naik tangga, masuk lift, berbelok di sudut lorong, dan masuk ke mobil Anda?
 
-MULAI DARI UKURAN
-Pilih sofa 2 atau 3 dudukan, tempat tidur untuk kasur 140 atau 160 cm, lemari pakaian, kulkas, mesin cuci, TV 55 atau 65 inci, sepeda, atau kereta bayi. Setiap model sudah dilengkapi ukuran umum. Anda juga bisa memasukkan sendiri lebar, kedalaman, dan tinggi dalam sentimeter atau inci.
+BAGIKAN IKLAN, DAPATKAN HASILNYA
+Dari browser atau aplikasi belanja, bagikan iklan furnitur, atau cukup teks pilihan yang berisi ukurannya, ke Will It Fit. Aplikasi membaca lebar, kedalaman, dan tinggi langsung di ponsel Anda lalu memeriksa setiap ruang sepanjang jalur masuk, sesuai urutan membawanya: pintu, tangga, lift, lorong, lalu mobil Anda. Aplikasi menyebutkan titik pertama yang menghalangi beserta seberapa besar selisihnya, atau memberi tahu bahwa furnitur bisa masuk dan bagian mana yang mepet. Tidak ada data yang dikirim ke mana pun: ukuran dibaca di ponsel dari teks yang Anda bagikan.
 
-LIHAT DI RUANG 3D
-Ruang 3D interaktif menampilkan model sederhana benda sesuai ukuran yang Anda masukkan, dengan garis ukuran di lantai. Ubah satu ukuran dan lihat model langsung menyesuaikan ukurannya. Putar tampilan untuk melihat proporsinya.
+Lihat titik yang menghalangi dalam 3D dengan sekali ketuk, atau simpan benda tersebut dengan nama iklannya untuk hari pindahan.
 
-COBA DI RUANGAN ANDA DENGAN AR
-Arahkan ponsel ke lantai dan letakkan benda dalam ukuran sebenarnya dengan augmented reality. Geser dan putar untuk mencoba berbagai posisi. Skalanya tetap sesuai ukuran yang Anda masukkan.
-
-Ambil foto dengan ukuran tertera, lalu bagikan kepada teman serumah, teman, atau siapa pun yang membantu Anda pindahan.
-
-UKUR DENGAN METERAN AR
-Tandai dua titik pada permukaan dengan meteran AR. Terapkan jarak yang diukur sebagai lebar, kedalaman, atau tinggi benda, atau sebagai lebar atau tinggi pintu.
+RUMAH SAYA: UKUR SEKALI, PERIKSA SEMUANYA
+Masukkan ukuran pintu, lorong, tangga, lift, dan bagasi mobil Anda sekali saja. Sebelum Anda mengisinya, ukuran umum akan digunakan dan ditandai demikian. Setiap benda yang Anda simpan akan langsung mendapatkan hasil untuk tiap ruang, dan tampilan hari pindahan menunjukkan mana yang muat dan mana yang tidak.
 
 BISA LEWAT PINTU?
-Masukkan lebar dan tinggi bukaan bersih di dalam kusen pintu. Dapatkan hasil, lihat sisa ruang atau seberapa besar kelebihan ukuran benda, serta lihat arah membawa yang disarankan dalam 3D.
+Masukkan lebar dan tinggi bukaan bersih di dalam kusen pintu. Dapatkan hasilnya, sisa ruang atau seberapa besar kelebihannya, serta orientasi membawa dalam 3D. Pemeriksaan ini membandingkan enam orientasi untuk lewat lurus, tanpa dimiringkan secara diagonal.
 
-Pemeriksaan pintu membandingkan enam orientasi untuk lewat lurus, tanpa dimiringkan secara diagonal. Sisakan ruang untuk tangan dan untuk bermanuver di kedua sisi.
+LORONG, TANGGA, LIFT, DAN BAGASI MOBIL
+Lorong: lebar sebelum dan sesudah belokan siku-siku serta tinggi plafon, dengan benda dibawa mendatar. Tangga: lebar, tinggi ruang kepala, anak tangga, dan bordes siku; tangga spiral tidak dicakup. Lift: bukaan pintu dan bagian dalam kabin. Bagasi mobil: bukaan serta panjang, lebar, dan tinggi bagian dalam yang dapat digunakan untuk memasukkan benda secara lurus.
 
-BISA MELEWATI BELOKAN LORONG?
-Masukkan lebar lorong sebelum dan sesudah belokan serta tinggi plafon. Dapatkan hasil untuk belokan siku-siku dengan benda dibawa dalam posisi mendatar.
+UKUR DENGAN AR
+Sentuh lantai di pangkal masing-masing tiang pintu untuk mengukur lebar pintu dengan meteran AR, atau tandai dua titik mana saja. Terapkan jarak tersebut ke benda atau ke ruang yang sedang Anda periksa.
 
-MUAT DI BAGASI MOBIL?
-Masukkan lebar dan tinggi bukaan serta panjang, lebar, dan tinggi bagian dalam yang dapat digunakan. Pemeriksaan membandingkan enam orientasi untuk memasukkan benda secara lurus, tanpa dimiringkan secara diagonal.
+LIHAT DI RUANG 3D ATAU DI RUANGAN ANDA DENGAN AR
+Ruang 3D menampilkan model sederhana dari benda Anda sesuai ukuran yang dimasukkan, lengkap dengan garis ukuran. Arahkan ponsel ke lantai untuk menempatkannya dalam ukuran nyata dengan augmented reality, menggeser, dan memutarnya.
 
-BAGIKAN PEMERIKSAAN DAN GUNAKAN LAGI UKURAN
-Bagikan pemeriksaan pintu, lorong, atau bagasi mobil melalui tautan yang membukanya kembali di aplikasi terpasang, dengan ukuran benda dan ruang yang sama.
+MULAI DARI UKURAN UMUM
+Sofa, tempat tidur untuk kasur 140 atau 160 cm, lemari pakaian, kulkas, mesin cuci, TV, sepeda, kereta dorong bayi: masing-masing hadir dengan ukuran umum, atau ketik ukuran sendiri dalam sentimeter atau inci.
 
-Gunakan lagi hingga tiga set ukuran khusus terbaru tanpa mengetik ulang. Pada peluncur yang mendukungnya, tekan lama ikon aplikasi untuk membuka pintasan ke ukuran tersebut.
+BAGIKAN JAWABANNYA
+Kirim hasil pemeriksaan sebagai gambar berisi status dan ukurannya, ditambah tautan yang membuka kembali pemeriksaan yang sama di aplikasi.
 
 GRATIS DAN OFFLINE
-Sepenuhnya gratis, tanpa iklan dan tanpa akun. Aplikasi bekerja secara offline. Ruang 3D dan pemeriksaan pintu juga bekerja di ponsel tanpa dukungan AR.
+Gratis, tanpa iklan dan tanpa akun. Aplikasi bekerja secara offline. Ruang 3D dan semua pemeriksaan juga berfungsi di ponsel tanpa dukungan AR.
 
-Antarmuka aplikasi tersedia dalam bahasa Inggris, Prancis, Jerman, Spanyol, Italia, dan Portugis.
+PERIKSA UKURAN SEBENARNYA
+Ukuran umum hanyalah titik awal, bukan ukuran produk tertentu. Periksa angka dari penjual, termasuk rangka, kaki, dan pegangan. Sisakan ruang untuk tangan Anda dan untuk bermanuver.
 
-PASTIKAN UKURAN SEBENARNYA
-Ukuran umum hanya titik awal, bukan ukuran produk tertentu. Periksa ukuran dari penjual, termasuk rangka, kaki, dan pegangan, lalu masukkan ukuran sebenarnya.
-
-AR hanya memberikan pratinjau, dan meteran AR bisa meleset beberapa sentimeter. Jika ruangnya pas-pasan, pastikan dengan meteran fisik. AR memerlukan ponsel yang kompatibel dan Layanan Google Play untuk AR, yang mungkin perlu diinstal terlebih dahulu. Lantai yang terang dengan tekstur terlihat membantu penempatan.
+AR adalah pratinjau, dan meteran AR bisa meleset beberapa sentimeter. Jika ruangnya pas-pasan, pastikan dengan meteran fisik. AR memerlukan ponsel yang kompatibel dan Layanan Google Play untuk AR. Lantai yang terang dengan tekstur terlihat membantu penempatan.

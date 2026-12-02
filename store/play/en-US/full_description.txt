@@ -1,39 +1,35 @@
-Will that sofa fit in your living room? Can the fridge get through the door? Will It Fit helps you picture the space furniture takes up, at home or before moving day.
+Found a sofa online? Share the listing to Will It Fit and get the answer at once: will it get through your door, up the stairs, into the lift, round the hallway corner, and into your car?
 
-START WITH THE SIZE
-Pick a 2-seat or 3-seat sofa, a bed for a 140 or 160 cm mattress, a wardrobe, fridge, washer, 55-inch or 65-inch TV, bike or stroller. Each comes with typical dimensions already entered. Or type your own width, depth and height in centimeters or inches.
+SHARE A LISTING, GET THE VERDICT
+From your browser or a shopping app, share a furniture listing, or just a selection of its sizes, to Will It Fit. The app reads the width, depth and height on your phone and checks every space on the way in, in the order you carry it: door, stairs, lift, hallway, then your car. It names the first spot that blocks it and by how much, or tells you it gets in and where it is tight. Nothing is sent anywhere: the sizes are read from the text you share.
 
-SEE IT IN A 3D ROOM
-A live 3D room shows a simple model of your object at the size you entered, with dimension lines on the floor. Change a measurement and watch the model resize. Rotate the view to get a feel for its proportions.
+See the blocking spot in 3D in one tap, or keep the object for moving day under the listing's name.
 
-TRY IT IN YOUR ROOM WITH AR
-Point your phone at the floor and let the object settle into place at real size using augmented reality. Move it and turn it to try different spots. Its scale stays locked to your dimensions.
-
-Take a photo with the dimensions written on it, then share it with a housemate, a friend or whoever is helping you move.
-
-MEASURE WITH AR
-Use the AR tape to mark two points on a surface. Apply the measured distance to the object's width, depth or height, or to the door's width or height.
+MY HOME: MEASURE ONCE, CHECK EVERYTHING
+Enter your door, hallway, stairs, lift and car boot once. Until you do, typical sizes are used and marked as such. Every object you keep then gets its answer for each space, and moving day shows what gets in and what does not.
 
 WILL IT GO THROUGH THE DOOR?
-Enter the clear width and height inside the door frame. Get a verdict, see how much room is left or how much too big the object is, and watch the suggested carrying orientation in 3D.
+Enter the clear width and height inside the frame. Get a verdict, the room left or how much too big it is, and the carrying orientation in 3D. The check compares six orientations for a straight passage, without diagonal tilting.
 
-The door check compares six orientations for a straight passage, without diagonal tilting. Allow space for your hands and for maneuvering on either side.
+HALLWAY, STAIRS, LIFT AND CAR BOOT
+Hallway: the widths before and after a right-angle turn and the ceiling height, carried level. Stairs: width, headroom, steps and a quarter landing; spiral stairs are not covered. Lift: the door opening and the inside of the cabin. Car boot: the opening and the usable length, width and height inside, for straight loading.
 
-WILL IT MAKE THE TURN IN THE HALLWAY?
-Enter the hallway widths before and after the turn and the ceiling height. Get a verdict for a right-angle turn with the object carried level.
+MEASURE WITH AR
+Touch the floor at the foot of each door post to measure a door's width with the AR tape, or mark any two points. Apply the distance to the object or to the space you are checking.
 
-WILL IT FIT IN THE TRUNK (CAR BOOT)?
-Enter the opening width and height and the usable length, width and height inside. The check compares six orientations for straight loading, without diagonal tilting.
+SEE IT IN A 3D ROOM OR IN YOUR ROOM WITH AR
+A 3D room shows a simple model of your object at the size you entered, with dimension lines. Point your phone at the floor to place it at real size with augmented reality, move it and turn it.
 
-SHARE A CHECK AND REUSE SIZES
-Share a door, hallway or car boot check with a link that reopens it in the installed app, with the same object and space dimensions.
+START FROM A TYPICAL SIZE
+Sofas, beds for 140 or 160 cm mattresses, wardrobe, fridge, washer, TVs, bike, stroller: each comes with typical dimensions, or type your own in centimeters or inches.
 
-Reuse up to three recent custom sizes without typing them again. On supported launchers, long-press the app icon to open shortcuts to those sizes.
+SHARE THE ANSWER
+Send a check as a picture with its verdict and sizes, plus a link that reopens the same check in the app.
 
 FREE AND OFFLINE
-Completely free, with no ads and no account. The app works offline. The 3D room and door check work on phones without AR support, too.
+Free, with no ads and no account. The app works offline. The 3D room and every check work on phones without AR support, too.
 
 CHECK THE REAL MEASUREMENTS
-Typical sizes are a starting point, not the dimensions of a particular product. Check the seller's numbers, including frames, feet and handles, and enter your actual measurements.
+Typical sizes are a starting point, not the dimensions of a particular product. Check the seller's numbers, including frames, feet and handles. Allow room for your hands and for maneuvering.
 
-AR is a preview, and the AR tape can be a few centimeters off. For a tight fit, confirm with a tape measure. AR needs a compatible phone and Google Play Services for AR, which may need to be installed first. A well-lit floor with visible texture helps placement.
+AR is a preview, and the AR tape can be a few centimeters off. For a tight fit, confirm with a tape measure. AR needs a compatible phone and Google Play Services for AR. A well-lit floor with visible texture helps placement.

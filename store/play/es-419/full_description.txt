@@ -1,39 +1,35 @@
-¿Ese sofá cabe en la sala? ¿El refrigerador pasa por la puerta? Will It Fit te ayuda a visualizar el espacio que ocupa un mueble, en tu departamento o antes de una mudanza.
+¿Encontraste un sofá en línea? Comparte el anuncio en Will It Fit y descúbrelo al instante: ¿pasa por la puerta, sube las escaleras, cabe en el elevador, da la vuelta en el pasillo y entra en tu auto?
 
-EMPIEZA POR LAS MEDIDAS
-Elige un sofá de 2 o 3 asientos, una cama para colchón de 140 o 160 cm, un clóset, un refrigerador, una lavadora, una TV de 55 o 65 pulgadas, una bicicleta o una carriola. Cada modelo incluye medidas habituales. También puedes ingresar tu propio ancho, profundidad y altura en centímetros o pulgadas.
+COMPARTE UN ANUNCIO Y OBTÉN EL RESULTADO
+Desde tu navegador o una app de compras, comparte un anuncio de mueble, o solo el fragmento de texto con sus medidas, hacia Will It Fit. La app lee el ancho, la profundidad y la altura en tu celular y revisa cada espacio del recorrido, en el orden en que lo cargas: puerta, escaleras, elevador, pasillo y luego tu auto. Te dice cuál es el primer punto que lo frena y por cuánto, o te indica que sí entra y dónde pasa justo. No se envía nada a ningún lado: las medidas se leen en el celular a partir del texto que compartes.
 
-VISUALÍZALO EN UN CUARTO EN 3D
-Un cuarto en 3D muestra un modelo sencillo del objeto con las medidas que ingresaste y las cotas en el piso. Cambia una medida y verás cómo se ajusta el modelo al instante. Gira la vista para apreciar sus proporciones.
+Ve el punto que bloquea en 3D con un toque, o guarda el objeto con el nombre del anuncio para el día de la mudanza.
 
-PRUÉBALO EN TU ESPACIO CON AR
-Apunta el celular al piso y coloca el objeto a tamaño real con realidad aumentada. Muévelo y gíralo para probar distintas ubicaciones. La escala se mantiene fija según las medidas que ingresaste.
-
-Toma una foto con las medidas indicadas y compártela con alguien que viva contigo, un amigo o quien te ayude con la mudanza.
-
-MIDE CON LA CINTA MÉTRICA AR
-Marca dos puntos sobre una superficie con la cinta AR. Usa la distancia medida como ancho, profundidad o altura del objeto, o como ancho o altura de la puerta.
+MI CASA: MIDE UNA VEZ, REVISA TODO
+Ingresa una sola vez las medidas de tu puerta, pasillo, escaleras, elevador y cajuela del auto. Mientras no lo hagas, se usan medidas habituales y se señalan como tales. Cada objeto que guardas recibe su resultado para cada espacio, y el día de la mudanza muestra qué entra y qué no.
 
 ¿PASA POR LA PUERTA?
-Ingresa el ancho y la altura libres de la abertura, por dentro del marco. Obtén un resultado, ve cuánto espacio sobra o cuánto excede el objeto y mira en 3D la posición de transporte sugerida.
+Ingresa el ancho y la altura libres por dentro del marco. Obtén el resultado, el espacio que sobra o cuánto excede, y la orientación para cargarlo en 3D. La comprobación compara seis orientaciones para un paso en línea recta, sin inclinar en diagonal.
 
-La comprobación de puertas compara seis posiciones para un paso en línea recta, sin inclinar en diagonal. Deja espacio para las manos y para maniobrar a ambos lados.
+PASILLO, ESCALERAS, ELEVADOR Y CAJUELA DEL AUTO
+Pasillo: el ancho antes y después de una vuelta en ángulo recto y la altura del techo, cargándolo nivelado. Escaleras: ancho, altura libre, escalones y un descanso de un cuarto de vuelta; no cubre escaleras de caracol. Elevador: la abertura de la puerta y el interior de la cabina. Cajuela del auto: la abertura y el largo, ancho y alto útiles del interior, para carga en línea recta.
 
-¿PUEDE DAR LA VUELTA EN EL PASILLO?
-Ingresa el ancho del pasillo antes y después de la esquina y la altura del techo. Obtén un resultado para una vuelta en ángulo recto, manteniendo el objeto nivelado.
+MIDE CON AR
+Toca el piso al pie de cada poste de la puerta para medir su ancho con la cinta AR, o marca dos puntos cualesquiera. Aplica la distancia al objeto o al espacio que estás revisando.
 
-¿CABE EN LA CAJUELA DEL AUTO?
-Ingresa el ancho y la altura de la abertura, y el largo, ancho y alto útiles del interior. La comprobación compara seis posiciones para cargar en línea recta, sin inclinar en diagonal.
+MÍRALO EN UN CUARTO EN 3D O EN TU ESPACIO CON AR
+Un cuarto en 3D muestra un modelo sencillo del objeto con las medidas que ingresaste y sus líneas de cota. Apunta tu celular al piso para colocarlo a tamaño real con realidad aumentada, moverlo y girarlo.
 
-COMPARTE UNA COMPROBACIÓN Y REUTILIZA MEDIDAS
-Comparte una comprobación de puerta, pasillo o cajuela con un enlace que la vuelve a abrir en la app instalada, con las mismas medidas del objeto y del espacio.
+EMPIEZA CON UNA MEDIDA HABITUAL
+Sofás, camas para colchones de 140 o 160 cm, clóset, refrigerador, lavadora, televisores, bicicleta, carriola: cada uno trae medidas habituales, o escribe las tuyas en centímetros o pulgadas.
 
-Reutiliza hasta tres conjuntos recientes de medidas personalizadas sin volver a escribirlos. En los lanzadores compatibles, mantén presionado el ícono de la app para abrir los accesos directos a esas medidas.
+COMPARTE EL RESULTADO
+Envía una comprobación como imagen con su resultado y medidas, más un enlace que vuelve a abrir la misma comprobación en la app.
 
 GRATIS Y SIN CONEXIÓN
-La app es completamente gratuita, sin anuncios ni cuenta. Funciona sin conexión. El cuarto en 3D y la comprobación de puertas también funcionan en celulares sin soporte para AR.
+Gratis, sin anuncios y sin cuenta. La app funciona sin conexión. El cuarto en 3D y todas las comprobaciones también funcionan en celulares sin soporte para AR.
 
 VERIFICA LAS MEDIDAS REALES
-Las medidas habituales son un punto de partida, no las de un producto específico. Revisa las medidas del vendedor, incluidos marcos, patas y manijas, e ingresa tus medidas reales.
+Las medidas habituales son un punto de partida, no las de un producto en particular. Revisa los datos del vendedor, incluidos marcos, patas y manijas. Deja margen para las manos y para maniobrar.
 
-La AR ofrece una vista previa y la cinta AR puede desviarse unos centímetros. Si el espacio es justo, confirma con una cinta métrica. La AR requiere un celular compatible y Servicios de Google Play para RA, que quizá debas instalar primero. Un piso bien iluminado y con textura visible facilita la colocación.
+La AR ofrece una vista previa y la cinta AR puede desviarse unos centímetros. Si el espacio es justo, confirma con una cinta métrica. La AR requiere un celular compatible y Servicios de Google Play para RA. Un piso bien iluminado y con textura visible facilita la colocación.

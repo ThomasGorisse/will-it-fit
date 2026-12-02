@@ -1,39 +1,35 @@
-Passt das Sofa ins Wohnzimmer? Kommt der Kühlschrank durch die Tür? Mit Will It Fit siehst du, wie viel Platz ein Möbelstück braucht, bevor du umräumst oder der Umzug ansteht.
+Online ein Sofa entdeckt? Teile die Anzeige mit Will It Fit und erfahre sofort, ob es durch die Tür, die Treppe hoch, in den Aufzug, um die Flurecke und in dein Auto passt.
 
-MIT DEN MASSEN ANFANGEN
-Wähle ein Sofa mit 2 oder 3 Sitzen, ein Bett für eine 140 oder 160 cm breite Matratze, einen Kleiderschrank, Kühlschrank, eine Waschmaschine, einen 55- oder 65-Zoll-Fernseher, ein Fahrrad oder einen Kinderwagen. Übliche Maße sind schon eingetragen. Du kannst Breite, Tiefe und Höhe auch selbst eingeben, in Zentimetern oder Zoll.
+ANZEIGE TEILEN, ERGEBNIS ERHALTEN
+Teile aus deinem Browser oder einer Shopping-App eine Möbelanzeige – oder einfach den markierten Text mit den Maßen – an Will It Fit. Die App liest Breite, Tiefe und Höhe direkt auf deinem Handy aus und prüft jeden Abschnitt auf dem Weg hinein, in der Reihenfolge, in der du trägst: Tür, Treppe, Aufzug, Flur und Auto. Sie nennt die erste Engstelle, an der es scheitert, und um wie viel es nicht passt – oder zeigt dir, dass es durchgeht und wo es knapp wird. Nichts wird irgendwohin gesendet: Die Maße werden auf dem Handy aus dem geteilten Text gelesen.
 
-IM 3D-RAUM ANSEHEN
-Ein interaktiver 3D-Raum zeigt ein einfaches Modell deines Gegenstands mit den eingegebenen Maßen und Maßlinien am Boden. Ändere einen Wert und das Modell passt sich direkt an. Drehe die Ansicht, um die Proportionen besser einzuschätzen.
+Sieh dir die Engstelle mit einem Tipp in 3D an oder speichere das Möbelstück unter dem Titel der Anzeige für den Umzugstag.
 
-MIT AR ZU HAUSE AUSPROBIEREN
-Richte das Handy auf den Boden: Augmented Reality platziert den Gegenstand dort in Originalgröße. Verschiebe und drehe ihn, um verschiedene Stellplätze auszuprobieren. Der Maßstab bleibt auf die eingegebenen Maße festgelegt.
-
-Mach ein Foto mit eingeblendeten Maßen und teile es mit deinen Mitbewohnern, Freunden oder Umzugshelfern.
-
-MIT DEM AR-MASSBAND MESSEN
-Markiere mit dem AR-Maßband zwei Punkte auf einer Fläche. Übernimm den gemessenen Abstand als Breite, Tiefe oder Höhe des Gegenstands oder als Türbreite oder Türhöhe.
+MEIN ZUHAUSE: EINMAL MESSEN, ALLES PRÜFEN
+Trage Tür, Flur, Treppe, Aufzug und Kofferraum einmal ein. Bis dahin nutzt die App gängige Richtwerte und kennzeichnet sie entsprechend. Jedes gespeicherte Möbelstück erhält dann sein Ergebnis für jeden Bereich, und die Umzugsübersicht zeigt, was reinpasst und was nicht.
 
 PASST ES DURCH DIE TÜR?
-Gib die lichte Breite und Höhe der Türöffnung innerhalb des Rahmens ein. Du erfährst, ob es passt und wie viel Luft bleibt oder wie viel zu groß der Gegenstand ist. Eine 3D-Animation zeigt die vorgeschlagene Trageposition.
+Gib die lichte Breite und Höhe im Türrahmen ein. Du erhältst ein klares Ergebnis, siehst den verbleibenden Spielraum oder wie viel übersteht, sowie die Tragerichtung in 3D. Die Prüfung vergleicht sechs Ausrichtungen für gerades Hindurchtragen, ohne diagonales Kippen.
 
-Der Türcheck vergleicht sechs Ausrichtungen für einen geraden Durchgang, ohne diagonales Kippen. Plane Platz für Hände und zum Rangieren auf beiden Seiten ein.
+FLUR, TREPPE, AUFZUG UND KOFFERRAUM
+Flur: Breiten vor und nach einer rechtwinkligen Kurve sowie die Deckenhöhe bei waagerechtem Tragen. Treppe: Breite, Durchgangshöhe, Stufen und ein Viertelpodest; Wendeltreppen werden nicht abgedeckt. Aufzug: Türöffnung und Innenraum der Kabine. Kofferraum: Öffnung sowie nutzbare Länge, Breite und Höhe im Innenraum für gerades Einladen.
 
-KOMMT ES IM FLUR UM DIE ECKE?
-Gib die Flurbreite vor und nach der Ecke sowie die Deckenhöhe ein. Du erfährst, ob der Gegenstand ohne Kippen um eine rechtwinklige Ecke passt.
+MIT AR MESSEN
+Tippe mit dem AR-Maßband am Fuß beider Türpfosten auf den Boden, um die Türbreite zu messen, oder markiere zwei beliebige Punkte. Übernimm den Abstand für das Möbelstück oder für den Raum, den du prüfst.
 
-PASST ES IN DEN KOFFERRAUM?
-Gib Breite und Höhe der Öffnung sowie nutzbare Länge, Breite und Höhe im Kofferraum ein. Der Check vergleicht sechs Ausrichtungen für gerades Einladen, ohne diagonales Kippen.
+IM 3D-RAUM ODER PER AR IM EIGENEN ZIMMER SEHEN
+Ein 3D-Raum zeigt ein einfaches Modell deines Möbelstücks in den eingegebenen Maßen samt Maßlinien. Richte dein Handy auf den Boden, um es per Augmented Reality in Originalgröße zu platzieren, zu verschieben und zu drehen.
 
-PRÜFUNGEN TEILEN UND MASSE WIEDERVERWENDEN
-Teile eine Prüfung für Tür, Flur oder Kofferraum über einen Link, der sie in der installierten App mit denselben Objekt- und Raummaßen öffnet.
+MIT GÄNGIGEN MASSEN STARTEN
+Sofas, Betten für 140- oder 160-cm-Matratzen, Kleiderschrank, Kühlschrank, Waschmaschine, Fernseher, Fahrrad, Kinderwagen: Für alles gibt es gängige Maße – oder gib deine eigenen in Zentimetern oder Zoll ein.
 
-Rufe bis zu drei zuletzt verwendete eigene Maße erneut auf, ohne die Maße neu einzugeben. Bei unterstützten Launchern öffnet ein langer Druck auf das App-Symbol die Verknüpfungen zu diesen Maßen.
+ERGEBNIS TEILEN
+Sende eine Prüfung als Bild mit Ergebnis und Maßen sowie einem Link, der dieselbe Prüfung direkt wieder in der App öffnet.
 
 KOSTENLOS UND OFFLINE
-Die App ist komplett kostenlos, ohne Werbung und ohne Konto. Sie funktioniert offline. Den 3D-Raum und den Türcheck kannst du auch auf Handys ohne AR nutzen.
+Kostenlos, ohne Werbung und ohne Konto. Die App funktioniert offline. Der 3D-Raum und alle Prüfungen laufen auch auf Handys ohne AR-Unterstützung.
 
 DIE TATSÄCHLICHEN MASSE PRÜFEN
-Die vorgegebenen Größen dienen zur Orientierung und gehören zu keinem bestimmten Produkt. Prüfe die Maße beim Anbieter, einschließlich Rahmen, Füßen und Griffen, und trage die tatsächlichen Werte ein.
+Gängige Maße sind nur ein Ausgangspunkt, nicht die Werte eines bestimmten Produkts. Prüfe die Angaben des Verkäufers inklusive Rahmen, Füßen und Griffen. Plane Platz für deine Hände und zum Rangieren ein.
 
-AR liefert eine Vorschau, und das AR-Maßband kann um einige Zentimeter abweichen. Wenn es eng wird, miss mit einem Maßband nach. Für AR brauchst du ein kompatibles Handy und Google Play-Dienste für AR, die gegebenenfalls zuerst installiert werden müssen. Ein gut beleuchteter Boden mit erkennbarer Struktur erleichtert die Platzierung.
+AR ist eine Vorschau, und das AR-Maßband kann um einige Zentimeter abweichen. Wenn es eng wird, miss mit einem Maßband nach. Für AR brauchst du ein kompatibles Handy und Google Play-Dienste für AR. Ein gut beleuchteter Boden mit sichtbarer Struktur erleichtert die Platzierung.

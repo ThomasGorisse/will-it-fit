@@ -1,39 +1,35 @@
-Será que esse sofá cabe na sala? E a geladeira, passa pela porta? O Will It Fit ajuda você a visualizar o espaço que um móvel ocupa antes de reorganizar a casa ou preparar a mudança.
+Encontrou um sofá online? Compartilhe o anúncio com o Will It Fit e tenha a resposta na hora: ele passa pela porta, sobe a escada, entra no elevador, faz a curva no corredor e cabe no seu carro?
 
-COMECE PELAS MEDIDAS
-Escolha um sofá de 2 ou 3 lugares, uma cama para colchão de 140 ou 160 cm, um guarda-roupa, uma geladeira, uma máquina de lavar, uma TV de 55 ou 65 polegadas, uma bicicleta ou um carrinho de bebê. Cada modelo já vem com medidas comuns. Você também pode digitar largura, profundidade e altura em centímetros ou polegadas.
+COMPARTILHE UM ANÚNCIO E RECEBA O VEREDITO
+Do navegador ou de um app de compras, compartilhe um anúncio de móvel, ou apenas o trecho selecionado com as medidas, para o Will It Fit. O app lê a largura, a profundidade e a altura no seu celular e verifica cada espaço do trajeto, na ordem em que você carrega: porta, escada, elevador, corredor e depois o carro. Ele aponta o primeiro lugar que bloqueia a passagem e por quanto, ou avisa que entra e onde fica apertado. Nada é enviado para lugar nenhum: as medidas são lidas no celular a partir do texto que você compartilha.
 
-VEJA EM UM AMBIENTE 3D
-Um ambiente 3D interativo mostra um modelo simples do objeto nas medidas que você informou, com as dimensões marcadas no chão. Altere uma medida e veja o modelo se ajustar na hora. Gire a visualização para ter uma noção das proporções.
+Veja o ponto que bloqueia em 3D com um toque ou guarde o item com o nome do anúncio para o dia da mudança.
 
-EXPERIMENTE EM CASA COM REALIDADE AUMENTADA
-Aponte o celular para o chão e o objeto será posicionado em tamanho real. Mova e gire para testar diferentes lugares. A escala fica travada nas medidas informadas.
-
-Tire uma foto com as medidas escritas nela e compartilhe com quem mora com você ou vai ajudar na mudança.
-
-MEÇA COM A TRENA RA
-Marque dois pontos em uma superfície com a Trena RA. Use a distância medida como largura, profundidade ou altura do objeto, ou como largura ou altura da porta.
+MINHA CASA: MEÇA UMA VEZ, VERIFIQUE TUDO
+Informe uma única vez a sua porta, corredor, escada, elevador e porta-malas. Enquanto você não fizer isso, medidas habituais são usadas e indicadas como tal. Cada item guardado recebe a resposta para cada espaço, e o dia da mudança mostra o que entra e o que não entra.
 
 PASSA PELA PORTA?
-Informe a largura e a altura livres da abertura, por dentro do batente. Veja o resultado, com a folga disponível ou quanto o objeto excede o espaço. Uma animação 3D mostra a posição de transporte sugerida.
+Informe a largura e a altura livres por dentro do batente. Receba o veredito, a folga que sobra ou quanto passou do limite e a posição para carregar em 3D. A verificação compara seis posições para passagem em linha reta, sem inclinar na diagonal.
 
-A verificação da porta compara seis posições para uma passagem em linha reta, sem inclinações na diagonal. Reserve espaço para as mãos e para manobrar dos dois lados.
+CORREDOR, ESCADA, ELEVADOR E PORTA-MALAS
+Corredor: as larguras antes e depois de uma curva em ângulo reto e a altura do teto, carregando na horizontal. Escada: largura, altura livre, degraus e patamar em ângulo reto; escadas em caracol não são cobertas. Elevador: abertura da porta e parte interna da cabine. Porta-malas: abertura e comprimento, largura e altura úteis no interior, para carregar em linha reta.
 
-FAZ A CURVA NO CORREDOR?
-Informe a largura do corredor antes e depois da curva e a altura do teto. Veja o resultado para uma curva em ângulo reto, sem inclinar o objeto.
+MEÇA COM AR
+Toque no piso ao pé de cada batente para medir a largura da porta com a trena AR, ou marque dois pontos quaisquer. Aplique a distância ao objeto ou ao espaço que está verificando.
 
-CABE NO PORTA-MALAS?
-Informe a largura e a altura da abertura e o comprimento, a largura e a altura úteis do interior. A verificação compara seis posições para colocar o objeto em linha reta, sem inclinações na diagonal.
+VEJA EM UM CÔMODO 3D OU NO SEU AMBIENTE COM AR
+Um cômodo 3D mostra um modelo simples do seu objeto nas medidas informadas, com linhas de cota. Aponte o celular para o piso para posicioná-lo em tamanho real com realidade aumentada, mover e girar.
 
-COMPARTILHE UMA VERIFICAÇÃO E REUTILIZE MEDIDAS
-Compartilhe uma verificação de porta, corredor ou porta-malas com um link que a reabre no app instalado, com as mesmas medidas do objeto e do espaço.
+COMECE POR UM TAMANHO HABITUAL
+Sofás, camas para colchões de 140 ou 160 cm, guarda-roupa, geladeira, máquina de lavar, TVs, bicicleta, carrinho de bebê: cada um já vem com dimensões habituais, ou digite as suas em centímetros ou polegadas.
 
-Reutilize até três conjuntos de medidas recentes personalizadas sem digitar tudo de novo. Nos launchers compatíveis, mantenha o ícone do app pressionado para ver os atalhos para essas medidas.
+COMPARTILHE A RESPOSTA
+Envie uma verificação como imagem com o veredito e as medidas, mais um link que reabre a mesma verificação no app.
 
 GRÁTIS E OFFLINE
-O app é totalmente gratuito, sem anúncios e sem conta. Funciona offline. O ambiente 3D e a verificação da porta também funcionam em celulares sem RA.
+Grátis, sem anúncios e sem conta. O app funciona offline. O cômodo 3D e todas as verificações também funcionam em celulares sem suporte a AR.
 
 CONFIRA AS MEDIDAS REAIS
-As medidas dos modelos são um ponto de partida, não as de um produto específico. Confira os números do vendedor, incluindo estrutura, pés e puxadores, e informe as medidas do seu móvel.
+Medidas habituais são um ponto de partida, não as dimensões de um produto específico. Confira os números do vendedor, incluindo estruturas, pés e puxadores. Deixe espaço para as mãos e para manobrar.
 
-A RA oferece uma prévia e a Trena RA pode errar por alguns centímetros. Se o espaço for apertado, confirme com uma trena. A RA exige um celular compatível e o Google Play Services para RA, que pode precisar ser instalado antes. Um piso bem iluminado e com textura visível facilita o posicionamento.
+A realidade aumentada é uma prévia, e a trena AR pode variar alguns centímetros. Quando o espaço estiver justo, confirme com uma trena. O recurso de AR exige um celular compatível e o Google Play Services para RA. Um piso bem iluminado e com textura visível ajuda no posicionamento.
