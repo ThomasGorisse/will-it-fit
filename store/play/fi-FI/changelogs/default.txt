@@ -1,3 +1,3 @@
-Uutta: jaa huonekaluilmoitus Will It Fitiin ja näe heti, mahtuuko se sisään: ovi, portaat, hissi, käytävä ja auto. Sovellus nimeää kohdan, johon se jää kiinni, ja voit tallentaa esineen muuttopäivää varten.
-AR-mitan tulos siirtyy sivuun, jotta näet koskettamasi pisteet.
-Uusi kuvake sovelluksen terrakotan sävyssä.
+Sinulle lähetetty linkki avautuu nyt suoraan sovelluksessa, kun se on jo auki: ei välkyntää, eikä Takaisin käy enää läpi jokaista aiemmin avattua tarkistusta.
+Leveysmerkintä 3D-näkymässä pysyy kokonaisena kohteen edessä.
+Käytävän vastaukset kertovat, mikä on esteenä: katto vai leveys.

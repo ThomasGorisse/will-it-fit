@@ -1,3 +1,3 @@
-Novità: condividi l'annuncio di un mobile con Will It Fit e scopri subito se entra: porta, scale, ascensore, corridoio e la tua auto. Ti indica il punto che blocca il passaggio e puoi salvarlo per il trasloco.
-Il risultato del metro AR si sposta di lato per lasciarti vedere i punti toccati.
-Una nuova icona, nel terracotta dell'app.
+Un link ricevuto ora si apre direttamente nell'app quando è già aperta: niente più sfarfallio, e Indietro non ripercorre più ogni verifica aperta prima.
+L'etichetta della larghezza in 3D resta intera davanti all'oggetto.
+Le risposte del corridoio indicano cosa lo blocca: il soffitto o la larghezza.

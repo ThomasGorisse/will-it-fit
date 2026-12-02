@@ -1,3 +1,3 @@
-Nuevo: comparte el anuncio de un mueble con Will It Fit y comprueba al instante si entra: puerta, escaleras, ascensor, pasillo y tu auto. Te indica el punto que lo bloquea y puedes guardarlo para el día de la mudanza.
-El resultado de la cinta métrica AR se hace a un lado para que veas los puntos que tocaste.
-Un nuevo ícono, en el terracota de la app.
+Un enlace que te enviaron ahora se abre directamente en la app cuando ya está abierta: sin parpadeos, y Atrás ya no recorre cada verificación abierta antes.
+La etiqueta de ancho en 3D se mantiene completa frente al objeto.
+Las respuestas del pasillo indican qué lo bloquea: el techo o el ancho.

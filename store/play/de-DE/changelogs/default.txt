@@ -1,3 +1,3 @@
-Neu: Teile eine Möbelanzeige mit Will It Fit und sieh sofort, ob das Möbelstück reinpasst: Tür, Treppe, Aufzug, Flur und dein Auto. Die App nennt die Stelle, die blockiert, und du kannst es für den Umzug speichern.
-Das Ergebnis des AR-Maßbands rückt zur Seite, damit du die angetippten Punkte siehst.
-Ein neues Icon im Terrakotta der App.
+Ein Link, den du erhalten hast, öffnet sich jetzt direkt in der App, wenn sie bereits geöffnet ist: kein Flackern mehr, und Zurück geht nicht mehr jede zuvor geöffnete Prüfung durch.
+Die Breitenbeschriftung in 3D bleibt vollständig vor dem Objekt.
+Im Flur-Ergebnis steht, was blockiert: die Decke oder die Breite.

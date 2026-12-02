@@ -1,3 +1,3 @@
-Novidade: compartilhe o anúncio de um móvel com o Will It Fit e veja na hora se ele entra: porta, escada, elevador, corredor e seu carro. O app mostra o ponto que bloqueia, e você pode salvá-lo para o dia da mudança.
-O resultado da trena AR se afasta para você ver os pontos que tocou.
-Um novo ícone, no terracota do app.
+Um link que alguém enviou agora abre direto no app quando ele já está aberto: sem piscar, e Voltar não passa mais por cada verificação aberta antes.
+A etiqueta de largura em 3D fica inteira na frente do objeto.
+As respostas do corredor dizem o que bloqueia: o teto ou a largura.
