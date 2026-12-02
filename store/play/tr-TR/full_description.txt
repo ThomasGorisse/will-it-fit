@@ -1,41 +1,35 @@
-Bu koltuk salonunuza sığar mı? Buzdolabı kapıdan geçer mi? Will It Fit, evinizi düzenlerken veya taşınmaya hazırlanırken mobilyaların kaplayacağı alanı görmenize yardımcı olur.
+İnternette bir koltuk mu buldunuz? İlanı Will It Fit ile paylaşın ve cevabı hemen alın: kapınızdan geçer mi, merdivenden çıkar mı, asansöre sığar mı, koridor köşesini döner mi ve arabanıza girer mi?
 
-ÖLÇÜLERLE BAŞLAYIN
-İkili veya üçlü koltuk, 140 ya da 160 cm yatak için karyola, gardırop, buzdolabı, çamaşır makinesi, 55 veya 65 inç TV, bisiklet ya da bebek arabası seçin. Her modelde yaygın ölçüler hazırdır. Dilerseniz genişlik, derinlik ve yüksekliği santimetre veya inç olarak kendiniz girin.
+İLANI PAYLAŞIN, SONUCU ALIN
+Tarayıcınızdan veya bir alışveriş uygulamasından mobilya ilanını ya da yalnızca ölçülerin yer aldığı metin seçimini Will It Fit ile paylaşın. Uygulama genişlik, derinlik ve yüksekliği telefonunuzda okur ve taşıma sıranıza göre yol üzerindeki her alanı kontrol eder: kapı, merdiven, asansör, koridor, ardından arabanız. Takıldığı ilk noktayı ve ne kadar fazla geldiğini söyler ya da geçtiğini ve nerelerde payın daraldığını bildirir. Hiçbir şey hiçbir yere gönderilmez: ölçüler telefonunuzda paylaştığınız metinden okunur.
 
-3D ODADA GÖRÜN
-Etkileşimli bir 3D oda, eşyanızın basit bir modelini girdiğiniz ölçülerde, zemindeki ölçü çizgileriyle gösterir. Bir ölçüyü değiştirin ve modelin anında boyut değiştirmesini izleyin. Oranları daha iyi anlamak için görünümü döndürün.
+Takılan noktayı tek dokunuşla 3D olarak görün veya eşyayı taşınma günü için ilan adıyla saklayın.
 
-AR İLE ODANIZDA DENEYİN
-Telefonunuzu zemine doğrultun ve artırılmış gerçeklikle eşyayı gerçek boyutunda yerleştirin. Farklı yerleri denemek için taşıyın ve döndürün. Ölçek, girdiğiniz ölçülere sabit kalır.
-
-Üzerinde ölçüler bulunan bir fotoğraf çekin; ev arkadaşınızla, bir dostunuzla veya taşınmanıza yardım eden kişiyle paylaşın.
-
-AR MEZURA İLE ÖLÇÜN
-AR mezurayla bir yüzeyde iki nokta işaretleyin. Ölçülen mesafeyi eşyanın genişliği, derinliği veya yüksekliği ya da kapının genişliği veya yüksekliği olarak kullanın.
+EVİM: BİR KEZ ÖLÇÜN, HER ŞEYİ KONTROL EDİN
+Kapı, koridor, merdiven, asansör ve araba bagajı ölçülerinizi bir kez girin. Siz girene kadar yaygın ölçüler kullanılır ve bu şekilde işaretlenir. Sakladığınız her eşya tüm alanlar için sonucunu alır; taşınma günü görünümü nelerin geçip nelerin geçmediğini gösterir.
 
 KAPIDAN GEÇER Mİ?
-Kapı kasasının içindeki net açıklığın genişliğini ve yüksekliğini girin. Sonucu, ne kadar boşluk kaldığını veya eşyanın ne kadar büyük geldiğini görün; önerilen taşıma yönünü 3D olarak izleyin.
+Kasa içindeki net genişlik ve yüksekliği girin. Sonucu, kalan boşluğu veya ne kadar büyük geldiğini ve 3D taşıma yönünü görün. Kontrol, çapraz eğmeden düz geçiş için altı yönü karşılaştırır.
 
-Kapı kontrolü, çapraz eğmeden düz geçiş için altı yönü karşılaştırır. Elleriniz ve her iki tarafta manevra yapabilmek için yer bırakın.
+KORİDOR, MERDİVEN, ASANSÖR VE BAGAJ
+Koridor: dik açılı dönüş öncesi ve sonrası genişlikler ile yatay taşırken tavan yüksekliği. Merdiven: genişlik, baş mesafesi, basamaklar ve dik açılı sahanlık; döner merdivenler kapsam dışındadır. Asansör: kapı açıklığı ve kabin içi. Araba bagajı: açıklık ve düz yükleme için iç kısımdaki kullanılabilir uzunluk, genişlik ve yükseklik.
 
-KORİDORDA KÖŞEYİ DÖNEBİLİR Mİ?
-Köşeden önceki ve sonraki koridor genişliklerini ve tavan yüksekliğini girin. Eşya yatay taşınırken dik açılı bir dönüş için sonuç alın.
+AR İLE ÖLÇÜN
+AR mezura ile bir kapının genişliğini ölçmek için her iki kapı direğinin dibindeki zemine dokunun ya da istediğiniz iki noktayı işaretleyin. Mesafeyi kontrol ettiğiniz eşyaya veya alana uygulayın.
 
-ARABANIN BAGAJINA SIĞAR MI?
-Açıklığın genişliğini ve yüksekliğini, içerideki kullanılabilir uzunluğu, genişliği ve yüksekliği girin. Kontrol, çapraz eğmeden düz yükleme için altı yönü karşılaştırır.
+3D ODADA VEYA AR İLE KENDİ ODANIZDA GÖRÜN
+3D oda, girdiğiniz ölçülerde eşyanızın basit bir modelini ölçü çizgileriyle gösterir. Artırılmış gerçeklikle gerçek boyutunda yerleştirmek, hareket ettirmek ve döndürmek için telefonunuzu zemine doğrultun.
 
-KONTROLÜ PAYLAŞIN, ÖLÇÜLERİ YENİDEN KULLANIN
-Kapı, koridor veya bagaj kontrolünü bir bağlantıyla paylaşın. Bağlantı, yüklü uygulamada aynı eşya ve alan ölçüleriyle kontrolü yeniden açar.
+YAYGIN BİR ÖLÇÜYLE BAŞLAYIN
+Koltuklar, 140 veya 160 cm yataklar için karyolalar, gardırop, buzdolabı, çamaşır makinesi, televizyonlar, bisiklet, bebek arabası: her biri yaygın ölçülerle gelir ya da kendi ölçülerinizi santimetre veya inç olarak yazabilirsiniz.
 
-Son kullandığınız en fazla üç özel ölçü grubunu tekrar yazmadan kullanın. Destekleyen başlatıcılarda uygulama simgesine uzun basarak bu ölçülerin kısayollarını açın.
+CEVABI PAYLAŞIN
+Bir kontrolü sonucu ve ölçüleriyle birlikte görsel olarak, ayrıca aynı kontrolü uygulamada yeniden açan bir bağlantıyla gönderin.
 
 ÜCRETSİZ VE ÇEVRİMDIŞI
-Tamamen ücretsizdir; reklam ve hesap yoktur. Uygulama çevrimdışı çalışır. 3D oda ve kapı kontrolü, AR desteği olmayan telefonlarda da çalışır.
-
-Uygulamanın arayüzü İngilizce, Fransızca, Almanca, İspanyolca, İtalyanca ve Portekizce olarak sunulur.
+Ücretsiz, reklamsız ve hesapsız. Uygulama çevrimdışı çalışır. 3D oda ve tüm kontroller AR desteği olmayan telefonlarda da çalışır.
 
 GERÇEK ÖLÇÜLERİ KONTROL EDİN
-Yaygın ölçüler yalnızca başlangıç noktasıdır, belirli bir ürünün ölçüleri değildir. Çerçeveler, ayaklar ve kulplar dahil satıcının ölçülerini kontrol edin ve gerçek ölçülerinizi girin.
+Yaygın ölçüler bir başlangıç noktasıdır, belirli bir ürünün ölçüleri değildir. Çerçeve, ayak ve kulplar dahil satıcının verdiği ölçüleri kontrol edin. Elleriniz ve manevra için pay bırakın.
 
-AR bir önizleme sunar; AR mezura birkaç santimetre sapabilir. Yer darsa bir mezurayla doğrulayın. AR için uyumlu bir telefon ve önceden yüklemeniz gerekebilecek AR için Google Play Hizmetleri gerekir. İyi aydınlatılmış, dokusu görünen bir zemin yerleştirmeyi kolaylaştırır.
+AR bir önizlemedir ve AR mezura birkaç santimetre sapabilir. Yer darsa mezurayla doğrulayın. AR için uyumlu bir telefon ve AR için Google Play Hizmetleri gerekir. İyi aydınlatılmış, dokusu görünen bir zemin yerleştirmeyi kolaylaştırır.

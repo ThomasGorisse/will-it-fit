@@ -1,0 +1,3 @@
+Uutta: jaa huonekaluilmoitus Will It Fitiin ja näe heti, mahtuuko se sisään: ovi, portaat, hissi, käytävä ja auto. Sovellus nimeää kohdan, johon se jää kiinni, ja voit tallentaa esineen muuttopäivää varten.
+AR-mitan tulos siirtyy sivuun, jotta näet koskettamasi pisteet.
+Uusi kuvake sovelluksen terrakotan sävyssä.

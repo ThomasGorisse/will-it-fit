@@ -1,0 +1,35 @@
+Löysitkö sohvan verkosta? Jaa ilmoitus Will It Fitiin ja saat vastauksen heti: mahtuuko se ovestasi, portaita ylös, hissiin, käytävän kulman ympäri ja autoosi?
+
+JAA ILMOITUS, SAAT VASTAUKSEN
+Jaa selaimesta tai ostossovelluksesta huonekaluilmoitus – tai pelkkä valittu teksti sen mitoista – Will It Fitiin. Sovellus lukee leveyden, syvyyden ja korkeuden puhelimessasi ja tarkistaa jokaisen tilan matkan varrella kantamisjärjestyksessä: ovi, portaat, hissi, käytävä ja lopuksi auto. Se kertoo ensimmäisen kohdan, joka pysäyttää kulun ja kuinka paljon mittaa on liikaa, tai vahvistaa sen mahtuvan ja näyttää tiukat kohdat. Mitään ei lähetetä minnekään: mitat luetaan puhelimessa jakamastasi tekstistä.
+
+Näe estävä kohta 3D-näkymässä yhdellä napautuksella tai tallenna esine ilmoituksen nimellä muuttopäivää varten.
+
+OMA KOTI: MITTAA KERRAN, TARKISTA KAIKKI
+Syötä ovesi, käytäväsi, portaidesi, hissisi ja auton tavaratilan mitat kerran. Siihen asti käytetään tyypillisiä mittoja, jotka on merkitty sellaisiksi. Jokainen tallentamasi esine saa tällöin vastauksen jokaiseen tilaan, ja muuttopäivänäkymä näyttää, mikä mahtuu sisään ja mikä ei.
+
+MAHTUUKO SE OVESTA?
+Syötä vapaa leveys ja korkeus karmin sisäpuolelta. Saat tuloksen, jäljelle jäävän tilan tai ylityksen määrän sekä kantoasennon 3D-näkymässä. Tarkistus vertailee kuutta asentoa suoralle kululle ilman vinoa kallistamista.
+
+KÄYTÄVÄ, PORTAAT, HISSI JA TAVARATILA
+Käytävä: leveydet ennen suorakulmaista käännöstä ja sen jälkeen sekä huonekorkeus, vaakatasossa kannettuna. Portaat: leveys, vapaa korkeus, askelmat ja suorakulmainen välitasanne; kierreportaita ei ole mukana. Hissi: oviaukko ja korin sisätila. Auton tavaratila: aukko sekä sisäpuolen käyttökelpoinen pituus, leveys ja korkeus suoraa lastausta varten.
+
+MITTAA AR-MITALLA
+Kosketa lattiaa kummankin ovenkarmin juuresta mitataksesi oven leveyden AR-mitalla tai merkitse mitkä tahansa kaksi pistettä. Käytä mitattua etäisyyttä esineeseen tai tarkistettavaan tilaan.
+
+KATSO 3D-HUONEESSA TAI OMASSA HUONEESSASI AR:LLA
+3D-huone näyttää yksinkertaisen mallin esineestäsi syöttämilläsi mitoilla ja mittaviivoilla. Osoita puhelimella lattiaa asettaaksesi sen todellisessa koossa lisätyn todellisuuden avulla, siirtääksesi ja kääntääksesi sitä.
+
+ALOITA TYYPILLISESTÄ KOOSTA
+Sohvat, sängyt 140 tai 160 cm patjoille, vaatekaappi, jääkaappi, pesukone, televisiot, polkupyörä, lastenvaunut: jokaisessa on tyypilliset mitat valmiina, tai kirjoita omat mittasi senttimetreinä tai tuumina.
+
+JAA VASTAUS
+Lähetä tarkistus kuvana, jossa näkyvät tulos ja mitat, sekä linkkinä, joka avaa saman tarkistuksen uudelleen sovelluksessa.
+
+ILMAINEN JA ILMAN VERKKOYHTEYTTÄ
+Ilmainen, ei mainoksia eikä tiliä. Sovellus toimii ilman verkkoyhteyttä. 3D-huone ja kaikki tarkistukset toimivat myös puhelimissa ilman AR-tukea.
+
+TARKISTA TODELLISET MITAT
+Tyypilliset mitat ovat lähtökohta, eivät yksittäisen tuotteen mittoja. Tarkista myyjän ilmoittamat lukemat, mukaan lukien rungot, jalat ja kahvat. Jätä tilaa käsillesi ja kääntelyyn.
+
+AR on esikatselu, ja AR-mitta voi heittää muutamalla senttimetrillä. Tiukassa sovituksessa varmista mittanauhalla. AR vaatii yhteensopivan puhelimen ja Google Play Services for AR -palvelun. Hyvin valaistu lattia, jossa on näkyvä pinta, helpottaa sijoittamista.

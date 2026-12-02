@@ -1,0 +1,35 @@
+Našli jste na internetu pohovku? Nasdílejte inzerát do Will It Fit a hned znáte odpověď: projde dveřmi, vyjde po schodech, vejde se do výtahu, zatočí za roh v chodbě a naložíte ji do auta?
+
+SDÍLEJTE INZERÁT, ZÍSKEJTE VÝSLEDEK
+Z prohlížeče nebo nákupní aplikace nasdílejte do Will It Fit inzerát nábytku, nebo jen vybraný text s rozměry. Aplikace přečte šířku, hloubku a výšku přímo v telefonu a zkontroluje každý prostor na cestě dovnitř v pořadí, jak nábytek nesete: dveře, schody, výtah, chodba a pak auto. Pojmenuje první místo, kde se zasekne, a o kolik, nebo vám řekne, že projde a kde to bude těsné. Nikam se nic neposílá: rozměry se načítají v telefonu z textu, který sdílíte.
+
+Prohlédněte si problematické místo ve 3D jedním klepnutím, nebo si předmět pod názvem inzerátu uložte na den stěhování.
+
+MŮJ DOMOV: ZMĚŘTE JEDNOU, KONTROLUJTE VŠE
+Zadejte jednou své dveře, chodbu, schody, výtah a kufr auta. Než to uděláte, používají se běžné rozměry, které jsou tak označené. Každý uložený předmět pak dostane výsledek pro každý prostor a den stěhování ukáže, co projde dovnitř a co ne.
+
+PROJDE DVEŘMI?
+Zadejte světlou šířku a výšku uvnitř zárubně. Získáte výsledek, zbývající rezervu nebo o kolik je předmět příliš velký, a polohu při přenášení ve 3D. Kontrola porovnává šest poloh pro přímý průchod bez šikmého naklánění.
+
+CHODBA, SCHODY, VÝTAH A KUFR AUTA
+Chodba: šířky před a za pravoúhlou zatáčkou a výška stropu při vodorovném přenášení. Schody: šířka, podchodná výška, stupně a podesta s pravoúhlým otočením; točité schody nejsou zahrnuty. Výtah: dveřní otvor a vnitřek kabiny. Kufr auta: otvor a využitelná délka, šířka a výška uvnitř pro přímé nakládání.
+
+MĚŘTE POMOCÍ AR
+Klepnutím na podlahu u paty obou sloupků zárubně změřte šířku dveří AR metrem, nebo označte libovolné dva body. Naměřenou vzdálenost použijte pro předmět nebo kontrolovaný prostor.
+
+PROHLÉDNĚTE SI HO VE 3D MÍSTNOSTI NEBO U SEBE S AR
+3D místnost zobrazí jednoduchý model vašeho předmětu v zadaných rozměrech s kótovacími čarami. Namiřte telefon na podlahu a umístěte ho ve skutečné velikosti pomocí rozšířené reality, posouvejte ho a otáčejte jím.
+
+ZAČNĚTE BĚŽNOU VELIKOSTÍ
+Pohovky, postele pro matrace 140 nebo 160 cm, šatní skříň, lednice, pračka, televize, kolo, kočárek: každá položka má běžné rozměry, nebo zadejte vlastní v centimetrech či palcích.
+
+SDÍLEJTE ODPOVĚĎ
+Pošlete kontrolu jako obrázek s výsledkem a rozměry spolu s odkazem, který tutéž kontrolu znovu otevře v aplikaci.
+
+ZDARMA A OFFLINE
+Zdarma, bez reklam a bez účtu. Aplikace funguje offline. 3D místnost a každá kontrola fungují i na telefonech bez podpory AR.
+
+OVĚŘTE SKUTEČNÉ ROZMĚRY
+Běžné rozměry jsou jen výchozím bodem, ne rozměry konkrétního výrobku. Zkontrolujte údaje prodejce včetně rámů, nožiček a úchytek. Nechte si prostor na ruce a manipulaci.
+
+AR je jen náhled a AR metr se může o několik centimetrů lišit. Pokud je místo těsné, ověřte ho svinovacím metrem. AR vyžaduje kompatibilní telefon a Služby Google Play pro AR. Dobře osvětlená podlaha s viditelnou texturou usnadňuje umístění.

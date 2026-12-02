@@ -1,39 +1,35 @@
-¿Cabe ese sofá en el salón? ¿Pasará la nevera por la puerta? Con Will It Fit puedes hacerte una idea del espacio que ocupa un mueble antes de reorganizar la casa o preparar una mudanza.
+¿Has visto un sofá en internet? Comparte el anuncio con Will It Fit y sal de dudas al instante: ¿pasa por la puerta, sube las escaleras, entra en el ascensor, gira en el pasillo y cabe en tu coche?
 
-EMPIEZA POR LAS MEDIDAS
-Elige un sofá de 2 o 3 plazas, una cama para un colchón de 140 o 160 cm, un armario, una nevera, una lavadora, un televisor de 55 o 65 pulgadas, una bici o un carrito de bebé. Cada modelo incluye unas medidas habituales. También puedes introducir el ancho, el fondo y el alto en centímetros o pulgadas.
+COMPARTE UN ANUNCIO Y CONOCE EL RESULTADO
+Desde tu navegador o una app de compras, comparte un anuncio de mueble, o simplemente el texto seleccionado con sus medidas, hacia Will It Fit. La app lee el ancho, el fondo y el alto en tu móvil y comprueba cada tramo del recorrido, en el orden en que lo cargas: puerta, escaleras, ascensor, pasillo y coche. Te indica el primer punto donde se atasca y por cuánto, o te confirma que entra y en qué zonas va justo. No se envía nada a ningún sitio: las medidas se leen en el móvil a partir del texto que compartes.
 
-VISUALÍZALO EN UNA HABITACIÓN EN 3D
-Una habitación en 3D muestra un modelo sencillo del objeto con las medidas que has indicado y las cotas dibujadas en el suelo. Cambia una medida y verás cómo se adapta al instante. Gira la vista para apreciar sus proporciones.
+Consulta en 3D el punto que bloquea el paso con un toque, o guarda el objeto con el nombre del anuncio para el día de la mudanza.
 
-PRUÉBALO EN CASA CON REALIDAD AUMENTADA
-Apunta con el móvil al suelo y el objeto se colocará a tamaño real. Muévelo y gíralo para probar distintas ubicaciones. La escala se mantiene fija según las medidas introducidas.
-
-Haz una foto con las medidas escritas y compártela con quien vive contigo o te echa una mano con la mudanza.
-
-MIDE CON EL METRO RA
-Marca dos puntos en una superficie con el Metro RA. Usa la distancia medida como ancho, fondo o alto del objeto, o como ancho o alto de la puerta.
+MI CASA: MIDE UNA VEZ, COMPRUEBA TODO
+Introduce una sola vez las medidas de tu puerta, pasillo, escaleras, ascensor y maletero del coche. Hasta que lo hagas, se emplean medidas habituales y se muestran señaladas como tal. Cada objeto que guardes tendrá su resultado para cada espacio, y el día de la mudanza verás qué entra y qué no.
 
 ¿PASA POR LA PUERTA?
-Introduce el ancho y el alto libres de la abertura, por dentro del marco. Obtendrás un resultado con el margen disponible o cuánto excede el objeto la abertura. Una animación en 3D muestra la posición de transporte propuesta.
+Introduce el ancho y el alto libres por dentro del marco. Obtén el resultado, el margen que sobra o cuánto sobresale, y la orientación para transportarlo en 3D. La comprobación compara seis orientaciones para un paso en línea recta, sin inclinar en diagonal.
 
-La comprobación de puertas compara seis posiciones para un paso recto, sin inclinaciones en diagonal. Deja espacio para las manos y para maniobrar a ambos lados.
+PASILLO, ESCALERAS, ASCENSOR Y MALETERO
+Pasillo: los anchos antes y después de un giro en ángulo recto y la altura del techo, llevándolo en horizontal. Escaleras: ancho, altura libre de paso, peldaños y un rellano de un cuarto de vuelta; las escaleras de caracol no están incluidas. Ascensor: la abertura de la puerta y el interior de la cabina. Maletero: la abertura y el largo, ancho y alto útiles en el interior, para carga en línea recta.
 
-¿PUEDE GIRAR EN EL PASILLO?
-Introduce el ancho del pasillo antes y después de la esquina y la altura del techo. Obtendrás un resultado para un giro en ángulo recto sin inclinar el objeto.
+MIDE CON AR
+Toca el suelo al pie de cada jamba para medir el ancho de una puerta con la cinta métrica AR, o marca dos puntos cualesquiera. Aplica esa distancia al objeto o al espacio que estás comprobando.
 
-¿CABE EN EL MALETERO?
-Introduce el ancho y el alto de la abertura y la longitud, el ancho y el alto útiles del interior. La comprobación compara seis posiciones para introducirlo en línea recta, sin inclinarlo en diagonal.
+MÍRALO EN UNA HABITACIÓN 3D O EN TU CASA CON AR
+Una habitación en 3D muestra un modelo sencillo de tu objeto con las medidas que has introducido y sus líneas de cota. Apunta el móvil al suelo para colocarlo a tamaño real con realidad aumentada, moverlo y girarlo.
 
-COMPARTE UNA COMPROBACIÓN Y REUTILIZA MEDIDAS
-Comparte una comprobación de puerta, pasillo o maletero con un enlace que la vuelve a abrir en la aplicación instalada, con las mismas medidas del objeto y del espacio.
+EMPIEZA POR UNA MEDIDA HABITUAL
+Sofás, camas para colchones de 140 o 160 cm, armario, nevera, lavadora, televisores, bicicleta, carrito de bebé: cada uno incluye medidas habituales, o introduce las tuyas en centímetros o pulgadas.
 
-Reutiliza hasta tres conjuntos de medidas recientes personalizadas sin volver a escribirlas. En los lanzadores compatibles, mantén pulsado el icono de la aplicación para ver los accesos directos a esas medidas.
+COMPARTE EL RESULTADO
+Envía una comprobación como imagen con el resultado y las medidas, junto con un enlace que vuelve a abrir la misma comprobación en la app.
 
 GRATIS Y SIN CONEXIÓN
-La aplicación es totalmente gratuita, sin anuncios ni cuenta. Funciona sin conexión. La habitación en 3D y la comprobación de puertas también funcionan en móviles sin RA.
+Gratis, sin anuncios y sin cuenta. La app funciona sin conexión. La habitación en 3D y todas las comprobaciones funcionan también en móviles sin soporte para AR.
 
 COMPRUEBA LAS MEDIDAS REALES
-Las medidas de los modelos son un punto de partida, no las de un producto concreto. Revisa las del vendedor, incluidos el bastidor, las patas y los tiradores, e introduce las medidas de tu mueble.
+Las medidas habituales son un punto de partida, no las de un producto concreto. Revisa los datos del vendedor, incluidos marcos, patas y tiradores. Deja margen para las manos y para maniobrar.
 
-La RA ofrece una vista previa y el Metro RA puede desviarse unos centímetros. Si el espacio va justo, confirma con una cinta métrica. La RA necesita un móvil compatible y Servicios de Google Play para RA, que quizá debas instalar primero. Un suelo bien iluminado y con textura visible facilita la colocación.
+La AR es una vista previa y la cinta métrica AR puede desviarse unos centímetros. Si el espacio va justo, compruébalo con una cinta métrica. La AR necesita un móvil compatible y Servicios de Google Play para RA. Un suelo bien iluminado y con textura visible facilita la colocación.

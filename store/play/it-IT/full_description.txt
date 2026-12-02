@@ -1,39 +1,35 @@
-Quel divano ci sta in soggiorno? Il frigo passa dalla porta? Will It Fit ti aiuta a capire quanto spazio occupa un mobile, prima di cambiare disposizione o organizzare un trasloco.
+Hai trovato un divano online? Condividi l'annuncio con Will It Fit e ottieni subito la risposta: passerà dalla porta, salirà per le scale, entrerà in ascensore, girerà nell'angolo del corridoio e starà in auto?
 
-PARTI DALLE MISURE
-Scegli un divano a 2 o 3 posti, un letto per un materasso da 140 o 160 cm, un armadio, un frigo, una lavatrice, una TV da 55 o 65 pollici, una bici o un passeggino. Ogni modello ha già delle misure tipiche. Puoi anche inserire larghezza, profondità e altezza in centimetri o pollici.
+CONDIVIDI UN ANNUNCIO, OTTIENI IL VERDETTO
+Dal browser o da un'app di shopping, condividi un annuncio di mobili, o anche solo il testo selezionato con le sue misure, verso Will It Fit. L'app legge larghezza, profondità e altezza direttamente sul telefono e controlla ogni passaggio lungo il percorso, nell'ordine in cui lo trasporti: porta, scale, ascensore, corridoio e infine auto. Indica il primo punto in cui si blocca e di quanto, oppure ti dice che passa segnalando dove lo spazio è stretto. Nulla viene inviato da nessuna parte: le misure vengono lette sul telefono dal testo che condividi.
 
-GUARDALO IN UNA STANZA IN 3D
-Una stanza in 3D mostra un modello semplice dell'oggetto con le misure indicate e le quote disegnate sul pavimento. Cambia una misura e il modello si adatta subito. Ruota la vista per valutarne meglio le proporzioni.
+Guarda il punto di blocco in 3D con un tocco, oppure salva l'oggetto con il nome dell'annuncio per il giorno del trasloco.
 
-PROVALO A CASA CON LA REALTÀ AUMENTATA
-Punta il telefono verso il pavimento: l'oggetto si posiziona a grandezza reale. Spostalo e ruotalo per provare diversi punti della stanza. La scala resta bloccata sulle dimensioni che hai inserito.
-
-Scatta una foto con le misure scritte sopra e condividila con chi vive con te o ti aiuta con il trasloco.
-
-MISURA CON IL METRO AR
-Segna due punti su una superficie con il Metro AR. Usa la distanza misurata come larghezza, profondità o altezza dell'oggetto, oppure come larghezza o altezza della porta.
+CASA MIA: MISURA UNA VOLTA, CONTROLLA TUTTO
+Inserisci una sola volta porta, corridoio, scale, ascensore e bagagliaio dell'auto. Finché non lo fai, vengono usate misure tipiche e contrassegnate come tali. Ogni oggetto salvato riceve così la risposta per ciascuno spazio, e il giorno del trasloco mostra cosa entra e cosa no.
 
 PASSA DALLA PORTA?
-Inserisci la larghezza e l'altezza libere dell'apertura, all'interno del telaio. Ottieni un responso con il margine disponibile o la misura in eccesso. Un'animazione 3D mostra la posizione di trasporto suggerita.
+Inserisci larghezza e altezza libere all'interno del telaio. Ottieni il verdetto, lo spazio residuo o di quanto eccede, e l'orientamento di trasporto in 3D. La verifica confronta sei orientamenti per un passaggio dritto, senza inclinazione diagonale.
 
-La verifica della porta confronta sei orientamenti per un passaggio dritto, senza inclinazioni in diagonale. Considera lo spazio per le mani e per fare manovra da entrambi i lati.
+CORRIDOIO, SCALE, ASCENSORE E BAGAGLIAIO
+Corridoio: le larghezze prima e dopo una svolta ad angolo retto e l'altezza del soffitto, trasportando l'oggetto in piano. Scale: larghezza, altezza libera, gradini e pianerottolo a un quarto di giro; le scale a chiocciola non sono incluse. Ascensore: apertura delle porte e interno della cabina. Bagagliaio: apertura e lunghezza, larghezza e altezza utili all'interno, per un carico dritto.
 
-RIESCE A SVOLTARE NEL CORRIDOIO?
-Inserisci la larghezza del corridoio prima e dopo l'angolo e l'altezza del soffitto. Ottieni un responso per una svolta ad angolo retto senza inclinare l'oggetto.
+MISURA CON L'AR
+Tocca il pavimento alla base di ciascuno stipite per misurare la larghezza di una porta con il metro AR, oppure segna due punti qualsiasi. Applica la distanza all'oggetto o allo spazio che stai verificando.
 
-CI STA NEL BAGAGLIAIO?
-Inserisci larghezza e altezza dell'apertura e lunghezza, larghezza e altezza utili all'interno. La verifica confronta sei orientamenti per un carico in linea retta, senza inclinazioni in diagonale.
+VEDILO IN UNA STANZA 3D O NELLA TUA STANZA CON L'AR
+Una stanza 3D mostra un modello semplice del tuo oggetto alle misure inserite, con le linee di quota. Punta il telefono verso il pavimento per posizionarlo a dimensioni reali con la realtà aumentata, spostarlo e ruotarlo.
 
-CONDIVIDI UNA VERIFICA E RIUTILIZZA LE MISURE
-Condividi una verifica di porta, corridoio o bagagliaio con un link che la riapre nell'app installata, con le stesse misure dell'oggetto e dello spazio.
+PARTI DA UNA MISURA TIPICA
+Divani, letti per materassi da 140 o 160 cm, armadio, frigorifero, lavatrice, TV, bicicletta, passeggino: ognuno ha dimensioni tipiche già pronte, oppure inserisci le tue in centimetri o pollici.
 
-Riutilizza fino a tre serie di misure recenti personalizzate senza doverle riscrivere. Sui launcher compatibili, tieni premuta l'icona dell'app per vedere i collegamenti a quelle misure.
+CONDIVIDI LA RISPOSTA
+Invia una verifica come immagine con verdetto e misure, più un link che riapre la stessa verifica nell'app.
 
 GRATIS E OFFLINE
-L'app è completamente gratuita, senza pubblicità e senza account. Funziona offline. La stanza in 3D e la verifica del passaggio dalla porta funzionano anche sui telefoni senza AR.
+Gratis, senza pubblicità e senza account. L'app funziona offline. La stanza 3D e tutte le verifiche funzionano anche sui telefoni senza supporto AR.
 
 CONTROLLA LE MISURE REALI
-Le misure predefinite sono un punto di partenza, non quelle di un prodotto specifico. Controlla le dimensioni indicate dal venditore, inclusi telaio, piedini e maniglie, e inserisci quelle del tuo mobile.
+Le misure tipiche sono un punto di partenza, non le dimensioni di un singolo prodotto. Controlla i dati del venditore, inclusi telai, piedini e maniglie. Lascia spazio per le mani e per fare manovra.
 
-L'AR offre un'anteprima e il Metro AR può sbagliare di qualche centimetro. Se lo spazio è poco, verifica con un metro a nastro. L'AR richiede un telefono compatibile e Google Play Services per AR, che potrebbe essere necessario installare prima. Un pavimento ben illuminato e con una trama riconoscibile facilita il posizionamento.
+L'AR è un'anteprima e il metro AR può discostarsi di qualche centimetro. Quando lo spazio è giusto, verifica con un metro a nastro. L'AR richiede un telefono compatibile e Google Play Services per AR. Un pavimento ben illuminato con una trama visibile facilita il posizionamento.

@@ -1,41 +1,35 @@
-Past die bank in je woonkamer? Kan de koelkast door de deur? Met Will It Fit zie je hoeveel ruimte meubels innemen, thuis of vóór de verhuizing.
+Online een bank gevonden? Deel de advertentie met Will It Fit en krijg direct antwoord: past hij door je deur, de trap op, in de lift, de hoek om in de gang en in je auto?
 
-BEGIN MET DE AFMETINGEN
-Kies een twee- of driezitsbank, een bed voor een matras van 140 of 160 cm, een kledingkast, koelkast, wasmachine, tv van 55 of 65 inch, fiets of kinderwagen. Elk model heeft al gangbare afmetingen. Of vul zelf de breedte, diepte en hoogte in, in centimeters of inches.
+DEEL EEN ADVERTENTIE, KRIJG HET OORDEEL
+Deel vanuit je browser of een winkelapp een meubeladvertentie, of alleen een selectie van de afmetingen, met Will It Fit. De app leest de breedte, diepte en hoogte op je telefoon en controleert elke doorgang op weg naar binnen, in de volgorde waarin je tilt: deur, trap, lift, gang en daarna je auto. Je ziet de eerste plek waar het vastloopt en hoeveel het scheelt, of je hoort dat het past en waar het krap wordt. Niets wordt ergens heen gestuurd: de maten worden op je telefoon gelezen uit de tekst die je deelt.
 
-BEKIJK HET IN EEN 3D-KAMER
-Een interactieve 3D-kamer toont een eenvoudig model van je voorwerp met de ingevulde afmetingen en maatlijnen op de vloer. Verander een maat en zie het model direct meegroeien of krimpen. Draai de weergave om de verhoudingen te bekijken.
+Bekijk het knelpunt met één tik in 3D, of bewaar het object onder de naam van de advertentie voor de verhuisdag.
 
-PROBEER HET THUIS MET AR
-Richt je telefoon op de vloer en plaats het voorwerp op ware grootte met augmented reality. Verplaats en draai het om verschillende plekken te proberen. De schaal blijft vaststaan op de ingevulde afmetingen.
-
-Maak een foto met de maten erop en deel die met een huisgenoot, vriend of iemand die je helpt verhuizen.
-
-METEN MET HET AR-MEETLINT
-Markeer met het AR-meetlint twee punten op een oppervlak. Gebruik de gemeten afstand als breedte, diepte of hoogte van het voorwerp, of als breedte of hoogte van de deur.
+MIJN HUIS: ÉÉN KEER METEN, ALLES CONTROLEREN
+Vul één keer de maten van je deur, gang, trap, lift en kofferbak in. Tot je dat doet, gebruikt de app gangbare maten en geeft dat duidelijk aan. Elk bewaard object krijgt daarna zijn oordeel voor elke ruimte, en de verhuisdag toont wat wel en niet naar binnen kan.
 
 PAST HET DOOR DE DEUR?
-Vul de vrije breedte en hoogte van de opening binnen het deurkozijn in. Je krijgt een uitslag, ziet hoeveel ruimte overblijft of hoeveel te groot het voorwerp is, en bekijkt de voorgestelde draagpositie in 3D.
+Vul de vrije breedte en hoogte binnen het kozijn in. Krijg een oordeel, de resterende ruimte of hoeveel het te groot is, en de draagrichting in 3D. De controle vergelijkt zes richtingen voor recht door de deur dragen, zonder schuin kantelen.
 
-De deurcontrole vergelijkt zes standen voor een rechte doorgang, zonder schuin kantelen. Houd ruimte vrij voor je handen en om aan beide kanten te manoeuvreren.
+GANG, TRAP, LIFT EN KOFFERBAK
+Gang: de breedtes voor en na een haakse bocht en de plafondhoogte, horizontaal gedragen. Trap: breedte, doorloophoogte, treden en een kwartbordes; wenteltrappen vallen hier niet onder. Lift: de deuropening en de binnenkant van de cabine. Kofferbak: de opening en de bruikbare lengte, breedte en hoogte binnenin, voor recht inladen.
 
-KAN HET DE BOCHT IN DE GANG MAKEN?
-Vul de gangbreedte vóór en na de bocht en de plafondhoogte in. Je krijgt een uitslag voor een haakse bocht waarbij je het voorwerp horizontaal draagt.
+METEN MET AR
+Tik op de vloer aan de voet van beide deurposten om de deurbreedte te meten met het AR-meetlint, of markeer twee willekeurige punten. Pas de afstand toe op het object of op de ruimte die je controleert.
 
-PAST HET IN DE KOFFERBAK?
-Vul de breedte en hoogte van de opening en de bruikbare lengte, breedte en hoogte binnenin in. De controle vergelijkt zes standen voor recht inladen, zonder schuin kantelen.
+BEKIJK HET IN EEN 3D-KAMER OF IN JE EIGEN KAMER MET AR
+Een 3D-kamer toont een eenvoudig model van je object in de ingevulde afmetingen, met maatlijnen. Richt je telefoon op de vloer om het op ware grootte met augmented reality te plaatsen, te verplaatsen en te draaien.
 
-DEEL EEN CONTROLE EN HERGEBRUIK MATEN
-Deel een deur-, gang- of kofferbakcontrole via een link die deze in de geïnstalleerde app opent, met dezelfde afmetingen van het voorwerp en de ruimte.
+BEGIN MET EEN GANGBARE MAAT
+Banken, bedden voor matrassen van 140 of 160 cm, kledingkast, koelkast, wasmachine, tv's, fiets, kinderwagen: elk item heeft gangbare maten, of vul je eigen maten in centimeters of inches in.
 
-Gebruik maximaal drie recente eigen maatsets opnieuw zonder ze over te typen. Op ondersteunde launchers houd je het app-icoon ingedrukt om snelkoppelingen naar die maten te openen.
+DEEL HET ANTWOORD
+Verstuur een controle als afbeelding met het oordeel en de afmetingen, plus een link die dezelfde controle opnieuw opent in de app.
 
 GRATIS EN OFFLINE
-Helemaal gratis, zonder advertenties of account. De app werkt offline. De 3D-kamer en deurcontrole werken ook op telefoons zonder AR-ondersteuning.
-
-De app zelf is beschikbaar in het Engels, Frans, Duits, Spaans, Italiaans en Portugees.
+Gratis, zonder advertenties en zonder account. De app werkt offline. De 3D-kamer en elke controle werken ook op telefoons zonder AR-ondersteuning.
 
 CONTROLEER DE ECHTE AFMETINGEN
-Gangbare maten zijn een uitgangspunt, geen afmetingen van een specifiek product. Controleer de maten van de verkoper, inclusief frames, poten en handgrepen, en vul je werkelijke maten in.
+Gangbare maten zijn een startpunt, niet de afmetingen van een specifiek product. Controleer de cijfers van de verkoper, inclusief frames, poten en handgrepen. Houd ruimte vrij voor je handen en om te manoeuvreren.
 
-AR geeft een voorvertoning en het AR-meetlint kan er enkele centimeters naast zitten. Past het maar net, controleer dan met een meetlint. AR vereist een geschikte telefoon en Google Play-services voor AR, die je mogelijk eerst moet installeren. Een goed verlichte vloer met een zichtbaar patroon helpt bij het plaatsen.
+AR is een voorbeeld en het AR-meetlint kan enkele centimeters afwijken. Is het krap, meet dan na met een meetlint. AR vereist een geschikte telefoon en Google Play-services voor AR. Een goed verlichte vloer met zichtbare structuur helpt bij het plaatsen.
