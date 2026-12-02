@@ -57,8 +57,6 @@ import com.gorisse.thomas.willitfit.ui.OnboardingScreen
 import com.gorisse.thomas.willitfit.ui.PaywallScreen
 import com.gorisse.thomas.willitfit.data.News
 import com.gorisse.thomas.willitfit.data.publishSizeShortcuts
-import com.gorisse.thomas.willitfit.data.shortcutDimensions
-import com.gorisse.thomas.willitfit.data.sizeShortcutId
 import com.gorisse.thomas.willitfit.data.RecentSizes
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.data.ReviewPolicy
@@ -94,6 +92,13 @@ private enum class Route { HOME, AR, RESULT, DOOR, SETTINGS, MEASURE, MY_HOME, S
 class MainActivity : ComponentActivity() {
     private lateinit var billing: Billing
     private var referrerPending by mutableStateOf(false)
+    private var incomingIntents by mutableStateOf<List<IncomingIntent>>(emptyList())
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.incoming()?.let { incomingIntents = incomingIntents + it }
+    }
 
     /** A rating flow is running: going home again meanwhile does not start a second one. */
     private var reviewInFlight = false
@@ -129,33 +134,14 @@ class MainActivity : ComponentActivity() {
         // The sample offer is offline and cannot enter Billing, even with a ready Play store.
         val qaPlans = BuildConfig.DEBUG && intent.getStringExtra("qa_plans") == "sample"
         if (PREMIUM_ON && !qaPlans) lifecycle.addObserver(billing)
-        // Text from a listing, shared or selected in another app. Read once: not again when the
-        // activity is recreated.
-        val incoming = if (savedInstanceState == null) intent.sharedText() else null
-        val shortcut = if (savedInstanceState == null) intent.shortcutDimensions() else null
-        // A check someone sent: its link opens the same check, once, before anything is read.
-        val linked = if (savedInstanceState == null) intent.sharedCheck() else null
-        linked?.let { prefs.takeCheck(it) }
-        // A note from the app (News): it opens the screen of what it speaks of.
-        val noted = if (savedInstanceState == null) intent.getStringExtra(News.EXTRA_OPEN) else null
-        if (linked != null || shortcut != null || incoming != null || noted != null) prefs.onboardingDone = true
-        if (noted in listOf(News.OPEN_DOOR, News.OPEN_TAPE, News.OPEN_BOOT, News.OPEN_HALL, News.OPEN_LIFT, News.OPEN_STAIRS)) prefs.stairsSelected = noted == News.OPEN_STAIRS
-        when (noted) {
-            News.OPEN_DOOR, News.OPEN_TAPE -> { prefs.liftSelected = false; prefs.carBoot = false; prefs.hallway = false }
-            News.OPEN_BOOT -> { prefs.liftSelected = false; prefs.carBoot = true; prefs.hallway = false }
-            News.OPEN_HALL -> { prefs.liftSelected = false; prefs.hallway = true }
-            News.OPEN_LIFT -> prefs.liftSelected = true
-            News.OPEN_STAIRS -> prefs.liftSelected = false
-        }
-        if (linked == null && !prefs.referrerRead) {
+        // A recreation restores the composition, never replays the activity's last intent.
+        val opening = if (savedInstanceState == null) intent.incoming() else null
+        incomingIntents = listOfNotNull(opening)
+        if (opening !is IncomingIntent.Check && !prefs.referrerRead) {
             referrerPending = true
             readInstallReferrer(prefs)
             // A missing store never holds up the app. A late shared check still replaces welcome.
             Handler(Looper.getMainLooper()).postDelayed({ referrerPending = false }, 2_000)
-        }
-        if (shortcut != null) {
-            prefs.dimensions = shortcut
-            intent.sizeShortcutId()?.let { ShortcutManagerCompat.reportShortcutUsed(this, it) }
         }
         publishSizeShortcuts(this, prefs)
         // Debug only: AR screens replay a recorded ARCore session instead of the camera
@@ -173,9 +159,12 @@ class MainActivity : ComponentActivity() {
                         var route by rememberSaveable {
                             mutableStateOf(
                                 when {
-                                    noted == TrialReminder.OPEN_SETTINGS -> Route.SETTINGS
-                                    shortcut != null || linked?.space != null || noted == News.OPEN_DOOR -> Route.DOOR
-                                    linked != null || incoming != null || noted != null -> Route.HOME
+                                    // The first frame already shows where the opening goes (no Home
+                                    // flash before Door); openIncoming then fills it in.
+                                    opening is IncomingIntent.Note && opening.destination == TrialReminder.OPEN_SETTINGS -> Route.SETTINGS
+                                    opening is IncomingIntent.Size || (opening is IncomingIntent.Check && opening.check.space != null) ||
+                                        (opening is IncomingIntent.Note && opening.destination == News.OPEN_DOOR) -> Route.DOOR
+                                    opening != null -> Route.HOME
                                     !prefs.onboardingDone && !early -> Route.START
                                     else -> Route.HOME
                                 },
@@ -190,7 +179,7 @@ class MainActivity : ComponentActivity() {
                         val premium = canUse(PremiumFeature.MY_HOME, premiumState)
                         var paywall by rememberSaveable { mutableStateOf<PremiumFeature?>(null) }
                         var onboardingOffer by rememberSaveable { mutableStateOf(false) }
-                        var readOnlyCheck by rememberSaveable { mutableStateOf(linked != null) }
+                        var readOnlyCheck by rememberSaveable { mutableStateOf(false) }
                         var doorRevision by rememberSaveable { mutableStateOf(0) }
                         var selectedPreset by rememberSaveable { mutableStateOf(prefs.dimensions.presetId) }
                         var chosenSpaces by rememberSaveable { mutableStateOf(prefs.onboardingSpaces.ifEmpty { setOf("DOOR") }.toList()) }
@@ -205,34 +194,15 @@ class MainActivity : ComponentActivity() {
                         var dims by remember { mutableStateOf(prefs.dimensions) }
                         // A shared check shows the sender's space until the person leaves it; the
                         // query survives a recreation, the saved home is never written from it.
-                        var sharedQuery by rememberSaveable { mutableStateOf(linked?.query()) }
+                        var sharedQuery by rememberSaveable { mutableStateOf<String?>(null) }
                         val shared = remember(sharedQuery) { sharedQuery?.let { SharedCheck.parse(it) } }
                         var door by remember { mutableStateOf(shared?.door ?: prefs.door) }
                         var unit by remember { mutableStateOf(prefs.unit) }
-                        LaunchedEffect(Unit) {
-                            if (linked != null) Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
-                        }
-                        // Installed from a shared link: the first launch opens the check it carried,
-                        // unless the person already went somewhere.
-                        LaunchedEffect(referredCheck) {
-                            val check = referredCheck ?: return@LaunchedEffect
-                            referredCheck = null
-                            if (route !in setOf(Route.HOME, Route.START, Route.ONBOARD_OBJECT, Route.ONBOARD_SPACES)) return@LaunchedEffect
-                            prefs.onboardingDone = true
-                            paywall = null
-                            readOnlyCheck = true
-                            prefs.takeCheck(check)
-                            sharedQuery = check.query()
-                            dims = prefs.dimensions; door = check.door ?: prefs.door
-                            route = if (check.space != null) Route.DOOR else Route.HOME
-                            Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
-                        }
                         // A listing with its three sides is answered for the whole home at once.
                         var listingOpen by rememberSaveable { mutableStateOf(false) }
                         var listingTitle by rememberSaveable { mutableStateOf<String?>(null) }
                         var listingKept by rememberSaveable { mutableStateOf(false) }
-                        LaunchedEffect(Unit) {
-                            if (incoming == null) return@LaunchedEffect
+                        fun openListing(incoming: String) {
                             // Text from anywhere: a text it cannot read finds nothing, never closes the app.
                             val found = runCatching { sizesFromText(incoming, unit) }.getOrNull()
                             val message = if (found == null) {
@@ -285,7 +255,7 @@ class MainActivity : ComponentActivity() {
                             onPauseOrDispose { }
                         }
                         // Which sizes the tape fills, kept across rotation; a tape note measures the door.
-                        var measureSet by rememberSaveable { mutableStateOf(if (noted == News.OPEN_TAPE) TapeSet.DOOR else TapeSet.OBJECT) }
+                        var measureSet by rememberSaveable { mutableStateOf(TapeSet.OBJECT) }
                         // A space opened from My home goes back there.
                         var doorFromMyHome by rememberSaveable { mutableStateOf(false) }
                         /** Space indices stay in Prefs so the check and tape agree. */
@@ -345,17 +315,68 @@ class MainActivity : ComponentActivity() {
                                 openFeature(feature)
                             }
                         }
-                        LaunchedEffect(Unit) {
-                            val feature = when (noted) {
-                                News.OPEN_HALL -> PremiumFeature.HALL
-                                News.OPEN_BOOT -> PremiumFeature.BOOT
-                                News.OPEN_STAIRS -> PremiumFeature.STAIRS
-                                News.OPEN_LIFT -> PremiumFeature.LIFT
-                                News.OPEN_TAPE -> PremiumFeature.TAPE
-                                News.OPEN_MY_HOME -> PremiumFeature.MY_HOME
-                                else -> null
+                        fun openCheck(check: SharedCheck) {
+                            prefs.onboardingDone = true
+                            paywall = null; onboardingOffer = false; listingOpen = false
+                            readOnlyCheck = true
+                            prefs.takeCheck(check)
+                            sharedQuery = check.query()
+                            dims = check.dims; door = check.door ?: prefs.door
+                            doorFromMyHome = false; doorVerdictSeen = false; doorRevision++
+                            route = if (check.space != null) Route.DOOR else Route.HOME
+                            Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
+                        }
+                        fun openIncoming(opening: IncomingIntent) {
+                            prefs.onboardingDone = true
+                            paywall = null; onboardingOffer = false; listingOpen = false
+                            doorFromMyHome = false; doorVerdictSeen = false
+                            when (opening) {
+                                is IncomingIntent.Check -> openCheck(opening.check)
+                                is IncomingIntent.Listing -> {
+                                    sharedQuery = null; readOnlyCheck = false; door = prefs.door
+                                    route = Route.HOME
+                                    openListing(opening.text)
+                                }
+                                is IncomingIntent.Size -> {
+                                    sharedQuery = null; readOnlyCheck = false; door = prefs.door
+                                    dims = opening.dimensions; prefs.dimensions = dims
+                                    opening.shortcutId?.let { ShortcutManagerCompat.reportShortcutUsed(this@MainActivity, it) }
+                                    doorRevision++; route = Route.DOOR
+                                }
+                                is IncomingIntent.Note -> {
+                                    sharedQuery = null; readOnlyCheck = false; door = prefs.door
+                                    route = Route.HOME
+                                    val feature = when (opening.destination) {
+                                        News.OPEN_DOOR -> PremiumFeature.DOOR
+                                        News.OPEN_HALL -> PremiumFeature.HALL
+                                        News.OPEN_BOOT -> PremiumFeature.BOOT
+                                        News.OPEN_STAIRS -> PremiumFeature.STAIRS
+                                        News.OPEN_LIFT -> PremiumFeature.LIFT
+                                        News.OPEN_TAPE -> PremiumFeature.TAPE
+                                        News.OPEN_MY_HOME -> PremiumFeature.MY_HOME
+                                        else -> null
+                                    }
+                                    if (feature == PremiumFeature.TAPE) {
+                                        selectSpace(PremiumFeature.DOOR); measureSet = TapeSet.DOOR
+                                    } else if (feature != null && feature != PremiumFeature.MY_HOME) selectSpace(feature)
+                                    when {
+                                        opening.destination == TrialReminder.OPEN_SETTINGS -> route = Route.SETTINGS
+                                        feature == PremiumFeature.DOOR -> { doorRevision++; route = Route.DOOR }
+                                        feature != null -> requireFeature(feature)
+                                    }
+                                }
                             }
-                            if (feature != null) requireFeature(feature)
+                        }
+                        LaunchedEffect(incomingIntents) {
+                            val pending = incomingIntents
+                            incomingIntents = emptyList()
+                            pending.forEach { openIncoming(it) }
+                        }
+                        // A delayed install referrer keeps its original welcome-only policy.
+                        LaunchedEffect(referredCheck) {
+                            val check = referredCheck ?: return@LaunchedEffect
+                            referredCheck = null
+                            if (route in setOf(Route.HOME, Route.START, Route.ONBOARD_OBJECT, Route.ONBOARD_SPACES)) openCheck(check)
                         }
                         LaunchedEffect(route) {
                             if (sharedQuery != null && route != Route.DOOR && route != Route.MEASURE) {
@@ -624,27 +645,6 @@ class MainActivity : ComponentActivity() {
             })
         }.onFailure { referrerPending = false; runCatching { client.endConnection() } }
     }
-}
-
-/**
- * The check a link carries, when it is one of ours: the shared link keeps the sizes after its "#"
- * (https://thomasgorisse.github.io/willitfit/check/#o=…); the page's own button hands them over
- * as a query, straight to the app.
- */
-private fun Intent.sharedCheck(): SharedCheck? {
-    if (action != Intent.ACTION_VIEW) return null
-    val uri = data ?: return null
-    if (uri.scheme != "https" || uri.host != SharedCheck.HOST) return null
-    if (uri.path?.trimEnd('/') != SharedCheck.PATH.trimEnd('/')) return null
-    return SharedCheck.parse(uri.encodedFragment ?: uri.encodedQuery)
-}
-
-/** The text another app sent: a share, or a selection sent from the text menu. */
-private fun Intent.sharedText(): String? = when (action) {
-    Intent.ACTION_SEND -> listOfNotNull(getStringExtra(Intent.EXTRA_SUBJECT), getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString())
-        .joinToString("\n").ifBlank { null }
-    Intent.ACTION_PROCESS_TEXT -> getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()?.ifBlank { null }
-    else -> null
 }
 
 /**

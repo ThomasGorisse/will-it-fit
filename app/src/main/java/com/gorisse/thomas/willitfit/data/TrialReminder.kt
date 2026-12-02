@@ -73,7 +73,7 @@ object TrialReminder {
             NotificationChannel(CHANNEL, context.getString(R.string.premium_account_channel), NotificationManager.IMPORTANCE_DEFAULT),
         )
         val intent = Intent(context, MainActivity::class.java).putExtra(News.EXTRA_OPEN, OPEN_SETTINGS)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val body = context.getString(R.string.premium_trial_reminder_body, price, localizedDate(end))
         val note = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
