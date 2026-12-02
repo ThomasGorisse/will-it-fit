@@ -45,8 +45,10 @@ jobs:
           curl -fsSL -o app/src/debug/assets/ar/ar.mp4 \
             https://raw.githubusercontent.com/sceneview/sceneview/main/samples/android-demo/src/debug/assets/ar-recordings/bundled-pixel9-sample.mp4
           ls -l app/src/debug/assets/ar
-      - name: Debug APK
-        run: ./gradlew :app:assembleDebug --console=plain
+      # x86_64 for the emulator: the arm64 default runs Filament under ARM translation there, and
+      # it crashes in FEngine::loop.
+      - name: Debug APK (x86_64)
+        run: ./gradlew :app:assembleDebug -PqaAbi=x86_64 --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: will-it-fit-debug-ar
