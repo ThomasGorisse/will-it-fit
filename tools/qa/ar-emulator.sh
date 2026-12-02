@@ -60,7 +60,14 @@ last_replay() {
 
 APK=$(find "${APK_DIR:?APK_DIR}" -name '*.apk' | head -1)
 [ -n "$APK" ] || { echo "no APK under $APK_DIR"; exit 2; }
-timeout 300 adb install -r -t "$APK" | tail -1
+# verdict.txt for the bench: pass, fail, or infra (the emulator or the replay, not the app).
+verdict() { echo "$1" > "$OUT/verdict.txt"; }
+# A fresh debug key on every CI build: uninstall first, and keep install's own exit code (no pipe).
+timeout 60 adb uninstall "$P" >/dev/null 2>&1 || true
+if ! timeout 300 adb install -t "$APK" > "$OUT/install.txt" 2>&1; then
+  tail -1 "$OUT/install.txt"; echo "placement: NOT MEASURED (install failed)"; verdict infra; exit 1
+fi
+tail -1 "$OUT/install.txt"
 a pm grant "$P" android.permission.CAMERA
 
 # The clip: the app copies it from its debug assets.
@@ -73,7 +80,7 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 echo "${clip:-ARClip: no answer from ArClipDebugReceiver}"
-case "$clip" in "ARClip ready"*) ;; *) echo "placement: UNTESTED (no clip in the app)"; exit 1 ;; esac
+case "$clip" in "ARClip ready"*) ;; *) echo "placement: UNTESTED (no clip in the app)"; verdict fail; exit 1 ;; esac
 
 echo "== placement"
 launch
@@ -81,7 +88,7 @@ launch
 shot 00-home
 timeout $((SETTLE + 20)) adb shell screenrecord --time-limit $((SETTLE + 10)) --bit-rate 4000000 /sdcard/wif-place.mp4 >/dev/null 2>&1 &
 rec=$!
-tap_text "See it in my room" || { shot 00-no-button; texts > "$OUT/00-no-button.xml"; diag; exit 1; }
+tap_text "See it in my room" || { shot 00-no-button; texts > "$OUT/00-no-button.xml"; diag; verdict fail; exit 1; }
 sleep 20; shot 01-placed-20s
 sleep $((SETTLE - 20)); shot 02-placed-${SETTLE}s
 wait $rec 2>/dev/null
@@ -90,10 +97,10 @@ v=$(last_replay); echo "ARReplay $v"
 a am force-stop "$P"
 fail=0
 case "$v" in
-  *"plane=null"*|"") echo "placement: UNTESTED (no plane, or no replay)"; fail=1 ;;
-  *"frames=0 "*) echo "placement: UNTESTED (0 frames)"; fail=1 ;;
-  *"anchors=0"*|*"models=0"*) echo "placement: FAIL"; fail=1 ;;
-  *) echo "placement: PASS" ;;
+  *"plane=null"*|"") echo "placement: UNTESTED (no plane, or no replay)"; fail=1; verdict infra ;;
+  *"frames=0 "*) echo "placement: UNTESTED (0 frames)"; fail=1; verdict infra ;;
+  *"anchors=0"*|*"models=0"*) echo "placement: FAIL"; fail=1; verdict fail ;;
+  *) echo "placement: PASS"; verdict pass ;;
 esac
 crash=$(timeout 20 adb logcat -d -b crash | grep -A20 "$P")
 [ -n "$crash" ] && { echo "crash:"; echo "$crash"; fail=1; }
