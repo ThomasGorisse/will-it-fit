@@ -17,7 +17,7 @@ fun publishSizeShortcuts(context: Context, prefs: Prefs) {
     ) { context.getString(it.label()) }
     val shortcuts = entries.mapIndexed { rank, entry ->
         val intent = Intent(context, MainActivity::class.java).setAction(SizeShortcuts.ACTION)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         entry.extras.forEach { (key, value) ->
             when (value) {
                 is Double -> intent.putExtra(key, value)
