@@ -7,13 +7,13 @@ PAR LA PORTE
 Saisissez la largeur et la hauteur utiles dans le cadre. Regardez l’objet passer une vraie porte en 3D, dans la bonne position : debout, sur le côté ou sur le dos. S’il est trop grand, il bute contre le cadre et l’app vous dit de combien.
 
 DANS LE COFFRE
-Vingt voitures courantes, de la Peugeot 308 SW au Tesla Model Y et au Ford F-150, avec l’ouverture et le coffre mesurés ou estimés (toujours indiqué). L’objet apparaît dans le coffre, en travers ou sièges rabattus, ou attend derrière la voiture quand il ne rentre pas.
+Vingt voitures courantes, de la Peugeot 308 SW au Tesla Model Y et au Ford F-150, avec des cotes d’ouverture et de coffre issues du catalogue, dont des estimations. Consultez les sources et confirmez les cotes sur votre véhicule. L’objet apparaît dans le coffre, en travers ou sièges rabattus, ou attend derrière la voiture quand il ne rentre pas.
 
 DANS LE VIRAGE, DANS L’ASCENSEUR
 Un plan du couloir en L montre l’objet à l’angle où il tourne. Le test d’ascenseur vérifie la porte et le plancher de la cabine.
 
 CHEZ VOUS EN RÉALITÉ AUGMENTÉE
-Posez l’objet sur votre sol en taille réelle, déplacez-le, tournez-le, et prenez une photo avec ses cotes inscrites. Mesurez une porte au mètre AR, ou scannez-la avec le LiDAR.
+Posez l’objet sur votre sol en taille réelle, déplacez-le, tournez-le, et prenez une photo avec ses cotes inscrites. Sur les iPhone et iPad compatibles, mesurez une porte au mètre AR, ou scannez-la avec le LiDAR. La saisie manuelle fonctionne aussi sans AR.
 
 PARTAGEZ LA RÉPONSE
 Un geste transforme la réponse en carte : la vue 3D, le verdict et les cotes, prête pour ceux qui vous aident à déménager.

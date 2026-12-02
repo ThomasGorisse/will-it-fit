@@ -1,23 +1,48 @@
 # App Store listing (iOS)
 
-Minimal listing for the first TestFlight and App Store version, kept beside `store/play`.
-Bundle `com.gorisse.thomas.willitfit`, SKU `willitfit-ios`, primary category Utilities,
-secondary Lifestyle. Free, no in-app purchase while `Premium.on = false`.
+First submission, English (U.S.) and French (France). Follow
+[ASC_CHECKLIST.md](ASC_CHECKLIST.md) for the ordered Connect fields and upload command.
+Bundle `com.gorisse.thomas.willitfit`, SKU `willitfit-ios`, Utilities / Lifestyle.
+Free, all features available, no purchases while `Premium.on = false`.
 
-| Field | File | Limit |
+The first App Store version is **3.2.0**, already deliberately aligned with Android
+in PR #76 (`537fd5e`), not reset to 1.0. `CURRENT_PROJECT_VERSION` defaults to 3;
+`testflight.sh` overrides it with the existing timestamp on each upload.
+
+| Field | File in each locale | Character limit |
 | --- | --- | --- |
-| Name | `en-US/name.txt` | 30 |
-| Subtitle | `en-US/subtitle.txt` | 30 |
-| Promotional text | `en-US/promotional_text.txt` | 170 |
-| Description | `en-US/description.txt` | 4000 |
-| Keywords | `en-US/keywords.txt` | 100 |
-| Support URL | `en-US/support_url.txt` | |
-| Privacy policy URL | `en-US/privacy_url.txt` | |
-| TestFlight "What to test" | `en-US/what_to_test.txt` | 4000 |
+| Name | `name.txt` | 30 |
+| Subtitle | `subtitle.txt` | 30 |
+| Promotional text | `promotional_text.txt` | 170 |
+| Description | `description.txt` | 4000 |
+| Keywords | `keywords.txt` | 100 |
+| Review notes | `review_notes.txt` | 4000 |
+| TestFlight What to Test | `what_to_test.txt` | 4000 |
+| Copyright | `copyright.txt` | 100 |
+| Support URL | `support_url.txt` | 1000 |
+| Privacy policy URL | `privacy_url.txt` | 1000 |
 
-French (`fr-FR/`): the same files, worded as Android's `values-fr` and the Play `fr-FR` listing.
-The app is universal (iPhone and iPad): CI captures the largest iPad in light and dark
-(`ios-captures` artifact, `ipad/`), the source for the 13-inch screenshots.
+Run `python3 store/appstore/check.py` from the repository root. It checks every field,
+Unicode normalization, comma-separated keywords without spaces or name-word repeats,
+and source bundle compliance (camera en/fr, encryption, privacy, iPad, optional AR,
+unchanged opaque 1024 icon, Pass off). A single terminal LF is excluded from pasted text.
 
-App privacy: **Data Not Collected** (no account, no analytics, no network calls; camera frames
-stay on the device). Age rating: 4+. Export compliance: `ITSAppUsesNonExemptEncryption = false`.
+CI's **App Store screenshots** job publishes `appstore-screenshots` with five native,
+unscaled light-theme PNGs per device/locale, status bar 9:41:
+
+- `iphone-6.9/{en-US,fr-FR}/{1-home,2-door,3-boot,4-hall,5-lift}.png`: 1320 × 2868.
+- `ipad-13/{en-US,fr-FR}/{1-home,2-door,3-boot,4-hall,5-lift}.png`: 2064 × 2752.
+
+Any missing file or wrong size fails capture and prevents publishing this artifact.
+Inspect the successful artifact before pasting. `ios-captures` retains extra light/dark
+QA shots and 1080 × 1920 share cards; those cards are not App Store screenshots.
+
+App privacy is **Data Not Collected**: no login, analytics or app network requests;
+camera processing stays local and sharing requires a user-selected destination.
+The source manifest declares only UserDefaults reason CA92.1. The Release CI job
+also verifies the compiled plist, localized camera strings and bundled manifest.
+
+**Website deployment remains required before submission:** the existing privacy URL
+currently describes Android only. `privacy-policy-ios.html` provides English/French
+iOS policy sections to integrate into that page in the website repository. No website
+or App Store Connect setting is changed by this branch. See the checklist's first gate.
