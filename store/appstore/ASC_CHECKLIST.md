@@ -4,6 +4,26 @@ Prepared 2026-12-02. Follow in order; files are relative to `store/appstore/`.
 The copy/paste work targets five minutes, excluding build/upload/Apple processing.
 No App Store Connect action has been performed by this branch.
 
+## Thomas: the 5 minutes (only what the API cannot do)
+
+1. **Apps → + → New App**: platform **iOS**; name **Will It Fit: Door & Car Boot**; primary
+   language **English (U.S.)**; bundle ID **com.gorisse.thomas.willitfit** (if it is not in the list:
+   Certificates, Identifiers & Profiles → Identifiers → + → App IDs → explicit, description
+   `Will It Fit`, no capability); SKU **willitfit-ios**; user access **Full Access** → **Create**.
+   If the name is taken, type another name and tell the session; it updates the files.
+2. **App Privacy** (no API for it): Privacy Policy URL
+   `https://thomasgorisse.github.io/willitfit/privacy/` → **Get Started** → **No, we do not collect
+   data from this app** → **Save** → **Publish**.
+3. **Version 3.2.0 → App Review Information**: your phone number with country code (the rest is
+   filled by the session).
+4. If a banner asks for agreements or EU trader status: accept or fill it; nothing is invented here.
+
+Then tell the session "fiche créée". It uploads the build (`ios/scripts/testflight.sh`) and fills
+everything below through the App Store Connect API with the existing key: name, subtitle and
+French localization, categories, age rating, free price in all territories, version texts,
+screenshots, review notes, copyright, the internal TestFlight group and What to Test. Sections 1–6
+below remain the manual fallback if the key lacks the rights.
+
 ## Before opening Connect (agent / release operator)
 
 - The PR's **iOS** workflow must be green, including **Unsigned Release archive** and
