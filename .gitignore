@@ -21,3 +21,6 @@ keystore.properties
 /ios/.derivedData/
 *.xcuserstate
 xcuserdata/
+
+# AR clip for the CI emulator bench, downloaded before the debug build (tools/qa/ar-emulator.sh)
+/app/src/debug/assets/ar/

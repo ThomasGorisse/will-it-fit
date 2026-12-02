@@ -6,5 +6,9 @@
         <receiver
             android:name=".data.NewsDebugReceiver"
             android:exported="true" />
+        <!-- Copies the bundled AR clip where `ar_playback_file` reads it (tools/qa/ar-emulator.sh). -->
+        <receiver
+            android:name=".qa.ArClipDebugReceiver"
+            android:exported="true" />
     </application>
 </manifest>
