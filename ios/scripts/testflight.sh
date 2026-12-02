@@ -2,10 +2,11 @@
 # Archive, sign and upload Will It Fit iOS to TestFlight from this Mac.
 # Needs: Xcode signed in to team 5G3DZ3TH45 (automatic signing), the app record in App Store
 # Connect, and an ASC API key used by path only (never printed):
-#   ASC_KEY_ID=3U2Z9F75R7 ASC_ISSUER_ID=<issuer> bash ios/scripts/testflight.sh
+#   ASC_KEY_ID=<key-id> ASC_ISSUER_ID=<issuer> bash ios/scripts/testflight.sh
 # The key file is ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+python3 ../store/appstore/check.py
 avail=$(df -g / | awk 'NR==2 {print $4}')
 if [ "$avail" -lt 8 ]; then echo "Only ${avail} GiB free; Xcode needs 8. Stop." >&2; exit 1; fi
 : "${ASC_KEY_ID:?set ASC_KEY_ID}" "${ASC_ISSUER_ID:?set ASC_ISSUER_ID}"

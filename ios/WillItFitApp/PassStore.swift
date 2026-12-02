@@ -10,7 +10,8 @@ import WillItFitAppModel
   var message: String?
   @ObservationIgnored private var updates: Task<Void, Never>?
 
-  init() {
+  init(observeTransactions: Bool = true) {
+    guard observeTransactions else { return }
     updates = Task { [weak self] in
       for await update in Transaction.updates {
         guard let self, !Task.isCancelled else { return }

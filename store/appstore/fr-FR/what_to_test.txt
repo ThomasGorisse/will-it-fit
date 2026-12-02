@@ -1,1 +1,3 @@
-Choisissez un objet, puis testez la porte, le coffre, le couloir et l’ascenseur. Faites tourner la vue 3D, pincez pour zoomer, touchez Recentrer. Partagez la réponse en carte. Sur un appareil : posez l’objet chez vous en AR, et mesurez une porte au mètre AR.
+Choisissez un objet ou entrez vos cotes. Testez Porte, Coffre, Couloir et Ascenseur ; modifiez les cotes de porte/couloir/ascenseur et choisissez un véhicule du catalogue. Essayez centimètres/pouces, rotation 3D, zoom, Recentrer et carte de partage. Vérifiez anglais/français et rotation iPhone/iPad. Tout doit être gratuit, sans compte ni connexion réseau.
+
+Sur un appareil ARKit : posez l’objet au sol, déplacez-le, tournez-le et partagez une Photo. Mesurez porte/couloir au mètre à deux points ; avec LiDAR, essayez aussi le scan et la sélection d’ouverture. Refusez la caméra et vérifiez la saisie manuelle. Quittez/reprenez la mesure et vérifiez la pause caméra. Comparez les mesures AR à un mètre physique.

@@ -7,13 +7,13 @@ THROUGH THE DOOR
 Enter the clear width and height inside the frame. Watch the object carried through a real doorway in 3D, the way it should go: upright, on its side or on its back. It stops against the frame when it is too big, and tells you by how much.
 
 INTO THE CAR BOOT
-Twenty popular cars, from the Peugeot 308 SW to the Tesla Model Y and the Ford F-150, with the opening and the boot measured or estimated (always labelled). See the object inside, across the floor or with the rear seats folded, or waiting behind the car when it will not go in.
+Twenty popular cars, from the Peugeot 308 SW to the Tesla Model Y and the Ford F-150, with catalogue opening and boot sizes, including estimates. Check the source links and confirm the sizes on your own vehicle. See the object inside, across the floor or with the rear seats folded, or waiting behind the car when it will not go in.
 
 ROUND THE HALLWAY, INTO THE LIFT
 A plan of the L-shaped corridor shows the object at the angle it turns. The lift check tests the door and the cabin floor.
 
 IN YOUR ROOM WITH AR
-Place the object on your floor at its real size, move it, turn it, and take a photo with its sizes written on it. Measure a doorway with the AR tape, or scan it with LiDAR.
+Place the object on your floor at its real size, move it, turn it, and take a photo with its sizes written on it. On supported iPhones and iPads, measure a doorway with the AR tape, or scan it with LiDAR. You can also enter dimensions manually without AR.
 
 SHARE THE ANSWER
 One tap turns the answer into a card: the 3D view, the verdict and the sizes, ready for whoever is helping you move.

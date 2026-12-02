@@ -10,17 +10,14 @@ Bundle ID: `com.gorisse.thomas.willitfit`. Display name: **Will It Fit**.
 builds and CI must run XcodeGen first. `WillItFitApp/Info.plist` and the commented
 associated-domains entitlement are retained as reviewable app configuration.
 
-Check disk space first and stop if less than **8 GiB** is available:
+On the shared MacBook Air, use the [iOS workflow](../.github/workflows/ios.yml)
+for app builds, full Xcode tests and simulator screenshots. Do not boot a simulator
+or run a local archive/test build there. CI runs three parallel jobs, each capped at
+25 minutes: tests and existing visual QA, an unsigned Release archive for
+`generic/platform=iOS`, and the exact App Store screenshot set.
 
-```sh
-df -h /
-cd ios
-/opt/homebrew/bin/xcodegen generate
-/usr/bin/lockf -k /tmp/mac-build.lock xcodebuild -scheme WillItFit \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' build test
-```
-
-Pure core and view-model tests also run without an iOS runtime:
+Pure core and view-model tests can run locally without an iOS runtime, only after
+`df -h /` shows at least **8 GiB** free:
 
 ```sh
 cd ios/WillItFitCore
@@ -30,7 +27,23 @@ cd ios/WillItFitCore
 In environments that reject SwiftPM's nested `sandbox-exec`, use
 `swift test --disable-sandbox` inside the existing host sandbox. The native Xcode
 suite includes the same package tests plus app link-intake and StoreKit tests.
-No signing team is stored; select your personal team for real-device development.
+Automatic signing uses Thomas’s team `5G3DZ3TH45` for the eventual TestFlight upload.
+
+## TestFlight and App Store
+
+Follow [`store/appstore/ASC_CHECKLIST.md`](../store/appstore/ASC_CHECKLIST.md).
+The marketing version stays **3.2.0** as deliberately decided in #76. After the app
+record exists, `ASC_KEY_ID=… ASC_ISSUER_ID=… bash ios/scripts/testflight.sh` from the
+repository root validates the listing, generates the project, archives and uploads
+with a timestamp build number. This command is for the release operator when the
+shared Mac has sufficient space; it was not run during release preparation.
+Never print or copy the existing private key.
+
+CI publishes `appstore-screenshots` with five shots for each of en-US/fr-FR on
+`iphone-6.9` (1320 × 2868) and `ipad-13` (2064 × 2752), light theme, status bar 9:41.
+`ios/scripts/appstore-screenshots.py` refuses to boot simulators outside GitHub Actions
+and rejects missing or incorrectly sized PNGs. The Release archive also validates
+compiled camera localizations, privacy resources and optional AR installation.
 
 ## App flow and files
 
@@ -113,7 +126,7 @@ the app's signing team and that entitlement is uncommented. No website change wa
 
 ## Verification and device QA
 
-See [`../IOS_SPRINT2.md`](../IOS_SPRINT2.md) for this sprint's actual results. Compilation
+See [`IOS_SPRINT2.md`](IOS_SPRINT2.md) for this sprint's actual results. Compilation
 checks do not establish visual or camera correctness. Verify on an iPhone with LiDAR
 and one without it: permission denial, scan/no-opening/error flow, tape accuracy,
 background/resume, Check updates, gesture rendering, Save/Share and light/dark/Dynamic

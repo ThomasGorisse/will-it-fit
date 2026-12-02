@@ -35,7 +35,7 @@ enum Route: Hashable { case check, measure, place, settings }
 
 @main struct WillItFitApp: App {
   @State private var state = AppState()
-  @State private var pass = PassStore()
+  @State private var pass = PassStore(observeTransactions: Premium.on)
   @Environment(\.scenePhase) private var scenePhase
   var body: some Scene {
     WindowGroup {

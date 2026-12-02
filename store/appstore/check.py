@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Validate all App Store text and source bundle compliance; standard library only."""
+import json
+from pathlib import Path
+import plistlib
+import re
+import struct
+import sys
+import unicodedata
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent
+APP = ROOT.parents[1] / "ios/WillItFitApp"
+LIMITS = {"name": 30, "subtitle": 30, "promotional_text": 170,
+          "description": 4000, "keywords": 100, "review_notes": 4000,
+          "what_to_test": 4000, "copyright": 100,
+          "support_url": 1000, "privacy_url": 1000}
+MULTILINE = {"description", "review_notes", "what_to_test"}
+
+
+def check():
+    errors = []
+    for locale in ("en-US", "fr-FR"):
+        fields = {}
+        for field, limit in LIMITS.items():
+            path = ROOT / locale / (field + ".txt")
+            try:
+                raw = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeError) as exc:
+                errors.append(f"{path}: {exc}")
+                continue
+            # Permit a file's final LF, which is not part of the value pasted into ASC.
+            value = raw.removesuffix("\n")
+            fields[field] = value
+            print(f"{locale}/{field}: {len(value)}/{limit}")
+            if not value.strip() or len(value) > limit:
+                errors.append(f"{path}: empty or exceeds {limit} characters")
+            if value != value.strip():
+                errors.append(f"{path}: leading/trailing whitespace")
+            if value != unicodedata.normalize("NFC", value):
+                errors.append(f"{path}: expected NFC Unicode")
+            if "\ufeff" in value or any(unicodedata.category(c) == "Cc" and c != "\n" for c in value):
+                errors.append(f"{path}: unexpected control character/BOM")
+            if field not in MULTILINE and "\n" in value:
+                errors.append(f"{path}: expected a single line")
+            if field.endswith("_url"):
+                url = urlparse(value)
+                if url.scheme != "https" or not url.netloc or any(c.isspace() for c in value):
+                    errors.append(f"{path}: expected an HTTPS URL")
+        name_words = set(re.findall(r"\w+", fields.get("name", "").casefold()))
+        keywords = fields.get("keywords", "").split(",")
+        if any(not k or any(c.isspace() for c in k) for k in keywords):
+            errors.append(f"{locale}/keywords: comma-separated, no spaces or empty words")
+        if len(set(k.casefold() for k in keywords)) != len(keywords):
+            errors.append(f"{locale}/keywords: duplicate words")
+        repeated = name_words.intersection(k.casefold() for k in keywords)
+        if repeated:
+            errors.append(f"{locale}/keywords: already in name: {sorted(repeated)}")
+        if fields.get("copyright") != "2026 Thomas Gorisse":
+            errors.append(f"{locale}/copyright: expected 2026 Thomas Gorisse")
+
+    try:
+        with (APP / "Info.plist").open("rb") as file:
+            info = plistlib.load(file)
+        assert info["ITSAppUsesNonExemptEncryption"] is False
+        assert "arkit" not in info.get("UIRequiredDeviceCapabilities", [])
+        assert not info.get("UIRequiresFullScreen", False)
+        assert len(set(info["UISupportedInterfaceOrientations~ipad"])) == 4
+        camera = json.loads((APP / "InfoPlist.xcstrings").read_text())["strings"]["NSCameraUsageDescription"]["localizations"]
+        assert all(camera[lang]["stringUnit"]["value"].strip() for lang in ("en", "fr"))
+        with (APP / "PrivacyInfo.xcprivacy").open("rb") as file:
+            privacy = plistlib.load(file)
+        assert privacy["NSPrivacyTracking"] is False
+        assert privacy["NSPrivacyTrackingDomains"] == privacy["NSPrivacyCollectedDataTypes"] == []
+        assert privacy["NSPrivacyAccessedAPITypes"] == [{
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]}]
+        icon = (APP / "Assets.xcassets/AppIcon.appiconset/AppIcon.png").read_bytes()
+        assert icon[:8] == b"\x89PNG\r\n\x1a\n" and icon[12:16] == b"IHDR"
+        assert struct.unpack(">IIBB", icon[16:26]) == (1024, 1024, 8, 2)
+        offset = 8
+        while offset < len(icon):
+            length = struct.unpack(">I", icon[offset:offset + 4])[0]
+            assert icon[offset + 4:offset + 8] != b"tRNS", "Icon must not have transparency"
+            offset += length + 12
+        assert "enum Premium { static let on = false }" in (APP / "Screens.swift").read_text()
+        print("PASS bundle sources: encryption, camera en/fr, iPad, optional AR, privacy, opaque 1024 icon, Pass off")
+    except (OSError, ValueError, KeyError, AssertionError, struct.error) as exc:
+        errors.append(f"Bundle compliance: {type(exc).__name__} {exc}")
+    for error in errors:
+        print(f"FAIL {error}")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(check())
