@@ -1,4 +1,4 @@
-• Nouveau : ça passe dans l’escalier ? Entrez une fois la largeur, la hauteur libre et la taille des marches, et voyez comment il monte : debout, sur le côté ou par un palier quart-tournant.
-• Cinq passages désormais : porte, coffre, couloir avec virage, ascenseur et escalier, chacun en 3D avec la marge qui décide.
-• Des réponses plus claires : le verdict dit quel côté bloque, et la vue 3D ne clignote plus en noir.
+• Nouveau : mesurez une porte en deux touchers. En AR, touchez le sol au pied de chaque montant : la largeur passe directement dans la vérification.
+• Le mètre AR marche toujours avec le point et +, et maintenant aussi là où vous touchez.
+• 3D plus douce : plus de flash noir pendant le chargement d'une vue sur les téléphones lents.
 Gratuit, hors ligne, sans pub ni compte.

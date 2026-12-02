@@ -1,4 +1,4 @@
-• Nieuw: past het de trap op? Vul één keer breedte, doorloophoogte en afmeting van de treden in en zie hoe het naar boven gaat: rechtop, op zijn kant of via een bordes met kwartslag.
-• Nu vijf doorgangen: deur, kofferbak, gangbocht, lift en trap, elk in 3D met de doorslaggevende speling.
-• Duidelijkere antwoorden: het oordeel laat zien welke zijde blokkeert en de 3D-weergave flitst niet meer zwart.
+• Nieuw: meet een deur met twee keer tikken. Tik in AR op de vloer aan de voet van elke kant van het kozijn: de breedte gaat direct de controle in.
+• Het AR-meetlint werkt nog steeds met de stip en +, en nu ook overal waar je tikt.
+• Soepelere 3D: geen zwarte flits meer terwijl een weergave laadt op tragere telefoons.
 Gratis, offline, zonder reclame of account.

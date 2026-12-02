@@ -1,4 +1,4 @@
-• Nuevo: ¿sube por la escalera? Introduce una vez el ancho, la altura libre y el tamaño de los escalones para ver cómo pasa: de pie, de lado o por un descansillo de 90°.
-• Ahora cinco espacios: puerta, maletero, pasillo con giro, ascensor y escalera, cada uno en 3D con el margen decisivo.
-• Respuestas más claras: el veredicto indica qué lado bloquea y la vista 3D ya no parpadea en negro.
+• Nuevo: mide una puerta con dos toques. En AR, toca el suelo al pie de cada lado del marco: el ancho pasa directamente a la comprobación.
+• La cinta métrica AR sigue funcionando con el punto y +, y ahora también donde toques.
+• 3D más fluido: se acabó el destello negro mientras carga una vista en los móviles más lentos.
 Gratis, sin conexión, sin anuncios ni cuenta.

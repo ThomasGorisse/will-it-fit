@@ -1,4 +1,4 @@
-• New: will it fit up the stairs? Enter the width, headroom and step size once to see how it goes up: upright, on its side, or round a quarter landing.
-• Five passages now: door, car boot, hallway turn, lift and stairs, each shown in 3D with the margin that decides it.
-• Clearer answers: the verdict shows which side blocks it, and the 3D view no longer flashes black.
+• New: measure a door with two touches. In AR, touch the floor at the foot of each side of the frame: the width goes straight into the check.
+• The AR tape still works with the dot and +, and now also wherever you touch.
+• Smoother 3D: no black flash while a view loads on slower phones.
 Free, offline, no ads or account.

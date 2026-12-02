@@ -1,4 +1,4 @@
-• Baru: muat naik tangga? Masukkan sekali lebar, tinggi bebas di atas tangga, dan ukuran anak tangga untuk melihat caranya naik: tegak, miring, atau lewat bordes 90°.
-• Kini lima jalur: pintu, bagasi mobil, belokan lorong, lift, dan tangga—masing-masing dalam 3D dengan celah penentunya.
-• Jawaban lebih jelas: hasilnya menunjukkan sisi mana yang mentok, dan tampilan 3D tidak lagi berkedip hitam.
+• Baru: ukur pintu dengan dua sentuhan. Di AR, sentuh lantai di kaki tiap sisi kusen pintu: lebarnya langsung masuk ke pengecekan.
+• Meteran AR tetap bisa dipakai dengan titik dan +, dan kini juga di mana saja yang disentuh.
+• 3D lebih mulus: tidak ada lagi kedipan hitam saat tampilan dimuat di ponsel yang lebih lambat.
 Gratis, offline, tanpa iklan atau akun.

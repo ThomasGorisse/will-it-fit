@@ -201,10 +201,10 @@
     <string name="settings_news_body">New checks and tips, twice a month at most.</string>
     <string name="reminder_title">Eyeing a new sofa?</string>
     <string name="reminder_body">Check it fits your door before it\'s delivered.</string>
-    <string name="whats_new_title">New: will it go up the stairs?</string>
-    <string name="whats_new_body">Measure your staircase once and see how the sofa goes up: standing, on its side, or round the landing.</string>
+    <string name="whats_new_title">New: measure a door with two touches</string>
+    <string name="whats_new_body">In AR, touch the floor at the foot of each side of the door frame: the width goes straight into the check.</string>
     <!-- Which screen the version's note opens: door, boot, hall, tape or home. -->
-    <string name="whats_new_open" translatable="false">stairs</string>
+    <string name="whats_new_open" translatable="false">door</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">My home</string>

@@ -1,4 +1,4 @@
-• Neu: Passt es die Treppe hoch? Gib einmal Breite, Kopffreiheit und Stufenmaße ein und sieh, wie es hochgeht: aufrecht, seitlich oder über ein 90°-Podest.
-• Jetzt fünf Engstellen: Tür, Kofferraum, Flurkurve, Aufzug und Treppe – jeweils in 3D mit dem entscheidenden Spielraum.
-• Klarere Ergebnisse: Das Urteil zeigt, welche Seite blockiert, und die 3D-Ansicht flackert nicht mehr schwarz.
+• Neu: Miss eine Tür mit zwei Fingertipps. Tippe in AR auf den Boden am Fuß jeder Seite des Türrahmens: Die Breite fließt direkt in die Prüfung ein.
+• Das AR-Maßband funktioniert weiterhin mit Punkt und +, und jetzt auch überall, wo du tippst.
+• Flüssigeres 3D: kein schwarzes Aufblitzen mehr, während eine Ansicht auf langsameren Handys lädt.
 Kostenlos, offline, ohne Werbung und ohne Konto.
