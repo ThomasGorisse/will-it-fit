@@ -1,3 +1,3 @@
-Nowość: udostępnij ogłoszenie z meblem do Will It Fit i od razu zobacz, czy wejdzie: drzwi, schody, winda, korytarz i twój samochód. Aplikacja wskaże miejsce, które blokuje przejście, a mebel możesz zachować na dzień przeprowadzki.
-Wynik miarki AR odsuwa się na bok, żeby było widać dotknięte punkty.
-Nowa ikona w kolorze terakoty aplikacji.
+Otrzymany link otwiera się teraz bezpośrednio w aplikacji, gdy jest już otwarta: bez migotania, a Wstecz nie przechodzi już przez każde wcześniej otwarte sprawdzenie.
+Etykieta szerokości w 3D pozostaje w całości przed obiektem.
+Odpowiedzi dla korytarza wskazują, co stanowi przeszkodę: sufit czy szerokość.

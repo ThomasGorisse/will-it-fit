@@ -1,3 +1,3 @@
-Nyt: del en møbelannonce til Will It Fit, og se med det samme, om den kommer ind gennem dør, trappe, elevator, gang og ind i bilen. Appen peger på stedet, der blokerer, og du kan gemme møblet til flyttedagen.
-AR-målebåndets resultat flytter sig til siden, så du kan se de punkter, du har trykket på.
-Et nyt ikon i appens terrakottafarve.
+Et link, du har fået tilsendt, åbner nu direkte i appen, når den allerede er åben: ingen flimmer, og Tilbage går ikke længere gennem hvert tidligere åbnet tjek.
+Breddeetiketten i 3D forbliver hel foran objektet.
+Svar for gangen siger, hvad der stopper det: loftet eller bredden.

@@ -1,3 +1,3 @@
-Nouveau : partagez une annonce de meuble vers Will It Fit et voyez tout de suite s'il entre : porte, escalier, ascenseur, couloir et voiture. L'app nomme l'endroit qui bloque, et vous pouvez le garder pour le déménagement.
-Le résultat du mètre AR se décale pour laisser voir les points touchés.
-Une nouvelle icône, au terracotta de l'app.
+Un lien reçu s'ouvre directement dans l'app quand elle est déjà ouverte : plus de clignement, et Retour ne repasse plus par chaque vérification ouverte avant.
+L'étiquette de largeur en 3D reste entière, devant l'objet.
+Le couloir dit ce qui bloque : le plafond ou la largeur.

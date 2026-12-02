@@ -1,3 +1,3 @@
-Baru: bagikan iklan furnitur ke Will It Fit dan langsung lihat apakah muat masuk: pintu, tangga, lift, lorong, dan mobil. Aplikasi menyebutkan bagian yang menghalangi, dan bisa disimpan untuk hari pindahan.
-Hasil meteran AR bergeser ke samping agar titik yang disentuh tetap terlihat.
-Ikon baru dengan warna terakota khas aplikasi.
+Tautan yang dikirimkan kepada Anda kini langsung terbuka di aplikasi saat aplikasi sudah terbuka: tanpa berkedip, dan Kembali tidak lagi melewati setiap pengecekan yang dibuka sebelumnya.
+Label lebar di 3D tetap utuh di depan objek.
+Jawaban lorong menyebutkan apa yang menghalangi: langit-langit atau lebarnya.
