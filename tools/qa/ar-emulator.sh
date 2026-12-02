@@ -41,8 +41,17 @@ tap_text() {
 }
 launch() {
   timeout 10 adb logcat -c
-  a am start -S -W -n "$ACT" --es ar_playback_file "$DEV_CLIP" >/dev/null
-  sleep 8
+  # No -W: on the emulator (about one frame a second) the launch can outlast any wait.
+  a am start -S -n "$ACT" --es ar_playback_file "$DEV_CLIP" >/dev/null
+  sleep 20
+  a pidof "$P" >/dev/null || echo "launch: $P is not running"
+}
+# Why a step failed: the whole logcat and the crash buffer, into the uploaded captures.
+diag() {
+  timeout 20 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null
+  timeout 20 adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null
+  [ -s "$OUT/crash.txt" ] && { echo "crash buffer:"; grep -m20 -E "FATAL|Exception|at " "$OUT/crash.txt"; }
+  true
 }
 last_replay() {
   local pid; pid=$(a pidof "$P" | tr -d '\r')
@@ -72,7 +81,7 @@ launch
 shot 00-home
 timeout $((SETTLE + 20)) adb shell screenrecord --time-limit $((SETTLE + 10)) --bit-rate 4000000 /sdcard/wif-place.mp4 >/dev/null 2>&1 &
 rec=$!
-tap_text "See it in my room" || { shot 00-no-button; exit 1; }
+tap_text "See it in my room" || { shot 00-no-button; texts > "$OUT/00-no-button.xml"; diag; exit 1; }
 sleep 20; shot 01-placed-20s
 sleep $((SETTLE - 20)); shot 02-placed-${SETTLE}s
 wait $rec 2>/dev/null
