@@ -176,8 +176,8 @@
     <string name="settings_news_body">Nuove verifiche e consigli, al massimo due volte al mese.</string>
     <string name="reminder_title">Un divano nuovo in vista?</string>
     <string name="reminder_body">Verifica che passi dalla porta prima della consegna.</string>
-    <string name="whats_new_title">Novità: misura una porta con due tocchi</string>
-    <string name="whats_new_body">In AR, tocca il pavimento ai piedi di ciascun lato del telaio della porta: la larghezza passa direttamente nella verifica.</string>
+    <string name="whats_new_title">Novità: condividi un annuncio</string>
+    <string name="whats_new_body">Condividi l’annuncio di un mobile con Will It Fit: ti dice subito se passa da porta, corridoio, scale e ascensore, e se entra in auto.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Casa mia</string>

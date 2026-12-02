@@ -1,4 +1,3 @@
-• Nowość: zmierz drzwi dwoma dotknięciami. W AR dotknij podłogi u podstawy każdej strony ościeżnicy: szerokość trafi prosto do sprawdzenia.
-• Miarka AR nadal działa z kropką i +, a teraz także tam, gdzie dotkniesz.
-• Płynniejsze 3D: koniec z czarnym mignięciem podczas ładowania widoku na wolniejszych telefonach.
-Za darmo, offline, bez reklam i konta.
+Nowość: udostępnij ogłoszenie z meblem do Will It Fit i od razu zobacz, czy wejdzie: drzwi, schody, winda, korytarz i twój samochód. Aplikacja wskaże miejsce, które blokuje przejście, a mebel możesz zachować na dzień przeprowadzki.
+Wynik miarki AR odsuwa się na bok, żeby było widać dotknięte punkty.
+Nowa ikona w kolorze terakoty aplikacji.

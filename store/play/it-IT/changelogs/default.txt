@@ -1,4 +1,3 @@
-• Novità: misura una porta con due tocchi. In AR, tocca il pavimento ai piedi di ciascun lato del telaio: la larghezza passa direttamente nella verifica.
-• Il metro AR funziona ancora con il punto e +, e ora anche dove tocchi.
-• 3D più fluido: niente più lampi neri mentre si carica una vista sui telefoni più lenti.
-Gratis, offline, senza pubblicità né account.
+Novità: condividi l'annuncio di un mobile con Will It Fit e scopri subito se entra: porta, scale, ascensore, corridoio e la tua auto. Ti indica il punto che blocca il passaggio e puoi salvarlo per il trasloco.
+Il risultato del metro AR si sposta di lato per lasciarti vedere i punti toccati.
+Una nuova icona, nel terracotta dell'app.

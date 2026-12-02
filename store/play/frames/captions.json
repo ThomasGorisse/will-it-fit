@@ -39,6 +39,10 @@
     "10-home": {
       "headline": "Ready for\nmoving day.",
       "subline": "Your passages and things, one list."
+    },
+    "11-listing": {
+      "headline": "Found it online?\nWill it fit at home?",
+      "subline": "Share the listing: door, hall, lift, car."
     }
   },
   "fr-FR": {
@@ -81,6 +85,10 @@
     "10-home": {
       "headline": "Tout est prêt\npour déménager.",
       "subline": "Vos passages et meubles, une liste."
+    },
+    "11-listing": {
+      "headline": "Vu en ligne ?\nÇa passera chez vous ?",
+      "subline": "Partagez l’annonce : porte, couloir, ascenseur."
     }
   },
   "de-DE": {
@@ -123,6 +131,10 @@
     "10-home": {
       "headline": "Bereit für\nden Umzug.",
       "subline": "Deine Durchgänge und Möbel, eine Liste."
+    },
+    "11-listing": {
+      "headline": "Online gefunden?\nPasst es nach Hause?",
+      "subline": "Angebot teilen: Tür, Flur, Aufzug, Auto."
     }
   },
   "es-ES": {
@@ -165,6 +177,10 @@
     "10-home": {
       "headline": "Todo listo\npara la mudanza.",
       "subline": "Tus accesos y muebles, en una lista."
+    },
+    "11-listing": {
+      "headline": "¿Lo viste en línea?\n¿Cabe en tu casa?",
+      "subline": "Comparte el anuncio: puerta, pasillo, ascensor."
     }
   },
   "it-IT": {
@@ -207,6 +223,10 @@
     "10-home": {
       "headline": "Tutto pronto\nper il trasloco.",
       "subline": "Passaggi e mobili, in un’unica lista."
+    },
+    "11-listing": {
+      "headline": "Visto online?\nCi passa in casa?",
+      "subline": "Condividi l’annuncio: porta, corridoio, ascensore."
     }
   },
   "pt-BR": {
@@ -249,6 +269,10 @@
     "10-home": {
       "headline": "Tudo pronto\npara a mudança.",
       "subline": "Suas passagens e móveis, em uma lista."
+    },
+    "11-listing": {
+      "headline": "Viu na internet?\nCabe na sua casa?",
+      "subline": "Compartilhe o anúncio: porta, corredor, elevador."
     }
   }
 }

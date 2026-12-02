@@ -1,4 +1,3 @@
-• Nuevo: mide una puerta con dos toques. En AR, toca el piso al pie de cada lado del marco: el ancho pasa directo a la verificación.
-• La cinta métrica AR sigue funcionando con el punto y +, y ahora también donde toques.
-• 3D más fluido: ya no hay destellos negros mientras carga una vista en celulares más lentos.
-Gratis, sin conexión, sin anuncios ni cuenta.
+Nuevo: comparte el anuncio de un mueble con Will It Fit y comprueba al instante si entra: puerta, escaleras, ascensor, pasillo y tu auto. Te indica el punto que lo bloquea y puedes guardarlo para el día de la mudanza.
+El resultado de la cinta métrica AR se hace a un lado para que veas los puntos que tocaste.
+Un nuevo ícono, en el terracota de la app.

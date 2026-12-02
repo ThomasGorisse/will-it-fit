@@ -19,7 +19,11 @@ its burst frame closest to the en-US pick, so the six series share one compositi
 image ships with animations off: the door shot needs `animator_duration_scale` 1, or the object
 never leaves its start. Still missing: an AR shot on a real phone.
 
-### Framed screenshots (slides 1-5 are the Play phone screenshots; slide 6 is artwork, not sent)
+### Framed screenshots (slides 1-6 are the Play phone screenshots; slide 7 is artwork, not sent)
+
+Since 3.5.0 (2026-12-02) slide 1 is `11-listing`: a furniture listing shared to the app, answered
+for the whole home (door, hallway, lift, car), captured on the Pixel 7a emulator at 1280×2560
+(`wm size`), dark theme, one listing per language.
 
 After replacing the phone captures, run `python3 store/play/frames/make_frames.py`.
 If Pillow is missing: `python3 -m venv store/play/frames/.venv`, then
@@ -28,7 +32,7 @@ Copy: `frames/captions.json`; font: Avenir Next Bold / Medium (sans fallbacks in
 Outputs: `frames/out/<locale>/1.jpg`–`6.jpg`, 1242×2208 RGB, plus 1572×465
 `frames/out/contact-<locale>.png`. Optional: `--locale en-US --locale fr-FR`.
 All caption glyphs and text bounds are checked. Each locale frames its own captures.
-Slide 5 is the evening view; slide 6 reuses `frames/free-offline-art.png`, staged artwork
+Slide 7 reuses `frames/free-offline-art.png`, staged artwork
 made with built-in imagegen (prompt: `frames/free-offline-art-prompt.txt`). No upload occurs.
 
 ### 2026 phone screenshots (en-US, staged, not uploaded)

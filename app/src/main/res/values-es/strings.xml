@@ -176,8 +176,8 @@
     <string name="settings_news_body">Nuevas comprobaciones y consejos, dos veces al mes como mucho.</string>
     <string name="reminder_title">¿Pensando en un sofá nuevo?</string>
     <string name="reminder_body">Comprueba que pasa por la puerta antes de que llegue.</string>
-    <string name="whats_new_title">Nuevo: mide una puerta con dos toques</string>
-    <string name="whats_new_body">En AR, toca el suelo al pie de cada lado del marco de la puerta: el ancho pasa directamente a la comprobación.</string>
+    <string name="whats_new_title">Nuevo: comparte un anuncio</string>
+    <string name="whats_new_body">Comparte el anuncio de un mueble con Will It Fit: te dice al momento si pasa por la puerta, el pasillo, la escalera y el ascensor, y si cabe en el coche.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Mi casa</string>
