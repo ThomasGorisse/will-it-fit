@@ -1,0 +1,56 @@
+package com.gorisse.thomas.willitfit.fit
+
+/**
+ * A listing someone shared to the app, answered for their whole home at once: every space on the
+ * way in, in the order it is met, then the car when its boot was measured (a separate trip).
+ */
+data class HomeVerdict(val passes: List<Pair<Space, Pass>>) {
+    /** The first space that stops it, the way it is carried in; null when it gets everywhere. */
+    val blockedAt: Pair<Space, Pass>? get() = passes.firstOrNull { !it.second.fits }
+
+    /** Gets everywhere, but somewhere with little to spare. */
+    val tight: Boolean get() = blockedAt == null && passes.any { it.second.isTight }
+
+    /** Where to see it in 3D: where it is stopped, else the tightest space, else the door. */
+    val worst: Space get() = blockedAt?.first
+        ?: passes.filter { it.second.isTight }.minByOrNull { it.second.marginCm }?.first
+        ?: Space.DOOR
+}
+
+fun homeVerdict(row: MovingDayRow, bootTyped: Boolean): HomeVerdict = HomeVerdict(
+    listOfNotNull(
+        Space.DOOR to row.door,
+        row.stairs?.let { Space.STAIRS to it },
+        row.lift?.let { Space.LIFT to it },
+        Space.HALL to row.hall,
+        if (bootTyped) Space.BOOT to row.boot else null,
+    ),
+)
+
+/**
+ * The object's name in a shared listing: the subject, or the first line that is not a link nor the
+ * sizes themselves, without the shop after a final " | " or " - ". Null when there is none.
+ */
+fun listingName(text: String): String? = text.lineSequence()
+    .map { it.trim() }
+    .filter { it.isNotEmpty() && !it.contains("://") && !it.startsWith("www.") }
+    .firstOrNull { line -> line.replace(SIZE_WORDS, "").count { it.isLetter() } >= 3 }
+    ?.let { line ->
+        val cut = maxOf(line.lastIndexOf(" | "), line.lastIndexOf(" - "))
+        // A shop is a short name after the last separator, never a list ("- three seats, grey").
+        val shop = if (cut >= 3) line.substring(cut + 3) else ""
+        if (shop.length in 1..20 && ',' !in shop) line.substring(0, cut) else line
+    }
+    ?.trim()?.trimEnd(',', ';', ':', '-', '|')?.trim()
+    ?.takeIf { it.isNotEmpty() }
+
+/**
+ * Units and side words: a line of only these and numbers is the sizes, not a name. No (?U): Android's
+ * ICU regex refuses that flag (the app crashed on it), and its word boundary already knows accented letters.
+ */
+private val SIZE_WORDS = Regex(
+    "(?i)\\b(cm|mm|m|in|inch|inches|ft|x|w|d|h|l|p|b|t|a|width|depth|height|length|size|sizes|dimensions|" +
+        "largeur|profondeur|hauteur|longueur|taille|breite|tiefe|höhe|länge|maße|abmessungen|" +
+        "ancho|fondo|alto|largo|profundidad|altura|medidas|larghezza|profondità|altezza|lunghezza|misure|dimensioni|" +
+        "largura|profundidade|comprimento)\\b",
+)

@@ -79,6 +79,9 @@ import com.gorisse.thomas.willitfit.ui.MeasureScreen
 import com.gorisse.thomas.willitfit.ui.HomeTyped
 import com.gorisse.thomas.willitfit.ui.MyHomeScreen
 import com.gorisse.thomas.willitfit.data.MyThings
+import com.gorisse.thomas.willitfit.data.Thing
+import com.gorisse.thomas.willitfit.fit.listingName
+import com.gorisse.thomas.willitfit.ui.ListingSheet
 import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.ui.ResultScreen
 import com.gorisse.thomas.willitfit.ui.SettingsScreen
@@ -225,6 +228,10 @@ class MainActivity : ComponentActivity() {
                             route = if (check.space != null) Route.DOOR else Route.HOME
                             Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
                         }
+                        // A listing with its three sides is answered for the whole home at once.
+                        var listingOpen by rememberSaveable { mutableStateOf(false) }
+                        var listingTitle by rememberSaveable { mutableStateOf<String?>(null) }
+                        var listingKept by rememberSaveable { mutableStateOf(false) }
                         LaunchedEffect(Unit) {
                             if (incoming == null) return@LaunchedEffect
                             // Text from anywhere: a text it cannot read finds nothing, never closes the app.
@@ -234,9 +241,12 @@ class MainActivity : ComponentActivity() {
                             } else {
                                 dims = found.applyTo(dims)
                                 if (dims.isValid) prefs.dimensions = dims
-                                getString(R.string.text_sizes_found, formatDimensions(dims, unit))
+                                if (found.count == 3 && dims.isValid) {
+                                    listingTitle = runCatching { listingName(incoming) }.getOrNull(); listingKept = false; listingOpen = true
+                                    null
+                                } else getString(R.string.text_sizes_found, formatDimensions(dims, unit))
                             }
-                            Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
+                            message?.let { Toast.makeText(this@MainActivity, it, Toast.LENGTH_LONG).show() }
                         }
                         // An answer is an AR photo taken or a door verdict seen. Back home after the
                         // second one is a pause after something that worked: Play's rating sheet is
@@ -307,6 +317,16 @@ class MainActivity : ComponentActivity() {
                                 onboardingOffer = false; paywall = feature
                             }
                         }
+                        /** One of the home's spaces (0 door, 1 boot, 2 hall, 3 lift, 4 stairs), with the object in it. */
+                        fun openSpace(space: Int, fromMyHome: Boolean) {
+                            val saved = when (space) { 1 -> prefs.bootTyped; 2 -> prefs.hallTyped; 3 -> prefs.liftTyped; 4 -> prefs.stairsTyped; else -> prefs.doorTyped }
+                            val feature = when (space) { 1 -> PremiumFeature.BOOT; 2 -> PremiumFeature.HALL; 3 -> PremiumFeature.LIFT; 4 -> PremiumFeature.STAIRS; else -> PremiumFeature.DOOR }
+                            if (!premium && !saved && space != 0) { requireFeature(feature); return }
+                            prefs.stairsSelected = space == 4
+                            prefs.liftSelected = space == 3; prefs.carBoot = space == 1; prefs.hallway = space == 2
+                            readOnlyCheck = !premium && saved
+                            doorVerdictSeen = false; doorFromMyHome = fromMyHome; route = Route.DOOR
+                        }
                         /** Closing or skipping welcome always gives the door answer first. */
                         fun finishWelcome() {
                             prefs.onboardingDone = true
@@ -355,6 +375,21 @@ class MainActivity : ComponentActivity() {
                                 else -> Route.HOME
                             }
                         }
+                        if (listingOpen && route == Route.HOME && paywall == null) ListingSheet(
+                            name = listingTitle, dims = dims, unit = unit, kept = listingKept,
+                            home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped }),
+                            typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped, prefs.stairsTyped),
+                            onSee = { space ->
+                                listingOpen = false
+                                openSpace(when (space) { Space.BOOT -> 1; Space.HALL -> 2; Space.LIFT -> 3; Space.STAIRS -> 4; Space.DOOR -> 0 }, fromMyHome = false)
+                            },
+                            onKeep = { name ->
+                                if (premium) {
+                                    prefs.myThings = MyThings.add(prefs.myThings, Thing(name, dims)); listingKept = true
+                                } else { listingOpen = false; requireFeature(PremiumFeature.MY_HOME) }
+                            },
+                            onDismiss = { listingOpen = false },
+                        )
                         // No cross-fade: two scenes (or a scene and the AR camera) never run at once.
                         if (paywall == null) run {
                             when (route) {
@@ -477,15 +512,7 @@ class MainActivity : ComponentActivity() {
                                                 doorFromMyHome = true; doorVerdictSeen = false; route = Route.DOOR
                                             }
                                         },
-                                        onSpace = { space ->
-                                            val saved = when (space) { 1 -> prefs.bootTyped; 2 -> prefs.hallTyped; 3 -> prefs.liftTyped; 4 -> prefs.stairsTyped; else -> prefs.doorTyped }
-                                            val feature = when (space) { 1 -> PremiumFeature.BOOT; 2 -> PremiumFeature.HALL; 3 -> PremiumFeature.LIFT; 4 -> PremiumFeature.STAIRS; else -> PremiumFeature.DOOR }
-                                            if (!premium && !saved && space != 0) { requireFeature(feature); return@MyHomeScreen }
-                                            prefs.stairsSelected = space == 4
-                                            prefs.liftSelected = space == 3; prefs.carBoot = space == 1; prefs.hallway = space == 2
-                                            readOnlyCheck = !premium && saved
-                                            doorVerdictSeen = false; doorFromMyHome = true; route = Route.DOOR
-                                        },
+                                        onSpace = { openSpace(it, fromMyHome = true) },
                                         onBack = { route = Route.HOME },
                                     )
                                 }

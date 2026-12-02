@@ -353,4 +353,12 @@
     <string name="lift_over_floor">%1$s de trop pour le sol de la cabine</string>
     <string name="lift_over_height">%1$s de trop en hauteur pour la cabine</string>
     <string name="lift_over_entry">Il manque %1$s pour entrer dans l’ascenseur</string>
+    <!-- A listing shared to the app, answered for the whole home. -->
+    <string name="listing_gets_in">Ça passe</string>
+    <string name="listing_tight">Ça passe, mais de justesse</string>
+    <string name="listing_typical">Porte et couloir aux tailles courantes tant que vous n’avez pas mesuré les vôtres dans Mon logement.</string>
+    <string name="listing_see">Voir en 3D : %1$s</string>
+    <string name="listing_keep">Garder pour le déménagement</string>
+    <string name="listing_kept">Gardé dans Mon logement</string>
+    <string name="listing_from">D’après l’annonce partagée</string>
 </resources>

@@ -365,4 +365,12 @@
     <string name="lift_over_floor">%1$s too big for the cabin floor</string>
     <string name="lift_over_height">%1$s too tall for the cabin</string>
     <string name="lift_over_entry">%1$s short of room to enter the lift</string>
+    <!-- A listing shared to the app, answered for the whole home. -->
+    <string name="listing_gets_in">It gets in</string>
+    <string name="listing_tight">It gets in, but only just</string>
+    <string name="listing_typical">Door and hallway at typical sizes until you measure yours in My home.</string>
+    <string name="listing_see">See it in 3D: %1$s</string>
+    <string name="listing_keep">Keep for moving day</string>
+    <string name="listing_kept">Kept in My home</string>
+    <string name="listing_from">From the listing you shared</string>
 </resources>

@@ -353,4 +353,12 @@
     <string name="lift_over_floor">%1$s zu groß für den Kabinenboden</string>
     <string name="lift_over_height">%1$s zu hoch für die Kabine</string>
     <string name="lift_over_entry">%1$s Platz fehlen zum Einladen in den Aufzug</string>
+    <!-- A listing shared to the app, answered for the whole home. -->
+    <string name="listing_gets_in">Passt rein</string>
+    <string name="listing_tight">Passt rein, aber knapp</string>
+    <string name="listing_typical">Tür und Flur in üblichen Maßen, bis du deine in Mein Zuhause misst.</string>
+    <string name="listing_see">In 3D ansehen: %1$s</string>
+    <string name="listing_keep">Für den Umzug behalten</string>
+    <string name="listing_kept">In Mein Zuhause behalten</string>
+    <string name="listing_from">Aus dem geteilten Angebot</string>
 </resources>
