@@ -93,8 +93,8 @@
     <string name="lift_measure">Aufzug mit AR messen</string>
     <string name="tape_title">AR-Maßband</string>
     <string name="tape_searching">Bewege das Handy langsam, damit es die Flächen findet</string>
-    <string name="tape_aim_first">Ziele mit dem Punkt auf ein Ende und tippe auf +</string>
-    <string name="tape_aim_second">Ziele jetzt auf das andere Ende und tippe auf +</string>
+    <string name="tape_aim_first">Ziele mit dem Punkt auf ein Ende und tippe auf +, oder tippe das Ende im Bild an</string>
+    <string name="tape_aim_second">Jetzt das andere Ende: zielen und + tippen, oder es antippen</string>
     <string name="tape_pick_side">Wofür ist diese Länge?</string>
     <string name="tape_add">Punkt setzen</string>
     <string name="tape_undo">Rückgängig</string>

@@ -93,8 +93,8 @@
     <string name="lift_measure">Misura l’ascensore in AR</string>
     <string name="tape_title">Metro AR</string>
     <string name="tape_searching">Muovi il telefono lentamente perché trovi le superfici</string>
-    <string name="tape_aim_first">Punta il punto su un\'estremità, poi tocca +</string>
-    <string name="tape_aim_second">Ora punta sull\'altra estremità, poi tocca +</string>
+    <string name="tape_aim_first">Punta il punto su un\'estremità e tocca +, o tocca l\'estremità sullo schermo</string>
+    <string name="tape_aim_second">Ora l\'altra estremità: punta e tocca +, o toccala</string>
     <string name="tape_pick_side">A cosa serve questa misura?</string>
     <string name="tape_add">Aggiungi un punto</string>
     <string name="tape_undo">Annulla</string>
