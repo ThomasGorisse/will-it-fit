@@ -256,6 +256,13 @@ private fun DrawScope.drawHall(
         val layout = measurer.measure(text, TextStyle(color = ink, fontSize = 15.sp, fontWeight = FontWeight.Medium))
         val mid = (at(from) + at(to)) / 2f
         val offset = if (vertical) Offset(6 * dp, -layout.size.height / 2f) else Offset(-layout.size.width / 2f, -layout.size.height - 4 * dp)
+        // On a patch of floor: the way's dashed line ran straight through "90 cm" (UI review 02/12).
+        val pad = 4 * dp
+        drawRoundRect(
+            palette.floor, topLeft = mid + offset - Offset(pad, pad / 2f),
+            size = androidx.compose.ui.geometry.Size(layout.size.width + 2 * pad, layout.size.height + pad),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(4 * dp),
+        )
         drawText(layout, topLeft = mid + offset)
     }
     dimension(Offset(0f, plan.widthLineY), Offset(a, plan.widthLineY), labels.width, vertical = false)
