@@ -121,3 +121,12 @@ fun Stairs.withTape(target: TapeTarget, cm: Float): Stairs {
         else -> this
     }
 }
+
+/**
+ * Whether the measured card goes to the top of the screen. It sits at the bottom unless it would
+ * cover the tape there (an end or the length on it, at [ys] px, from [bottomFrom] px down) while
+ * nothing of the tape is where it would sit at the top (up to [topTo] px). A tape it covers either
+ * way, a tall vertical measure, keeps it at the bottom: by the controls, where the thumb is.
+ */
+fun resultCardOnTop(ys: List<Float>, topTo: Float, bottomFrom: Float): Boolean =
+    ys.any { it > bottomFrom } && ys.none { it < topTo }

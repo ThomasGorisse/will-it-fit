@@ -12,6 +12,15 @@ class TapeTest {
         assertEquals(200f, tapeCm(TapePoint(1f, 0f, -2f), TapePoint(1f, 2f, -2f)), 1e-3f)
     }
 
+    @Test fun theMeasuredCardLeavesTheBottomOnlyForAFreeTop() {
+        // A door measured at the foot of its frame: ends low on a 2000 px screen, the top free.
+        assertTrue(resultCardOnTop(listOf(1880f, 1890f, 1885f), topTo = 700f, bottomFrom = 1300f))
+        // Ends mid-screen: the card at the bottom covers nothing.
+        assertEquals(false, resultCardOnTop(listOf(900f, 1000f, 950f), topTo = 700f, bottomFrom = 1300f))
+        // A tall vertical measure, covered either way: the card stays by the controls.
+        assertEquals(false, resultCardOnTop(listOf(300f, 1800f, 1050f), topTo = 700f, bottomFrom = 1300f))
+    }
+
     @Test fun samePointOrAbsurdLengthIsNotUsable() {
         assertNull(usableTapeCm(0.4f))
         assertNull(usableTapeCm(1200f))
