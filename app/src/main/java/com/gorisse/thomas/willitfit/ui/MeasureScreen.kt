@@ -382,7 +382,9 @@ private fun TapeOverlay(
 
         AnimatedVisibility(
             done && cardOnTop,
-            modifier = Modifier.align(Alignment.TopCenter).formWidth().statusBarsPadding().padding(top = CardTopGap),
+            // Bounded by the navigation bar too: a tall card (large text) scrolls instead of going under it.
+            modifier = Modifier.align(Alignment.TopCenter).formWidth().statusBarsPadding().padding(top = CardTopGap)
+                .navigationBarsPadding().padding(bottom = 16.dp),
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
