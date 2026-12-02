@@ -93,8 +93,8 @@
     <string name="lift_measure">Medir el ascensor con RA</string>
     <string name="tape_title">Metro RA</string>
     <string name="tape_searching">Mueve el móvil despacio para que encuentre las superficies</string>
-    <string name="tape_aim_first">Apunta el punto a un extremo y toca +</string>
-    <string name="tape_aim_second">Ahora apunta al otro extremo y toca +</string>
+    <string name="tape_aim_first">Apunta el punto a un extremo y toca +, o toca ese extremo en la pantalla</string>
+    <string name="tape_aim_second">Ahora el otro extremo: apunta y toca +, o tócalo</string>
     <string name="tape_pick_side">¿Para qué es esta medida?</string>
     <string name="tape_add">Añadir un punto</string>
     <string name="tape_undo">Deshacer</string>

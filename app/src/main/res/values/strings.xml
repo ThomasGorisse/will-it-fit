@@ -102,8 +102,8 @@
     <string name="lift_measure">Measure the lift with AR</string>
     <string name="tape_title">AR tape</string>
     <string name="tape_searching">Move the phone slowly so it finds the surfaces</string>
-    <string name="tape_aim_first">Aim the dot at one end, then tap +</string>
-    <string name="tape_aim_second">Now aim at the other end, then tap +</string>
+    <string name="tape_aim_first">Aim the dot at one end and tap +, or touch that end on screen</string>
+    <string name="tape_aim_second">Now the other end: aim and tap +, or touch it</string>
     <string name="tape_pick_side">Where does this length go?</string>
     <string name="tape_add">Add a point</string>
     <string name="tape_undo">Undo</string>

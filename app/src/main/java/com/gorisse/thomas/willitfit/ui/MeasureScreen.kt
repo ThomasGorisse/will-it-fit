@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -76,11 +79,13 @@ import io.github.sceneview.ar.ARCoreAvailabilityOverlay
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /**
  * The AR tape: aim the dot in the middle of the screen at one end, tap +, aim at the other end,
- * tap + again. The length shows on the line as you aim. Then it goes where [targets] say: a side
+ * tap + again. Or touch each end on the camera image: a door's width is two touches on the floor at
+ * the foot of each jamb, without sweeping the dot across the opening. The length shows on the line as you aim. Then it goes where [targets] say: a side
  * of the object, or of the door. [onUse] takes it in at once; the tape clears for the next one,
  * and the side it went to gets a tick, so the three sides of a box can be taken in a row.
  */
@@ -155,8 +160,19 @@ private fun TapeOverlay(
         if (tape.add()) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
     fun clear() = tape.clear()
+    // A touch on the image is resolved on the next ARCore frame (a Frame only hit-tests while it
+    // is the latest): the mark shows where it went, filled once a point landed there.
+    val touch = tape.touch
+    LaunchedEffect(touch) {
+        if (touch?.landed == true) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (touch != null) { delay(700); if (tape.touch === touch) tape.touch = null }
+    }
 
     Box(Modifier.fillMaxSize()) {
+        // Under every control: the cards and the dock take their own touches first.
+        Box(Modifier.fillMaxSize().pointerInput(Unit) {
+            detectTapGestures { if (tape.anchors.size < 2) tape.touchAt(it) }
+        })
 
         // What the anchors and the aim are on screen this frame (read, so each frame redraws).
         @Suppress("UNUSED_VARIABLE") val frame = tape.tick
@@ -194,6 +210,11 @@ private fun TapeOverlay(
                 drawCircle(Color.Black.copy(alpha = 0.3f), 18.dp.toPx(), c, style = Stroke(4.dp.toPx()))
                 drawCircle(Color.White, 18.dp.toPx(), c, style = Stroke(2.dp.toPx()))
                 if (aimPoint != null) drawCircle(Color.White, 4.dp.toPx(), c)
+            }
+            touch?.let { t ->
+                drawCircle(Color.Black.copy(alpha = 0.3f), 12.dp.toPx(), t.at, style = Stroke(4.dp.toPx()))
+                drawCircle(Color.White, 12.dp.toPx(), t.at, style = Stroke(2.dp.toPx()))
+                if (t.landed == true) drawCircle(TapeAccent, 5.dp.toPx(), t.at)
             }
         }
 
@@ -332,6 +353,9 @@ private val TapeAccent = ArOverlay.Accent
 /** Where the dot aims: a surface ARCore tracks, and the pose on it. */
 private class Aim(val trackable: Trackable, val pose: Pose)
 
+/** A touch on the camera image: where, and whether a point landed there (null while pending). */
+private class Touch(val at: Offset, val landed: Boolean?)
+
 /** The tape's state between ARCore frames and the overlay: written on frames, read by Compose. */
 private class TapeSession {
     var viewSize by mutableStateOf(IntSize.Zero)
@@ -339,6 +363,7 @@ private class TapeSession {
     var tracking by mutableStateOf(false)
     var tick by mutableIntStateOf(0)
     val anchors = mutableStateListOf<Anchor>()
+    var touch by mutableStateOf<Touch?>(null)
     val viewProjection = FloatArray(16)
     private val view = FloatArray(16)
     private val projection = FloatArray(16)
@@ -350,11 +375,16 @@ private class TapeSession {
         val size = viewSize
         if (tracking && size.width > 0) {
             aim = aimAt(frame, size.width / 2f, size.height / 2f)
+            touch?.takeIf { it.landed == null }?.let { t ->
+                val hit = aimAt(frame, t.at.x, t.at.y)
+                touch = Touch(t.at, hit != null && anchors.size < 2 && addAt(hit))
+            }
             camera.getViewMatrix(view, 0)
             camera.getProjectionMatrix(projection, 0, 0.05f, 100f)
             android.opengl.Matrix.multiplyMM(viewProjection, 0, projection, 0, view, 0)
         } else {
             aim = null
+            touch?.takeIf { it.landed == null }?.let { touch = Touch(it.at, false) }
         }
         tick++
     }
@@ -363,6 +393,15 @@ private class TapeSession {
     fun add(): Boolean {
         val a = aim ?: return false
         if (anchors.size >= 2) clear()
+        return addAt(a)
+    }
+
+    /** A point where the finger touched the image ([at] in view px), placed on the next frame. */
+    fun touchAt(at: Offset) {
+        touch = Touch(at, null)
+    }
+
+    private fun addAt(a: Aim): Boolean {
         val anchor = runCatching { a.trackable.createAnchor(a.pose) }.getOrNull() ?: return false
         anchors += anchor
         return true

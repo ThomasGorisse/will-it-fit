@@ -93,8 +93,8 @@
     <string name="lift_measure">Mesurer l’ascenseur en AR</string>
     <string name="tape_title">Mètre AR</string>
     <string name="tape_searching">Bougez le téléphone lentement pour qu\'il trouve les surfaces</string>
-    <string name="tape_aim_first">Visez un bout avec le point, puis touchez +</string>
-    <string name="tape_aim_second">Visez maintenant l\'autre bout, puis touchez +</string>
+    <string name="tape_aim_first">Visez un bout avec le point et touchez +, ou touchez ce bout à l\'écran</string>
+    <string name="tape_aim_second">Puis l\'autre bout : visez et touchez +, ou touchez-le</string>
     <string name="tape_pick_side">Où va cette longueur ?</string>
     <string name="tape_add">Ajouter un point</string>
     <string name="tape_undo">Annuler</string>

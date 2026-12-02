@@ -93,8 +93,8 @@
     <string name="lift_measure">Medir o elevador com RA</string>
     <string name="tape_title">Trena RA</string>
     <string name="tape_searching">Mova o celular devagar para ele encontrar as superfícies</string>
-    <string name="tape_aim_first">Mire o ponto em uma ponta e toque em +</string>
-    <string name="tape_aim_second">Agora mire na outra ponta e toque em +</string>
+    <string name="tape_aim_first">Mire o ponto em uma ponta e toque em +, ou toque nessa ponta na tela</string>
+    <string name="tape_aim_second">Agora a outra ponta: mire e toque em +, ou toque nela</string>
     <string name="tape_pick_side">Para que é essa medida?</string>
     <string name="tape_add">Adicionar um ponto</string>
     <string name="tape_undo">Desfazer</string>
