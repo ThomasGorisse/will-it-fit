@@ -74,6 +74,11 @@ def main():
             sim("status_bar", udid, "override", "--time", "9:41", "--dataNetwork", "wifi",
                 "--batteryState", "charged", "--batteryLevel", "100", "--cellularBars", "4", "--wifiBars", "3")
             sim("install", udid, args.app)
+            # A freshly booted simulator posts first-run system banners ("Ready for Apple
+            # Intelligence") within its first minute; one landed on the boot shot. Let them
+            # come and go before the first capture.
+            sim("launch", udid, APP_ID)
+            time.sleep(60)
             for locale, (language, region) in LOCALES.items():
                 out = args.output / family / locale
                 out.mkdir(parents=True, exist_ok=True)
