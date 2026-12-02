@@ -315,7 +315,7 @@ private fun ThingCard(
 }
 
 @Composable
-private fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthUnit) {
+internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthUnit) {
     val scheme = MaterialTheme.colorScheme
     if (!pass.fits && pass.liftLimit == LiftLimit.ENTRY) {
         Text(stringResource(R.string.lift_check_entry), style = MaterialTheme.typography.labelLarge)

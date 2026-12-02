@@ -23,6 +23,27 @@ class MyThingsTest {
         assertEquals(200f, two[0].dims.widthCm)
     }
 
+    @Test fun aListingIsKeptBesideAThingOfTheSameNameNeverOverIt() {
+        val mine = MyThings.add(emptyList(), Thing("KIVIK sofa", sofa))
+        val other = Dimensions(228f, 95f, 83f)
+        val kept = MyThings.keep(mine, "kivik sofa", other)!!
+        assertEquals(listOf("KIVIK sofa", "kivik sofa (2)"), kept.map { it.name })
+        assertEquals(220f, kept[0].dims.widthCm)
+        // The same listing again is already kept: nothing added.
+        assertEquals(mine, MyThings.keep(mine, "KIVIK sofa", sofa.copy(presetId = null)))
+        // A long name keeps its tag within the limit.
+        val long = "A".repeat(MyThings.MAX_NAME)
+        val twice = MyThings.keep(MyThings.keep(emptyList(), long, sofa)!!, long, other)!!
+        assertEquals(MyThings.MAX_NAME, twice[1].name.length)
+        assertTrue(twice[1].name.endsWith(" (2)"))
+    }
+
+    @Test fun aFullHomeKeepsNoListing() {
+        val full = (1..MyThings.MAX).fold(emptyList<Thing>()) { acc, i -> MyThings.add(acc, Thing("Box $i", sofa)) }
+        assertEquals(null, MyThings.keep(full, "New sofa", sofa))
+        assertEquals(null, MyThings.keep(emptyList(), "Box", Dimensions(0f, 10f, 10f)))
+    }
+
     @Test fun blankNamesAndInvalidSizesAreRefused() {
         assertTrue(MyThings.add(emptyList(), Thing("   ", sofa)).isEmpty())
         assertTrue(MyThings.add(emptyList(), Thing("Box", Dimensions(0f, 10f, 10f))).isEmpty())

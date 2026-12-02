@@ -353,4 +353,12 @@
     <string name="lift_over_floor">%1$s grande demais para o piso da cabine</string>
     <string name="lift_over_height">%1$s alto demais para a cabine</string>
     <string name="lift_over_entry">Faltam %1$s de espaço para entrar no elevador</string>
+    <!-- A listing shared to the app, answered for the whole home. -->
+    <string name="listing_gets_in">Passa</string>
+    <string name="listing_tight">Passa, mas por pouco</string>
+    <string name="listing_typical">Porta e corredor com medidas comuns até você medir os seus em Minha casa.</string>
+    <string name="listing_see">Ver em 3D: %1$s</string>
+    <string name="listing_keep">Guardar para a mudança</string>
+    <string name="listing_kept">Guardado em Minha casa</string>
+    <string name="listing_from">Do anúncio que você compartilhou</string>
 </resources>
