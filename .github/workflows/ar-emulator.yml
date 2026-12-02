@@ -1,0 +1,64 @@
+name: AR on the emulator
+
+# AR placement tested with no phone: SceneView's reusable bench boots an x86_64 API 30 emulator
+# (KVM, `virtualscene` back camera, ARCore) and tools/qa/ar-emulator.sh replays a recorded ARCore
+# session (SceneView's vetted Pixel 9 clip) through "See it in my room". Green only when ARCore
+# found a plane and the object was anchored; the captures are uploaded.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * 1'
+  push:
+    branches: ['ci/ar-emulator**']
+  pull_request:
+    paths:
+      - 'app/src/main/java/com/gorisse/thomas/willitfit/ui/Ar*.kt'
+      - 'app/src/debug/**'
+      - 'gradle/libs.versions.toml'
+      - 'tools/qa/ar-emulator.sh'
+      - '.github/workflows/ar-emulator.yml'
+
+concurrency:
+  group: ar-emulator-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      # The clip goes into the debug assets of this build only (gitignored): the emulator's shell
+      # cannot write the app's files folder, so the app copies it there (ArClipDebugReceiver).
+      - name: AR clip
+        run: |
+          mkdir -p app/src/debug/assets/ar
+          curl -fsSL -o app/src/debug/assets/ar/ar.mp4 \
+            https://raw.githubusercontent.com/sceneview/sceneview/main/samples/android-demo/src/debug/assets/ar-recordings/bundled-pixel9-sample.mp4
+          ls -l app/src/debug/assets/ar
+      # x86_64 for the emulator: the arm64 default runs Filament under ARM translation there, and
+      # it crashes in FEngine::loop.
+      - name: Debug APK (x86_64)
+        run: ./gradlew :app:assembleDebug -PqaAbi=x86_64 --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: will-it-fit-debug-ar
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 3
+
+  ar:
+    needs: build
+    uses: sceneview/sceneview/.github/workflows/ar-emulator-bench.yml@main
+    with:
+      apk-artifact: will-it-fit-debug-ar
+      artifact-name: will-it-fit-ar
+      command: bash tools/qa/ar-emulator.sh
