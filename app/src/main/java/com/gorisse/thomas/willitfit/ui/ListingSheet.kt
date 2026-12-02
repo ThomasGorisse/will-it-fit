@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -123,11 +125,23 @@ fun ListingSheet(
                 )
             }
             Spacer(Modifier.height(20.dp))
-            Button(onClick = { onSee(verdict.worst) }, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = { onSee(verdict.worst) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = StudioTokens.Component.PrimaryButtonHeight),
+                shape = StudioTokens.Shape.Pill,
+            ) {
                 Text(stringResource(R.string.listing_see, stringResource(verdict.worst.label())))
             }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = { onKeep(title) }, enabled = !kept && canKeep(title), modifier = Modifier.fillMaxWidth()) {
+            // The app's secondary pill (as on the check screens): the default grey outline read as off.
+            val canTap = !kept && canKeep(title)
+            OutlinedButton(
+                onClick = { onKeep(title) }, enabled = canTap,
+                modifier = Modifier.fillMaxWidth().heightIn(min = StudioTokens.Component.PrimaryButtonHeight),
+                shape = StudioTokens.Shape.Pill,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.primary),
+                border = BorderStroke(1.dp, if (canTap) scheme.primary else scheme.outlineVariant),
+            ) {
                 if (kept) {
                     Icon(Icons.Outlined.Check, null, Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))

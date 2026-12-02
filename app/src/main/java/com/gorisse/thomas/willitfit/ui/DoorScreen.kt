@@ -244,6 +244,10 @@ fun DoorScreen(
         checkEntry -> R.string.lift_check_entry
         carBoot && bootVerdict.rearSeatsDown -> R.string.boot_yes_seats_down
         carBoot && bootVerdict.diagonal -> R.string.boot_yes_diagonal
+        // Stopped by the ceiling or the straight width, not the turn: say so in the headline, which
+        // said "won't make the turn" over a reason about the ceiling.
+        hallway && !hallVerdict.fits && hallVerdict.limit == HallLimit.CEILING -> R.string.hall_no_ceiling
+        hallway && !hallVerdict.fits && hallVerdict.limit == HallLimit.WIDTH -> R.string.hall_no_width
         else -> answerFor(space, verdict.fits, verdict.isTight)
     }
     val answer = stringResource(answerId)
@@ -578,7 +582,8 @@ fun DoorScreen(
                         color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
                 } else if (elevator) key(space) {
                     val updateLift: (Lift) -> Unit = { lift = it; prefs.lift = it; liftTyped = true }
-                    Text(stringResource(R.string.lift_opening), modifier = Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.titleSmall)
+                    // Headings stand clear of the fields' floating labels (UI review 02/12, Gemini and Codex).
+                    Text(stringResource(R.string.lift_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                     LengthFields(
                         readOnly = readOnly,
                         onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
@@ -587,7 +592,7 @@ fun DoorScreen(
                         onChange = { i, cm -> updateLift(if (i == 0) lift.copy(doorWidthCm = cm) else lift.copy(doorHeightCm = cm)) },
                         modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
                     )
-                    Text(stringResource(R.string.lift_inside), modifier = Modifier.padding(start = 24.dp, top = 8.dp), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.lift_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                     LengthFields(
                         readOnly = readOnly,
                         onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
@@ -640,7 +645,7 @@ fun DoorScreen(
                             openingValid = true; insideValid = true; foldedLengthValid = true
                         }
                     })
-                    Text(stringResource(R.string.boot_opening), modifier = Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.boot_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                     LengthFields(
                         readOnly = readOnly,
                         onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
@@ -649,7 +654,7 @@ fun DoorScreen(
                         onChange = { i, cm -> updateBoot(if (i == 0) boot.copy(openingWidthCm = cm) else boot.copy(openingHeightCm = cm)) },
                         modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
                     )
-                    Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 8.dp), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                     LengthFields(
                         readOnly = readOnly,
                         onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
