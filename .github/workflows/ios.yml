@@ -17,7 +17,7 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: ios
@@ -113,7 +113,7 @@ jobs:
   release:
     name: Unsigned Release archive
     runs-on: macos-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: ios
@@ -145,7 +145,7 @@ jobs:
   appstore:
     name: App Store screenshots
     runs-on: macos-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: ios
