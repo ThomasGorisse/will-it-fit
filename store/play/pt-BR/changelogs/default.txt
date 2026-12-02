@@ -1,4 +1,4 @@
-• Novidade: sobe a escada? Informe uma vez a largura, a altura livre e o tamanho dos degraus e veja como passa: em pé, de lado ou por um patamar em L.
-• Agora são cinco passagens: porta, porta-malas, curva no corredor, elevador e escada, cada uma em 3D com a folga decisiva.
-• Respostas mais claras: o veredito mostra qual lado trava e a visualização 3D não pisca mais em preto.
+• Novidade: meça uma porta com dois toques. Em AR, toque no chão ao pé de cada lado do batente: a largura vai direto para a verificação.
+• A trena AR continua funcionando com o ponto e +, e agora também onde você tocar.
+• 3D mais suave: a tela não pisca mais em preto enquanto uma visualização carrega em celulares mais lentos.
 Grátis, offline, sem anúncios nem conta.

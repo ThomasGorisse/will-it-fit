@@ -1,4 +1,4 @@
-• Nowość: czy wejdzie po schodach? Wpisz raz szerokość, prześwit nad schodami i wymiary stopni, a zobaczysz, jak wejdzie: pionowo, na boku czy przez spocznik 90°.
-• Teraz pięć przejść: drzwi, bagażnik, zakręt w korytarzu, winda i schody — każde w 3D z decydującym zapasem.
-• Jaśniejsze odpowiedzi: werdykt wskazuje, który bok blokuje, a widok 3D nie miga już na czarno.
+• Nowość: zmierz drzwi dwoma dotknięciami. W AR dotknij podłogi u podstawy każdej strony ościeżnicy: szerokość trafi prosto do sprawdzenia.
+• Miarka AR nadal działa z kropką i +, a teraz także tam, gdzie dotkniesz.
+• Płynniejsze 3D: koniec z czarnym mignięciem podczas ładowania widoku na wolniejszych telefonach.
 Za darmo, offline, bez reklam i konta.

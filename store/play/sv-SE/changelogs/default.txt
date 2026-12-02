@@ -1,4 +1,4 @@
-• Nytt: går det upp för trappan? Ange bredd, fri höjd och stegmått en gång och se hur det går upp: stående, på sidan eller runt ett vilplan med 90°-sväng.
-• Nu fem passager: dörr, bagageutrymme, hallsväng, hiss och trappa – alla i 3D med den avgörande marginalen.
-• Tydligare svar: utslaget visar vilken sida som tar emot, och 3D-vyn blinkar inte längre svart.
+• Nytt: mät en dörr med två tryck. Tryck i AR på golvet vid foten av varje sida av dörrkarmen: bredden går direkt in i kontrollen.
+• AR-måttbandet fungerar fortfarande med punkten och +, och nu även där du trycker.
+• Smidigare 3D: ingen svart blixt längre medan en vy laddas på långsammare telefoner.
 Gratis, offline, utan reklam eller konto.

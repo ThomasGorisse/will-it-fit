@@ -1,4 +1,4 @@
-• Novità: passa per le scale? Inserisci una sola volta larghezza, altezza libera e misura dei gradini per vedere come sale: in piedi, di lato o su un pianerottolo a 90°.
-• Ora cinque passaggi: porta, bagagliaio, curva in corridoio, ascensore e scale, ciascuno in 3D con il margine decisivo.
-• Risposte più chiare: il verdetto indica quale lato blocca e la vista 3D non lampeggia più in nero.
+• Novità: misura una porta con due tocchi. In AR, tocca il pavimento ai piedi di ciascun lato del telaio: la larghezza passa direttamente nella verifica.
+• Il metro AR funziona ancora con il punto e +, e ora anche dove tocchi.
+• 3D più fluido: niente più lampi neri mentre si carica una vista sui telefoni più lenti.
 Gratis, offline, senza pubblicità né account.
