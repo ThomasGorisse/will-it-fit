@@ -1,6 +1,9 @@
 package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
@@ -12,6 +15,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,6 +57,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
@@ -71,6 +78,7 @@ import com.gorisse.thomas.willitfit.fit.TapePoint
 import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.fit.projectToView
+import com.gorisse.thomas.willitfit.fit.resultCardOnTop
 import com.gorisse.thomas.willitfit.fit.tapeCm
 import com.gorisse.thomas.willitfit.fit.usableTapeCm
 import io.github.sceneview.ar.ARSceneView
@@ -151,6 +159,7 @@ private fun TapeOverlay(
     val haptics = LocalHapticFeedback.current
     val used = remember { mutableStateListOf<TapeTarget>() }
     var lastUse by remember { mutableStateOf<Pair<TapeTarget, Float>?>(null) }
+    var cardPx by remember { mutableIntStateOf(0) }
     val anchors = tape.anchors
     val aim = tape.aim
     val tracking = tape.tracking
@@ -194,6 +203,69 @@ private fun TapeOverlay(
         val startPx = start?.let(::screen)
         val endPx = end?.let(::screen)
         val done = points.size >= 2
+        // The measured card covers the bottom of the screen, where a door is touched at the foot of its
+        // frame: then it goes to the top, so both points and the line stay in sight. Decided once per
+        // measure (the points move with the phone; a card hopping up and down would be worse).
+        val density = LocalDensity.current
+        val topInset = WindowInsets.statusBars.getTop(density)
+        val bottomInset = WindowInsets.navigationBars.getBottom(density)
+        val cardOnTop = remember(done) {
+            if (!done || startPx == null || endPx == null) return@remember false
+            with(density) {
+                val card = if (cardPx > 0) cardPx.toFloat() else CardGuess.toPx()
+                resultCardOnTop(
+                    ys = listOf(startPx.y, endPx.y, (startPx.y + endPx.y) / 2f - 24.dp.toPx()),
+                    topTo = topInset + CardTopGap.toPx() + card,
+                    bottomFrom = h - bottomInset - 16.dp.toPx() - card,
+                )
+            }
+        }
+        val resultCard: @Composable (Float) -> Unit = { cm ->
+            val usable = usableTapeCm(cm)
+            OverMediaSurface(
+                color = ArOverlay.Card,
+                shape = StudioTokens.Shape.Md,
+                modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 420.dp).onSizeChanged { cardPx = it.height },
+            ) {
+                // Five space targets must stay reachable with large text or a short screen.
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 10.dp)) {
+                    Text(formatLength(cm, unit), style = MaterialTheme.typography.headlineMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(R.string.tape_accuracy),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ArOverlay.ContentMuted,
+                        modifier = Modifier.padding(end = 8.dp),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        targets.forEach { target ->
+                            FilledTonalButton(
+                                onClick = {
+                                    val use = usable ?: return@FilledTonalButton
+                                    onUse(target, use)
+                                    if (target !in used) used += target
+                                    lastUse = target to use
+                                    clear()
+                                },
+                                enabled = usable != null,
+                            ) {
+                                if (target in used) {
+                                    Icon(Icons.Outlined.Check, null, Modifier.size(ButtonDefaults.IconSize))
+                                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                                }
+                                Text(stringResource(R.string.tape_use_as, stringResource(target.label())))
+                            }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { clear() }, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
+                            Text(stringResource(R.string.tape_again))
+                        }
+                    }
+                }
+            }
+        }
 
         Canvas(Modifier.fillMaxSize()) {
             if (startPx != null && endPx != null) {
@@ -243,7 +315,7 @@ private fun TapeOverlay(
 
         StatusBarScrim()
         OverlayBackButton(onClick = onBack, modifier = Modifier.statusBarsPadding().padding(12.dp))
-        OverMediaSurface(
+        if (!cardOnTop) OverMediaSurface(
             modifier = Modifier.align(Alignment.TopCenter).formWidth().statusBarsPadding().padding(top = 12.dp, start = 72.dp, end = 72.dp),
             shape = StudioTokens.Shape.Sm,
         ) {
@@ -276,52 +348,14 @@ private fun TapeOverlay(
                     )
                 }
             }
-            AnimatedContent(done, label = "tape") { measured ->
-                if (measured && lengthCm != null) {
-                    val usable = usableTapeCm(lengthCm)
-                    OverMediaSurface(
-                        color = ArOverlay.Card,
-                        shape = StudioTokens.Shape.Md,
-                        modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 420.dp),
-                    ) {
-                        // Five space targets must stay reachable with large text or a short screen.
-                        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 10.dp)) {
-                            Text(formatLength(lengthCm, unit), style = MaterialTheme.typography.headlineMedium)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                stringResource(R.string.tape_accuracy),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = ArOverlay.ContentMuted,
-                                modifier = Modifier.padding(end = 8.dp),
-                            )
-                            Spacer(Modifier.height(10.dp))
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                targets.forEach { target ->
-                                    FilledTonalButton(
-                                        onClick = {
-                                            val cm = usable ?: return@FilledTonalButton
-                                            onUse(target, cm)
-                                            if (target !in used) used += target
-                                            lastUse = target to cm
-                                            clear()
-                                        },
-                                        enabled = usable != null,
-                                    ) {
-                                        if (target in used) {
-                                            Icon(Icons.Outlined.Check, null, Modifier.size(ButtonDefaults.IconSize))
-                                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                                        }
-                                        Text(stringResource(R.string.tape_use_as, stringResource(target.label())))
-                                    }
-                                }
-                            }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                TextButton(onClick = { clear() }, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-                                    Text(stringResource(R.string.tape_again))
-                                }
-                            }
-                        }
-                    }
+            AnimatedContent(
+                when { !done -> TapeDock.Controls; cardOnTop -> TapeDock.Empty; else -> TapeDock.Card },
+                label = "tape",
+            ) { dock ->
+                if (dock == TapeDock.Empty) {
+                    Spacer(Modifier.height(0.dp))
+                } else if (dock == TapeDock.Card) {
+                    lengthCm?.let { resultCard(it) }
                 } else {
                     ArToolbar {
                         OverlayIconButton(
@@ -345,10 +379,28 @@ private fun TapeOverlay(
                 }
             }
         }
+
+        AnimatedVisibility(
+            done && cardOnTop,
+            modifier = Modifier.align(Alignment.TopCenter).formWidth().statusBarsPadding().padding(top = CardTopGap),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            lengthCm?.let { resultCard(it) }
+        }
     }
 }
 
 private val TapeAccent = ArOverlay.Accent
+
+/** What the bottom of the tape shows: its controls, the measured card, or nothing (card on top). */
+private enum class TapeDock { Controls, Card, Empty }
+
+/** The measured card, when at the top: under the back button. */
+private val CardTopGap = 68.dp
+
+/** The measured card's height before it was ever laid out. */
+private val CardGuess = 260.dp
 
 /** Where the dot aims: a surface ARCore tracks, and the pose on it. */
 private class Aim(val trackable: Trackable, val pose: Pose)
