@@ -74,7 +74,8 @@ PY_UI
 center_of() { dump_ui; ui center "$1"; }
 tap_text() {
   local xy
-  for _ in 1 2 3 4; do
+  for _ in 1 2 3 4 5 6; do
+    dismiss_anr
     xy=$(center_of "$1"); [ -n "$xy" ] && {
       # shellcheck disable=SC2086 # Two integer coordinates from ui.
       a input tap $xy; echo "tap \"$1\" ($xy)"; return 0; }
@@ -114,9 +115,21 @@ set_field() {  # set_field <semantic label> <ASCII value>
   a input keyevent KEYCODE_BACK; sleep 1
 }
 capture() {  # capture <name> <required visible label>...
-  local name=$1 missing=0 label; shift
-  dump_ui
+  local name=$1 missing=0 label try; shift
+  # The CI emulator renders 3D in software: the app can answer late and Android shows "isn't responding".
+  # Be patient: tap Wait and look again, up to about a minute, before calling a label missing.
+  for try in 1 2 3 4 5 6 7 8; do
+    dump_ui
+    if ui has "Wait" && ui has "Close app"; then
+      dismiss_anr; sleep 5; continue
+    fi
+    missing=0
+    for label in "$@"; do ui has "$label" || missing=1; done
+    [ "$missing" -eq 0 ] && break
+    sleep 5
+  done
   cp "$OUT/current-ui.xml" "$OUT/$name.xml"
+  missing=0
   for label in "$@"; do
     ui has "$label" || { report "$name: missing \"$label\" (PNG skipped; see XML)"; missing=1; }
   done
@@ -189,6 +202,8 @@ open_check 13-hall-fr "$O&hall=90x90x240"
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 
 # Back to English after the locale recreation; an object-only link opens Home directly.
+# A fresh process first: after thirteen 3D scenes the software-rendered emulator keeps answering late.
+a am force-stop "$P"; sleep 2
 a am force-stop "$P"
 open_check 14-home-object "o=60x60x85&p=washer" "Will it fit?" "Washer" "See it in my room" "Door, hallway, car, lift?"
 a cmd uimode night yes >/dev/null 2>&1; sleep 3
