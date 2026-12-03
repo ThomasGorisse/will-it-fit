@@ -340,14 +340,15 @@ data class StudioColorScheme(
     /** Bordure plate 1 dp pour les cartes en flux. */
     val hairline: BorderStroke get() = BorderStroke(StudioTokens.Elevation.Hairline, border)
 
-    /** Bordure d'état sélectionné 2 dp. */
-    val selectedBorder: BorderStroke get() = BorderStroke(StudioTokens.Elevation.SelectedBorder, accent)
+    /** Paire inverse neutre : un choix sélectionné ne prend jamais la couleur de marque. */
+    val inverseSurface: Color get() = text
+    val inverseOnSurface: Color get() = surface
 
-    /** Fond teinté d'une carte sélectionnée (accent à 10 %). */
-    val selectionTint: Color get() = accent.copy(alpha = 0.10f)
+    /** Bordure d'état sélectionné 2 dp, contrastée avec la surface non sélectionnée. */
+    val selectedBorder: BorderStroke get() = BorderStroke(StudioTokens.Elevation.SelectedBorder, inverseSurface)
 
-    /** Pilule active dans la barre d'action en bas (accent à 16 %). */
-    val navActivePill: Color get() = accent.copy(alpha = 0.16f)
+    /** Indicateur actif uniquement, jamais le fond de tout un élément de navigation. */
+    val navActivePill: Color get() = inverseSurface
 
     /** État désactivé lisible (≥ 6.0:1 sur [surfaceHigh]). */
     val disabledContainer: Color get() = surfaceHigh
@@ -370,6 +371,8 @@ data class StudioColorScheme(
             onBackground = text,
             surface = background,
             onSurface = text,
+            inverseSurface = inverseSurface,
+            inverseOnSurface = inverseOnSurface,
             surfaceVariant = surfaceHigh,
             onSurfaceVariant = textSecondary,
             surfaceContainerLowest = background,
@@ -399,6 +402,8 @@ data class StudioColorScheme(
             onBackground = text,
             surface = background,
             onSurface = text,
+            inverseSurface = inverseSurface,
+            inverseOnSurface = inverseOnSurface,
             surfaceVariant = surfaceHigh,
             onSurfaceVariant = textSecondary,
             surfaceContainerLowest = surface,

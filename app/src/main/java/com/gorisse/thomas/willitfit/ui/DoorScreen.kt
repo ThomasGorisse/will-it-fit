@@ -573,7 +573,7 @@ fun DoorScreen(
                     )
                     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.stairs_turn), Modifier.weight(1f))
-                        Switch(checked = stairs.turn, onCheckedChange = {
+                        Switch(checked = stairs.turn, colors = studioSwitchColors(), onCheckedChange = {
                             if (readOnly) onRequirePremium(PremiumFeature.STAIRS)
                             else { stairs = stairs.copy(turn = it); prefs.stairs = stairs }
                         })

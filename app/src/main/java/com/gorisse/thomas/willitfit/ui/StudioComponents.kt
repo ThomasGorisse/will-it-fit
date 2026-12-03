@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
@@ -168,16 +167,52 @@ fun SceneIconButton(onClick: () -> Unit, icon: ImageVector, label: String, modif
     }
 }
 
-/** The active tab of a segmented row: the accent at 16 % with its label in `accentOnBg` (component 1's grammar). */
+/** Choice cards share the same opaque inverse pair as segments and checked controls. */
+@Composable
+fun studioSelectionCardColors(selected: Boolean, unselectedContainer: Color = StudioTheme.colors.surface): androidx.compose.material3.CardColors {
+    val c = StudioTheme.colors
+    return androidx.compose.material3.CardDefaults.cardColors(
+        containerColor = if (selected) c.inverseSurface else unselectedContainer,
+        contentColor = if (selected) c.inverseOnSurface else c.text,
+    )
+}
+
+/** The active segment uses the inverse pair; label layout and the native indicator stay intact. */
 @Composable
 fun studioSegmentedColors(): androidx.compose.material3.SegmentedButtonColors {
     val c = StudioTheme.colors
     return androidx.compose.material3.SegmentedButtonDefaults.colors(
-        activeContainerColor = c.navActivePill.compositeOver(c.surface),
-        activeContentColor = c.accentOnBg,
-        activeBorderColor = c.border,
+        activeContainerColor = c.navActivePill,
+        activeContentColor = c.inverseOnSurface,
+        activeBorderColor = c.inverseSurface,
         inactiveContainerColor = c.surface,
         inactiveContentColor = c.textSecondary,
         inactiveBorderColor = c.border,
+    )
+}
+
+/** Checked track / thumb use the same pair; the unchecked control keeps a visible neutral edge. */
+@Composable
+fun studioSwitchColors(): androidx.compose.material3.SwitchColors {
+    val c = StudioTheme.colors
+    return androidx.compose.material3.SwitchDefaults.colors(
+        checkedTrackColor = c.inverseSurface,
+        checkedBorderColor = c.inverseSurface,
+        checkedThumbColor = c.inverseOnSurface,
+        checkedIconColor = c.inverseSurface,
+        uncheckedTrackColor = c.surfaceHigh,
+        uncheckedBorderColor = c.textSecondary,
+        uncheckedThumbColor = c.textSecondary,
+        uncheckedIconColor = c.surfaceHigh,
+    )
+}
+
+/** A radio inside a selected choice card is ink on inverse, rather than a second brand accent. */
+@Composable
+fun studioRadioColors(): androidx.compose.material3.RadioButtonColors {
+    val c = StudioTheme.colors
+    return androidx.compose.material3.RadioButtonDefaults.colors(
+        selectedColor = c.inverseOnSurface,
+        unselectedColor = c.textSecondary,
     )
 }

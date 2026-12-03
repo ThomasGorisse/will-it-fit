@@ -1,6 +1,5 @@
 package com.gorisse.thomas.willitfit.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +37,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
@@ -293,7 +290,7 @@ private fun PresetRow(
                     )
                 } else {
                     Box(Modifier.size(thumb), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.History, null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Outlined.History, null)
                     }
                 }
             }
@@ -323,7 +320,7 @@ private fun PresetRow(
                 },
             ) {
                 Box(Modifier.size(thumb), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Edit, null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Outlined.Edit, null)
                 }
             }
         }
@@ -351,13 +348,10 @@ internal fun PresetCard(
             role = Role.RadioButton
             if (description != null) contentDescription = description
         },
-        // The studio's one selection grammar: a 2 dp accent border on a 10 % accent tint; at
+        // The studio's one selection grammar: the inverse pair and a 2 dp neutral border; at
         // rest a flat card on the surface with a 1 dp hairline, no shadow.
         shape = StudioTokens.Shape.Sm,
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) studio.selectionTint.compositeOver(studio.surface) else studio.surface,
-            contentColor = studio.text,
-        ),
+        colors = studioSelectionCardColors(selected),
         border = if (selected) studio.selectedBorder else studio.hairline,
     ) {
         Column(
