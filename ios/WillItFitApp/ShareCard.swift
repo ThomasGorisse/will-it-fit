@@ -44,7 +44,7 @@ struct ShareCard: View {
         HStack {
           Text("Will It Fit").font(.system(size: 40, weight: .bold)).foregroundStyle(fg)
           Spacer()
-          Text("Know before you lift").font(.system(size: 32, weight: .medium)).foregroundStyle(Ink.adaptiveResolved(0xC2410C, 0xF97316, dark))
+          Text("Know before you lift").font(.system(size: 32, weight: .medium)).foregroundStyle(Ink.adaptiveResolved(0xC64220, 0xE5714F, dark))
         }
       }
       .padding(.horizontal, 72).padding(.top, 52).padding(.bottom, 56)

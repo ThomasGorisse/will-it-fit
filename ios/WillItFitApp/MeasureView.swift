@@ -279,7 +279,7 @@ struct TapeCamera: UIViewRepresentable {
         controller.message = String(localized: "Check the endpoints, then apply this measurement.")
         let delta = point - first.point
         let line = ModelEntity(mesh: .generateBox(size: [0.004, 0.004, simd_length(delta)]),
-          materials: [UnlitMaterial(color: Ink.ui(0xEA580C))])
+          materials: [UnlitMaterial(color: Ink.ui(0xC64220))])
         let anchor = AnchorEntity(world: (first.point + point) / 2)
         anchor.addChild(line)
         line.orientation = simd_quatf(from: [0, 0, 1], to: simd_normalize(delta))
@@ -289,7 +289,7 @@ struct TapeCamera: UIViewRepresentable {
         controller.message = String(localized: "First point set. Tap the other end on the same plane.")
       }
       let anchor = AnchorEntity(world: point)
-      anchor.addChild(ModelEntity(mesh: .generateSphere(radius: 0.009), materials: [UnlitMaterial(color: Ink.ui(0xEA580C))]))
+      anchor.addChild(ModelEntity(mesh: .generateSphere(radius: 0.009), materials: [UnlitMaterial(color: Ink.ui(0xC64220))]))
       view.scene.addAnchor(anchor); anchors.append(anchor)
     }
     func session(_ session: ARSession, didFailWithError error: Error) {

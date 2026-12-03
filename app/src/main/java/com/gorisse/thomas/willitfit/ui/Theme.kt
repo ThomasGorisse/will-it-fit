@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * The studio's shared art direction (`StudioTokens`, `WifPalette`): Warm Stone with one vermilion
- * (CTA #C2410C by day, #FB923C at night), light by default, warm basalt #131210 at night. No teal
+ * (the hub's brand-wif: CTA #C64220 by day, #E5714F at night), light by default, warm basalt #131210 at night. No teal
  * in the chrome, no cold blue-green, no violet: one accent per app, emerald only for "it fits".
  *
  * The named colours below are the few the 3D stages and the drawn plans need beyond the scheme,
