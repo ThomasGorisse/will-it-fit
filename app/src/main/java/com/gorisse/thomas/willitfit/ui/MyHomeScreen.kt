@@ -28,8 +28,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.DoorFront
@@ -40,7 +39,6 @@ import androidx.compose.material.icons.outlined.TurnRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -237,7 +235,7 @@ private fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp),
     )
 }
@@ -250,12 +248,12 @@ private fun SpaceItem(icon: ImageVector, name: String, sizes: String, typed: Boo
         supportingContent = {
             Text(if (typed) sizes else stringResource(R.string.home_my_not_measured, sizes))
         },
-        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
+        leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.onSurface) },
         trailingContent = {
-            Text(
-                stringResource(if (typed) R.string.home_my_edit else R.string.home_my_measure),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+            StudioSecondaryButton(
+                text = stringResource(if (typed) R.string.home_my_edit else R.string.home_my_measure),
+                onClick = onClick,
+                compact = true,
             )
         },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
@@ -288,7 +286,7 @@ private fun ThingCard(
                 if (preset != null) Image(
                     painterResource(preset.thumbnail()), null,
                     contentScale = ContentScale.Fit, modifier = Modifier.size(48.dp),
-                ) else Icon(Icons.Outlined.Inventory2, null, tint = scheme.primary)
+                ) else Icon(Icons.Outlined.Inventory2, null, tint = scheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -330,8 +328,8 @@ internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthU
         Icon(icon, null, Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
         Spacer(Modifier.width(4.dp))
         Icon(
-            if (pass.fits) Icons.Outlined.CheckCircle else Icons.Outlined.Cancel, null, Modifier.size(18.dp),
-            tint = if (!pass.fits) scheme.error else if (pass.isTight) scheme.tertiary else FitColors.success(),
+            fitVerdictIcon(pass.fits, pass.isTight), null, Modifier.size(18.dp),
+            tint = StudioTheme.colors.verdictColor(pass.fits, pass.isTight),
         )
         Spacer(Modifier.width(2.dp))
         Text(
@@ -383,10 +381,10 @@ private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>,
             modifier = Modifier.weight(1f).onFocusChanged { focused = it.isFocused },
         )
         Spacer(Modifier.width(8.dp))
-        FilledTonalButton(onClick = add, enabled = canAdd) {
-            if (!premium) PremiumLock()
-            Text(stringResource(R.string.home_my_add))
-        }
+        StudioPrimaryButton(
+            text = stringResource(R.string.home_my_add), onClick = add, enabled = canAdd,
+            icon = if (!premium) Icons.Outlined.Lock else null,
+        )
     }
 }
 

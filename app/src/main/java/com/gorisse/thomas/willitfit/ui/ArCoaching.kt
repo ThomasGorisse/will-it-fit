@@ -67,7 +67,7 @@ import kotlin.math.abs
 /**
  * Will It Fit's own coaching card, in place of SceneView's built-in one: same states and same
  * words (SceneView's translated strings), but the studio's smoked glass and double hairline, and
- * Will It Fit's vermilion where SceneView lit its points in its own blue (#A4C1FF).
+ * neutral overlay ink for waiting and the existing success role for a found surface.
  *
  * [AutoPlacementScene] runs with `coaching = false`; this reads the same [ArGuidanceState].
  */
@@ -130,13 +130,13 @@ fun BoxScope.WifCoachingOverlay(
                         }
                     }
                 }
-                // The reason chip astride the card's top edge, in the vermilion: the one accent.
+                // A waiting reason is information, in the overlay's neutral ink and card pair.
                 if (chip != null) {
                     Text(
                         chip,
                         style = StudioTokens.Type.Label,
-                        color = ArOverlay.OnAccent,
-                        modifier = Modifier.offset(y = (-12).dp).background(ArOverlay.Accent, StudioTokens.Shape.Pill)
+                        color = ArOverlay.Content,
+                        modifier = Modifier.offset(y = (-12).dp).background(ArOverlay.Card, StudioTokens.Shape.Pill)
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     )
                 }
@@ -160,8 +160,8 @@ fun BoxScope.WifCoachingOverlay(
                     Modifier.align(Alignment.Center).padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(20.dp).background(ArOverlay.Accent, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Check, null, tint = ArOverlay.OnAccent, modifier = Modifier.size(14.dp))
+                    Box(Modifier.size(20.dp).background(ArOverlay.Success, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.Check, null, tint = WifPalette.Dark.background, modifier = Modifier.size(14.dp))
                     }
                     Spacer(Modifier.width(StudioTokens.Space.Sm))
                     Text(found, style = StudioTokens.Type.Label, color = ArOverlay.Content)
@@ -226,7 +226,7 @@ private fun hintLabel(hint: ArTrackingHint, failure: TrackingFailureReason?): St
 
 /**
  * A phone sweeping over a floor drawn in perspective; the points it has passed over light up in
- * the vermilion. Held still with animations off (a still pose, half the points lit).
+ * neutral overlay ink. Held still with animations off (a still pose, half the points lit).
  */
 @Composable
 private fun CoachIllustration(cue: ArGuidanceCue, motion: Boolean, modifier: Modifier) {
@@ -277,7 +277,7 @@ private fun DrawScope.drawSweep(phase: Float, dim: Float, lit: Boolean) {
         val p = at(pu, pv)
         val radius = (1.6f + 1.2f * pv).dp.toPx()
         drawCircle(
-            if (seen) ArOverlay.Accent.copy(alpha = (if (near) 1f else 0.85f) * dim) else Color.White.copy(alpha = 0.35f * dim),
+            if (seen) ArOverlay.Content.copy(alpha = (if (near) 1f else 0.85f) * dim) else Color.White.copy(alpha = 0.35f * dim),
             radius, p,
         )
     }
@@ -289,7 +289,7 @@ private fun DrawScope.drawSweep(phase: Float, dim: Float, lit: Boolean) {
     val cone = Path().apply {
         moveTo(phoneX, phoneY + 44.dp.toPx() + 2.dp.toPx()); lineTo(coneR.x, coneR.y); lineTo(coneL.x, coneL.y); close()
     }
-    drawPath(cone, ArOverlay.Accent.copy(alpha = 0.18f * dim))
+    drawPath(cone, ArOverlay.Content.copy(alpha = 0.18f * dim))
     // The phone, upright, in outline.
     val pw = 26.dp.toPx()
     val ph = 44.dp.toPx()

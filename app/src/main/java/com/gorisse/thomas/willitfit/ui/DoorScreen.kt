@@ -36,19 +36,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -392,12 +388,9 @@ fun DoorScreen(
                         }
                     },
                     save = { bitmap ->
-                        val color = when {
-                            checkEntry -> 0xFFF2C46D.toInt()
-                            !verdict.fits -> 0xFFFFB4AB.toInt() // the dark scheme's error
-                            verdict.isTight -> 0xFFF2C46D.toInt()
-                            else -> Palette2026.EmeraldDark.toArgb() // FitColors.success, dark
-                        }
+                        val color = WifPalette.Dark.let {
+                            if (checkEntry) it.warning else it.verdictColor(verdict.fits, verdict.isTight)
+                        }.toArgb()
                         // The card: the answer, then the margin in large (with how it is carried
                         // through a door; the picture shows how it lies elsewhere), then the sizes.
                         savePhoto(
@@ -517,11 +510,10 @@ fun DoorScreen(
                             Icon(
                                 when {
                                     checkEntry -> Icons.Outlined.Straighten
-                                    verdict.fits -> Icons.Outlined.CheckCircle
-                                    else -> Icons.Outlined.Cancel
+                                    else -> fitVerdictIcon(verdict.fits, verdict.isTight)
                                 },
                                 contentDescription = null,
-                                tint = if (checkEntry) scheme.tertiary else if (verdict.fits) FitColors.success() else scheme.error,
+                                tint = if (checkEntry) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, verdict.isTight),
                                 modifier = Modifier.size(32.dp),
                             )
                             Spacer(Modifier.width(12.dp))
@@ -713,8 +705,14 @@ fun DoorScreen(
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
                     )
                 }
-                // A secondary pill like the home screen's, not a bare link (relecture Gemini, 29/11).
-                if (arAvailable) OutlinedButton(
+                if (arAvailable) StudioSecondaryButton(
+                    text = stringResource(when (space) {
+                        1 -> R.string.boot_measure
+                        2 -> R.string.hall_measure
+                        4 -> R.string.stairs_measure
+                        3 -> R.string.lift_measure
+                        else -> R.string.door_measure
+                    }),
                     onClick = {
                         onMeasure(when (space) {
                             1 -> TapeSet.BOOT
@@ -724,23 +722,9 @@ fun DoorScreen(
                             else -> TapeSet.DOOR
                         })
                     },
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth()
-                        .heightIn(min = StudioTokens.Component.PrimaryButtonHeight),
-                    shape = StudioTokens.Shape.Pill,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.primary),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, scheme.primary),
-                ) {
-                    if (space != 0 && !canUse(spaceFeature(space), premiumState)) PremiumLock()
-                    Icon(Icons.Outlined.Straighten, null, Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(when (space) {
-                        1 -> R.string.boot_measure
-                        2 -> R.string.hall_measure
-                        4 -> R.string.stairs_measure
-                        3 -> R.string.lift_measure
-                        else -> R.string.door_measure
-                    }))
-                }
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth(),
+                    icon = if (space != 0 && !canUse(spaceFeature(space), premiumState)) Icons.Outlined.Lock else Icons.Outlined.Straighten,
+                )
             }
         }
     }
@@ -774,8 +758,8 @@ private fun BootPresetPicker(boot: Boot, onPick: (BootPreset) -> Unit) {
                     items(matches, key = { it.name }) { entry ->
                         TextButton(onClick = { expanded = false; onPick(entry) }, modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.fillMaxWidth()) {
-                                Text(labels.getValue(entry))
-                                Text(stringResource(entry.provenanceLabel()), style = MaterialTheme.typography.bodySmall)
+                                Text(labels.getValue(entry), color = MaterialTheme.colorScheme.onSurface)
+                                Text(stringResource(entry.provenanceLabel()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

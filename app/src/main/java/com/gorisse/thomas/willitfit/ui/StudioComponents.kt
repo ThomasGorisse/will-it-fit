@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -25,12 +28,13 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 
 /**
  * The primary button (component 3): a 52 dp pill in the accent, the label in `Card` 16 sp/600.
  * One per screen. Disabled reads as a quiet stone pill with a hairline, never a washed-out teal.
- * [containerColor]/[contentColor] let the AR overlay use the night accent over the camera.
+ * [overMedia] uses the existing night pair over the camera in either app theme.
  */
 @Composable
 fun StudioPrimaryButton(
@@ -40,21 +44,25 @@ fun StudioPrimaryButton(
     enabled: Boolean = true,
     icon: ImageVector? = null,
     minHeight: Dp = StudioTokens.Component.PrimaryButtonHeight,
-    containerColor: Color = StudioTheme.colors.accent,
-    contentColor: Color = StudioTheme.colors.onAccent,
+    overMedia: Boolean = false,
 ) {
     val c = StudioTheme.colors
     StudioButton(
         text = text, onClick = onClick, modifier = modifier, enabled = enabled, icon = icon, minHeight = minHeight,
         colors = ButtonDefaults.buttonColors(
-            containerColor = containerColor, contentColor = contentColor,
+            containerColor = if (overMedia) WifPalette.Dark.accent else c.accent,
+            contentColor = if (overMedia) WifPalette.Dark.onAccent else c.onAccent,
             disabledContainerColor = c.disabledContainer, disabledContentColor = c.disabledContent,
         ),
         border = if (enabled) null else c.hairline,
     )
 }
 
-/** A secondary action: `surfaceHigh`, a 1 dp hairline, the text colour. Same pill, same height. */
+/**
+ * A secondary action: `surfaceHigh`, a contrasting neutral edge and text. Same pill, same height.
+ * [compact] is the same button sized for a list row's trailing slot (My home's Edit / Measure), so the row keeps
+ * its height and its text its width; the touch target stays 48 dp (Material's minimum interactive size).
+ */
 @Composable
 fun StudioSecondaryButton(
     text: String,
@@ -63,17 +71,30 @@ fun StudioSecondaryButton(
     enabled: Boolean = true,
     icon: ImageVector? = null,
     minHeight: Dp = StudioTokens.Component.PrimaryButtonHeight,
+    compact: Boolean = false,
 ) {
     val c = StudioTheme.colors
     StudioButton(
-        text = text, onClick = onClick, modifier = modifier, enabled = enabled, icon = icon, minHeight = minHeight,
+        text = text, onClick = onClick, modifier = modifier, enabled = enabled, icon = icon,
+        minHeight = if (compact) 36.dp else minHeight,
+        contentPadding = if (compact) PaddingValues(horizontal = 10.dp, vertical = 6.dp) else StudioButtonPadding,
+        textStyle = if (compact) StudioTokens.Type.Label else StudioTokens.Type.Card,
         colors = ButtonDefaults.buttonColors(
             containerColor = c.surfaceHigh, contentColor = c.text,
             disabledContainerColor = c.disabledContainer, disabledContentColor = c.disabledContent,
         ),
-        border = c.hairline,
+        border = if (enabled) c.controlBorder else c.hairline,
     )
 }
+
+/** A warning has its own shape as well as a neutral ink; it is never a green success check. */
+internal fun fitVerdictIcon(fits: Boolean, tight: Boolean): ImageVector = when {
+    !fits -> androidx.compose.material.icons.Icons.Outlined.Cancel
+    tight -> androidx.compose.material.icons.Icons.Outlined.WarningAmber
+    else -> androidx.compose.material.icons.Icons.Outlined.CheckCircle
+}
+
+private val StudioButtonPadding = PaddingValues(horizontal = StudioTokens.Component.PrimaryButtonPaddingH, vertical = 12.dp)
 
 @Composable
 private fun StudioButton(
@@ -85,6 +106,8 @@ private fun StudioButton(
     minHeight: Dp,
     colors: androidx.compose.material3.ButtonColors,
     border: BorderStroke?,
+    contentPadding: PaddingValues = StudioButtonPadding,
+    textStyle: TextStyle = StudioTokens.Type.Card,
 ) {
     Button(
         onClick = onClick,
@@ -95,19 +118,19 @@ private fun StudioButton(
         colors = colors,
         border = border,
         elevation = null,
-        contentPadding = PaddingValues(horizontal = StudioTokens.Component.PrimaryButtonPaddingH, vertical = 12.dp),
+        contentPadding = contentPadding,
     ) {
-        ButtonContent(text, icon)
+        ButtonContent(text, icon, textStyle)
     }
 }
 
 @Composable
-private fun RowScope.ButtonContent(text: String, icon: ImageVector?) {
+private fun RowScope.ButtonContent(text: String, icon: ImageVector?, style: TextStyle) {
     if (icon != null) {
         Icon(icon, null, Modifier.size(StudioTokens.Component.PrimaryButtonIconSize))
         Spacer(Modifier.width(StudioTokens.Space.Sm))
     }
-    Text(text, style = StudioTokens.Type.Card, textAlign = TextAlign.Center)
+    Text(text, style = style, textAlign = TextAlign.Center)
 }
 
 /** The sheet's grab handle (component 5): 36 × 4 dp, a pill in the hairline colour, 10 dp from the top. */

@@ -337,6 +337,19 @@ data class StudioColorScheme(
     val success: Color,
     val error: Color,
 ) {
+    /** Attention uses the existing secondary ink, with a warning glyph, never the brand. */
+    val warning: Color get() = textSecondary
+
+    /** The same three verdict roles on checks, saved passages and shared listings. */
+    fun verdictColor(fits: Boolean, tight: Boolean): Color = when {
+        !fits -> error
+        tight -> warning
+        else -> success
+    }
+
+    /** A control edge must remain visible against both its fill and its surrounding surface. */
+    val controlBorder: BorderStroke get() = BorderStroke(StudioTokens.Elevation.Hairline, textSecondary)
+
     /** Bordure plate 1 dp pour les cartes en flux. */
     val hairline: BorderStroke get() = BorderStroke(StudioTokens.Elevation.Hairline, border)
 
@@ -354,18 +367,21 @@ data class StudioColorScheme(
     val disabledContainer: Color get() = surfaceHigh
     val disabledContent: Color get() = textSecondary
 
-    /** Conversion directe vers Material 3 [ColorScheme] sans aucun rôle violet/mauve résiduel. */
+    /**
+     * Material defaults are neutral: text links, focused fields and progress are not brand actions.
+     * StudioPrimaryButton alone owns the brand fill/ink pair. Selection keeps its inverse pair.
+     */
     fun toMaterialColorScheme(isDark: Boolean): ColorScheme = if (isDark) {
         darkColorScheme(
-            primary = accent,
-            onPrimary = onAccent,
+            primary = text,
+            onPrimary = surface,
             primaryContainer = surfaceHigh,
-            onPrimaryContainer = accentOnBg,
+            onPrimaryContainer = text,
             secondary = textSecondary,
             onSecondary = background,
             secondaryContainer = surfaceHigh,
             onSecondaryContainer = text,
-            tertiary = accentOnBg,
+            tertiary = textSecondary,
             onTertiary = background,
             background = background,
             onBackground = text,
@@ -388,15 +404,15 @@ data class StudioColorScheme(
         )
     } else {
         lightColorScheme(
-            primary = accent,
-            onPrimary = onAccent,
+            primary = text,
+            onPrimary = surface,
             primaryContainer = surfaceHigh,
-            onPrimaryContainer = accentOnBg,
+            onPrimaryContainer = text,
             secondary = textSecondary,
             onSecondary = surface,
             secondaryContainer = surfaceHigh,
             onSecondaryContainer = text,
-            tertiary = accentOnBg,
+            tertiary = textSecondary,
             onTertiary = surface,
             background = background,
             onBackground = text,

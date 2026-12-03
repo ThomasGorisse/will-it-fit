@@ -34,7 +34,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.TurnRight
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -142,10 +141,11 @@ fun PaywallScreen(feature: PremiumFeature, plans: List<PremiumPlanUi>, available
         if (available && plan != null) Surface(color = scheme.surface) {
             Column(Modifier.formWidth().fillMaxWidth().navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onBuy(plan) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Text(if (plan.trial) stringResource(R.string.premium_start_trial, plan.formattedPrice)
-                        else stringResource(R.string.premium_continue_price, plan.formattedPrice, stringResource(plan.periodSuffix())))
-                }
+                StudioPrimaryButton(
+                    text = if (plan.trial) stringResource(R.string.premium_start_trial, plan.formattedPrice)
+                        else stringResource(R.string.premium_continue_price, plan.formattedPrice, stringResource(plan.periodSuffix())),
+                    onClick = { onBuy(plan) }, modifier = Modifier.fillMaxWidth(),
+                )
                 if (plan.trial) Text(stringResource(R.string.premium_first_charge,
                     localizedDate(ZonedDateTime.now().plusDays(3).toInstant().toEpochMilli())),
                     style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
@@ -241,7 +241,7 @@ private fun PlanCard(plan: PremiumPlanUi, chosen: Boolean, onSelect: () -> Unit)
                 plan.perWeekPrice?.let {
                     Text(stringResource(R.string.premium_per_week, it), style = MaterialTheme.typography.bodySmall)
                 }
-                if (plan.trial) Surface(color = scheme.primary, contentColor = scheme.onPrimary,
+                if (plan.trial) Surface(color = scheme.surfaceContainerHigh, contentColor = scheme.onSurface,
                     shape = RoundedCornerShape(6.dp)) {
                     Text(stringResource(R.string.premium_trial_badge), Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         style = MaterialTheme.typography.labelMedium)
@@ -256,7 +256,7 @@ private fun PlanCard(plan: PremiumPlanUi, chosen: Boolean, onSelect: () -> Unit)
 @Composable
 private fun Benefit(icon: ImageVector, label: Int) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
         Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -286,7 +286,7 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 LinearProgressIndicator(progress = { step / 2f }, modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+                    color = MaterialTheme.colorScheme.onSurface, trackColor = MaterialTheme.colorScheme.surfaceContainerHigh)
                 Text(stringResource(if (step == 1) R.string.onboarding_object else R.string.onboarding_spaces),
                     style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 if (step == 1) {
@@ -324,9 +324,11 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                 }
                 Spacer(Modifier.height(4.dp))
             }
-            Button(onClick = onNext, enabled = canContinueOnboarding(step, selectedPreset, spaces),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp)
-                .heightIn(min = 52.dp)) { Text(stringResource(R.string.onboarding_next)) }
+            StudioPrimaryButton(
+                text = stringResource(R.string.onboarding_next),
+                onClick = onNext, enabled = canContinueOnboarding(step, selectedPreset, spaces),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+            )
         }
     }
 }
