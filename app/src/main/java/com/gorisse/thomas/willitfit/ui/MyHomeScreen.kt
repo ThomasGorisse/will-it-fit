@@ -253,6 +253,7 @@ private fun SpaceItem(icon: ImageVector, name: String, sizes: String, typed: Boo
             StudioSecondaryButton(
                 text = stringResource(if (typed) R.string.home_my_edit else R.string.home_my_measure),
                 onClick = onClick,
+                compact = true,
             )
         },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),

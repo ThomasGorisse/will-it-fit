@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 
 /**
@@ -57,7 +58,11 @@ fun StudioPrimaryButton(
     )
 }
 
-/** A secondary action: `surfaceHigh`, a contrasting neutral edge and text. Same pill, same height. */
+/**
+ * A secondary action: `surfaceHigh`, a contrasting neutral edge and text. Same pill, same height.
+ * [compact] is the same button sized for a list row's trailing slot (My home's Edit / Measure), so the row keeps
+ * its height and its text its width; the touch target stays 48 dp (Material's minimum interactive size).
+ */
 @Composable
 fun StudioSecondaryButton(
     text: String,
@@ -66,10 +71,14 @@ fun StudioSecondaryButton(
     enabled: Boolean = true,
     icon: ImageVector? = null,
     minHeight: Dp = StudioTokens.Component.PrimaryButtonHeight,
+    compact: Boolean = false,
 ) {
     val c = StudioTheme.colors
     StudioButton(
-        text = text, onClick = onClick, modifier = modifier, enabled = enabled, icon = icon, minHeight = minHeight,
+        text = text, onClick = onClick, modifier = modifier, enabled = enabled, icon = icon,
+        minHeight = if (compact) 36.dp else minHeight,
+        contentPadding = if (compact) PaddingValues(horizontal = 10.dp, vertical = 6.dp) else StudioButtonPadding,
+        textStyle = if (compact) StudioTokens.Type.Label else StudioTokens.Type.Card,
         colors = ButtonDefaults.buttonColors(
             containerColor = c.surfaceHigh, contentColor = c.text,
             disabledContainerColor = c.disabledContainer, disabledContentColor = c.disabledContent,
@@ -85,6 +94,8 @@ internal fun fitVerdictIcon(fits: Boolean, tight: Boolean): ImageVector = when {
     else -> androidx.compose.material.icons.Icons.Outlined.CheckCircle
 }
 
+private val StudioButtonPadding = PaddingValues(horizontal = StudioTokens.Component.PrimaryButtonPaddingH, vertical = 12.dp)
+
 @Composable
 private fun StudioButton(
     text: String,
@@ -95,6 +106,8 @@ private fun StudioButton(
     minHeight: Dp,
     colors: androidx.compose.material3.ButtonColors,
     border: BorderStroke?,
+    contentPadding: PaddingValues = StudioButtonPadding,
+    textStyle: TextStyle = StudioTokens.Type.Card,
 ) {
     Button(
         onClick = onClick,
@@ -105,19 +118,19 @@ private fun StudioButton(
         colors = colors,
         border = border,
         elevation = null,
-        contentPadding = PaddingValues(horizontal = StudioTokens.Component.PrimaryButtonPaddingH, vertical = 12.dp),
+        contentPadding = contentPadding,
     ) {
-        ButtonContent(text, icon)
+        ButtonContent(text, icon, textStyle)
     }
 }
 
 @Composable
-private fun RowScope.ButtonContent(text: String, icon: ImageVector?) {
+private fun RowScope.ButtonContent(text: String, icon: ImageVector?, style: TextStyle) {
     if (icon != null) {
         Icon(icon, null, Modifier.size(StudioTokens.Component.PrimaryButtonIconSize))
         Spacer(Modifier.width(StudioTokens.Space.Sm))
     }
-    Text(text, style = StudioTokens.Type.Card, textAlign = TextAlign.Center)
+    Text(text, style = style, textAlign = TextAlign.Center)
 }
 
 /** The sheet's grab handle (component 5): 36 × 4 dp, a pill in the hairline colour, 10 dp from the top. */
