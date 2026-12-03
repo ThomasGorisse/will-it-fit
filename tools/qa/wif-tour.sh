@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# A filmed tour of Will It Fit (debug build, com.gorisse.thomas.willitfit.debug), about two minutes.
+# A filmed tour of Will It Fit (debug build, com.gorisse.thomas.willitfit.debug), recorded in three parts.
 # First launch (onboarding, two pages), then every passage opened from a shared check link, the way
 # a friend's link opens it: door, car boot, hallway turn, lift, stairs. Then the evening (dark)
-# view and French. Each screen is a PNG in $SORTIE, named in order.
+# view and French, then the brand-colour screens. Each screen is a PNG in $SORTIE, named
+# in order; coverage.txt records missing steps and emulator-only limitations.
 #
 # Run by .github/workflows/qa-captures.yml (GitHub emulator) and by the pro machine's channel
 # (profile-private machine-pro.sh --scenario tools/qa/wif-tour.sh): both set ANDROID_SERIAL, APK
@@ -11,39 +12,142 @@
 set -u
 P=${WIF_PACKAGE:-com.gorisse.thomas.willitfit.debug}
 OUT=${SORTIE:-/tmp/wif-tour}; mkdir -p "$OUT"
+SECONDS=0
+: > "$OUT/coverage.txt"
+report() { echo "$*" | tee -a "$OUT/coverage.txt"; }
 WAIT=${WIF_WAIT:-8}   # seconds for a 3D scene to settle; software GPU on CI is slow
 LINK=https://thomasgorisse.github.io/willitfit/check/
 a() { adb shell "$@"; }
-shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null && echo "shot $1"; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null && echo "shot $1 (${SECONDS}s)"; }
 
-center_of() {
-  a uiautomator dump /sdcard/wif-ui.xml >/dev/null 2>&1
-  a cat /sdcard/wif-ui.xml 2>/dev/null | python3 -c '
-import re, sys
-want = sys.argv[1]
-for m in re.finditer(r"<node [^>]*>", sys.stdin.read()):
-    n = m.group(0)
-    t = re.search(r"\btext=\"([^\"]*)\"", n); d = re.search(r"content-desc=\"([^\"]*)\"", n)
-    if want in ((t.group(1) if t else ""), (d.group(1) if d else "")):
-        x1, y1, x2, y2 = map(int, re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", n).groups())
-        print((x1 + x2) // 2, (y1 + y2) // 2); break' "$1"
+# Decode XML entities (notably apostrophes/ampersands) and use only visible semantic labels.
+# EditText labels may be merged into its text or exposed as descendants by Compose.
+dump_ui() {
+  : > "$OUT/current-ui.xml"
+  if ! a uiautomator dump /sdcard/wif-ui.xml >/dev/null 2>&1; then
+    report "UI dump failed; current snapshot left empty" >&2
+    return 1
+  fi
+  a cat /sdcard/wif-ui.xml > "$OUT/current-ui.xml" 2>/dev/null
 }
+ui() {  # ui <center|field|has|scroll> <label> [up|down]
+  python3 - "$OUT/current-ui.xml" "$@" <<'PY_UI'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except (ET.ParseError, OSError):
+    sys.exit(1)
+mode, want = sys.argv[2:4]
+def bounds(node):
+    b = tuple(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+    return b if len(b) == 4 else (0, 0, 0, 0)
+def visible(node):
+    x1, y1, x2, y2 = bounds(node)
+    return x2 > x1 and y2 > y1
+def matches(node):
+    return any(want == v or want in v.split(", ") for v in
+               (node.get("text", ""), node.get("content-desc", "")))
+if mode == "scroll":
+    # Derive the swipe from the actual vertical scroll container, never a screen position.
+    candidates = [n for n in root.iter("node") if n.get("scrollable") == "true"
+                  and visible(n) and bounds(n)[3] - bounds(n)[1] > bounds(n)[2] - bounds(n)[0]]
+    if candidates:
+        n = max(candidates, key=lambda n: (bounds(n)[2]-bounds(n)[0]) * (bounds(n)[3]-bounds(n)[1]))
+        x1, y1, x2, y2 = bounds(n)
+        top, bottom = y1 + (y2-y1)//5, y2 - (y2-y1)//5
+        if sys.argv[4] == "up": top, bottom = bottom, top
+        print((x1+x2)//2, bottom, (x1+x2)//2, top)
+        sys.exit(0)
+else:
+    for n in root.iter("node"):
+        match = matches(n)
+        if mode == "field":
+            match = n.get("class") == "android.widget.EditText" and any(matches(c) for c in n.iter())
+        if match and visible(n):
+            if mode != "has":
+                x1, y1, x2, y2 = bounds(n)
+                print((x1+x2)//2, (y1+y2)//2)
+            sys.exit(0)
+sys.exit(1)
+PY_UI
+}
+center_of() { dump_ui; ui center "$1"; }
 tap_text() {
   local xy
   for _ in 1 2 3 4; do
-    xy=$(center_of "$1"); [ -n "$xy" ] && { a input tap $xy; echo "tap \"$1\" ($xy)"; return 0; }
+    xy=$(center_of "$1"); [ -n "$xy" ] && {
+      # shellcheck disable=SC2086 # Two integer coordinates from ui.
+      a input tap $xy; echo "tap \"$1\" ($xy)"; return 0; }
     sleep 1
   done
-  echo "not found: \"$1\""; return 1
+  report "not found: \"$1\""; return 1
 }
 # A slow emulator may say the app "isn't responding" while Filament starts: wait, and say so.
 dismiss_anr() {
-  local xy; xy=$(center_of "Wait"); [ -n "$xy" ] && { a input tap $xy; echo "ANR dialog: tapped Wait"; sleep 3; }
+  local xy; xy=$(center_of "Wait"); [ -n "$xy" ] && {
+    # shellcheck disable=SC2086 # Two integer coordinates from ui.
+    a input tap $xy; echo "ANR dialog: tapped Wait"; sleep 3;
+  }
+}
+# Bounded scrolling, anchored by the sought text and the UI's scrollable bounds.
+seek_text() {  # seek_text <label> [up|down]
+  local swipe
+  for _ in 1 2 3 4; do
+    dump_ui
+    ui has "$1" && return 0
+    swipe=$(ui scroll "" "${2:-down}")
+    [ -n "$swipe" ] || break
+    # shellcheck disable=SC2086 # Four integer coordinates from ui.
+    a input swipe $swipe 250; sleep 1
+  done
+  report "not found after scrolling: \"$1\""; return 1
+}
+set_field() {  # set_field <semantic label> <ASCII value>
+  local xy
+  dump_ui; xy=$(ui field "$1")
+  if [ -z "$xy" ]; then report "editable field not found: $1"; return 1; fi
+  # shellcheck disable=SC2086 # Two integer coordinates from ui.
+  a input tap $xy; sleep 0.3
+  # API 34 CI: Ctrl+A selects the whole value, including multi-digit old measurements.
+  a input keycombination 113 29
+  a input text "$2"
+  a input keyevent KEYCODE_BACK; sleep 1
+}
+capture() {  # capture <name> <required visible label>...
+  local name=$1 missing=0 label; shift
+  dump_ui
+  cp "$OUT/current-ui.xml" "$OUT/$name.xml"
+  for label in "$@"; do
+    ui has "$label" || { report "$name: missing \"$label\" (PNG skipped; see XML)"; missing=1; }
+  done
+  if [ "$missing" -eq 0 ]; then
+    if shot "$name"; then
+      report "$name: captured"
+    else
+      rm -f "$OUT/$name.png"
+      report "$name: screencap failed"
+      return 1
+    fi
+  else
+    return 1
+  fi
 }
 # A shared check, opened in the app as from a link.
-open_check() {  # open_check <name> <fragment>
-  a am start -W -a android.intent.action.VIEW -d "'$LINK#$2'" -p "$P" >/dev/null 2>&1
-  sleep "$WAIT"; dismiss_anr; shot "$1"
+start_check() {
+  a am start -W -a android.intent.action.VIEW -d "'$LINK#$1'" -p "$P" >/dev/null 2>&1
+  sleep "$WAIT"; dismiss_anr
+}
+open_check() {  # open_check <name> <fragment> [required visible labels...]
+  local name=$1 fragment=$2; shift 2
+  start_check "$fragment"
+  if [ "$#" -gt 0 ]; then capture "$name" "$@"; else shot "$name"; fi
+}
+# The manifest accepts SEND text/plain; subject supplies the saved object's name.
+share_listing() {  # share_listing <cube side in cm>
+  a am start -W -a android.intent.action.SEND -t text/plain -p "$P" \
+    --es android.intent.extra.SUBJECT "'Moving cube'" \
+    --es android.intent.extra.TEXT "'$1 x $1 x $1 cm'" >/dev/null 2>&1
+  sleep 3
 }
 
 [ -n "${APK:-}" ] && [ -f "$APK" ] && adb install -r "$APK" >/dev/null && echo "installed $APK"
@@ -83,6 +187,79 @@ a am force-stop "$P"; sleep 1
 open_check 12-stairs-fr "$O&stairs=90x200x18x25x1"
 open_check 13-hall-fr "$O&hall=90x90x240"
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
+
+# Back to English after the locale recreation; an object-only link opens Home directly.
+a am force-stop "$P"
+open_check 14-home-object "o=60x60x85&p=washer" "Will it fit?" "Washer" "See it in my room" "Door, hallway, car, lift?"
+a cmd uimode night yes >/dev/null 2>&1; sleep 3
+capture 14b-home-object-dark "Will it fit?" "Washer" "See it in my room" "Door, hallway, car, lift?"
+a cmd uimode night no >/dev/null 2>&1; sleep 2
+report "Home's second action is 'Door, hallway, car, lift?'; 'Measure the door with AR' is on the door check."
+report "Not covered: live AR placement, AR tape measurements and camera photos. CI disables the back camera; no AR replay is supplied."
+
+# DoorCheck: every orientation of a 60 cm cube has min(width-60, height-60) clearance.
+# TIGHT_CM = 2: +20 cm passes, +1 cm is tight, -1 cm blocks. No preset/rotation ambiguity.
+open_check 15-door-fits "o=60x60x60&door=80x200" "Yes, it goes through"
+open_check 16-door-only-just "o=60x60x60&door=61x200" "Yes, but it's tight"
+open_check 17-door-does-not-fit "o=60x60x60&door=59x200" "No, it won't go through"
+# Shared links deliberately do not save a home. A real field edit does, on both app versions.
+# This records a manually measured 82 cm door without writing version-specific preferences.
+set_field "Width" 82 || report "My home setup: door measurement could not be entered"
+
+# Non-preset boot dimensions guarantee the picker label, independent of the selected car.
+start_check "o=60x60x60&boot=111x77x123x101x88"
+if seek_text "Choose a boot preset" && tap_text "Choose a boot preset"; then
+  # Generic presets lead the list: filter by name so real car titles AND provenance are visible.
+  set_field "Search cars or presets" Peugeot
+  capture 18-boot-car-catalogue "Choose a boot preset" "Peugeot 308 SW · PureTech 130 Allure (2014)" \
+    "Measured by RiDC · interior height estimated. Check your own car."
+  tap_text "Close"
+fi
+
+share_listing 60
+capture 19-shared-listing "From the listing you shared" "Moving cube" "It gets in" "Keep for moving day"
+if tap_text "Keep for moving day"; then
+  sleep 1
+  capture 19b-listing-kept "Kept in My home"
+fi
+# Back dismisses the modal sheet; its underlying route is Home.
+a input keyevent KEYCODE_BACK; sleep 1
+if tap_text "My home"; then
+  sleep 2
+  capture 20-my-home "My home" "Your spaces" "82 × 200 cm" "Edit" "Measure"
+  if seek_text "Moving cube"; then
+    capture 20b-my-home-moving-day "Moving day" "Moving cube"
+  fi
+  a cmd uimode night yes >/dev/null 2>&1; sleep 3
+  if seek_text "Your spaces" up; then
+    capture 20c-my-home-dark "My home" "Your spaces" "82 × 200 cm" "Edit" "Measure"
+  fi
+  if seek_text "Moving cube"; then
+    capture 20d-my-home-moving-day-dark "Moving day" "Moving cube"
+  fi
+  a cmd uimode night no >/dev/null 2>&1; sleep 2
+  tap_text "Back"; sleep 1
+fi
+
+# Also show ListingSheet's literal 'only just' and blocked states against the saved 82 cm door.
+# The default 90 cm hallway clears these cubes; the unmeasured boot is excluded by homeVerdict.
+share_listing 81
+capture 21-listing-only-just "From the listing you shared" "It gets in, but only just" "Keep for moving day"
+a input keyevent KEYCODE_BACK; sleep 1
+share_listing 83
+capture 22-listing-does-not-fit "From the listing you shared" "Door: blocked, 1 cm too big" "Keep for moving day"
+a input keyevent KEYCODE_BACK; sleep 1
+
+if tap_text "Settings"; then
+  sleep 1
+  # Scroll to the ARCore notice so both privacy links are in the frame, without opening them.
+  if seek_text "This application runs on Google Play Services for AR (ARCore), which is provided by Google and governed by the Google Privacy Policy."; then
+    capture 23-settings-privacy "Settings" "Privacy policy" \
+      "This application runs on Google Play Services for AR (ARCore), which is provided by Google and governed by the Google Privacy Policy."
+  fi
+fi
+report "Tour elapsed: ${SECONDS}s (CI records three 180s parts)."
+[ "$SECONDS" -le 540 ] || report "WARNING: tour exceeded the 540s video window; inspect timings in tour.log."
 
 # Did it crash?
 adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null
