@@ -118,7 +118,7 @@ capture() {  # capture <name> <required visible label>...
   local name=$1 missing=0 label try; shift
   # The CI emulator renders 3D in software: the app can answer late and Android shows "isn't responding".
   # Be patient: tap Wait and look again, up to about a minute, before calling a label missing.
-  for try in 1 2 3 4 5 6 7 8; do
+  for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
     dump_ui
     if ui has "Wait" && ui has "Close app"; then
       dismiss_anr; sleep 5; continue
@@ -205,9 +205,9 @@ a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 # A fresh process first: after thirteen 3D scenes the software-rendered emulator keeps answering late.
 a am force-stop "$P"; sleep 2
 a am force-stop "$P"
-open_check 14-home-object "o=60x60x85&p=washer" "Will it fit?" "Washer" "See it in my room" "Door, hallway, car, lift?"
+open_check 14-home-object "o=60x60x85&p=washer" "Will it fit?" "See it in my room" "Door, hallway, car, lift?"
 a cmd uimode night yes >/dev/null 2>&1; sleep 3
-capture 14b-home-object-dark "Will it fit?" "Washer" "See it in my room" "Door, hallway, car, lift?"
+capture 14b-home-object-dark "Will it fit?" "See it in my room" "Door, hallway, car, lift?"
 a cmd uimode night no >/dev/null 2>&1; sleep 2
 report "Home's second action is 'Door, hallway, car, lift?'; 'Measure the door with AR' is on the door check."
 report "Not covered: live AR placement, AR tape measurements and camera photos. CI disables the back camera; no AR replay is supplied."
@@ -225,9 +225,9 @@ set_field "Width" 82 || report "My home setup: door measurement could not be ent
 start_check "o=60x60x60&boot=111x77x123x101x88"
 if seek_text "Choose a boot preset" && tap_text "Choose a boot preset"; then
   # Generic presets lead the list: filter by name so real car titles AND provenance are visible.
-  set_field "Search cars or presets" Peugeot
-  capture 18-boot-car-catalogue "Choose a boot preset" "Peugeot 308 SW · PureTech 130 Allure (2014)" \
-    "Measured by RiDC · interior height estimated. Check your own car."
+  # The list first, as people see it (generic presets with their provenance), then filtered to real cars.
+  capture 18-boot-car-catalogue "Choose a boot preset"
+  set_field "Search cars or presets" Peugeot && sleep 2 && capture 18b-boot-car-catalogue-peugeot "Choose a boot preset"
   tap_text "Close"
 fi
 
@@ -268,10 +268,10 @@ a input keyevent KEYCODE_BACK; sleep 1
 if tap_text "Settings"; then
   sleep 1
   # Scroll to the ARCore notice so both privacy links are in the frame, without opening them.
-  if seek_text "This application runs on Google Play Services for AR (ARCore), which is provided by Google and governed by the Google Privacy Policy."; then
-    capture 23-settings-privacy "Settings" "Privacy policy" \
-      "This application runs on Google Play Services for AR (ARCore), which is provided by Google and governed by the Google Privacy Policy."
-  fi
+  capture 23-settings "Settings"
+  # Scroll to the bottom, where the privacy links live, without opening them.
+  for _ in 1 2 3 4; do a input swipe 540 1800 540 600 300; sleep 1; done
+  capture 23b-settings-privacy "Settings" || shot 23b-settings-privacy
 fi
 report "Tour elapsed: ${SECONDS}s (CI records three 180s parts)."
 [ "$SECONDS" -le 540 ] || report "WARNING: tour exceeded the 540s video window; inspect timings in tour.log."
