@@ -73,6 +73,7 @@ fun SettingsScreen(
                                     selected = u == unit,
                                     onClick = { onUnit(u) },
                                     shape = SegmentedButtonDefaults.itemShape(i, LengthUnit.entries.size),
+                                    colors = studioSegmentedColors(),
                                 ) {
                                     Text(stringResource(if (u == LengthUnit.CM) R.string.unit_cm else R.string.unit_in))
                                 }
@@ -103,7 +104,7 @@ fun SettingsScreen(
                     leadingContent = { Icon(Icons.Outlined.Notifications, null) },
                     headlineContent = { Text(stringResource(R.string.news_channel)) },
                     supportingContent = { Text(stringResource(R.string.settings_news_body)) },
-                    trailingContent = { Switch(checked = newsOn, onCheckedChange = null) },
+                    trailingContent = { Switch(checked = newsOn, onCheckedChange = null, colors = studioSwitchColors()) },
                     modifier = Modifier.toggleable(value = newsOn, role = Role.Switch, onValueChange = onNews),
                 )
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))

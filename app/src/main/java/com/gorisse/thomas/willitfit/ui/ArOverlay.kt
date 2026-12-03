@@ -167,7 +167,7 @@ fun ArToolbar(modifier: Modifier = Modifier, content: @Composable RowScope.() ->
 
 /**
  * A 48 dp control in the [ArToolbar], its corners concentric with the bar's (22 dp). [active]
- * fills it with the vermilion. Disabled, the icon fades: the bar itself stays where it is.
+ * uses the neutral inverse pair of the dark overlay. Disabled, the icon fades: the bar stays put.
  */
 @Composable
 fun OverlayIconButton(
@@ -182,10 +182,10 @@ fun OverlayIconButton(
         onClick = onClick,
         enabled = enabled,
         shape = RoundedCornerShape(StudioTokens.Component.ArDockItemRadius),
-        color = if (active) ArOverlay.Accent else Color.Transparent,
+        color = if (active) WifPalette.Dark.inverseSurface else Color.Transparent,
         contentColor = when {
             !enabled -> ArOverlay.ContentDisabled
-            active -> ArOverlay.OnAccent
+            active -> WifPalette.Dark.inverseOnSurface
             else -> ArOverlay.Content
         },
         modifier = modifier.size(StudioTokens.Component.ArDockItemSize),

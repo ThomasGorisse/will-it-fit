@@ -36,7 +36,6 @@ import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.TurnRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -230,12 +229,13 @@ private fun PaywallHero(feature: PremiumFeature, dims: Dimensions, unit: LengthU
 @Composable
 private fun PlanCard(plan: PremiumPlanUi, chosen: Boolean, onSelect: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    val studio = StudioTheme.colors
     Card(shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(if (chosen) 2.dp else 1.dp, if (chosen) scheme.primary else scheme.outlineVariant),
-        colors = CardDefaults.cardColors(containerColor = if (chosen) scheme.secondaryContainer else scheme.surfaceContainerLow)) {
+        border = if (chosen) studio.selectedBorder else studio.hairline,
+        colors = studioSelectionCardColors(chosen)) {
         Row(Modifier.fillMaxWidth().selectable(selected = chosen, role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = chosen, onClick = null)
+            RadioButton(selected = chosen, onClick = null, colors = studioRadioColors())
             Column(Modifier.weight(1f).padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(plan.periodLabel()), style = MaterialTheme.typography.titleMedium)
                 plan.perWeekPrice?.let {
@@ -299,7 +299,7 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                                     if (preset != null) Image(painterResource(preset.thumbnail()), null,
                                         contentScale = ContentScale.Fit, modifier = Modifier.size(64.dp))
                                     else Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Outlined.Edit, null, tint = MaterialTheme.colorScheme.primary)
+                                        Icon(Icons.Outlined.Edit, null)
                                     }
                                 }
                             }
@@ -339,11 +339,11 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
  */
 @Composable
 private fun SpaceCard(label: String, @DrawableRes picture: Int, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
+    val studio = StudioTheme.colors
     Card(onClick = onClick, modifier = modifier.semantics { selected = chosen; role = Role.Checkbox },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = if (chosen) scheme.secondaryContainer else scheme.surfaceContainerHigh),
-        border = BorderStroke(2.dp, if (chosen) scheme.primary else Color.Transparent)) {
+        colors = studioSelectionCardColors(chosen, unselectedContainer = studio.surfaceHigh),
+        border = if (chosen) studio.selectedBorder else BorderStroke(2.dp, Color.Transparent)) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
                 Image(painterResource(picture), null, contentScale = ContentScale.Fit,
@@ -352,7 +352,7 @@ private fun SpaceCard(label: String, @DrawableRes picture: Int, chosen: Boolean,
             }
             Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,
                 Modifier.align(Alignment.TopEnd).padding(12.dp).size(24.dp),
-                tint = if (chosen) scheme.primary else scheme.outline)
+                tint = if (chosen) studio.inverseOnSurface else studio.textSecondary)
         }
     }
 }
