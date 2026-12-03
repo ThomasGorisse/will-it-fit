@@ -32,7 +32,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -240,22 +239,18 @@ private fun TapeOverlay(
                     Spacer(Modifier.height(10.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         targets.forEach { target ->
-                            FilledTonalButton(
+                            StudioSecondaryButton(
+                                text = stringResource(R.string.tape_use_as, stringResource(target.label())),
+                                icon = if (target in used) Icons.Outlined.Check else null,
                                 onClick = {
-                                    val use = usable ?: return@FilledTonalButton
+                                    val use = usable ?: return@StudioSecondaryButton
                                     onUse(target, use)
                                     if (target !in used) used += target
                                     lastUse = target to use
                                     clear()
                                 },
                                 enabled = usable != null,
-                            ) {
-                                if (target in used) {
-                                    Icon(Icons.Outlined.Check, null, Modifier.size(ButtonDefaults.IconSize))
-                                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                                }
-                                Text(stringResource(R.string.tape_use_as, stringResource(target.label())))
-                            }
+                            )
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -274,7 +269,7 @@ private fun TapeOverlay(
             }
             listOfNotNull(startPx, if (done) endPx else null).forEach {
                 drawCircle(Color.White, 7.dp.toPx(), it)
-                drawCircle(TapeAccent, 4.5.dp.toPx(), it)
+                drawCircle(TapePoint, 4.5.dp.toPx(), it)
             }
             // The aim, in the middle: a ring, filled once it lands on a surface.
             if (!done) {
@@ -286,7 +281,10 @@ private fun TapeOverlay(
             touch?.let { t ->
                 drawCircle(Color.Black.copy(alpha = 0.3f), 12.dp.toPx(), t.at, style = Stroke(4.dp.toPx()))
                 drawCircle(Color.White, 12.dp.toPx(), t.at, style = Stroke(2.dp.toPx()))
-                if (t.landed == true) drawCircle(TapeAccent, 5.dp.toPx(), t.at)
+                if (t.landed == true) {
+                    drawCircle(ArOverlay.Content, 7.dp.toPx(), t.at)
+                    drawCircle(TapePoint, 5.dp.toPx(), t.at)
+                }
             }
         }
 
@@ -393,7 +391,7 @@ private fun TapeOverlay(
     }
 }
 
-private val TapeAccent = ArOverlay.Accent
+private val TapePoint = WifPalette.Dark.background
 
 /** What the bottom of the tape shows: its controls, the measured card, or nothing (card on top). */
 private enum class TapeDock { Controls, Card, Empty }

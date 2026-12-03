@@ -71,9 +71,6 @@ object ArOverlay {
     val Content = StudioTokens.OverMedia.Content
     val ContentMuted = StudioTokens.OverMedia.ContentMuted
     val ContentDisabled = Color.White.copy(alpha = 0.42f)
-    /** Will It Fit's vermilion, its night value (#FB923C): it reads on the smoked glass in either theme. */
-    val Accent = WifPalette.Dark.accent
-    val OnAccent = WifPalette.Dark.onAccent
     val Success = WifPalette.Dark.success
     /** The two hairlines of every surface over the camera. */
     val EdgeInner = BorderStroke(StudioTokens.OverMedia.EdgeWidth, StudioTokens.OverMedia.EdgeInner)
@@ -271,7 +268,7 @@ fun UnsupportedArCard(onBack: () -> Unit) {
                 Text(stringResource(R.string.ar_unsupported_detail),
                     modifier = Modifier.padding(vertical = 12.dp), style = StudioTokens.Type.Body)
                 StudioPrimaryButton(text = stringResource(R.string.ar_back_to_check),
-                    onClick = onBack, containerColor = ArOverlay.Accent, contentColor = ArOverlay.OnAccent)
+                    onClick = onBack, overMedia = true)
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.gorisse.thomas.willitfit.capture
 
+import androidx.compose.ui.graphics.toArgb
+import com.gorisse.thomas.willitfit.ui.WifPalette
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -21,7 +23,7 @@ suspend fun saveBootShareCard(
 ): File = withContext(Dispatchers.Default) {
     val width = 1080
     val inset = 72f
-    val color = when { !fits -> 0xFFFFB4AB; tight -> 0xFFF2C46D; else -> 0xFF8DD99A }.toInt()
+    val color = WifPalette.Dark.verdictColor(fits, tight).toArgb()
     fun layout(line: String, size: Float, ink: Int, bold: Boolean = false): StaticLayout {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = ink

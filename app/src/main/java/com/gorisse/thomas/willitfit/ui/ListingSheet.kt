@@ -1,6 +1,5 @@
 package com.gorisse.thomas.willitfit.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,21 +16,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.DoorFront
 import androidx.compose.material.icons.outlined.Elevator
 import androidx.compose.material.icons.outlined.Stairs
 import androidx.compose.material.icons.outlined.TurnRight
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -97,8 +91,8 @@ fun ListingSheet(
             val blocked = verdict.blockedAt
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { heading() }) {
                 Icon(
-                    if (blocked == null) Icons.Outlined.CheckCircle else Icons.Outlined.Cancel, null, Modifier.size(28.dp),
-                    tint = when { blocked != null -> scheme.error; verdict.tight -> scheme.tertiary; else -> FitColors.success() },
+                    fitVerdictIcon(blocked == null, verdict.tight), null, Modifier.size(28.dp),
+                    tint = StudioTheme.colors.verdictColor(blocked == null, verdict.tight),
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -125,29 +119,18 @@ fun ListingSheet(
                 )
             }
             Spacer(Modifier.height(20.dp))
-            Button(
+            StudioPrimaryButton(
+                text = stringResource(R.string.listing_see, stringResource(verdict.worst.label())),
                 onClick = { onSee(verdict.worst) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = StudioTokens.Component.PrimaryButtonHeight),
-                shape = StudioTokens.Shape.Pill,
-            ) {
-                Text(stringResource(R.string.listing_see, stringResource(verdict.worst.label())))
-            }
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(8.dp))
-            // The app's secondary pill (as on the check screens): the default grey outline read as off.
-            val canTap = !kept && canKeep(title)
-            OutlinedButton(
-                onClick = { onKeep(title) }, enabled = canTap,
-                modifier = Modifier.fillMaxWidth().heightIn(min = StudioTokens.Component.PrimaryButtonHeight),
-                shape = StudioTokens.Shape.Pill,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.primary),
-                border = BorderStroke(1.dp, if (canTap) scheme.primary else scheme.outlineVariant),
-            ) {
-                if (kept) {
-                    Icon(Icons.Outlined.Check, null, Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                }
-                Text(stringResource(if (kept) R.string.listing_kept else R.string.listing_keep))
-            }
+            StudioSecondaryButton(
+                text = stringResource(if (kept) R.string.listing_kept else R.string.listing_keep),
+                onClick = { onKeep(title) }, enabled = !kept && canKeep(title),
+                modifier = Modifier.fillMaxWidth(),
+                icon = if (kept) Icons.Outlined.Check else null,
+            )
         }
     }
 }

@@ -117,7 +117,7 @@ fun SettingsScreen(
                             Text(stringResource(R.string.settings_privacy))
                             if (PREMIUM_ON) Text(stringResource(R.string.premium_privacy))
                             Text(
-                                linkText(stringResource(R.string.settings_privacy_policy), PRIVACY_POLICY_URL, MaterialTheme.colorScheme.primary) { url ->
+                                linkText(stringResource(R.string.settings_privacy_policy), PRIVACY_POLICY_URL, MaterialTheme.colorScheme.onSurface) { url ->
                                     runCatching { uriHandler.openUri(url) }
                                 },
                                 modifier = Modifier.padding(top = 4.dp),
@@ -132,7 +132,7 @@ fun SettingsScreen(
                     supportingContent = {
                         val uriHandler = LocalUriHandler.current
                         // A phone without a browser: the tap does nothing rather than crash the app.
-                        Text(arCoreNoticeText(MaterialTheme.colorScheme.primary) { url -> runCatching { uriHandler.openUri(url) } })
+                        Text(arCoreNoticeText(MaterialTheme.colorScheme.onSurface) { url -> runCatching { uriHandler.openUri(url) } })
                     },
                 )
                 ListItem(
@@ -164,7 +164,7 @@ private fun linkText(text: String, url: String, linkColor: Color, open: (String)
         addLink(LinkAnnotation.Url(url, linkStyles(linkColor)) { open(url) }, 0, text.length)
     }
 
-/** [ArCoreNotice.TEXT] with its links, underlined in the theme's primary colour; a tap calls [open]. */
+/** [ArCoreNotice.TEXT] with its links, underlined in the theme's strong text colour; a tap calls [open]. */
 private fun arCoreNoticeText(linkColor: Color, open: (String) -> Unit): AnnotatedString = buildAnnotatedString {
     append(ArCoreNotice.TEXT)
     val styles = linkStyles(linkColor)

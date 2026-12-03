@@ -18,8 +18,6 @@ import androidx.compose.ui.graphics.Color
  */
 object Palette2026 {
     val WarmStone = WifPalette.Light.background
-    /** The brand vermilion, for graphics and large text; buttons take the scheme's accent. */
-    val Vermilion = WifPalette.Vermilion
     /** Warm basalt: the night background, and the ink drawn on the light plans. */
     val DeepGraphite = WifPalette.Dark.background
     val EmeraldLight = WifPalette.Light.success

@@ -68,7 +68,7 @@ private fun findSurfaceView(view: View): SurfaceView? {
 /** Earlier photos kept next to the new one, for apps that read a shared photo late. */
 private const val KEPT_PHOTOS = 4
 
-/** How the card answers: a check, a check on amber when it is tight, a cross. Null for an AR photo. */
+/** How the card answers: a check, a warning when it is tight, a cross. Null for an AR photo. */
 enum class CardVerdict { FITS, TIGHT, NO }
 
 /** The card is a phone screen, 9:16: what a story, a status or a chat shows whole. */
@@ -188,7 +188,7 @@ private fun centerCrop(source: Rect, aspect: Float): Rect {
     }
 }
 
-/** A filled disc in the verdict's colour, with a check or a cross cut in the card's dark. */
+/** A verdict-coloured disc with a check, warning or cross cut in the card's dark. */
 private fun drawMark(c: Canvas, r: RectF, verdict: CardVerdict, color: Int) {
     c.drawOval(r, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
     val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -200,6 +200,9 @@ private fun drawMark(c: Canvas, r: RectF, verdict: CardVerdict, color: Int) {
     if (verdict == CardVerdict.NO) {
         path.moveTo(r.left + 32 * u, r.top + 32 * u); path.lineTo(r.left + 68 * u, r.top + 68 * u)
         path.moveTo(r.left + 68 * u, r.top + 32 * u); path.lineTo(r.left + 32 * u, r.top + 68 * u)
+    } else if (verdict == CardVerdict.TIGHT) {
+        path.moveTo(r.left + 50 * u, r.top + 27 * u); path.lineTo(r.left + 50 * u, r.top + 53 * u)
+        path.moveTo(r.left + 50 * u, r.top + 71 * u); path.lineTo(r.left + 50 * u, r.top + 72 * u)
     } else {
         path.moveTo(r.left + 28 * u, r.top + 52 * u); path.lineTo(r.left + 44 * u, r.top + 67 * u); path.lineTo(r.left + 73 * u, r.top + 35 * u)
     }

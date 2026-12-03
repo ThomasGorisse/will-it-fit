@@ -370,12 +370,16 @@ fun ArScreen(
                     enter = fadeIn() + slideInVertically { it / 3 },
                     exit = fadeOut(),
                 ) {
-                    StudioPrimaryButton(
+                    if (failure != null) StudioSecondaryButton(
                         text = stringResource(R.string.ar_recenter),
                         onClick = recenter,
                         icon = Icons.Outlined.CenterFocusStrong,
-                        containerColor = ArOverlay.Accent,
-                        contentColor = ArOverlay.OnAccent,
+                        modifier = Modifier.padding(bottom = 16.dp),
+                    ) else StudioPrimaryButton(
+                        text = stringResource(R.string.ar_recenter),
+                        onClick = recenter,
+                        icon = Icons.Outlined.CenterFocusStrong,
+                        overMedia = true,
                         modifier = Modifier.padding(bottom = 16.dp),
                     )
                 }
@@ -564,8 +568,7 @@ private fun StatusCard(
                         ArCard.RAISED -> onPlaceAgain
                     },
                     minHeight = 48.dp,
-                    containerColor = ArOverlay.Accent,
-                    contentColor = ArOverlay.OnAccent,
+                    overMedia = true,
                 )
             }
         }

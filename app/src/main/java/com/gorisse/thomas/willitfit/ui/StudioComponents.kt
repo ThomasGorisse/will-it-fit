@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -30,7 +33,7 @@ import androidx.compose.ui.unit.dp
 /**
  * The primary button (component 3): a 52 dp pill in the accent, the label in `Card` 16 sp/600.
  * One per screen. Disabled reads as a quiet stone pill with a hairline, never a washed-out teal.
- * [containerColor]/[contentColor] let the AR overlay use the night accent over the camera.
+ * [overMedia] uses the existing night pair over the camera in either app theme.
  */
 @Composable
 fun StudioPrimaryButton(
@@ -40,21 +43,21 @@ fun StudioPrimaryButton(
     enabled: Boolean = true,
     icon: ImageVector? = null,
     minHeight: Dp = StudioTokens.Component.PrimaryButtonHeight,
-    containerColor: Color = StudioTheme.colors.accent,
-    contentColor: Color = StudioTheme.colors.onAccent,
+    overMedia: Boolean = false,
 ) {
     val c = StudioTheme.colors
     StudioButton(
         text = text, onClick = onClick, modifier = modifier, enabled = enabled, icon = icon, minHeight = minHeight,
         colors = ButtonDefaults.buttonColors(
-            containerColor = containerColor, contentColor = contentColor,
+            containerColor = if (overMedia) WifPalette.Dark.accent else c.accent,
+            contentColor = if (overMedia) WifPalette.Dark.onAccent else c.onAccent,
             disabledContainerColor = c.disabledContainer, disabledContentColor = c.disabledContent,
         ),
         border = if (enabled) null else c.hairline,
     )
 }
 
-/** A secondary action: `surfaceHigh`, a 1 dp hairline, the text colour. Same pill, same height. */
+/** A secondary action: `surfaceHigh`, a contrasting neutral edge and text. Same pill, same height. */
 @Composable
 fun StudioSecondaryButton(
     text: String,
@@ -71,8 +74,15 @@ fun StudioSecondaryButton(
             containerColor = c.surfaceHigh, contentColor = c.text,
             disabledContainerColor = c.disabledContainer, disabledContentColor = c.disabledContent,
         ),
-        border = c.hairline,
+        border = if (enabled) c.controlBorder else c.hairline,
     )
+}
+
+/** A warning has its own shape as well as a neutral ink; it is never a green success check. */
+internal fun fitVerdictIcon(fits: Boolean, tight: Boolean): ImageVector = when {
+    !fits -> androidx.compose.material.icons.Icons.Outlined.Cancel
+    tight -> androidx.compose.material.icons.Icons.Outlined.WarningAmber
+    else -> androidx.compose.material.icons.Icons.Outlined.CheckCircle
 }
 
 @Composable
