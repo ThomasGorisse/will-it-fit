@@ -5,6 +5,8 @@
 # view and French, then the brand-colour screens. Each screen is a PNG in $SORTIE, named
 # in order; coverage.txt records missing steps and emulator-only limitations.
 #
+# WIF_TOUR_FULL=1 adds the brand-colour screens (31 in all), for a real phone such as the Pixel 4a bench:
+#   ANDROID_SERIAL=… APK=… SORTIE=… WIF_TOUR_FULL=1 bash tools/qa/wif-tour.sh
 # Run by .github/workflows/qa-captures.yml (GitHub emulator) and by the pro machine's channel
 # (profile-private machine-pro.sh --scenario tools/qa/wif-tour.sh): both set ANDROID_SERIAL, APK
 # and SORTIE. Taps aim at a text (uiautomator dump), not at coordinates; a step it cannot find is
@@ -201,6 +203,10 @@ open_check 12-stairs-fr "$O&stairs=90x200x18x25x1"
 open_check 13-hall-fr "$O&hall=90x90x240"
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 
+# The screens of the brand-colour motif (home with an object, verdicts, catalogue, listing, My home, Settings).
+# A real phone only (WIF_TOUR_FULL=1, the Pixel 4a bench): the CI emulator renders 3D in software and answers
+# too late for this part to fit in the job's 45 minutes.
+if [ "${WIF_TOUR_FULL:-0}" = 1 ]; then
 # Back to English after the locale recreation; an object-only link opens Home directly.
 # A fresh process first: after thirteen 3D scenes the software-rendered emulator keeps answering late.
 a am force-stop "$P"; sleep 2
@@ -275,6 +281,8 @@ if tap_text "Settings"; then
 fi
 report "Tour elapsed: ${SECONDS}s (CI records three 180s parts)."
 [ "$SECONDS" -le 540 ] || report "WARNING: tour exceeded the 540s video window; inspect timings in tour.log."
+
+fi
 
 # Did it crash?
 adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null
