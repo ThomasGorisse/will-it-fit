@@ -439,8 +439,8 @@ data class StudioColorScheme(
 /**
  * Palette Will It Fit — Matière : Warm Stone / Vermilion (polarité par défaut : Clair).
  * Correction QG du 29/11 : l'accent de Will It Fit est le vermillon de `Palette2026` (#71, fiche
- * Play 3.2.0), pas le teal de la DA d'origine. Clair : CTA `#C2410C` (blanc dessus 5,2:1),
- * `#EA580C` réservé au graphisme et au grand texte. Sombre : basalte chaud, accent `#FB923C`.
+ * Play 3.2.0), pas le teal de la DA d'origine. Depuis le 04/12, c'est le `brand-wif` du hub (design/DESIGN.md) : CTA `#C64220` (blanc dessus 5,0:1),
+ * le même pour le graphisme et le grand texte. Sombre : basalte chaud, accent `#E5714F`.
  * Le succès reste en Emerald, et seulement pour « ça passe ».
  */
 @Immutable
@@ -454,9 +454,9 @@ object WifPalette {
         border = Color(0xFF3E3A34),
         text = Color(0xFFF3F0EA),
         textSecondary = Color(0xFFAEA89E),
-        accent = Color(0xFFFB923C), // 8,5:1 avec onAccent
+        accent = Color(0xFFE5714F), // brand-wif (hub), 6,2:1 avec onAccent
         onAccent = Color(0xFF1C0A02),
-        accentOnBg = Color(0xFFFDA766), // 7,6:1 sur surfaceHigh
+        accentOnBg = Color(0xFFE5714F), // brand-wif-text (hub), 4,75:1 sur surfaceHigh, 6,1:1 sur le fond
         success = Color(0xFF34D399), // Emerald 400
         error = Color(0xFFF87171),
     )
@@ -468,15 +468,15 @@ object WifPalette {
         border = Color(0xFFD1CBC0),
         text = Color(0xFF191816),
         textSecondary = Color(0xFF55524B),
-        accent = Color(0xFFC2410C), // blanc dessus 5,2:1
+        accent = Color(0xFFC64220), // brand-wif (hub), blanc dessus 5,0:1
         onAccent = Color(0xFFFFFFFF),
-        accentOnBg = Color(0xFF9A3412), // 5,7:1 sur surfaceHigh
+        accentOnBg = Color(0xFFA8361A), // brand-wif-text (hub), 5,1:1 sur surfaceHigh
         success = Color(0xFF047857), // Emerald 700
         error = Color(0xFFB91C1C),
     )
 
-    /** Le vermillon de marque, pour le graphisme et le grand texte seulement (pas un fond de CTA). */
-    val Vermilion: Color = Color(0xFFEA580C)
+    /** La couleur de marque du hub (`brand-wif`, le fond de l'icône), pour le graphisme et le grand texte. */
+    val Vermilion: Color = Color(0xFFC64220)
 
     fun forTheme(isDark: Boolean): StudioColorScheme = if (isDark) Dark else Light
 }
