@@ -38,7 +38,7 @@ struct PlaceView: View {
               Button { Task { await photo(object) } } label: { Label("Photo", systemImage: "camera") }
                 .disabled(!place.placed)
             }
-            .buttonStyle(ScrimButton())
+            .buttonStyle(SecondaryAction())
           }
           .padding(.bottom, 28)
         }
@@ -67,16 +67,6 @@ struct PlaceView: View {
       (caption as NSString).draw(at: CGPoint(x: 40, y: band.minY + 34), withAttributes: attrs)
     }
     share = ShareImage(image: captioned)
-  }
-}
-
-struct ScrimButton: ButtonStyle {
-  @Environment(\.isEnabled) private var enabled
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label.font(.headline).padding(.horizontal, 18).padding(.vertical, 12)
-      .background(Color.black.opacity(enabled ? 0.6 : 0.3), in: Capsule())
-      .foregroundStyle(enabled ? .white : .white.opacity(0.45))
-      .opacity(configuration.isPressed ? 0.7 : 1)
   }
 }
 

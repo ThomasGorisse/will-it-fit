@@ -40,7 +40,7 @@ enum Route: Hashable { case check, measure, place, settings }
   var body: some Scene {
     WindowGroup {
       RootView().environment(state).environment(pass)
-        .tint(Ink.action)
+        .tint(Ink.foreground)
         .task { if Premium.on { await pass.load() } }
         .onChange(of: scenePhase) { _, phase in
           if phase == .active, Premium.on { Task { await pass.refresh() } }

@@ -16,13 +16,7 @@ struct ShareCard: View {
     let bg = Ink.adaptiveResolved(0xF4F3EF, 0x111214, dark)
     let fg = Ink.adaptiveResolved(0x141517, 0xF2F1ED, dark)
     let muted = Ink.adaptiveResolved(0x55585F, 0x9FA3AB, dark)
-    let verdict: Color = {
-      switch answer.tone {
-      case .fails: return Ink.adaptiveResolved(0xB91C1C, 0xF87171, dark)
-      case .tight, .checkEntry: return Ink.adaptiveResolved(0xB45309, 0xFBBF24, dark)
-      case .fits: return Ink.adaptiveResolved(0x059669, 0x34D399, dark)
-      }
-    }()
+    let verdict = Ink.verdict(answer.tone, dark: dark)
     VStack(alignment: .leading, spacing: 0) {
       Group {
         if let picture {
@@ -44,7 +38,7 @@ struct ShareCard: View {
         HStack {
           Text("Will It Fit").font(.system(size: 40, weight: .bold)).foregroundStyle(fg)
           Spacer()
-          Text("Know before you lift").font(.system(size: 32, weight: .medium)).foregroundStyle(Ink.adaptiveResolved(0xC64220, 0xE5714F, dark))
+          Text("Know before you lift").font(.system(size: 32, weight: .medium)).foregroundStyle(muted)
         }
       }
       .padding(.horizontal, 72).padding(.top, 52).padding(.bottom, 56)

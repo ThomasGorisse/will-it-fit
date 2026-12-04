@@ -3,7 +3,7 @@ import WillItFitCore
 
 #if DEBUG
 /// Opens a screen at launch for CI captures: `-demo <space>:<preset>[:<car>]` (space home, door,
-/// boot, hall, lift, settings) and `-demoCard 1` to render the share card into Documents/card.png.
+/// boot, hall, lift, settings, measure, place) and `-demoCard 1` to render the share card into Documents/card.png.
 /// Debug builds only.
 enum Demo {
   static var arguments: [String: String] {
@@ -24,6 +24,8 @@ enum Demo {
     case "hall": state.check.space = .hall; state.path = [.check]
     case "lift": state.check.space = .lift; state.path = [.check]
     case "settings": state.path = [.settings]
+    case "measure": state.path = [.check, .measure]
+    case "place": state.path = [.check, .place]
     default: break
     }
   }
