@@ -1,12 +1,86 @@
 package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.ArrowOutward
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.unit.em
+
+/** A standalone text navigation action: neutral ink and a decorative destination glyph. */
+@Composable
+fun TextAction(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    external: Boolean = false,
+    overMedia: Boolean = false,
+) {
+    val ink = if (overMedia) WifPalette.Dark.text else StudioTheme.colors.text
+    TextButton(onClick = onClick, modifier = modifier, colors = ButtonDefaults.textButtonColors(contentColor = ink)) {
+        Text(text, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.width(StudioTokens.Space.Xs))
+        TextActionIcon(external, ink)
+    }
+}
+
+/** Original offsets in prose; adding a glyph must not rewrite the notice or its spoken words. */
+data class TextActionLink(val start: Int, val end: Int, val url: String)
+
+/** The same action inside required prose, with each external glyph included in its link span. */
+@Composable
+fun TextAction(text: String, links: List<TextActionLink>, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+    val ink = StudioTheme.colors.text
+    val content = buildAnnotatedString {
+        var cursor = 0
+        links.sortedBy { it.start }.forEachIndexed { index, link ->
+            append(text.substring(cursor, link.start))
+            val start = length
+            append(text.substring(link.start, link.end))
+            // A silent placeholder: TalkBack reads the original linked words, never the glyph.
+            appendInlineContent("external-$index", "\u200B")
+            addLink(LinkAnnotation.Url(link.url, TextLinkStyles(SpanStyle(color = ink))) { onOpen(link.url) }, start, length)
+            cursor = link.end
+        }
+        append(text.substring(cursor))
+    }
+    Text(content, modifier = modifier, inlineContent = links.indices.associate { index ->
+        "external-$index" to InlineTextContent(Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
+            TextActionIcon(external = true, ink = ink)
+        }
+    })
+}
+
+@Composable
+private fun TextActionIcon(external: Boolean, ink: Color) {
+    Icon(
+        if (external) Icons.Outlined.ArrowOutward else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+        contentDescription = null,
+        tint = ink,
+        modifier = Modifier.size(StudioTokens.Space.Gutter),
+    )
+}
 
 /**
  * The studio's shared art direction (`StudioTokens`, `WifPalette`): Warm Stone with one vermilion

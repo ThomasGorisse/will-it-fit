@@ -544,12 +544,11 @@ private fun StatusCard(
                 if (card != ArCard.CAMERA) {
                     // On a bed or a table, the way out is to keep the object there, not to leave.
                     val raisedCard = card == ArCard.RAISED
-                    TextButton(
-                        onClick = if (raisedCard) onKeepHere else onBack,
-                        colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+                    if (raisedCard) TextButton(
+                        onClick = onKeepHere, colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
                     ) {
-                        Text(stringResource(if (raisedCard) R.string.ar_keep_here else R.string.action_back))
-                    }
+                        Text(stringResource(R.string.ar_keep_here))
+                    } else TextAction(text = stringResource(R.string.action_back), onClick = onBack, overMedia = true)
                     Spacer(Modifier.size(8.dp))
                 }
                 StudioPrimaryButton(
