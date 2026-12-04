@@ -4,6 +4,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -73,9 +78,16 @@ fun TextAction(text: String, links: List<TextActionLink>, onOpen: (String) -> Un
         append(text.substring(cursor))
     }
     Text(content, modifier = modifier, inlineContent = links.indices.associate { index ->
-        "external-$index" to InlineTextContent(Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
-            // The glyph fills its 1 em box, so it sits evenly between the word and the punctuation after it.
-            TextActionIcon(external = true, ink = ink, modifier = Modifier.fillMaxSize())
+        // The arrow's own artwork leaves about a fifth of its box empty on each side. The text keeps a 0.75 em slot and
+        // the 1 em glyph is centred over it, so the word, the arrow and the punctuation after it sit close and even.
+        "external-$index" to InlineTextContent(Placeholder(0.75.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                TextActionIcon(
+                    external = true, ink = ink,
+                    modifier = Modifier.wrapContentWidth(unbounded = true).fillMaxHeight()
+                        .aspectRatio(1f, matchHeightConstraintsFirst = true),
+                )
+            }
         }
     })
 }
