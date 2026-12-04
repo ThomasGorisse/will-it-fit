@@ -228,6 +228,9 @@ text_action_tour() {  # text_action_tour <en-light|en-dark|fr-light|fr-dark>
 
 [ -n "${APK:-}" ] && [ -f "$APK" ] && adb install -r "$APK" >/dev/null && echo "installed $APK"
 a cmd uimode night no >/dev/null 2>&1
+# The hosted emulator is slow enough that system_server, the launcher or the app trip "isn't responding"
+# and the dialog hides the screen being captured. Hide those dialogs for the tour (emulator setting).
+a settings put global hide_error_dialogs 1 >/dev/null 2>&1
 a am force-stop "$P"; a pm clear "$P" >/dev/null; sleep 1
 a pm grant "$P" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
