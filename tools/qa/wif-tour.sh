@@ -242,6 +242,14 @@ welcome_variants spaces
 tap_text "Continue"; sleep "$WAIT"
 shot 03-home
 
+# The news prompt shows once, on the first check that fits (Android 13+). Catch it here, before the
+# passage tour spends it: a 60 cm cube in a roomy boot fits. Its Yes / No thanks are text actions.
+start_check 'o=60x60x60&boot=111x77x123x101x88'
+if seek_text "Get a note when new checks arrive?"; then
+  capture "text-news-prompt-en-light" "Get a note when new checks arrive?" "No thanks"
+  tap_text "No thanks"; sleep 1
+fi
+
 # Every passage, from a link. A three-seat sofa, 220 x 95 x 85 cm.
 O="o=220x95x85&p=sofa3"
 open_check 04-door "$O&door=83x204"
