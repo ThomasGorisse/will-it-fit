@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# A filmed tour of Will It Fit (debug build, com.gorisse.thomas.willitfit.debug), recorded in three parts.
+# A filmed tour of Will It Fit (debug build, com.gorisse.thomas.willitfit.debug), recorded in 180s parts.
 # First launch (onboarding, two pages), then every passage opened from a shared check link, the way
 # a friend's link opens it: door, car boot, hallway turn, lift, stairs. Then the evening (dark)
 # view and French, then the brand-colour screens. Each screen is a PNG in $SORTIE, named
 # in order; coverage.txt records missing steps and emulator-only limitations.
 #
-# WIF_TOUR_FULL=1 adds the brand-colour screens (31 in all), for a real phone such as the Pixel 4a bench:
+# WIF_TOUR_FULL=1 adds the longer brand-colour/moving-day tour, for a real phone such as the Pixel 4a bench:
 #   ANDROID_SERIAL=… APK=… SORTIE=… WIF_TOUR_FULL=1 bash tools/qa/wif-tour.sh
 # Run by .github/workflows/qa-captures.yml (GitHub emulator) and by the pro machine's channel
 # (profile-private machine-pro.sh --scenario tools/qa/wif-tour.sh): both set ANDROID_SERIAL, APK
@@ -95,8 +95,9 @@ dismiss_anr() {
 # Bounded scrolling, anchored by the sought text and the UI's scrollable bounds.
 seek_text() {  # seek_text <label> [up|down]
   local swipe
-  for _ in 1 2 3 4; do
+  for _ in 1 2 3 4 5 6; do
     dump_ui
+    if ui has "Wait" && ui has "Close app"; then dismiss_anr; sleep 5; continue; fi
     ui has "$1" && return 0
     swipe=$(ui scroll "" "${2:-down}")
     [ -n "$swipe" ] || break
@@ -136,6 +137,9 @@ capture() {  # capture <name> <required visible label>...
     ui has "$label" || { report "$name: missing \"$label\" (PNG skipped; see XML)"; missing=1; }
   done
   if [ "$missing" -eq 0 ]; then
+    # The ANR dialog can appear between the dump and the screenshot: never keep a shot that shows it.
+    dump_ui
+    if ui has "Wait" && ui has "Close app"; then dismiss_anr; sleep 5; fi
     if shot "$name"; then
       report "$name: captured"
     else
@@ -165,8 +169,68 @@ share_listing() {  # share_listing <cube side in cm>
   sleep 3
 }
 
+# Skip uses TextAction on both welcome pages. Capture each in all four combinations before
+# finishing onboarding; changing the app locale recreates the activity and preserves its step.
+welcome_variants() {  # welcome_variants <page>
+  local page=$1 mode locale night skip
+  for mode in en-light en-dark fr-light fr-dark; do
+    case "$mode" in fr-*) locale=fr-FR; skip=Passer ;; *) locale=en-GB; skip=Skip ;; esac
+    case "$mode" in *-dark) night=yes ;; *) night=no ;; esac
+    a cmd locale set-app-locales "$P" --locales "$locale" >/dev/null 2>&1
+    a cmd uimode night "$night" >/dev/null 2>&1; sleep 2
+    capture "text-welcome-$page-$mode" "$skip"
+  done
+  a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
+  a cmd uimode night no >/dev/null 2>&1; sleep 2
+}
+
+# Mandatory CI coverage, independent of WIF_TOUR_FULL (which adds the longer moving-day tour).
+# Existing screens only. Never open external pages: the proof is the app's links and glyphs.
+text_action_tour() {  # text_action_tour <en-light|en-dark|fr-light|fr-dark>
+  local mode=$1 locale night edit choose close example back settings units privacy
+  case "$mode" in
+    fr-*) locale=fr-FR; edit='Changer d’objet ou de dimensions'; choose='Choisir un coffre prédéfini'
+          close=Fermer; example='Break compact'; back=Retour; settings=Réglages; units=Unités; privacy='Politique de confidentialité' ;;
+    *) locale=en-GB; edit='Change object or sizes'; choose='Choose a boot preset'
+       close=Close; example='Estate car'; back=Back; settings=Settings; units=Units; privacy='Privacy policy' ;;
+  esac
+  case "$mode" in *-dark) night=yes ;; *) night=no ;; esac
+  a cmd locale set-app-locales "$P" --locales "$locale" >/dev/null 2>&1
+  a cmd uimode night "$night" >/dev/null 2>&1
+  # A fresh process frees the previous software-rendered 3D scenes on the GitHub emulator.
+  a am force-stop "$P"; sleep 1
+  start_check 'o=60x60x60&boot=111x77x123x101x88'
+  capture "text-boot-navigation-$mode" "$edit"
+  if seek_text "$choose"; then
+    capture "text-boot-selector-$mode" "$choose"
+    if tap_text "$choose"; then
+      capture "text-boot-catalogue-$mode" "$choose" "$close"
+      tap_text "$close"; sleep 1
+    fi
+  fi
+  if seek_text "$example"; then capture "text-boot-example-$mode" "$example"; fi
+  # The same action returns to Home; it must still be reachable after scrolling the fields.
+  if seek_text "$edit" up && tap_text "$edit"; then
+    sleep "$WAIT"
+    if tap_text "$settings"; then
+      # Home's gear is also named Settings: wait for a row only the Settings screen has.
+      capture "text-settings-$mode" "$units"
+      if seek_text "$privacy"; then capture "text-settings-privacy-$mode" "$settings" "$privacy"; fi
+      # The ARCore title is not localized. Keep the end of the notice in frame, even when it
+      # wraps further in French. Licences follows it, so seeking that row brings both into view.
+      local licences='Open-source licences'
+      [ "$locale" = fr-FR ] && licences='Licences open source'
+      if seek_text "$licences"; then capture "text-settings-arcore-$mode" "$settings" 'Google Play Services for AR'; fi
+      tap_text "$back"; sleep 1
+    fi
+  fi
+}
+
 [ -n "${APK:-}" ] && [ -f "$APK" ] && adb install -r "$APK" >/dev/null && echo "installed $APK"
 a cmd uimode night no >/dev/null 2>&1
+# The hosted emulator is slow enough that system_server, the launcher or the app trip "isn't responding"
+# and the dialog hides the screen being captured. Hide those dialogs for the tour (emulator setting).
+a settings put global hide_error_dialogs 1 >/dev/null 2>&1
 a am force-stop "$P"; a pm clear "$P" >/dev/null; sleep 1
 a pm grant "$P" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
@@ -174,10 +238,20 @@ a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 # First launch: what are you moving, where must it go through.
 a monkey -p "$P" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep "$WAIT"
 shot 01-onboarding-object
+welcome_variants object
 tap_text "Continue"; sleep "$WAIT"
 shot 02-onboarding-spaces
+welcome_variants spaces
 tap_text "Continue"; sleep "$WAIT"
 shot 03-home
+
+# The news prompt shows once, on the first check that fits (Android 13+). Catch it here, before the
+# passage tour spends it: a 60 cm cube in a roomy boot fits. Its Yes / No thanks are text actions.
+start_check 'o=60x60x60&boot=111x77x123x101x88'
+if seek_text "Get a note when new checks arrive?"; then
+  capture "text-news-prompt-en-light" "Get a note when new checks arrive?" "No thanks"
+  tap_text "No thanks"; sleep 1
+fi
 
 # Every passage, from a link. A three-seat sofa, 220 x 95 x 85 cm.
 O="o=220x95x85&p=sofa3"
@@ -202,6 +276,12 @@ a am force-stop "$P"; sleep 1
 open_check 12-stairs-fr "$O&stairs=90x200x18x25x1"
 open_check 13-hall-fr "$O&hall=90x90x240"
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
+
+for mode in en-light en-dark fr-light fr-dark; do text_action_tour "$mode"; done
+a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
+a cmd uimode night no >/dev/null 2>&1
+report "Text actions: welcome, boot check/navigation, preset capsule, catalogue, example capsule and Settings in English/French, light/dark. Missing labels above mean missing proof."
+report "Not covered: AR status-card Back requires a live AR tracking failure; dormant Premium links require purchases to be enabled."
 
 # The screens of the brand-colour motif (home with an object, verdicts, catalogue, listing, My home, Settings).
 # A real phone only (WIF_TOUR_FULL=1, the Pixel 4a bench): the CI emulator renders 3D in software and answers
@@ -279,10 +359,10 @@ if tap_text "Settings"; then
   for _ in 1 2 3 4; do a input swipe 540 1800 540 600 300; sleep 1; done
   capture 23b-settings-privacy "Settings" || shot 23b-settings-privacy
 fi
-report "Tour elapsed: ${SECONDS}s (CI records three 180s parts)."
-[ "$SECONDS" -le 540 ] || report "WARNING: tour exceeded the 540s video window; inspect timings in tour.log."
-
 fi
+
+report "Tour elapsed: ${SECONDS}s (CI records up to twelve 180s parts, stopping with the tour)."
+[ "$SECONDS" -le 2160 ] || report "WARNING: tour exceeded the 2160s video window; inspect timings in tour.log."
 
 # Did it crash?
 adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null

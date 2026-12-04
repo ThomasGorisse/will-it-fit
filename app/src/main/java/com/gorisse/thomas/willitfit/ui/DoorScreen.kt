@@ -42,6 +42,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -498,7 +499,7 @@ fun DoorScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
-                    if (carBoot) TextButton(onClick = onEditObject) { Text(stringResource(R.string.boot_change_object)) }
+                    if (carBoot) TextAction(text = stringResource(R.string.boot_change_object), onClick = onEditObject)
                     Spacer(Modifier.height(8.dp))
                     if (!fieldsValid) {
                         Text(
@@ -675,8 +676,8 @@ fun DoorScreen(
                         style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
                     )
-                    TextButton(onClick = {
-                        if (readOnly) { onRequirePremium(PremiumFeature.BOOT); return@TextButton }
+                    StudioSecondaryButton(text = stringResource(R.string.boot_example), compact = true, onClick = {
+                        if (readOnly) { onRequirePremium(PremiumFeature.BOOT); return@StudioSecondaryButton }
                         prefs.useExampleBoot()
                         boot = prefs.boot
                         bootTyped = false
@@ -684,9 +685,7 @@ fun DoorScreen(
                         openingValid = true
                         insideValid = true
                         foldedLengthValid = true
-                    }, modifier = Modifier.padding(start = 12.dp)) {
-                        Text(stringResource(R.string.boot_example))
-                    }
+                    }, modifier = Modifier.padding(start = 24.dp))
                 } else key(space) {
                     LengthFields(
                         readOnly = readOnly,
@@ -738,10 +737,11 @@ private fun BootPresetPicker(boot: Boot, onPick: (BootPreset) -> Unit) {
     val preset = BootPreset.entries.firstOrNull { it.boot == boot }
     val labels = BootPreset.entries.associateWith { stringResource(it.label()) }
     Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp)) {
-        TextButton(onClick = { query = ""; expanded = true }) {
-            Text(stringResource(preset?.label() ?: R.string.boot_preset_choose), Modifier.weight(1f, fill = false))
-            Icon(Icons.Outlined.ArrowDropDown, null)
-        }
+        StudioSecondaryButton(
+            text = stringResource(preset?.label() ?: R.string.boot_preset_choose),
+            onClick = { query = ""; expanded = true },
+            icon = Icons.Outlined.ArrowDropDown, compact = true,
+        )
         Text(stringResource(preset.provenanceLabel()),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -756,7 +756,8 @@ private fun BootPresetPicker(boot: Boot, onPick: (BootPreset) -> Unit) {
                 if (matches.isEmpty()) Text(stringResource(R.string.boot_catalogue_empty), Modifier.padding(vertical = 16.dp))
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                     items(matches, key = { it.name }) { entry ->
-                        TextButton(onClick = { expanded = false; onPick(entry) }, modifier = Modifier.fillMaxWidth()) {
+                        TextButton(onClick = { expanded = false; onPick(entry) }, modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
                             Column(Modifier.fillMaxWidth()) {
                                 Text(labels.getValue(entry), color = MaterialTheme.colorScheme.onSurface)
                                 Text(stringResource(entry.provenanceLabel()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -830,8 +831,8 @@ private fun NewsOfferCard(onYes: () -> Unit, onNo: () -> Unit) {
                 modifier = Modifier.padding(start = 32.dp, top = 2.dp, end = 8.dp),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onNo) { Text(stringResource(R.string.news_no)) }
-                TextButton(onClick = onYes) { Text(stringResource(R.string.news_yes)) }
+                TextButton(onClick = onNo, colors = ButtonDefaults.textButtonColors(contentColor = scheme.onSurface)) { Text(stringResource(R.string.news_no)) }
+                TextButton(onClick = onYes, colors = ButtonDefaults.textButtonColors(contentColor = scheme.onSurface)) { Text(stringResource(R.string.news_yes)) }
             }
         }
     }

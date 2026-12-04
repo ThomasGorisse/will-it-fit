@@ -43,7 +43,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -280,7 +279,7 @@ private fun PremiumPlanUi.periodSuffix(): Int = when (billingPeriod) {
 fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, onPreset: (Preset?) -> Unit,
     onSpaces: (Set<String>) -> Unit, onNext: () -> Unit, onSkip: () -> Unit, onBack: () -> Unit) {
     AppScaffold(title = "", onBack = onBack, actions = {
-        TextButton(onClick = onSkip) { Text(stringResource(R.string.onboarding_skip)) }
+        TextAction(text = stringResource(R.string.onboarding_skip), onClick = onSkip)
     }) { padding ->
         Column(Modifier.padding(padding).formWidth().fillMaxSize().navigationBarsPadding()) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
