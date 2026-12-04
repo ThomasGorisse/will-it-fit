@@ -195,7 +195,7 @@ struct CheckView: View {
           VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: "\(state.check.name) · \(formatDimensions(object, state.check.unit))")
               .monospacedDigit().foregroundStyle(Ink.muted)
-            Button("Change object or sizes") { state.path = [] }.font(.subheadline.weight(.semibold)).foregroundStyle(Ink.foreground)
+            Button { state.path = [] } label: { TextAction(title: "Change object or sizes") }.font(.subheadline.weight(.semibold))
           }
         }
         if let answer { AnswerView(answer: answer) }
@@ -314,7 +314,7 @@ struct CarPicker: View {
            + (b.seatsDownLengthCm.map { String(localized: " · \(formatLength($0, u)) seats down") } ?? ""))
         .monospacedDigit().foregroundStyle(Ink.muted)
       if let source = state.check.car.sourceUrl, let url = URL(string: source) {
-        Link("Where these sizes come from", destination: url).font(.footnote.weight(.semibold)).foregroundStyle(Ink.foreground)
+        Link(destination: url) { TextAction(title: "Where these sizes come from", external: true) }.font(.footnote.weight(.semibold))
       }
       UnitPicker()
     }
@@ -361,8 +361,8 @@ struct PassView: View {
         if let message = pass.message { Text(message).font(.footnote).accessibilityIdentifier("purchaseStatus") }
         Button("Restore purchases") { Task { await pass.restore() } }.buttonStyle(SecondaryAction()).disabled(pass.busy)
         Text("Payment is handled by the App Store. Prices above come from your storefront.").font(.footnote).foregroundStyle(Ink.muted)
-        Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!).foregroundStyle(Ink.foreground)
-        Link("Terms of use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!).foregroundStyle(Ink.foreground)
+        Link(destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!) { TextAction(title: "Privacy policy", external: true) }
+        Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) { TextAction(title: "Terms of use", external: true) }
       }
       .navigationTitle("Pass").navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
@@ -386,7 +386,7 @@ struct SettingsView: View {
       }
       Divider()
       Text("Free, offline, no account and no ads. Camera measurements stay on this device.").foregroundStyle(Ink.muted)
-      Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!).foregroundStyle(Ink.foreground)
+      Link(destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!) { TextAction(title: "Privacy policy", external: true) }
       Text("3D models: sofas by Amazon.com (Amazon Berkeley Objects) and Filipe Soares, bicycle by TheDrone, CC BY 4.0. Studio light: Poly Haven, CC0.")
         .font(.footnote).foregroundStyle(Ink.muted)
       Text("Will It Fit · \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")

@@ -35,6 +35,22 @@ enum Ink {
     Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
   }
 }
+/// A text action that stands alone (not inside a sentence): neutral ink, never the brand, and a glyph that says it
+/// can be tapped. `external` opens a page outside the app (arrow up-right); otherwise it moves inside the app (chevron).
+struct TextAction: View {
+  let title: LocalizedStringKey
+  var external = false
+  var body: some View {
+    HStack(spacing: 4) {
+      Text(title)
+      Image(systemName: external ? "arrow.up.right" : "chevron.right")
+        .font(.caption.weight(.semibold))
+        .accessibilityHidden(true)
+    }
+    .foregroundStyle(Ink.foreground)
+  }
+}
+
 struct PrimaryAction: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     configuration.label.font(.headline).frame(maxWidth: .infinity).padding(.vertical, 17)
