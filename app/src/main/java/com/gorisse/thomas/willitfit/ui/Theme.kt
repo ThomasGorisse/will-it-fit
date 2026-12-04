@@ -1,6 +1,9 @@
 package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,7 +41,11 @@ fun TextAction(
     overMedia: Boolean = false,
 ) {
     val ink = if (overMedia) WifPalette.Dark.text else StudioTheme.colors.text
-    TextButton(onClick = onClick, modifier = modifier, colors = ButtonDefaults.textButtonColors(contentColor = ink)) {
+    // No start padding: the words line up with the text column above them, as plain text did.
+    TextButton(
+        onClick = onClick, modifier = modifier, colors = ButtonDefaults.textButtonColors(contentColor = ink),
+        contentPadding = PaddingValues(start = 0.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+    ) {
         Text(text, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(StudioTokens.Space.Xs))
         TextActionIcon(external, ink)
@@ -67,18 +74,19 @@ fun TextAction(text: String, links: List<TextActionLink>, onOpen: (String) -> Un
     }
     Text(content, modifier = modifier, inlineContent = links.indices.associate { index ->
         "external-$index" to InlineTextContent(Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {
-            TextActionIcon(external = true, ink = ink)
+            // The glyph fills its 1 em box, so it sits evenly between the word and the punctuation after it.
+            TextActionIcon(external = true, ink = ink, modifier = Modifier.fillMaxSize())
         }
     })
 }
 
 @Composable
-private fun TextActionIcon(external: Boolean, ink: Color) {
+private fun TextActionIcon(external: Boolean, ink: Color, modifier: Modifier = Modifier.size(StudioTokens.Space.Gutter)) {
     Icon(
         if (external) Icons.Outlined.ArrowOutward else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
         contentDescription = null,
         tint = ink,
-        modifier = Modifier.size(StudioTokens.Space.Gutter),
+        modifier = modifier,
     )
 }
 

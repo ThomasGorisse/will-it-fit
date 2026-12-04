@@ -685,7 +685,7 @@ fun DoorScreen(
                         openingValid = true
                         insideValid = true
                         foldedLengthValid = true
-                    }, modifier = Modifier.padding(start = 12.dp))
+                    }, modifier = Modifier.padding(start = 24.dp))
                 } else key(space) {
                     LengthFields(
                         readOnly = readOnly,
