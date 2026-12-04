@@ -95,8 +95,9 @@ dismiss_anr() {
 # Bounded scrolling, anchored by the sought text and the UI's scrollable bounds.
 seek_text() {  # seek_text <label> [up|down]
   local swipe
-  for _ in 1 2 3 4; do
+  for _ in 1 2 3 4 5 6; do
     dump_ui
+    if ui has "Wait" && ui has "Close app"; then dismiss_anr; sleep 5; continue; fi
     ui has "$1" && return 0
     swipe=$(ui scroll "" "${2:-down}")
     [ -n "$swipe" ] || break
@@ -136,6 +137,9 @@ capture() {  # capture <name> <required visible label>...
     ui has "$label" || { report "$name: missing \"$label\" (PNG skipped; see XML)"; missing=1; }
   done
   if [ "$missing" -eq 0 ]; then
+    # The ANR dialog can appear between the dump and the screenshot: never keep a shot that shows it.
+    dump_ui
+    if ui has "Wait" && ui has "Close app"; then dismiss_anr; sleep 5; fi
     if shot "$name"; then
       report "$name: captured"
     else
@@ -183,12 +187,12 @@ welcome_variants() {  # welcome_variants <page>
 # Mandatory CI coverage, independent of WIF_TOUR_FULL (which adds the longer moving-day tour).
 # Existing screens only. Never open external pages: the proof is the app's links and glyphs.
 text_action_tour() {  # text_action_tour <en-light|en-dark|fr-light|fr-dark>
-  local mode=$1 locale night edit choose close example back settings privacy
+  local mode=$1 locale night edit choose close example back settings units privacy
   case "$mode" in
     fr-*) locale=fr-FR; edit='Changer d’objet ou de dimensions'; choose='Choisir un coffre prédéfini'
-          close=Fermer; example='Break compact'; back=Retour; settings=Réglages; privacy='Politique de confidentialité' ;;
+          close=Fermer; example='Break compact'; back=Retour; settings=Réglages; units=Unités; privacy='Politique de confidentialité' ;;
     *) locale=en-GB; edit='Change object or sizes'; choose='Choose a boot preset'
-       close=Close; example='Estate car'; back=Back; settings=Settings; privacy='Privacy policy' ;;
+       close=Close; example='Estate car'; back=Back; settings=Settings; units=Units; privacy='Privacy policy' ;;
   esac
   case "$mode" in *-dark) night=yes ;; *) night=no ;; esac
   a cmd locale set-app-locales "$P" --locales "$locale" >/dev/null 2>&1
@@ -209,7 +213,8 @@ text_action_tour() {  # text_action_tour <en-light|en-dark|fr-light|fr-dark>
   if seek_text "$edit" up && tap_text "$edit"; then
     sleep "$WAIT"
     if tap_text "$settings"; then
-      capture "text-settings-$mode" "$settings"
+      # Home's gear is also named Settings: wait for a row only the Settings screen has.
+      capture "text-settings-$mode" "$units"
       if seek_text "$privacy"; then capture "text-settings-privacy-$mode" "$settings" "$privacy"; fi
       # The ARCore title is not localized. Keep the end of the notice in frame, even when it
       # wraps further in French. Licences follows it, so seeking that row brings both into view.
