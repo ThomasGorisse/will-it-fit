@@ -195,7 +195,7 @@ struct CheckView: View {
           VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: "\(state.check.name) · \(formatDimensions(object, state.check.unit))")
               .monospacedDigit().foregroundStyle(Ink.muted)
-            Button("Change object or sizes") { state.path = [] }.font(.subheadline.weight(.semibold)).foregroundStyle(Ink.action)
+            Button("Change object or sizes") { state.path = [] }.font(.subheadline.weight(.semibold)).foregroundStyle(Ink.foreground)
           }
         }
         if let answer { AnswerView(answer: answer) }
@@ -209,12 +209,12 @@ struct CheckView: View {
         }
         NavigationLink(value: Route.place) {
           Label("See it in your room with AR", systemImage: "arkit").font(.headline)
-        }.foregroundStyle(Ink.action).accessibilityIdentifier("placeAR").disabled(state.check.object == nil)
+        }.buttonStyle(SecondaryAction()).accessibilityIdentifier("placeAR").disabled(state.check.object == nil)
         if state.check.space == .door || state.check.space == .hall {
           NavigationLink(value: Route.measure) {
             Label(state.check.space == .door ? String(localized: "Measure the door with AR") : String(localized: "Measure the hallway with AR"), systemImage: "ruler")
               .font(.headline)
-          }.foregroundStyle(Ink.action).accessibilityIdentifier("measureAR")
+          }.buttonStyle(SecondaryAction()).accessibilityIdentifier("measureAR")
         }
         Text(note).font(.footnote).foregroundStyle(Ink.muted)
       }
@@ -269,17 +269,6 @@ struct CheckView: View {
   }
 }
 
-extension VerdictTone {
-  /// A cross for no, a check for yes, and an exclamation for the lift entrance to check.
-  var symbol: String {
-    switch self {
-    case .fails: return "xmark.circle"
-    case .checkEntry: return "exclamationmark.circle"
-    case .fits, .tight: return "checkmark.circle"
-    }
-  }
-}
-
 extension Space {
   var short: String {
     switch self {
@@ -325,7 +314,7 @@ struct CarPicker: View {
            + (b.seatsDownLengthCm.map { String(localized: " · \(formatLength($0, u)) seats down") } ?? ""))
         .monospacedDigit().foregroundStyle(Ink.muted)
       if let source = state.check.car.sourceUrl, let url = URL(string: source) {
-        Link("Where these sizes come from", destination: url).font(.footnote.weight(.semibold)).foregroundStyle(Ink.action)
+        Link("Where these sizes come from", destination: url).font(.footnote.weight(.semibold)).foregroundStyle(Ink.foreground)
       }
       UnitPicker()
     }
@@ -350,25 +339,30 @@ struct PassView: View {
             Button("Continue") { dismiss() }.buttonStyle(PrimaryAction())
           }
         }
-        ForEach(pass.products, id: \.id) { product in
+        ForEach(Array(pass.products.enumerated()), id: \.element.id) { index, product in
           VStack(alignment: .leading, spacing: 12) {
             Divider()
             Text(product.id == PassProduct.sevenDays ? "7 days" : "Lifetime").font(.title2)
             Text(product.id == PassProduct.sevenDays ? "Seven days from purchase. No automatic renewal." : "One purchase. Yours for good.")
               .font(.subheadline).foregroundStyle(Ink.muted)
-            Button("Unlock — \(product.displayPrice)") { Task { await pass.purchase(product) } }
-              .buttonStyle(PrimaryAction()).disabled(pass.busy)
+            let purchase = Button("Unlock — \(product.displayPrice)") { Task { await pass.purchase(product) } }
+            // No new selection: the first existing offer owns the primary action until active.
+            if index == 0 && !pass.entitlement.isActive(at: .now) {
+              purchase.buttonStyle(PrimaryAction()).disabled(pass.busy)
+            } else {
+              purchase.buttonStyle(SecondaryAction()).disabled(pass.busy)
+            }
           }
         }
         if pass.products.isEmpty {
-          Button("Reload passes") { Task { await pass.load() } }.disabled(pass.busy)
+          Button("Reload passes") { Task { await pass.load() } }.buttonStyle(SecondaryAction()).disabled(pass.busy)
         }
         if pass.busy { ProgressView("Contacting the App Store…") }
         if let message = pass.message { Text(message).font(.footnote).accessibilityIdentifier("purchaseStatus") }
-        Button("Restore purchases") { Task { await pass.restore() } }.disabled(pass.busy)
+        Button("Restore purchases") { Task { await pass.restore() } }.buttonStyle(SecondaryAction()).disabled(pass.busy)
         Text("Payment is handled by the App Store. Prices above come from your storefront.").font(.footnote).foregroundStyle(Ink.muted)
-        Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!)
-        Link("Terms of use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+        Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!).foregroundStyle(Ink.foreground)
+        Link("Terms of use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!).foregroundStyle(Ink.foreground)
       }
       .navigationTitle("Pass").navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
@@ -385,14 +379,14 @@ struct SettingsView: View {
       UnitPicker()
       if Premium.on {
         Divider()
-        Button("Move & Buy Pass") { state.showPass = true }
-        Button("Restore purchases") { Task { await pass.restore() } }.disabled(pass.busy)
+        Button("Move & Buy Pass") { state.showPass = true }.buttonStyle(SecondaryAction())
+        Button("Restore purchases") { Task { await pass.restore() } }.buttonStyle(SecondaryAction()).disabled(pass.busy)
         if pass.busy { ProgressView() }
         if let message = pass.message { Text(message).font(.footnote) }
       }
       Divider()
       Text("Free, offline, no account and no ads. Camera measurements stay on this device.").foregroundStyle(Ink.muted)
-      Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!).foregroundStyle(Ink.action)
+      Link("Privacy policy", destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!).foregroundStyle(Ink.foreground)
       Text("3D models: sofas by Amazon.com (Amazon Berkeley Objects) and Filipe Soares, bicycle by TheDrone, CC BY 4.0. Studio light: Poly Haven, CC0.")
         .font(.footnote).foregroundStyle(Ink.muted)
       Text("Will It Fit · \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")

@@ -29,6 +29,7 @@ jobs:
           xcodebuild -version
       - name: Core package tests
         run: |
+          python3 scripts/check-brand-actions.py
           python3 ../store/appstore/check.py
           swift test --package-path WillItFitCore
       - name: Generate the project
@@ -58,7 +59,7 @@ jobs:
           ID=com.gorisse.thomas.willitfit
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance "$mode"
-            for spec in home door:sofa3 door:sofa2 door:wardrobe boot:washer:ESTATE boot:wardrobe:OCTAVIA boot:bike:ESTATE boot:stroller:ESTATE hall:wardrobe lift:fridge settings; do
+            for spec in home door:sofa3 door:sofa2 door:wardrobe boot:washer:ESTATE boot:wardrobe:OCTAVIA boot:bike:ESTATE boot:stroller:ESTATE hall:wardrobe lift:fridge settings measure:sofa3 place:sofa3; do
               xcrun simctl terminate "$UDID" "$ID" || true
               xcrun simctl launch "$UDID" "$ID" -demo "$spec"
               sleep 7
@@ -69,13 +70,19 @@ jobs:
             sleep 10
             cp "$(xcrun simctl get_app_container "$UDID" "$ID" data)/Documents/card.png" "$OUT/$mode-share-card.png" || echo "no card"
           done
-          # French, light: the same app with the system language set to French.
-          xcrun simctl ui "$UDID" appearance light
-          for spec in home door:sofa3 boot:wardrobe:OCTAVIA hall:wardrobe; do
+          # French, both themes: include the secondary AR labels and the share signature.
+          for mode in light dark; do
+            xcrun simctl ui "$UDID" appearance "$mode"
+            for spec in home door:sofa3 boot:wardrobe:OCTAVIA hall:wardrobe settings measure:sofa3 place:sofa3; do
+              xcrun simctl terminate "$UDID" "$ID" || true
+              xcrun simctl launch "$UDID" "$ID" -demo "$spec" -AppleLanguages "(fr)" -AppleLocale fr_FR
+              sleep 7
+              xcrun simctl io "$UDID" screenshot "$OUT/fr-$mode-${spec//:/-}.png"
+            done
             xcrun simctl terminate "$UDID" "$ID" || true
-            xcrun simctl launch "$UDID" "$ID" -demo "$spec" -AppleLanguages "(fr)" -AppleLocale fr_FR
-            sleep 7
-            xcrun simctl io "$UDID" screenshot "$OUT/fr-light-${spec//:/-}.png"
+            xcrun simctl launch "$UDID" "$ID" -demo boot:wardrobe:OCTAVIA -demoCard 1 -AppleLanguages "(fr)" -AppleLocale fr_FR
+            sleep 10
+            cp "$(xcrun simctl get_app_container "$UDID" "$ID" data)/Documents/card.png" "$OUT/fr-$mode-share-card.png" || echo "no card"
           done
           ls -la "$OUT"
       - name: Captures on the largest iPad, light and dark
@@ -94,7 +101,7 @@ jobs:
           ID=com.gorisse.thomas.willitfit
           for mode in light dark; do
             xcrun simctl ui "$PAD" appearance "$mode"
-            for spec in home door:sofa3 boot:bike:ESTATE hall:wardrobe lift:fridge; do
+            for spec in home door:sofa3 boot:bike:ESTATE hall:wardrobe lift:fridge settings measure:sofa3 place:sofa3; do
               xcrun simctl terminate "$PAD" "$ID" || true
               xcrun simctl launch "$PAD" "$ID" -demo "$spec"
               sleep 8

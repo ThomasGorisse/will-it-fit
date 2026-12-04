@@ -1,7 +1,7 @@
 import SwiftUI
 import WillItFitAppModel
 
-// .ref-uiux.md §2.4. Small text and CTA fills use accent-fill for AA contrast.
+// Brand belongs only to the single primary action. All inherited control tint is neutral.
 enum Ink {
   static let background = adaptive(0xF4F3EF, 0x111214)
   static let foreground = adaptive(0x141517, 0xF2F1ED)
@@ -12,12 +12,20 @@ enum Ink {
   static let onAction = adaptive(0xFFFFFF, 0x140900)
   static let stage = adaptive(0xE9E6DE, 0x15171A)
   static let surface = adaptive(0xEDEBE5, 0x1A1B1E)
-  static func verdict(_ tone: VerdictTone) -> Color {
+  // The same semantic signal on screen and in the explicitly resolved share image.
+  static func verdict(_ tone: VerdictTone, dark: Bool? = nil) -> Color {
+    let pair: (UInt32, UInt32)
     switch tone {
-    case .fits: return adaptive(0x059669, 0x34D399)
-    case .tight, .checkEntry: return adaptive(0xB45309, 0xFBBF24)
-    case .fails: return adaptive(0xB91C1C, 0xF87171)
+    case .fits: pair = (0x059669, 0x34D399)
+    case .tight, .checkEntry: pair = (0xB45309, 0xFBBF24)
+    case .fails: pair = (0xB91C1C, 0xF87171)
     }
+    if let dark { return adaptiveResolved(pair.0, pair.1, dark) }
+    return adaptive(pair.0, pair.1)
+  }
+  // AR tape is a measuring control, not the furniture's material. Reuse neutral text ink.
+  static let measurementMarker = UIColor { traits in
+    ui(traits.userInterfaceStyle == .dark ? 0xF2F1ED : 0x141517)
   }
   static func ui(_ hex: UInt32) -> UIColor {
     UIColor(red: Double((hex >> 16) & 255) / 255, green: Double((hex >> 8) & 255) / 255,
@@ -32,6 +40,21 @@ struct PrimaryAction: ButtonStyle {
     configuration.label.font(.headline).frame(maxWidth: .infinity).padding(.vertical, 17)
       .background(Ink.action, in: RoundedRectangle(cornerRadius: 12))
       .foregroundStyle(Ink.onAction).opacity(configuration.isPressed ? 0.75 : 1)
+  }
+}
+/// One neutral secondary style, also over the scene/camera: opaque ink/surface, no outline.
+/// Minimum height and wrapping let French and Dynamic Type labels grow vertically.
+struct SecondaryAction: ButtonStyle {
+  var fullWidth = true
+  @Environment(\.isEnabled) private var enabled
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.font(.headline).multilineTextAlignment(.center)
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.horizontal, 18).padding(.vertical, 12)
+      .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 44)
+      .background(Ink.surface, in: Capsule())
+      .foregroundStyle(Ink.foreground)
+      .opacity(!enabled ? 0.45 : configuration.isPressed ? 0.75 : 1)
   }
 }
 struct Page<Content: View>: View {

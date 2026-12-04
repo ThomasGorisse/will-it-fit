@@ -53,6 +53,13 @@ final class FitAnswerTests: XCTestCase {
     XCTAssertNil(vm.answer())
   }
 
+  func testVerdictGlyphsDistinguishSuccessWarningAndFailure() {
+    XCTAssertEqual(VerdictTone.fits.symbol, "checkmark.circle")
+    XCTAssertEqual(VerdictTone.tight.symbol, "exclamationmark.triangle")
+    XCTAssertEqual(VerdictTone.checkEntry.symbol, VerdictTone.tight.symbol)
+    XCTAssertEqual(VerdictTone.fails.symbol, "xmark.circle")
+  }
+
   func testEveryCarryHasAPhrase() {
     for carry in Carry.allCases { XCTAssertFalse(carry.phrase.isEmpty) }
   }

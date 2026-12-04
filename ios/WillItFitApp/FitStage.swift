@@ -42,11 +42,9 @@ struct FitStage: View {
         .accessibilityLabel("3D view of the object and the space. Drag to orbit, pinch to zoom.")
       if handle.moved {
         Button { handle.recenter() } label: {
-          Label("Recenter", systemImage: "scope").font(.subheadline.weight(.semibold))
-            .padding(.horizontal, 14).padding(.vertical, 9)
-            .background(.regularMaterial, in: Capsule())
+          Label("Recenter", systemImage: "scope")
         }
-        .foregroundStyle(Ink.action).padding(14).accessibilityIdentifier("recenter")
+        .buttonStyle(SecondaryAction(fullWidth: false)).padding(14).accessibilityIdentifier("recenter")
         .transition(.opacity)
       }
     }

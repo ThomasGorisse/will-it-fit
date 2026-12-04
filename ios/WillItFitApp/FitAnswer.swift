@@ -11,6 +11,17 @@ struct FitAnswer {
   let hall: (Dimensions, Hall, HallVerdict)?
 }
 
+extension VerdictTone {
+  /// One glyph per semantic role, shared by the check and share card (including tight fits).
+  var symbol: String {
+    switch self {
+    case .fails: return "xmark.circle"
+    case .tight, .checkEntry: return "exclamationmark.triangle"
+    case .fits: return "checkmark.circle"
+    }
+  }
+}
+
 extension Carry {
   /// Android's carry phrase ("on its side, turned").
   var phrase: String {
