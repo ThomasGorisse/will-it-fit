@@ -120,16 +120,9 @@ private object TextActionGuard {
         TextActionException("MeasureScreen.kt", "TapeOverlay", "Reset the current measurement in place", """
             TextButton(onClick = { clear() }, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) { Text(stringResource(R.string.tape_again)) }
         """),
-        TextActionException("DoorScreen.kt", "BootPresetPicker", "Select a catalogue value, not navigation", """
-            TextButton(onClick = { expanded = false; onPick(entry) }, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
-                Column(Modifier.fillMaxWidth()) {
-                    Text(labels.getValue(entry), color = MaterialTheme.colorScheme.onSurface)
-                    if (!entry.generic) Text(stringResource(entry.provenanceLabel()),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        """),
+        // A whole start-aligned row (title + provenance), not a TextButton: the button centred and clipped it (#118).
+        TextActionException("DoorScreen.kt", "BootPresetPicker", "Select a catalogue value, not navigation",
+            ".clickable(role = Role.Button) { expanded = false; onPick(entry) }"),
         // These are whole controls/cards, never bare clickable labels. Do not blanket-exempt their files.
         TextActionException("MyHomeScreen.kt", "SpaceItem", "Existing whole space row with secondary capsule", ".clickable(onClick = onClick)"),
         TextActionException("MyHomeScreen.kt", "ThingCard", "Existing whole saved-object card with long press", """
