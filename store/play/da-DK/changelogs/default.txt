@@ -1,3 +1,5 @@
-Et link, du har fået tilsendt, åbner nu direkte i appen, når den allerede er åben: ingen flimmer, og Tilbage går ikke længere gennem hvert tidligere åbnet tjek.
-Breddeetiketten i 3D forbliver hel foran objektet.
-Svar for gangen siger, hvad der stopper det: loftet eller bredden.
+Hver skærm navngiver dine passager på samme måde: dør, gang, trappe, elevator og bagagerum. Knappen på startskærmen nævner alle fem.
+I tommer vises mål i hele tommer, som de typiske værdier. Selve svaret er uændret.
+Senge hedder efter deres størrelse: dobbeltseng, stor dobbeltseng.
+Kun hovedhandlingen på hver skærm er orange.
+Forudindstillede bagagerum viser hele navnet, på to linjer om nødvendigt.

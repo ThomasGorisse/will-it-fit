@@ -1,3 +1,5 @@
-A link someone sent you now opens straight in the app when it is already open: no flicker, and Back no longer steps through every check opened before.
-The width label in 3D stays whole in front of the object.
-Hallway answers say what stops it: the ceiling or the width.
+Every screen names your spaces the same way: door, hallway, stairs, lift and car boot. The home button lists all five.
+In inches, sizes show in whole inches, like the typical values. The answer itself is unchanged.
+Bed presets are named by size: Double bed, King bed.
+Only the main action of each screen is in the brand orange.
+Car boot presets show their full name, on two lines when needed.

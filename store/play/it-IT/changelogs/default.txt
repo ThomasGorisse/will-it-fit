@@ -1,3 +1,5 @@
-Un link ricevuto ora si apre direttamente nell'app quando è già aperta: niente più sfarfallio, e Indietro non ripercorre più ogni verifica aperta prima.
-L'etichetta della larghezza in 3D resta intera davanti all'oggetto.
-Le risposte del corridoio indicano cosa lo blocca: il soffitto o la larghezza.
+Ogni schermata chiama i passaggi allo stesso modo: porta, corridoio, scale, ascensore e bagagliaio. Il pulsante della home li cita tutti e cinque.
+In pollici, le misure appaiono in pollici interi, come i valori tipici. La risposta non cambia.
+I letti hanno il nome della loro misura: Letto matrimoniale, Letto matrimoniale grande.
+Solo l'azione principale di ogni schermata è arancione.
+I modelli di bagagliaio mostrano il nome completo, su due righe se serve.

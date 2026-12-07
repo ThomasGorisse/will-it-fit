@@ -1,3 +1,5 @@
-Odkaz, který vám někdo poslal, se teď otevře přímo v aplikaci, když už je otevřená: bez probliknutí a Zpět už neprochází každou dříve otevřenou kontrolou.
-Štítek šířky ve 3D zůstává celý před objektem.
-Odpovědi pro chodbu říkají, co překáží: strop nebo šířka.
+Každá obrazovka pojmenovává průchody stejně: dveře, chodba, schody, výtah a kufr. Tlačítko na úvodní obrazovce uvádí všech pět.
+V palcích se rozměry zobrazují v celých palcích, jako typické hodnoty. Samotná odpověď se nemění.
+Postele se jmenují podle velikosti: dvoulůžko, velké dvoulůžko.
+Jen hlavní akce každé obrazovky je oranžová.
+Přednastavené kufry ukazují celý název, v případě potřeby na dvou řádcích.

@@ -1,3 +1,5 @@
-En länk du fått öppnas nu direkt i appen när den redan är öppen: inget flimmer, och Tillbaka stegar inte längre igenom varje kontroll som öppnats tidigare.
-Breddetiketten i 3D förblir hel framför objektet.
-Svar för korridoren anger vad som stoppar: taket eller bredden.
+Varje skärm namnger dina passager på samma sätt: dörr, hall, trappa, hiss och bagageutrymme. Knappen på startskärmen nämner alla fem.
+I tum visas mått i hela tum, som de typiska värdena. Själva svaret är oförändrat.
+Sängar heter efter sin storlek: dubbelsäng, stor dubbelsäng.
+Bara huvudåtgärden på varje skärm är orange.
+Förinställda bagageutrymmen visar hela namnet, på två rader vid behov.

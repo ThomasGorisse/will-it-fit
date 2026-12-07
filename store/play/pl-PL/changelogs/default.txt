@@ -1,3 +1,5 @@
-Otrzymany link otwiera się teraz bezpośrednio w aplikacji, gdy jest już otwarta: bez migotania, a Wstecz nie przechodzi już przez każde wcześniej otwarte sprawdzenie.
-Etykieta szerokości w 3D pozostaje w całości przed obiektem.
-Odpowiedzi dla korytarza wskazują, co stanowi przeszkodę: sufit czy szerokość.
+Każdy ekran nazywa przejścia tak samo: drzwi, korytarz, schody, winda i bagażnik. Przycisk na ekranie głównym wymienia wszystkie pięć.
+W calach wymiary są pokazywane w pełnych calach, jak typowe wartości. Sama odpowiedź się nie zmienia.
+Łóżka mają nazwy od rozmiaru: łóżko podwójne, duże łóżko podwójne.
+Tylko główna akcja każdego ekranu jest pomarańczowa.
+Gotowe bagażniki pokazują pełną nazwę, w razie potrzeby w dwóch wierszach.

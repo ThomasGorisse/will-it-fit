@@ -1,3 +1,5 @@
-Size gönderilen bir bağlantı, uygulama zaten açıkken artık doğrudan uygulamada açılıyor: kırpışma yok ve Geri artık daha önce açılan her kontrolden tek tek geçmiyor.
-3D'deki genişlik etiketi nesnenin önünde bütün hâlde kalıyor.
-Koridor yanıtları neyin engellediğini belirtiyor: tavan veya genişlik.
+Her ekran geçişlerinizi aynı adla anar: kapı, koridor, merdiven, asansör ve bagaj. Ana ekrandaki düğme beşini de sayar.
+İnç biriminde ölçüler, tipik değerler gibi tam inç olarak gösterilir. Yanıtın kendisi değişmez.
+Yataklar boyutlarına göre adlandırılır: çift kişilik yatak, büyük çift kişilik yatak.
+Her ekranda yalnızca ana işlem turuncudur.
+Hazır bagaj ayarları adlarını tam gösterir, gerekirse iki satırda.
