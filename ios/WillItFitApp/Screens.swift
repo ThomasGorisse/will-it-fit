@@ -16,7 +16,7 @@ struct HomeView: View {
       Eyebrow(text: "Before you lift")
       VStack(alignment: .leading, spacing: 10) {
         Text("Will it fit?").font(.system(size: 40, weight: .bold)).accessibilityAddTraits(.isHeader)
-        Text("Door, Hallway, Stairs, Lift, Car boot. Pick the object.")
+        Text("Door, Hallway, Lift, Car boot. Pick the object.")
           .font(.title3).foregroundStyle(Ink.muted)
       }
       LazyVGrid(columns: columns, spacing: 14) {
@@ -39,7 +39,7 @@ struct HomeView: View {
           UnitPicker()
           ForEach(MeasureField.object, id: \.self) { LengthRow(field: $0) }
           Button { state.path.append(.check) } label: {
-            HStack { Text("Door, Hallway, Stairs, Lift, Car boot?"); Spacer(); Image(systemName: "arrow.right") }
+            HStack { Text("Door, Hallway, Lift, Car boot?"); Spacer(); Image(systemName: "arrow.right") }
           }.buttonStyle(PrimaryAction()).disabled(state.check.object == nil).accessibilityIdentifier("checkFit")
           Text("A rectangular estimate. Measure the narrowest point, packaging included.")
             .font(.footnote).foregroundStyle(Ink.muted)

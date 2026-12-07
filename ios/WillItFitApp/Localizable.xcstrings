@@ -1841,47 +1841,6 @@
         }
       }
     },
-    "Stairs": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stairs"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escalier"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Treppe"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escalera"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scale"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escada"
-          }
-        }
-      }
-    },
     "This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.": {
       "extractionState": "manual",
       "localizations": {
@@ -2087,84 +2046,84 @@
         }
       }
     },
-    "Door, Hallway, Stairs, Lift, Car boot?": {
+    "Door, Hallway, Lift, Car boot?": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Door, Hallway, Stairs, Lift, Car boot?"
+            "value": "Door, Hallway, Lift, Car boot?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porte, Couloir, Escalier, Ascenseur, Coffre?"
+            "value": "Porte, Couloir, Ascenseur, Coffre ?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tür, Flur, Treppe, Aufzug, Kofferraum?"
+            "value": "Tür, Flur, Aufzug, Kofferraum?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Puerta, Pasillo, Escalera, Ascensor, Maletero?"
+            "value": "¿Puerta, Pasillo, Ascensor, Maletero?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porta, Corridoio, Scale, Ascensore, Bagagliaio?"
+            "value": "Porta, Corridoio, Ascensore, Bagagliaio?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porta, Corredor, Escada, Elevador, Porta-malas?"
+            "value": "Porta, Corredor, Elevador, Porta-malas?"
           }
         }
       }
     },
-    "Door, Hallway, Stairs, Lift, Car boot. Pick the object.": {
+    "Door, Hallway, Lift, Car boot. Pick the object.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Door, Hallway, Stairs, Lift, Car boot. Pick the object."
+            "value": "Door, Hallway, Lift, Car boot. Pick the object."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porte, Couloir, Escalier, Ascenseur, Coffre. Choisissez l’objet."
+            "value": "Porte, Couloir, Ascenseur, Coffre. Choisissez l’objet."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tür, Flur, Treppe, Aufzug, Kofferraum. Wähle den Gegenstand."
+            "value": "Tür, Flur, Aufzug, Kofferraum. Wähle den Gegenstand."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puerta, Pasillo, Escalera, Ascensor, Maletero. Elige el objeto."
+            "value": "Puerta, Pasillo, Ascensor, Maletero. Elige el objeto."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porta, Corridoio, Scale, Ascensore, Bagagliaio. Scegli l’oggetto."
+            "value": "Porta, Corridoio, Ascensore, Bagagliaio. Scegli l’oggetto."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porta, Corredor, Escada, Elevador, Porta-malas. Escolha o objeto."
+            "value": "Porta, Corredor, Elevador, Porta-malas. Escolha o objeto."
           }
         }
       }
