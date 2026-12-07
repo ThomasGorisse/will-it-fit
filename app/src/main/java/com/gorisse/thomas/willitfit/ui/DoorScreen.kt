@@ -465,7 +465,7 @@ fun DoorScreen(
                     if (scrollTabs) tabScroll.animateScrollTo(tabScroll.maxValue * space / 4)
                 }
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().then(if (scrollTabs) Modifier.horizontalScroll(tabScroll) else Modifier).padding(horizontal = 8.dp).padding(bottom = 12.dp)) {
-                    listOf(R.string.space_door, R.string.space_boot_short, R.string.space_hall_short, R.string.space_lift, R.string.space_stairs).forEachIndexed { i, label ->
+                    listOf(R.string.space_door, R.string.space_boot, R.string.space_hall, R.string.space_lift, R.string.space_stairs).forEachIndexed { i, label ->
                         SegmentedButton(
                             selected = space == i,
                             onClick = {
@@ -742,7 +742,7 @@ private fun BootPresetPicker(boot: Boot, onPick: (BootPreset) -> Unit) {
             onClick = { query = ""; expanded = true },
             icon = Icons.Outlined.ArrowDropDown, compact = true,
         )
-        Text(stringResource(preset.provenanceLabel()),
+        if (!expanded) Text(stringResource(preset.provenanceLabel()),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (expanded) AlertDialog(
@@ -754,13 +754,16 @@ private fun BootPresetPicker(boot: Boot, onPick: (BootPreset) -> Unit) {
                     label = { Text(stringResource(R.string.boot_catalogue_search)) }, modifier = Modifier.fillMaxWidth())
                 val matches = BootPreset.entries.filter { labels.getValue(it).contains(query.trim(), ignoreCase = true) }
                 if (matches.isEmpty()) Text(stringResource(R.string.boot_catalogue_empty), Modifier.padding(vertical = 16.dp))
+                if (matches.any { it.generic }) Text(stringResource(R.string.boot_preset_typical),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                     items(matches, key = { it.name }) { entry ->
                         TextButton(onClick = { expanded = false; onPick(entry) }, modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
                             Column(Modifier.fillMaxWidth()) {
                                 Text(labels.getValue(entry), color = MaterialTheme.colorScheme.onSurface)
-                                Text(stringResource(entry.provenanceLabel()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (!entry.generic) Text(stringResource(entry.provenanceLabel()),
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

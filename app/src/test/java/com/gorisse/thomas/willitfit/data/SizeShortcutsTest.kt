@@ -20,7 +20,7 @@ class SizeShortcutsTest {
         val inches = entries(listOf(Dimensions(203.2f, 91.44f, 86.36f)), LengthUnit.INCH).single()
         assertEquals("80×36×34", inches.shortLabel)
         assertEquals("80 × 36 × 34 in", inches.longLabel)
-        assertEquals("78.7×35.4×33.5", entries(listOf(size), LengthUnit.INCH).single().shortLabel)
+        assertEquals("79×35×33", entries(listOf(size), LengthUnit.INCH).single().shortLabel)
     }
 
     @Test

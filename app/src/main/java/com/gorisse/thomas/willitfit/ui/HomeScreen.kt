@@ -220,7 +220,10 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     StudioSecondaryButton(
-                        text = stringResource(R.string.action_door),
+                        text = stringResource(R.string.action_door,
+                            stringResource(R.string.space_door), stringResource(R.string.space_hall),
+                            stringResource(R.string.space_stairs), stringResource(R.string.space_lift),
+                            stringResource(R.string.space_boot)),
                         onClick = onDoor,
                         enabled = dims.isValid && fieldsValid,
                         icon = Icons.Outlined.DoorFront,

@@ -8,14 +8,14 @@
     <string name="field_depth">Tiefe</string>
     <string name="field_height">Höhe</string>
     <string name="action_ar">In meinem Raum</string>
-    <string name="action_door">Tür, Flur, Auto, Aufzug?</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
     <string name="ar_unsupported">AR ist auf diesem Handy nicht verfügbar. Der Türcheck funktioniert trotzdem.</string>
     <string name="preset_custom">Deine Maße</string>
     <string name="recent_size">Letzte Maße: %1$s</string>
     <string name="preset_sofa2">Sofa, 2-Sitzer</string>
     <string name="preset_sofa3">Sofa, 3-Sitzer</string>
-    <string name="preset_bed140">Bett 140</string>
-    <string name="preset_bed160">Bett 160</string>
+    <string name="preset_bed140">Doppelbett</string>
+    <string name="preset_bed160">Großes Doppelbett</string>
     <string name="preset_wardrobe">Kleiderschrank</string>
     <string name="preset_fridge">Kühlschrank</string>
     <string name="preset_washer">Waschmaschine</string>
@@ -66,7 +66,7 @@
     <string name="door_margin_over">%1$s zu groß</string>
     <string name="door_share">Antwort teilen</string>
     <string name="photo_door">Tür · %1$s</string>
-    <string name="door_sofa_hint">Sofas passen oft nach hinten gekippt, Füße voran: die Sitzfläche braucht weniger Platz als diese Box. Schraub auch die Füße ab.</string>
+    <string name="door_sofa_hint">Diese Prüfung verwendet die vollen Maße deines Sofas. Wenn du die Füße abnimmst, gib die neue Höhe ein und prüfe erneut.</string>
     <string name="carry_upright">aufrecht, zur Tür gewandt</string>
     <string name="carry_upright_boot">aufrecht, zur Öffnung gewandt</string>
     <string name="carry_upright_sideways">aufrecht, seitlich</string>
@@ -177,7 +177,7 @@
     <string name="reminder_title">Ein neues Sofa im Blick?</string>
     <string name="reminder_body">Prüfe vor der Lieferung, ob es durch die Tür passt.</string>
     <string name="whats_new_title">Neu: Angebot teilen, Antwort erhalten</string>
-    <string name="whats_new_body">Teile ein Möbelangebot mit Will It Fit: Die App sagt sofort, ob es durch Tür, Flur, Treppe und Aufzug passt und ins Auto.</string>
+    <string name="whats_new_body">Teile ein Möbelangebot mit Will It Fit: Die App sagt sofort, ob es durch Tür, Flur, Treppe und Aufzug passt und in den Kofferraum.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Mein Zuhause</string>
@@ -186,7 +186,7 @@
     <string name="home_my_boot_sizes">Öffnung %1$s</string>
     <string name="home_my_moving_day">Umzugstag</string>
     <string name="home_my_summary">In dein Zuhause: %1$d von %2$d</string>
-    <string name="home_my_empty">Benenne deine Sachen einmal: Am Umzugstag bekommt jede ihre Antwort für Tür, Flur, Aufzug, Treppe und Auto.</string>
+    <string name="home_my_empty">Benenne deine Sachen einmal: Am Umzugstag bekommt jede ihre Antwort für Tür, Flur, Aufzug, Treppe und Kofferraum.</string>
     <string name="home_my_not_measured">%1$s · typisch, nicht gemessen</string>
     <string name="home_my_edit">Ändern</string>
     <string name="home_my_measure">Messen</string>
@@ -203,12 +203,7 @@
     <string name="home_my_cancel">Abbrechen</string>
     <string name="home_my_name_taken">Ein Gegenstand heißt bereits so.</string>
     <string name="home_my_share">Umzugscheck teilen</string>
-    <string name="home_my_share_door">Tür</string>
-    <string name="home_my_share_turn">Kurve</string>
-    <string name="home_my_share_car">Kofferraum</string>
     <string name="space_lift">Aufzug</string>
-    <string name="space_boot_short">Kofferraum</string>
-    <string name="space_hall_short">Flur</string>
     <string name="lift_enter">Passt es in den Aufzug?</string>
     <string name="lift_yes">Ja, es passt in den Aufzug</string>
     <string name="lift_tight">Ja, aber es wird eng</string>
@@ -269,7 +264,6 @@
     <string name="onboarding_object">Was möchtest du bewegen?</string>
     <string name="onboarding_spaces">Wo muss es durchpassen?</string>
     <string name="onboarding_other">Etwas anderes</string>
-    <string name="onboarding_hall">Flur mit einer Ecke</string>
     <string name="onboarding_next">Weiter</string>
 
     <!-- Car catalogue and boot sharing. -->
@@ -281,7 +275,6 @@
     <string name="boot_preset_van">Kastenwagen</string>
     <string name="boot_preset_typical">Geschätzte Planungsmaße. Messen Sie zur Bestätigung Ihr Auto.</string>
     <string name="boot_preset_custom">Ihre Kofferraummaße. Wählen Sie eine Vorlage, um neu zu beginnen.</string>
-    <string name="boot_preset_estate_source">Nach RiDC-Messungen (2014). Innenhöhe geschätzt. Messen Sie zur Bestätigung Ihr Auto.</string>
     <string name="boot_length_seats_down">Bodenlänge · Rücksitze umgeklappt</string>
     <string name="boot_yes_seats_down">Passt mit umgeklappten Rücksitzen</string>
     <string name="boot_yes_diagonal">Passt diagonal</string>
@@ -291,7 +284,7 @@
     <string name="boot_catalogue_search">Autos oder Vorlagen suchen</string>
     <string name="boot_catalogue_empty">Keine passenden Autos oder Vorlagen</string>
     <string name="boot_catalogue_close">Schließen</string>
-    <string name="boot_source_ridc">Von RiDC gemessen · Innenhöhe geschätzt. Prüfen Sie Ihr Auto.</string>
+    <string name="boot_source_ridc">Gemessen von RiDC, dem britischen Forschungsinstitut für Verbraucher mit Behinderungen · Innenhöhe geschätzt. Prüfen Sie Ihr Auto.</string>
     <string name="boot_source_bed">Von Ford veröffentlichte Ladeflächenmaße · Öffnung geschätzt. Unterhalb der Bordwände, Heckklappe geschlossen; Ladungssicherung und Gewichtsgrenzen prüfen.</string>
     <string name="boot_source_van">Von Renault veröffentlichte Maße · Öffnungshöhe geschätzt. Prüfen Sie Ihren Transporter.</string>
     <string name="boot_share_chooser">Kofferraumprüfung teilen</string>

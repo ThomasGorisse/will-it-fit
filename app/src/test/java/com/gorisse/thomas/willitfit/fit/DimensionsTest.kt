@@ -45,9 +45,9 @@ class DimensionsTest {
     }
 
     @Test
-    fun `formats whole centimetres and inches to one decimal`() {
+    fun `formats whole centimetres and whole inches`() {
         assertEquals("220 cm", formatLength(219.6f, LengthUnit.CM))
-        assertEquals("86.6 in", formatLength(220f, LengthUnit.INCH))
+        assertEquals("87 in", formatLength(220f, LengthUnit.INCH))
         assertEquals("35 in", formatLength(88.9f, LengthUnit.INCH))
         assertEquals("220 × 95 × 85 cm", formatDimensions(Preset.SOFA_3.dimensions, LengthUnit.CM))
     }

@@ -8,14 +8,14 @@
     <string name="field_depth">Profondità</string>
     <string name="field_height">Altezza</string>
     <string name="action_ar">Vedilo a casa</string>
-    <string name="action_door">Porta, corridoio, auto?</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
     <string name="ar_unsupported">La realtà aumentata non è disponibile su questo telefono. La prova della porta funziona comunque.</string>
     <string name="preset_custom">Le tue misure</string>
     <string name="recent_size">Misure recenti: %1$s</string>
     <string name="preset_sofa2">Divano 2 posti</string>
     <string name="preset_sofa3">Divano 3 posti</string>
-    <string name="preset_bed140">Letto 140</string>
-    <string name="preset_bed160">Letto 160</string>
+    <string name="preset_bed140">Letto matrimoniale</string>
+    <string name="preset_bed160">Letto matrimoniale grande</string>
     <string name="preset_wardrobe">Armadio</string>
     <string name="preset_fridge">Frigo</string>
     <string name="preset_washer">Lavatrice</string>
@@ -66,7 +66,7 @@
     <string name="door_margin_over">%1$s di troppo</string>
     <string name="door_share">Condividi la risposta</string>
     <string name="photo_door">Porta · %1$s</string>
-    <string name="door_sofa_hint">Spesso un divano passa inclinato all\'indietro, piedi avanti: la seduta occupa meno di questa scatola. Togli anche i piedini.</string>
+    <string name="door_sofa_hint">Questa verifica usa le dimensioni complete del tuo divano. Se togli i piedini, inserisci la nuova altezza e verifica di nuovo.</string>
     <string name="carry_upright">in piedi, di fronte alla porta</string>
     <string name="carry_upright_boot">in piedi, di fronte all\'apertura</string>
     <string name="carry_upright_sideways">in piedi, di lato</string>
@@ -177,7 +177,7 @@
     <string name="reminder_title">Un divano nuovo in vista?</string>
     <string name="reminder_body">Verifica che passi dalla porta prima della consegna.</string>
     <string name="whats_new_title">Novità: condividi un annuncio</string>
-    <string name="whats_new_body">Condividi l’annuncio di un mobile con Will It Fit: ti dice subito se passa da porta, corridoio, scale e ascensore, e se entra in auto.</string>
+    <string name="whats_new_body">Condividi l’annuncio di un mobile con Will It Fit: ti dice subito se passa da porta, corridoio, scale e ascensore, e se entra nel bagagliaio.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Casa mia</string>
@@ -186,7 +186,7 @@
     <string name="home_my_boot_sizes">Apertura %1$s</string>
     <string name="home_my_moving_day">Giorno del trasloco</string>
     <string name="home_my_summary">Dentro casa: %1$d su %2$d</string>
-    <string name="home_my_empty">Dai un nome alle tue cose una volta: il giorno del trasloco, ognuna ha la sua risposta per porta, corridoio, ascensore, scale e auto.</string>
+    <string name="home_my_empty">Dai un nome alle tue cose una volta: il giorno del trasloco, ognuna ha la sua risposta per porta, corridoio, ascensore, scale e bagagliaio.</string>
     <string name="home_my_not_measured">%1$s · tipico, non misurato</string>
     <string name="home_my_edit">Modifica</string>
     <string name="home_my_measure">Misura</string>
@@ -203,12 +203,7 @@
     <string name="home_my_cancel">Annulla</string>
     <string name="home_my_name_taken">Hai già un oggetto con questo nome.</string>
     <string name="home_my_share">Condividi il trasloco</string>
-    <string name="home_my_share_door">porta</string>
-    <string name="home_my_share_turn">svolta</string>
-    <string name="home_my_share_car">bagagliaio</string>
     <string name="space_lift">Ascensore</string>
-    <string name="space_boot_short">Bagagliaio</string>
-    <string name="space_hall_short">Corridoio</string>
     <string name="lift_enter">Entra in ascensore?</string>
     <string name="lift_yes">Sì, entra in ascensore</string>
     <string name="lift_tight">Sì, ma passa a fatica</string>
@@ -269,7 +264,6 @@
     <string name="onboarding_object">Che cosa devi spostare?</string>
     <string name="onboarding_spaces">Da dove deve passare?</string>
     <string name="onboarding_other">Altro</string>
-    <string name="onboarding_hall">Corridoio con una curva</string>
     <string name="onboarding_next">Continua</string>
 
     <!-- Car catalogue and boot sharing. -->
@@ -281,7 +275,6 @@
     <string name="boot_preset_van">Furgone</string>
     <string name="boot_preset_typical">Misure stimate. Misura la tua auto per confermare.</string>
     <string name="boot_preset_custom">Le misure del tuo bagagliaio. Scegli un modello per ricominciare.</string>
-    <string name="boot_preset_estate_source">Basato sulle misurazioni RiDC (2014). Altezza interna stimata. Misura la tua auto per confermare.</string>
     <string name="boot_length_seats_down">Lunghezza del piano · sedili posteriori abbattuti</string>
     <string name="boot_yes_seats_down">Entra con i sedili posteriori abbattuti</string>
     <string name="boot_yes_diagonal">Entra in diagonale</string>
@@ -291,7 +284,7 @@
     <string name="boot_catalogue_search">Cerca auto o modelli</string>
     <string name="boot_catalogue_empty">Nessuna auto o modello corrispondente</string>
     <string name="boot_catalogue_close">Chiudi</string>
-    <string name="boot_source_ridc">Misurato da RiDC · altezza interna stimata. Controlla la tua auto.</string>
+    <string name="boot_source_ridc">Misure di RiDC, istituto britannico di ricerca per consumatori con disabilità · altezza interna stimata. Controlla la tua auto.</string>
     <string name="boot_source_bed">Dimensioni del cassone pubblicate da Ford · apertura stimata. Sotto le sponde, portellone chiuso; verifica il fissaggio e i limiti di peso.</string>
     <string name="boot_source_van">Dimensioni pubblicate da Renault · altezza dell’apertura stimata. Controlla il tuo furgone.</string>
     <string name="boot_share_chooser">Condividi la verifica del bagagliaio</string>

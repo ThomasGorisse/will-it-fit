@@ -8,14 +8,14 @@
     <string name="field_depth">Profundidade</string>
     <string name="field_height">Altura</string>
     <string name="action_ar">Ver na minha casa</string>
-    <string name="action_door">Porta, corredor, carro?</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
     <string name="ar_unsupported">A RA não está disponível neste celular. O teste da porta funciona mesmo assim.</string>
     <string name="preset_custom">Suas medidas</string>
     <string name="recent_size">Medidas recentes: %1$s</string>
     <string name="preset_sofa2">Sofá 2 lugares</string>
     <string name="preset_sofa3">Sofá 3 lugares</string>
-    <string name="preset_bed140">Cama 140</string>
-    <string name="preset_bed160">Cama 160</string>
+    <string name="preset_bed140">Cama de casal</string>
+    <string name="preset_bed160">Cama de casal grande</string>
     <string name="preset_wardrobe">Guarda-roupa</string>
     <string name="preset_fridge">Geladeira</string>
     <string name="preset_washer">Lava-roupas</string>
@@ -66,7 +66,7 @@
     <string name="door_margin_over">%1$s a mais</string>
     <string name="door_share">Compartilhar a resposta</string>
     <string name="photo_door">Porta · %1$s</string>
-    <string name="door_sofa_hint">Um sofá costuma passar inclinado para trás, pés primeiro: o assento ocupa menos que esta caixa. Tire os pés também.</string>
+    <string name="door_sofa_hint">Esta verificação usa as dimensões completas do seu sofá. Se tirar os pés, informe a nova altura e verifique novamente.</string>
     <string name="carry_upright">em pé, de frente para a porta</string>
     <string name="carry_upright_boot">em pé, de frente para a abertura</string>
     <string name="carry_upright_sideways">em pé, de lado</string>
@@ -177,7 +177,7 @@
     <string name="reminder_title">De olho num sofá novo?</string>
     <string name="reminder_body">Confira se ele passa pela porta antes da entrega.</string>
     <string name="whats_new_title">Novo: compartilhe um anúncio</string>
-    <string name="whats_new_body">Compartilhe o anúncio de um móvel com o Will It Fit: ele diz na hora se passa pela porta, corredor, escada e elevador, e se cabe no carro.</string>
+    <string name="whats_new_body">Compartilhe o anúncio de um móvel com o Will It Fit: ele diz na hora se passa pela porta, corredor, escada e elevador, e se cabe no porta-malas.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Minha casa</string>
@@ -186,7 +186,7 @@
     <string name="home_my_boot_sizes">Abertura %1$s</string>
     <string name="home_my_moving_day">Dia da mudança</string>
     <string name="home_my_summary">Dentro de casa: %1$d de %2$d</string>
-    <string name="home_my_empty">Dê nome às suas coisas uma vez: no dia da mudança, cada uma tem a resposta para a porta, o corredor, o elevador, a escada e o carro.</string>
+    <string name="home_my_empty">Dê nome às suas coisas uma vez: no dia da mudança, cada uma tem a resposta para a porta, o corredor, o elevador, a escada e o porta-malas.</string>
     <string name="home_my_not_measured">%1$s · típico, sem medir</string>
     <string name="home_my_edit">Editar</string>
     <string name="home_my_measure">Medir</string>
@@ -203,12 +203,7 @@
     <string name="home_my_cancel">Cancelar</string>
     <string name="home_my_name_taken">Você já tem um objeto com esse nome.</string>
     <string name="home_my_share">Compartilhar a mudança</string>
-    <string name="home_my_share_door">porta</string>
-    <string name="home_my_share_turn">curva</string>
-    <string name="home_my_share_car">porta-malas</string>
     <string name="space_lift">Elevador</string>
-    <string name="space_boot_short">Porta-malas</string>
-    <string name="space_hall_short">Corredor</string>
     <string name="lift_enter">Cabe no elevador?</string>
     <string name="lift_yes">Sim, cabe no elevador</string>
     <string name="lift_tight">Sim, mas fica apertado</string>
@@ -269,7 +264,6 @@
     <string name="onboarding_object">O que você vai mover?</string>
     <string name="onboarding_spaces">Por onde precisa passar?</string>
     <string name="onboarding_other">Outra coisa</string>
-    <string name="onboarding_hall">Corredor com uma curva</string>
     <string name="onboarding_next">Continuar</string>
 
     <!-- Car catalogue and boot sharing. -->
@@ -281,7 +275,6 @@
     <string name="boot_preset_van">Furgão</string>
     <string name="boot_preset_typical">Medidas estimadas. Meça seu carro para confirmar.</string>
     <string name="boot_preset_custom">As medidas do seu porta-malas. Escolha um modelo para recomeçar.</string>
-    <string name="boot_preset_estate_source">Com base nas medições da RiDC (2014). Altura interna estimada. Meça seu carro para confirmar.</string>
     <string name="boot_length_seats_down">Comprimento do piso · bancos traseiros rebatidos</string>
     <string name="boot_yes_seats_down">Cabe com os bancos traseiros rebatidos</string>
     <string name="boot_yes_diagonal">Cabe na diagonal</string>
@@ -291,7 +284,7 @@
     <string name="boot_catalogue_search">Buscar carros ou modelos</string>
     <string name="boot_catalogue_empty">Nenhum carro ou modelo encontrado</string>
     <string name="boot_catalogue_close">Fechar</string>
-    <string name="boot_source_ridc">Medido pela RiDC · altura interna estimada. Confira seu carro.</string>
+    <string name="boot_source_ridc">Medidas da RiDC, instituto britânico de pesquisa para consumidores com deficiência · altura interna estimada. Confira seu carro.</string>
     <string name="boot_source_bed">Dimensões da caçamba publicadas pela Ford · abertura estimada. Abaixo das bordas, tampa fechada; confira a amarração e os limites de peso.</string>
     <string name="boot_source_van">Dimensões publicadas pela Renault · altura da abertura estimada. Confira seu furgão.</string>
     <string name="boot_share_chooser">Compartilhar a verificação do porta-malas</string>

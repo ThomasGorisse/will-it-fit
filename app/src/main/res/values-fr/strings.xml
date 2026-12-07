@@ -8,14 +8,14 @@
     <string name="field_depth">Profondeur</string>
     <string name="field_height">Hauteur</string>
     <string name="action_ar">Voir chez moi</string>
-    <string name="action_door">Porte, couloir, voiture ?</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s ?</string>
     <string name="ar_unsupported">La réalité augmentée n\'est pas disponible sur ce téléphone. Le test de la porte marche quand même.</string>
     <string name="preset_custom">Vos cotes</string>
     <string name="recent_size">Cotes récentes : %1$s</string>
     <string name="preset_sofa2">Canapé 2 places</string>
     <string name="preset_sofa3">Canapé 3 places</string>
-    <string name="preset_bed140">Lit 140</string>
-    <string name="preset_bed160">Lit 160</string>
+    <string name="preset_bed140">Lit double</string>
+    <string name="preset_bed160">Grand lit double</string>
     <string name="preset_wardrobe">Armoire</string>
     <string name="preset_fridge">Frigo</string>
     <string name="preset_washer">Lave-linge</string>
@@ -66,7 +66,7 @@
     <string name="door_margin_over">%1$s de trop</string>
     <string name="door_share">Partager la réponse</string>
     <string name="photo_door">Porte · %1$s</string>
-    <string name="door_sofa_hint">Un canapé passe souvent incliné sur le dos, pieds devant : l\'assise prend moins de place que cette boîte. Démontez aussi les pieds.</string>
+    <string name="door_sofa_hint">Cette vérification utilise les dimensions complètes de votre canapé. Si vous démontez ses pieds, saisissez la nouvelle hauteur et vérifiez à nouveau.</string>
     <string name="carry_upright">debout, face à la porte</string>
     <string name="carry_upright_boot">debout, face à l\'ouverture</string>
     <string name="carry_upright_sideways">debout, de profil</string>
@@ -177,7 +177,7 @@
     <string name="reminder_title">Un canapé en vue ?</string>
     <string name="reminder_body">Vérifiez qu\'il passe la porte avant la livraison.</string>
     <string name="whats_new_title">Nouveau : partagez une annonce</string>
-    <string name="whats_new_body">Partagez une annonce de meuble vers Will It Fit : l’app dit tout de suite s’il passe la porte, le couloir, l’escalier et l’ascenseur, et s’il entre dans la voiture.</string>
+    <string name="whats_new_body">Partagez une annonce de meuble vers Will It Fit : l’app dit tout de suite s’il passe la porte, le couloir, l’escalier et l’ascenseur, et s’il entre dans le coffre.</string>
 
     <!-- My home and moving day -->
     <string name="home_my_title">Mon logement</string>
@@ -186,7 +186,7 @@
     <string name="home_my_boot_sizes">Ouverture %1$s</string>
     <string name="home_my_moving_day">Jour du déménagement</string>
     <string name="home_my_summary">Dans votre logement : %1$d sur %2$d</string>
-    <string name="home_my_empty">Nommez vos objets une fois : le jour du déménagement, chacun a sa réponse pour la porte, le couloir, l’ascenseur, l’escalier et la voiture.</string>
+    <string name="home_my_empty">Nommez vos objets une fois : le jour du déménagement, chacun a sa réponse pour la porte, le couloir, l’ascenseur, l’escalier et le coffre.</string>
     <string name="home_my_not_measured">%1$s · typique, pas mesuré</string>
     <string name="home_my_edit">Modifier</string>
     <string name="home_my_measure">Mesurer</string>
@@ -203,12 +203,7 @@
     <string name="home_my_cancel">Annuler</string>
     <string name="home_my_name_taken">Un objet porte déjà ce nom.</string>
     <string name="home_my_share">Partager le déménagement</string>
-    <string name="home_my_share_door">porte</string>
-    <string name="home_my_share_turn">virage</string>
-    <string name="home_my_share_car">coffre</string>
     <string name="space_lift">Ascenseur</string>
-    <string name="space_boot_short">Coffre</string>
-    <string name="space_hall_short">Couloir</string>
     <string name="lift_enter">Ça rentre dans l’ascenseur ?</string>
     <string name="lift_yes">Oui, ça rentre dans l’ascenseur</string>
     <string name="lift_tight">Oui, mais c’est juste</string>
@@ -269,7 +264,6 @@
     <string name="onboarding_object">Que déplacez-vous ?</string>
     <string name="onboarding_spaces">Par où faut-il passer ?</string>
     <string name="onboarding_other">Autre chose</string>
-    <string name="onboarding_hall">Couloir avec un virage</string>
     <string name="onboarding_next">Continuer</string>
 
     <!-- Car catalogue and boot sharing. -->
@@ -281,7 +275,6 @@
     <string name="boot_preset_van">Fourgon</string>
     <string name="boot_preset_typical">Dimensions estimées. Mesurez votre voiture pour confirmer.</string>
     <string name="boot_preset_custom">Les mesures de votre coffre. Choisissez un modèle pour recommencer.</string>
-    <string name="boot_preset_estate_source">D’après les mesures RiDC (2014). Hauteur intérieure estimée. Mesurez votre voiture pour confirmer.</string>
     <string name="boot_length_seats_down">Longueur au sol · sièges arrière rabattus</string>
     <string name="boot_yes_seats_down">Rentre avec les sièges arrière rabattus</string>
     <string name="boot_yes_diagonal">Rentre en diagonale</string>
@@ -291,7 +284,7 @@
     <string name="boot_catalogue_search">Rechercher une voiture ou un modèle</string>
     <string name="boot_catalogue_empty">Aucune voiture ni modèle correspondant</string>
     <string name="boot_catalogue_close">Fermer</string>
-    <string name="boot_source_ridc">Mesuré par RiDC · hauteur intérieure estimée. Vérifiez votre voiture.</string>
+    <string name="boot_source_ridc">Mesures de RiDC, institut britannique de recherche pour les consommateurs handicapés · hauteur intérieure estimée. Vérifiez votre voiture.</string>
     <string name="boot_source_bed">Dimensions de benne publiées par Ford · ouverture estimée. Sous les rebords, hayon fermé ; vérifiez l’arrimage et les limites de poids.</string>
     <string name="boot_source_van">Dimensions publiées par Renault · hauteur d’ouverture estimée. Vérifiez votre fourgon.</string>
     <string name="boot_share_chooser">Partager la vérification du coffre</string>

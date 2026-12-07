@@ -25,7 +25,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.gorisse.thomas.willitfit.fit.LengthUnit
-import com.gorisse.thomas.willitfit.fit.formatNumber
+import com.gorisse.thomas.willitfit.fit.formatFieldNumber
 import com.gorisse.thomas.willitfit.fit.parseUsableLength
 
 /** One length field per side. [values] in centimetres; [onChange] gets a parsed value or nothing. */
@@ -47,11 +47,11 @@ fun LengthFields(
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         labels.forEachIndexed { i, label ->
             val external = values[i]
-            var text by remember { mutableStateOf(formatNumber(external, unit)) }
+            var text by remember { mutableStateOf(formatFieldNumber(external, unit)) }
             // A preset or a unit change rewrites the field, unless it already says the same.
             LaunchedEffect(external, unit) {
-                if (parseUsableLength(text, unit)?.let { formatNumber(it, unit) } != formatNumber(external, unit)) {
-                    text = formatNumber(external, unit)
+                if (parseUsableLength(text, unit)?.let { formatFieldNumber(it, unit) } != formatFieldNumber(external, unit)) {
+                    text = formatFieldNumber(external, unit)
                 }
             }
             // Out of range ("0.1", "5000") is an error too: the answer would be about no real object.

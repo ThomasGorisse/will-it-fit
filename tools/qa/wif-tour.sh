@@ -191,7 +191,7 @@ text_action_tour() {  # text_action_tour <en-light|en-dark|fr-light|fr-dark>
   case "$mode" in
     fr-*) locale=fr-FR; edit='Changer d’objet ou de dimensions'; choose='Choisir un coffre prédéfini'
           close=Fermer; example='Break compact'; back=Retour; settings=Réglages; units=Unités; privacy='Politique de confidentialité' ;;
-    *) locale=en-GB; edit='Change object or sizes'; choose='Choose a boot preset'
+    *) locale=en-GB; edit='Change object or sizes'; choose='Choose a car boot preset'
        close=Close; example='Estate car'; back=Back; settings=Settings; units=Units; privacy='Privacy policy' ;;
   esac
   case "$mode" in *-dark) night=yes ;; *) night=no ;; esac
@@ -291,11 +291,11 @@ if [ "${WIF_TOUR_FULL:-0}" = 1 ]; then
 # A fresh process first: after thirteen 3D scenes the software-rendered emulator keeps answering late.
 a am force-stop "$P"; sleep 2
 a am force-stop "$P"
-open_check 14-home-object "o=60x60x85&p=washer" "Will it fit?" "See it in my room" "Door, hallway, car, lift?"
+open_check 14-home-object "o=60x60x85&p=washer" "Will it fit?" "See it in my room" "Door, Hallway, Stairs, Lift, Car boot?"
 a cmd uimode night yes >/dev/null 2>&1; sleep 3
-capture 14b-home-object-dark "Will it fit?" "See it in my room" "Door, hallway, car, lift?"
+capture 14b-home-object-dark "Will it fit?" "See it in my room" "Door, Hallway, Stairs, Lift, Car boot?"
 a cmd uimode night no >/dev/null 2>&1; sleep 2
-report "Home's second action is 'Door, hallway, car, lift?'; 'Measure the door with AR' is on the door check."
+report "Home's second action is 'Door, Hallway, Stairs, Lift, Car boot?'; 'Measure the door with AR' is on the door check."
 report "Not covered: live AR placement, AR tape measurements and camera photos. CI disables the back camera; no AR replay is supplied."
 
 # DoorCheck: every orientation of a 60 cm cube has min(width-60, height-60) clearance.
@@ -309,11 +309,11 @@ set_field "Width" 82 || report "My home setup: door measurement could not be ent
 
 # Non-preset boot dimensions guarantee the picker label, independent of the selected car.
 start_check "o=60x60x60&boot=111x77x123x101x88"
-if seek_text "Choose a boot preset" && tap_text "Choose a boot preset"; then
+if seek_text "Choose a car boot preset" && tap_text "Choose a car boot preset"; then
   # Generic presets lead the list: filter by name so real car titles AND provenance are visible.
   # The list first, as people see it (generic presets with their provenance), then filtered to real cars.
-  capture 18-boot-car-catalogue "Choose a boot preset"
-  set_field "Search cars or presets" Peugeot && sleep 2 && capture 18b-boot-car-catalogue-peugeot "Choose a boot preset"
+  capture 18-boot-car-catalogue "Choose a car boot preset"
+  set_field "Search cars or presets" Peugeot && sleep 2 && capture 18b-boot-car-catalogue-peugeot "Choose a car boot preset"
   tap_text "Close"
 fi
 

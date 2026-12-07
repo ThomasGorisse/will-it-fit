@@ -80,11 +80,14 @@ fun parseLength(text: String, unit: LengthUnit): Float? {
     return writtenUnit.toCm(value)
 }
 
+/** Display whole units only; the stored centimetres and verdict calculations stay unchanged. */
+fun formatNumber(cm: Float, unit: LengthUnit): String = unit.fromCm(cm).roundToInt().toString()
+
 /**
  * The number alone, as it goes back into a text field: whole centimetres, inches to one
- * decimal ("34.5", "35").
+ * decimal ("34.5", "35"). Editing a field must never round the user's own measurement.
  */
-fun formatNumber(cm: Float, unit: LengthUnit): String = when (unit) {
+fun formatFieldNumber(cm: Float, unit: LengthUnit): String = when (unit) {
     LengthUnit.CM -> cm.roundToInt().toString()
     LengthUnit.INCH -> {
         val tenths = (unit.fromCm(cm) * 10f).roundToInt()
@@ -99,16 +102,19 @@ fun formatNumber(cm: Float, unit: LengthUnit): String = when (unit) {
 fun parseUsableLength(text: String, unit: LengthUnit): Float? =
     parseLength(text, unit)?.takeIf { it in Dimensions.MIN_CM..Dimensions.MAX_CM }
 
-/** "220 cm", "86.6 in". */
+/** "220 cm", "87 in". */
 fun formatLength(cm: Float, unit: LengthUnit): String = "${formatNumber(cm, unit)} ${unit.symbol}"
 
 /**
- * A door margin, without its sign: like [formatLength], except that a gap under one centimetre
- * keeps its tenth. A 78.4 cm object and a 78 cm door read "too big by 0.4 cm", not "by 0 cm".
+ * A door margin, without its sign: like [formatLength], except that a gap under one unit keeps
+ * its tenth. A 78.4 cm object and a 78 cm door read "too big by 0.4 cm", not "by 0 cm"; the same
+ * holds in inches ("0.2 in", never "0 in" next to a cross).
  */
 fun formatMargin(cm: Float, unit: LengthUnit): String {
-    val tenths = (abs(cm) * 10f).roundToInt()
-    return if (unit == LengthUnit.CM && tenths in 1..9) "0.$tenths ${unit.symbol}" else formatLength(abs(cm), unit)
+    val tenths = (abs(unit.fromCm(cm)) * 10f).roundToInt()
+    // An object too big by any amount reads at least "0.1": a cross never sits next to "0".
+    val shown = if (cm < 0f) tenths.coerceAtLeast(1) else tenths
+    return if (shown in 1..9) "0.$shown ${unit.symbol}" else formatLength(abs(cm), unit)
 }
 
 /** "220 × 95 × 85 cm" — width × depth × height. */

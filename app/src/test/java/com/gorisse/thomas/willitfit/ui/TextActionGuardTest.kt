@@ -125,7 +125,8 @@ private object TextActionGuard {
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(labels.getValue(entry), color = MaterialTheme.colorScheme.onSurface)
-                    Text(stringResource(entry.provenanceLabel()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!entry.generic) Text(stringResource(entry.provenanceLabel()),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         """),
