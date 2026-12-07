@@ -1,3 +1,5 @@
-Een link die je toegestuurd krijgt, opent nu direct in de app als die al openstaat: geen geflikker meer, en Terug loopt niet meer elke eerder geopende controle langs.
-Het breedtelabel in 3D blijft in zijn geheel voor het object.
-Antwoorden voor de gang geven aan wat blokkeert: het plafond of de breedte.
+Elk scherm noemt je doorgangen hetzelfde: deur, gang, trap, lift en kofferbak. De knop op het startscherm noemt ze alle vijf.
+In inches staan maten in hele inches, zoals de typische waarden. Het antwoord zelf verandert niet.
+Bedden heten naar hun maat: tweepersoonsbed, groot tweepersoonsbed.
+Alleen de hoofdactie van elk scherm is oranje.
+Kofferbakvoorbeelden tonen hun volledige naam, zo nodig op twee regels.

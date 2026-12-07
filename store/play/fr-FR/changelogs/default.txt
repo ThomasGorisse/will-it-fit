@@ -1,3 +1,5 @@
-Un lien reçu s'ouvre directement dans l'app quand elle est déjà ouverte : plus de clignement, et Retour ne repasse plus par chaque vérification ouverte avant.
-L'étiquette de largeur en 3D reste entière, devant l'objet.
-Le couloir dit ce qui bloque : le plafond ou la largeur.
+Chaque écran nomme vos passages de la même façon : porte, couloir, escalier, ascenseur et coffre. Le bouton de l'accueil cite les cinq.
+En pouces, les tailles s'affichent en pouces entiers, comme les valeurs typiques. La réponse elle-même ne change pas.
+Les lits se nomment par leur taille : Lit double, Grand lit double.
+Seule l'action principale de chaque écran est en orange.
+Les modèles de coffre affichent leur nom en entier, sur deux lignes s'il le faut.

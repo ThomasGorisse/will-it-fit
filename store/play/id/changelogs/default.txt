@@ -1,3 +1,5 @@
-Tautan yang dikirimkan kepada Anda kini langsung terbuka di aplikasi saat aplikasi sudah terbuka: tanpa berkedip, dan Kembali tidak lagi melewati setiap pengecekan yang dibuka sebelumnya.
-Label lebar di 3D tetap utuh di depan objek.
-Jawaban lorong menyebutkan apa yang menghalangi: langit-langit atau lebarnya.
+Setiap layar menyebut jalur Anda dengan cara yang sama: pintu, lorong, tangga, lift, dan bagasi mobil. Tombol di beranda menyebut kelimanya.
+Dalam inci, ukuran ditampilkan dalam inci bulat, seperti nilai tipikal. Jawabannya sendiri tidak berubah.
+Preset tempat tidur dinamai menurut ukurannya: tempat tidur ganda, tempat tidur ganda besar.
+Hanya tindakan utama di setiap layar yang berwarna oranye.
+Preset bagasi mobil menampilkan nama lengkapnya, dalam dua baris bila perlu.

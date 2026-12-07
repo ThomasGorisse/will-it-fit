@@ -1,3 +1,5 @@
-Um link que alguém enviou agora abre direto no app quando ele já está aberto: sem piscar, e Voltar não passa mais por cada verificação aberta antes.
-A etiqueta de largura em 3D fica inteira na frente do objeto.
-As respostas do corredor dizem o que bloqueia: o teto ou a largura.
+Cada tela chama suas passagens do mesmo jeito: porta, corredor, escada, elevador e porta-malas. O botão da tela inicial cita as cinco.
+Em polegadas, as medidas aparecem em polegadas inteiras, como os valores típicos. A resposta não muda.
+As camas têm o nome do tamanho: Cama de casal, Cama de casal grande.
+Só a ação principal de cada tela fica em laranja.
+Os modelos de porta-malas mostram o nome completo, em duas linhas se preciso.

@@ -1,3 +1,5 @@
-Un enlace que te enviaron ahora se abre directamente en la app cuando ya está abierta: sin parpadeos, y Atrás ya no recorre cada verificación abierta antes.
-La etiqueta de ancho en 3D se mantiene completa frente al objeto.
-Las respuestas del pasillo indican qué lo bloquea: el techo o el ancho.
+Cada pantalla llama igual a tus pasos: puerta, pasillo, escalera, ascensor y maletero. El botón de inicio nombra los cinco.
+En pulgadas, las medidas se muestran en pulgadas enteras, como los valores típicos. La respuesta no cambia.
+Las camas se nombran por su tamaño: Cama doble, Cama doble grande.
+Solo la acción principal de cada pantalla va en naranja.
+Los modelos de maletero muestran su nombre completo, en dos líneas si hace falta.

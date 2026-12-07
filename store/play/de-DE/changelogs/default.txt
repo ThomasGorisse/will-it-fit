@@ -1,3 +1,5 @@
-Ein Link, den du erhalten hast, öffnet sich jetzt direkt in der App, wenn sie bereits geöffnet ist: kein Flackern mehr, und Zurück geht nicht mehr jede zuvor geöffnete Prüfung durch.
-Die Breitenbeschriftung in 3D bleibt vollständig vor dem Objekt.
-Im Flur-Ergebnis steht, was blockiert: die Decke oder die Breite.
+Jeder Bildschirm benennt Ihre Durchgänge gleich: Tür, Flur, Treppe, Aufzug und Kofferraum. Die Schaltfläche auf der Startseite nennt alle fünf.
+In Zoll werden Maße in ganzen Zoll angezeigt, wie die typischen Werte. Die Antwort selbst bleibt gleich.
+Betten heißen nach ihrer Größe: Doppelbett, Großes Doppelbett.
+Nur die Hauptaktion jedes Bildschirms ist orange.
+Kofferraum-Vorlagen zeigen ihren vollen Namen, bei Bedarf auf zwei Zeilen.
