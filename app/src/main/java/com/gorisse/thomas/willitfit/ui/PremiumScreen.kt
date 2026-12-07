@@ -311,7 +311,6 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                         Triple("HALL", R.string.space_hall, R.drawable.space_hall),
                         Triple("BOOT", R.string.space_boot, R.drawable.space_boot),
                         Triple("LIFT", R.string.space_lift, R.drawable.space_lift),
-                        Triple("STAIRS", R.string.space_stairs, null),
                     ).chunked(2).forEach { row ->
                         // Both cards of a row as tall as the taller, should a label wrap.
                         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -321,6 +320,10 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                                 }
                             }
                         }
+                    }
+                    // Stairs has no miniature yet: a compact band keeps all five choices whole above Continue.
+                    SpaceBand(stringResource(R.string.space_stairs), "STAIRS" in spaces) {
+                        onSpaces(if ("STAIRS" in spaces) spaces - "STAIRS" else spaces + "STAIRS")
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -341,7 +344,7 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
  * one only icons in empty cards.
  */
 @Composable
-private fun SpaceCard(label: String, @DrawableRes picture: Int?, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun SpaceCard(label: String, @DrawableRes picture: Int, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val studio = StudioTheme.colors
     Card(onClick = onClick, modifier = modifier.semantics { selected = chosen; role = Role.Checkbox },
         shape = RoundedCornerShape(16.dp),
@@ -349,15 +352,29 @@ private fun SpaceCard(label: String, @DrawableRes picture: Int?, chosen: Boolean
         border = if (chosen) studio.selectedBorder else BorderStroke(2.dp, Color.Transparent)) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-                if (picture != null) Image(painterResource(picture), null, contentScale = ContentScale.Fit,
+                Image(painterResource(picture), null, contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).padding(8.dp))
-                else Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).padding(8.dp), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Stairs, null, modifier = Modifier.size(64.dp))
-                }
                 Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
             }
             Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,
                 Modifier.align(Alignment.TopEnd).padding(12.dp).size(24.dp),
+                tint = if (chosen) studio.inverseOnSurface else studio.textSecondary)
+        }
+    }
+}
+
+/** The same choice as [SpaceCard], as a compact band for a passage without a miniature. */
+@Composable
+private fun SpaceBand(label: String, chosen: Boolean, onClick: () -> Unit) {
+    val studio = StudioTheme.colors
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).semantics { selected = chosen; role = Role.Checkbox },
+        shape = RoundedCornerShape(16.dp),
+        colors = studioSelectionCardColors(chosen, unselectedContainer = studio.surfaceHigh),
+        border = if (chosen) studio.selectedBorder else BorderStroke(2.dp, Color.Transparent)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Stairs, null, Modifier.size(32.dp))
+            Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(horizontal = 16.dp))
+            Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null, Modifier.size(24.dp),
                 tint = if (chosen) studio.inverseOnSurface else studio.textSecondary)
         }
     }

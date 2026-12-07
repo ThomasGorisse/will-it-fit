@@ -39,7 +39,8 @@ class VocabularyTest {
         val consumers = listOf("DoorScreen", "PremiumScreen", "MyHomeScreen", "ListingSheet")
         consumers.forEach { file -> keys.forEach { assertTrue("$file: $it", source(file).contains("R.string.$it")) } }
         val onboarding = source("PremiumScreen")
-        assertTrue(onboarding.contains("Triple(\"STAIRS\", R.string.space_stairs, null)"))
+        // The fifth passage is offered too, as a compact band until it has its miniature.
+        assertTrue(onboarding.contains("SpaceBand(stringResource(R.string.space_stairs)"))
     }
 
     @Test fun homeQuestionNamesEachPassageExactlyOnce() {
