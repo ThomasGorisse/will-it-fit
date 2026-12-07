@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Stairs
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.TurnRight
 import androidx.compose.material3.Card
@@ -307,9 +308,10 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                 } else {
                     listOf(
                         Triple("DOOR", R.string.space_door, R.drawable.space_door),
-                        Triple("HALL", R.string.onboarding_hall, R.drawable.space_hall),
+                        Triple("HALL", R.string.space_hall, R.drawable.space_hall),
                         Triple("BOOT", R.string.space_boot, R.drawable.space_boot),
                         Triple("LIFT", R.string.space_lift, R.drawable.space_lift),
+                        Triple("STAIRS", R.string.space_stairs, null),
                     ).chunked(2).forEach { row ->
                         // Both cards of a row as tall as the taller, should a label wrap.
                         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -339,7 +341,7 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
  * one only icons in empty cards.
  */
 @Composable
-private fun SpaceCard(label: String, @DrawableRes picture: Int, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun SpaceCard(label: String, @DrawableRes picture: Int?, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val studio = StudioTheme.colors
     Card(onClick = onClick, modifier = modifier.semantics { selected = chosen; role = Role.Checkbox },
         shape = RoundedCornerShape(16.dp),
@@ -347,8 +349,11 @@ private fun SpaceCard(label: String, @DrawableRes picture: Int, chosen: Boolean,
         border = if (chosen) studio.selectedBorder else BorderStroke(2.dp, Color.Transparent)) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-                Image(painterResource(picture), null, contentScale = ContentScale.Fit,
+                if (picture != null) Image(painterResource(picture), null, contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).padding(8.dp))
+                else Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).padding(8.dp), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Stairs, null, modifier = Modifier.size(64.dp))
+                }
                 Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
             }
             Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,

@@ -80,17 +80,8 @@ fun parseLength(text: String, unit: LengthUnit): Float? {
     return writtenUnit.toCm(value)
 }
 
-/**
- * The number alone, as it goes back into a text field: whole centimetres, inches to one
- * decimal ("34.5", "35").
- */
-fun formatNumber(cm: Float, unit: LengthUnit): String = when (unit) {
-    LengthUnit.CM -> cm.roundToInt().toString()
-    LengthUnit.INCH -> {
-        val tenths = (unit.fromCm(cm) * 10f).roundToInt()
-        if (tenths % 10 == 0) (tenths / 10).toString() else "${tenths / 10}.${abs(tenths % 10)}"
-    }
-}
+/** Display whole units only; the stored centimetres and verdict calculations stay unchanged. */
+fun formatNumber(cm: Float, unit: LengthUnit): String = unit.fromCm(cm).roundToInt().toString()
 
 /**
  * A length a field can take: [parseLength], within [Dimensions.MIN_CM]..[Dimensions.MAX_CM].
@@ -99,7 +90,7 @@ fun formatNumber(cm: Float, unit: LengthUnit): String = when (unit) {
 fun parseUsableLength(text: String, unit: LengthUnit): Float? =
     parseLength(text, unit)?.takeIf { it in Dimensions.MIN_CM..Dimensions.MAX_CM }
 
-/** "220 cm", "86.6 in". */
+/** "220 cm", "87 in". */
 fun formatLength(cm: Float, unit: LengthUnit): String = "${formatNumber(cm, unit)} ${unit.symbol}"
 
 /**

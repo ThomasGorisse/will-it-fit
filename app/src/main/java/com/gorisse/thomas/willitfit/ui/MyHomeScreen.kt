@@ -119,9 +119,9 @@ fun MyHomeScreen(
     val shareLabel = stringResource(R.string.home_my_share)
     val checklist = movingDayChecklist(
         rows, unit,
-        stringResource(R.string.home_my_share_door),
-        stringResource(R.string.home_my_share_turn),
-        stringResource(R.string.home_my_share_car),
+        stringResource(R.string.space_door),
+        stringResource(R.string.space_hall),
+        stringResource(R.string.space_boot),
         bootTyped = typed.boot, lift = stringResource(R.string.space_lift), stairs = stringResource(R.string.space_stairs),
     )
     var editingName by rememberSaveable { mutableStateOf<String?>(null) }

@@ -45,9 +45,9 @@ class DimensionsTest {
     }
 
     @Test
-    fun `formats whole centimetres and inches to one decimal`() {
+    fun `formats whole centimetres and whole inches`() {
         assertEquals("220 cm", formatLength(219.6f, LengthUnit.CM))
-        assertEquals("86.6 in", formatLength(220f, LengthUnit.INCH))
+        assertEquals("87 in", formatLength(220f, LengthUnit.INCH))
         assertEquals("35 in", formatLength(88.9f, LengthUnit.INCH))
         assertEquals("220 × 95 × 85 cm", formatDimensions(Preset.SOFA_3.dimensions, LengthUnit.CM))
     }
@@ -78,7 +78,7 @@ class DimensionsTest {
         assertEquals("0 cm", formatMargin(0.04f, LengthUnit.CM))
         assertEquals("1 cm", formatMargin(0.96f, LengthUnit.CM))
         assertEquals("12 cm", formatMargin(-12.3f, LengthUnit.CM))
-        assertEquals("0.2 in", formatMargin(0.4f, LengthUnit.INCH))
+        assertEquals("0 in", formatMargin(0.4f, LengthUnit.INCH))
         // The 78.4 cm object at a 78 cm door: the margin no longer reads "0 cm".
         val verdict = checkDoor(Dimensions(78.4f, 80f, 210f), Door(78f, 200f))
         assertFalse(verdict.fits)
