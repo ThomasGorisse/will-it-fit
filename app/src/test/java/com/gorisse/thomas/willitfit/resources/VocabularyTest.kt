@@ -75,8 +75,13 @@ class VocabularyTest {
         assertEquals("3 in", formatMargin(-8f, LengthUnit.INCH))
         (-1000..1000).forEach { n ->
             assertTrue(formatNumber(n / 10f, LengthUnit.INCH).matches(Regex("-?\\d+")))
-            assertTrue(formatMargin(n / 10f, LengthUnit.INCH).matches(Regex("\\d+ in")))
+            // A gap under one inch keeps its tenth, so a cross never sits next to "0 in".
+            assertTrue(formatMargin(n / 10f, LengthUnit.INCH).matches(Regex("(\\d+|0\\.[1-9]) in")))
         }
+        assertEquals("0.2 in", formatMargin(-0.4f, LengthUnit.INCH))
+        // A field gets the user's own number back, to the tenth: editing never rounds a measurement.
+        assertEquals("34.5", formatFieldNumber(87.63f, LengthUnit.INCH))
+        assertEquals(87.63f, parseLength(formatFieldNumber(87.63f, LengthUnit.INCH), LengthUnit.INCH)!!, 0.01f)
         assertEquals(before, checkDoor(dimensions, Door(80f, 204f)))
         assertEquals(220f, dimensions.widthCm, 0f)
         assertEquals(87.63f, parseLength("34.5", LengthUnit.INCH)!!, 0.001f)

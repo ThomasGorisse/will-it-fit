@@ -84,6 +84,18 @@ fun parseLength(text: String, unit: LengthUnit): Float? {
 fun formatNumber(cm: Float, unit: LengthUnit): String = unit.fromCm(cm).roundToInt().toString()
 
 /**
+ * The number alone, as it goes back into a text field: whole centimetres, inches to one
+ * decimal ("34.5", "35"). Editing a field must never round the user's own measurement.
+ */
+fun formatFieldNumber(cm: Float, unit: LengthUnit): String = when (unit) {
+    LengthUnit.CM -> cm.roundToInt().toString()
+    LengthUnit.INCH -> {
+        val tenths = (unit.fromCm(cm) * 10f).roundToInt()
+        if (tenths % 10 == 0) (tenths / 10).toString() else "${tenths / 10}.${abs(tenths % 10)}"
+    }
+}
+
+/**
  * A length a field can take: [parseLength], within [Dimensions.MIN_CM]..[Dimensions.MAX_CM].
  * "0.1" or "5000" parse, but no object or door has that size: the field shows them as errors.
  */
@@ -94,12 +106,13 @@ fun parseUsableLength(text: String, unit: LengthUnit): Float? =
 fun formatLength(cm: Float, unit: LengthUnit): String = "${formatNumber(cm, unit)} ${unit.symbol}"
 
 /**
- * A door margin, without its sign: like [formatLength], except that a gap under one centimetre
- * keeps its tenth. A 78.4 cm object and a 78 cm door read "too big by 0.4 cm", not "by 0 cm".
+ * A door margin, without its sign: like [formatLength], except that a gap under one unit keeps
+ * its tenth. A 78.4 cm object and a 78 cm door read "too big by 0.4 cm", not "by 0 cm"; the same
+ * holds in inches ("0.2 in", never "0 in" next to a cross).
  */
 fun formatMargin(cm: Float, unit: LengthUnit): String {
-    val tenths = (abs(cm) * 10f).roundToInt()
-    return if (unit == LengthUnit.CM && tenths in 1..9) "0.$tenths ${unit.symbol}" else formatLength(abs(cm), unit)
+    val tenths = (abs(unit.fromCm(cm)) * 10f).roundToInt()
+    return if (tenths in 1..9) "0.$tenths ${unit.symbol}" else formatLength(abs(cm), unit)
 }
 
 /** "220 × 95 × 85 cm" — width × depth × height. */
