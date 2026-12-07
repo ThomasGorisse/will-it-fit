@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,7 +34,6 @@ import io.github.sceneview.math.Direction
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Size
-import io.github.sceneview.rememberCameraManipulator
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberEnvironment
 import io.github.sceneview.rememberEnvironmentLoader
@@ -44,7 +42,6 @@ import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
-import kotlinx.coroutines.delay
 import kotlin.math.max
 
 /**
@@ -118,10 +115,19 @@ fun DoorScene(
     val visibleAspect = if (viewSize.width > 0 && viewSize.height > 0) {
         viewSize.width / (viewSize.height - coveredPx).coerceAtLeast(viewSize.height * 0.1f)
     } else 0.6f
-    var aspect by remember { mutableFloatStateOf(visibleAspect) }
-    LaunchedEffect(visibleAspect) { delay(180); aspect = visibleAspect }
+    val aspect = visibleAspect
     val view = doorView(dw = dw, dh = dh, across = across, up = up, along = along, aspect = aspect)
-    val manipulator = rememberCameraManipulator(orbitHomePosition = view.eye, targetPosition = view.target)
+    val halfW = max(dw / 2f + 0.06f, across / 2f)
+    val top = max(dh + 0.06f, up)
+    val back = -(WALL_THICKNESS / 2f + 0.015f)
+    val front = along + START_GAP
+    val manipulator = rememberStageCamera(
+        view.eye, view.target,
+        radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
+        focus = Position(0f, up / 2f, z),
+        bounds = Aabb(Position(0f, top / 2f, (front + back) / 2f), Position(halfW, top / 2f, (front - back) / 2f)),
+        aspect = aspect,
+    )
     // The 3D room's light: the sky's ambient, a low sun from the front right that throws the
     // object's shadow onto the floor, warm in the evening. With one flat white light the wall read
     // as a plain brown board and the bed as a beige box.
@@ -148,6 +154,8 @@ fun DoorScene(
             autoCenterContent = false,
             contentPadding = contentPadding,
             cameraManipulator = manipulator,
+            onGestureListener = stageGestures(manipulator),
+            onTouchEvent = { e, hit -> manipulator.touch(e, hit); false },
             environmentLoader = environmentLoader,
             environment = environment,
             mainLightNode = sun,

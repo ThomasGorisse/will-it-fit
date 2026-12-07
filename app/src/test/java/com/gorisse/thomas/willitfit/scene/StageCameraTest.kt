@@ -1,0 +1,63 @@
+package com.gorisse.thomas.willitfit.scene
+
+import dev.romainguy.kotlin.math.cross
+import dev.romainguy.kotlin.math.length
+import io.github.sceneview.math.Position
+import org.junit.Assert.*
+import org.junit.Test
+
+class StageCameraTest {
+    private val home = StagePose(Position(2f, 3f, 8f), Position(0f, 1f, 0f))
+    @Test fun `return from behind orbits outside the object instead of crossing it`() {
+        val back = StagePose(Position(0f, 0f, -4f), Position(0f))
+        val front = StagePose(Position(0f, 0f, 4f), Position(0f))
+        for (i in 0..20) {
+            assertEquals(4f, length(interpolateStagePose(back, front, i / 20f).eye), 0.0001f)
+        }
+        assertEquals(back, interpolateStagePose(back, front, 0f))
+        assertEquals(front, interpolateStagePose(back, front, 1f))
+    }
+    @Test fun `home double tap halves distance along the hit ray`() {
+        val hit = Position(0f, 2f, 1f)
+        val next = doubleTapFraming(home.eye, home, home.target, hit, 1f)
+        assertEquals(hit, next.target)
+        assertEquals(length(home.eye - hit) * 0.5f, length(next.eye - hit), 0.0001f)
+        assertTrue(length(cross(home.eye - hit, next.eye - hit)) < 0.0001f)
+    }
+    @Test fun `manual zoom in or out returns to original angle and framing`() {
+        for (factor in listOf(0.5f, 0.89f, 1.11f, 2f)) {
+            assertEquals(home, doubleTapFraming(home.target + (home.eye - home.target) * factor, home, home.target, null, 1f))
+        }
+    }
+    @Test fun `near home and empty space zooms toward centre outside the sphere`() {
+        val next = doubleTapFraming(home.target + (home.eye - home.target) * 1.05f, home, home.target, null, 6f)
+        assertEquals(home.target, next.target)
+        assertTrue(length(next.eye - next.target) > 6f)
+    }
+    @Test fun `a hit immediately in front of camera never crosses its surface`() {
+        val hit = home.eye - Position(0f, 0f, 0.01f)
+        val next = doubleTapFraming(home.eye, home, home.target, hit, 2f)
+        assertEquals(home.eye, next.eye)
+    }
+    @Test fun `empty space focuses the furniture rather than the surrounding scene`() {
+        val centre = Position(1f, 0.5f, 2f)
+        val next = doubleTapFraming(home.eye, home, home.target, null, 1f, centre)
+        assertEquals(centre, next.target)
+    }
+    @Test fun `a wide object is fitted at the users chosen angle`() {
+        val bounds = io.github.sceneview.Aabb(Position(0f, 2f, 0f), Position(3f, 1f, 0.5f))
+        val camera = Position(0.1f, 3f, -5f)
+        val next = reframeKeepingAngle(camera, bounds.center, home, bounds, 0.5f)
+        assertEquals(bounds.center, next.target)
+        assertTrue(length(cross(camera - bounds.center, next.eye - next.target)) < 0.0001f)
+        assertTrue(length(next.eye - next.target) > 3f)
+    }
+    @Test fun `dimension and viewport changes preserve the users orbit direction`() {
+        val pivot = Position(1f, 2f, 3f)
+        val camera = Position(-4f, 5f, 1f)
+        val next = reframeKeepingAngle(camera, pivot, home)
+        assertEquals(home.target, next.target)
+        assertEquals(length(home.eye - home.target), length(next.eye - next.target), 0.0001f)
+        assertTrue(length(cross(camera - pivot, next.eye - next.target)) < 0.0001f)
+    }
+}

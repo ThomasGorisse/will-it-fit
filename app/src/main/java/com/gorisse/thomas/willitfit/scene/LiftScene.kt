@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,7 +27,6 @@ import io.github.sceneview.math.Direction
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Size
-import io.github.sceneview.rememberCameraManipulator
 import io.github.sceneview.rememberEnvironment
 import io.github.sceneview.rememberEnvironmentLoader
 import io.github.sceneview.rememberEngine
@@ -37,7 +35,6 @@ import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
-import kotlinx.coroutines.delay
 
 /** Open cabin, seen from the landing; the roof is omitted so the carry remains visible. */
 @Composable
@@ -77,16 +74,18 @@ fun LiftScene(
     val visibleAspect = if (viewSize.width > 0 && viewSize.height > 0) {
         viewSize.width / (viewSize.height - coveredPx).coerceAtLeast(viewSize.height * 0.1f)
     } else 0.6f
-    var aspect by remember { mutableFloatStateOf(visibleAspect) }
-    LaunchedEffect(visibleAspect) { delay(180); aspect = visibleAspect }
+    val aspect = visibleAspect
     val view = fitCameraToBounds(
         bounds, direction = VIEW_DIRECTION,
         verticalFovDegrees = verticalFovDegreesForFocalLength(DEFAULT_FOCAL_LENGTH_MM),
         aspect = aspect.toDouble(), widthFill = 0.88f, heightFill = 0.78f,
     )
-    val manipulator = rememberCameraManipulator(
-        orbitHomePosition = view?.eye ?: Position(2f, 2f, 3f),
-        targetPosition = view?.target ?: bounds.center,
+    val manipulator = rememberStageCamera(
+        eye = view?.eye ?: Position(2f, 2f, 3f),
+        target = view?.target ?: bounds.center,
+        radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
+        bounds = bounds, aspect = aspect,
+        focus = Position(0f, up / 2f, if (verdict.fits) -d / 2f else outsideZ),
     )
     val environmentLoader = rememberEnvironmentLoader(engine)
     // Opaque like the door's scene: a transparent SceneView is drawn above the Compose sheet, and
@@ -109,6 +108,8 @@ fun LiftScene(
             onFrame = onFrame,
             engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
             autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
+            onGestureListener = stageGestures(manipulator),
+            onTouchEvent = { e, hit -> manipulator.touch(e, hit); false },
             mainLightNode = sun,
             fillLightNode = rememberFillLightNode(engine) {
                 intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY

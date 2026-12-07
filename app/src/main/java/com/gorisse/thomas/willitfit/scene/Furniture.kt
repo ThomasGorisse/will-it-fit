@@ -197,6 +197,7 @@ private fun SceneScope.SilhouetteFurniture(
     LaunchedEffect(Unit) { onShown() }
     val base = baseSize(shape, dims)
     Node(
+        apply = { name = "stage-object" },
         scale = Scale(
             dims.widthCm / 100f / base.x,
             dims.heightCm / 100f / base.y,
@@ -330,6 +331,7 @@ private fun SceneScope.ModelFurniture(
         }
     }
     Node(
+        apply = { name = "stage-object" },
         scale = Scale(dims.widthCm / 100f / bw, dims.heightCm / 100f / bh, dims.depthCm / 100f / bd),
     ) {
         ModelNode(
