@@ -1,0 +1,149 @@
+import SwiftUI
+import WillItFitCore
+import WillItFitAppModel
+
+struct MyHomeView: View {
+  @Environment(AppState.self) private var state
+  @State private var name = ""
+  @State private var editing: String?
+  @State private var renamed = ""
+  @State private var sharing = false
+  private var rows: [(Thing, MovingDayRow)] {
+    orderMovingDay(state.home.things.map { ($0, movingDay($0.dims, state.home.home(for: state.check))) }, bootTyped: false)
+  }
+  private var proposedName: String { MyThings.cleanName(name).isEmpty ? state.check.name : name }
+  private var canAdd: Bool {
+    state.home.things.count < MyThings.max && state.check.object?.isValid == true && MyThings.canName(state.home.things, proposedName)
+  }
+  private var checklist: String {
+    movingDayChecklist(rows, unit: state.check.unit, door: Space.door.label, turn: Space.hall.label,
+      car: Space.boot.label, bootTyped: false, lift: Space.lift.label)
+  }
+  var body: some View {
+    Page {
+      spaces
+      movingDayList
+      addThing
+    }
+    .navigationTitle("My home").navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      if !state.home.things.isEmpty {
+        ToolbarItem(placement: .topBarTrailing) {
+          Button { sharing = true } label: { Image(systemName: "square.and.arrow.up") }
+            .accessibilityLabel("Share moving day").accessibilityIdentifier("shareMovingDay")
+        }
+      }
+    }
+    .sheet(isPresented: $sharing) { ActivitySheet(items: [checklist]) }
+    .alert("Rename or delete", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
+      TextField("Object name", text: $renamed)
+      Button("Rename") {
+        if let editing { state.home.replace(MyThings.rename(state.home.things, oldName: editing, name: renamed)) }
+        editing = nil
+      }.disabled(!MyThings.canName(state.home.things, renamed, exceptName: editing))
+      Button("Delete", role: .destructive) {
+        if let editing { state.home.replace(MyThings.remove(state.home.things, name: editing)) }
+        editing = nil
+      }
+      Button("Cancel", role: .cancel) { editing = nil }
+    } message: {
+      if !MyThings.cleanName(renamed).isEmpty && !MyThings.canName(state.home.things, renamed, exceptName: editing) {
+        Text("You already have a thing with this name.")
+      }
+    }
+    #if DEBUG
+    .onAppear { if Demo.arguments["-demoShare"] == "1" { sharing = true } }
+    #endif
+  }
+  private var spaces: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Eyebrow(text: "Your spaces")
+      ForEach([Space.door, .hall, .lift, .boot], id: \.self) { space in
+        Button {
+          state.check.space = space; state.path.append(.check)
+        } label: {
+          HStack {
+            VStack(alignment: .leading, spacing: 4) {
+              Text(space.label).font(.headline)
+              Text(sizes(space)).font(.subheadline).monospacedDigit()
+              if !state.home.measured.contains(space) {
+                Text("Typical, not measured").font(.caption).foregroundStyle(Ink.muted)
+              }
+            }
+            Spacer()
+            Image(systemName: "chevron.right").font(.caption)
+          }.foregroundStyle(Ink.foreground).padding(.vertical, 4)
+        }.buttonStyle(.plain)
+      }
+    }
+  }
+  private var movingDayList: some View {
+    let rows = self.rows
+    return VStack(alignment: .leading, spacing: 16) {
+      Eyebrow(text: "Moving day")
+      if rows.isEmpty {
+        Text("Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift and the car boot.")
+          .foregroundStyle(Ink.muted).accessibilityIdentifier("emptyHome")
+      } else {
+        Text("Into your home: \(rows.filter { $0.1.getsIn }.count) of \(rows.count)").font(.headline)
+        ForEach(rows, id: \.0.name) { thing, row in
+          Button { editing = thing.name; renamed = thing.name } label: {
+            VStack(alignment: .leading, spacing: 6) {
+              HStack {
+                Text(thing.name).font(.headline)
+                Spacer()
+                Image(systemName: "pencil").accessibilityLabel("Rename or delete")
+              }
+              Text(formatDimensions(thing.dims, state.check.unit)).font(.subheadline).foregroundStyle(Ink.muted)
+              let verdict = homeVerdict(row, bootTyped: false)
+              if let blocked = verdict.blockedAt {
+                if blocked.1.liftLimit == .entry {
+                  Label("Check the lift entrance.", systemImage: "questionmark.circle")
+                    .foregroundStyle(Ink.verdict(.checkEntry))
+                } else {
+                  Label { Text("Blocked at \(blocked.0.label)") } icon: { Image(systemName: "xmark.circle") }
+                    .foregroundStyle(Ink.verdict(.fails))
+                }
+              } else {
+                Label(verdict.tight ? String(localized: "A tight fit.") : String(localized: "It fits."), systemImage: verdict.tight ? "exclamationmark.circle" : "checkmark.circle")
+                  .foregroundStyle(Ink.verdict(verdict.tight ? .tight : .fits))
+              }
+            }.foregroundStyle(Ink.foreground).padding(16)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .background(Ink.surface, in: RoundedRectangle(cornerRadius: 16))
+          }.buttonStyle(.plain)
+        }
+      }
+    }
+  }
+  private var addThing: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if let object = state.check.object {
+        Text("Keep this object (\(formatDimensions(object, state.check.unit))) for moving day").font(.subheadline)
+      }
+      TextField("Object name", text: $name).textFieldStyle(.roundedBorder).accessibilityIdentifier("thingName")
+      if !MyThings.canName(state.home.things, proposedName) {
+        Text("You already have a thing with this name.").font(.footnote)
+      }
+      if state.home.things.count >= MyThings.max { Text("Your list is full (30 objects).").font(.footnote) }
+      Button("Keep") {
+        if let dims = state.check.object {
+          state.home.replace(MyThings.add(state.home.things, Thing(name: proposedName, dims: dims)))
+          name = ""
+        }
+      }.buttonStyle(PrimaryAction()).disabled(!canAdd).accessibilityIdentifier("addThing")
+      Text("On this device only.").font(.footnote).foregroundStyle(Ink.muted)
+    }
+  }
+  private func sizes(_ space: Space) -> String {
+    let home = state.home.home(for: state.check), u = state.check.unit
+    switch space {
+    case .door: return "\(formatNumber(home.door.widthCm, u)) × \(formatLength(home.door.heightCm, u))"
+    case .hall: return String(localized: "\(formatLength(home.hall.widthCm, u)) wide, \(formatLength(home.hall.turnWidthCm, u)) after the turn")
+    case .lift:
+      let fields: [MeasureField] = [.liftWidth, .liftDepth, .liftHeight]
+      return fields.compactMap { state.check.inputs[$0]?.cm }.map { formatNumber($0, u) }.joined(separator: " × ") + " \(u.symbol)"
+    case .boot: return String(localized: "Opening \(formatNumber(home.boot.openingWidthCm, u)) × \(formatLength(home.boot.openingHeightCm, u))")
+    }
+  }
+}

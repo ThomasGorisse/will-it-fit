@@ -97,3 +97,29 @@ The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independentl
 projects four box corners for every passing result. Caption fixtures cover all
 six shipped UI locales and all five caption outcomes. Kotlin test counts are
 source counts, not a claim that the Android tests were executed during this sprint.
+
+## My home (iOS)
+
+`MyThings` ports the cleaning, limit, case-insensitive replacement, non-overwriting
+keep, rename, remove and damaged-line storage cases from `MyThingsTest.kt`.
+`HomeVerdictTests` covers entry order, first blocker, tightest space and checklist
+names, dimensions, signs, units, localized labels, optional car/lift and uncertain
+lift entry from `ListingVerdictTest.kt` and `MovingDayShareTest.kt`.
+Listing-name extraction is outside this change: iOS already imports named SellerItem links.
+The shared text ends with the cross-platform Will It Fit landing page rather than
+Android's Play Store URL. Foundation name cleaning counts Swift characters, so
+supplementary Unicode/grapheme truncation is subject to the text-library limit above.
+
+This port uses the four spaces already supported by the Swift core. Stairs remain
+outside the iOS core. Door and hallway defaults are labeled typical until edited;
+only an edited lift participates in moving-day checks. The published car profile
+is labeled typical, and is omitted from the moving-day checklist/verdict until
+an actual measured-boot editor exists on iOS. The existing stable MovingDay grouping
+and separate-car-trip behavior are retained. UserDefaults stores objects and valid
+space dimensions on this device. HomeStoreTests exercises restoration, edits,
+rename/delete and keeping conflicting names through the app state.
+
+Debug capture routes: `-demo myhome-empty`, `-demo myhome`, and
+`-demo myhome -demoShare 1`. They use a separate defaults suite, preserving the
+person's saved list. Generated captures belong in `ios/build/my-home-captures/`
+and are ignored by Git.

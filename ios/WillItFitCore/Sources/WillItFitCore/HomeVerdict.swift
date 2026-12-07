@@ -1,0 +1,29 @@
+public struct HomeVerdict {
+  public let passes: [(Space, Pass)]
+  public var blockedAt: (Space, Pass)? { passes.first { !$0.1.fits } }
+  public var tight: Bool { blockedAt == nil && passes.contains { $0.1.isTight } }
+  public var worst: Space {
+    blockedAt?.0 ?? passes.filter { $0.1.isTight }.min { $0.1.marginCm < $1.1.marginCm }?.0 ?? .door
+  }
+}
+public func homeVerdict(_ row: MovingDayRow, bootTyped: Bool) -> HomeVerdict {
+  var passes: [(Space, Pass)] = [(.door, row.door)]
+  if let lift = row.lift { passes.append((.lift, lift)) }
+  passes.append((.hall, row.hall))
+  if bootTyped { passes.append((.boot, row.boot)) }
+  return HomeVerdict(passes: passes)
+}
+
+public func movingDayChecklist(_ rows: [(Thing, MovingDayRow)], unit: LengthUnit,
+  door: String, turn: String, car: String, bootTyped: Bool, lift: String = "Lift") -> String {
+  func answer(_ name: String, _ pass: Pass) -> String {
+    if !pass.fits && pass.liftLimit == .entry { return "\(name) ?" }
+    return "\(name) \(pass.fits ? "✓" : "✗") \(pass.marginCm < 0 ? "−" : "+")\(formatMargin(pass.marginCm, unit))"
+  }
+  return rows.map { thing, row in
+    var answers = [answer(door, row.door), answer(turn, row.hall)]
+    if let l = row.lift { answers.append(answer(lift, l)) }
+    if bootTyped { answers.append(answer(car, row.boot)) }
+    return "\(thing.name) — \(formatDimensions(thing.dims, unit)) · " + answers.joined(separator: " · ")
+  }.joined(separator: "\n") + "\n\nhttps://thomasgorisse.github.io/willitfit/"
+}

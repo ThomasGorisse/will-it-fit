@@ -19,6 +19,8 @@ struct HomeView: View {
         Text("Door, Hallway, Lift, Car boot. Pick the object.")
           .font(.title3).foregroundStyle(Ink.muted)
       }
+      NavigationLink(value: Route.myHome) { TextAction(title: "My home") }
+        .accessibilityIdentifier("myHome")
       LazyVGrid(columns: columns, spacing: 14) {
         ForEach(Preset.allCases, id: \.self) { preset in
           Button { state.open(preset) } label: { PresetTile(preset: preset, unit: state.check.unit) }
@@ -273,6 +275,9 @@ struct CheckView: View {
 }
 
 struct AnswerView: View {
+  @Environment(AppState.self) private var state
+  @State private var kept = false
+  @State private var full = false
   let answer: FitAnswer
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -282,7 +287,18 @@ struct AnswerView: View {
         Text(verbatim: answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
       }
       Text(verbatim: answer.detail).font(.body).monospacedDigit()
-    }.accessibilityElement(children: .combine)
+      Button {
+        if let object = state.check.object {
+          kept = state.home.keep(name: state.check.name, dims: object)
+          full = !kept
+        }
+      } label: { TextAction(title: kept ? "Kept for moving day" : "Keep for moving day") }
+        .accessibilityIdentifier("keepForMovingDay")
+        .disabled(state.check.object?.isValid != true || MyThings.cleanName(state.check.name).isEmpty)
+        .onChange(of: state.check.object) { _, _ in kept = false }
+        .onChange(of: state.check.name) { _, _ in kept = false }
+      if full { Text("Your list is full (30 objects).").font(.footnote) }
+    }
   }
 }
 

@@ -19,6 +19,22 @@ enum Demo {
     if parts.count > 1, let preset = Preset.byId(parts[1]) { state.check.select(preset); state.check.name = preset.label }
     if parts.count > 2, let car = BootPreset(rawValue: parts[2]) { state.check.car = car }
     switch parts.first {
+    case "myhome", "myhome-empty":
+      // Isolated capture data; never writes the person's standard defaults.
+      let defaults = UserDefaults(suiteName: "my-home-captures")!
+      defaults.removePersistentDomain(forName: "my-home-captures")
+      state.home = HomeStore(defaults: defaults)
+      state.check = .init(unit: .cm)
+      defaults.removePersistentDomain(forName: "my-home-captures")
+      state.home = HomeStore(defaults: defaults)
+      if parts.first == "myhome" {
+        state.check.setCm(.doorWidth, 80)
+        state.home.replace([
+          Thing(name: "Grandma’s sofa", dims: Dimensions(widthCm: 220, depthCm: 95, heightCm: 85)),
+          Thing(name: "Moving box", dims: Dimensions(widthCm: 40, depthCm: 30, heightCm: 20)),
+          Thing(name: "Bedside table", dims: Dimensions(widthCm: 45, depthCm: 40, heightCm: 55))])
+      }
+      state.path = [.myHome]
     case "door": state.check.space = .door; state.path = [.check]
     case "boot": state.check.space = .boot; state.path = [.check]
     case "hall": state.check.space = .hall; state.path = [.check]
