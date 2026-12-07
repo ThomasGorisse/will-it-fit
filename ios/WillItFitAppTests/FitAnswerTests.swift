@@ -34,8 +34,8 @@ final class FitAnswerTests: XCTestCase {
   func testWardrobeIsTooLongForAnOctaviaBoot() throws {
     let answer = try XCTUnwrap(model(.wardrobe, .boot, car: .octavia).answer())
     XCTAssertEqual(answer.tone, .fails)
-    XCTAssertEqual(answer.headline, "No, it won’t fit in the boot")
-    XCTAssertTrue(answer.detail.contains("too long for the boot · "), answer.detail)
+    XCTAssertEqual(answer.headline, "No, it won’t fit in the car boot")
+    XCTAssertTrue(answer.detail.contains("too long for the car boot · "), answer.detail)
     guard case .boot = answer.stage else { return XCTFail("a boot stage") }
   }
 
@@ -58,6 +58,18 @@ final class FitAnswerTests: XCTestCase {
     XCTAssertEqual(VerdictTone.tight.symbol, "exclamationmark.triangle")
     XCTAssertEqual(VerdictTone.checkEntry.symbol, VerdictTone.tight.symbol)
     XCTAssertEqual(VerdictTone.fails.symbol, "xmark.circle")
+  }
+
+  func testTinyOversizeDoorShowsAtLeastATenthInEitherUnit() throws {
+    for unit in LengthUnit.allCases {
+      var vm = CheckViewModel(unit: unit)
+      for field in MeasureField.object { vm.setCm(field, 80.01) }
+      vm.setCm(.doorWidth, 80)
+      let answer = try XCTUnwrap(vm.answer())
+      XCTAssertEqual(answer.tone, .fails)
+      XCTAssertTrue(answer.detail.hasPrefix("0.1 \(unit.symbol) too big"), answer.detail)
+      XCTAssertEqual(vm.object?.widthCm, 80.01)
+    }
   }
 
   func testEveryCarryHasAPhrase() {

@@ -93,7 +93,11 @@ public func parseUsableLength(_ text: String, _ unit: LengthUnit) -> Float? {
   guard let value = parseLength(text, unit), validLengths([value]) else { return nil }
   return value
 }
+/// Whole units for display only. Input fields keep their own precision.
 public func formatNumber(_ cm: Float, _ unit: LengthUnit) -> String {
+  String(kotlinRoundToInt(unit.fromCm(cm)))
+}
+public func formatFieldNumber(_ cm: Float, _ unit: LengthUnit) -> String {
   if unit == .cm { return String(kotlinRoundToInt(cm)) }
   let tenths = kotlinRoundToInt(unit.fromCm(cm) * 10)
   return tenths % 10 == 0 ? String(tenths / 10) : "\(tenths / 10).\(abs(tenths % 10))"
@@ -102,9 +106,10 @@ public func formatLength(_ cm: Float, _ unit: LengthUnit) -> String {
   "\(formatNumber(cm, unit)) \(unit.symbol)"
 }
 public func formatMargin(_ cm: Float, _ unit: LengthUnit) -> String {
-  let tenths = kotlinRoundToInt(abs(cm) * 10)
-  return unit == .cm && (1...9).contains(tenths)
-    ? "0.\(tenths) \(unit.symbol)" : formatLength(abs(cm), unit)
+  let tenths = kotlinRoundToInt(abs(unit.fromCm(cm)) * 10)
+  let shown = cm < 0 ? max(1, tenths) : tenths
+  return (1...9).contains(shown)
+    ? "0.\(shown) \(unit.symbol)" : formatLength(abs(cm), unit)
 }
 public func formatDimensions(_ d: Dimensions, _ unit: LengthUnit) -> String {
   "\(formatNumber(d.widthCm, unit)) × \(formatNumber(d.depthCm, unit)) × \(formatNumber(d.heightCm, unit)) \(unit.symbol)"

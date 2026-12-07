@@ -157,7 +157,7 @@ struct MeasureView: View {
         }.buttonStyle(SecondaryAction())
       }
       if state.check.space == .hall {
-        Text("For a hall, this fills the entrance width and clear height only. Measure the width after the turn separately.")
+        Text("For a hallway, this fills the entrance width and clear height only. Measure the width after the turn separately.")
           .font(.footnote).foregroundStyle(Ink.muted)
       }
       if capture.finished {

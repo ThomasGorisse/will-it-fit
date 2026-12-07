@@ -42,7 +42,7 @@ extension CheckViewModel {
   func answer() -> FitAnswer? {
     guard let object else { return nil }
     let u = unit
-    func len(_ value: Float) -> String { formatLength(abs(value), u) }
+    func len(_ value: Float) -> String { formatMargin(value, u) }
     func tone(_ fits: Bool, _ margin: Float) -> VerdictTone {
       !fits ? .fails : margin < DoorVerdict.tightCm ? .tight : .fits
     }
@@ -102,7 +102,7 @@ extension CheckViewModel {
       let boot = car.boot
       let v = checkCarBoot(object, boot)
       let t = tone(v.fits, v.marginCm)
-      let headline = t == .fits ? String(localized: "Yes, it fits in the boot") : t == .tight ? String(localized: "Yes, but it’s tight in the boot") : String(localized: "No, it won’t fit in the boot")
+      let headline = t == .fits ? String(localized: "Yes, it fits in the car boot") : t == .tight ? String(localized: "Yes, but it’s tight in the car boot") : String(localized: "No, it won’t fit in the car boot")
       var how = v.carry.phrase
       if v.diagonal { how += String(localized: ", across the floor") }
       if v.rearSeatsDown { how += String(localized: " · rear seats down") }
@@ -111,9 +111,9 @@ extension CheckViewModel {
         switch v.limit {
         case .openingWidth: detail = String(localized: "\(len(v.marginCm)) too wide for the opening · \(how)")
         case .openingHeight: detail = String(localized: "\(len(v.marginCm)) too tall for the opening · \(how)")
-        case .length: detail = String(localized: "\(len(v.marginCm)) too long for the boot · \(how)")
-        case .width: detail = String(localized: "\(len(v.marginCm)) too wide for the boot · \(how)")
-        case .height: detail = String(localized: "\(len(v.marginCm)) too tall for the boot · \(how)")
+        case .length: detail = String(localized: "\(len(v.marginCm)) too long for the car boot · \(how)")
+        case .width: detail = String(localized: "\(len(v.marginCm)) too wide for the car boot · \(how)")
+        case .height: detail = String(localized: "\(len(v.marginCm)) too tall for the car boot · \(how)")
         }
       }
       return FitAnswer(tone: t, headline: headline, detail: detail, stage: .boot(object, boot, v), hall: nil)

@@ -16,7 +16,7 @@ struct HomeView: View {
       Eyebrow(text: "Before you lift")
       VStack(alignment: .leading, spacing: 10) {
         Text("Will it fit?").font(.system(size: 40, weight: .bold)).accessibilityAddTraits(.isHeader)
-        Text("Through the door, round the hallway, into the lift or the car boot. Pick the object.")
+        Text("Door, Hallway, Lift, Car boot. Pick the object.")
           .font(.title3).foregroundStyle(Ink.muted)
       }
       LazyVGrid(columns: columns, spacing: 14) {
@@ -39,7 +39,7 @@ struct HomeView: View {
           UnitPicker()
           ForEach(MeasureField.object, id: \.self) { LengthRow(field: $0) }
           Button { state.path.append(.check) } label: {
-            HStack { Text("Check the fit"); Spacer(); Image(systemName: "arrow.right") }
+            HStack { Text("Door, Hallway, Lift, Car boot?"); Spacer(); Image(systemName: "arrow.right") }
           }.buttonStyle(PrimaryAction()).disabled(state.check.object == nil).accessibilityIdentifier("checkFit")
           Text("A rectangular estimate. Measure the narrowest point, packaging included.")
             .font(.footnote).foregroundStyle(Ink.muted)
@@ -189,7 +189,7 @@ struct CheckView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 22) {
         Picker("Space", selection: Binding(get: { state.check.space }, set: { state.check.space = $0 })) {
-          ForEach(Self.order, id: \.self) { Text($0.short).tag($0) }
+          ForEach(Self.order, id: \.self) { Text($0.label).tag($0) }
         }.pickerStyle(.segmented).accessibilityIdentifier("space")
         if let object = state.check.object {
           VStack(alignment: .leading, spacing: 6) {
@@ -200,6 +200,9 @@ struct CheckView: View {
         }
         if let answer { AnswerView(answer: answer) }
         else { Text("Complete valid sizes to see the answer.").foregroundStyle(Ink.muted) }
+        if state.check.space == .door && state.check.object?.shape == .sofa {
+          Text("This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.").font(.footnote).foregroundStyle(Ink.muted)
+        }
         if state.check.space == .boot { CarPicker() }
         else {
           VStack(spacing: 14) {
@@ -238,7 +241,7 @@ struct CheckView: View {
     case .door: return String(localized: "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles.")
     case .hall: return String(localized: "Wall to wall at the narrowest point. Turning through a door? Enter its width as Width after turn. Carried level, without tilting.")
     case .lift: return String(localized: "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway.")
-    case .boot: return String(localized: "Catalogue sizes include estimates. Check your model year, trim and the narrowest point of the opening.")
+    case .boot: return String(localized: "Check your model year, trim and the narrowest point of the opening.")
     }
   }
 
@@ -269,15 +272,6 @@ struct CheckView: View {
   }
 }
 
-extension Space {
-  var short: String {
-    switch self {
-    case .door: return String(localized: "Door"); case .hall: return String(localized: "Hall")
-    case .lift: return String(localized: "Lift"); case .boot: return String(localized: "Boot")
-    }
-  }
-}
-
 struct AnswerView: View {
   let answer: FitAnswer
   var body: some View {
@@ -298,14 +292,19 @@ struct CarPicker: View {
     VStack(alignment: .leading, spacing: 10) {
       Menu {
         Picker("Car", selection: Binding(get: { state.check.car }, set: { state.check.car = $0 })) {
-          ForEach(BootPreset.vehicles, id: \.self) { Text($0.title).tag($0) }
+          ForEach(BootPreset.vehicles, id: \.self) { Text($0.title).multilineTextAlignment(.leading)
+              .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).tag($0) }
         }
       } label: {
         HStack(spacing: 6) {
-          Text(state.check.car.title).font(.headline)
+          Text(state.check.car.title).font(.headline).multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
           Image(systemName: "chevron.down").font(.footnote.weight(.bold))
         }
       }.accessibilityIdentifier("carPicker")
+      if state.check.car.generic {
+        Text("Estimated planning values. Measure your own car to confirm.").font(.footnote).foregroundStyle(Ink.muted)
+      }
       let b = state.check.car.boot
       let u = state.check.unit
       Text("Opening \(formatLength(b.openingWidthCm, u)) × \(formatLength(b.openingHeightCm, u))")
@@ -313,6 +312,9 @@ struct CarPicker: View {
       Text(verbatim: String(localized: "Inside \(formatLength(b.lengthCm, u)) long × \(formatLength(b.widthCm, u)) wide × \(formatLength(b.heightCm, u)) high")
            + (b.seatsDownLengthCm.map { String(localized: " · \(formatLength($0, u)) seats down") } ?? ""))
         .monospacedDigit().foregroundStyle(Ink.muted)
+      // The source, read as text and aligned like the rest; the link stays short.
+      Text(state.check.car.provenance).font(.footnote).foregroundStyle(Ink.muted)
+        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
       if let source = state.check.car.sourceUrl, let url = URL(string: source) {
         Link(destination: url) { TextAction(title: "Where these sizes come from", external: true) }.font(.footnote.weight(.semibold))
       }
