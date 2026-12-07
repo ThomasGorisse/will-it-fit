@@ -1,5 +1,8 @@
 package com.gorisse.thomas.willitfit.ui
 
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import com.gorisse.thomas.willitfit.data.News
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.foundation.layout.Arrangement
@@ -758,13 +761,14 @@ private fun BootPresetPicker(boot: Boot, onPick: (BootPreset) -> Unit) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                     items(matches, key = { it.name }) { entry ->
-                        TextButton(onClick = { expanded = false; onPick(entry) }, modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) {
-                            Column(Modifier.fillMaxWidth()) {
-                                Text(labels.getValue(entry), color = MaterialTheme.colorScheme.onSurface)
-                                if (!entry.generic) Text(stringResource(entry.provenanceLabel()),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                        // A start-aligned row, not a TextButton: the button centres its content, so a
+                        // two-line title a pixel wider than the row was shifted left and clipped (#118).
+                        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp))
+                            .clickable(role = Role.Button) { expanded = false; onPick(entry) }
+                            .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center) {
+                            Text(labels.getValue(entry), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                            if (!entry.generic) Text(stringResource(entry.provenanceLabel()),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
