@@ -284,7 +284,7 @@
     <string name="boot_catalogue_search">Autos oder Vorlagen suchen</string>
     <string name="boot_catalogue_empty">Keine passenden Autos oder Vorlagen</string>
     <string name="boot_catalogue_close">Schließen</string>
-    <string name="boot_source_ridc">Gemessen von RiDC, dem britischen Forschungsinstitut für Verbraucher mit Behinderungen · Innenhöhe geschätzt. Prüfe dein Auto.</string>
+    <string name="boot_source_ridc">Gemessen von RiDC, dem britischen Forschungsinstitut für Verbraucher mit Behinderungen · Innenhöhe geschätzt. Prüfen Sie Ihr Auto.</string>
     <string name="boot_source_bed">Von Ford veröffentlichte Ladeflächenmaße · Öffnung geschätzt. Unterhalb der Bordwände, Heckklappe geschlossen; Ladungssicherung und Gewichtsgrenzen prüfen.</string>
     <string name="boot_source_van">Von Renault veröffentlichte Maße · Öffnungshöhe geschätzt. Prüfen Sie Ihren Transporter.</string>
     <string name="boot_share_chooser">Kofferraumprüfung teilen</string>

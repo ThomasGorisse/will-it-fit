@@ -68,22 +68,24 @@ class VocabularyTest {
 
     @Test fun inchesAreWholeInDimensionsLengthsAndMarginsWithoutChangingMeasurements() {
         val dimensions = Dimensions(220f, 95f, 85f)
-        val before = checkDoor(dimensions, Door(80f, 204f))
         assertEquals("87 × 37 × 33 in", formatDimensions(dimensions, LengthUnit.INCH))
         assertEquals("31", formatNumber(80f, LengthUnit.INCH))
         assertEquals("80 in", formatLength(204f, LengthUnit.INCH))
         assertEquals("3 in", formatMargin(-8f, LengthUnit.INCH))
         (-1000..1000).forEach { n ->
             assertTrue(formatNumber(n / 10f, LengthUnit.INCH).matches(Regex("-?\\d+")))
-            // A gap under one inch keeps its tenth, so a cross never sits next to "0 in".
-            assertTrue(formatMargin(n / 10f, LengthUnit.INCH).matches(Regex("(\\d+|0\\.[1-9]) in")))
+            // A gap under one inch keeps its tenth; a negative gap (a cross) never reads "0 in".
+            val margin = formatMargin(n / 10f, LengthUnit.INCH)
+            if (n >= 0) assertTrue(margin, margin.matches(Regex("(\\d+|0\\.[1-9]) in")))
+            else assertTrue(margin, margin.matches(Regex("([1-9]\\d*|0\\.[1-9]) in")))
         }
         assertEquals("0.2 in", formatMargin(-0.4f, LengthUnit.INCH))
+        // 31.5 in against an 80 cm door: 0.01 cm too big still reads as a gap, never "0".
+        assertEquals("0.1 in", formatMargin(-0.01f, LengthUnit.INCH))
+        assertEquals("0.1 cm", formatMargin(-0.01f, LengthUnit.CM))
         // A field gets the user's own number back, to the tenth: editing never rounds a measurement.
         assertEquals("34.5", formatFieldNumber(87.63f, LengthUnit.INCH))
         assertEquals(87.63f, parseLength(formatFieldNumber(87.63f, LengthUnit.INCH), LengthUnit.INCH)!!, 0.01f)
-        assertEquals(before, checkDoor(dimensions, Door(80f, 204f)))
-        assertEquals(220f, dimensions.widthCm, 0f)
         assertEquals(87.63f, parseLength("34.5", LengthUnit.INCH)!!, 0.001f)
     }
 

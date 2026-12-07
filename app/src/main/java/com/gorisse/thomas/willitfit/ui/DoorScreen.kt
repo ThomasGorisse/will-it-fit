@@ -754,7 +754,7 @@ private fun BootPresetPicker(boot: Boot, onPick: (BootPreset) -> Unit) {
                     label = { Text(stringResource(R.string.boot_catalogue_search)) }, modifier = Modifier.fillMaxWidth())
                 val matches = BootPreset.entries.filter { labels.getValue(it).contains(query.trim(), ignoreCase = true) }
                 if (matches.isEmpty()) Text(stringResource(R.string.boot_catalogue_empty), Modifier.padding(vertical = 16.dp))
-                Text(stringResource(R.string.boot_preset_typical),
+                if (matches.any { it.generic }) Text(stringResource(R.string.boot_preset_typical),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                     items(matches, key = { it.name }) { entry ->

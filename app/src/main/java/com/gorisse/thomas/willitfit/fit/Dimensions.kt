@@ -112,7 +112,9 @@ fun formatLength(cm: Float, unit: LengthUnit): String = "${formatNumber(cm, unit
  */
 fun formatMargin(cm: Float, unit: LengthUnit): String {
     val tenths = (abs(unit.fromCm(cm)) * 10f).roundToInt()
-    return if (tenths in 1..9) "0.$tenths ${unit.symbol}" else formatLength(abs(cm), unit)
+    // An object too big by any amount reads at least "0.1": a cross never sits next to "0".
+    val shown = if (cm < 0f) tenths.coerceAtLeast(1) else tenths
+    return if (shown in 1..9) "0.$shown ${unit.symbol}" else formatLength(abs(cm), unit)
 }
 
 /** "220 × 95 × 85 cm" — width × depth × height. */

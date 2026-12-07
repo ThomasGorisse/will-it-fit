@@ -284,7 +284,7 @@
     <string name="boot_catalogue_search">Buscar coches o modelos</string>
     <string name="boot_catalogue_empty">No hay coches ni modelos coincidentes</string>
     <string name="boot_catalogue_close">Cerrar</string>
-    <string name="boot_source_ridc">Medidas de RiDC, instituto británico de investigación para consumidores con discapacidad · altura interior estimada. Comprueba tu coche.</string>
+    <string name="boot_source_ridc">Medidas de RiDC, instituto británico de investigación para consumidores con discapacidad · altura interior estimada. Compruebe su coche.</string>
     <string name="boot_source_bed">Medidas de la caja publicadas por Ford · abertura estimada. Bajo los bordes, portón cerrado; compruebe la sujeción y los límites de peso.</string>
     <string name="boot_source_van">Medidas publicadas por Renault · altura de abertura estimada. Compruebe su furgón.</string>
     <string name="boot_share_chooser">Compartir la comprobación del maletero</string>
