@@ -312,8 +312,11 @@ struct CarPicker: View {
       Text(verbatim: String(localized: "Inside \(formatLength(b.lengthCm, u)) long × \(formatLength(b.widthCm, u)) wide × \(formatLength(b.heightCm, u)) high")
            + (b.seatsDownLengthCm.map { String(localized: " · \(formatLength($0, u)) seats down") } ?? ""))
         .monospacedDigit().foregroundStyle(Ink.muted)
+      // The source, read as text and aligned like the rest; the link stays short.
+      Text(state.check.car.provenance).font(.footnote).foregroundStyle(Ink.muted)
+        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
       if let source = state.check.car.sourceUrl, let url = URL(string: source) {
-        Link(destination: url) { TextAction(title: LocalizedStringKey(state.check.car.provenance), external: true) }.font(.footnote.weight(.semibold))
+        Link(destination: url) { TextAction(title: "Where these sizes come from", external: true) }.font(.footnote.weight(.semibold))
       }
       UnitPicker()
     }
