@@ -147,7 +147,7 @@ extension Preset {
   public var title: String {
     switch self {
     case .sofa2: return "2-seat sofa"; case .sofa3: return "3-seat sofa"
-    case .bed140: return "Double bed 140"; case .bed160: return "Double bed 160"
+    case .bed140: return "Double bed"; case .bed160: return "King bed"
     case .wardrobe: return "Wardrobe"; case .fridge: return "Fridge"; case .washer: return "Washing machine"
     case .tv55: return "55-inch TV"; case .tv65: return "65-inch TV"; case .bike: return "Bicycle"
     case .stroller: return "Stroller"
@@ -156,7 +156,7 @@ extension Preset {
 }
 extension Space {
   public var title: String {
-    switch self { case .door: return "Door"; case .hall: return "Hall"; case .lift: return "Lift"; case .boot: return "Car boot" }
+    switch self { case .door: return "Door"; case .hall: return "Hallway"; case .lift: return "Lift"; case .boot: return "Car boot" }
   }
 }
 extension Carry {

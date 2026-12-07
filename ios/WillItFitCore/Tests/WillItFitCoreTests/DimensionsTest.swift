@@ -39,10 +39,10 @@ final class DimensionsTest: XCTestCase {
     }
   }
 
-  // Kotlin: formats whole centimetres and inches to one decimal
-  func testFormatsWholeCentimetresAndInchesToOneDecimal() {
+  // Kotlin: formats whole centimetres and whole inches
+  func testFormatsWholeCentimetresAndWholeInches() {
     eq("220 cm", formatLength(219.6, .cm))
-    eq("86.6 in", formatLength(220, .inch))
+    eq("87 in", formatLength(220, .inch))
     eq("35 in", formatLength(88.9, .inch))
     eq("220 × 95 × 85 cm", formatDimensions(Preset.sofa3.dimensions, .cm))
   }
@@ -51,7 +51,7 @@ final class DimensionsTest: XCTestCase {
   func testATypedValueSurvivesARoundTripThroughTheTextField() {
     for unit in LengthUnit.allCases {
       let cm = parseLength("72", unit)!
-      eq("72", formatNumber(cm, unit))
+      eq("72", formatFieldNumber(cm, unit))
     }
   }
 

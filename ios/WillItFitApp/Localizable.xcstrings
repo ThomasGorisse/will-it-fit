@@ -67,17 +67,6 @@
         }
       }
     },
-    "%@ too long for the boot · %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ trop long pour le coffre · %@"
-          }
-        }
-      }
-    },
     "%@ too long to make the turn": {
       "extractionState": "manual",
       "localizations": {
@@ -85,17 +74,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ trop long pour le virage"
-          }
-        }
-      }
-    },
-    "%@ too tall for the boot · %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ trop haut pour le coffre · %@"
           }
         }
       }
@@ -118,17 +96,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ trop haut pour l’ouverture · %@"
-          }
-        }
-      }
-    },
-    "%@ too wide for the boot · %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ trop large pour le coffre · %@"
           }
         }
       }
@@ -385,17 +352,6 @@
         }
       }
     },
-    "Boot": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coffre"
-          }
-        }
-      }
-    },
     "Cabin depth": {
       "extractionState": "manual",
       "localizations": {
@@ -476,21 +432,40 @@
     "Car boot": {
       "extractionState": "manual",
       "localizations": {
-        "fr": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coffre de voiture"
+            "value": "Car boot"
           }
-        }
-      }
-    },
-    "Catalogue sizes include estimates. Check your model year, trim and the narrowest point of the opening.": {
-      "extractionState": "manual",
-      "localizations": {
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les cotes du catalogue comprennent des estimations. Vérifiez l’année, la finition et le point le plus étroit de l’ouverture."
+            "value": "Coffre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kofferraum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maletero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagagliaio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta-malas"
           }
         }
       }
@@ -535,17 +510,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifiez les deux points, puis appliquez la mesure."
-          }
-        }
-      }
-    },
-    "Check the fit": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifier si ça passe"
           }
         }
       }
@@ -663,10 +627,40 @@
     "Door": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Porte"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tür"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puerta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta"
           }
         }
       }
@@ -700,28 +694,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Largeur de porte"
-          }
-        }
-      }
-    },
-    "Double bed 140": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lit double 140"
-          }
-        }
-      }
-    },
-    "Double bed 160": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lit double 160"
           }
         }
       }
@@ -770,17 +742,6 @@
         }
       }
     },
-    "For a hall, this fills the entrance width and clear height only. Measure the width after the turn separately.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour un couloir, cela remplit seulement la largeur d’entrée et la hauteur libre. Mesurez à part la largeur après le virage."
-          }
-        }
-      }
-    },
     "Free, offline, no account and no ads. Camera measurements stay on this device.": {
       "extractionState": "manual",
       "localizations": {
@@ -799,17 +760,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réfrigérateur"
-          }
-        }
-      }
-    },
-    "Hall": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couloir"
           }
         }
       }
@@ -894,10 +844,40 @@
     "Lift": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lift"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Ascenseur"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufzug"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascensor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascensore"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elevador"
           }
         }
       }
@@ -1041,17 +1021,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non, ça ne rentre pas dans l’ascenseur"
-          }
-        }
-      }
-    },
-    "No, it won’t fit in the boot": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ça ne rentre pas dans le coffre"
           }
         }
       }
@@ -1342,17 +1311,6 @@
         }
       }
     },
-    "Through the door, round the hallway, into the lift or the car boot. Pick the object.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Par la porte, dans le virage du couloir, dans l’ascenseur ou le coffre. Choisissez l’objet."
-          }
-        }
-      }
-    },
     "Units": {
       "extractionState": "manual",
       "localizations": {
@@ -1540,17 +1498,6 @@
         }
       }
     },
-    "Yes, but it’s tight in the boot": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ça rentre, mais c’est juste"
-          }
-        }
-      }
-    },
     "Yes, but the turn is tight": {
       "extractionState": "manual",
       "localizations": {
@@ -1558,17 +1505,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oui, mais le virage est juste"
-          }
-        }
-      }
-    },
-    "Yes, it fits in the boot": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ça rentre dans le coffre"
           }
         }
       }
@@ -1778,6 +1714,545 @@
           "stringUnit": {
             "state": "translated",
             "value": "debout, tourné de côté"
+          }
+        }
+      }
+    },
+    "Hallway": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallway"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couloir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasillo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corridoio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corredor"
+          }
+        }
+      }
+    },
+    "Double bed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double bed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lit double"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doppelbett"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cama doble"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letto matrimoniale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cama de casal"
+          }
+        }
+      }
+    },
+    "King bed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "King bed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grand lit double"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Großes Doppelbett"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cama doble grande"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letto matrimoniale grande"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cama de casal grande"
+          }
+        }
+      }
+    },
+    "Stairs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stairs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escalier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treppe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escalera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escada"
+          }
+        }
+      }
+    },
+    "This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette vérification utilise les dimensions complètes de votre canapé. Si vous démontez ses pieds, saisissez la nouvelle hauteur et vérifiez à nouveau."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Prüfung verwendet die vollen Maße deines Sofas. Wenn du die Füße abnimmst, gib die neue Höhe ein und prüfe erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta comprobación usa las dimensiones completas de tu sofá. Si quitas las patas, introduce la nueva altura y comprueba de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa verifica usa le dimensioni complete del tuo divano. Se togli i piedini, inserisci la nuova altezza e verifica di nuovo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta verificação usa as dimensões completas do seu sofá. Se tirar os pés, informe a nova altura e verifique novamente."
+          }
+        }
+      }
+    },
+    "Estimated planning values. Measure your own car to confirm.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated planning values. Measure your own car to confirm."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensions estimées. Mesurez votre voiture pour confirmer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätzte Planungsmaße. Messen Sie zur Bestätigung Ihr Auto."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medidas estimadas. Mida su coche para confirmar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misure stimate. Misura la tua auto per confermare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medidas estimadas. Meça seu carro para confirmar."
+          }
+        }
+      }
+    },
+    "Measured by the Research Institute for Disabled Consumers (RiDC) · interior height estimated. Check your own car.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measured by the Research Institute for Disabled Consumers (RiDC) · interior height estimated. Check your own car."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesures de RiDC, institut britannique de recherche pour les consommateurs handicapés · hauteur intérieure estimée. Vérifiez votre voiture."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemessen von RiDC, dem britischen Forschungsinstitut für Verbraucher mit Behinderungen · Innenhöhe geschätzt. Prüfen Sie Ihr Auto."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medidas de RiDC, instituto británico de investigación para consumidores con discapacidad · altura interior estimada. Compruebe su coche."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misure di RiDC, istituto britannico di ricerca per consumatori con disabilità · altezza interna stimata. Controlla la tua auto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medidas da RiDC, instituto britânico de pesquisa para consumidores com deficiência · altura interna estimada. Confira seu carro."
+          }
+        }
+      }
+    },
+    "Published Ford bed dimensions · opening estimated. Below bed rails, tailgate closed; check load restraint and weight limits.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Published Ford bed dimensions · opening estimated. Below bed rails, tailgate closed; check load restraint and weight limits."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensions de benne publiées par Ford · ouverture estimée. Sous les rebords, hayon fermé ; vérifiez l’arrimage et les limites de poids."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Ford veröffentlichte Ladeflächenmaße · Öffnung geschätzt. Unterhalb der Bordwände, Heckklappe geschlossen; Ladungssicherung und Gewichtsgrenzen prüfen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medidas de la caja publicadas por Ford · abertura estimada. Bajo los bordes, portón cerrado; compruebe la sujeción y los límites de peso."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensioni del cassone pubblicate da Ford · apertura stimata. Sotto le sponde, portellone chiuso; verifica il fissaggio e i limiti di peso."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensões da caçamba publicadas pela Ford · abertura estimada. Abaixo das bordas, tampa fechada; confira a amarração e os limites de peso."
+          }
+        }
+      }
+    },
+    "Published Renault dimensions · opening height estimated. Check your own van.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Published Renault dimensions · opening height estimated. Check your own van."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensions publiées par Renault · hauteur d’ouverture estimée. Vérifiez votre fourgon."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Renault veröffentlichte Maße · Öffnungshöhe geschätzt. Prüfen Sie Ihren Transporter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medidas publicadas por Renault · altura de abertura estimada. Compruebe su furgón."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensioni pubblicate da Renault · altezza dell’apertura stimata. Controlla il tuo furgone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensões publicadas pela Renault · altura da abertura estimada. Confira seu furgão."
+          }
+        }
+      }
+    },
+    "Door, Hallway, Stairs, Lift, Car boot?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte, Couloir, Escalier, Ascenseur, Coffre?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tür, Flur, Treppe, Aufzug, Kofferraum?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Puerta, Pasillo, Escalera, Ascensor, Maletero?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta, Corridoio, Scale, Ascensore, Bagagliaio?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta, Corredor, Escada, Elevador, Porta-malas?"
+          }
+        }
+      }
+    },
+    "Door, Hallway, Stairs, Lift, Car boot. Pick the object.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot. Pick the object."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte, Couloir, Escalier, Ascenseur, Coffre. Choisissez l’objet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tür, Flur, Treppe, Aufzug, Kofferraum. Wähle den Gegenstand."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puerta, Pasillo, Escalera, Ascensor, Maletero. Elige el objeto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta, Corridoio, Scale, Ascensore, Bagagliaio. Scegli l’oggetto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta, Corredor, Escada, Elevador, Porta-malas. Escolha o objeto."
+          }
+        }
+      }
+    },
+    "%@ too long for the car boot · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop long pour le coffre · %@"
+          }
+        }
+      }
+    },
+    "%@ too tall for the car boot · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop haut pour le coffre · %@"
+          }
+        }
+      }
+    },
+    "%@ too wide for the car boot · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ trop large pour le coffre · %@"
+          }
+        }
+      }
+    },
+    "No, it won’t fit in the car boot": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça ne rentre pas dans le coffre"
+          }
+        }
+      }
+    },
+    "Yes, but it’s tight in the car boot": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça rentre, mais c’est juste"
+          }
+        }
+      }
+    },
+    "Yes, it fits in the car boot": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça rentre dans le coffre"
+          }
+        }
+      }
+    },
+    "Check your model year, trim and the narrowest point of the opening.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez l’année, la finition et le point le plus étroit de l’ouverture."
+          }
+        }
+      }
+    },
+    "For a hallway, this fills the entrance width and clear height only. Measure the width after the turn separately.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour un couloir, cela remplit seulement la largeur d’entrée et la hauteur libre. Mesurez à part la largeur après le virage."
           }
         }
       }
