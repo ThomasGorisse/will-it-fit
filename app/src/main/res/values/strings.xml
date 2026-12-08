@@ -368,4 +368,40 @@
     <string name="listing_from">From the listing you shared</string>
     <string name="hall_no_ceiling">No, it\'s too tall for the hallway</string>
     <string name="hall_no_width">No, it won\'t fit down the hallway</string>
+    <string name="moving_day_date">Moving day</string>
+    <string name="moving_day_date_value">Moving day: %1$s</string>
+    <string name="moving_day_choose">Choose date</string>
+    <string name="moving_day_save">Save date</string>
+    <string name="moving_day_remove">Remove moving day</string>
+    <string name="moving_day_reminder_off">Reminder off</string>
+    <string name="moving_day_channel">Moving day reminder</string>
+    <string name="moving_day_tomorrow">Moving day tomorrow</string>
+    <plurals name="moving_day_things">
+        <item quantity="one">%d thing</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d thing fits</item>
+        <item quantity="other">All %d things fit</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">%1$d won\'t pass the door</item>
+        <item quantity="other">%1$d won\'t pass the door</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">%1$d won\'t pass the hallway</item>
+        <item quantity="other">%1$d won\'t pass the hallway</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">%1$d won\'t pass the lift</item>
+        <item quantity="other">%1$d won\'t pass the lift</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">%1$d won\'t pass the stairs</item>
+        <item quantity="other">%1$d won\'t pass the stairs</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">%1$d won\'t fit in the car boot</item>
+        <item quantity="other">%1$d won\'t fit in the car boot</item>
+    </plurals>
 </resources>

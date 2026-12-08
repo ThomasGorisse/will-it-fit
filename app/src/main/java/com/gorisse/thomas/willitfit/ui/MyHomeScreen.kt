@@ -194,6 +194,7 @@ fun MyHomeScreen(
                 Spacer(Modifier.height(8.dp))
                 SectionTitle(stringResource(R.string.home_my_moving_day))
                 if (things.isNotEmpty()) {
+                    MovingDayDateRow()
                     val inCount = rows.count { it.second.getsIn }
                     Text(
                         stringResource(R.string.home_my_summary, inCount, things.size),

@@ -16,10 +16,29 @@ import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.withMatchingPreset
 import java.util.Locale
+import java.time.LocalDate
 
 /** The last object, recent sizes, the spaces and the unit. On the phone only; nothing leaves it. */
 class Prefs(context: Context) : CheckStore {
     private val p = context.getSharedPreferences("will_it_fit", Context.MODE_PRIVATE)
+
+    // Separate file, excluded from cloud backup and device transfer.
+    private val moving = context.getSharedPreferences("moving_day", Context.MODE_PRIVATE)
+
+    var movingDayDate: LocalDate?
+        get() {
+            val date = moving.getString("date", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            if (date != null && date.isBefore(LocalDate.now())) {
+                moving.edit { remove("date") }
+                return null
+            }
+            return date
+        }
+        set(value) = moving.edit { putString("date", value?.toString()) }
+
+    var movingDayReminded: LocalDate?
+        get() = moving.getString("reminded", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        set(value) = moving.edit(commit = true) { putString("reminded", value?.toString()) }
 
     var unit: LengthUnit
         get() = p.getString(KEY_UNIT, null)?.let { runCatching { LengthUnit.valueOf(it) }.getOrNull() }

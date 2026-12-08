@@ -3,6 +3,7 @@ package com.gorisse.thomas.willitfit
 import android.content.Intent
 import com.gorisse.thomas.willitfit.data.News
 import com.gorisse.thomas.willitfit.data.SizeShortcuts
+import com.gorisse.thomas.willitfit.data.MovingDayReminder
 import com.gorisse.thomas.willitfit.data.TrialReminder
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
@@ -69,7 +70,7 @@ class IncomingIntentTest {
 
     @Test fun `news and trial reminder destinations survive parsing`() {
         listOf(News.OPEN_DOOR, News.OPEN_BOOT, News.OPEN_HALL, News.OPEN_LIFT, News.OPEN_STAIRS,
-            News.OPEN_TAPE, News.OPEN_MY_HOME, TrialReminder.OPEN_SETTINGS).forEach {
+            News.OPEN_TAPE, News.OPEN_MY_HOME, TrialReminder.OPEN_SETTINGS, MovingDayReminder.OPEN_MY_HOME).forEach {
             assertEquals(IncomingIntent.Note(it), parse(null, mapOf(News.EXTRA_OPEN to it)))
         }
         assertNull(parse(null, mapOf(News.EXTRA_OPEN to 42)))
