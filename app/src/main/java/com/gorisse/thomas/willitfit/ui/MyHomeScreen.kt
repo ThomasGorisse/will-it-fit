@@ -345,10 +345,12 @@ internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthU
 private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>, onAdd: (Thing) -> Unit, premium: Boolean, onRequirePremium: () -> Unit) {
     var name by rememberSaveable(current.widthCm, current.depthCm, current.heightCm) { mutableStateOf("") }
     val full = things.size >= MyThings.MAX
-    val proposed = MyThings.proposedName(things, name, defaultName = objectName(current))
+    // With nothing typed, the object on screen may already be in the list: say so, add nothing.
+    val alreadyKept = MyThings.cleanName(name).isEmpty() && MyThings.contains(things, objectName(current), current)
+    val proposed = if (alreadyKept) objectName(current) else MyThings.proposedName(things, name, defaultName = objectName(current))
     val conflict = MyThings.hasNameConflict(things, name)
     val unique = MyThings.canName(things, proposed)
-    val canAdd = !full && current.isValid && unique
+    val canAdd = !full && current.isValid && unique && !alreadyKept
     val bringIntoView = remember { BringIntoViewRequester() }
     var focused by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
@@ -376,7 +378,11 @@ private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>,
             singleLine = true,
             enabled = !full,
             isError = conflict,
-            supportingText = if (conflict) ({ Text(stringResource(R.string.home_my_name_taken)) }) else null,
+            supportingText = when {
+                conflict -> ({ Text(stringResource(R.string.home_my_name_taken)) })
+                alreadyKept -> ({ Text(stringResource(R.string.listing_kept)) })
+                else -> null
+            },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { add() }),
             modifier = Modifier.weight(1f).onFocusChanged { focused = it.isFocused },
