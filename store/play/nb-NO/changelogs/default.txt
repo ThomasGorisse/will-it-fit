@@ -1,5 +1,2 @@
-Hver skjerm navngir passasjene dine likt: dør, gang, trapp, heis og bagasjerom. Knappen på startskjermen nevner alle fem.
-I tommer vises mål i hele tommer, som de typiske verdiene. Selve svaret er uendret.
-Senger heter etter størrelsen: dobbeltseng, stor dobbeltseng.
-Bare hovedhandlingen på hver skjerm er oransje.
-Forhåndsvalgte bagasjerom viser hele navnet, på to linjer ved behov.
+Flyttedagen har en dato: velg den i Mitt hjem og få én påminnelse kvelden før om det som ikke kommer gjennom.
+I 3D: trykk to ganger for å se på nært hold og to ganger til for å gå tilbake. Visningen beholder vinkelen din når du endrer et mål.

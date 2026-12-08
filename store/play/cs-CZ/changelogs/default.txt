@@ -1,5 +1,2 @@
-Každá obrazovka pojmenovává průchody stejně: dveře, chodba, schody, výtah a kufr. Tlačítko na úvodní obrazovce uvádí všech pět.
-V palcích se rozměry zobrazují v celých palcích, jako typické hodnoty. Samotná odpověď se nemění.
-Postele se jmenují podle velikosti: dvoulůžko, velké dvoulůžko.
-Jen hlavní akce každé obrazovky je oranžová.
-Přednastavené kufry ukazují celý název, v případě potřeby na dvou řádcích.
+Den stěhování má datum: vyberte ho v Můj domov a večer předem dostanete jedno připomenutí s tím, co neprojde.
+Ve 3D dvojitým klepnutím přiblížíte, dalším se vrátíte zpět. Při změně rozměru si pohled zachová váš úhel.

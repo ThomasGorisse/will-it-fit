@@ -1,5 +1,2 @@
-Jeder Bildschirm benennt Ihre Durchgänge gleich: Tür, Flur, Treppe, Aufzug und Kofferraum. Die Schaltfläche auf der Startseite nennt alle fünf.
-In Zoll werden Maße in ganzen Zoll angezeigt, wie die typischen Werte. Die Antwort selbst bleibt gleich.
-Betten heißen nach ihrer Größe: Doppelbett, Großes Doppelbett.
-Nur die Hauptaktion jedes Bildschirms ist orange.
-Kofferraum-Vorlagen zeigen ihren vollen Namen, bei Bedarf auf zwei Zeilen.
+Der Umzugstag hat ein Datum: Wähle es in Mein Zuhause und erhalte am Vorabend eine einzige Erinnerung daran, was nicht durchpasst.
+In 3D: Doppeltippen für eine Nahansicht, erneut doppeltippen, um zurückzukehren. Beim Ändern eines Maßes bleibt dein Blickwinkel erhalten.

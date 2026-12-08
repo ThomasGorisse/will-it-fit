@@ -1,5 +1,2 @@
-Varje skärm namnger dina passager på samma sätt: dörr, hall, trappa, hiss och bagageutrymme. Knappen på startskärmen nämner alla fem.
-I tum visas mått i hela tum, som de typiska värdena. Själva svaret är oförändrat.
-Sängar heter efter sin storlek: dubbelsäng, stor dubbelsäng.
-Bara huvudåtgärden på varje skärm är orange.
-Förinställda bagageutrymmen visar hela namnet, på två rader vid behov.
+Flyttdagen har ett datum: välj det i Mitt hem och få en enda påminnelse kvällen före om det som inte kommer igenom.
+I 3D: tryck två gånger för en närbild och två gånger till för att gå tillbaka. Vyn behåller din vinkel när du ändrar ett mått.

@@ -1,5 +1,2 @@
-Ogni schermata chiama i passaggi allo stesso modo: porta, corridoio, scale, ascensore e bagagliaio. Il pulsante della home li cita tutti e cinque.
-In pollici, le misure appaiono in pollici interi, come i valori tipici. La risposta non cambia.
-I letti hanno il nome della loro misura: Letto matrimoniale, Letto matrimoniale grande.
-Solo l'azione principale di ogni schermata è arancione.
-I modelli di bagagliaio mostrano il nome completo, su due righe se serve.
+Il giorno del trasloco ha una data: sceglila in Casa mia e ricevi un solo promemoria la sera prima, con ciò che non passerà.
+In 3D, un doppio tocco mostra da vicino, un altro torna indietro. La vista mantiene la tua angolazione quando cambi una misura.

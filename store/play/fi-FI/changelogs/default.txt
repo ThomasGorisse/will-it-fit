@@ -1,5 +1,2 @@
-Jokainen näkymä nimeää kulkureitit samoin: ovi, käytävä, portaat, hissi ja tavaratila. Aloitusnäkymän painike mainitsee kaikki viisi.
-Tuumina mitat näytetään kokonaisina tuumina, kuten tyypilliset arvot. Itse vastaus ei muutu.
-Sängyt on nimetty koon mukaan: parisänky, iso parisänky.
-Vain kunkin näkymän päätoiminto on oranssi.
-Valmiit tavaratilat näyttävät koko nimensä, tarvittaessa kahdella rivillä.
+Muuttopäivällä on päivämäärä: valitse se Oma koti -osiossa ja saat edellisenä iltana yhden muistutuksen tavaroista, jotka eivät mahdu kulkemaan.
+3D-näkymässä kaksoisnapautus näyttää läheltä, toinen palauttaa takaisin. Katselukulma säilyy, kun muutat mittaa.
