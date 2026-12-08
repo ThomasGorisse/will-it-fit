@@ -4,19 +4,24 @@ import WillItFitCore
 import WillItFitAppModel
 
 @MainActor @Observable final class AppState {
-  var check: CheckViewModel
+  var check: CheckViewModel { didSet { home.capture(old: oldValue, new: check) } }
+  var home: HomeStore
+  private let defaults: UserDefaults
   var path: [Route] = []
   var showPass = false
   var linkError: String?
-  init() {
-    let unit = UserDefaults.standard.string(forKey: "lengthUnit").flatMap(LengthUnit.init(rawValue:))
+  init(defaults: UserDefaults = .standard) {
+    self.defaults = defaults
+    home = HomeStore(defaults: defaults)
+    let unit = defaults.string(forKey: "lengthUnit").flatMap(LengthUnit.init(rawValue:))
       ?? LengthUnit.defaultFor(.current)
     check = CheckViewModel(unit: unit)
     check.name = Preset.sofa3.label
+    home.restore(&check)
   }
   func setUnit(_ unit: LengthUnit) {
     check.setUnit(unit)
-    UserDefaults.standard.set(unit.rawValue, forKey: "lengthUnit")
+    defaults.set(unit.rawValue, forKey: "lengthUnit")
   }
   func receive(_ url: URL) {
     guard let item = SellerItem.parse(url: url) else {
@@ -31,7 +36,7 @@ import WillItFitAppModel
     path.append(.check)
   }
 }
-enum Route: Hashable { case check, measure, place, settings }
+enum Route: Hashable { case check, measure, place, settings, myHome }
 
 @main struct WillItFitApp: App {
   @State private var state = AppState()
@@ -68,6 +73,7 @@ struct RootView: View {
           case .measure: MeasureView()
           case .place: PlaceView()
           case .settings: SettingsView()
+          case .myHome: MyHomeView()
           }
         }
     }

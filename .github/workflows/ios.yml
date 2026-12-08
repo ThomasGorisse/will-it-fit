@@ -59,7 +59,7 @@ jobs:
           ID=com.gorisse.thomas.willitfit
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance "$mode"
-            for spec in home door:sofa3 door:sofa2 door:wardrobe boot:washer:ESTATE boot:wardrobe:OCTAVIA boot:bike:ESTATE boot:stroller:ESTATE hall:wardrobe lift:fridge settings measure:sofa3 place:sofa3; do
+            for spec in home door:sofa3 door:sofa2 door:wardrobe boot:washer:ESTATE boot:wardrobe:OCTAVIA boot:bike:ESTATE boot:stroller:ESTATE hall:wardrobe lift:fridge settings measure:sofa3 place:sofa3 myhome-empty myhome; do
               xcrun simctl terminate "$UDID" "$ID" || true
               xcrun simctl launch "$UDID" "$ID" -demo "$spec"
               sleep 7
@@ -73,7 +73,7 @@ jobs:
           # French, both themes: include the secondary AR labels and the share signature.
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance "$mode"
-            for spec in home door:sofa3 boot:wardrobe:OCTAVIA hall:wardrobe settings measure:sofa3 place:sofa3; do
+            for spec in home door:sofa3 boot:wardrobe:OCTAVIA hall:wardrobe settings measure:sofa3 place:sofa3 myhome; do
               xcrun simctl terminate "$UDID" "$ID" || true
               xcrun simctl launch "$UDID" "$ID" -demo "$spec" -AppleLanguages "(fr)" -AppleLocale fr_FR
               sleep 7
