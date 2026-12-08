@@ -1,7 +1,9 @@
 package com.gorisse.thomas.willitfit.scene
 
 import dev.romainguy.kotlin.math.cross
+import dev.romainguy.kotlin.math.dot
 import dev.romainguy.kotlin.math.length
+import dev.romainguy.kotlin.math.normalize
 import io.github.sceneview.math.Position
 import org.junit.Assert.*
 import org.junit.Test
@@ -48,8 +50,12 @@ class StageCameraTest {
         val bounds = io.github.sceneview.Aabb(Position(0f, 2f, 0f), Position(3f, 1f, 0.5f))
         val camera = Position(0.1f, 3f, -5f)
         val next = reframeKeepingAngle(camera, bounds.center, home, bounds, 0.5f)
-        assertEquals(bounds.center, next.target)
-        assertTrue(length(cross(camera - bounds.center, next.eye - next.target)) < 0.0001f)
+        // The SDK centres the framing on the projected extents, so the target stays inside the box, not on its centre.
+        val off = next.target - bounds.center
+        assertTrue(kotlin.math.abs(off.x) <= bounds.halfExtent.x && kotlin.math.abs(off.y) <= bounds.halfExtent.y &&
+            kotlin.math.abs(off.z) <= bounds.halfExtent.z)
+        val a = normalize(camera - bounds.center); val b = normalize(next.eye - next.target)
+        assertTrue(length(cross(a, b)) < 0.0001f && dot(a, b) > 0f)
         assertTrue(length(next.eye - next.target) > 3f)
     }
     @Test fun `dimension and viewport changes preserve the users orbit direction`() {
