@@ -102,6 +102,24 @@ final class MyThingsTests: XCTestCase {
     full = try XCTUnwrap(MyThings.keep(full, name: long, dims: big))
     XCTAssertTrue(MyThings.contains(full, name: long, dims: big))
   }
+  func testALongerNameWithTheSameStartIsNotTheKeptThing() throws {
+    let base = String(repeating: "A", count: 35)
+    let saved = [Thing(name: base + " (2)", dims: sofa)]
+    XCTAssertTrue(MyThings.contains(saved, name: base, dims: sofa))
+    XCTAssertTrue(MyThings.contains(saved, name: base.lowercased(), dims: sofa))
+    XCTAssertFalse(MyThings.contains(saved, name: base + "B", dims: sofa))
+    XCTAssertEqual(try XCTUnwrap(MyThings.keep(saved, name: base + "B", dims: sofa)).map(\.name), [base + " (2)", base + "B"])
+    // A name shortened for its suffix is still recognised, and only that one.
+    for long in [String(repeating: "x", count: MyThings.maxName), String(repeating: "x", count: 34) + " abcde"] {
+      var things = [Thing(name: long, dims: box)]
+      things = try XCTUnwrap(MyThings.keep(things, name: long, dims: sofa))
+      XCTAssertEqual(things.count, 2)
+      XCTAssertTrue(things[1].name.hasSuffix(" (2)"))
+      XCTAssertTrue(MyThings.contains(things, name: long, dims: sofa))
+      XCTAssertEqual(MyThings.keep(things, name: long, dims: sofa), things)
+    }
+    XCTAssertFalse(MyThings.contains([Thing(name: "Sofa bed (2)", dims: sofa)], name: "Sofa", dims: sofa))
+  }
   func testDamagedLineKeepsOthers() {
     let stored = MyThings.encode([Thing(name: "A", dims: sofa)]) + "\ngarbage\nB|1,2\n%ZZ|1,2,3\nBad|nan,2,3\n" + MyThings.encode([Thing(name: "C", dims: sofa)])
     XCTAssertEqual(MyThings.decode(stored).map(\.name), ["A", "C"])

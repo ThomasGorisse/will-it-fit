@@ -33,13 +33,13 @@ public enum MyThings {
         && $0.dims.depthCm == dims.depthCm && $0.dims.heightCm == dims.heightCm
     }
   }
-  /// The saved name is this name, or the free name keep() gave it ("Sofa (2)", shortened if needed).
+  /// The saved name is this name, or exactly the free name keep() builds from it: the name
+  /// shortened to leave room for " (n)", then " (n)". A longer name with the same start is another.
   private static func named(_ saved: String, _ name: String) -> Bool {
     if same(saved, name) { return true }
     guard let r = saved.range(of: #" \(\d+\)$"#, options: .regularExpression) else { return false }
-    let base = String(saved[..<r.lowerBound])
-    return !base.isEmpty && name.lowercased().hasPrefix(base.lowercased())
-      && (same(base, name) || base.count + (saved.count - base.count) >= maxName - 1)
+    let tag = String(saved[r])
+    return same(saved, String(name.prefix(maxName - tag.count)).trimmingCharacters(in: .whitespaces) + tag)
   }
   public static func keep(_ things: [Thing], name: String, dims: Dimensions) -> [Thing]? {
     let base = cleanName(name)
