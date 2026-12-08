@@ -28,6 +28,22 @@ object MyThings {
         return if (i >= 0) things.toMutableList().also { it[i] = entry } else (things + entry).take(MAX)
     }
 
+    /** A saved object has the same name (or its free suffix) and all three exact sides. */
+    fun contains(things: List<Thing>, name: String, dims: Dimensions): Boolean {
+        val cleaned = cleanName(name)
+        return dims.isValid && cleaned.isNotEmpty() && things.any {
+            named(cleanName(it.name), cleaned) && it.dims.widthCm == dims.widthCm &&
+                it.dims.depthCm == dims.depthCm && it.dims.heightCm == dims.heightCm
+        }
+    }
+
+    /** Recognises the free name keep() gave this object: exactly its shortened name plus " (n)". */
+    private fun named(saved: String, name: String): Boolean {
+        if (saved.equals(name, ignoreCase = true)) return true
+        val tag = Regex(" \\(\\d+\\)$").find(saved)?.value ?: return false
+        return saved.equals(name.take(MAX_NAME - tag.length).trimEnd() + tag, ignoreCase = true)
+    }
+
     /**
      * Keeps an object that came with a name it did not choose (a listing's): never over another
      * thing. The same name with the same sides is already kept; a name taken by other sides gets
@@ -36,16 +52,29 @@ object MyThings {
     fun keep(things: List<Thing>, name: String, dims: Dimensions): List<Thing>? {
         if (!dims.isValid) return null
         val base = cleanName(name).ifEmpty { return null }
-        val same = things.firstOrNull { it.name.equals(base, ignoreCase = true) }
-        if (same != null && same.dims.widthCm == dims.widthCm && same.dims.depthCm == dims.depthCm &&
-            same.dims.heightCm == dims.heightCm) return things
+        if (contains(things, base, dims)) return things
         if (things.size >= MAX) return null
-        val free = (sequenceOf(base) + (2..MAX + 1).asSequence().map { n ->
-            val tag = " ($n)"
-            base.take(MAX_NAME - tag.length).trimEnd() + tag
-        }).first { canName(things, it) }
-        return things + Thing(free, dims.copy(source = DimensionSource.TYPED))
+        val free = suggestedName(things, base).ifEmpty { return null }
+        return add(things, Thing(free, dims.copy(source = DimensionSource.TYPED)))
     }
+
+    /** A default name must never replace another thing, even when shortened for a suffix. */
+    fun suggestedName(things: List<Thing>, name: String): String {
+        val base = cleanName(name).ifEmpty { return "" }
+        if (canName(things, base)) return base
+        for (n in 2..MAX + 1) {
+            val tag = " ($n)"
+            val candidate = base.take(MAX_NAME - tag.length).trimEnd() + tag
+            if (canName(things, candidate)) return candidate
+        }
+        return ""
+    }
+
+    fun proposedName(things: List<Thing>, typedName: String, defaultName: String): String =
+        cleanName(typedName).ifEmpty { suggestedName(things, defaultName) }
+
+    fun hasNameConflict(things: List<Thing>, typedName: String): Boolean =
+        cleanName(typedName).isNotEmpty() && !canName(things, typedName)
 
     fun remove(things: List<Thing>, name: String): List<Thing> = things.filterNot { it.name == name }
 

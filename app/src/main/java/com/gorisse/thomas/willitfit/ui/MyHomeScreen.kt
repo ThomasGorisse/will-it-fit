@@ -343,12 +343,14 @@ internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthU
 
 @Composable
 private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>, onAdd: (Thing) -> Unit, premium: Boolean, onRequirePremium: () -> Unit) {
-    val suggested = objectName(current)
     var name by rememberSaveable(current.widthCm, current.depthCm, current.heightCm) { mutableStateOf("") }
     val full = things.size >= MyThings.MAX
-    val cleaned = MyThings.cleanName(name).ifEmpty { suggested }
-    val unique = MyThings.canName(things, cleaned)
-    val canAdd = !full && current.isValid && unique
+    // With nothing typed, the object on screen may already be in the list: say so, add nothing.
+    val alreadyKept = MyThings.cleanName(name).isEmpty() && MyThings.contains(things, objectName(current), current)
+    val proposed = if (alreadyKept) objectName(current) else MyThings.proposedName(things, name, defaultName = objectName(current))
+    val conflict = MyThings.hasNameConflict(things, name)
+    val unique = MyThings.canName(things, proposed)
+    val canAdd = !full && current.isValid && unique && !alreadyKept
     val bringIntoView = remember { BringIntoViewRequester() }
     var focused by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
@@ -357,7 +359,7 @@ private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>,
         if (focused) bringIntoView.bringIntoView()
     }
     val add = {
-        if (!premium) onRequirePremium() else if (canAdd) { onAdd(Thing(cleaned, current)); name = "" }
+        if (!premium) onRequirePremium() else if (canAdd) { onAdd(Thing(proposed, current)); name = "" }
     }
     Text(
         stringResource(R.string.home_my_add_title, formatDimensions(current, unit)),
@@ -371,12 +373,16 @@ private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>,
         OutlinedTextField(
             value = name,
             onValueChange = { name = it.take(MyThings.MAX_NAME) },
-            placeholder = { Text(suggested, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            placeholder = { Text(proposed, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             label = { Text(stringResource(R.string.home_my_name)) },
             singleLine = true,
             enabled = !full,
-            isError = !unique,
-            supportingText = if (!unique) ({ Text(stringResource(R.string.home_my_name_taken)) }) else null,
+            isError = conflict,
+            supportingText = when {
+                conflict -> ({ Text(stringResource(R.string.home_my_name_taken)) })
+                alreadyKept -> ({ Text(stringResource(R.string.listing_kept)) })
+                else -> null
+            },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { add() }),
             modifier = Modifier.weight(1f).onFocusChanged { focused = it.isFocused },
