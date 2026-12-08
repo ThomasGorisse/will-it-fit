@@ -19,6 +19,7 @@ AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKey
 /usr/bin/lockf -k /tmp/mac-build.lock xcodebuild archive -scheme WillItFit -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$OUT/WillItFit.xcarchive" -derivedDataPath "$OUT/dd" \
   CURRENT_PROJECT_VERSION="$BUILD" "${AUTH[@]}"
-/usr/bin/lockf -k /tmp/mac-build.lock xcodebuild -exportArchive -archivePath "$OUT/WillItFit.xcarchive" \
+# Export with the system PATH: Homebrew's rsync 3.x breaks Xcode's `rsync -E` copy ("Copy failed", 07/12).
+/usr/bin/lockf -k /tmp/mac-build.lock env PATH=/usr/bin:/bin:/usr/sbin:/sbin xcodebuild -exportArchive -archivePath "$OUT/WillItFit.xcarchive" \
   -exportOptionsPlist scripts/ExportOptions.plist -exportPath "$OUT/export" "${AUTH[@]}"
 echo "Uploaded build $BUILD. Remove $OUT when done: rm -rf ios/$OUT"

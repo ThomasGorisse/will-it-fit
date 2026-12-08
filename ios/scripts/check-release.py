@@ -8,7 +8,7 @@ app = Path(sys.argv[1])
 with (app / "Info.plist").open("rb") as file:
     info = plistlib.load(file)
 assert info["CFBundleIdentifier"] == "com.gorisse.thomas.willitfit"
-assert info["CFBundleShortVersionString"] == "3.2.0"
+assert info["CFBundleShortVersionString"] == "3.3.0"
 assert info["ITSAppUsesNonExemptEncryption"] is False
 assert info["NSCameraUsageDescription"].strip()
 assert "arkit" not in info.get("UIRequiredDeviceCapabilities", [])
