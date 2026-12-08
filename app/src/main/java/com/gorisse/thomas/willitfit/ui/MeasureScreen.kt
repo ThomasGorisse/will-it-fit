@@ -75,6 +75,8 @@ import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.TapePoint
 import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.TapeTracking
+import com.gorisse.thomas.willitfit.fit.tapeDecision
 import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.fit.projectToView
 import com.gorisse.thomas.willitfit.fit.resultCardOnTop
@@ -108,8 +110,9 @@ fun MeasureScreen(
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
     val tape = remember { TapeSession() }
-    // No detach on leaving: the AR scene is already closing its session by then, and ARCore
-    // forbids touching its anchors once it closes. Closing the session releases them.
+    // No detach on leaving, nor when a session fails: the AR scene is already closing its session
+    // by then, and ARCore forbids touching its anchors once it closes. Closing the session releases
+    // them; the tape only forgets them.
 
     var unavailable by remember { mutableStateOf<ARCoreAvailability?>(null) }
     var cameraDenied by remember { mutableStateOf(false) }
@@ -124,14 +127,14 @@ fun MeasureScreen(
             planeRenderer = unavailable == null && !cameraDenied && !sessionFailed,
             onARCoreAvailability = { unavailable = it },
             onCameraPermissionStateChanged = { cameraDenied = it != null },
-            onSessionFailed = { sessionFailed = true },
+            onSessionFailed = { tape.forget(); sessionFailed = true },
             onSessionResumed = { sessionFailed = false },
             arCoreAvailabilityOverlay = { state ->
                 if (state.availability == ARCoreAvailability.Unsupported) UnsupportedArCard(onBack)
                 else ARCoreAvailabilityOverlay(state)
             },
             sessionConfiguration = { session, config -> configureTape(session, config) },
-            onSessionUpdated = { _, frame -> tape.onFrame(frame) },
+            onSessionUpdated = { session, frame -> tape.onFrame(session, frame) },
         )
         if (unavailable == null && !cameraDenied && !sessionFailed) {
             TapeOverlay(tape, unit, targets, onUse, onBack)
@@ -186,11 +189,18 @@ private fun TapeOverlay(
         @Suppress("UNUSED_VARIABLE") val frame = tape.tick
         // A point ARCore lost for a moment keeps its last place and its slot: dropped, the tape read
         // as one end short and the next + cleared both. One lost for good leaves on the next frame.
-        val points = anchors.filter { it.trackingState != TrackingState.STOPPED }.map { it.pose.toTapePoint() }
+        val held = anchors.filter { it.trackingState != TrackingState.STOPPED }
+        val points = held.map { it.pose.toTapePoint() }
+        // Both ends and the camera tracked, in the session on screen: only then is the length handed on.
+        val canApply = tapeDecision(
+            tape.session, tape.session, if (tracking) TapeTracking.TRACKING else TapeTracking.PAUSED,
+            held.map { it.trackingState.toTapeTracking() },
+        ).canApply
         val aimPoint = aim?.pose?.toTapePoint()
         val w = viewSize.width.toFloat()
         val h = viewSize.height.toFloat()
-        fun screen(p: TapePoint) = if (tracking) projectToView(viewProjection, p, w, h)?.let { Offset(it.first, it.second) } else null
+        // While the camera is lost the view is the last one it knew: the marks stay where they were.
+        fun screen(p: TapePoint) = projectToView(viewProjection, p, w, h)?.let { Offset(it.first, it.second) }
         // The segment being drawn: both ends set, or the first end to where the dot aims.
         val end = when {
             points.size >= 2 -> points[1]
@@ -220,7 +230,7 @@ private fun TapeOverlay(
             }
         }
         val resultCard: @Composable (Float) -> Unit = { cm ->
-            val usable = usableTapeCm(cm)
+            val usable = usableTapeCm(cm)?.takeIf { canApply }
             OverMediaSurface(
                 color = ArOverlay.Card,
                 shape = StudioTokens.Shape.Md,
@@ -231,7 +241,8 @@ private fun TapeOverlay(
                     Text(formatLength(cm, unit), style = MaterialTheme.typography.headlineMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        stringResource(R.string.tape_accuracy),
+                        // Lost for a moment: the buttons wait, and this says what brings them back.
+                        stringResource(if (canApply) R.string.tape_accuracy else R.string.tape_searching),
                         style = MaterialTheme.typography.bodySmall,
                         color = ArOverlay.ContentMuted,
                         modifier = Modifier.padding(end = 8.dp),
@@ -322,8 +333,8 @@ private fun TapeOverlay(
                 Text(
                     stringResource(
                         when {
-                            done -> R.string.tape_pick_side
-                            !tracking || aimPoint == null && points.isEmpty() -> R.string.tape_searching
+                            done && canApply -> R.string.tape_pick_side
+                            !tracking || done || aimPoint == null && points.isEmpty() -> R.string.tape_searching
                             points.isEmpty() -> R.string.tape_aim_first
                             else -> R.string.tape_aim_second
                         },
@@ -357,7 +368,7 @@ private fun TapeOverlay(
                 } else {
                     ArToolbar {
                         OverlayIconButton(
-                            onClick = { anchors.removeLastOrNull()?.detach() },
+                            onClick = { tape.undo() },
                             icon = Icons.AutoMirrored.Outlined.Undo,
                             label = stringResource(R.string.tape_undo),
                             enabled = anchors.isNotEmpty(),
@@ -416,11 +427,21 @@ private class TapeSession {
     var tick by mutableIntStateOf(0)
     val anchors = mutableStateListOf<Anchor>()
     var touch by mutableStateOf<Touch?>(null)
+
+    /** The AR session the points, the aim and the pending touch were taken in. */
+    var session: Session? = null
+        private set
     val viewProjection = FloatArray(16)
     private val view = FloatArray(16)
     private val projection = FloatArray(16)
 
-    fun onFrame(frame: Frame) {
+    fun onFrame(current: Session, frame: Frame) {
+        // After a fatal error, Try again starts a new session: what the old one gave is not asked
+        // for its state again, the session that made it is closed.
+        if (tapeDecision(session, current, TapeTracking.PAUSED, emptyList()).forget) {
+            forget()
+            session = current
+        }
         anchors.removeAll { it.trackingState == TrackingState.STOPPED }
         val camera = frame.camera
         tracking = camera.trackingState == TrackingState.TRACKING
@@ -459,10 +480,33 @@ private class TapeSession {
         return true
     }
 
+    /** A new measure in the same session: its points are given back to ARCore. */
     fun clear() {
-        anchors.forEach { it.detach() }
+        anchors.forEach { runCatching { it.detach() } }
         anchors.clear()
     }
+
+    fun undo() {
+        anchors.removeLastOrNull()?.let { runCatching { it.detach() } }
+    }
+
+    /**
+     * The session is closed or closing: drop every reference to what it gave, without detaching.
+     * SceneView releases the session's anchors with it and asks apps to discard theirs.
+     */
+    fun forget() {
+        anchors.clear()
+        aim = null
+        touch = null
+        tracking = false
+        session = null
+    }
+}
+
+private fun TrackingState.toTapeTracking() = when (this) {
+    TrackingState.TRACKING -> TapeTracking.TRACKING
+    TrackingState.PAUSED -> TapeTracking.PAUSED
+    TrackingState.STOPPED -> TapeTracking.STOPPED
 }
 
 private fun Pose.toTapePoint() = TapePoint(tx(), ty(), tz())
