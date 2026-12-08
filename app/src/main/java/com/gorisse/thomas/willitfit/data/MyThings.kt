@@ -56,7 +56,8 @@ object MyThings {
         val base = cleanName(name).ifEmpty { return null }
         if (contains(things, base, dims)) return things
         if (things.size >= MAX) return null
-        return add(things, Thing(suggestedName(things, base), dims))
+        val free = suggestedName(things, base).ifEmpty { return null }
+        return add(things, Thing(free, dims.copy(source = DimensionSource.TYPED)))
     }
 
     /** A default name must never replace another thing, even when shortened for a suffix. */
