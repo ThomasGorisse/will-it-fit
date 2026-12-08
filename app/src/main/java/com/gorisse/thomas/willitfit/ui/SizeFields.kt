@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -54,11 +55,18 @@ fun LengthFields(
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         labels.forEachIndexed { i, label ->
             val external = values[i]
-            var text by remember { mutableStateOf(formatFieldNumber(external, unit)) }
-            // A preset or a unit change rewrites the field, unless it already says the same.
-            LaunchedEffect(external, unit) {
-                if (parseUsableLength(text, unit)?.let { formatFieldNumber(it, unit) } != formatFieldNumber(external, unit)) {
-                    text = formatFieldNumber(external, unit)
+            val shown = formatFieldNumber(external, unit)
+            // Saved: what is being typed, an entry in error included, comes back after a rotation
+            // or a trip to the AR tape instead of the last valid size.
+            var text by rememberSaveable { mutableStateOf(shown) }
+            // The size the field last followed. A preset, a taped length or a unit change moves it
+            // and rewrites the field, unless it already says the same; coming back with the same
+            // size leaves what was typed alone.
+            var synced by rememberSaveable { mutableStateOf(shown) }
+            LaunchedEffect(shown) {
+                if (shown != synced) {
+                    synced = shown
+                    if (parseUsableLength(text, unit)?.let { formatFieldNumber(it, unit) } != shown) text = shown
                 }
             }
             // Out of range ("0.1", "5000") is an error too: the answer would be about no real object.

@@ -66,6 +66,56 @@ class EditCheckTest {
         assertEquals(Hall(85f, 90f, 250f), store.hall)
     }
 
+    @Test fun aRecreationKeepsSizesAsTypedNotRoundedToTheLink() {
+        val store = Store()
+        // 33.5 in is 85.09 cm; a link carries 85.1.
+        val typedWidth = 33.5f * 2.54f
+        val typed = store.type(link, link.hall!!.copy(widthCm = typedWidth))
+        assertEquals(85.1f, shownCheck(typed.query(), null)!!.hall!!.widthCm, 0f)
+        val restored = shownCheck(typed.query(), null, typed.exactSizes())
+        assertEquals(typedWidth, restored!!.hall!!.widthCm, 0f)
+        val taped = store.takeTape(restored, TapeSet.HALL, TapeTarget.HALL_CEILING, 250f)
+        assertEquals(Hall(typedWidth, 90f, 250f), taped?.hall)
+        assertEquals(Hall(typedWidth, 90f, 250f), store.hall)
+    }
+
+    @Test fun everySpaceComesBackExactAfterARecreation() {
+        val i = 2.54f
+        val checks = listOf(
+            SharedCheck(fridge, Space.DOOR, door = Door(31.3f * i, 79.7f * i)),
+            SharedCheck(fridge, Space.BOOT, boot = Boot(41.3f * i, 30.7f * i, 40.1f * i, 39.9f * i, 26.3f * i, 70.7f * i)),
+            SharedCheck(fridge, Space.BOOT, boot = Boot(41.3f * i, 30.7f * i, 40.1f * i, 39.9f * i, 26.3f * i)),
+            SharedCheck(fridge, Space.HALL, hall = Hall(33.5f * i, 35.3f * i, 95.9f * i)),
+            SharedCheck(fridge, Space.LIFT, lift = Lift(31.3f * i, 79.7f * i, 40.1f * i, 50.3f * i, 84.7f * i)),
+            SharedCheck(fridge, Space.STAIRS, stairs = Stairs(33.5f * i, 79.7f * i, 7.3f * i, 10.7f * i, turn = true)),
+        )
+        for (check in checks) {
+            val restored = shownCheck(check.query(), null, check.exactSizes())!!
+            assertEquals("${check.space}", check.space, restored.space)
+            assertEquals("${check.space}", listOf(check.door, check.boot, check.hall, check.lift, check.stairs),
+                listOf(restored.door, restored.boot, restored.hall, restored.lift, restored.stairs))
+        }
+    }
+
+    @Test fun exactSizesOfAnotherCheckOrUnreadableOnesAreNotTaken() {
+        val other = link.edited(hall = Hall(85f, 90f, 240f))
+        assertEquals(link.hall, shownCheck(link.query(), null, other.exactSizes())?.hall)
+        assertEquals(link.hall, shownCheck(link.query(), null, "90;x;240")?.hall)
+        assertEquals(link.hall, shownCheck(link.query(), null, "90;90")?.hall)
+        val door = SharedCheck(fridge, Space.DOOR, door = Door(70f, 200f))
+        assertEquals(link.hall, shownCheck(link.query(), null, door.exactSizes())?.hall)
+    }
+
+    @Test fun aSpaceThatCannotBeCheckedNeverEntersTheWorkingCopy() {
+        // Otherwise the link would not read after a rotation and the shared check would vanish.
+        val door = SharedCheck(fridge, Space.DOOR, door = Door(70f, 200f))
+        val edited = door.edited(door = Door(0f, 200f))
+        assertEquals(door, edited)
+        assertEquals(Space.DOOR, shownCheck(edited.query(), null, edited.exactSizes())?.space)
+        val stairs = SharedCheck(fridge, Space.STAIRS, stairs = Stairs.TYPICAL)
+        assertEquals(stairs, stairs.edited(stairs = Stairs.TYPICAL.copy(riseCm = 9f)))
+    }
+
     @Test fun theCopyInMemoryKeepsSizesAsTypedWhileItIsTheCheckShown() {
         val exact = link.edited(hall = Hall(33.5f * 2.54f, 90f, 240f))
         assertSame(exact, shownCheck(exact.query(), exact))

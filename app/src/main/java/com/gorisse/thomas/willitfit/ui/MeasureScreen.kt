@@ -110,9 +110,11 @@ fun MeasureScreen(
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
     val tape = remember { TapeSession() }
-    // No detach on leaving, nor when a session fails: the AR scene is already closing its session
+    // No detach on leaving, nor after a session failed: the AR scene is already closing its session
     // by then, and ARCore forbids touching its anchors once it closes. Closing the session releases
-    // them; the tape only forgets them.
+    // them; the tape only forgets them, as soon as another session takes over. A failure alone
+    // forgets nothing: a camera busy on the way back from another app leaves the session, and
+    // the points in it, alive.
 
     var unavailable by remember { mutableStateOf<ARCoreAvailability?>(null) }
     var cameraDenied by remember { mutableStateOf(false) }
@@ -127,8 +129,10 @@ fun MeasureScreen(
             planeRenderer = unavailable == null && !cameraDenied && !sessionFailed,
             onARCoreAvailability = { unavailable = it },
             onCameraPermissionStateChanged = { cameraDenied = it != null },
-            onSessionFailed = { tape.forget(); sessionFailed = true },
-            onSessionResumed = { sessionFailed = false },
+            onSessionFailed = { sessionFailed = true },
+            // Bound before the overlay comes back: it reads the points as soon as it is composed.
+            onSessionCreated = { tape.bind(it) },
+            onSessionResumed = { tape.bind(it); sessionFailed = false },
             arCoreAvailabilityOverlay = { state ->
                 if (state.availability == ARCoreAvailability.Unsupported) UnsupportedArCard(onBack)
                 else ARCoreAvailabilityOverlay(state)
@@ -435,13 +439,20 @@ private class TapeSession {
     private val view = FloatArray(16)
     private val projection = FloatArray(16)
 
-    fun onFrame(current: Session, frame: Frame) {
-        // After a fatal error, Try again starts a new session: what the old one gave is not asked
-        // for its state again, the session that made it is closed.
+    /**
+     * The session now on screen. After a fatal error, Try again starts a new one: what the old
+     * one gave is not asked for its state again, the session that made it is closed. The same
+     * session back from the background keeps its points.
+     */
+    fun bind(current: Session) {
         if (tapeDecision(session, current, TapeTracking.PAUSED, emptyList()).forget) {
             forget()
             session = current
         }
+    }
+
+    fun onFrame(current: Session, frame: Frame) {
+        bind(current)
         anchors.removeAll { it.trackingState == TrackingState.STOPPED }
         val camera = frame.camera
         tracking = camera.trackingState == TrackingState.TRACKING
@@ -494,7 +505,7 @@ private class TapeSession {
      * The session is closed or closing: drop every reference to what it gave, without detaching.
      * SceneView releases the session's anchors with it and asks apps to discard theirs.
      */
-    fun forget() {
+    private fun forget() {
         anchors.clear()
         aim = null
         touch = null

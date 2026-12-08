@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +50,7 @@ import com.gorisse.thomas.willitfit.data.samplePremiumPlans
 import com.gorisse.thomas.willitfit.data.toUi
 import com.gorisse.thomas.willitfit.data.canUseTape
 import com.gorisse.thomas.willitfit.data.edited
+import com.gorisse.thomas.willitfit.data.exactSizes
 import com.gorisse.thomas.willitfit.data.shownCheck
 import com.gorisse.thomas.willitfit.data.takeTape
 import com.gorisse.thomas.willitfit.data.PREMIUM_ON
@@ -205,10 +207,15 @@ class MainActivity : ComponentActivity() {
                         var sharedQuery by rememberSaveable { mutableStateOf<String?>(null) }
                         // One working copy: the link's sizes, then every edit on top of the last.
                         var sharedEdited by remember { mutableStateOf<SharedCheck?>(null) }
-                        val shared = remember(sharedQuery, sharedEdited) { shownCheck(sharedQuery, sharedEdited) }
+                        // Its sizes as typed: the query alone would round them on a recreation.
+                        var sharedExact by rememberSaveable { mutableStateOf<String?>(null) }
+                        val shared = remember(sharedQuery, sharedEdited) { shownCheck(sharedQuery, sharedEdited, sharedExact) }
                         fun editShared(check: SharedCheck?) {
-                            if (check != null) { sharedEdited = check; sharedQuery = check.query() }
+                            if (check != null) { sharedEdited = check; sharedExact = check.exactSizes(); sharedQuery = check.query() }
                         }
+                        // What is being typed on the check screen, an entry in error included, is
+                        // kept while the AR tape is open over it.
+                        val doorFields = rememberSaveableStateHolder()
                         var door by remember { mutableStateOf(shared?.door ?: prefs.door) }
                         var unit by remember { mutableStateOf(prefs.unit) }
                         // A listing with its three sides is answered for the whole home at once.
@@ -396,6 +403,7 @@ class MainActivity : ComponentActivity() {
                             if (sharedQuery != null && route != Route.DOOR && route != Route.MEASURE) {
                                 sharedQuery = null; door = prefs.door
                             }
+                            if (route != Route.DOOR && route != Route.MEASURE) doorFields.removeState(doorRevision)
                         }
                         BackHandler(enabled = route != Route.HOME && paywall == null) {
                             if (route == Route.ONBOARD_OBJECT || route == Route.ONBOARD_SPACES || route == Route.START) {
@@ -478,7 +486,7 @@ class MainActivity : ComponentActivity() {
                                 Route.RESULT -> photoPath?.let { File(it) }?.takeIf { it.exists() }?.let { file ->
                                     ResultScreen(file, dims, unit, onBack = { route = Route.HOME }, onRetake = { route = Route.AR })
                                 } ?: LaunchedEffect(Unit) { route = Route.HOME }
-                                Route.DOOR -> key(doorRevision) { Palette2026Theme { DoorScreen(
+                                Route.DOOR -> key(doorRevision) { doorFields.SaveableStateProvider(doorRevision) { Palette2026Theme { DoorScreen(
                                     dims = dims, door = door, unit = unit,
                                     onDoor = { door = it; if (it.isValid) prefs.door = it; editShared(shared?.edited(door = it)) },
                                     onSharedEdit = { editShared(it) },
@@ -494,7 +502,7 @@ class MainActivity : ComponentActivity() {
                                     premiumState = premiumState, openedReadOnly = readOnlyCheck, shared = shared,
                                     onRequirePremium = { requireFeature(it) },
                                     onSegmentChanged = { readOnlyCheck = false },
-                                ) } }
+                                ) } } }
                                 Route.MEASURE -> if (!canUseTape(measureSet, premiumState)) {
                                     // Play answers a moment after a recreation: a subscriber back on the tape
                                     // waits for that answer here, and only a confirmed free state leaves.

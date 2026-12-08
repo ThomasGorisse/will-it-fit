@@ -36,14 +36,24 @@ class PrefsStairsTest {
         assertEquals(narrow, open().stairs)
     }
 
-    @Test fun stairsSavedInvalidByAnOlderVersionKeepTheirWidthAndAreNotMeasured() {
+    @Test fun stairsSavedInvalidByAnOlderVersionKeepTheirMeasuredWidth() {
         // What 3.3.1 wrote for the same entry.
         file.edit().putFloat("stairs_w", 65f).putFloat("stairs_h", 190f).putFloat("stairs_r", 9f)
             .putFloat("stairs_g", 25f).putBoolean("stairs_turn", true).apply()
         val reopened = open()
         assertEquals(Stairs(65f, 190f, Stairs.TYPICAL.riseCm, 25f, turn = true), reopened.stairs)
-        assertFalse(reopened.stairsTyped)
         assertFalse(checkStairs(cube, reopened.stairs).fits)
+        // Still measured: My home and a listing leave unmeasured stairs out, and the 70 cm cube
+        // would get into a home whose stairs it cannot climb.
+        assertTrue(reopened.stairsTyped)
+    }
+
+    @Test fun savedStairsWhoseWidthCannotBeAreNotMeasured() {
+        file.edit().putFloat("stairs_w", 0f).putFloat("stairs_h", 190f).putFloat("stairs_r", 18f)
+            .putFloat("stairs_g", 25f).apply()
+        val reopened = open()
+        assertEquals(Stairs(Stairs.TYPICAL.widthCm, 190f, 18f, 25f, turn = false), reopened.stairs)
+        assertFalse(reopened.stairsTyped)
     }
 
     @Test fun noStairsSavedAreTheTypicalOnesUnmeasured() {

@@ -119,7 +119,7 @@ class Prefs internal constructor(
         get() = p.getBoolean("stairs_selected", false)
         set(value) = p.edit { putBoolean("stairs_selected", value) }
 
-    /** The person measured their stairs. Stairs saved with a step that cannot be are not. */
+    /** The person measured their stairs: a width and a headroom that stand (see [savedStairs]). */
     val stairsTyped: Boolean get() = readStairs().measured
 
     /** Only stairs that can be checked are kept: a half-typed step stays in its field. */

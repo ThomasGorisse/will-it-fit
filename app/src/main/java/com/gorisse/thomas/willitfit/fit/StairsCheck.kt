@@ -32,7 +32,7 @@ data class Stairs(
     }
 }
 
-/** Stairs as they were saved, and whether they stand for a staircase the person measured. */
+/** Stairs as they were saved, and whether their width and headroom are the person's own. */
 data class SavedStairs(val stairs: Stairs, val measured: Boolean)
 
 /**
@@ -41,7 +41,12 @@ data class SavedStairs(val stairs: Stairs, val measured: Boolean)
  * Before 3.3.2 a step outside its range was saved as typed. Such stairs are not thrown away for
  * the typical ones, which would trade a narrow measured width for a wider one and let through
  * what does not pass: every size that still stands is kept, only the ones that cannot be are
- * replaced by [typical]'s. They no longer count as measured.
+ * replaced by [typical]'s.
+ *
+ * They still count as measured while the width and the headroom are the ones typed, which is
+ * what stops an object: unmeasured stairs are left out of My home and of a listing's answer,
+ * and a 70 cm cube would get into a home whose stairs are 65 cm wide. Only a step that could
+ * not be is then the typical one.
  */
 fun savedStairs(
     widthCm: Float?, headroomCm: Float?, riseCm: Float?, goingCm: Float?, turn: Boolean, typical: Stairs,
@@ -51,6 +56,7 @@ fun savedStairs(
     if (stored.isValid) return SavedStairs(stored, measured = true)
     fun length(cm: Float, fallback: Float) =
         cm.takeIf { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM } ?: fallback
+    val flightStands = length(stored.widthCm, Float.NaN) == stored.widthCm && length(stored.headroomCm, Float.NaN) == stored.headroomCm
     return SavedStairs(
         Stairs(
             widthCm = length(stored.widthCm, typical.widthCm),
@@ -59,7 +65,7 @@ fun savedStairs(
             goingCm = stored.goingCm.takeIf { it in Stairs.GOING_CM } ?: typical.goingCm,
             turn = turn,
         ),
-        measured = false,
+        measured = flightStands,
     )
 }
 
