@@ -151,6 +151,7 @@ enum Furniture {
   static func entity(_ dims: Dimensions, miss: Bool = false) -> Entity {
     let w = dims.widthCm / 100, h = dims.heightCm / 100, d = dims.depthCm / 100
     let holder = Entity()
+    holder.name = "stage-object"
     let name = file(dims)
     // The scanned sofas carry their cloth in a texture: a miss loads their crimson bake, so the
     // legs keep their wood or metal. The plain models are recoloured in place.
@@ -293,6 +294,20 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
   }
 }
 
+// Observes fingers without preventing orbit, pinch or double tap recognition.
+private final class StageTouchObserver: UIGestureRecognizer {
+  override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+  override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+  override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+    state = state == .possible ? .began : .changed
+  }
+  override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) { state = .changed }
+  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+    if event.allTouches?.allSatisfy({ $0.phase == .ended || $0.phase == .cancelled }) != false { state = .ended }
+  }
+  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { state = .cancelled }
+}
+
 // MARK: - Coordinator
 
 @MainActor final class StageCoordinator: NSObject {
@@ -310,6 +325,26 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
   private var clock: TimeInterval = 0
   private var holding = false
   private var lastSize: CGSize = .zero
+  private var requested: (StageContent, Bool)?
+  private var homeTarget = SIMD3<Float>(0, 0.5, 0)
+  private var radius: Float = 1
+  private weak var focusObject: Entity?
+  private var activeGestures = Set<ObjectIdentifier>()
+  private var pendingFrame: (center: SIMD3<Float>, half: SIMD3<Float>)?
+  private var pendingRecenter = false
+  private var closeUp = false
+  private var pendingDoubleTap = false
+  private var tappedPoint: SIMD3<Float>?
+  private var hasFrame = false
+  private var flight: (start: StageCameraPose, end: StageCameraPose, elapsed: Float)?
+  private var pose: StageCameraPose {
+    let offset = SIMD3<Float>(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * distance
+    return .init(eye: target + offset, target: target)
+  }
+  private var homePose: StageCameraPose {
+    let offset = SIMD3<Float>(sin(homeYaw) * cos(homePitch), sin(homePitch), cos(homeYaw) * cos(homePitch)) * homeDistance
+    return .init(eye: homeTarget + offset, target: homeTarget)
+  }
 
   init(handle: StageHandle) { self.handle = handle }
 
@@ -318,9 +353,16 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
     handle.view = view
     handle.recenter = { [weak self] in self?.recenter() }
     handle.hold = { [weak self] in self?.holding = $0; self?.tick(0) }
+    let touch = StageTouchObserver(target: self, action: #selector(observeTouch(_:)))
+    touch.cancelsTouchesInView = false
+    view.addGestureRecognizer(touch)
     let pan = UIPanGestureRecognizer(target: self, action: #selector(pan(_:)))
     let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinch(_:)))
-    view.addGestureRecognizer(pan); view.addGestureRecognizer(pinch)
+    let doubleTap = UITapGestureRecognizer(target: self, action: #selector(doubleTap(_:)))
+    doubleTap.numberOfTapsRequired = 2
+    doubleTap.require(toFail: pan)
+    doubleTap.require(toFail: pinch)
+    view.addGestureRecognizer(pan); view.addGestureRecognizer(pinch); view.addGestureRecognizer(doubleTap)
     update = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
       MainActor.assumeIsolated { self?.tick(event.deltaTime) }
     }
@@ -328,7 +370,8 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
   func detach() { update?.cancel(); update = nil }
 
   func show(_ content: StageContent, dark: Bool) {
-    guard let view else { return }
+    requested = (content, dark)
+    guard let view, view.bounds.width > 0, view.bounds.height > 0 else { return }
     let sizeChanged = view.bounds.size != lastSize
     guard shown != content || shownDark != dark || sizeChanged else { return }
     let reframe = shown != content || sizeChanged
@@ -363,7 +406,13 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
     camera.camera.fieldOfViewInDegrees = Self.verticalFov
     anchor.addChild(camera)
     view.scene.addAnchor(anchor)
-    if reframe { frame(bounds) }
+    func prepareHits(_ entity: Entity) {
+      if entity.name == "stage-object" { focusObject = entity }
+      else { for child in entity.children { prepareHits(child) } }
+    }
+    prepareHits(anchor)
+    anchor.generateCollisionShapes(recursive: true)
+    if reframe { pendingFrame = bounds; flushCameraRequests() }
     applyCamera()
   }
 
@@ -373,7 +422,8 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
   static let viewDirection = simd_normalize(SIMD3<Float>(-0.42, -0.42, -0.8))
 
   private func frame(_ b: (center: SIMD3<Float>, half: SIMD3<Float>)) {
-    target = b.center
+    homeTarget = b.center
+    radius = simd_length(b.half)
     let dir = Self.viewDirection
     homeYaw = atan2(-dir.x, -dir.z)
     homePitch = asin(-dir.y)
@@ -392,18 +442,78 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
       needed = max(needed, x / (tan(hHalf) * 0.88) + z, y / (tan(vHalf) * 0.78) + z)
     } } }
     homeDistance = needed
-    recenter()
+    closeUp = false
+    if !hasFrame {
+      hasFrame = true
+      setPose(homePose)
+    } else {
+      move(to: reframeStage(camera: pose, centre: b.center, half: b.half,
+                            aspect: aspect, verticalFov: Self.verticalFov))
+    }
   }
   func recenter() {
-    yaw = homeYaw; pitch = homePitch; distance = homeDistance
-    handle.moved = false
-    applyCamera()
+    pendingRecenter = true
+    flushCameraRequests()
+  }
+  private func flushCameraRequests() {
+    guard activeGestures.isEmpty else { return }
+    if let bounds = pendingFrame { pendingFrame = nil; frame(bounds) }
+    if pendingDoubleTap {
+      pendingDoubleTap = false
+      let objectBounds = focusObject?.visualBounds(relativeTo: nil)
+      let next = doubleTapFraming(camera: pose, home: homePose, hit: tappedPoint,
+                                 radius: objectBounds.map { simd_length($0.extents) / 2 } ?? radius,
+                                 closeUp: closeUp, centre: objectBounds?.center)
+      closeUp = next != homePose
+      move(to: next)
+    }
+    if pendingRecenter {
+      pendingRecenter = false; closeUp = false
+      move(to: homePose)
+    }
+  }
+  private func setPose(_ p: StageCameraPose) {
+    target = p.target
+    let away = p.eye - p.target
+    distance = max(0.001, simd_length(away))
+    yaw = atan2(away.x, away.z)
+    pitch = asin(min(1, max(-1, away.y / distance)))
+  }
+  private func move(to destination: StageCameraPose) {
+    if UIAccessibility.isReduceMotionEnabled {
+      flight = nil
+      setPose(destination)
+      handle.moved = destination != homePose
+      applyCamera()
+    } else {
+      // Keep Recenter available if a touch interrupts the flight before it reaches home.
+      handle.moved = true
+      flight = (pose, destination, 0)
+    }
+  }
+  private func track(_ gesture: UIGestureRecognizer) {
+    let id = ObjectIdentifier(gesture)
+    if gesture.state == .began { flight = nil; activeGestures.insert(id) }
+    if gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed {
+      activeGestures.remove(id)
+    }
+  }
+  @objc private func observeTouch(_ g: UIGestureRecognizer) { track(g) }
+  @objc private func doubleTap(_ g: UITapGestureRecognizer) {
+    guard g.state == .ended, let view else { return }
+    let hit = view.hitTest(g.location(in: view), query: .nearest, mask: .all).first
+    var entity = hit?.entity
+    while let current = entity, current.name != "stage-object" { entity = current.parent }
+    tappedPoint = entity == nil ? nil : hit?.position
+    pendingDoubleTap = true
+    flushCameraRequests()
   }
   private func applyCamera() {
     let offset = SIMD3<Float>(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * distance
     camera.look(at: target, from: target + offset, relativeTo: nil)
   }
   @objc private func pan(_ g: UIPanGestureRecognizer) {
+    track(g)
     let t = g.translation(in: g.view)
     yaw -= Float(t.x) * 0.008
     pitch = min(1.35, max(0.04, pitch + Float(t.y) * 0.006))
@@ -412,6 +522,7 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
     applyCamera()
   }
   @objc private func pinch(_ g: UIPinchGestureRecognizer) {
+    track(g)
     distance = min(homeDistance * 3, max(homeDistance * 0.35, distance / Float(g.scale)))
     g.scale = 1
     handle.moved = true
@@ -421,6 +532,16 @@ func wheel(_ parent: Entity, radius: Float, width: Float, at position: SIMD3<Flo
   // The door loop, as on Android: wait, carry to the doorway, a beat framed by it, through,
   // back. A miss stops against the frame.
   private func tick(_ dt: TimeInterval) {
+    if let (content, dark) = requested, view?.bounds.size != lastSize { show(content, dark: dark) }
+    flushCameraRequests()
+    if var animation = flight, activeGestures.isEmpty {
+      animation.elapsed += Float(dt)
+      let t = UIAccessibility.isReduceMotionEnabled ? 1 : min(1, animation.elapsed / 0.45)
+      setPose(animation.start.interpolated(to: animation.end, progress: t))
+      flight = t >= 1 ? nil : animation
+      if t >= 1 { handle.moved = animation.end != homePose }
+      applyCamera()
+    }
     guard let mover, let path else { return }
     clock = (clock + dt).truncatingRemainder(dividingBy: 5.6)
     let t = Float(clock)

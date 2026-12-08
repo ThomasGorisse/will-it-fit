@@ -42,7 +42,6 @@ import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Scale
 import io.github.sceneview.math.Size
-import io.github.sceneview.rememberCameraManipulator
 import io.github.sceneview.rememberCameraNode
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberEnvironment
@@ -176,7 +175,7 @@ fun RoomScene(
         val start = withFrameMillis { it }
         while (true) {
             withFrameMillis { now ->
-                val idle = android.os.SystemClock.uptimeMillis() - lastTouch > 3_500
+                val idle = lastTouch == 0L
                 val target = if (idle) (sin((now - start) / 2600.0) * 7.0).toFloat() else sway
                 // Ease towards the target so a resumed sway never jumps.
                 sway += (target - sway) * 0.04f
@@ -212,7 +211,7 @@ fun RoomScene(
         val n = sqrt(x * x + y * y + z * z); Triple(x / n, y / n, z / n)
     }
     val eye = Position(target.x + dir.first * dist, target.y + dir.second * dist, target.z + dir.third * dist)
-    val manipulator = rememberCameraManipulator(orbitHomePosition = eye, targetPosition = target)
+    val manipulator = rememberStageCamera(eye, target, dev.romainguy.kotlin.math.length(Position(ow, oh, od)) / 2f, Position(0f, oh / 2f, objZ))
     val cameraNode = rememberCameraNode(engine)
 
     // Evening: the lamp is the light. The sky's ambient (IBL) and the fill light drop low, so the
@@ -258,9 +257,11 @@ fun RoomScene(
             contentPadding = contentPadding,
             cameraNode = cameraNode,
             cameraManipulator = manipulator,
+            onGestureListener = stageGestures(manipulator),
             mainLightNode = sun,
-            onTouchEvent = { e: MotionEvent, _ ->
+            onTouchEvent = { e: MotionEvent, hit ->
                 lastTouch = android.os.SystemClock.uptimeMillis()
+                manipulator.touch(e, hit)
                 false
             },
         ) {
