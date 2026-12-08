@@ -116,8 +116,20 @@ extension TextSizes {
       heightCm: heightCm ?? dims.heightCm)
   }
 }
+/// How much of a text is read, in UTF-16 units as on Android: several screens of a listing.
+public let maxSizeTextLength = 20_000
+
+/// The part of `text` that is read, cut at a space so that no number is cut in two.
+private func bounded(_ text: String) -> String {
+  guard text.utf16.count > maxSizeTextLength else { return text }
+  var head = Array(text.utf16.prefix(maxSizeTextLength))
+  if let cut = head.lastIndex(where: { $0 == 0x20 || $0 == 0x0A }), cut > 0 {
+    head.removeSubrange(cut...)
+  }
+  return String(decoding: head, as: UTF16.self)
+}
 public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSizes? {
-  guard let tokens = tokenize(text) else { return nil }
+  guard let tokens = tokenize(bounded(text)) else { return nil }
   let runs = chains(tokens)
   let order = orderHint(tokens)
   var sides: [Float?] = [nil, nil, nil]
@@ -141,21 +153,27 @@ public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSize
   let found = TextSizes(widthCm: sides[0], depthCm: sides[1], heightCm: sides[2])
   return found.count > 0 ? found : nil
 }
-private func match(_ pattern: String, _ chars: [Character], _ start: Int) -> [String]? {
-  let s = String(chars.dropFirst(start))
-  let regex = try! NSRegularExpression(pattern: pattern)
+private let mixedFraction = try! NSRegularExpression(pattern: #"(\d+) (\d+)/(\d+)"#)
+private let fraction = try! NSRegularExpression(pattern: #"(\d+)/(\d+)"#)
+private let spacedThousands = try! NSRegularExpression(pattern: #"(\d{1,3}) (\d{3})(?![\d.,/])"#)
+private let metresCm = try! NSRegularExpression(pattern: #"m(\d{1,2})(?![\d.,])"#)
+
+/// The groups of `regex` at `start`, or nil. Only the next characters are looked at, more than
+/// any number is long, so that a long text is not copied once for each of its numbers.
+private func match(_ regex: NSRegularExpression, _ chars: [Character], _ start: Int) -> [String]? {
+  let s = String(chars[start..<min(chars.count, start + 64)])
   guard let m = regex.firstMatch(in: s, options: .anchored, range: NSRange(s.startIndex..., in: s))
   else { return nil }
   return (0..<m.numberOfRanges).map { Range(m.range(at: $0), in: s).map { String(s[$0]) } ?? "" }
 }
 private func number(_ s: [Character], _ start: Int) -> (Float, Float?, Int) {
-  if let m = match(#"(\d+) (\d+)/(\d+)"#, s, start) {
+  if let m = match(mixedFraction, s, start) {
     return (Float(m[1])! + Float(m[2])! / Float(m[3])!, nil, start + m[0].count)
   }
-  if let m = match(#"(\d+)/(\d+)"#, s, start) {
+  if let m = match(fraction, s, start) {
     return (Float(m[1])! / Float(m[2])!, nil, start + m[0].count)
   }
-  if let m = match(#"(\d{1,3}) (\d{3})(?![\d.,/])"#, s, start) {
+  if let m = match(spacedThousands, s, start) {
     return (Float(m[1] + m[2])!, nil, start + m[0].count)
   }
   var j = start
@@ -192,8 +210,8 @@ private func tokenize(_ text: String) -> [Token]? {
     if c.isNumber {
       let (value, thousands, end) = number(chars, i)
       out.append(.num(value, thousands))
-      if let metres = match(#"m(\d{1,2})(?![\d.,])"#, chars, end),
-        !String(chars.dropFirst(end)).hasPrefix("mm")
+      if !(end + 1 < chars.count && chars[end] == "m" && chars[end + 1] == "m"),
+        let metres = match(metresCm, chars, end)
       {
         let cmPart = Float(metres[1])! * (metres[1].count == 1 ? 10 : 1)
         out[out.count - 1] = .num(value + cmPart / 100, nil)
@@ -323,12 +341,15 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
     let bare =
       chain.allSatisfy { $0.cmPer == nil && $0.role == nil } && chain.contains { $0.value < 10 }
     let complete = token(tokens, i - 1) != .times && token(tokens, j - 1) != .times
-    if (2...3).contains(chain.count) && !bare && complete {
-      found.append(chain)
-      i = j
-    } else {
-      i += 1
-    }
+    // Each run is read once, however long. A run that is not taken is tried again only without
+    // the side letter in front of it, which may be the end of a written order ("H x B x T: 83 x
+    // …"): never from each of its numbers, so four numbers are not a triplet and the time stays
+    // linear.
+    let taken = (2...3).contains(chain.count) && !bare && complete
+    if taken { found.append(chain) }
+    var startsWithLabel = false
+    if case .label = tokens[i] { startsWithLabel = true }
+    i = taken || (chain.count >= 2 && !startsWithLabel) ? j : i + 1
   }
   return found
 }

@@ -166,4 +166,29 @@ final class SizeTextTest: XCTestCase {
     assertSides(180, 40, 200, "Regal B 180 cm, T 40 cm, H 200 cm, nur Abholung")
   }
 
+  // Kotlin: a very long run of numbers is read once, not from each of its numbers
+  func testAVeryLongRunOfNumbersIsReadOnceNotFromEachOfItsNumbers() {
+    let run = String(repeating: "12 x ", count: 70_000)
+    let start = Date()
+    assertSides(223, 98, 83, "Dimensions : 223 x 98 x 83 cm\n" + run)
+    XCTAssertNil(sizesFromText(run + "12", .cm))
+    XCTAssertNil(sizesFromText(String(repeating: "3'6\" ", count: 40_000), .cm))
+    XCTAssertLessThan(Date().timeIntervalSince(start), 5)
+  }
+
+  // Kotlin: four numbers in a run are not a triplet, whichever three
+  func testFourNumbersInARunAreNotATripletWhicheverThree() {
+    XCTAssertNil(sizesFromText("120 x 60 x 75 x 40 cm", .cm))
+    assertSides(nil, 40, nil, "L 120 x l 60 x H 75 x P 40 cm")
+  }
+
+  // Kotlin: only the beginning of a very long text is read
+  func testOnlyTheBeginningOfAVeryLongTextIsRead() {
+    let page = String(repeating: "Lorem ipsum dolor sit amet. ", count: 200)
+    let pages = String(repeating: page, count: 10)
+    assertSides(223, 98, 83, page + "Dimensions : 223 x 98 x 83 cm")
+    assertSides(223, 98, 83, "Dimensions : 223 x 98 x 83 cm " + pages)
+    XCTAssertNil(sizesFromText(pages + "Dimensions : 223 x 98 x 83 cm", .cm))
+  }
+
 }

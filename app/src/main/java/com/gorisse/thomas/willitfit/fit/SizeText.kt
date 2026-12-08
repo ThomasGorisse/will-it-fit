@@ -28,11 +28,14 @@ data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Flo
  * - Otherwise named sides: "Hauteur : 83 cm", "H 83", "83 cm high", "83 cm de haut".
  * - A run of two numbers ("160 x 200", a bed) is width × depth, unless named.
  *
+ * Only the first [MAX_SIZE_TEXT_LENGTH] characters are read: a whole page selected by mistake
+ * costs no more than a long description.
+ *
  * Null when no side between [Dimensions.MIN_CM] and [Dimensions.MAX_CM] is found, and when one
  * side of a run of three is not: two sides would sit beside a third left from the object before.
  */
 fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
-    val tokens = tokenize(text) ?: return null
+    val tokens = tokenize(bounded(text)) ?: return null
     val chains = chains(tokens)
     val order = orderHint(tokens)
     val sides = arrayOfNulls<Float>(3)
@@ -59,6 +62,17 @@ fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
 }
 
 // ---------------------------------------------------------------------------------------------
+
+/** How much of a text is read, in UTF-16 units as on iOS: several screens of a listing. */
+const val MAX_SIZE_TEXT_LENGTH = 20_000
+
+/** The part of [text] that is read, cut at a space so that no number is cut in two. */
+private fun bounded(text: String): String {
+    if (text.length <= MAX_SIZE_TEXT_LENGTH) return text
+    val head = text.substring(0, MAX_SIZE_TEXT_LENGTH)
+    val cut = head.lastIndexOfAny(charArrayOf(' ', '\n'))
+    return if (cut > 0) head.substring(0, cut) else head
+}
 
 /** Which side a word names. LENGTH is the long side of a listing: width, or depth beside WIDTH. */
 private enum class Role(val index: Int) { WIDTH(0), DEPTH(1), HEIGHT(2), LENGTH(0) }
@@ -250,7 +264,13 @@ private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
         inCm(num.value, num.thousands, cmPer ?: chain.lastOrNull { it.cmPer != null }?.cmPer ?: default.toCm(1f))
 }
 
-/** Numbers joined by "x": "223 x 98 x 83 cm", "W 87 x D 37 x H 33 in", "98P x 223L x 83H". */
+/**
+ * Numbers joined by "x": "223 x 98 x 83 cm", "W 87 x D 37 x H 33 in", "98P x 223L x 83H".
+ *
+ * Each run is read once, however long. A run that is not taken is tried again only without the
+ * side letter in front of it, which may be the end of a written order ("H x B x T: 83 x …"):
+ * never from each of its numbers, so four numbers are not a triplet and the time stays linear.
+ */
 private fun chains(tokens: List<Token>): List<List<Item>> {
     val found = mutableListOf<List<Item>>()
     var i = 0
@@ -266,7 +286,9 @@ private fun chains(tokens: List<Token>): List<List<Item>> {
         val bare = chain.all { it.cmPer == null && it.role == null } && chain.any { it.value < 10f }
         // A dangling separator belongs to a broken chain; do not salvage its tail as W × D.
         val complete = tokens.getOrNull(i - 1) != Token.Times && tokens.getOrNull(j - 1) != Token.Times
-        if (chain.size in 2..3 && !bare && complete) { found += chain; i = j } else i++
+        val taken = chain.size in 2..3 && !bare && complete
+        if (taken) found += chain
+        i = if (taken || (chain.size >= 2 && tokens[i] !is Token.Label)) j else i + 1
     }
     return found
 }
