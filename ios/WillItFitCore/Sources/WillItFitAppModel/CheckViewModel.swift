@@ -33,26 +33,21 @@ public enum MeasureField: String, CaseIterable, Sendable {
 public struct LengthInput: Equatable, Sendable {
   public private(set) var text: String
   public private(set) var cm: Float?
-  private var editedText: String?
-  private var editedUnit: LengthUnit?
   public init(cm: Float, unit: LengthUnit) {
     self.cm = cm
     self.text = Self.display(cm, unit)
   }
   public mutating func edit(_ text: String, unit: LengthUnit) {
     self.text = text
-    editedText = text
-    editedUnit = unit
     cm = parseUsableLength(text, unit)
   }
   public mutating func displayUnit(_ unit: LengthUnit) {
-    if let cm { text = editedUnit == unit ? (editedText ?? Self.display(cm, unit)) : Self.display(cm, unit) }
+    if let cm { text = Self.display(cm, unit) }
   }
   private static func display(_ cm: Float, _ unit: LengthUnit) -> String {
     // Display rounding never mutates canonical centimetres.
-    // Generated inch fields use whole inches; edit(_:unit:) preserves exactly what was typed.
-    if unit == .inch { return formatNumber(cm, unit) }
-    return String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), cm)
+    // One decimal, as on Android ("40.4 in", "78 cm"); the canonical centimetres keep full precision.
+    String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), unit.fromCm(cm))
       .replacingOccurrences(of: #"\.0$"#, with: "", options: .regularExpression)
   }
 }
@@ -86,11 +81,26 @@ public struct CheckViewModel: Sendable {
   public var car: BootPreset = .estate
   public init(unit: LengthUnit = .cm) {
     self.unit = unit
-    let defaults: [MeasureField: Float] = [
-      .objectWidth: 220, .objectDepth: 95, .objectHeight: 85, .doorWidth: 78, .doorHeight: 200,
-      .hallWidth: 100, .hallTurn: 100, .hallHeight: 240,
-      .liftDoorWidth: 80, .liftDoorHeight: 200, .liftWidth: 110, .liftDepth: 140, .liftHeight: 220]
-    for (field, value) in defaults { inputs[field] = LengthInput(cm: value, unit: unit) }
+    for (field, value) in Self.defaults(unit) { inputs[field] = LengthInput(cm: value, unit: unit) }
+  }
+  /// What the screen opens on. Where people measure in inches, every side is a whole inch, as on
+  /// Android: the three-seat sofa is 87 × 37 × 33 in and the door 30 × 80 in, not 37.4 or 78.7.
+  /// Centimetres keep their own typical sizes.
+  public static func defaults(_ unit: LengthUnit) -> [MeasureField: Float] {
+    guard unit == .inch else {
+      return [
+        .objectWidth: 220, .objectDepth: 95, .objectHeight: 85, .doorWidth: 78, .doorHeight: 200,
+        .hallWidth: 100, .hallTurn: 100, .hallHeight: 240,
+        .liftDoorWidth: 80, .liftDoorHeight: 200, .liftWidth: 110, .liftDepth: 140, .liftHeight: 220]
+    }
+    let sofa = Preset.sofa3.dimensionsIn(.inch)
+    let door = Door.typicalInch, hall = Hall.typicalInch, lift = Lift.typicalInch
+    return [
+      .objectWidth: sofa.widthCm, .objectDepth: sofa.depthCm, .objectHeight: sofa.heightCm,
+      .doorWidth: door.widthCm, .doorHeight: door.heightCm,
+      .hallWidth: hall.widthCm, .hallTurn: hall.turnWidthCm, .hallHeight: hall.ceilingCm,
+      .liftDoorWidth: lift.doorWidthCm, .liftDoorHeight: lift.doorHeightCm,
+      .liftWidth: lift.cabinWidthCm, .liftDepth: lift.cabinDepthCm, .liftHeight: lift.cabinHeightCm]
   }
   public mutating func edit(_ field: MeasureField, text: String) {
     inputs[field]?.edit(text, unit: unit)
@@ -101,12 +111,23 @@ public struct CheckViewModel: Sendable {
     inputs[field] = LengthInput(cm: cm, unit: unit)
   }
   public mutating func setUnit(_ unit: LengthUnit) {
+    let before = Self.defaults(self.unit), after = Self.defaults(unit)
     self.unit = unit
-    for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
+    for field in MeasureField.allCases {
+      // A space still on its typical size takes the typical size of the new unit; a typed or
+      // measured value is never rounded, only shown in the new unit.
+      if !MeasureField.object.contains(field), let typical = before[field], inputs[field]?.cm == typical,
+        let next = after[field] {
+        inputs[field] = LengthInput(cm: next, unit: unit)
+      } else {
+        inputs[field]?.displayUnit(unit)
+      }
+    }
+    if let preset { setObject(preset.dimensionsIn(unit)) }
   }
   public mutating func select(_ preset: Preset) {
     self.preset = preset; name = preset.title
-    setObject(preset.dimensions)
+    setObject(preset.dimensionsIn(unit))
   }
   public mutating func importItem(_ item: SellerItem) {
     preset = nil; name = item.name.isEmpty ? "Shared item" : item.name

@@ -95,6 +95,16 @@ jobs:
               xcrun simctl io "$UDID" screenshot "$OUT/de-$mode-${spec//:/-}.png"
             done
           done
+          # Inches (US locale): typical sizes and catalogue items open in whole inches, as on Android.
+          for mode in light dark; do
+            xcrun simctl ui "$UDID" appearance "$mode"
+            for spec in door:sofa3 hall:wardrobe lift:fridge; do
+              xcrun simctl terminate "$UDID" "$ID" || true
+              xcrun simctl launch "$UDID" "$ID" -demo "$spec" -AppleLanguages "(en)" -AppleLocale en_US
+              sleep 7
+              xcrun simctl io "$UDID" screenshot "$OUT/in-$mode-${spec//:/-}.png"
+            done
+          done
           ls -la "$OUT"
       - name: Captures on the largest iPad, light and dark
         run: |

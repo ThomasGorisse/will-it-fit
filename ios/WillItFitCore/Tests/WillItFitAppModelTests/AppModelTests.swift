@@ -16,8 +16,10 @@ final class AppModelTests: XCTestCase {
     model.setCm(.objectDepth, 78)
     model.setCm(.objectHeight, 190)
     model.setCm(.liftDoorWidth, 82)
+    model.setCm(.liftDoorHeight, 200)
     model.setCm(.liftWidth, 205)
     model.setCm(.liftDepth, 90)
+    model.setCm(.liftHeight, 220)
     XCTAssertEqual(model.verdict?.tone, .checkEntry)
     model.setUnit(.cm)
     XCTAssertEqual(model.inputs[.objectWidth]?.text, "200")
@@ -50,40 +52,34 @@ final class AppModelTests: XCTestCase {
     model.edit(.objectWidth, text: "10")
     XCTAssertEqual(try XCTUnwrap(model.object).widthCm, 25.4, accuracy: 0.0001)
   }
-  func testGeneratedInchFieldsAreWholeWithoutRoundingCentimetres() {
-    let examples: [(Float, String)] = [(95, "37"), (200, "79"), (2.54, "1")]
-    for (cm, text) in examples {
-      let input = LengthInput(cm: cm, unit: .inch)
-      XCTAssertEqual(input.text, text)
-      XCTAssertEqual(input.cm, cm)
-    }
-    var input = LengthInput(cm: 95.3, unit: .cm)
-    XCTAssertEqual(input.text, "95.3")
-    for _ in 0..<100 {
-      input.displayUnit(.inch)
-      XCTAssertEqual(input.text, "38")
-      input.displayUnit(.cm)
-    }
-    XCTAssertEqual(input.cm, 95.3)
+  func testInchesOpenOnWholeInchesLikeAndroid() {
+    let model = CheckViewModel(unit: .inch)
+    let shown = MeasureField.allCases.compactMap { model.inputs[$0]?.text }
+    XCTAssertFalse(shown.isEmpty)
+    for text in shown { XCTAssertFalse(text.contains("."), text) }
+    XCTAssertEqual(formatDimensions(model.object!, .inch), "87 × 37 × 33 in")
+    XCTAssertEqual(model.inputs[.doorWidth]?.text, "30")
+    XCTAssertEqual(model.inputs[.doorHeight]?.text, "80")
   }
-  func testTypedFractionalInchesStayExactlyAsEntered() throws {
-    var input = LengthInput(cm: 95, unit: .inch)
-    input.edit("37.4", unit: .inch)
-    XCTAssertEqual(input.text, "37.4")
-    XCTAssertEqual(try XCTUnwrap(input.cm), 37.4 * 2.54, accuracy: 0.0001)
-    input.displayUnit(.cm)
-    input.displayUnit(.inch)
-    XCTAssertEqual(input.text, "37.4")
-    input.edit("37,4", unit: .inch)
-    XCTAssertEqual(input.text, "37,4")
-    XCTAssertEqual(try XCTUnwrap(input.cm), 37.4 * 2.54, accuracy: 0.0001)
-    input.displayUnit(.cm)
-    input.displayUnit(.inch)
-    XCTAssertEqual(input.text, "37,4")
-    input.edit("", unit: .inch)
-    input.displayUnit(.cm)
-    XCTAssertEqual(input.text, "")
-    XCTAssertNil(input.cm)
+  func testSwitchingToInchesTakesWholeInchTypicalsButKeepsTypedValues() throws {
+    var model = CheckViewModel()
+    model.edit(.doorWidth, text: "95")
+    model.setUnit(.inch)
+    XCTAssertEqual(model.inputs[.doorWidth]?.text, "37.4")
+    XCTAssertEqual(try XCTUnwrap(model.inputs[.doorWidth]?.cm), 95)
+    XCTAssertEqual(model.inputs[.doorHeight]?.text, "80")
+    XCTAssertEqual(formatDimensions(model.object!, .inch), "87 × 37 × 33 in")
+    model.setUnit(.cm)
+    XCTAssertEqual(model.inputs[.doorHeight]?.text, "200")
+    XCTAssertEqual(model.inputs[.objectDepth]?.text, "95")
+    XCTAssertEqual(try XCTUnwrap(model.inputs[.doorWidth]?.cm), 95)
+  }
+  func testAPresetPickedInInchesIsWholeInches() {
+    var model = CheckViewModel(unit: .inch)
+    for p in Preset.allCases {
+      model.select(p)
+      for f in MeasureField.object { XCTAssertFalse(model.inputs[f]!.text.contains("."), p.id) }
+    }
   }
   func testInvalidInputSuppressesVerdictAndSurvivesUnitChange() {
     var model = CheckViewModel()
