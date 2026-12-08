@@ -4,7 +4,8 @@ import WillItFitCore
 import WillItFitAppModel
 
 @MainActor @Observable final class AppState {
-  var check: CheckViewModel { didSet { home.capture(old: oldValue, new: check) } }
+  var check: CheckViewModel { didSet { if !switchingUnit { home.capture(old: oldValue, new: check) } } }
+  private var switchingUnit = false
   var home: HomeStore
   private let defaults: UserDefaults
   var path: [Route] = []
@@ -20,7 +21,17 @@ import WillItFitAppModel
     home.restore(&check)
   }
   func setUnit(_ unit: LengthUnit) {
-    check.setUnit(unit)
+    var next = check
+    let from = next.unit
+    next.setUnit(unit)
+    // Spaces never measured still show the typical size, which follows the unit (30 × 80 in, not
+    // 30.7 × 78.7). It is not a measurement: My home keeps calling them typical.
+    for space in [Space.door, .hall, .lift] where !home.measured.contains(space) {
+      next.followTypical(space, from: from)
+    }
+    switchingUnit = true
+    check = next
+    switchingUnit = false
     defaults.set(unit.rawValue, forKey: "lengthUnit")
   }
   func receive(_ url: URL) {

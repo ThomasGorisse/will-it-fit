@@ -11,7 +11,7 @@ struct MyHomeView: View {
   private var rows: [(Thing, MovingDayRow)] {
     orderMovingDay(state.home.things.map { ($0, movingDay($0.dims, state.home.home(for: state.check))) }, bootTyped: false)
   }
-  private var proposedName: String { MyThings.cleanName(name).isEmpty ? state.check.name : name }
+  private var proposedName: String { MyThings.proposedName(state.home.things, typedName: name, defaultName: state.check.name) }
   private var canAdd: Bool {
     state.home.things.count < MyThings.max && state.check.object?.isValid == true && MyThings.canName(state.home.things, proposedName)
   }
@@ -121,8 +121,8 @@ struct MyHomeView: View {
       if let object = state.check.object {
         Text("Keep this object (\(formatDimensions(object, state.check.unit))) for moving day").font(.subheadline)
       }
-      TextField("Object name", text: $name).textFieldStyle(.roundedBorder).accessibilityIdentifier("thingName")
-      if !MyThings.canName(state.home.things, proposedName) {
+      TextField("Object name", text: $name, prompt: Text(verbatim: proposedName)).textFieldStyle(.roundedBorder).accessibilityIdentifier("thingName")
+      if MyThings.hasNameConflict(state.home.things, typedName: name) {
         Text("You already have a thing with this name.").font(.footnote)
       }
       if state.home.things.count >= MyThings.max { Text("Your list is full (30 objects).").font(.footnote) }

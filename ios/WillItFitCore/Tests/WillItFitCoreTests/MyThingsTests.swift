@@ -21,7 +21,10 @@ final class MyThingsTests: XCTestCase {
     XCTAssertEqual(kept[0].dims, sofa)
     var same = sofa; same.presetId = nil
     XCTAssertEqual(MyThings.keep(mine, name: "KIVIK SOFA", dims: same), mine)
-    let third = try XCTUnwrap(MyThings.keep(kept, name: "KIVIK sofa", dims: box))
+    // The box is already kept as "kivik sofa (2)": keeping it again adds nothing.
+    XCTAssertEqual(MyThings.keep(kept, name: "KIVIK sofa", dims: box), kept)
+    var other = box; other.widthCm += 1
+    let third = try XCTUnwrap(MyThings.keep(kept, name: "KIVIK sofa", dims: other))
     XCTAssertEqual(third.last?.name, "KIVIK sofa (3)")
     let long = String(repeating: "A", count: MyThings.maxName)
     let twice = try XCTUnwrap(MyThings.keep([Thing(name: long, dims: sofa)], name: long, dims: box))
@@ -38,6 +41,66 @@ final class MyThingsTests: XCTestCase {
     XCTAssertEqual(MyThings.add([], Thing(name: "Box", dims: invalid)), [])
     XCTAssertEqual(MyThings.add([], Thing(name: "   ", dims: sofa)), [])
     XCTAssertNil(MyThings.keep([], name: " ", dims: sofa))
+  }
+  func testBlankInputSuggestsAFreeNameWithoutAConflict() {
+    let things = [Thing(name: "Sofa", dims: sofa), Thing(name: "Sofa (2)", dims: box)]
+    for blank in ["", " ", " \n "] {
+      XCTAssertFalse(MyThings.hasNameConflict(things, typedName: blank))
+      XCTAssertEqual(MyThings.proposedName(things, typedName: blank, defaultName: " sofa "), "sofa (3)")
+    }
+    XCTAssertTrue(MyThings.hasNameConflict(things, typedName: " SOFA "))
+    XCTAssertEqual(MyThings.proposedName(things, typedName: " SOFA ", defaultName: "Box"), "SOFA")
+    XCTAssertFalse(MyThings.hasNameConflict(things, typedName: "New sofa"))
+    XCTAssertEqual(MyThings.proposedName(things, typedName: " New   sofa ", defaultName: "Box"), "New sofa")
+    let suggested = MyThings.proposedName(things, typedName: "", defaultName: "Sofa")
+    let added = MyThings.add(things, Thing(name: suggested, dims: sofa))
+    XCTAssertEqual(added.count, 3)
+    XCTAssertEqual(added[0], things[0])
+    XCTAssertEqual(MyThings.proposedName(added, typedName: "", defaultName: "Sofa"), "Sofa (4)")
+  }
+  func testSuggestionsCleanAndTruncateBeforeCheckingEverySuffix() {
+    let long = String(repeating: "A", count: MyThings.maxName)
+    let second = String(long.prefix(36)) + " (2)"
+    let things = [Thing(name: long, dims: sofa), Thing(name: second, dims: box)]
+    XCTAssertEqual(MyThings.suggestedName(things, name: " \(long) "), String(long.prefix(36)) + " (3)")
+    XCTAssertEqual(MyThings.suggestedName([], name: " New   sofa "), "New sofa")
+    XCTAssertEqual(MyThings.suggestedName([], name: " "), "")
+  }
+  func testAlreadyKeptUsesCleanedNameAndExactSidesAfterReload() {
+    let things = MyThings.decode(MyThings.encode([Thing(name: " Big   sofa ", dims: sofa)]))
+    var sameSides = sofa
+    sameSides.presetId = nil
+    sameSides.source = .preset
+    XCTAssertTrue(MyThings.contains(things, name: " BIG \n SOFA ", dims: sameSides))
+    XCTAssertFalse(MyThings.contains(things, name: "Other sofa", dims: sofa))
+    for side in 0..<3 {
+      var changed = sofa
+      if side == 0 { changed.widthCm += 0.01 }
+      if side == 1 { changed.depthCm += 0.01 }
+      if side == 2 { changed.heightCm += 0.01 }
+      XCTAssertFalse(MyThings.contains(things, name: "Big sofa", dims: changed))
+    }
+    XCTAssertFalse(MyThings.contains([], name: "Big sofa", dims: sofa))
+    XCTAssertFalse(MyThings.contains([Thing(name: " ", dims: sofa)], name: " ", dims: sofa))
+    let renamed = MyThings.rename(things, oldName: "Big sofa", name: "New sofa")
+    XCTAssertFalse(MyThings.contains(renamed, name: "Big sofa", dims: sofa))
+    XCTAssertFalse(MyThings.contains(MyThings.remove(things, name: "Big sofa"), name: "Big sofa", dims: sofa))
+  }
+  func testAThingKeptUnderAFreeNameStaysKept() throws {
+    let small = Dimensions(widthCm: 100, depthCm: 50, heightCm: 40)
+    let big = Dimensions(widthCm: 220, depthCm: 95, heightCm: 85)
+    var things = [Thing(name: "Sofa", dims: small)]
+    XCTAssertFalse(MyThings.contains(things, name: "Sofa", dims: big))
+    things = try XCTUnwrap(MyThings.keep(things, name: "Sofa", dims: big))
+    XCTAssertEqual(things.map(\.name), ["Sofa", "Sofa (2)"])
+    XCTAssertTrue(MyThings.contains(things, name: "Sofa", dims: big))
+    XCTAssertEqual(MyThings.keep(things, name: "Sofa", dims: big)?.count, 2)
+    XCTAssertFalse(MyThings.contains(things, name: "Sofa bed", dims: big))
+    XCTAssertFalse(MyThings.contains(things, name: "So", dims: big))
+    let long = String(repeating: "x", count: 40)
+    var full = [Thing(name: long, dims: small)]
+    full = try XCTUnwrap(MyThings.keep(full, name: long, dims: big))
+    XCTAssertTrue(MyThings.contains(full, name: long, dims: big))
   }
   func testDamagedLineKeepsOthers() {
     let stored = MyThings.encode([Thing(name: "A", dims: sofa)]) + "\ngarbage\nB|1,2\n%ZZ|1,2,3\nBad|nan,2,3\n" + MyThings.encode([Thing(name: "C", dims: sofa)])

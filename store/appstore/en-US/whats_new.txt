@@ -1,3 +1,3 @@
-My home: keep your things for moving day and see, for each one, whether it gets through the door, the hallway, the lift and into the car boot. Share the list with whoever helps you move.
-In 3D, double tap for a close-up, double tap again to go back. The view keeps your angle when you change a size, and Recenter glides back.
-Every screen names your spaces the same way, and sizes in inches show in whole inches.
+Will It Fit now speaks German, Spanish, Italian and Portuguese all the way through.
+In inches, typical sizes and catalogue items open in whole inches (a 3-seat sofa is 87 × 37 × 33 in).
+A thing you kept for moving day stays marked as kept after you reopen the app, and My home no longer warns about a name before you type one.

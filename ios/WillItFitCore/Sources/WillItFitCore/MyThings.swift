@@ -25,20 +25,47 @@ public enum MyThings {
     else if result.count < max { result.append(entry) }
     return result
   }
+  /// Identity for a saved object ignores provenance, but requires all three exact sides.
+  public static func contains(_ things: [Thing], name: String, dims: Dimensions) -> Bool {
+    let name = cleanName(name)
+    return dims.isValid && !name.isEmpty && things.contains {
+      named(cleanName($0.name), name) && $0.dims.widthCm == dims.widthCm
+        && $0.dims.depthCm == dims.depthCm && $0.dims.heightCm == dims.heightCm
+    }
+  }
+  /// The saved name is this name, or the free name keep() gave it ("Sofa (2)", shortened if needed).
+  private static func named(_ saved: String, _ name: String) -> Bool {
+    if same(saved, name) { return true }
+    guard let r = saved.range(of: #" \(\d+\)$"#, options: .regularExpression) else { return false }
+    let base = String(saved[..<r.lowerBound])
+    return !base.isEmpty && name.lowercased().hasPrefix(base.lowercased())
+      && (same(base, name) || base.count + (saved.count - base.count) >= maxName - 1)
+  }
   public static func keep(_ things: [Thing], name: String, dims: Dimensions) -> [Thing]? {
     let base = cleanName(name)
     guard dims.isValid, !base.isEmpty else { return nil }
-    if let old = things.first(where: { same($0.name, base) }),
-      old.dims.widthCm == dims.widthCm, old.dims.depthCm == dims.depthCm,
-      old.dims.heightCm == dims.heightCm { return things }
+    if contains(things, name: base, dims: dims) { return things }
     guard things.count < max else { return nil }
-    var free = base
+    return add(things, Thing(name: suggestedName(things, name: base), dims: dims))
+  }
+  /// A default name must never replace another thing, even when shortened for a suffix.
+  public static func suggestedName(_ things: [Thing], name: String) -> String {
+    let base = cleanName(name)
+    guard !base.isEmpty else { return "" }
+    if canName(things, base) { return base }
     for n in 2...(max + 1) {
-      if canName(things, free) { break }
       let tag = " (\(n))"
-      free = String(base.prefix(maxName - tag.count)).trimmingCharacters(in: .whitespaces) + tag
+      let candidate = String(base.prefix(maxName - tag.count)).trimmingCharacters(in: .whitespaces) + tag
+      if canName(things, candidate) { return candidate }
     }
-    return add(things, Thing(name: free, dims: dims))
+    return ""
+  }
+  public static func proposedName(_ things: [Thing], typedName: String, defaultName: String) -> String {
+    let typed = cleanName(typedName)
+    return typed.isEmpty ? suggestedName(things, name: defaultName) : typed
+  }
+  public static func hasNameConflict(_ things: [Thing], typedName: String) -> Bool {
+    !cleanName(typedName).isEmpty && !canName(things, typedName)
   }
   public static func canName(_ things: [Thing], _ name: String, exceptName: String? = nil) -> Bool {
     let name = cleanName(name)

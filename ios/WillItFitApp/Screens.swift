@@ -276,7 +276,10 @@ struct CheckView: View {
 
 struct AnswerView: View {
   @Environment(AppState.self) private var state
-  @State private var kept = false
+  private var kept: Bool {
+    guard let object = state.check.object else { return false }
+    return MyThings.contains(state.home.things, name: state.check.name, dims: object)
+  }
   @State private var full = false
   let answer: FitAnswer
   var body: some View {
@@ -289,14 +292,13 @@ struct AnswerView: View {
       Text(verbatim: answer.detail).font(.body).monospacedDigit()
       Button {
         if let object = state.check.object {
-          kept = state.home.keep(name: state.check.name, dims: object)
-          full = !kept
+          full = !state.home.keep(name: state.check.name, dims: object)
         }
       } label: { TextAction(title: kept ? "Kept for moving day" : "Keep for moving day") }
         .accessibilityIdentifier("keepForMovingDay")
         .disabled(state.check.object?.isValid != true || MyThings.cleanName(state.check.name).isEmpty)
-        .onChange(of: state.check.object) { _, _ in kept = false }
-        .onChange(of: state.check.name) { _, _ in kept = false }
+        .onChange(of: state.check.object) { _, _ in full = false }
+        .onChange(of: state.check.name) { _, _ in full = false }
       if full { Text("Your list is full (30 objects).").font(.footnote) }
     }
   }

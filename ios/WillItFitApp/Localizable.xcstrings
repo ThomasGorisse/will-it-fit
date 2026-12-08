@@ -9,6 +9,36 @@
             "state": "translated",
             "value": " · %@ sièges rabattus"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %@ Sitze umgeklappt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %@ asientos abatidos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %@ sedili abbattuti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %@ bancos rebatidos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %@ seats down"
+          }
         }
       }
     },
@@ -19,6 +49,36 @@
           "stringUnit": {
             "state": "translated",
             "value": " · sièges arrière rabattus"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · Rücksitze umgeklappt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · asientos traseros abatidos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · sedili posteriori abbattuti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · bancos traseiros rebatidos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · rear seats down"
           }
         }
       }
@@ -31,6 +91,36 @@
             "state": "translated",
             "value": "%@ de marge"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Platz übrig"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobran %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di margine"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de folga"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ to spare"
+          }
         }
       }
     },
@@ -41,6 +131,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ de marge · %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Spielraum · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de margen · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di margine · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de folga · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ to spare · %@"
           }
         }
       }
@@ -53,6 +173,36 @@
             "state": "translated",
             "value": "%@ de marge · %@ · %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Spielraum · %@ · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de margen · %@ · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di margine · %@ · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de folga · %@ · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ to spare · %@ · %@"
+          }
         }
       }
     },
@@ -63,6 +213,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ de trop"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu groß"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de más"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di troppo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a mais"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too big"
           }
         }
       }
@@ -75,6 +255,36 @@
             "state": "translated",
             "value": "%@ trop long pour le virage"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu lang für die Ecke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ demasiado largo para la esquina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ troppo lungo per l'angolo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ comprido demais para a curva"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too long to make the turn"
+          }
         }
       }
     },
@@ -85,6 +295,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ trop haut pour le plafond"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu hoch für die Decke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ demasiado alto para el techo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ troppo alto per il soffitto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ alto demais para o teto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too tall for the ceiling"
           }
         }
       }
@@ -97,6 +337,36 @@
             "state": "translated",
             "value": "%@ trop haut pour l’ouverture · %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu hoch für die Kofferraumöffnung · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de más de alto para la abertura del maletero · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di troppo in altezza per l’apertura del bagagliaio · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ alto demais para a abertura do porta-malas · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too tall for the opening · %@"
+          }
         }
       }
     },
@@ -107,6 +377,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ trop large pour le couloir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu breit für den Flur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ demasiado ancho para el pasillo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ troppo largo per il corridoio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ largo demais para o corredor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too wide for the hallway"
           }
         }
       }
@@ -119,6 +419,36 @@
             "state": "translated",
             "value": "%@ trop large pour l’ouverture · %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu breit für die Kofferraumöffnung · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de más de ancho para la abertura del maletero · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di troppo in larghezza per l’apertura del bagagliaio · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ largo demais para a abertura do porta-malas · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too wide for the opening · %@"
+          }
         }
       }
     },
@@ -129,6 +459,36 @@
           "stringUnit": {
             "state": "translated",
             "value": ", en diagonale"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", diagonal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", en diagonal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", in diagonale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", na diagonal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", across the floor"
           }
         }
       }
@@ -141,6 +501,36 @@
             "state": "translated",
             "value": "04 / Mesurer l’ouverture"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "04 / Öffnung messen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "04 / Medir la abertura"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "04 / Misura l’apertura"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "04 / Medir a abertura"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "04 / Measure the opening"
+          }
         }
       }
     },
@@ -151,6 +541,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mètre AR en 2 points"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AR-Maßband mit 2 Punkten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinta de RA de 2 puntos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metro AR a 2 punti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trena de RA com 2 pontos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-point AR tape"
           }
         }
       }
@@ -163,6 +583,36 @@
             "state": "translated",
             "value": "Canapé 2 places"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofa, 2-Sitzer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofá 2 plazas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Divano 2 posti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofá 2 lugares"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-seat sofa"
+          }
         }
       }
     },
@@ -174,6 +624,36 @@
             "state": "translated",
             "value": "Canapé 3 places"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofa, 3-Sitzer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofá 3 plazas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Divano 3 posti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofá 3 lugares"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-seat sofa"
+          }
         }
       }
     },
@@ -183,6 +663,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modèles 3D : canapés d’Amazon.com (Amazon Berkeley Objects) et de Filipe Soares, vélo de TheDrone, CC BY 4.0. Lumière de studio : Poly Haven, CC0."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D-Modelle: Sofas von Amazon.com (Amazon Berkeley Objects) und Filipe Soares, Fahrrad von TheDrone, CC BY 4.0. Studiolicht: Poly Haven, CC0."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelos 3D: sofás de Amazon.com (Amazon Berkeley Objects) y Filipe Soares, bicicleta de TheDrone, CC BY 4.0. Luz de estudio: Poly Haven, CC0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelli 3D: divani di Amazon.com (Amazon Berkeley Objects) e Filipe Soares, bicicletta di TheDrone, CC BY 4.0. Luce da studio: Poly Haven, CC0."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelos 3D: sofás de Amazon.com (Amazon Berkeley Objects) e Filipe Soares, bicicleta de TheDrone, CC BY 4.0. Luz de estúdio: Poly Haven, CC0."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D models: sofas by Amazon.com (Amazon Berkeley Objects) and Filipe Soares, bicycle by TheDrone, CC BY 4.0. Studio light: Poly Haven, CC0."
           }
         }
       }
@@ -195,6 +705,36 @@
             "state": "translated",
             "value": "Vue 3D de l’objet et de l’espace. Glissez pour tourner, pincez pour zoomer."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D-Ansicht des Objekts und des Raums. Zum Drehen ziehen, zum Zoomen zwei Finger bewegen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista 3D del objeto y del espacio. Arrastre para girar y pellizque para ampliar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista 3D dell’oggetto e dello spazio. Trascina per ruotare, pizzica per ingrandire."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista 3D do objeto e do espaço. Arraste para girar e use dois dedos para ampliar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D view of the object and the space. Drag to orbit, pinch to zoom."
+          }
         }
       }
     },
@@ -205,6 +745,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV 55 pouces"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 55″"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 55″"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 55″"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 55″"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "55-inch TV"
           }
         }
       }
@@ -217,6 +787,36 @@
             "state": "translated",
             "value": "TV 65 pouces"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 65″"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 65″"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 65″"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV 65″"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "65-inch TV"
+          }
         }
       }
     },
@@ -227,6 +827,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "La caméra demande un vrai appareil."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Kamera ist ein echtes Gerät erforderlich."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara requiere un dispositivo real."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fotocamera richiede un dispositivo reale."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A câmera precisa de um dispositivo real."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A camera needs a real device."
           }
         }
       }
@@ -239,6 +869,36 @@
             "state": "translated",
             "value": "Un peu de certitude.\nPour le grand déménagement."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein bisschen Gewissheit.\nFür den großen Umzug."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un poco de certeza.\nPara la gran mudanza."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un po’ di certezza.\nPer il grande trasloco."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um pouco de certeza.\nPara a grande mudança."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A little certainty.\nFor the big move."
+          }
         }
       }
     },
@@ -249,6 +909,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Une estimation rectangulaire. Mesurez au point le plus étroit, emballage compris."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine rechteckige Schätzung. Messen Sie die engste Stelle, einschließlich Verpackung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una estimación rectangular. Mida el punto más estrecho, incluido el embalaje."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una stima rettangolare. Misura il punto più stretto, imballaggio incluso."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma estimativa retangular. Meça o ponto mais estreito, incluindo a embalagem."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A rectangular estimate. Measure the narrowest point, packaging included."
           }
         }
       }
@@ -261,6 +951,36 @@
             "state": "translated",
             "value": "La réalité augmentée n’est pas disponible sur cet appareil."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AR ist auf diesem Gerät nicht verfügbar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La RA no está disponible en este dispositivo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La AR non è disponibile su questo dispositivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A RA não está disponível neste dispositivo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AR isn’t available on this device."
+          }
         }
       }
     },
@@ -271,6 +991,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "La mesure en AR demande un appareil avec une caméra compatible."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AR-Messungen erfordern ein Gerät mit unterstützter Kamera."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La medición con RA requiere un dispositivo con una cámara compatible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La misurazione AR richiede un dispositivo con una fotocamera supportata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A medição com RA precisa de um dispositivo com câmera compatível."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AR measurement needs a device with a supported camera."
           }
         }
       }
@@ -283,6 +1033,36 @@
             "state": "translated",
             "value": "Le mètre AR demande un iPhone ou un iPad avec caméra et ARKit. Le scan de pièce demande aussi le LiDAR. Sur ce simulateur, saisissez les dimensions à la main."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das AR-Maßband benötigt ein iPhone oder iPad mit Kamera und ARKit. Der Raumscan benötigt zusätzlich LiDAR. Geben Sie die Maße in diesem Simulator manuell ein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cinta de RA requiere un iPhone o iPad con cámara y ARKit. El escaneo de habitaciones también requiere LiDAR. Introduzca las medidas manualmente en este simulador."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il metro AR richiede un iPhone o iPad con fotocamera e ARKit. La scansione della stanza richiede anche LiDAR. Inserisci le dimensioni manualmente in questo simulatore."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A trena de RA precisa de um iPhone ou iPad com câmera e ARKit. O escaneamento do cômodo também precisa de LiDAR. Digite as medidas manualmente neste simulador."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AR tape needs an iPhone or iPad with a camera and ARKit. Room scanning also needs LiDAR. Enter dimensions manually on this simulator."
+          }
         }
       }
     },
@@ -293,6 +1073,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autorisez la caméra pour mesurer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlauben Sie den Kamerazugriff zum Messen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permita el acceso a la cámara para medir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti l’accesso alla fotocamera per misurare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permita o acesso à câmera para medir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow camera access to measure."
           }
         }
       }
@@ -305,6 +1115,36 @@
             "state": "translated",
             "value": "Appliqué à : %@. Mesurez un autre côté ou revenez à la vérification."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf %@ angewendet. Messen Sie eine weitere Seite oder kehren Sie zur Prüfung zurück."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicado a %@. Mida otro lado o vuelva a la comprobación."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applicato a %@. Misura un altro lato o torna alla verifica."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicado a %@. Meça outro lado ou volte à verificação."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applied to %@. Measure another side or return to Check."
+          }
         }
       }
     },
@@ -315,6 +1155,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Revenir à la saisie"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zu manuellen Maßen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a las medidas manuales"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna alle dimensioni manuali"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar às medidas manuais"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to manual dimensions"
           }
         }
       }
@@ -327,6 +1197,36 @@
             "state": "translated",
             "value": "Revenir à la vérification"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zur Prüfung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a la comprobación"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna alla verifica"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar à verificação"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the check"
+          }
         }
       }
     },
@@ -337,6 +1237,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avant de porter"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bevor Sie anheben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de levantar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima di sollevare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de levantar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you lift"
           }
         }
       }
@@ -349,6 +1279,36 @@
             "state": "translated",
             "value": "Vélo"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrrad"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bici"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bici"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicicleta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicycle"
+          }
         }
       }
     },
@@ -359,6 +1319,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profondeur de cabine"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabinentiefe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fondo de la cabina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profondità della cabina"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profundidade da cabine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabin depth"
           }
         }
       }
@@ -371,6 +1361,36 @@
             "state": "translated",
             "value": "Hauteur de cabine"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabinenhöhe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alto de la cabina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altezza della cabina"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altura da cabine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabin height"
+          }
         }
       }
     },
@@ -381,6 +1401,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Largeur de cabine"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabinenbreite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancho de la cabina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larghezza della cabina"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largura da cabine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabin width"
           }
         }
       }
@@ -393,6 +1443,36 @@
             "state": "translated",
             "value": "Caméra interrompue. Revenez à la vérification et rouvrez la mesure."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera unterbrochen. Kehren Sie zur Prüfung zurück und öffnen Sie Messen erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara interrumpida. Vuelva a la comprobación y abra Medir de nuevo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotocamera interrotta. Torna alla verifica e riapri Misura."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Câmera interrompida. Volte à verificação e abra Medir novamente."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera interrupted. Return to Check and reopen Measure."
+          }
         }
       }
     },
@@ -403,6 +1483,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caméra en pause."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera pausiert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara en pausa."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotocamera in pausa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Câmera pausada."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera paused."
           }
         }
       }
@@ -415,6 +1525,36 @@
             "state": "translated",
             "value": "Le suivi de la caméra a échoué. %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kameratracking fehlgeschlagen. %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de seguimiento de la cámara. %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracciamento della fotocamera non riuscito. %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha no rastreamento da câmera. %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera tracking failed. %@"
+          }
         }
       }
     },
@@ -425,6 +1565,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voiture"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coche"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carro"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Car"
           }
         }
       }
@@ -478,6 +1648,36 @@
             "state": "translated",
             "value": "Hauteur sous plafond"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Techo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soffitto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceiling height"
+          }
         }
       }
     },
@@ -488,6 +1688,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Centimètres"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zentimeter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centímetros"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centimetri"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centímetros"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centimetres"
           }
         }
       }
@@ -500,6 +1730,36 @@
             "state": "translated",
             "value": "Changer d’objet ou de cotes"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objekt oder Maße ändern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar objeto o medidas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia oggetto o misure"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterar objeto ou medidas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change object or sizes"
+          }
         }
       }
     },
@@ -510,6 +1770,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifiez les deux points, puis appliquez la mesure."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen Sie die Endpunkte und übernehmen Sie dann diese Messung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compruebe los extremos y aplique esta medida."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla gli estremi, poi applica questa misura."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira os pontos e aplique esta medida."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the endpoints, then apply this measurement."
           }
         }
       }
@@ -522,6 +1812,36 @@
             "state": "translated",
             "value": "Vérifiez l’entrée de l’ascenseur"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfahrt in den Aufzug prüfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba la entrada al ascensor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica l’ingresso in ascensore"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira a entrada do elevador"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance"
+          }
         }
       }
     },
@@ -532,6 +1852,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérification de l’accès à la caméra…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kameraberechtigung wird geprüft…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobando el permiso de la cámara…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica del permesso della fotocamera…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificando a permissão da câmera…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking camera permission…"
           }
         }
       }
@@ -544,6 +1894,36 @@
             "state": "translated",
             "value": "Choisissez deux points distants de 1 à 1000 cm."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie Endpunkte mit 1 bis 1000 cm Abstand."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elija extremos separados entre 1 y 1000 cm."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli estremi distanti da 1 a 1000 cm."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha pontos separados por 1 a 1000 cm."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose endpoints between 1 and 1000 cm apart."
+          }
         }
       }
     },
@@ -554,6 +1934,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisissez l’ouverture à vérifier."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie die Öffnung, die Sie prüfen möchten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elija la abertura que quiere comprobar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli l’apertura da verificare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha a abertura que deseja verificar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the opening you want to check."
           }
         }
       }
@@ -566,6 +1976,36 @@
             "state": "translated",
             "value": "Saisissez des cotes valides pour voir la réponse."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie gültige Maße ein, um das Ergebnis zu sehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduzca medidas válidas para ver el resultado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci dimensioni valide per vedere il risultato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite medidas válidas para ver o resultado."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete valid sizes to see the answer."
+          }
         }
       }
     },
@@ -576,6 +2016,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossible d’ouvrir l’objet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objekt konnte nicht geöffnet werden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir el objeto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile aprire l’oggetto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir o objeto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t open item"
           }
         }
       }
@@ -588,6 +2058,36 @@
             "state": "translated",
             "value": "Impossible de traiter le scan. Utilisez le mètre en 2 points. %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan konnte nicht verarbeitet werden. Verwenden Sie das 2-Punkt-Maßband. %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo procesar el escaneo. Use la cinta de 2 puntos. %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile elaborare la scansione. Usa il metro a 2 punti. %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível processar o escaneamento. Use a trena de 2 pontos. %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t process the scan. Use 2-point tape. %@"
+          }
         }
       }
     },
@@ -598,6 +2098,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profondeur"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fondo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profondità"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fundo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depth"
           }
         }
       }
@@ -610,6 +2140,36 @@
             "state": "translated",
             "value": "OK"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
         }
       }
     },
@@ -620,6 +2180,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terminé, revenir à la vérification"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig — zurück zur Prüfung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo — volver a la comprobación"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine — torna alla verifica"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronto — voltar à verificação"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done — return to Check"
           }
         }
       }
@@ -673,6 +2263,36 @@
             "state": "translated",
             "value": "Porte et cabine, à l’intérieur des rails. On suppose un palier dégagé et un objet porté à plat, sans l’incliner dans la porte."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tür und Kabine innerhalb der Schienen. Die Aufzugprüfung setzt einen offenen Vorraum und waagerechtes Tragen voraus: Das Objekt wird in der Tür nicht gekippt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puerta y cabina, por dentro de los raíles. La comprobación del ascensor supone un vestíbulo abierto y transporte horizontal: el objeto no se inclina en la puerta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta e cabina, all’interno delle guide. La verifica dell’ascensore presume un atrio aperto e un trasporto in piano: l’oggetto non viene inclinato sulla soglia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta e cabine, por dentro dos trilhos. A verificação do elevador pressupõe um hall aberto e transporte nivelado: o objeto não é inclinado na porta."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway."
+          }
         }
       }
     },
@@ -683,6 +2303,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hauteur de porte"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Türhöhe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alto de puerta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altezza porta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altura da porta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door height"
           }
         }
       }
@@ -695,6 +2345,36 @@
             "state": "translated",
             "value": "Largeur de porte"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Türbreite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancho de puerta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larghezza porta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largura da porta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door width"
+          }
         }
       }
     },
@@ -705,6 +2385,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saisir les dimensions"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maße manuell eingeben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introducir medidas manualmente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci dimensioni manualmente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digitar medidas manualmente"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter dimensions manually"
           }
         }
       }
@@ -717,6 +2427,36 @@
             "state": "translated",
             "value": "Saisissez des cotes valides pour le voir en 3D."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geben Sie gültige Maße für die 3D-Ansicht ein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduzca medidas válidas para verlo en 3D."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci dimensioni valide per vederlo in 3D."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite medidas válidas para ver em 3D."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter valid sizes to see it in 3D."
+          }
         }
       }
     },
@@ -727,6 +2467,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terminer le scan"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan beenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finalizar escaneo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina scansione"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concluir escaneamento"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish scan"
           }
         }
       }
@@ -739,6 +2509,36 @@
             "state": "translated",
             "value": "Premier point posé. Touchez l’autre extrémité sur le même plan."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erster Punkt gesetzt. Tippen Sie auf das andere Ende derselben Ebene."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primer punto fijado. Toque el otro extremo en el mismo plano."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primo punto impostato. Tocca l’altro estremo sullo stesso piano."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiro ponto definido. Toque no outro extremo do mesmo plano."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First point set. Tap the other end on the same plane."
+          }
         }
       }
     },
@@ -749,6 +2549,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gratuit, hors ligne, sans compte ni publicité. Les mesures à la caméra restent sur cet appareil."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenlos, offline, ohne Konto und ohne Werbung. Kameramessungen bleiben auf diesem Gerät."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis, sin conexión, sin cuenta y sin anuncios. Las medidas de la cámara se quedan en este dispositivo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis, offline, senza account e senza pubblicità. Le misure della fotocamera restano su questo dispositivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis, offline, sem conta e sem anúncios. As medidas da câmera ficam neste dispositivo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free, offline, no account and no ads. Camera measurements stay on this device."
           }
         }
       }
@@ -761,6 +2591,36 @@
             "state": "translated",
             "value": "Réfrigérateur"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kühlschrank"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nevera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geladeira"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fridge"
+          }
         }
       }
     },
@@ -771,6 +2631,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plan du couloir : l’objet dans le virage, %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flurplan: Das Objekt beim Abbiegen, %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plano del pasillo: el objeto al girar, %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pianta del corridoio: l’oggetto durante la svolta, %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planta do corredor: o objeto fazendo a curva, %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallway plan: the object turning the corner, %@."
           }
         }
       }
@@ -783,6 +2673,36 @@
             "state": "translated",
             "value": "Hauteur"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höhe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altezza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altura"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Height"
+          }
         }
       }
     },
@@ -793,6 +2713,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chez vous"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Ihrem Zimmer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En su habitación"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella tua stanza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No seu cômodo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In your room"
           }
         }
       }
@@ -805,6 +2755,36 @@
             "state": "translated",
             "value": "Pouces"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoll"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulgadas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pollici"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polegadas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inches"
+          }
         }
       }
     },
@@ -815,6 +2795,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intérieur %@ de long × %@ de large × %@ de haut"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Innen %@ lang × %@ breit × %@ hoch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interior: %@ de largo × %@ de ancho × %@ de alto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interno: %@ di lunghezza × %@ di larghezza × %@ di altezza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interior: %@ de comprimento × %@ de largura × %@ de altura"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inside %@ long × %@ wide × %@ high"
           }
         }
       }
@@ -827,6 +2837,36 @@
             "state": "translated",
             "value": "Ça tient dans la cabine. Vérifiez la place pour manœuvrer par la porte."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Gegenstand passt in die Kabine. Prüfe, ob genug Platz zum Hineinmanövrieren ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabe dentro de la cabina. Comprueba si hay espacio para maniobrar al entrar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’oggetto sta nella cabina. Verifica lo spazio per farlo passare dalla porta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O objeto cabe na cabine. Confira se há espaço para manobrar ao passar pela porta."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It fits inside the cabin. Check the space to manoeuvre through the door."
+          }
         }
       }
     },
@@ -837,6 +2877,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sachez-le avant de porter"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Anheben Bescheid wissen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sepa si cabe antes de levantar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica prima di sollevare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saiba antes de levantar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Know before you lift"
           }
         }
       }
@@ -890,6 +2960,36 @@
             "state": "translated",
             "value": "À votre goût"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Ihren Maßen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A su medida"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su misura per te"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do seu jeito"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make it yours"
+          }
         }
       }
     },
@@ -900,6 +3000,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mesurer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misura"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure"
           }
         }
       }
@@ -912,6 +3042,36 @@
             "state": "translated",
             "value": "Mesurez le passage libre, pas le cadre. Confirmez les mesures de la caméra avec un vrai mètre avant de déménager."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messen Sie die freie Öffnung, nicht den Rahmen. Bestätigen Sie Kameraschätzungen vor dem Umzug mit einem Maßband."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mida la abertura libre, no el marco. Confirme las estimaciones de la cámara con una cinta métrica antes de la mudanza."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misura l’apertura libera, non il telaio. Conferma le stime della fotocamera con un metro prima del trasloco."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meça a abertura livre, não a moldura. Confirme as estimativas da câmera com uma trena antes da mudança."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the clear opening, not the frame. Confirm camera estimates with a physical tape before moving."
+          }
         }
       }
     },
@@ -922,6 +3082,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mesurer la porte en AR"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tür mit AR messen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir la puerta con RA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misura la porta in AR"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir a porta com RA"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the door with AR"
           }
         }
       }
@@ -934,6 +3124,36 @@
             "state": "translated",
             "value": "Mesurer le couloir en AR"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flur mit AR messen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir el pasillo con RA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misura il corridoio in AR"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir o corredor com RA"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the hallway with AR"
+          }
         }
       }
     },
@@ -944,6 +3164,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mesurez l’ouverture au plus étroit, d’un montant à l’autre. Gardez de la place pour les mains et les poignées."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messen Sie die Öffnung an der engsten Stelle, von Rahmen zu Rahmen. Lassen Sie Platz für Hände und Griffe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mida la abertura en el punto más estrecho, de marco a marco. Deje espacio para las manos y los tiradores."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misura l’apertura nel punto più stretto, da telaio a telaio. Lascia spazio per mani e maniglie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meça a abertura no ponto mais estreito, de uma borda à outra. Deixe espaço para mãos e puxadores."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles."
           }
         }
       }
@@ -956,6 +3206,36 @@
             "state": "translated",
             "value": "Méthode de mesure"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messmethode"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Método de medición"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metodo di misurazione"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Método de medição"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurement method"
+          }
         }
       }
     },
@@ -966,6 +3246,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bougez lentement. Scannez la porte et le mur autour."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewegen Sie sich langsam. Scannen Sie die Türöffnung und die Wand darum."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muévase despacio. Escanee la puerta y la pared que la rodea."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muoviti lentamente. Scansiona la porta e la parete circostante."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mova-se devagar. Escaneie a abertura da porta e a parede ao redor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move slowly. Scan the doorway and the wall around it."
           }
         }
       }
@@ -978,6 +3288,36 @@
             "state": "translated",
             "value": "Bougez la caméra pour détecter un plan, puis touchez deux points dessus."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewegen Sie die Kamera, um eine Ebene zu erkennen, und tippen Sie dann auf zwei Endpunkte darauf."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mueva la cámara para detectar un plano y toque dos extremos sobre él."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muovi la fotocamera per rilevare un piano, poi tocca due estremi su di esso."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mova a câmera para detectar um plano e toque em dois pontos nele."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the camera to detect a plane, then tap two endpoints on it."
+          }
         }
       }
     },
@@ -988,6 +3328,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas besoin de LiDAR. Bougez la caméra pour détecter un mur ou le sol."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein LiDAR erforderlich. Bewegen Sie die Kamera, um eine Wand oder einen Boden zu erkennen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No requiere LiDAR. Mueva la cámara para detectar una pared o el suelo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiDAR non necessario. Muovi la fotocamera per rilevare una parete o il pavimento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não precisa de LiDAR. Mova a câmera para detectar uma parede ou o piso."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No LiDAR required. Move the camera to detect a wall or floor."
           }
         }
       }
@@ -1000,6 +3370,36 @@
             "state": "translated",
             "value": "Pas encore de plan ici. Bougez lentement, puis touchez le mur ou le sol."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier wurde noch keine Ebene erkannt. Bewegen Sie sich langsam und tippen Sie dann auf Wand oder Boden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay ningún plano aquí. Muévase despacio y toque la pared o el suelo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun piano rilevato qui. Muoviti lentamente, poi tocca la parete o il pavimento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum plano detectado aqui ainda. Mova-se devagar e toque na parede ou no piso."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No plane here yet. Move slowly, then tap the wall or floor."
+          }
         }
       }
     },
@@ -1010,6 +3410,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune porte ni ouverture exploitable. Élargissez le scan ou utilisez le mètre en 2 points."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine nutzbare Tür oder Öffnung gefunden. Scannen Sie einen größeren Bereich oder verwenden Sie das 2-Punkt-Maßband."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ninguna puerta o abertura utilizable. Amplíe el escaneo o use la cinta de 2 puntos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna porta o apertura utilizzabile trovata. Amplia la scansione o usa il metro a 2 punti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma porta ou abertura utilizável encontrada. Escaneie uma área maior ou use a trena de 2 pontos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No usable door or opening found. Try a wider scan or use 2-point tape."
           }
         }
       }
@@ -1022,6 +3452,36 @@
             "state": "translated",
             "value": "Non, ça ne rentre pas dans l’ascenseur"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein, es passt nicht in den Aufzug"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, no cabe en el ascensor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, non entra in ascensore"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não, não cabe no elevador"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it will not fit in the lift"
+          }
         }
       }
     },
@@ -1032,6 +3492,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non, ça ne passe pas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein, das passt nicht durch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, no pasa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, non passa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não, não passa"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it won’t go through"
           }
         }
       }
@@ -1044,6 +3534,36 @@
             "state": "translated",
             "value": "Non, ça ne passe pas le virage"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein, es kommt nicht um die Ecke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, no gira la esquina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, non gira l'angolo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não, não faz a curva"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it won’t make the turn"
+          }
         }
       }
     },
@@ -1055,6 +3575,36 @@
             "state": "translated",
             "value": "Nom de l’objet"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name des Gegenstands"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del objeto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome dell’oggetto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome do objeto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Object name"
+          }
         }
       }
     },
@@ -1065,6 +3615,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir les Réglages"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Impostazioni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
           }
         }
       }
@@ -1082,6 +3662,30 @@
             "state": "translated",
             "value": "Ouverture %@ × %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnung %@ × %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abertura %@ × %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apertura %@ × %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abertura %@ × %@"
+          }
         }
       }
     },
@@ -1089,6 +3693,36 @@
       "extractionState": "manual",
       "localizations": {
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        },
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Photo"
@@ -1104,6 +3738,36 @@
             "state": "translated",
             "value": "Placer l’objet chez vous utilise la caméra et ARKit d’un iPhone ou d’un iPad. La vérification en 3D fonctionne ici."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Platzieren des Objekts in Ihrem Zimmer nutzt die Kamera und ARKit auf einem iPhone oder iPad. Die 3D-Prüfung funktioniert hier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colocar el objeto en su habitación usa la cámara y ARKit en un iPhone o iPad. La comprobación 3D funciona aquí."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per posizionare l’oggetto nella tua stanza servono la fotocamera e ARKit su iPhone o iPad. La verifica 3D funziona qui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colocar o objeto no seu cômodo usa a câmera e o ARKit em um iPhone ou iPad. A verificação 3D funciona aqui."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placing the object in your room uses the camera and ARKit on an iPhone or iPad. The 3D check works here."
+          }
         }
       }
     },
@@ -1114,6 +3778,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Visez le sol, puis touchez l’endroit où le poser."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richten Sie die Kamera auf den Boden und tippen Sie auf den gewünschten Platz."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apunte al suelo y toque donde quiera colocarlo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punta verso il pavimento, poi tocca dove vuoi posizionarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aponte para o piso e toque onde deseja colocar o objeto."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point at the floor, then tap where it goes."
           }
         }
       }
@@ -1126,6 +3820,36 @@
             "state": "translated",
             "value": "Politique de confidentialité"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informativa sulla privacy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidade"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
         }
       }
     },
@@ -1136,6 +3860,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Analyse des ouvertures…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnungen werden verarbeitet…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesando aberturas…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elaborazione delle aperture…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processando aberturas…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processing openings…"
           }
         }
       }
@@ -1148,6 +3902,36 @@
             "state": "translated",
             "value": "Analyse…"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird verarbeitet…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procesando…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elaborazione…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processando…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processing…"
+          }
         }
       }
     },
@@ -1158,6 +3942,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recentrer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zentrieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recentrar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricentra"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recentralizar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recenter"
           }
         }
       }
@@ -1170,6 +3984,36 @@
             "state": "translated",
             "value": "Effacer les points"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punkte zurücksetzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer puntos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reimposta punti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redefinir pontos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset points"
+          }
         }
       }
     },
@@ -1180,6 +4024,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reprendre la mesure"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messung fortsetzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar medición"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprendi misurazione"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retomar medição"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume measurement"
           }
         }
       }
@@ -1192,6 +4066,36 @@
             "state": "translated",
             "value": "Scan de pièce"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raumscan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneo de habitación"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansione della stanza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneamento do cômodo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Room scan"
+          }
         }
       }
     },
@@ -1202,6 +4106,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scanner à nouveau"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut scannen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear de nuevo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona di nuovo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear novamente"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan again"
           }
         }
       }
@@ -1214,6 +4148,36 @@
             "state": "translated",
             "value": "Scan arrêté : %@. Essayez le mètre en 2 points."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan gestoppt: %@. Verwenden Sie das 2-Punkt-Maßband."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneo detenido: %@. Pruebe la cinta de 2 puntos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansione interrotta: %@. Prova il metro a 2 punti."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneamento interrompido: %@. Use a trena de 2 pontos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan stopped: %@. Try the 2-point tape."
+          }
         }
       }
     },
@@ -1224,6 +4188,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scannez la porte et le mur autour."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannen Sie die Türöffnung und die Wand darum."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanee la puerta y la pared que la rodea."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona la porta e la parete circostante."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneie a abertura da porta e a parede ao redor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the doorway and the wall around it."
           }
         }
       }
@@ -1236,6 +4230,36 @@
             "state": "translated",
             "value": "Le voir chez vous en AR"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit AR in Ihrem Zimmer ansehen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver en su habitación con RA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualizza nella tua stanza con AR"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver no seu cômodo com RA"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See it in your room with AR"
+          }
         }
       }
     },
@@ -1246,6 +4270,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réglages"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurações"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
           }
         }
       }
@@ -1258,6 +4312,36 @@
             "state": "translated",
             "value": "Partager la réponse"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwort teilen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir la respuesta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi la risposta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar a resposta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the answer"
+          }
         }
       }
     },
@@ -1268,6 +4352,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Espace"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espacio"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spazio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espaço"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space"
           }
         }
       }
@@ -1280,6 +4394,36 @@
             "state": "translated",
             "value": "Poussette"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinderwagen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrito"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passeggino"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrinho de bebê"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stroller"
+          }
         }
       }
     },
@@ -1290,6 +4434,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touchez deux points sur le même plan détecté."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen Sie auf zwei Endpunkte derselben erkannten Ebene."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque dos extremos en el mismo plano detectado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca due estremi sullo stesso piano rilevato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em dois extremos do mesmo plano detectado."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap two endpoints on the same detected plane."
           }
         }
       }
@@ -1302,6 +4476,36 @@
             "state": "translated",
             "value": "Touchez deux points sur le même plan détecté."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen Sie auf zwei Punkte derselben erkannten Ebene."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque dos puntos en el mismo plano detectado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca due punti sullo stesso piano rilevato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque em dois pontos do mesmo plano detectado."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap two points on the same detected plane."
+          }
         }
       }
     },
@@ -1312,6 +4516,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce lien d’objet n’est pas valide. Utilisez un lien vendeur Will It Fit avec L×P×H entre 1 et 1000 cm."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Objektlink ist ungültig. Verwenden Sie einen Will It Fit-Verkäuferlink mit B×T×H zwischen 1 und 1000 cm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este enlace de objeto no es válido. Use un enlace de vendedor de Will It Fit con An×Pr×Al entre 1 y 1000 cm."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo link dell’oggetto non è valido. Usa un link venditore di Will It Fit con L×P×A tra 1 e 1000 cm."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este link de objeto é inválido. Use um link de vendedor do Will It Fit com L×P×A entre 1 e 1000 cm."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This item link is invalid. Use a Will It Fit seller link with W×D×H between 1 and 1000 cm."
           }
         }
       }
@@ -1324,6 +4558,36 @@
             "state": "translated",
             "value": "Unités"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einheiten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidades"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unità"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unidades"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Units"
+          }
         }
       }
     },
@@ -1334,6 +4598,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser le mètre en 2 points"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-Punkt-Maßband verwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar cinta de 2 puntos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa il metro a 2 punti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar trena de 2 pontos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use 2-point tape"
           }
         }
       }
@@ -1346,6 +4640,36 @@
             "state": "translated",
             "value": "Saisissez une cote entre 1 et 1000 cm."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwenden Sie ein Maß entsprechend 1–1000 cm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use una medida equivalente a 1–1000 cm."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa una dimensione equivalente a 1–1000 cm."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use uma medida equivalente a 1–1000 cm."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a dimension equivalent to 1–1000 cm."
+          }
         }
       }
     },
@@ -1356,6 +4680,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser pour : %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %@ verwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar para %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa per %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar para %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use for %@"
           }
         }
       }
@@ -1368,6 +4722,36 @@
             "state": "translated",
             "value": "Utiliser l’ouverture %lld · %@ × %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnung %lld verwenden · %@ × %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar abertura %lld · %@ × %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa apertura %lld · %@ × %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar abertura %lld · %@ × %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use opening %lld · %@ × %@"
+          }
         }
       }
     },
@@ -1378,6 +4762,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utilisez deux points sur le même plan. Effacez pour choisir une autre surface."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwenden Sie zwei Punkte derselben Ebene. Setzen Sie die Punkte zurück, um eine neue Fläche zu wählen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use dos puntos en el mismo plano. Restablezca los puntos para elegir una superficie nueva."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa due punti sullo stesso piano. Reimposta per scegliere una nuova superficie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use dois pontos no mesmo plano. Redefina para escolher uma nova superfície."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use two points on the same plane. Reset to choose a new surface."
           }
         }
       }
@@ -1390,6 +4804,36 @@
             "state": "translated",
             "value": "D’un mur à l’autre, au plus étroit. Le virage passe par une porte ? Saisissez sa largeur comme largeur après le virage. Porté à plat, sans l’incliner."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wand zu Wand an der engsten Stelle. Geht es durch eine Tür? Geben Sie deren Breite als Breite nach der Kurve ein. Waagerecht tragen, ohne Kippen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De pared a pared en el punto más estrecho. ¿Gira a través de una puerta? Introduzca su ancho en Ancho después del giro. Transporte horizontal, sin inclinar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da parete a parete nel punto più stretto. Giri attraverso una porta? Inserisci la sua larghezza in Larghezza dopo la svolta. Trasporto in piano, senza inclinare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De parede a parede no ponto mais estreito. Vai fazer a curva por uma porta? Digite a largura dela em Largura após a curva. Transporte nivelado, sem inclinar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wall to wall at the narrowest point. Turning through a door? Enter its width as Width after turn. Carried level, without tilting."
+          }
         }
       }
     },
@@ -1400,6 +4844,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Armoire"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleiderschrank"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armario"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armadio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda-roupa"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wardrobe"
           }
         }
       }
@@ -1412,6 +4886,36 @@
             "state": "translated",
             "value": "Lave-linge"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waschmaschine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavadora"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavatrice"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lava-roupas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Washing machine"
+          }
         }
       }
     },
@@ -1422,6 +4926,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "D’où viennent ces cotes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woher diese Maße stammen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De dónde vienen estas medidas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da dove provengono queste dimensioni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De onde vêm estas medidas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where these sizes come from"
           }
         }
       }
@@ -1434,6 +4968,36 @@
             "state": "translated",
             "value": "Largeur"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancho"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larghezza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largura"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Width"
+          }
         }
       }
     },
@@ -1445,6 +5009,36 @@
             "state": "translated",
             "value": "Largeur après le virage"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breite nach der Kurve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancho después del giro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larghezza dopo la svolta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Largura após a curva"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Width after turn"
+          }
         }
       }
     },
@@ -1452,6 +5046,36 @@
       "extractionState": "manual",
       "localizations": {
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        },
+        "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Will It Fit"
@@ -1467,6 +5091,36 @@
             "state": "translated",
             "value": "Will It Fit · %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit · %@"
+          }
         }
       }
     },
@@ -1477,6 +5131,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ça passe ?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt das?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Cabe?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci sta?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabe?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will it fit?"
           }
         }
       }
@@ -1489,6 +5173,36 @@
             "state": "translated",
             "value": "Oui, mais c’est juste"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, aber es wird eng"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, pero va justo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, ma passa a fatica"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, mas fica apertado"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, but it is a tight fit"
+          }
         }
       }
     },
@@ -1499,6 +5213,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oui, mais c’est juste"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, aber knapp"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, pero justo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, ma di poco"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, mas fica justo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, but it’s tight"
           }
         }
       }
@@ -1511,6 +5255,36 @@
             "state": "translated",
             "value": "Oui, mais le virage est juste"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, aber die Ecke wird eng"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, pero la esquina va justa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, ma l'angolo è stretto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, mas a curva é apertada"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, but the turn is tight"
+          }
         }
       }
     },
@@ -1521,6 +5295,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oui, ça rentre dans l’ascenseur"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, es passt in den Aufzug"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, cabe en el ascensor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, entra in ascensore"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, cabe no elevador"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the lift"
           }
         }
       }
@@ -1533,6 +5337,36 @@
             "state": "translated",
             "value": "Oui, ça passe"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, das passt durch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, pasa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, passa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, passa"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it goes through"
+          }
         }
       }
     },
@@ -1543,6 +5377,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oui, ça passe le virage"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, es kommt um die Ecke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, gira la esquina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, gira l'angolo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, faz a curva"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it makes the turn"
           }
         }
       }
@@ -1555,6 +5419,36 @@
             "state": "translated",
             "value": "Vous pouvez toujours saisir les dimensions à la main."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie können die Maße weiterhin manuell eingeben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puede seguir introduciendo las medidas manualmente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi comunque inserire le dimensioni manualmente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você ainda pode digitar as medidas manualmente."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can still enter dimensions manually."
+          }
         }
       }
     },
@@ -1565,6 +5459,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos propres cotes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Maße"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus medidas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue misure"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas medidas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your own sizes"
           }
         }
       }
@@ -1577,6 +5501,36 @@
             "state": "translated",
             "value": "sol de la cabine"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabinenboden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "suelo de la cabina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pavimento della cabina"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "piso da cabine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cabin floor"
+          }
         }
       }
     },
@@ -1587,6 +5541,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "hauteur de la cabine"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kabinenhöhe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "altura de cabina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "altezza cabina"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "altura da cabine"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cabin height"
           }
         }
       }
@@ -1599,6 +5583,36 @@
             "state": "translated",
             "value": "plafond"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "techo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "soffitto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "teto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ceiling"
+          }
         }
       }
     },
@@ -1609,6 +5623,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "hauteur de porte"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Türhöhe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alto de puerta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "altezza porta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "altura da porta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "door height"
           }
         }
       }
@@ -1621,6 +5665,36 @@
             "state": "translated",
             "value": "largeur de porte"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Türbreite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ancho de puerta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "larghezza porta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "largura da porta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "door width"
+          }
         }
       }
     },
@@ -1631,6 +5705,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "entrée"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platz zum Manövrieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "espacio de maniobra"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spazio di manovra"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "espaço de manobra"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "entrance"
           }
         }
       }
@@ -1643,6 +5747,36 @@
             "state": "translated",
             "value": "largeur du couloir"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flurbreite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ancho del pasillo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "larghezza del corridoio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "largura do corredor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hallway width"
+          }
         }
       }
     },
@@ -1653,6 +5787,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "sur le dos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auf dem Rücken"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tumbado de espaldas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sul dorso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deitado de costas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on its back"
           }
         }
       }
@@ -1665,6 +5829,36 @@
             "state": "translated",
             "value": "sur le dos, tourné"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auf dem Rücken, gedreht"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tumbado de espaldas, girado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sul dorso, girato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deitado de costas, virado"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on its back, turned"
+          }
         }
       }
     },
@@ -1675,6 +5869,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "sur le côté"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auf der Seite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tumbado de lado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sul fianco"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deitado de lado"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on its side"
           }
         }
       }
@@ -1687,6 +5911,36 @@
             "state": "translated",
             "value": "sur le côté, tourné"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auf der Seite, gedreht"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tumbado de lado, girado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sul fianco, girato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deitado de lado, virado"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on its side, turned"
+          }
         }
       }
     },
@@ -1697,6 +5951,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "le virage"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "die Ecke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la esquina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "l'angolo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a curva"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the turn"
           }
         }
       }
@@ -1709,6 +5993,36 @@
             "state": "translated",
             "value": "debout"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aufrecht, zur Tür gewandt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de pie, de frente a la puerta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in piedi, di fronte alla porta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em pé, de frente para a porta"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "upright"
+          }
         }
       }
     },
@@ -1719,6 +6033,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "debout, tourné de côté"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aufrecht, seitlich"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de pie, de lado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in piedi, di lato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em pé, de lado"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "upright, turned sideways"
           }
         }
       }
@@ -2141,6 +6485,36 @@
             "state": "translated",
             "value": "%@ trop long pour le coffre · %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu lang für den Kofferraum · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ demasiado largo para el maletero · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ troppo lungo per il bagagliaio · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ comprido demais para o porta-malas · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too long for the car boot · %@"
+          }
         }
       }
     },
@@ -2151,6 +6525,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ trop haut pour le coffre · %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu hoch für den Kofferraum · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ demasiado alto para el maletero · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ troppo alto per il bagagliaio · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ alto demais para o porta-malas · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too tall for the car boot · %@"
           }
         }
       }
@@ -2163,6 +6567,36 @@
             "state": "translated",
             "value": "%@ trop large pour le coffre · %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu breit für den Kofferraum · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ demasiado ancho para el maletero · %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ troppo largo per il bagagliaio · %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ largo demais para o porta-malas · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too wide for the car boot · %@"
+          }
         }
       }
     },
@@ -2173,6 +6607,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ça ne rentre pas dans le coffre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein, es passt nicht in den Kofferraum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cabe en el maletero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non entra nel bagagliaio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não cabe no porta-malas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it won’t fit in the car boot"
           }
         }
       }
@@ -2185,6 +6649,36 @@
             "state": "translated",
             "value": "Ça rentre, mais c’est juste"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, aber es wird eng"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, pero va justo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, ma passa appena"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, mas fica apertado"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, but it’s tight in the car boot"
+          }
         }
       }
     },
@@ -2195,6 +6689,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ça rentre dans le coffre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, es passt in den Kofferraum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, cabe en el maletero"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, entra nel bagagliaio"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, cabe no porta-malas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the car boot"
           }
         }
       }
@@ -2207,6 +6731,36 @@
             "state": "translated",
             "value": "Vérifiez l’année, la finition et le point le plus étroit de l’ouverture."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen Sie Modelljahr, Ausstattung und die engste Stelle der Öffnung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compruebe el año, el acabado y el punto más estrecho de la abertura."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica anno del modello, allestimento e punto più stretto dell’apertura."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira o ano do modelo, a versão e o ponto mais estreito da abertura."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your model year, trim and the narrowest point of the opening."
+          }
         }
       }
     },
@@ -2217,6 +6771,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pour un couloir, cela remplit seulement la largeur d’entrée et la hauteur libre. Mesurez à part la largeur après le virage."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei einem Flur werden nur Eingangsbreite und lichte Höhe übernommen. Messen Sie die Breite nach der Kurve separat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para un pasillo, solo se rellenan el ancho de entrada y la altura libre. Mida el ancho después del giro por separado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per un corridoio, vengono compilate solo la larghezza d’ingresso e l’altezza libera. Misura separatamente la larghezza dopo la svolta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para um corredor, apenas a largura de entrada e a altura livre são preenchidas. Meça a largura após a curva separadamente."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For a hallway, this fills the entrance width and clear height only. Measure the width after the turn separately."
           }
         }
       }
@@ -2234,6 +6818,30 @@
             "state": "translated",
             "value": "Mon logement"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Zuhause"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi casa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa mia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minha casa"
+          }
         }
       }
     },
@@ -2249,6 +6857,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos passages"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Durchgänge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus pasos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi passaggi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas passagens"
           }
         }
       }
@@ -2266,6 +6898,30 @@
             "state": "translated",
             "value": "Jour du déménagement"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umzugstag"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día de la mudanza"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorno del trasloco"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia da mudança"
+          }
         }
       }
     },
@@ -2281,6 +6937,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Typique, pas mesuré"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typisch, nicht gemessen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Típico, sin medir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipico, non misurato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Típico, sem medir"
           }
         }
       }
@@ -2298,6 +6978,30 @@
             "state": "translated",
             "value": "Nommez vos objets une fois : le jour du déménagement, chacun a sa réponse pour la porte, le couloir, l’ascenseur et le coffre."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benenne deine Sachen einmal: Am Umzugstag bekommt jede ihre Antwort für Tür, Flur, Aufzug und Kofferraum."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pon nombre a tus cosas una vez: el día de la mudanza, cada una tiene su respuesta para la puerta, el pasillo, el ascensor y el maletero."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dai un nome alle tue cose una volta: il giorno del trasloco, ognuna ha la sua risposta per porta, corridoio, ascensore e bagagliaio."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dê nome às suas coisas uma vez: no dia da mudança, cada uma tem a resposta para a porta, o corredor, o elevador e o porta-malas."
+          }
         }
       }
     },
@@ -2313,6 +7017,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dans votre logement : %lld sur %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In dein Zuhause: %lld von %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro de casa: %lld de %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro casa: %lld su %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dentro de casa: %lld de %lld"
           }
         }
       }
@@ -2330,6 +7058,30 @@
             "state": "translated",
             "value": "Bloqué : %@"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blockiert bei %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado en %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloccato in %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado em %@"
+          }
         }
       }
     },
@@ -2345,6 +7097,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garder cet objet (%@) pour le déménagement"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Objekt (%@) für den Umzug behalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar este objeto (%@) para la mudanza"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni questo oggetto (%@) per il trasloco"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar este objeto (%@) para a mudança"
           }
         }
       }
@@ -2362,6 +7138,30 @@
             "state": "translated",
             "value": "Garder"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
         }
       }
     },
@@ -2377,6 +7177,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renommer ou supprimer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen oder löschen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar nombre o eliminar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rinomina o elimina"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renomear ou excluir"
           }
         }
       }
@@ -2394,6 +7218,30 @@
             "state": "translated",
             "value": "Renommer"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umbenennen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar nombre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rinomina"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renomear"
+          }
         }
       }
     },
@@ -2409,6 +7257,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir"
           }
         }
       }
@@ -2426,6 +7298,30 @@
             "state": "translated",
             "value": "Annuler"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
         }
       }
     },
@@ -2441,6 +7337,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un objet porte déjà ce nom."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Gegenstand heißt bereits so."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya tienes un objeto con este nombre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai già un oggetto con questo nome."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você já tem um objeto com esse nome."
           }
         }
       }
@@ -2458,6 +7378,30 @@
             "state": "translated",
             "value": "Partager le déménagement"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umzugscheck teilen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir la mudanza"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi il trasloco"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar a mudança"
+          }
         }
       }
     },
@@ -2473,6 +7417,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garder pour le déménagement"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für den Umzug behalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar para la mudanza"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni per il trasloco"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar para a mudança"
           }
         }
       }
@@ -2490,6 +7458,30 @@
             "state": "translated",
             "value": "Gardé pour le déménagement"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für den Umzug gespeichert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado para la mudanza"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenuto per il trasloco"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado para a mudança"
+          }
         }
       }
     },
@@ -2505,6 +7497,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre liste est pleine (30 objets)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Liste ist voll (30 Objekte)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su lista está llena (30 objetos)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua lista è piena (30 oggetti)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua lista está cheia (30 objetos)."
           }
         }
       }
@@ -2522,6 +7538,30 @@
             "state": "translated",
             "value": "Sur cet appareil uniquement."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur auf diesem Gerät."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo en este dispositivo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo su questo dispositivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somente neste dispositivo."
+          }
         }
       }
     },
@@ -2537,6 +7577,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ de large, %@ après l’angle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ breit, %@ nach der Ecke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de ancho, %@ tras la esquina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di larghezza, %@ dopo l'angolo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de largura, %@ depois da curva"
           }
         }
       }
@@ -2555,6 +7619,30 @@
             "state": "translated",
             "value": "Ça passe."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt rein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci passa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa."
+          }
         }
       }
     },
@@ -2572,6 +7660,30 @@
             "state": "translated",
             "value": "Ça passe, mais de justesse."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt rein, aber knapp."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabe, pero muy justo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci passa, ma per poco."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa, mas por pouco."
+          }
         }
       }
     },
@@ -2588,6 +7700,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifiez l’entrée dans l’ascenseur."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfahrt in den Aufzug prüfen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba la entrada al ascensor."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica l’ingresso in ascensore."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira a entrada do elevador."
           }
         }
       }

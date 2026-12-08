@@ -81,11 +81,26 @@ public struct CheckViewModel: Sendable {
   public var car: BootPreset = .estate
   public init(unit: LengthUnit = .cm) {
     self.unit = unit
-    let defaults: [MeasureField: Float] = [
-      .objectWidth: 220, .objectDepth: 95, .objectHeight: 85, .doorWidth: 78, .doorHeight: 200,
-      .hallWidth: 100, .hallTurn: 100, .hallHeight: 240,
-      .liftDoorWidth: 80, .liftDoorHeight: 200, .liftWidth: 110, .liftDepth: 140, .liftHeight: 220]
-    for (field, value) in defaults { inputs[field] = LengthInput(cm: value, unit: unit) }
+    for (field, value) in Self.defaults(unit) { inputs[field] = LengthInput(cm: value, unit: unit) }
+  }
+  /// What the screen opens on. Where people measure in inches, every side is a whole inch, as on
+  /// Android: the three-seat sofa is 87 × 37 × 33 in and the door 30 × 80 in, not 37.4 or 78.7.
+  /// Centimetres keep their own typical sizes.
+  public static func defaults(_ unit: LengthUnit) -> [MeasureField: Float] {
+    guard unit == .inch else {
+      return [
+        .objectWidth: 220, .objectDepth: 95, .objectHeight: 85, .doorWidth: 78, .doorHeight: 200,
+        .hallWidth: 100, .hallTurn: 100, .hallHeight: 240,
+        .liftDoorWidth: 80, .liftDoorHeight: 200, .liftWidth: 110, .liftDepth: 140, .liftHeight: 220]
+    }
+    let sofa = Preset.sofa3.dimensionsIn(.inch)
+    let door = Door.typicalInch, hall = Hall.typicalInch, lift = Lift.typicalInch
+    return [
+      .objectWidth: sofa.widthCm, .objectDepth: sofa.depthCm, .objectHeight: sofa.heightCm,
+      .doorWidth: door.widthCm, .doorHeight: door.heightCm,
+      .hallWidth: hall.widthCm, .hallTurn: hall.turnWidthCm, .hallHeight: hall.ceilingCm,
+      .liftDoorWidth: lift.doorWidthCm, .liftDoorHeight: lift.doorHeightCm,
+      .liftWidth: lift.cabinWidthCm, .liftDepth: lift.cabinDepthCm, .liftHeight: lift.cabinHeightCm]
   }
   public mutating func edit(_ field: MeasureField, text: String) {
     inputs[field]?.edit(text, unit: unit)
@@ -95,13 +110,24 @@ public struct CheckViewModel: Sendable {
     guard usableTapeCm(cm) != nil else { return }
     inputs[field] = LengthInput(cm: cm, unit: unit)
   }
+  /// A catalogue item follows the unit (whole inches, as on Android); every other value is only
+  /// shown in the new unit, never rounded.
   public mutating func setUnit(_ unit: LengthUnit) {
     self.unit = unit
     for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
+    if let preset { setObject(preset.dimensionsIn(unit)) }
+  }
+  /// After a unit switch: a space still on the typical size of `from` takes the typical size of
+  /// the current unit. Anything typed or measured, even if equal, is the caller's to protect.
+  public mutating func followTypical(_ space: Space, from: LengthUnit) {
+    let before = Self.defaults(from), after = Self.defaults(unit)
+    let fields = MeasureField.space(space)
+    guard fields.allSatisfy({ inputs[$0]?.cm != nil && inputs[$0]?.cm == before[$0] }) else { return }
+    for field in fields { if let cm = after[field] { inputs[field] = LengthInput(cm: cm, unit: unit) } }
   }
   public mutating func select(_ preset: Preset) {
     self.preset = preset; name = preset.title
-    setObject(preset.dimensions)
+    setObject(preset.dimensionsIn(unit))
   }
   public mutating func importItem(_ item: SellerItem) {
     preset = nil; name = item.name.isEmpty ? "Shared item" : item.name
