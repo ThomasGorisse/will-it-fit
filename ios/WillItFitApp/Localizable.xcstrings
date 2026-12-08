@@ -2540,6 +2540,57 @@
           }
         }
       }
+    },
+    "It fits.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It fits."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça passe."
+          }
+        }
+      }
+    },
+    "A tight fit.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tight fit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça passe, mais de justesse."
+          }
+        }
+      }
+    },
+    "Check the lift entrance.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez l’entrée dans l’ascenseur."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
