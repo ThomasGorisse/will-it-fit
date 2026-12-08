@@ -139,6 +139,13 @@ class MyThingsTest {
         }
     }
 
+    @Test fun anotherNameThatStartsLikeAFreeNameIsNotKept() {
+        val saved = listOf(Thing("A".repeat(35) + " (2)", sofa))
+        assertTrue(MyThings.contains(saved, "A".repeat(35), sofa))
+        assertFalse(MyThings.contains(saved, "A".repeat(35) + "B", sofa))
+        assertEquals(2, MyThings.keep(saved, "A".repeat(35) + "B", sofa)!!.size)
+    }
+
     @Test fun aDamagedLineKeepsTheOthers() {
         val stored = MyThings.encode(listOf(Thing("A", sofa))) + "\ngarbage\nB|1,2\n" + MyThings.encode(listOf(Thing("C", sofa)))
         assertEquals(listOf("A", "C"), MyThings.decode(stored).map { it.name })

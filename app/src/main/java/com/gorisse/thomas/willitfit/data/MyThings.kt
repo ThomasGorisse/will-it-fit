@@ -37,13 +37,11 @@ object MyThings {
         }
     }
 
-    /** Recognises the free name keep() gave this object, shortened for the suffix if needed. */
+    /** Recognises the free name keep() gave this object: exactly its shortened name plus " (n)". */
     private fun named(saved: String, name: String): Boolean {
         if (saved.equals(name, ignoreCase = true)) return true
-        val suffix = Regex(" \\(\\d+\\)$").find(saved) ?: return false
-        val base = saved.substring(0, suffix.range.first)
-        return base.isNotEmpty() && name.startsWith(base, ignoreCase = true) &&
-            (base.equals(name, ignoreCase = true) || saved.length >= MAX_NAME - 1)
+        val tag = Regex(" \\(\\d+\\)$").find(saved)?.value ?: return false
+        return saved.equals(name.take(MAX_NAME - tag.length).trimEnd() + tag, ignoreCase = true)
     }
 
     /**
