@@ -16,6 +16,30 @@
             "state": "translated",
             "value": "Placer l’objet chez vous à sa taille réelle et mesurer une porte ou un couloir. Rien ne quitte votre appareil."
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platziere das Objekt in Originalgröße in deinem Zimmer und miss eine Türöffnung oder einen Flur. Nichts verlässt dein Gerät."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloque el objeto en su habitación a tamaño real y mida una puerta o un pasillo. Nada sale de su dispositivo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posiziona l’oggetto nella tua stanza a grandezza reale e misura una porta o un corridoio. Nulla lascia il tuo dispositivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloque o objeto no seu cômodo em tamanho real e meça uma porta ou um corredor. Nada sai do seu dispositivo."
+          }
         }
       }
     },
@@ -29,6 +53,30 @@
           }
         },
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will It Fit"
+          }
+        },
+        "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Will It Fit"

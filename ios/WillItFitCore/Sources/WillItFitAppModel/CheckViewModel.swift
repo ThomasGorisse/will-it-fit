@@ -33,21 +33,26 @@ public enum MeasureField: String, CaseIterable, Sendable {
 public struct LengthInput: Equatable, Sendable {
   public private(set) var text: String
   public private(set) var cm: Float?
+  private var editedText: String?
+  private var editedUnit: LengthUnit?
   public init(cm: Float, unit: LengthUnit) {
     self.cm = cm
     self.text = Self.display(cm, unit)
   }
   public mutating func edit(_ text: String, unit: LengthUnit) {
     self.text = text
+    editedText = text
+    editedUnit = unit
     cm = parseUsableLength(text, unit)
   }
   public mutating func displayUnit(_ unit: LengthUnit) {
-    if let cm { text = Self.display(cm, unit) }
+    if let cm { text = editedUnit == unit ? (editedText ?? Self.display(cm, unit)) : Self.display(cm, unit) }
   }
   private static func display(_ cm: Float, _ unit: LengthUnit) -> String {
     // Display rounding never mutates canonical centimetres.
-    // One decimal, as on Android ("40.4 in", "78 cm"); the canonical centimetres keep full precision.
-    String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), unit.fromCm(cm))
+    // Generated inch fields use whole inches; edit(_:unit:) preserves exactly what was typed.
+    if unit == .inch { return formatNumber(cm, unit) }
+    return String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), cm)
       .replacingOccurrences(of: #"\.0$"#, with: "", options: .regularExpression)
   }
 }

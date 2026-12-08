@@ -14,6 +14,7 @@ import WillItFitCore
     XCTAssertTrue(state.home.keep(name: "Box", dims: dims))
     XCTAssertTrue(state.home.keep(name: "box", dims: Dimensions(widthCm: 50, depthCm: 30, heightCm: 20)))
     let restored = AppState(defaults: defaults)
+    XCTAssertTrue(MyThings.contains(restored.home.things, name: " BOX ", dims: dims))
     XCTAssertEqual(restored.home.things.map(\.name), ["Box", "box (2)"])
     XCTAssertEqual(restored.check.inputs[.doorWidth]?.cm, 72)
     XCTAssertEqual(restored.home.measured, [.door, .lift])
