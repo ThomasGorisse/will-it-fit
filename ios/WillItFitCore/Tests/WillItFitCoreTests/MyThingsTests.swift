@@ -21,7 +21,10 @@ final class MyThingsTests: XCTestCase {
     XCTAssertEqual(kept[0].dims, sofa)
     var same = sofa; same.presetId = nil
     XCTAssertEqual(MyThings.keep(mine, name: "KIVIK SOFA", dims: same), mine)
-    let third = try XCTUnwrap(MyThings.keep(kept, name: "KIVIK sofa", dims: box))
+    // The box is already kept as "kivik sofa (2)": keeping it again adds nothing.
+    XCTAssertEqual(MyThings.keep(kept, name: "KIVIK sofa", dims: box), kept)
+    var other = box; other.widthCm += 1
+    let third = try XCTUnwrap(MyThings.keep(kept, name: "KIVIK sofa", dims: other))
     XCTAssertEqual(third.last?.name, "KIVIK sofa (3)")
     let long = String(repeating: "A", count: MyThings.maxName)
     let twice = try XCTUnwrap(MyThings.keep([Thing(name: long, dims: sofa)], name: long, dims: box))
