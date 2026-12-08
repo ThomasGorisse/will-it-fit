@@ -120,6 +120,16 @@ final class MyThingsTests: XCTestCase {
     }
     XCTAssertFalse(MyThings.contains([Thing(name: "Sofa bed (2)", dims: sofa)], name: "Sofa", dims: sofa))
   }
+  /// My home, nothing typed: the object on screen is already in the list, so nothing is proposed.
+  func testTheObjectOnScreenAlreadyKeptIsNotProposedAgain() {
+    let things = [Thing(name: "3-seat sofa", dims: sofa)]
+    XCTAssertTrue(MyThings.alreadyKept(things, typedName: " ", defaultName: "3-seat sofa", dims: sofa))
+    XCTAssertFalse(MyThings.alreadyKept(things, typedName: "Other", defaultName: "3-seat sofa", dims: sofa))
+    XCTAssertFalse(MyThings.alreadyKept(things, typedName: "", defaultName: "3-seat sofa", dims: box))
+    XCTAssertFalse(MyThings.alreadyKept(things, typedName: "", defaultName: "3-seat sofa", dims: nil))
+    // Same name, other sides: a free name is proposed and can be kept.
+    XCTAssertEqual(MyThings.proposedName(things, typedName: "", defaultName: "3-seat sofa"), "3-seat sofa (2)")
+  }
   func testDamagedLineKeepsOthers() {
     let stored = MyThings.encode([Thing(name: "A", dims: sofa)]) + "\ngarbage\nB|1,2\n%ZZ|1,2,3\nBad|nan,2,3\n" + MyThings.encode([Thing(name: "C", dims: sofa)])
     XCTAssertEqual(MyThings.decode(stored).map(\.name), ["A", "C"])

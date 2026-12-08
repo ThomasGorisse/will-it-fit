@@ -64,6 +64,12 @@ public enum MyThings {
     let typed = cleanName(typedName)
     return typed.isEmpty ? suggestedName(things, name: defaultName) : typed
   }
+  /// With nothing typed, the object on screen may already be in the list under its default name:
+  /// the screen says so and adds nothing.
+  public static func alreadyKept(_ things: [Thing], typedName: String, defaultName: String, dims: Dimensions?) -> Bool {
+    guard let dims, cleanName(typedName).isEmpty else { return false }
+    return contains(things, name: defaultName, dims: dims)
+  }
   public static func hasNameConflict(_ things: [Thing], typedName: String) -> Bool {
     !cleanName(typedName).isEmpty && !canName(things, typedName)
   }
