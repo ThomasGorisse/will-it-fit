@@ -3,6 +3,56 @@ import XCTest
 
 final class HomeVerdictTests: XCTestCase {
   let clear = Pass(fits: true, isTight: false, marginCm: 20)
+  func testAnUnverifiedLiftEntranceIsNeitherARefusalNorASuccess() throws {
+    let home = Home(door: Door(widthCm: 250, heightCm: 250),
+      hall: Hall(widthCm: 250, turnWidthCm: 250, ceilingCm: 250), boot: .estate,
+      lift: Lift(doorWidthCm: 82, doorHeightCm: 200, cabinWidthCm: 205, cabinDepthCm: 90, cabinHeightCm: 210))
+    let row = movingDay(Dimensions(widthCm: 200, depthCm: 78, heightCm: 190), home)
+    let lift = try XCTUnwrap(row.lift)
+    XCTAssertFalse(row.getsIn)
+    XCTAssertEqual(lift.liftLimit, .entry)
+    XCTAssertEqual(lift.marginCm, 0)
+    let verdict = homeVerdict(row, bootTyped: false)
+    XCTAssertNil(verdict.blockedAt)
+    XCTAssertTrue(verdict.needsEntryCheck)
+    XCTAssertFalse(verdict.tight)
+    XCTAssertEqual(verdict.worst, .lift)
+    let things = [(Thing(name: "Box", dims: Dimensions(widthCm: 200, depthCm: 78, heightCm: 190)), row)]
+    let text = movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car boot", bootTyped: false)
+    XCTAssertTrue(text.contains("Lift ?"))
+    XCTAssertFalse(text.contains("Lift ✗"))
+  }
+  func testACertainBlockBeforeOrAfterTheUnverifiedEntranceWins() {
+    let uncertain = Pass(fits: false, isTight: false, marginCm: 0, liftLimit: .entry)
+    let row = MovingDayRow(door: clear, hall: clear, boot: clear, lift: uncertain)
+    let blocked = Pass(fits: false, isTight: false, marginCm: -3)
+    var door = row; door.door = blocked
+    var hall = row; hall.hall = blocked
+    var boot = row; boot.boot = blocked
+    let cases: [(Space, MovingDayRow)] = [(.door, door), (.hall, hall), (.boot, boot)]
+    for (space, changed) in cases {
+      let verdict = homeVerdict(changed, bootTyped: true)
+      XCTAssertEqual(verdict.blockedAt?.0, space)
+      XCTAssertEqual(verdict.worst, space)
+      XCTAssertFalse(verdict.needsEntryCheck)
+      XCTAssertFalse(verdict.tight)
+    }
+    var tightRow = row; tightRow.door = Pass(fits: true, isTight: true, marginCm: 1)
+    let tight = homeVerdict(tightRow, bootTyped: false)
+    XCTAssertTrue(tight.needsEntryCheck)
+    XCTAssertFalse(tight.tight)
+    XCTAssertEqual(tight.worst, .lift)
+  }
+  func testOnlyAnUnsuccessfulEntryLimitNeedsChecking() {
+    let tight = homeVerdict(MovingDayRow(door: clear, hall: clear, boot: clear,
+      lift: Pass(fits: true, isTight: true, marginCm: 0, liftLimit: .entry)), bootTyped: false)
+    XCTAssertFalse(tight.needsEntryCheck)
+    XCTAssertTrue(tight.tight)
+    let blocked = homeVerdict(MovingDayRow(door: clear, hall: clear, boot: clear,
+      lift: Pass(fits: false, isTight: false, marginCm: 0, liftLimit: .doorWidth)), bootTyped: false)
+    XCTAssertFalse(blocked.needsEntryCheck)
+    XCTAssertEqual(blocked.blockedAt?.0, .lift)
+  }
   func testSpacesFollowEntryOrderAndCarRequiresMeasurement() {
     let row = MovingDayRow(door: clear, hall: clear, boot: clear, lift: clear)
     XCTAssertEqual(homeVerdict(row, bootTyped: false).passes.map(\.0), [.door, .lift, .hall])
@@ -21,6 +71,16 @@ final class HomeVerdictTests: XCTestCase {
     XCTAssertTrue(tight.tight)
     XCTAssertEqual(tight.worst, .hall)
     XCTAssertEqual(homeVerdict(MovingDayRow(door: clear, hall: clear, boot: clear), bootTyped: false).worst, .door)
+  }
+  func testFoldedSeatsStayInTheLocalizedChecklist() {
+    let row = MovingDayRow(door: clear, hall: clear,
+      boot: Pass(fits: true, isTight: false, marginCm: 3, rearSeatsDown: true))
+    let things = [(Thing(name: "Box", dims: Dimensions(widthCm: 160, depthCm: 40, heightCm: 50)), row)]
+    let text = movingDayChecklist(things, unit: .cm, door: "Porte", turn: "Couloir", car: "Coffre",
+      bootTyped: true, seatsDown: " · sièges arrière rabattus")
+    XCTAssertTrue(text.contains("Coffre ✓ +3 cm · sièges arrière rabattus"))
+    XCTAssertFalse(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car boot",
+      bootTyped: false).contains("rear seats"))
   }
   func testChecklistNamesSizesSignsLinkAndOptionalCar() {
     let row = MovingDayRow(door: Pass(fits: true, isTight: false, marginCm: 4), hall: Pass(fits: false, isTight: false, marginCm: -12), boot: Pass(fits: true, isTight: false, marginCm: 3))

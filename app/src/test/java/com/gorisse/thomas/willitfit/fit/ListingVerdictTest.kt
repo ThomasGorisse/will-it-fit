@@ -9,6 +9,54 @@ import org.junit.Test
 class ListingVerdictTest {
     private val clear = Pass(true, false, 20f)
 
+    @Test fun anUnverifiedLiftEntranceIsNeitherARefusalNorASuccess() {
+        val home = Home(Door(250f, 250f), Hall(250f, 250f, 250f), Boot.ESTATE,
+            lift = Lift(82f, 200f, 205f, 90f, 210f))
+        val row = movingDay(Dimensions(200f, 78f, 190f), home)
+        assertFalse(row.getsIn)
+        val lift = row.lift!!
+        assertEquals(LiftLimit.ENTRY, lift.liftLimit)
+        assertEquals(0f, lift.marginCm, 0f)
+        val verdict = homeVerdict(row, false)
+        assertNull(verdict.blockedAt)
+        assertTrue(verdict.needsEntryCheck)
+        assertFalse(verdict.tight)
+        assertEquals(Space.LIFT, verdict.worst)
+    }
+
+    @Test fun aCertainBlockBeforeOrAfterTheUnverifiedEntranceWins() {
+        val uncertain = Pass(false, false, 0f, LiftLimit.ENTRY)
+        val row = MovingDayRow(door = clear, hall = clear, boot = clear, lift = uncertain)
+        val blocked = Pass(false, false, -3f)
+        for ((space, changed) in listOf(
+            Space.DOOR to row.copy(door = blocked),
+            Space.STAIRS to row.copy(stairs = blocked),
+            Space.HALL to row.copy(hall = blocked),
+            Space.BOOT to row.copy(boot = blocked),
+        )) {
+            val verdict = homeVerdict(changed, true)
+            assertEquals(space, verdict.blockedAt?.first)
+            assertEquals(space, verdict.worst)
+            assertFalse(verdict.needsEntryCheck)
+            assertFalse(verdict.tight)
+        }
+        val tight = homeVerdict(row.copy(door = Pass(true, true, 1f)), false)
+        assertTrue(tight.needsEntryCheck)
+        assertFalse(tight.tight)
+        assertEquals(Space.LIFT, tight.worst)
+    }
+
+    @Test fun onlyAnUnsuccessfulEntryLimitNeedsChecking() {
+        val tight = homeVerdict(MovingDayRow(clear, clear, clear,
+            lift = Pass(true, true, 0f, LiftLimit.ENTRY)), false)
+        assertFalse(tight.needsEntryCheck)
+        assertTrue(tight.tight)
+        val blocked = homeVerdict(MovingDayRow(clear, clear, clear,
+            lift = Pass(false, false, 0f, LiftLimit.DOOR_WIDTH)), false)
+        assertFalse(blocked.needsEntryCheck)
+        assertEquals(Space.LIFT, blocked.blockedAt?.first)
+    }
+
     @Test fun spacesComeInTheOrderTheyAreMetAndTheCarOnlyOnceMeasured() {
         val row = MovingDayRow(door = clear, hall = clear, boot = clear, lift = clear, stairs = clear)
         assertEquals(listOf(Space.DOOR, Space.STAIRS, Space.LIFT, Space.HALL), homeVerdict(row, bootTyped = false).passes.map { it.first })

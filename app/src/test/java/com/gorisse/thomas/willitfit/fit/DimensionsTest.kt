@@ -75,7 +75,7 @@ class DimensionsTest {
     fun `a door margin under a centimetre keeps its tenth`() {
         assertEquals("0.4 cm", formatMargin(-0.4f, LengthUnit.CM))
         assertEquals("0.4 cm", formatMargin(0.4f, LengthUnit.CM))
-        assertEquals("0 cm", formatMargin(0.04f, LengthUnit.CM))
+        assertEquals("0.1 cm", formatMargin(0.04f, LengthUnit.CM))
         assertEquals("1 cm", formatMargin(0.96f, LengthUnit.CM))
         assertEquals("12 cm", formatMargin(-12.3f, LengthUnit.CM))
         assertEquals("0.2 in", formatMargin(0.4f, LengthUnit.INCH))
@@ -83,6 +83,22 @@ class DimensionsTest {
         val verdict = checkDoor(Dimensions(78.4f, 80f, 210f), Door(78f, 200f))
         assertFalse(verdict.fits)
         assertEquals("0.4 cm", formatMargin(verdict.marginCm, LengthUnit.CM))
+    }
+
+    @Test
+    fun `every nonzero margin stays visible in centimetres and inches`() {
+        for (unit in LengthUnit.entries) {
+            assertEquals("0 ${unit.symbol}", formatMargin(0f, unit))
+            for (sign in listOf(-1f, 1f)) {
+                assertEquals("0.1 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.01f), unit))
+                assertEquals("0.4 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.4f), unit))
+                assertEquals("0.9 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.9f), unit))
+                assertEquals("1 ${unit.symbol}", formatMargin(unit.toCm(sign), unit))
+                for (n in 1..1000) {
+                    assertTrue(formatMargin(sign * n / 1000f, unit) != "0 ${unit.symbol}")
+                }
+            }
+        }
     }
 
     @Test

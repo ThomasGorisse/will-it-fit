@@ -1,9 +1,12 @@
 public struct HomeVerdict {
   public let passes: [(Space, Pass)]
-  public var blockedAt: (Space, Pass)? { passes.first { !$0.1.fits } }
-  public var tight: Bool { blockedAt == nil && passes.contains { $0.1.isTight } }
+  /// A certain blockage takes priority over an unverified lift entrance anywhere on the route.
+  public var blockedAt: (Space, Pass)? { passes.first { !$0.1.fits && !$0.1.needsEntryCheck } }
+  public var needsEntryCheck: Bool { blockedAt == nil && passes.contains { $0.1.needsEntryCheck } }
+  public var tight: Bool { blockedAt == nil && !needsEntryCheck && passes.contains { $0.1.isTight } }
   public var worst: Space {
-    blockedAt?.0 ?? passes.filter { $0.1.isTight }.min { $0.1.marginCm < $1.1.marginCm }?.0 ?? .door
+    blockedAt?.0 ?? passes.first { $0.1.needsEntryCheck }?.0
+      ?? passes.filter { $0.1.isTight }.min { $0.1.marginCm < $1.1.marginCm }?.0 ?? .door
   }
 }
 public func homeVerdict(_ row: MovingDayRow, bootTyped: Bool) -> HomeVerdict {
@@ -15,10 +18,11 @@ public func homeVerdict(_ row: MovingDayRow, bootTyped: Bool) -> HomeVerdict {
 }
 
 public func movingDayChecklist(_ rows: [(Thing, MovingDayRow)], unit: LengthUnit,
-  door: String, turn: String, car: String, bootTyped: Bool, lift: String = "Lift") -> String {
+  door: String, turn: String, car: String, bootTyped: Bool, lift: String = "Lift", seatsDown: String = " · rear seats down") -> String {
   func answer(_ name: String, _ pass: Pass) -> String {
-    if !pass.fits && pass.liftLimit == .entry { return "\(name) ?" }
+    if pass.needsEntryCheck { return "\(name) ?" }
     return "\(name) \(pass.fits ? "✓" : "✗") \(pass.marginCm < 0 ? "−" : "+")\(formatMargin(pass.marginCm, unit))"
+      + (pass.rearSeatsDown ? seatsDown : "")
   }
   return rows.map { thing, row in
     var answers = [answer(door, row.door), answer(turn, row.hall)]

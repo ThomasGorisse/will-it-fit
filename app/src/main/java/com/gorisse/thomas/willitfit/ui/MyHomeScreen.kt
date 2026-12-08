@@ -80,7 +80,6 @@ import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Stairs as Staircase
 import androidx.compose.material.icons.outlined.Stairs
 import com.gorisse.thomas.willitfit.fit.LengthUnit
-import com.gorisse.thomas.willitfit.fit.LiftLimit
 import com.gorisse.thomas.willitfit.fit.Pass
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.formatDimensions
@@ -123,6 +122,7 @@ fun MyHomeScreen(
         stringResource(R.string.space_hall),
         stringResource(R.string.space_boot),
         bootTyped = typed.boot, lift = stringResource(R.string.space_lift), stairs = stringResource(R.string.space_stairs),
+        seatsDown = stringResource(R.string.boot_yes_seats_down),
     )
     var editingName by rememberSaveable { mutableStateOf<String?>(null) }
     val editing = things.firstOrNull { it.name == editingName }
@@ -316,15 +316,16 @@ private fun ThingCard(
 @Composable
 internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthUnit) {
     val scheme = MaterialTheme.colorScheme
-    if (!pass.fits && pass.liftLimit == LiftLimit.ENTRY) {
+    if (pass.needsEntryCheck) {
         Text(stringResource(R.string.lift_check_entry), style = MaterialTheme.typography.labelLarge)
         return
     }
     val margin = formatMargin(pass.marginCm, unit)
+    val condition = if (pass.rearSeatsDown) " · " + stringResource(R.string.boot_yes_seats_down) else ""
     val said = stringResource(
         if (!pass.fits) R.string.home_my_pass_no else if (pass.isTight) R.string.home_my_pass_tight else R.string.home_my_pass_yes,
         name, margin,
-    )
+    ) + condition
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clearAndSetSemantics { contentDescription = said }) {
         Icon(icon, null, Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
         Spacer(Modifier.width(4.dp))
@@ -334,7 +335,7 @@ internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthU
         )
         Spacer(Modifier.width(2.dp))
         Text(
-            (if (pass.fits) "+" else "−") + margin,
+            (if (pass.fits) "+" else "−") + margin + condition,
             style = MaterialTheme.typography.labelLarge,
             color = if (pass.fits) scheme.onSurface else scheme.error,
         )

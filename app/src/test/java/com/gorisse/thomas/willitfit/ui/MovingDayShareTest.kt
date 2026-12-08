@@ -1,15 +1,45 @@
 package com.gorisse.thomas.willitfit.ui
 
 import com.gorisse.thomas.willitfit.data.Thing
+import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Door
+import com.gorisse.thomas.willitfit.fit.Hall
+import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.MovingDayRow
 import com.gorisse.thomas.willitfit.fit.Pass
+import com.gorisse.thomas.willitfit.fit.movingDay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MovingDayShareTest {
+    @Test fun anUnverifiedEntranceIsAQuestionWithoutAZeroMargin() {
+        val lift = Lift(82f, 200f, 205f, 90f, 210f)
+        val obj = Dimensions(200f, 78f, 190f)
+        val home = Home(
+            Door(250f, 250f),
+            Hall(250f, 250f, 250f),
+            Boot.ESTATE, lift = lift)
+        val row = movingDay(obj, home)
+        val text = movingDayChecklist(listOf(Thing("Box", obj) to row), LengthUnit.CM,
+            "Porte", "Couloir", "Coffre", false, lift = "Ascenseur")
+        assertTrue(text.contains("Ascenseur ?"))
+        assertTrue(!text.contains("Ascenseur ✗"))
+        assertTrue(!text.contains("Ascenseur ? +0"))
+    }
+
+    @Test fun foldedSeatsStayInTheLocalizedChecklist() {
+        val folded = row.copy(boot = Pass(true, false, 3f, rearSeatsDown = true))
+        val things = listOf(Thing("Box", Dimensions(160f, 40f, 50f)) to folded)
+        val text = movingDayChecklist(things, LengthUnit.CM, "Porte", "Couloir", "Coffre", true,
+            seatsDown = "Rentre avec les sièges arrière rabattus")
+        assertTrue(text.contains("Coffre ✓ +3 cm · Rentre avec les sièges arrière rabattus"))
+        assertTrue(!movingDayChecklist(things, LengthUnit.CM, "Door", "Hallway", "Car boot", false).contains("rear seats"))
+    }
+
     @Test fun measuredLiftAppearsInLocalizedChecklist() {
         val measured = row.copy(lift = Pass(false, false, -5f))
         val text = movingDayChecklist(listOf(Thing("Box", Dimensions(40f, 30f, 20f)) to measured), LengthUnit.CM,

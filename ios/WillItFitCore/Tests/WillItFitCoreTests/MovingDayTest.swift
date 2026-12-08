@@ -30,7 +30,22 @@ final class MovingDayTest: XCTestCase {
     let row = movingDay(sofa, home)
     eq(checkDoor(sofa, home.door).fits, row.door.fits)
     eq(checkHall(sofa, home.hall).marginCm, row.hall.marginCm, 0.001)
-    eq(checkBoot(sofa, home.boot).fits, row.boot.fits)
+    eq(checkCarBoot(sofa, home.boot).fits, row.boot.fits)
+  }
+
+  func testFoldedSeatsGiveTheSameAnswerAsTheBootScreen() {
+    let boot = BootPreset.estate.boot
+    let obj = D(160, 40, 50)
+    XCTAssertFalse(checkBoot(obj, boot).fits)
+    let expected = checkCarBoot(obj, boot)
+    let measured = edit(home) { $0.boot = boot }
+    let pass = movingDay(obj, measured).boot
+    XCTAssertTrue(expected.fits)
+    XCTAssertEqual(expected.fits, pass.fits)
+    XCTAssertEqual(expected.isTight, pass.isTight)
+    XCTAssertEqual(expected.marginCm, pass.marginCm, accuracy: 0.001)
+    XCTAssertTrue(pass.rearSeatsDown)
+    XCTAssertFalse(movingDay(D(40, 30, 20), measured).boot.rearSeatsDown)
   }
 
   // Kotlin: aWasherGetsInAndIntoTheCar

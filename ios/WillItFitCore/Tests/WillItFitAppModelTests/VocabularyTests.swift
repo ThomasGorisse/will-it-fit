@@ -90,8 +90,14 @@ final class VocabularyTests: XCTestCase {
     XCTAssertEqual(formatMargin(-8, .inch), "3 in")
     XCTAssertEqual(formatMargin(-0.4, .inch), "0.2 in")
     for unit in LengthUnit.allCases {
-      XCTAssertEqual(formatMargin(-0.01, unit), "0.1 \(unit.symbol)")
-      for n in 1...1000 { XCTAssertNotEqual(formatMargin(-Float(n) / 1000, unit), "0 \(unit.symbol)") }
+      XCTAssertEqual(formatMargin(0, unit), "0 \(unit.symbol)")
+      for sign in [Float(-1), Float(1)] {
+        XCTAssertEqual(formatMargin(unit.toCm(sign * 0.01), unit), "0.1 \(unit.symbol)")
+        XCTAssertEqual(formatMargin(unit.toCm(sign * 0.4), unit), "0.4 \(unit.symbol)")
+        XCTAssertEqual(formatMargin(unit.toCm(sign * 0.9), unit), "0.9 \(unit.symbol)")
+        XCTAssertEqual(formatMargin(unit.toCm(sign), unit), "1 \(unit.symbol)")
+        for n in 1...1000 { XCTAssertNotEqual(formatMargin(sign * Float(n) / 1000, unit), "0 \(unit.symbol)") }
+      }
     }
     var vm = CheckViewModel(unit: .inch)
     vm.edit(.objectWidth, text: "34.5")

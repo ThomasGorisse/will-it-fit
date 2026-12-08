@@ -1,15 +1,19 @@
+extension Pass {
+  /// The cabin fits, but the landing manoeuvre has not been established.
+  public var needsEntryCheck: Bool { !fits && liftLimit == .entry }
+}
 extension MovingDayRow {
   public var getsIn: Bool { door.fits && hall.fits && lift?.fits != false }
 }
 public func movingDay(_ obj: Dimensions, _ home: Home) -> MovingDayRow {
   let d = checkDoor(obj, home.door)
   let h = checkHall(obj, home.hall)
-  let b = checkBoot(obj, home.boot)
+  let b = checkCarBoot(obj, home.boot)
   let l = home.lift.map { checkLift(obj, $0) }
   return MovingDayRow(
     door: Pass(fits: d.fits, isTight: d.isTight, marginCm: d.marginCm),
     hall: Pass(fits: h.fits, isTight: h.isTight, marginCm: h.marginCm),
-    boot: Pass(fits: b.fits, isTight: b.isTight, marginCm: b.marginCm),
+    boot: Pass(fits: b.fits, isTight: b.isTight, marginCm: b.marginCm, rearSeatsDown: b.rearSeatsDown),
     lift: l.map { Pass(fits: $0.fits, isTight: $0.isTight, marginCm: $0.marginCm, liftLimit: $0.limit) })
 }
 /// Explicit insertion-index tie break preserves Kotlin's stable grouping.
