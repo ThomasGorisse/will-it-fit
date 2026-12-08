@@ -122,6 +122,7 @@ import com.gorisse.thomas.willitfit.scene.FurnitureFabric
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.SharedCheck
+import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Shape
@@ -562,6 +563,7 @@ fun DoorScreen(
                         readOnly = readOnly, onReadOnlyClick = { onRequirePremium(PremiumFeature.STAIRS) },
                         labels = listOf(stringResource(R.string.stairs_rise), stringResource(R.string.stairs_going)),
                         values = listOf(stairs.riseCm, stairs.goingCm), unit = unit,
+                        ranges = listOf(Stairs.RISE_CM, Stairs.GOING_CM),
                         onChange = { i, cm ->
                             stairs = if (i == 0) stairs.copy(riseCm = cm) else stairs.copy(goingCm = cm)
                             prefs.stairs = stairs

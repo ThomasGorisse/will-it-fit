@@ -1,6 +1,7 @@
 package com.gorisse.thomas.willitfit.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
 import com.gorisse.thomas.willitfit.fit.Boot
@@ -13,17 +14,23 @@ import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Hall
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Preset
+import com.gorisse.thomas.willitfit.fit.SavedStairs
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
+import com.gorisse.thomas.willitfit.fit.savedStairs
 import com.gorisse.thomas.willitfit.fit.withMatchingPreset
 import java.util.Locale
 import java.time.LocalDate
 
 /** The last object, recent sizes, the spaces and the unit. On the phone only; nothing leaves it. */
-class Prefs(context: Context) : CheckStore {
-    private val p = context.getSharedPreferences("will_it_fit", Context.MODE_PRIVATE)
-
+class Prefs internal constructor(
+    private val p: SharedPreferences,
     // Separate file, excluded from cloud backup and device transfer.
-    private val moving = context.getSharedPreferences("moving_day", Context.MODE_PRIVATE)
+    private val moving: SharedPreferences,
+) : CheckStore {
+    constructor(context: Context) : this(
+        context.getSharedPreferences("will_it_fit", Context.MODE_PRIVATE),
+        context.getSharedPreferences("moving_day", Context.MODE_PRIVATE),
+    )
 
     var movingDayDate: LocalDate?
         get() {
@@ -112,20 +119,28 @@ class Prefs(context: Context) : CheckStore {
         get() = p.getBoolean("stairs_selected", false)
         set(value) = p.edit { putBoolean("stairs_selected", value) }
 
-    val stairsTyped: Boolean get() = p.contains("stairs_w")
+    /** The person measured their stairs. Stairs saved with a step that cannot be are not. */
+    val stairsTyped: Boolean get() = readStairs().measured
 
+    /** Only stairs that can be checked are kept: a half-typed step stays in its field. */
     override var stairs: Stairs
-        get() {
-            val t = Stairs.typicalFor(unit)
-            return Stairs(p.getFloat("stairs_w", t.widthCm), p.getFloat("stairs_h", t.headroomCm),
-                p.getFloat("stairs_r", t.riseCm), p.getFloat("stairs_g", t.goingCm),
-                p.getBoolean("stairs_turn", false)).takeIf { it.isValid } ?: t
+        get() = readStairs().stairs
+        set(value) {
+            if (!value.isValid) return
+            p.edit {
+                putFloat("stairs_w", value.widthCm); putFloat("stairs_h", value.headroomCm)
+                putFloat("stairs_r", value.riseCm); putFloat("stairs_g", value.goingCm)
+                putBoolean("stairs_turn", value.turn)
+            }
         }
-        set(value) = p.edit {
-            putFloat("stairs_w", value.widthCm); putFloat("stairs_h", value.headroomCm)
-            putFloat("stairs_r", value.riseCm); putFloat("stairs_g", value.goingCm)
-            putBoolean("stairs_turn", value.turn)
-        }
+
+    private fun readStairs(): SavedStairs {
+        fun stored(key: String) = if (p.contains(key)) p.getFloat(key, 0f) else null
+        return savedStairs(
+            stored("stairs_w"), stored("stairs_h"), stored("stairs_r"), stored("stairs_g"),
+            p.getBoolean("stairs_turn", false), Stairs.typicalFor(unit),
+        )
+    }
 
     override var liftSelected: Boolean
         get() = p.getBoolean("lift_selected", false)

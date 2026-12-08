@@ -27,8 +27,14 @@ import androidx.compose.ui.unit.dp
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.formatFieldNumber
 import com.gorisse.thomas.willitfit.fit.parseUsableLength
+import kotlin.math.ceil
+import kotlin.math.floor
 
-/** One length field per side. [values] in centimetres; [onChange] gets a parsed value or nothing. */
+/**
+ * One length field per side. [values] in centimetres; [onChange] gets a parsed value or nothing.
+ * A side with its own [ranges] entry takes only a length within it: anything else stays in the
+ * field, in error, with the range under it, and is not handed on.
+ */
 @Composable
 fun LengthFields(
     labels: List<String>,
@@ -39,6 +45,7 @@ fun LengthFields(
     onValidChange: (Boolean) -> Unit = {},
     readOnly: Boolean = false,
     onReadOnlyClick: () -> Unit = {},
+    ranges: List<ClosedFloatingPointRange<Float>?> = emptyList(),
 ) {
     val valid = remember { mutableStateMapOf<Int, Boolean>() }
     val allValid = labels.indices.all { valid[it] != false }
@@ -55,7 +62,8 @@ fun LengthFields(
                 }
             }
             // Out of range ("0.1", "5000") is an error too: the answer would be about no real object.
-            val error = parseUsableLength(text, unit) == null
+            val range = ranges.getOrNull(i)
+            val error = fieldLength(text, unit, range) == null
             LaunchedEffect(error) { valid[i] = !error }
             Box(Modifier.weight(1f)) {
                 OutlinedTextField(
@@ -63,7 +71,7 @@ fun LengthFields(
                     value = text,
                     onValueChange = { t ->
                         text = t
-                        parseUsableLength(t, unit)?.let { onChange(i, it) }
+                        fieldLength(t, unit, range)?.let { onChange(i, it) }
                     },
                     label = {
                         Text(label, maxLines = 1, softWrap = false,
@@ -72,6 +80,9 @@ fun LengthFields(
                     suffix = { Text(unit.symbol) },
                     singleLine = true,
                     isError = error,
+                    supportingText = if (error && range != null) {
+                        { Text(rangeText(range, unit), maxLines = 1, softWrap = false) }
+                    } else null,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
                         imeAction = if (i == labels.lastIndex) ImeAction.Done else ImeAction.Next,
@@ -83,4 +94,22 @@ fun LengthFields(
             }
         }
     }
+}
+
+/** What a field hands on: a usable length, within the field's own [range] when it has one. */
+fun fieldLength(text: String, unit: LengthUnit, range: ClosedFloatingPointRange<Float>?): Float? =
+    parseUsableLength(text, unit)?.takeIf { range == null || it in range }
+
+/**
+ * A field's range as its error shows it, in the unit typed: "10–30 cm", "4–11.8 in". Rounded
+ * inwards to what the field takes (whole centimetres, tenths of an inch), so both ends shown are
+ * themselves accepted.
+ */
+fun rangeText(range: ClosedFloatingPointRange<Float>, unit: LengthUnit): String {
+    val steps = if (unit == LengthUnit.INCH) 10f else 1f
+    // A hair of slack: 10 cm must not become 11 because 10 / 2.54 * 2.54 is not exactly 10.
+    val low = ceil(unit.fromCm(range.start) * steps - 0.001f) / steps
+    val high = floor(unit.fromCm(range.endInclusive) * steps + 0.001f) / steps
+    fun number(value: Float) = if (value % 1f == 0f) value.toInt().toString() else value.toString()
+    return "${number(low)}–${number(high)} ${unit.symbol}"
 }
