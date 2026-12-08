@@ -111,4 +111,102 @@ class SizeTextTest {
         assertSides(120f, 60f, 75f, "Breite: 1.200 mm, Tiefe: 600 mm, Höhe: 750 mm")
         assertSides(120.5f, null, null, "Largeur : 1.205 m")
     }
+
+    // --- Thousands marks before millimetres -------------------------------------------------
+
+    @Test
+    fun `a thousands mark is read as one once the run is known to be in millimetres`() {
+        // German catalogues: the unit comes once, after the last number.
+        assertSides(120f, 60f, 75f, "1.200 × 600 × 750 mm")
+        assertSides(120f, 60f, 75f, "Maße: 1.200 x 600 x 750 mm")
+        assertSides(120f, 60f, 75f, "1,200 x 600 x 750 mm")
+        assertSides(180f, 40f, 200f, "Abmessungen (B x T x H): 1.800 x 400 x 2.000 mm")
+        assertSides(160f, 90f, 75f, "Esstisch LxBxH 1.600 x 900 x 750 mm")
+        assertSides(120f, 60f, null, "Tischplatte 1.200 x 600 mm")
+        // Already read before, and still: the unit on each number, or sides named one by one.
+        assertSides(120f, 60f, 210f, "Schrank, Maße: B 1.200 mm x T 600 mm x H 2.100 mm")
+        assertSides(120f, 60f, 75f, "1.200mm x 600mm x 750mm")
+        assertSides(200f, 90f, 75f, "Länge 2.000 mm, Breite 900 mm, Höhe 750 mm")
+        assertSides(60f, 56f, 202f, "600x560x2020 mm")
+    }
+
+    @Test
+    fun `the same mark stays a decimal one in metres, centimetres and inches`() {
+        assertSides(200f, 160f, 45f, "2.000 x 1.600 x 0.450 m")
+        assertSides(120.5f, 98f, 83f, "1.205 x 0.98 x 0.83 m")
+        assertSides(120.5f, 60.25f, 75f, "120.500 x 60.250 x 75.000 cm")
+        assertSides(47.25f * 2.54f, 23.625f * 2.54f, 29.5f * 2.54f, "47.250\" x 23.625\" x 29.500\"")
+        assertSides(223f, 98f, 83f, "2,230 x 0,980 x 0,830 m")
+    }
+
+    @Test
+    fun `a triplet with a side that cannot be a size gives nothing rather than two sides`() {
+        // Two sides out of three would leave the third one of the object before in place.
+        assertNull(cm("0,5 x 60 x 75 cm"))
+        assertNull(cm("12000 x 600 x 750 mm"))
+        assertNull(cm("Dimensions: 0 x 98 x 83 cm"))
+    }
+
+    // --- Long texts --------------------------------------------------------------------------
+
+    @Test(timeout = 5_000)
+    fun `a very long run of numbers is read once, not from each of its numbers`() {
+        assertSides(223f, 98f, 83f, "Dimensions : 223 x 98 x 83 cm\n" + "12 x ".repeat(70_000))
+        assertNull(cm("12 x ".repeat(70_000) + "12"))
+        assertNull(cm("3'6\" ".repeat(40_000)))
+    }
+
+    @Test
+    fun `four numbers in a run are not a triplet, whichever three`() {
+        assertNull(cm("120 x 60 x 75 x 40 cm"))
+        // The last three are not width, depth and height: only the side named on its own is read.
+        assertSides(null, 40f, null, "L 120 x l 60 x H 75 x P 40 cm")
+    }
+
+    @Test
+    fun `only the beginning of a very long text is read`() {
+        val page = "Lorem ipsum dolor sit amet. ".repeat(200) // 5,600 characters: a long description
+        assertSides(223f, 98f, 83f, page + "Dimensions : 223 x 98 x 83 cm")
+        assertSides(223f, 98f, 83f, "Dimensions : 223 x 98 x 83 cm " + page.repeat(10))
+        assertNull(cm(page.repeat(10) + "Dimensions : 223 x 98 x 83 cm"))
+    }
+
+    // --- Digits of other scripts -------------------------------------------------------------
+
+    @Test
+    fun `full-width and other scripts' digits are read like plain ones`() {
+        assertSides(120f, 60f, 75f, "１２０ x ６０ x ７５ cm")
+        assertSides(120f, 60f, 75f, "サイズ：１２０×６０×７５ｃｍ")
+        assertSides(120f, 60f, 75f, "１２０ｘ６０ｘ７５ｃｍ")
+        assertSides(120.5f, 60f, 75f, "１２０．５ x ６０ x ７５ cm")
+        assertSides(120f, 60f, 75f, "١٢٠ x ٦٠ x ٧٥ cm")
+        assertSides(120f, 60f, 75f, "۱۲۰ × ۶۰ × ۷۵ cm")
+        assertSides(120f, 60f, 75f, "१२० x ६० x ७५ cm")
+        assertSides(120f, 60f, 75f, "Ｗ１２０ × Ｄ６０ × Ｈ７５ cm")
+        assertSides(120f, 60f, 75f, "１.２００ × ６００ × ７５０ mm")
+    }
+
+    @Test
+    fun `a superscript is not a digit`() {
+        assertNull(cm("Tapis 12m²"))
+        assertNull(cm("Volume 2 m³, surface 12 m²"))
+    }
+
+    // --- Listings as they are written ----------------------------------------------------------
+
+    @Test
+    fun `listings as the big sites write them`() {
+        // IKEA
+        assertSides(228f, 95f, 83f, "Largeur: 228 cm\nProfondeur: 95 cm\nHauteur: 83 cm")
+        assertSides(89.75f * 2.54f, 37.375f * 2.54f, 32.625f * 2.54f, "Width: 89 3/4 \" Depth: 37 3/8 \" Height: 32 5/8 \"")
+        // Amazon
+        assertSides(200f, 90f, 75f, "Produktabmessungen ‎90T x 200B x 75H cm")
+        assertSides(47.2f * 2.54f, 23.6f * 2.54f, 29.5f * 2.54f, "Item Dimensions LxWxH: 47.2 x 23.6 x 29.5 inches")
+        // Leboncoin
+        assertSides(180f, 90f, 75f, "Table en chêne L 180 x l 90 x H 75 cm, à venir chercher sur place")
+        assertSides(240f, 160f, 85f, "Canapé d'angle, dimensions : longueur 2m40 profondeur 1m60 hauteur 85 cm")
+        // Kleinanzeigen
+        assertSides(220f, 95f, 85f, "Sofa BxTxH 220x95x85 cm, Nichtraucherhaushalt")
+        assertSides(180f, 40f, 200f, "Regal B 180 cm, T 40 cm, H 200 cm, nur Abholung")
+    }
 }
