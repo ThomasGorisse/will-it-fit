@@ -18,14 +18,55 @@ data class Stairs(
 ) {
     val isValid: Boolean get() = listOf(widthCm, headroomCm, riseCm, goingCm)
         .all { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM } &&
-        riseCm in 10f..30f && goingCm in 15f..40f
+        riseCm in RISE_CM && goingCm in GOING_CM
     val pitchDeg: Float get() = Math.toDegrees(atan((riseCm / goingCm).toDouble())).toFloat()
 
     companion object {
+        /** A step a person can climb: lower or higher, deeper or shallower, it is not a stair. */
+        val RISE_CM = 10f..30f
+        val GOING_CM = 15f..40f
+
         val TYPICAL = Stairs(80f, 200f, 18f, 25f, turn = false)
         val TYPICAL_INCH = LengthUnit.CM_PER_INCH.let { Stairs(36 * it, 80 * it, 8 * it, 10 * it, turn = false) }
         fun typicalFor(unit: LengthUnit): Stairs = if (unit == LengthUnit.INCH) TYPICAL_INCH else TYPICAL
     }
+}
+
+/** Stairs as they were saved, and whether their width and headroom are the person's own. */
+data class SavedStairs(val stairs: Stairs, val measured: Boolean)
+
+/**
+ * Reads saved stairs back: each size as it was stored, or null when it never was.
+ *
+ * Before 3.3.2 a step outside its range was saved as typed. Such stairs are not thrown away for
+ * the typical ones, which would trade a narrow measured width for a wider one and let through
+ * what does not pass: every size that still stands is kept, only the ones that cannot be are
+ * replaced by [typical]'s.
+ *
+ * They still count as measured while the width and the headroom are the ones typed, which is
+ * what stops an object: unmeasured stairs are left out of My home and of a listing's answer,
+ * and a 70 cm cube would get into a home whose stairs are 65 cm wide. Only a step that could
+ * not be is then the typical one.
+ */
+fun savedStairs(
+    widthCm: Float?, headroomCm: Float?, riseCm: Float?, goingCm: Float?, turn: Boolean, typical: Stairs,
+): SavedStairs {
+    if (widthCm == null) return SavedStairs(typical, measured = false)
+    val stored = Stairs(widthCm, headroomCm ?: typical.headroomCm, riseCm ?: typical.riseCm, goingCm ?: typical.goingCm, turn)
+    if (stored.isValid) return SavedStairs(stored, measured = true)
+    fun length(cm: Float, fallback: Float) =
+        cm.takeIf { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM } ?: fallback
+    val flightStands = length(stored.widthCm, Float.NaN) == stored.widthCm && length(stored.headroomCm, Float.NaN) == stored.headroomCm
+    return SavedStairs(
+        Stairs(
+            widthCm = length(stored.widthCm, typical.widthCm),
+            headroomCm = length(stored.headroomCm, typical.headroomCm),
+            riseCm = stored.riseCm.takeIf { it in Stairs.RISE_CM } ?: typical.riseCm,
+            goingCm = stored.goingCm.takeIf { it in Stairs.GOING_CM } ?: typical.goingCm,
+            turn = turn,
+        ),
+        measured = flightStands,
+    )
 }
 
 enum class StairsLimit { WIDTH, HEADROOM, TURN }

@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -48,6 +49,10 @@ import com.gorisse.thomas.willitfit.data.PremiumFeature
 import com.gorisse.thomas.willitfit.data.samplePremiumPlans
 import com.gorisse.thomas.willitfit.data.toUi
 import com.gorisse.thomas.willitfit.data.canUseTape
+import com.gorisse.thomas.willitfit.data.edited
+import com.gorisse.thomas.willitfit.data.exactSizes
+import com.gorisse.thomas.willitfit.data.shownCheck
+import com.gorisse.thomas.willitfit.data.takeTape
 import com.gorisse.thomas.willitfit.data.PREMIUM_ON
 import com.gorisse.thomas.willitfit.data.PremiumState
 import com.gorisse.thomas.willitfit.data.MovingDayReminder
@@ -197,9 +202,20 @@ class MainActivity : ComponentActivity() {
                         // My home and the listing verdict share the saved list, reloaded on recreation.
                         var things by remember { mutableStateOf(prefs.myThings) }
                         // A shared check shows the sender's space until the person leaves it; the
-                        // query survives a recreation, the saved home is never written from it.
+                        // query survives a recreation. Opening it never writes the saved home: only
+                        // an edit does, typed or taped, as on any space.
                         var sharedQuery by rememberSaveable { mutableStateOf<String?>(null) }
-                        val shared = remember(sharedQuery) { sharedQuery?.let { SharedCheck.parse(it) } }
+                        // One working copy: the link's sizes, then every edit on top of the last.
+                        var sharedEdited by remember { mutableStateOf<SharedCheck?>(null) }
+                        // Its sizes as typed: the query alone would round them on a recreation.
+                        var sharedExact by rememberSaveable { mutableStateOf<String?>(null) }
+                        val shared = remember(sharedQuery, sharedEdited) { shownCheck(sharedQuery, sharedEdited, sharedExact) }
+                        fun editShared(check: SharedCheck?) {
+                            if (check != null) { sharedEdited = check; sharedExact = check.exactSizes(); sharedQuery = check.query() }
+                        }
+                        // What is being typed on the check screen, an entry in error included, is
+                        // kept while the AR tape is open over it.
+                        val doorFields = rememberSaveableStateHolder()
                         var door by remember { mutableStateOf(shared?.door ?: prefs.door) }
                         var unit by remember { mutableStateOf(prefs.unit) }
                         // A listing with its three sides is answered for the whole home at once.
@@ -387,6 +403,7 @@ class MainActivity : ComponentActivity() {
                             if (sharedQuery != null && route != Route.DOOR && route != Route.MEASURE) {
                                 sharedQuery = null; door = prefs.door
                             }
+                            if (route != Route.DOOR && route != Route.MEASURE) doorFields.removeState(doorRevision)
                         }
                         BackHandler(enabled = route != Route.HOME && paywall == null) {
                             if (route == Route.ONBOARD_OBJECT || route == Route.ONBOARD_SPACES || route == Route.START) {
@@ -469,9 +486,10 @@ class MainActivity : ComponentActivity() {
                                 Route.RESULT -> photoPath?.let { File(it) }?.takeIf { it.exists() }?.let { file ->
                                     ResultScreen(file, dims, unit, onBack = { route = Route.HOME }, onRetake = { route = Route.AR })
                                 } ?: LaunchedEffect(Unit) { route = Route.HOME }
-                                Route.DOOR -> key(doorRevision) { Palette2026Theme { DoorScreen(
+                                Route.DOOR -> key(doorRevision) { doorFields.SaveableStateProvider(doorRevision) { Palette2026Theme { DoorScreen(
                                     dims = dims, door = door, unit = unit,
-                                    onDoor = { door = it; if (it.isValid) prefs.door = it },
+                                    onDoor = { door = it; if (it.isValid) prefs.door = it; editShared(shared?.edited(door = it)) },
+                                    onSharedEdit = { editShared(it) },
                                     onVerdictShown = { doorVerdictSeen = true },
                                     onBack = { route = if (doorFromMyHome) Route.MY_HOME else Route.HOME },
                                     onEditObject = { route = Route.HOME },
@@ -484,7 +502,7 @@ class MainActivity : ComponentActivity() {
                                     premiumState = premiumState, openedReadOnly = readOnlyCheck, shared = shared,
                                     onRequirePremium = { requireFeature(it) },
                                     onSegmentChanged = { readOnlyCheck = false },
-                                ) } }
+                                ) } } }
                                 Route.MEASURE -> if (!canUseTape(measureSet, premiumState)) {
                                     // Play answers a moment after a recreation: a subscriber back on the tape
                                     // waits for that answer here, and only a confirmed free state leaves.
@@ -502,17 +520,17 @@ class MainActivity : ComponentActivity() {
                                             return@MeasureScreen
                                         }
                                         when (measureSet) {
-                                            TapeSet.DOOR -> { door = door.withTape(target, cm); prefs.door = door }
-                                            TapeSet.BOOT -> prefs.boot = (shared?.boot ?: prefs.boot).withTape(target, cm)
-                                            TapeSet.HALL -> prefs.hall = (shared?.hall ?: prefs.hall).withTape(target, cm)
-                                            TapeSet.STAIRS -> prefs.stairs = (shared?.stairs ?: prefs.stairs).withTape(target, cm)
-                                            TapeSet.LIFT -> prefs.lift = (shared?.lift ?: prefs.lift).withTape(target, cm)
+                                            // A length lands on the space as it is on screen, a shared check's
+                                            // copy included, and is saved as a typed size is.
+                                            TapeSet.DOOR -> {
+                                                door = door.withTape(target, cm); if (door.isValid) prefs.door = door
+                                                editShared(shared?.edited(door = door))
+                                            }
                                             TapeSet.OBJECT -> {
                                                 dims = dims.withTape(target, cm); if (dims.isValid) prefs.dimensions = dims
                                             }
+                                            else -> editShared(prefs.takeTape(shared, measureSet, target, cm))
                                         }
-                                        // Measuring a shown space is making it one's own.
-                                        if (measureSet != TapeSet.OBJECT) sharedQuery = null
                                     },
                                     onBack = { route = if (measureSet != TapeSet.OBJECT) Route.DOOR else Route.HOME },
                                 )
