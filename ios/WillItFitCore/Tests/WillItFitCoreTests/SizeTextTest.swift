@@ -119,4 +119,51 @@ final class SizeTextTest: XCTestCase {
     assertSides(120.5, nil, nil, "Largeur : 1.205 m")
   }
 
+  // Kotlin: a thousands mark is read as one once the run is known to be in millimetres
+  func testAThousandsMarkIsReadAsOneOnceTheRunIsKnownToBeInMillimetres() {
+    assertSides(120, 60, 75, "1.200 × 600 × 750 mm")
+    assertSides(120, 60, 75, "Maße: 1.200 x 600 x 750 mm")
+    assertSides(120, 60, 75, "1,200 x 600 x 750 mm")
+    assertSides(180, 40, 200, "Abmessungen (B x T x H): 1.800 x 400 x 2.000 mm")
+    assertSides(160, 90, 75, "Esstisch LxBxH 1.600 x 900 x 750 mm")
+    assertSides(120, 60, nil, "Tischplatte 1.200 x 600 mm")
+    assertSides(120, 60, 210, "Schrank, Maße: B 1.200 mm x T 600 mm x H 2.100 mm")
+    assertSides(120, 60, 75, "1.200mm x 600mm x 750mm")
+    assertSides(200, 90, 75, "Länge 2.000 mm, Breite 900 mm, Höhe 750 mm")
+    assertSides(60, 56, 202, "600x560x2020 mm")
+  }
+
+  // Kotlin: the same mark stays a decimal one in metres, centimetres and inches
+  func testTheSameMarkStaysADecimalOneInMetresCentimetresAndInches() {
+    assertSides(200, 160, 45, "2.000 x 1.600 x 0.450 m")
+    assertSides(120.5, 98, 83, "1.205 x 0.98 x 0.83 m")
+    assertSides(120.5, 60.25, 75, "120.500 x 60.250 x 75.000 cm")
+    assertSides(47.25 * 2.54, 23.625 * 2.54, 29.5 * 2.54, "47.250\" x 23.625\" x 29.500\"")
+    assertSides(223, 98, 83, "2,230 x 0,980 x 0,830 m")
+  }
+
+  // Kotlin: a triplet with a side that cannot be a size gives nothing rather than two sides
+  func testATripletWithASideThatCannotBeASizeGivesNothingRatherThanTwoSides() {
+    XCTAssertNil(sizesFromText("0,5 x 60 x 75 cm", .cm))
+    XCTAssertNil(sizesFromText("12000 x 600 x 750 mm", .cm))
+    XCTAssertNil(sizesFromText("Dimensions: 0 x 98 x 83 cm", .cm))
+  }
+
+  // Kotlin: listings as the big sites write them
+  func testListingsAsTheBigSitesWriteThem() {
+    assertSides(228, 95, 83, "Largeur: 228 cm\nProfondeur: 95 cm\nHauteur: 83 cm")
+    assertSides(
+      89.75 * 2.54, 37.375 * 2.54, 32.625 * 2.54,
+      "Width: 89 3/4 \" Depth: 37 3/8 \" Height: 32 5/8 \"")
+    assertSides(200, 90, 75, "Produktabmessungen \u{200e}90T x 200B x 75H cm")
+    assertSides(
+      47.2 * 2.54, 23.6 * 2.54, 29.5 * 2.54, "Item Dimensions LxWxH: 47.2 x 23.6 x 29.5 inches")
+    assertSides(
+      180, 90, 75, "Table en chêne L 180 x l 90 x H 75 cm, à venir chercher sur place")
+    assertSides(
+      240, 160, 85, "Canapé d'angle, dimensions : longueur 2m40 profondeur 1m60 hauteur 85 cm")
+    assertSides(220, 95, 85, "Sofa BxTxH 220x95x85 cm, Nichtraucherhaushalt")
+    assertSides(180, 40, 200, "Regal B 180 cm, T 40 cm, H 200 cm, nur Abholung")
+  }
+
 }

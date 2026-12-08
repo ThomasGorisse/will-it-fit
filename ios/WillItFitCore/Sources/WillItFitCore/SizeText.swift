@@ -2,10 +2,19 @@ import Foundation
 
 private enum Role: Int { case width, depth, height, length }
 private enum Token: Equatable {
-  case num(Float)
+  /// The second value: what "1.200" or "1,200" is worth if its unit turns out to be millimetres.
+  case num(Float, Float?)
   case per(Float)
   case label(Role, Bool)
   case times, other
+}
+private let cmPerMm: Float = 0.1
+
+/// A number in centimetres once its unit is known. "1.200" is 1.2 in metres and twelve hundred in
+/// millimetres, where nobody writes thousandths: the unit of a run often comes after its last
+/// number ("1.200 x 600 x 750 mm"), so the mark is read here and not with the digits.
+private func inCm(_ value: Float, _ thousands: Float?, _ cmPer: Float) -> Float {
+  (cmPer == cmPerMm ? thousands ?? value : value) * cmPer
 }
 private let units: [String: Float] = [
   "cm": 1,
@@ -18,13 +27,13 @@ private let units: [String: Float] = [
   "centimetri": 1,
   "centimetro": 1,
   "centimetros": 1,
-  "mm": 0.1,
-  "millimetre": 0.1,
-  "millimetres": 0.1,
-  "millimeter": 0.1,
-  "millimeters": 0.1,
-  "millimetri": 0.1,
-  "milimetros": 0.1,
+  "mm": cmPerMm,
+  "millimetre": cmPerMm,
+  "millimetres": cmPerMm,
+  "millimeter": cmPerMm,
+  "millimeters": cmPerMm,
+  "millimetri": cmPerMm,
+  "milimetros": cmPerMm,
   "m": 100,
   "metre": 100,
   "metres": 100,
@@ -116,10 +125,14 @@ public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSize
     if validLengths([cm]) && sides[role.rawValue] == nil { sides[role.rawValue] = cm }
   }
   if let three = runs.first(where: { $0.count == 3 }) {
-    for (role, item) in assign(three, order) { put(role, item.cm(three, defaultUnit)) }
+    // One side of a run of three that cannot be a size: nothing is taken, rather than two sides
+    // beside a third left from the object before.
+    let read = assign(three, order).map { ($0.0, $0.1.cm(three, defaultUnit)) }
+    guard read.count == 3, validLengths(read.map(\.1)) else { return nil }
+    for (role, cm) in read { put(role, cm) }
   } else {
     for (role, measure) in named(tokens) {
-      put(role, measure.value * (measure.cmPer ?? defaultUnit.toCm(1)))
+      put(role, inCm(measure.value, measure.thousands, measure.cmPer ?? defaultUnit.toCm(1)))
     }
     if let two = runs.first(where: { $0.count == 2 }) {
       for (role, item) in assign(two, order) { put(role, item.cm(two, defaultUnit)) }
@@ -135,26 +148,34 @@ private func match(_ pattern: String, _ chars: [Character], _ start: Int) -> [St
   else { return nil }
   return (0..<m.numberOfRanges).map { Range(m.range(at: $0), in: s).map { String(s[$0]) } ?? "" }
 }
-private func number(_ s: [Character], _ start: Int) -> (Float, Int) {
+private func number(_ s: [Character], _ start: Int) -> (Float, Float?, Int) {
   if let m = match(#"(\d+) (\d+)/(\d+)"#, s, start) {
-    return (Float(m[1])! + Float(m[2])! / Float(m[3])!, start + m[0].count)
+    return (Float(m[1])! + Float(m[2])! / Float(m[3])!, nil, start + m[0].count)
   }
   if let m = match(#"(\d+)/(\d+)"#, s, start) {
-    return (Float(m[1])! / Float(m[2])!, start + m[0].count)
+    return (Float(m[1])! / Float(m[2])!, nil, start + m[0].count)
   }
   if let m = match(#"(\d{1,3}) (\d{3})(?![\d.,/])"#, s, start) {
-    return (Float(m[1] + m[2])!, start + m[0].count)
-  }
-  if let m = match(#"(\d{1,3})[.,](\d{3}) ?mm\b"#, s, start) {
-    return (Float(m[1] + m[2])!, start + m[1].count + 4)
+    return (Float(m[1] + m[2])!, nil, start + m[0].count)
   }
   var j = start
   while j < s.count && s[j].isNumber { j += 1 }
+  let whole = j - start
+  var decimals = 0
   if j + 1 < s.count && (s[j] == "," || s[j] == ".") && s[j + 1].isNumber {
     j += 1
-    while j < s.count && s[j].isNumber { j += 1 }
+    while j < s.count && s[j].isNumber {
+      j += 1
+      decimals += 1
+    }
   }
-  return (Float(String(s[start..<j]).replacingOccurrences(of: ",", with: ".")) ?? .nan, j)
+  let value = Float(String(s[start..<j]).replacingOccurrences(of: ",", with: ".")) ?? .nan
+  // "1.200" or "1,200": one to three digits, a mark, three digits. Not "0.750".
+  var thousands: Float?
+  if (1...3).contains(whole) && decimals == 3 && s[start] != "0" {
+    thousands = Float(String(s[start..<(start + whole)] + s[(j - 3)..<j]))
+  }
+  return (value, thousands, j)
 }
 private func tokenize(_ text: String) -> [Token]? {
   var s = text.decomposedStringWithCanonicalMapping.replacingOccurrences(
@@ -169,13 +190,13 @@ private func tokenize(_ text: String) -> [Token]? {
   while i < chars.count {
     let c = chars[i]
     if c.isNumber {
-      let (value, end) = number(chars, i)
-      out.append(.num(value))
+      let (value, thousands, end) = number(chars, i)
+      out.append(.num(value, thousands))
       if let metres = match(#"m(\d{1,2})(?![\d.,])"#, chars, end),
         !String(chars.dropFirst(end)).hasPrefix("mm")
       {
         let cmPart = Float(metres[1])! * (metres[1].count == 1 ? 10 : 1)
-        out[out.count - 1] = .num(value + cmPart / 100)
+        out[out.count - 1] = .num(value + cmPart / 100, nil)
         out.append(.per(100))
         i = end + metres[0].count
       } else {
@@ -202,13 +223,13 @@ private func tokenize(_ text: String) -> [Token]? {
   // Fold a compound before either chains or named sides can start at the inch part.
   var k = 0
   while k + 2 < out.count {
-    if case .num(let feet) = out[k], out[k + 1] == .per(30.48) {
+    if case .num(let feet, _) = out[k], out[k + 1] == .per(30.48) {
       var next = k + 2
       while token(out, next) == .other { next += 1 }
-      if case .num(let inches)? = token(out, next) {
+      if case .num(let inches, _)? = token(out, next) {
         guard next == k + 2, inches.isFinite, token(out, next + 1) == .per(LengthUnit.cmPerInch)
         else { return nil }
-        out[k] = .num(feet * 12 + inches)
+        out[k] = .num(feet * 12 + inches, nil)
         out.removeSubrange((k + 1)...(k + 2))
       }
     }
@@ -248,10 +269,13 @@ private func word(_ w: String, _ followedByDigit: Bool, _ out: inout [Token]) {
 }
 private struct Item {
   let value: Float
+  let thousands: Float?
   var cmPer: Float?
   var role: Role?
+  /// In the unit written on it, else the one the run ends with, else the app's.
   func cm(_ chain: [Item], _ unit: LengthUnit) -> Float {
-    value * (cmPer ?? chain.last(where: { $0.cmPer != nil })?.cmPer ?? unit.toCm(1))
+    inCm(
+      value, thousands, cmPer ?? chain.last(where: { $0.cmPer != nil })?.cmPer ?? unit.toCm(1))
   }
 }
 private func token(_ tokens: [Token], _ index: Int) -> Token? {
@@ -265,7 +289,7 @@ private func item(_ tokens: [Token], _ start: Int) -> (Item, Int)? {
     role = r
     k += 1
   }
-  guard case .num(let num)? = token(tokens, k) else { return nil }
+  guard case .num(let num, let thousands)? = token(tokens, k) else { return nil }
   k += 1
   if case .per(let v)? = token(tokens, k) {
     cmPer = v
@@ -279,7 +303,7 @@ private func item(_ tokens: [Token], _ start: Int) -> (Item, Int)? {
       k += 1
     }
   }
-  return (Item(value: num, cmPer: cmPer, role: role), k)
+  return (Item(value: num, thousands: thousands, cmPer: cmPer, role: role), k)
 }
 private func chains(_ tokens: [Token]) -> [[Item]] {
   var found: [[Item]] = []
@@ -350,26 +374,28 @@ private func assign(_ chain: [Item], _ order: [Role]?) -> [(Role, Item)] {
 }
 private struct Measure {
   let value: Float
+  let thousands: Float?
   let cmPer: Float?
 }
 private func named(_ tokens: [Token]) -> [(Role, Measure)] {
   var raw: [(Role, Measure)] = []
   for k in tokens.indices {
     if case .label(let role, let letter) = tokens[k] {
-      guard case .num(let num)? = token(tokens, k + 1), token(tokens, k + 2) != .times else {
-        continue
-      }
+      guard case .num(let num, let thousands)? = token(tokens, k + 1),
+        token(tokens, k + 2) != .times
+      else { continue }
       var unit: Float?
       if case .per(let v)? = token(tokens, k + 2) { unit = v }
       if unit == nil && !letter { continue }
-      raw.append((role, Measure(value: num, cmPer: unit)))
+      raw.append((role, Measure(value: num, thousands: thousands, cmPer: unit)))
       continue
     }
-    guard case .num(let num) = tokens[k], case .per(let unit)? = token(tokens, k + 1),
+    guard case .num(let num, let thousands) = tokens[k],
+      case .per(let unit)? = token(tokens, k + 1),
       case .label(let role, false)? = token(tokens, k + 2)
     else { continue }
     if case .num? = token(tokens, k + 3) { continue }
-    raw.append((role, Measure(value: num, cmPer: unit)))
+    raw.append((role, Measure(value: num, thousands: thousands, cmPer: unit)))
   }
   return zip(resolve(raw.map { $0.0 }, repeatsDrop: true), raw.map(\.1)).compactMap { role, m in
     role.map { ($0, m) }
