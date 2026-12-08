@@ -61,16 +61,20 @@ final class AppModelTests: XCTestCase {
     XCTAssertEqual(model.inputs[.doorWidth]?.text, "30")
     XCTAssertEqual(model.inputs[.doorHeight]?.text, "80")
   }
-  func testSwitchingToInchesTakesWholeInchTypicalsButKeepsTypedValues() throws {
+  func testSwitchingUnitsMovesOnlyTheCatalogueItemAndUntouchedTypicals() throws {
     var model = CheckViewModel()
     model.edit(.doorWidth, text: "95")
     model.setUnit(.inch)
     XCTAssertEqual(model.inputs[.doorWidth]?.text, "37.4")
-    XCTAssertEqual(try XCTUnwrap(model.inputs[.doorWidth]?.cm), 95)
-    XCTAssertEqual(model.inputs[.doorHeight]?.text, "80")
+    XCTAssertEqual(model.inputs[.doorHeight]?.text, "78.7")
     XCTAssertEqual(formatDimensions(model.object!, .inch), "87 × 37 × 33 in")
+    model.followTypical(.door, from: .cm)
+    XCTAssertEqual(try XCTUnwrap(model.inputs[.doorWidth]?.cm), 95)
+    model.followTypical(.hall, from: .cm)
+    XCTAssertEqual(model.inputs[.hallWidth]?.text, "36")
     model.setUnit(.cm)
-    XCTAssertEqual(model.inputs[.doorHeight]?.text, "200")
+    model.followTypical(.hall, from: .inch)
+    XCTAssertEqual(model.inputs[.hallWidth]?.text, "100")
     XCTAssertEqual(model.inputs[.objectDepth]?.text, "95")
     XCTAssertEqual(try XCTUnwrap(model.inputs[.doorWidth]?.cm), 95)
   }

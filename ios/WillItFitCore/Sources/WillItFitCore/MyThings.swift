@@ -29,9 +29,17 @@ public enum MyThings {
   public static func contains(_ things: [Thing], name: String, dims: Dimensions) -> Bool {
     let name = cleanName(name)
     return dims.isValid && !name.isEmpty && things.contains {
-      same(cleanName($0.name), name) && $0.dims.widthCm == dims.widthCm
+      named(cleanName($0.name), name) && $0.dims.widthCm == dims.widthCm
         && $0.dims.depthCm == dims.depthCm && $0.dims.heightCm == dims.heightCm
     }
+  }
+  /// The saved name is this name, or the free name keep() gave it ("Sofa (2)", shortened if needed).
+  private static func named(_ saved: String, _ name: String) -> Bool {
+    if same(saved, name) { return true }
+    guard let r = saved.range(of: #" \(\d+\)$"#, options: .regularExpression) else { return false }
+    let base = String(saved[..<r.lowerBound])
+    return !base.isEmpty && name.lowercased().hasPrefix(base.lowercased())
+      && (same(base, name) || base.count + (saved.count - base.count) >= maxName - 1)
   }
   public static func keep(_ things: [Thing], name: String, dims: Dimensions) -> [Thing]? {
     let base = cleanName(name)

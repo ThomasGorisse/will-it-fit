@@ -110,20 +110,20 @@ public struct CheckViewModel: Sendable {
     guard usableTapeCm(cm) != nil else { return }
     inputs[field] = LengthInput(cm: cm, unit: unit)
   }
+  /// A catalogue item follows the unit (whole inches, as on Android); every other value is only
+  /// shown in the new unit, never rounded.
   public mutating func setUnit(_ unit: LengthUnit) {
-    let before = Self.defaults(self.unit), after = Self.defaults(unit)
     self.unit = unit
-    for field in MeasureField.allCases {
-      // A space still on its typical size takes the typical size of the new unit; a typed or
-      // measured value is never rounded, only shown in the new unit.
-      if !MeasureField.object.contains(field), let typical = before[field], inputs[field]?.cm == typical,
-        let next = after[field] {
-        inputs[field] = LengthInput(cm: next, unit: unit)
-      } else {
-        inputs[field]?.displayUnit(unit)
-      }
-    }
+    for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
     if let preset { setObject(preset.dimensionsIn(unit)) }
+  }
+  /// After a unit switch: a space still on the typical size of `from` takes the typical size of
+  /// the current unit. Anything typed or measured, even if equal, is the caller's to protect.
+  public mutating func followTypical(_ space: Space, from: LengthUnit) {
+    let before = Self.defaults(from), after = Self.defaults(unit)
+    let fields = MeasureField.space(space)
+    guard fields.allSatisfy({ inputs[$0]?.cm != nil && inputs[$0]?.cm == before[$0] }) else { return }
+    for field in fields { if let cm = after[field] { inputs[field] = LengthInput(cm: cm, unit: unit) } }
   }
   public mutating func select(_ preset: Preset) {
     self.preset = preset; name = preset.title

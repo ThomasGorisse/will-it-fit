@@ -83,6 +83,22 @@ final class MyThingsTests: XCTestCase {
     XCTAssertFalse(MyThings.contains(renamed, name: "Big sofa", dims: sofa))
     XCTAssertFalse(MyThings.contains(MyThings.remove(things, name: "Big sofa"), name: "Big sofa", dims: sofa))
   }
+  func testAThingKeptUnderAFreeNameStaysKept() throws {
+    let small = Dimensions(widthCm: 100, depthCm: 50, heightCm: 40)
+    let big = Dimensions(widthCm: 220, depthCm: 95, heightCm: 85)
+    var things = [Thing(name: "Sofa", dims: small)]
+    XCTAssertFalse(MyThings.contains(things, name: "Sofa", dims: big))
+    things = try XCTUnwrap(MyThings.keep(things, name: "Sofa", dims: big))
+    XCTAssertEqual(things.map(\.name), ["Sofa", "Sofa (2)"])
+    XCTAssertTrue(MyThings.contains(things, name: "Sofa", dims: big))
+    XCTAssertEqual(MyThings.keep(things, name: "Sofa", dims: big)?.count, 2)
+    XCTAssertFalse(MyThings.contains(things, name: "Sofa bed", dims: big))
+    XCTAssertFalse(MyThings.contains(things, name: "So", dims: big))
+    let long = String(repeating: "x", count: 40)
+    var full = [Thing(name: long, dims: small)]
+    full = try XCTUnwrap(MyThings.keep(full, name: long, dims: big))
+    XCTAssertTrue(MyThings.contains(full, name: long, dims: big))
+  }
   func testDamagedLineKeepsOthers() {
     let stored = MyThings.encode([Thing(name: "A", dims: sofa)]) + "\ngarbage\nB|1,2\n%ZZ|1,2,3\nBad|nan,2,3\n" + MyThings.encode([Thing(name: "C", dims: sofa)])
     XCTAssertEqual(MyThings.decode(stored).map(\.name), ["A", "C"])
