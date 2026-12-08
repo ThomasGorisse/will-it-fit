@@ -1,5 +1,2 @@
-Her ekran geçişlerinizi aynı adla anar: kapı, koridor, merdiven, asansör ve bagaj. Ana ekrandaki düğme beşini de sayar.
-İnç biriminde ölçüler, tipik değerler gibi tam inç olarak gösterilir. Yanıtın kendisi değişmez.
-Yataklar boyutlarına göre adlandırılır: çift kişilik yatak, büyük çift kişilik yatak.
-Her ekranda yalnızca ana işlem turuncudur.
-Hazır bagaj ayarları adlarını tam gösterir, gerekirse iki satırda.
+Taşınma gününün artık bir tarihi var: Evim'den seçin, bir önceki akşam nelerin geçmeyeceğini belirten tek bir hatırlatma alın.
+3D'de yakından görmek için çift dokunun, geri dönmek için tekrar çift dokunun. Bir ölçüyü değiştirdiğinizde bakış açınız korunur.

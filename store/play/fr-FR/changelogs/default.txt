@@ -1,5 +1,2 @@
-Chaque écran nomme vos passages de la même façon : porte, couloir, escalier, ascenseur et coffre. Le bouton de l'accueil cite les cinq.
-En pouces, les tailles s'affichent en pouces entiers, comme les valeurs typiques. La réponse elle-même ne change pas.
-Les lits se nomment par leur taille : Lit double, Grand lit double.
-Seule l'action principale de chaque écran est en orange.
-Les modèles de coffre affichent leur nom en entier, sur deux lignes s'il le faut.
+Le jour du déménagement a une date : choisissez-la dans Mon logement, un seul rappel la veille dit ce qui ne passera pas.
+En 3D, un double tap fait un gros plan, un second revient au départ. La vue garde votre angle quand vous changez une mesure.

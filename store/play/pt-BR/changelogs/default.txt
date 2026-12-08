@@ -1,5 +1,2 @@
-Cada tela chama suas passagens do mesmo jeito: porta, corredor, escada, elevador e porta-malas. O botão da tela inicial cita as cinco.
-Em polegadas, as medidas aparecem em polegadas inteiras, como os valores típicos. A resposta não muda.
-As camas têm o nome do tamanho: Cama de casal, Cama de casal grande.
-Só a ação principal de cada tela fica em laranja.
-Os modelos de porta-malas mostram o nome completo, em duas linhas se preciso.
+O dia da mudança tem data: escolha em Minha casa e receba um único lembrete na noite anterior, com o que não vai passar.
+Em 3D, toque duas vezes para ver de perto e mais duas para voltar. A vista mantém seu ângulo quando você altera uma medida.

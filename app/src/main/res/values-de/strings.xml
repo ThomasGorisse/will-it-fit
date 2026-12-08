@@ -356,4 +356,40 @@
     <string name="listing_from">Aus dem geteilten Angebot</string>
     <string name="hall_no_ceiling">Nein, zu hoch für den Flur</string>
     <string name="hall_no_width">Nein, es passt nicht durch den Flur</string>
+    <string name="moving_day_date">Umzugstag</string>
+    <string name="moving_day_date_value">Umzugstag: %1$s</string>
+    <string name="moving_day_choose">Datum wählen</string>
+    <string name="moving_day_save">Datum speichern</string>
+    <string name="moving_day_remove">Umzugstag entfernen</string>
+    <string name="moving_day_reminder_off">Erinnerung aus</string>
+    <string name="moving_day_channel">Erinnerung an den Umzugstag</string>
+    <string name="moving_day_tomorrow">Morgen ist Umzugstag</string>
+    <plurals name="moving_day_things">
+        <item quantity="one">%d Gegenstand</item>
+        <item quantity="other">%d Gegenstände</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d Gegenstand passt</item>
+        <item quantity="other">Alle %d Gegenstände passen</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">%1$d passt nicht durch die Tür</item>
+        <item quantity="other">%1$d passen nicht durch die Tür</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">%1$d passt nicht durch den Flur</item>
+        <item quantity="other">%1$d passen nicht durch den Flur</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">%1$d passt nicht in den Aufzug</item>
+        <item quantity="other">%1$d passen nicht in den Aufzug</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">%1$d geht nicht die Treppe hoch</item>
+        <item quantity="other">%1$d gehen nicht die Treppe hoch</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">%1$d passt nicht in den Kofferraum</item>
+        <item quantity="other">%1$d passen nicht in den Kofferraum</item>
+    </plurals>
 </resources>

@@ -1,5 +1,2 @@
-Every screen names your spaces the same way: door, hallway, stairs, lift and car boot. The home button lists all five.
-In inches, sizes show in whole inches, like the typical values. The answer itself is unchanged.
-Bed presets are named by size: Double bed, King bed.
-Only the main action of each screen is in the brand orange.
-Car boot presets show their full name, on two lines when needed.
+Moving day has a date: pick it in My home and get one reminder the evening before, with what won't pass.
+In 3D, double tap for a close-up, double tap again to go back. The view keeps your angle when you change a size.

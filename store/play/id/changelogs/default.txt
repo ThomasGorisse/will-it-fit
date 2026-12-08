@@ -1,5 +1,2 @@
-Setiap layar menyebut jalur Anda dengan cara yang sama: pintu, lorong, tangga, lift, dan bagasi mobil. Tombol di beranda menyebut kelimanya.
-Dalam inci, ukuran ditampilkan dalam inci bulat, seperti nilai tipikal. Jawabannya sendiri tidak berubah.
-Preset tempat tidur dinamai menurut ukurannya: tempat tidur ganda, tempat tidur ganda besar.
-Hanya tindakan utama di setiap layar yang berwarna oranye.
-Preset bagasi mobil menampilkan nama lengkapnya, dalam dua baris bila perlu.
+Hari pindahan kini punya tanggal: pilih di Rumah saya dan terima satu pengingat pada malam sebelumnya tentang barang yang tidak bisa lewat.
+Di 3D, ketuk dua kali untuk melihat dari dekat, lalu dua kali lagi untuk kembali. Sudut pandang tetap sama saat Anda mengubah ukuran.

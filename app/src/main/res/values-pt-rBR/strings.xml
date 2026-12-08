@@ -356,4 +356,47 @@
     <string name="listing_from">Do anúncio que você compartilhou</string>
     <string name="hall_no_ceiling">Não, é alto demais para o corredor</string>
     <string name="hall_no_width">Não, não passa pelo corredor</string>
+    <string name="moving_day_date">Dia da mudança</string>
+    <string name="moving_day_date_value">Dia da mudança: %1$s</string>
+    <string name="moving_day_choose">Escolher data</string>
+    <string name="moving_day_save">Salvar data</string>
+    <string name="moving_day_remove">Remover dia da mudança</string>
+    <string name="moving_day_reminder_off">Lembrete desativado</string>
+    <string name="moving_day_channel">Lembrete da mudança</string>
+    <string name="moving_day_tomorrow">A mudança é amanhã</string>
+    <plurals name="moving_day_things">
+        <item quantity="one">%d objeto</item>
+        <item quantity="many">%d objetos</item>
+        <item quantity="other">%d objetos</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d objeto cabe</item>
+        <item quantity="many">Todos os %d objetos cabem</item>
+        <item quantity="other">Todos os %d objetos cabem</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">%1$d não passa pela porta</item>
+        <item quantity="many">%1$d não passam pela porta</item>
+        <item quantity="other">%1$d não passam pela porta</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">%1$d não passa pelo corredor</item>
+        <item quantity="many">%1$d não passam pelo corredor</item>
+        <item quantity="other">%1$d não passam pelo corredor</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">%1$d não cabe no elevador</item>
+        <item quantity="many">%1$d não cabem no elevador</item>
+        <item quantity="other">%1$d não cabem no elevador</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">%1$d não sobe pela escada</item>
+        <item quantity="many">%1$d não sobem pela escada</item>
+        <item quantity="other">%1$d não sobem pela escada</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">%1$d não cabe no porta-malas</item>
+        <item quantity="many">%1$d não cabem no porta-malas</item>
+        <item quantity="other">%1$d não cabem no porta-malas</item>
+    </plurals>
 </resources>
