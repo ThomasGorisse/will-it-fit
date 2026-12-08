@@ -38,6 +38,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gorisse.thomas.willitfit.R
+import com.gorisse.thomas.willitfit.data.MyThings
+import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.LengthUnit
@@ -59,7 +61,7 @@ fun ListingSheet(
     home: Home,
     typed: HomeTyped,
     unit: LengthUnit,
-    kept: Boolean,
+    things: List<Thing>,
     /** Whether it can be kept under that name: not when My home is full (as in My home itself). */
     canKeep: (String) -> Boolean,
     onSee: (Space) -> Unit,
@@ -69,6 +71,7 @@ fun ListingSheet(
     val scheme = MaterialTheme.colorScheme
     val verdict = homeVerdict(movingDay(dims, home), typed.boot)
     val title = name ?: objectName(dims)
+    val kept = MyThings.contains(things, title, dims)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.formWidth().align(Alignment.CenterHorizontally).verticalScroll(rememberScrollState())

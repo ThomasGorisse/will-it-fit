@@ -194,6 +194,8 @@ class MainActivity : ComponentActivity() {
                         var photoPath by rememberSaveable { mutableStateOf<String?>(null) }
                         var recentSizes by remember { mutableStateOf(prefs.recentSizes) }
                         var dims by remember { mutableStateOf(prefs.dimensions) }
+                        // My home and the listing verdict share the saved list, reloaded on recreation.
+                        var things by remember { mutableStateOf(prefs.myThings) }
                         // A shared check shows the sender's space until the person leaves it; the
                         // query survives a recreation, the saved home is never written from it.
                         var sharedQuery by rememberSaveable { mutableStateOf<String?>(null) }
@@ -203,7 +205,6 @@ class MainActivity : ComponentActivity() {
                         // A listing with its three sides is answered for the whole home at once.
                         var listingOpen by rememberSaveable { mutableStateOf(false) }
                         var listingTitle by rememberSaveable { mutableStateOf<String?>(null) }
-                        var listingKept by rememberSaveable { mutableStateOf(false) }
                         fun openListing(incoming: String) {
                             // Text from anywhere: a text it cannot read finds nothing, never closes the app.
                             val found = runCatching { sizesFromText(incoming, unit) }.getOrNull()
@@ -213,7 +214,7 @@ class MainActivity : ComponentActivity() {
                                 dims = found.applyTo(dims)
                                 if (dims.isValid) prefs.dimensions = dims
                                 if (found.count == 3 && dims.isValid) {
-                                    listingTitle = runCatching { listingName(incoming) }.getOrNull(); listingKept = false; listingOpen = true
+                                    listingTitle = runCatching { listingName(incoming) }.getOrNull(); listingOpen = true
                                     null
                                 } else getString(R.string.text_sizes_found, formatDimensions(dims, unit))
                             }
@@ -400,8 +401,8 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         if (listingOpen && route == Route.HOME && paywall == null) ListingSheet(
-                            name = listingTitle, dims = dims, unit = unit, kept = listingKept,
-                            canKeep = { MyThings.keep(prefs.myThings, it, dims) != null },
+                            name = listingTitle, dims = dims, unit = unit, things = things,
+                            canKeep = { MyThings.keep(things, it, dims) != null },
                             home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped }),
                             typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped, prefs.stairsTyped),
                             onSee = { space ->
@@ -410,7 +411,7 @@ class MainActivity : ComponentActivity() {
                             },
                             onKeep = { name ->
                                 if (premium) {
-                                    MyThings.keep(prefs.myThings, name, dims)?.let { prefs.myThings = it; listingKept = true }
+                                    MyThings.keep(things, name, dims)?.let { things = it; prefs.myThings = it }
                                 } else { listingOpen = false; requireFeature(PremiumFeature.MY_HOME) }
                             },
                             onDismiss = { listingOpen = false },
@@ -516,7 +517,6 @@ class MainActivity : ComponentActivity() {
                                     onBack = { route = if (measureSet != TapeSet.OBJECT) Route.DOOR else Route.HOME },
                                 )
                                 Route.MY_HOME -> {
-                                    var things by remember { mutableStateOf(prefs.myThings) }
                                     MyHomeScreen(
                                         home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped }),
                                         typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped, prefs.stairsTyped),
