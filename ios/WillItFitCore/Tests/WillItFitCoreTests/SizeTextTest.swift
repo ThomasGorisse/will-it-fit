@@ -191,4 +191,26 @@ final class SizeTextTest: XCTestCase {
     XCTAssertNil(sizesFromText(pages + "Dimensions : 223 x 98 x 83 cm", .cm))
   }
 
+  // Kotlin: full-width and other scripts' digits are read like plain ones
+  func testFullWidthAndOtherScriptsDigitsAreReadLikePlainOnes() {
+    assertSides(120, 60, 75, "１２０ x ６０ x ７５ cm")
+    assertSides(120, 60, 75, "サイズ：１２０×６０×７５ｃｍ")
+    assertSides(120, 60, 75, "１２０ｘ６０ｘ７５ｃｍ")
+    assertSides(120.5, 60, 75, "１２０．５ x ６０ x ７５ cm")
+    assertSides(120, 60, 75, "١٢٠ x ٦٠ x ٧٥ cm")
+    assertSides(120, 60, 75, "۱۲۰ × ۶۰ × ۷۵ cm")
+    assertSides(120, 60, 75, "१२० x ६० x ७५ cm")
+    assertSides(120, 60, 75, "Ｗ１２０ × Ｄ６０ × Ｈ７５ cm")
+    assertSides(120, 60, 75, "１.２００ × ６００ × ７５０ mm")
+  }
+
+  // Kotlin: a superscript is not a digit
+  func testASuperscriptIsNotADigit() {
+    XCTAssertNil(sizesFromText("Tapis 12m²", .cm))
+    XCTAssertNil(sizesFromText("Volume 2 m³, surface 12 m²", .cm))
+    // Never a crash on a fraction or a metres-and-centimetres written in another script.
+    assertSides(35.5 * 2.54, 24 * 2.54, 72 * 2.54, "３５ １/２\"W x ２４\"D x ７２\"H")
+    assertSides(180, 90, 75, "１ｍ８０ x ９０ｃｍ x ７５ｃｍ")
+  }
+
 }

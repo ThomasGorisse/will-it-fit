@@ -153,10 +153,11 @@ public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSize
   let found = TextSizes(widthCm: sides[0], depthCm: sides[1], heightCm: sides[2])
   return found.count > 0 ? found : nil
 }
-private let mixedFraction = try! NSRegularExpression(pattern: #"(\d+) (\d+)/(\d+)"#)
-private let fraction = try! NSRegularExpression(pattern: #"(\d+)/(\d+)"#)
-private let spacedThousands = try! NSRegularExpression(pattern: #"(\d{1,3}) (\d{3})(?![\d.,/])"#)
-private let metresCm = try! NSRegularExpression(pattern: #"m(\d{1,2})(?![\d.,])"#)
+private let mixedFraction = try! NSRegularExpression(pattern: #"([0-9]+) ([0-9]+)/([0-9]+)"#)
+private let fraction = try! NSRegularExpression(pattern: #"([0-9]+)/([0-9]+)"#)
+private let spacedThousands = try! NSRegularExpression(
+  pattern: #"([0-9]{1,3}) ([0-9]{3})(?![0-9.,/])"#)
+private let metresCm = try! NSRegularExpression(pattern: #"m([0-9]{1,2})(?![0-9.,])"#)
 
 /// The groups of `regex` at `start`, or nil. Only the next characters are looked at, more than
 /// any number is long, so that a long text is not copied once for each of its numbers.
@@ -177,12 +178,12 @@ private func number(_ s: [Character], _ start: Int) -> (Float, Float?, Int) {
     return (Float(m[1] + m[2])!, nil, start + m[0].count)
   }
   var j = start
-  while j < s.count && s[j].isNumber { j += 1 }
+  while j < s.count && s[j].isPlainDigit { j += 1 }
   let whole = j - start
   var decimals = 0
-  if j + 1 < s.count && (s[j] == "," || s[j] == ".") && s[j + 1].isNumber {
+  if j + 1 < s.count && (s[j] == "," || s[j] == ".") && s[j + 1].isPlainDigit {
     j += 1
-    while j < s.count && s[j].isNumber {
+    while j < s.count && s[j].isPlainDigit {
       j += 1
       decimals += 1
     }
@@ -195,8 +196,39 @@ private func number(_ s: [Character], _ start: Int) -> (Float, Float?, Int) {
   }
   return (value, thousands, j)
 }
+/// Digits of any script and full-width forms as their plain ones: "１２０ｘ６０ｃｍ" and "١٢٠" read
+/// like "120x60cm" and "120". Not a compatibility normalisation of the whole text: the "²" of
+/// "12m²" is not a digit.
+private func plainForms(_ text: String) -> String {
+  var out = String.UnicodeScalarView()
+  for u in text.unicodeScalars {
+    let v = u.value
+    if v < 0x80 {
+      out.append(u)
+    } else if u.properties.generalCategory == .decimalNumber,
+      let n = u.properties.numericValue, (0...9).contains(n)
+    {
+      out.append(Unicode.Scalar(UInt8(0x30 + Int(n))))
+    } else if (0xFF01...0xFF5E).contains(v), let plain = Unicode.Scalar(v - 0xFEE0) {
+      out.append(plain)  // full-width letters and signs
+    } else if v == 0x3000 {
+      out.append(" ")  // ideographic space
+    } else if v == 0x066B {
+      out.append(".")  // Arabic decimal mark
+    } else if v == 0x066C {
+      out.append(",")  // Arabic thousands mark
+    } else {
+      out.append(u)
+    }
+  }
+  return String(out)
+}
+extension Character {
+  /// Only these are digits past `plainForms`: what `Float` reads.
+  fileprivate var isPlainDigit: Bool { isASCII && isNumber }
+}
 private func tokenize(_ text: String) -> [Token]? {
-  var s = text.decomposedStringWithCanonicalMapping.replacingOccurrences(
+  var s = plainForms(text).decomposedStringWithCanonicalMapping.replacingOccurrences(
     of: #"\p{Mn}+"#, with: "", options: .regularExpression
   ).lowercased()
   for c in ["×", "✕", "✖", "*"] { s = s.replacingOccurrences(of: c, with: "x") }
@@ -207,7 +239,7 @@ private func tokenize(_ text: String) -> [Token]? {
   var i = 0
   while i < chars.count {
     let c = chars[i]
-    if c.isNumber {
+    if c.isPlainDigit {
       let (value, thousands, end) = number(chars, i)
       out.append(.num(value, thousands))
       if !(end + 1 < chars.count && chars[end] == "m" && chars[end + 1] == "m"),
@@ -223,7 +255,7 @@ private func tokenize(_ text: String) -> [Token]? {
     } else if c.isLetter {
       var j = i
       while j < chars.count && chars[j].isLetter { j += 1 }
-      word(String(chars[i..<j]), j < chars.count && chars[j].isNumber, &out)
+      word(String(chars[i..<j]), j < chars.count && chars[j].isPlainDigit, &out)
       i = j
     } else if ["'", "’", "′"].contains(c) {
       out.append(.per(30.48))

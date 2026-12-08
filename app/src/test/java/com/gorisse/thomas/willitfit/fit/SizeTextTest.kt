@@ -190,6 +190,9 @@ class SizeTextTest {
     fun `a superscript is not a digit`() {
         assertNull(cm("Tapis 12m²"))
         assertNull(cm("Volume 2 m³, surface 12 m²"))
+        // A fraction or metres-and-centimetres written in another script read the same.
+        assertSides(35.5f * 2.54f, 24f * 2.54f, 72f * 2.54f, "３５ １/２\"W x ２４\"D x ７２\"H")
+        assertSides(180f, 90f, 75f, "１ｍ８０ x ９０ｃｍ x ７５ｃｍ")
     }
 
     // --- Listings as they are written ----------------------------------------------------------

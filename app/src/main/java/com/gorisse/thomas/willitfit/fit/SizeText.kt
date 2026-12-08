@@ -131,8 +131,35 @@ private val TIMES_WORDS = setOf("x", "by")
 /** Small words between a size and its name, skipped: "83 cm de haut", "Largeur de 223 cm". */
 private val FILLERS = setOf("de", "di", "of", "em")
 
+/**
+ * Digits of any script and full-width forms as their plain ones: "１２０ｘ６０ｃｍ" and "١٢٠" read
+ * like "120x60cm" and "120". Not a compatibility normalisation of the whole text: the "²" of
+ * "12m²" is not a digit.
+ */
+private fun plainForms(text: String): String {
+    val out = StringBuilder(text.length)
+    var i = 0
+    while (i < text.length) {
+        val cp = text.codePointAt(i)
+        i += Character.charCount(cp)
+        when {
+            cp < 0x80 -> out.append(cp.toChar())
+            Character.isDigit(cp) -> out.append('0' + Character.digit(cp, 10))
+            cp in 0xFF01..0xFF5E -> out.append((cp - 0xFEE0).toChar()) // full-width letters and signs
+            cp == 0x3000 -> out.append(' ') // ideographic space
+            cp == 0x066B -> out.append('.') // Arabic decimal mark
+            cp == 0x066C -> out.append(',') // Arabic thousands mark
+            else -> out.appendCodePoint(cp)
+        }
+    }
+    return out.toString()
+}
+
+/** Only these are digits past [plainForms]: what [String.toFloat] reads. */
+private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
+
 private fun tokenize(text: String): List<Token>? {
-    val s = Normalizer.normalize(text, Normalizer.Form.NFD)
+    val s = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
         .replace(Regex("\\p{Mn}+"), "")
         .lowercase()
         .replace('×', 'x').replace('✕', 'x').replace('✖', 'x').replace('*', 'x')
@@ -143,7 +170,7 @@ private fun tokenize(text: String): List<Token>? {
     while (i < s.length) {
         val c = s[i]
         when {
-            c.isDigit() -> {
+            c.isPlainDigit() -> {
                 val (num, end) = number(s, i)
                 val value = num.value
                 out += num
@@ -161,7 +188,7 @@ private fun tokenize(text: String): List<Token>? {
             c.isLetter() -> {
                 var j = i
                 while (j < s.length && s[j].isLetter()) j++
-                word(s.substring(i, j), followedByDigit = j < s.length && s[j].isDigit(), out)
+                word(s.substring(i, j), followedByDigit = j < s.length && s[j].isPlainDigit(), out)
                 i = j
             }
             c == '\'' || c == '’' || c == '′' -> { out += Token.Per(30.48f); i++ }
@@ -213,12 +240,12 @@ private fun number(s: String, start: Int): Pair<Token.Num, Int> {
         return Token.Num((m.groupValues[1] + m.groupValues[2]).toFloat()) to m.range.last + 1
     }
     var j = start
-    while (j < s.length && s[j].isDigit()) j++
+    while (j < s.length && s[j].isPlainDigit()) j++
     val whole = j - start
     var decimals = 0
-    if (j + 1 < s.length && (s[j] == ',' || s[j] == '.') && s[j + 1].isDigit()) {
+    if (j + 1 < s.length && (s[j] == ',' || s[j] == '.') && s[j + 1].isPlainDigit()) {
         j++
-        while (j < s.length && s[j].isDigit()) { j++; decimals++ }
+        while (j < s.length && s[j].isPlainDigit()) { j++; decimals++ }
     }
     val value = s.substring(start, j).replace(',', '.').toFloat()
     // "1.200" or "1,200": one to three digits, a mark, three digits. Not "0.750".
