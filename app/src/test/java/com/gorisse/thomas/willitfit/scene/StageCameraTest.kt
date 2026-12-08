@@ -10,6 +10,15 @@ import org.junit.Test
 
 class StageCameraTest {
     private val home = StagePose(Position(2f, 3f, 8f), Position(0f, 1f, 0f))
+    @Test fun `double tap movement starts at the second down even when taps are separated`() {
+        val motion = StageTapMotion(8f)
+        motion.down(100f, 100f)
+        motion.down(140f, 120f)
+        assertFalse(motion.exceedsSlop(141f, 121f))
+        assertFalse(motion.exceedsSlop(140f, 128f))
+        assertTrue(motion.exceedsSlop(140f, 129f))
+        assertTrue(motion.exceedsSlop(146f, 126f))
+    }
     @Test fun `return from behind orbits outside the object instead of crossing it`() {
         val back = StagePose(Position(0f, 0f, -4f), Position(0f))
         val front = StagePose(Position(0f, 0f, 4f), Position(0f))

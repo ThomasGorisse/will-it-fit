@@ -465,13 +465,11 @@ private final class StageTouchObserver: UIGestureRecognizer {
                                  radius: objectBounds.map { simd_length($0.extents) / 2 } ?? radius,
                                  closeUp: closeUp, centre: objectBounds?.center)
       closeUp = next != homePose
-      handle.moved = closeUp
       move(to: next)
     }
     if pendingRecenter {
       pendingRecenter = false; closeUp = false
       move(to: homePose)
-      handle.moved = false
     }
   }
   private func setPose(_ p: StageCameraPose) {
@@ -482,8 +480,16 @@ private final class StageTouchObserver: UIGestureRecognizer {
     pitch = asin(min(1, max(-1, away.y / distance)))
   }
   private func move(to destination: StageCameraPose) {
-    if UIAccessibility.isReduceMotionEnabled { flight = nil; setPose(destination); applyCamera() }
-    else { flight = (pose, destination, 0) }
+    if UIAccessibility.isReduceMotionEnabled {
+      flight = nil
+      setPose(destination)
+      handle.moved = destination != homePose
+      applyCamera()
+    } else {
+      // Keep Recenter available if a touch interrupts the flight before it reaches home.
+      handle.moved = true
+      flight = (pose, destination, 0)
+    }
   }
   private func track(_ gesture: UIGestureRecognizer) {
     let id = ObjectIdentifier(gesture)
@@ -533,6 +539,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
       let t = UIAccessibility.isReduceMotionEnabled ? 1 : min(1, animation.elapsed / 0.45)
       setPose(animation.start.interpolated(to: animation.end, progress: t))
       flight = t >= 1 ? nil : animation
+      if t >= 1 { handle.moved = animation.end != homePose }
       applyCamera()
     }
     guard let mover, let path else { return }

@@ -21,6 +21,16 @@ import io.github.sceneview.rememberOnGestureListener
 
 internal data class StagePose(val eye: Position, val target: Position)
 
+/** Movement is relative to the latest DOWN, not the first tap reported by onDoubleTap. */
+internal class StageTapMotion(private val touchSlop: Float) {
+    private var downX = 0f
+    private var downY = 0f
+
+    fun down(x: Float, y: Float) { downX = x; downY = y }
+    fun exceedsSlop(x: Float, y: Float): Boolean =
+        kotlin.math.hypot(x - downX, y - downY) > touchSlop
+}
+
 /** A double tap toggles at the home distance (10% tolerance), including after a manual zoom. */
 internal fun doubleTapFraming(camera: Position, home: StagePose, pivot: Position, hit: Position?, radius: Float, centre: Position = home.target): StagePose {
     val homeDistance = length(home.eye - home.target)
@@ -75,7 +85,7 @@ internal fun interpolateStagePose(start: StagePose, end: StagePose, progress: Fl
 }
 
 /** Keeps a stable identity in SceneView; owns the 450 ms ease and defers changes during touches. */
-internal class StageCamera(initial: StagePose, radius: Float, private val touchSlop: Float, private var focus: Position) : CameraManipulator {
+internal class StageCamera(initial: StagePose, radius: Float, touchSlop: Float, private var focus: Position) : CameraManipulator {
     private var home = initial
     private var inner = stock(initial)
     private var radius = radius
@@ -94,8 +104,7 @@ internal class StageCamera(initial: StagePose, radius: Float, private val touchS
     private var lastHit: Position? = null
     private var tapped = false
     private var closeUp = false
-    private var tapX = 0f
-    private var tapY = 0f
+    private val tapMotion = StageTapMotion(touchSlop)
 
     private fun stock(pose: StagePose) = createDefaultCameraManipulator(eyePosition = pose.eye, targetPosition = pose.target).apply {
         isDoubleTapZoomEnabled = false
@@ -117,13 +126,17 @@ internal class StageCamera(initial: StagePose, radius: Float, private val touchS
             generateSequence(it.nodeOrNull) { node -> node.parent }.any { node -> node.name == "stage-object" }
         }?.getWorldPosition()
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { touching = true; interrupt() }
+            MotionEvent.ACTION_DOWN -> {
+                tapMotion.down(event.x, event.y)
+                touching = true
+                interrupt()
+            }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> touching = false
         }
         if (event.actionMasked == MotionEvent.ACTION_CANCEL || event.pointerCount > 1 ||
-            (event.actionMasked == MotionEvent.ACTION_MOVE && kotlin.math.hypot(event.x - tapX, event.y - tapY) > touchSlop)) tapped = false
+            (event.actionMasked == MotionEvent.ACTION_MOVE && tapMotion.exceedsSlop(event.x, event.y))) tapped = false
     }
-    fun doubleTap(x: Float, y: Float) { doubleTap = lastHit; tapX = x; tapY = y; tapped = true }
+    fun doubleTap() { doubleTap = lastHit; tapped = true }
     private fun interrupt() {
         if (end != null) {
             pivot = shown.target
@@ -199,5 +212,5 @@ internal fun rememberStageCamera(
 
 @Composable
 internal fun stageGestures(camera: StageCamera) = rememberOnGestureListener(
-    onDoubleTap = { e, _ -> camera.doubleTap(e.x, e.y) },
+    onDoubleTap = { _, _ -> camera.doubleTap() },
 )
