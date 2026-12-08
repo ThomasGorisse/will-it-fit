@@ -356,4 +356,40 @@
     <string name="listing_from">D’après l’annonce partagée</string>
     <string name="hall_no_ceiling">Non, trop haut pour le couloir</string>
     <string name="hall_no_width">Non, ça ne passe pas dans le couloir</string>
+    <string name="moving_day_date">Jour du déménagement</string>
+    <string name="moving_day_date_value">Déménagement : %1$s</string>
+    <string name="moving_day_choose">Choisir une date</string>
+    <string name="moving_day_save">Enregistrer</string>
+    <string name="moving_day_remove">Retirer la date du déménagement</string>
+    <string name="moving_day_reminder_off">Rappel coupé</string>
+    <string name="moving_day_channel">Rappel du déménagement</string>
+    <string name="moving_day_tomorrow">Déménagement demain</string>
+    <plurals name="moving_day_things">
+        <item quantity="one">%d objet</item>
+        <item quantity="other">%d objets</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d objet passe</item>
+        <item quantity="other">Les %d objets passent</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">%1$d ne passe pas la porte</item>
+        <item quantity="other">%1$d ne passent pas la porte</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">%1$d ne passe pas le couloir</item>
+        <item quantity="other">%1$d ne passent pas le couloir</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">%1$d ne passe pas l’ascenseur</item>
+        <item quantity="other">%1$d ne passent pas l’ascenseur</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">%1$d ne passe pas l’escalier</item>
+        <item quantity="other">%1$d ne passent pas l’escalier</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">%1$d ne rentre pas dans le coffre</item>
+        <item quantity="other">%1$d ne rentrent pas dans le coffre</item>
+    </plurals>
 </resources>

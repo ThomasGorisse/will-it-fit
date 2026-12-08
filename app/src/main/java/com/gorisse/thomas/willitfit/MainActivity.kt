@@ -50,6 +50,7 @@ import com.gorisse.thomas.willitfit.data.toUi
 import com.gorisse.thomas.willitfit.data.canUseTape
 import com.gorisse.thomas.willitfit.data.PREMIUM_ON
 import com.gorisse.thomas.willitfit.data.PremiumState
+import com.gorisse.thomas.willitfit.data.MovingDayReminder
 import com.gorisse.thomas.willitfit.data.TrialReminder
 import com.gorisse.thomas.willitfit.data.takeCheck
 import com.gorisse.thomas.willitfit.data.canUse
@@ -162,6 +163,7 @@ class MainActivity : ComponentActivity() {
                                     // The first frame already shows where the opening goes (no Home
                                     // flash before Door); openIncoming then fills it in.
                                     opening is IncomingIntent.Note && opening.destination == TrialReminder.OPEN_SETTINGS -> Route.SETTINGS
+                                    opening is IncomingIntent.Note && opening.destination == MovingDayReminder.OPEN_MY_HOME -> Route.MY_HOME
                                     opening is IncomingIntent.Size || (opening is IncomingIntent.Check && opening.check.space != null) ||
                                         (opening is IncomingIntent.Note && opening.destination == News.OPEN_DOOR) -> Route.DOOR
                                     opening != null -> Route.HOME
@@ -252,6 +254,7 @@ class MainActivity : ComponentActivity() {
                         }
                         LifecycleResumeEffect(Unit) {
                             newsOn = News.allowed(this@MainActivity, prefs)
+                            MovingDayReminder.schedule(this@MainActivity)
                             onPauseOrDispose { }
                         }
                         // Which sizes the tape fills, kept across rotation; a tape note measures the door.
@@ -361,6 +364,7 @@ class MainActivity : ComponentActivity() {
                                     } else if (feature != null && feature != PremiumFeature.MY_HOME) selectSpace(feature)
                                     when {
                                         opening.destination == TrialReminder.OPEN_SETTINGS -> route = Route.SETTINGS
+                                        opening.destination == MovingDayReminder.OPEN_MY_HOME -> route = Route.MY_HOME
                                         feature == PremiumFeature.DOOR -> { doorRevision++; route = Route.DOOR }
                                         feature != null -> requireFeature(feature)
                                     }

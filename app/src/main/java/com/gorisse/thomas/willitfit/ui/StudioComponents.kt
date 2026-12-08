@@ -239,3 +239,16 @@ fun studioRadioColors(): androidx.compose.material3.RadioButtonColors {
         unselectedColor = c.textSecondary,
     )
 }
+
+/** Calendar dates use the studio's neutral selection pair, like the other secondary choices. */
+@Composable
+internal fun StudioCalendarTheme(content: @Composable () -> Unit) {
+    val scheme = androidx.compose.material3.MaterialTheme.colorScheme
+    androidx.compose.material3.MaterialTheme(
+        colorScheme = scheme.copy(
+            primary = scheme.onSurface, onPrimary = scheme.surface,
+            primaryContainer = scheme.surfaceContainerHigh, onPrimaryContainer = scheme.onSurface,
+        ),
+        content = content,
+    )
+}
