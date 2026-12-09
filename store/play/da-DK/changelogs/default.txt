@@ -1,2 +1,3 @@
-Hver skærm giver samme svar: My home og annoncer siger, når bagagerummet kræver nedfældet bagsæde, og en elevatorindgang, der skal tjekkes, vises ikke længere som blokeret.
-AR-måling venter på stabil sporing, et delt tjek beholder dine rettelser, og mål som 1.200 × 600 × 750 mm læses rigtigt.
+Et tjek, der åbnes fra et link, du har modtaget, ændrer aldrig mere dit gemte hjem, og det link, du deler, indeholder præcis de mål, du ser.
+My home siger ikke længere, at noget kan komme ind, ud fra en eksempelværdi: én målt bredde viser, hvad der blokerer, og påmindelsen før flyttedagen skelner mellem “skal tjekkes” og “blokeret”.
+Annoncer som 1.200,50 mm eller “4 x W 45 x D 52 cm” læses rigtigt, og en meget lille margen vises som “< 0.1 cm” i stedet for at blive afrundet.

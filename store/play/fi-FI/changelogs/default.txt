@@ -1,2 +1,3 @@
-Jokainen näkymä antaa saman vastauksen: My home ja ilmoitukset kertovat, milloin tavaratila vaatii takaistuimen kaatamista, eikä tarkistettavaa hissin oviaukkoa enää näytetä estettynä.
-AR-mittaus odottaa vakaata seurantaa, jaettu tarkistus säilyttää korjauksesi ja mitat kuten 1.200 × 600 × 750 mm luetaan oikein.
+Saamastasi linkistä avattu tarkistus ei enää koskaan muuta tallennettua kotiasi, ja jakamasi linkki sisältää täsmälleen näkemäsi mitat.
+My home ei enää väitä esineen mahtuvan pelkän esimerkkiarvon perusteella: yksi mitattu leveys riittää näyttämään, mikä estää, ja muuttopäivän muistutus erottaa tilat ”tarkistettava” ja ”estetty”.
+Ilmoitukset kuten 1.200,50 mm tai ”4 x W 45 x D 52 cm” luetaan oikein, ja hyvin pieni väljyys näkyy muodossa ”< 0.1 cm” pyöristämisen sijaan.

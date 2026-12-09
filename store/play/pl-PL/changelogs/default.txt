@@ -1,2 +1,3 @@
-Każdy ekran daje tę samą odpowiedź: My home i ogłoszenia mówią, kiedy bagażnik wymaga złożenia tylnych siedzeń, a wejście do windy do sprawdzenia nie jest już pokazywane jako zablokowane.
-Pomiar AR czeka na stabilne śledzenie, udostępnione sprawdzenie zachowuje Twoje poprawki, a wymiary jak 1.200 × 600 × 750 mm są poprawnie odczytywane.
+Sprawdzenie otwarte z otrzymanego linku nigdy już nie zmienia Twojego zapisanego mieszkania, a udostępniany link zawiera dokładnie widoczne wymiary.
+My home nie mówi już, że coś przejdzie, na podstawie wartości przykładowej: jedna zmierzona szerokość pokazuje, co blokuje, a przypomnienie o przeprowadzce odróżnia „do sprawdzenia” od „zablokowane”.
+Ogłoszenia typu 1.200,50 mm lub „4 x W 45 x D 52 cm” są dobrze odczytywane, a minimalny zapas wyświetla się jako „< 0.1 cm”, bez zaokrąglania.

@@ -1,2 +1,3 @@
-Každá obrazovka dává stejnou odpověď: My home a inzeráty říkají, kdy kufr vyžaduje sklopená zadní sedadla, a vstup do výtahu ke kontrole se už nezobrazuje jako zablokovaný.
-Měření AR čeká na stabilní sledování, sdílená kontrola zachová vaše opravy a rozměry jako 1.200 × 600 × 750 mm se čtou správně.
+Kontrola otevřená z odkazu, který jste dostali, už nikdy nezmění váš uložený domov, a odkaz, který sdílíte, obsahuje přesně ty rozměry, které vidíte.
+My home už netvrdí, že věc projde, jen podle ukázkové hodnoty: stačí jedna změřená šířka, aby bylo vidět, co překáží, a připomenutí před dnem stěhování rozlišuje „ke kontrole“ a „zablokováno“.
+Inzeráty jako 1.200,50 mm nebo „4 x W 45 x D 52 cm“ se čtou správně a nepatrná rezerva se zobrazí jako „< 0.1 cm“ místo zaokrouhlení.

@@ -1,2 +1,3 @@
-Setiap layar memberi jawaban yang sama: My home dan iklan memberi tahu kapan bagasi mobil perlu kursi belakang dilipat, dan pintu lift yang perlu dicek tidak lagi ditampilkan sebagai terhalang.
-Pengukuran AR menunggu pelacakan stabil, pemeriksaan yang dibagikan menyimpan koreksi Anda, dan ukuran seperti 1.200 × 600 × 750 mm terbaca dengan benar.
+Pemeriksaan dari tautan yang diterima tidak pernah lagi mengubah rumah tersimpan Anda, dan tautan yang Anda bagikan memuat ukuran persis yang Anda lihat.
+My home tidak lagi mengatakan barang muat hanya dari nilai contoh: satu lebar terukur menunjukkan apa yang menghalangi, dan pengingat hari pindahan membedakan “perlu dicek” dari “terhalang”.
+Iklan seperti 1.200,50 mm atau “4 x W 45 x D 52 cm” terbaca benar, dan selisih sangat kecil tampil sebagai “< 0.1 cm”, bukan dibulatkan.

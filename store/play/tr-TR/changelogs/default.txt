@@ -1,2 +1,3 @@
-Her ekran aynı cevabı veriyor: My home ve ilanlar bagajın arka koltukların yatırılmasını gerektirdiğini söylüyor, kontrol edilecek bir asansör girişi artık engelli gösterilmiyor.
-AR ölçümü sabit izlemeyi bekliyor, paylaşılan kontrol düzeltmelerinizi koruyor ve 1.200 × 600 × 750 mm gibi ölçüler doğru okunuyor.
+Aldığınız bir bağlantıdan açılan kontrol, kayıtlı evinizi artık asla değiştirmiyor; paylaştığınız bağlantı da gördüğünüz ölçüleri aynen taşıyor.
+My home artık örnek bir değere dayanarak bir eşyanın sığdığını söylemiyor: ölçülmüş tek bir genişlik neyin engel olduğunu gösteriyor, taşınma günü hatırlatması da “kontrol edilecek” ile “engelli”yi ayırıyor.
+1.200,50 mm veya “4 x W 45 x D 52 cm” gibi ilanlar doğru okunuyor, çok küçük bir pay da yuvarlanmak yerine “< 0.1 cm” olarak görünüyor.

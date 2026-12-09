@@ -1,2 +1,3 @@
-Varje skärm ger samma svar: My home och annonser säger när bagageutrymmet kräver nedfällt baksäte, och en hissingång att kontrollera visas inte längre som blockerad.
-AR-mätningen väntar på stabil spårning, en delad kontroll behåller dina ändringar och mått som 1.200 × 600 × 750 mm läses rätt.
+En kontroll som öppnas från en länk du har fått ändrar aldrig mer ditt sparade hem, och länken du delar innehåller exakt de mått du ser.
+My home säger inte längre att något går in utifrån ett exempelvärde: en enda uppmätt bredd räcker för att visa vad som stoppar, och påminnelsen inför flyttdagen skiljer på ”att kontrollera” och ”blockerad”.
+Annonser som 1.200,50 mm eller ”4 x W 45 x D 52 cm” läses rätt, och en pytteliten marginal visas som ”< 0.1 cm” i stället för att avrundas.
