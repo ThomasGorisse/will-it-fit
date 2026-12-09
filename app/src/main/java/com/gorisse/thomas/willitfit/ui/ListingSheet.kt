@@ -142,7 +142,7 @@ fun ListingSheet(
     }
 }
 
-private fun Space.label(): Int = when (this) {
+internal fun Space.label(): Int = when (this) {
     Space.DOOR -> R.string.space_door
     Space.HALL -> R.string.space_hall
     Space.LIFT -> R.string.space_lift
@@ -150,7 +150,7 @@ private fun Space.label(): Int = when (this) {
     Space.BOOT -> R.string.space_boot
 }
 
-private fun Space.icon(): ImageVector = when (this) {
+internal fun Space.icon(): ImageVector = when (this) {
     Space.DOOR -> Icons.Outlined.DoorFront
     Space.HALL -> Icons.Outlined.TurnRight
     Space.LIFT -> Icons.Outlined.Elevator
