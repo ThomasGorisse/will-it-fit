@@ -122,6 +122,16 @@ fun formatMargin(cm: Float, unit: LengthUnit): String {
     }
 }
 
+/**
+ * A margin with its sign, "+12 cm" or "−0.4 cm", for a list where a mark or a colour already
+ * says whether it goes through. A gap too small for a tenth has no sign: "✓ < 0.1 cm", never
+ * "+< 0.1 cm". [over]: the margin is by how much it is too big.
+ */
+fun formatSignedMargin(cm: Float, unit: LengthUnit, over: Boolean = cm < 0f): String {
+    val margin = formatMargin(cm, unit)
+    return if (margin.startsWith("<")) margin else (if (over) "−" else "+") + margin
+}
+
 /** "220 × 95 × 85 cm" — width × depth × height. */
 fun formatDimensions(d: Dimensions, unit: LengthUnit): String =
     "${formatNumber(d.widthCm, unit)} × ${formatNumber(d.depthCm, unit)} × ${formatNumber(d.heightCm, unit)} ${unit.symbol}"

@@ -85,6 +85,7 @@ import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.fit.formatMargin
+import com.gorisse.thomas.willitfit.fit.formatSignedMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
 import com.gorisse.thomas.willitfit.fit.movingDay
 
@@ -341,6 +342,10 @@ private fun ThingCard(
 internal fun Pass.verificationText(): String = missing?.let { stringResource(it.label()) + " ?" }
     ?: stringResource(R.string.lift_check_entry)
 
+/** What a chip shows beside its tick or its cross: "+12 cm", "−5 cm", "< 0.1 cm". */
+internal fun passMarginText(pass: Pass, unit: LengthUnit): String =
+    formatSignedMargin(pass.marginCm, unit, over = !pass.fits)
+
 @Composable
 internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthUnit) {
     val scheme = MaterialTheme.colorScheme
@@ -363,7 +368,7 @@ internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthU
         )
         Spacer(Modifier.width(2.dp))
         Text(
-            (if (pass.fits) "+" else "−") + margin + condition,
+            passMarginText(pass, unit) + condition,
             style = MaterialTheme.typography.labelLarge,
             color = if (pass.fits) scheme.onSurface else scheme.error,
         )

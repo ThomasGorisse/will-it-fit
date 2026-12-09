@@ -82,6 +82,23 @@ final class HomeVerdictTests: XCTestCase {
     XCTAssertFalse(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car boot",
       bootTyped: false).contains("rear seats"))
   }
+  func testAHundredthOfMarginReadsUnderATenthInTheShare() {
+    for unit in LengthUnit.allCases {
+      let under = "< 0.1 \(unit.symbol)"
+      let row = MovingDayRow(
+        door: Pass(fits: true, isTight: true, marginCm: unit.toCm(0.01)),
+        hall: Pass(fits: false, isTight: false, marginCm: unit.toCm(-0.01)), boot: clear)
+      let things = [(Thing(name: "Box", dims: Dimensions(widthCm: 40, depthCm: 30, heightCm: 20)), row)]
+      let text = movingDayChecklist(things, unit: unit, door: "Porte", turn: "Couloir", car: "Coffre",
+        bootTyped: true)
+      XCTAssertTrue(text.contains("Porte ✓ \(under) · Couloir ✗ \(under) · Coffre ✓ +"), text)
+      XCTAssertFalse(text.contains("+<") || text.contains("−<"), text)
+    }
+    XCTAssertEqual(formatSignedMargin(12, .cm), "+12 cm")
+    XCTAssertEqual(formatSignedMargin(-0.4, .cm), "−0.4 cm")
+    XCTAssertEqual(formatSignedMargin(0, .cm), "+0 cm")
+    XCTAssertEqual(formatSignedMargin(-0.01, .inch), "< 0.1 in")
+  }
   func testChecklistNamesSizesSignsLinkAndOptionalCar() {
     let row = MovingDayRow(door: Pass(fits: true, isTight: false, marginCm: 4), hall: Pass(fits: false, isTight: false, marginCm: -12), boot: Pass(fits: true, isTight: false, marginCm: 3))
     let things = [(Thing(name: "Grandma's sofa", dims: Dimensions(widthCm: 220, depthCm: 95, heightCm: 85)), row)]

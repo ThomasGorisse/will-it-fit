@@ -5,7 +5,7 @@ import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.MovingDayRow
 import com.gorisse.thomas.willitfit.fit.Pass
 import com.gorisse.thomas.willitfit.fit.formatDimensions
-import com.gorisse.thomas.willitfit.fit.formatMargin
+import com.gorisse.thomas.willitfit.fit.formatSignedMargin
 
 /** Labels come from the current locale; the checklist follows the order shown on screen. */
 fun movingDayChecklist(
@@ -21,7 +21,7 @@ fun movingDayChecklist(
 ): String {
     fun answer(name: String, pass: Pass): String =
         if (pass.needsCheck) "$name ?"
-        else "$name ${if (pass.fits) "✓" else "✗"} ${if (pass.marginCm < 0f) "−" else "+"}${formatMargin(pass.marginCm, unit)}" +
+        else "$name ${if (pass.fits) "✓" else "✗"} ${formatSignedMargin(pass.marginCm, unit)}" +
             (if (pass.rearSeatsDown) " · $seatsDown" else "")
 
     return rows.joinToString("\n") { (thing, row) ->
