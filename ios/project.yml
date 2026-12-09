@@ -64,6 +64,8 @@ targets:
     platform: iOS
     sources:
       - WillItFitAppTests
+      - path: ../app/src/test/resources/ios-door-card-url.txt
+        buildPhase: resources
       - path: MoveAndBuy.storekit
         buildPhase: resources
       - WillItFitCore/Tests/WillItFitCoreTests

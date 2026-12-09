@@ -178,13 +178,13 @@ struct CheckView: View {
       }
     }
     .sheet(item: $share) { item in
-      ActivitySheet(items: [item.image] + (item.url.map { [$0 as Any] } ?? []))
+      ActivitySheet(items: item.activityItems)
     }
     #if DEBUG
     .task {
       guard Demo.card else { return }
       try? await Task.sleep(nanoseconds: 3_000_000_000)
-      guard let image = await cardImage(check: state.check, scheme: scheme), let data = image.pngData() else { return }
+      guard let card = await shareCard(check: state.check, scheme: scheme), let data = card.image.pngData() else { return }
       let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("card.png")
       try? data.write(to: url)
     }
@@ -261,12 +261,10 @@ struct CheckView: View {
 
   private func makeCard(check: CheckViewModel, scheme: ColorScheme) async {
     defer { sharing = false }
-    if let image = await cardImage(check: check, scheme: scheme) {
-      share = ShareImage(image: image, url: check.sellerURL)
-    }
+    share = await shareCard(check: check, scheme: scheme)
   }
 
-  private func cardImage(check: CheckViewModel, scheme: ColorScheme) async -> UIImage? {
+  private func shareCard(check: CheckViewModel, scheme: ColorScheme) async -> ShareImage? {
     guard let answer = check.answer(), let object = check.object else { return nil }
     let dark = scheme == .dark
     var picture: UIImage?
@@ -285,7 +283,7 @@ struct CheckView: View {
       objectSizes: formatDimensions(object, check.unit)
         + (check.space == .boot ? " · \(check.carLabel)" : ""),
       space: check.space.label, dark: dark)
-    return ShareCard.render(card)
+    return ShareCard.render(card, unit: check.unit)
   }
 }
 

@@ -47,10 +47,11 @@ struct ShareCard: View {
     .frame(width: 1080, height: 1920).background(bg)
   }
 
-  @MainActor static func render(_ card: ShareCard) -> UIImage? {
+  @MainActor static func render(_ card: ShareCard, unit: LengthUnit) -> ShareImage? {
     let renderer = ImageRenderer(content: card)
     renderer.scale = 1
-    return renderer.uiImage
+    guard let image = renderer.uiImage, let url = card.answer.shareURL(unit: unit) else { return nil }
+    return ShareImage(image: image, url: url)
   }
 }
 
@@ -58,6 +59,11 @@ struct ShareImage: Identifiable {
   let id = UUID()
   let image: UIImage
   var url: URL? = nil
+
+  var activityItems: [Any] {
+    guard let url else { return [image] }
+    return [image, url]
+  }
 }
 
 struct ActivitySheet: UIViewControllerRepresentable {

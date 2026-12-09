@@ -85,6 +85,25 @@ final class FitAnswerTests: XCTestCase {
     }
   }
 
+  func testCardURLPreservesTheCheckedSpaceIncludingImportedBootSizes() throws {
+    let cube = Dimensions(widthCm: 80, depthCm: 80, heightCm: 80)
+    let checks = [
+      SharedCheck(dims: cube, space: .door, door: Door(widthCm: 75, heightCm: 200)),
+      SharedCheck(dims: cube, space: .hall, hall: Hall(widthCm: 81, turnWidthCm: 90, ceilingCm: 210)),
+      SharedCheck(dims: cube, space: .lift, lift: Lift(doorWidthCm: 79, doorHeightCm: 194,
+        cabinWidthCm: 112, cabinDepthCm: 153, cabinHeightCm: 211)),
+      SharedCheck(dims: cube, space: .boot, boot: Boot(openingWidthCm: 84, openingHeightCm: 76,
+        lengthCm: 144, widthCm: 98, heightCm: 89, seatsDownLengthCm: 177), unit: .inch),
+    ]
+    for check in checks {
+      var sender = CheckViewModel(unit: check.unit)
+      sender.importCheck(check)
+      let url = try XCTUnwrap(sender.answer()?.shareURL(unit: sender.unit))
+      let reopened = try XCTUnwrap(SharedCheck.parse(url: url), url.absoluteString)
+      XCTAssertEqual(reopened, check)
+    }
+  }
+
   func testEveryCarryHasAPhrase() {
     for carry in Carry.allCases { XCTAssertFalse(carry.phrase.isEmpty) }
   }

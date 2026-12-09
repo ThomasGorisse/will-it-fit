@@ -7,6 +7,7 @@ import com.gorisse.thomas.willitfit.data.MovingDayReminder
 import com.gorisse.thomas.willitfit.data.TrialReminder
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
+import com.gorisse.thomas.willitfit.fit.checkDoor
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -47,6 +48,17 @@ class IncomingIntentTest {
         }
         val objectOnly = parse(Intent.ACTION_VIEW, url = SharedCheck.LINK_BASE + "#o=200x90x85") as IncomingIntent.Check
         assertNull(objectOnly.check.space)
+    }
+
+    @Test fun `iOS card attachment reopens the five centimetre door shortfall`() {
+        val url = javaClass.getResource("/ios-door-card-url.txt")!!.readText().trim()
+        val opening = parse(Intent.ACTION_VIEW, url = url)
+        assertTrue("The card should open a shared check", opening is IncomingIntent.Check)
+        val check = (opening as IncomingIntent.Check).check
+        assertEquals(Space.DOOR, check.space)
+        val verdict = checkDoor(check.dims, requireNotNull(check.door))
+        assertFalse(verdict.fits)
+        assertEquals(-5f, verdict.marginCm, 0f)
     }
 
     @Test fun `unrelated malformed and invalid links are ignored`() {

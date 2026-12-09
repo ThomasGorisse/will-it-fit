@@ -9,6 +9,22 @@ struct FitAnswer {
   let detail: String
   let stage: StageContent?
   let hall: (Dimensions, Hall, HallVerdict)?
+
+  func shareURL(unit: LengthUnit) -> URL? {
+    let check: SharedCheck
+    switch stage {
+    case let .door(object, door, _):
+      check = SharedCheck(dims: object, space: .door, door: door, unit: unit)
+    case let .boot(object, boot, _):
+      check = SharedCheck(dims: object, space: .boot, boot: boot, unit: unit)
+    case let .lift(object, lift, _):
+      check = SharedCheck(dims: object, space: .lift, lift: lift, unit: unit)
+    case nil:
+      guard let (object, hall, _) = hall else { return nil }
+      check = SharedCheck(dims: object, space: .hall, hall: hall, unit: unit)
+    }
+    return URL(string: check.link())
+  }
 }
 
 extension VerdictTone {
