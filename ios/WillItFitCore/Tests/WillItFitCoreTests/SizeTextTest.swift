@@ -194,26 +194,33 @@ final class SizeTextTest: XCTestCase {
     assertSides(180, 40, 200, "Regal B 180 cm, T 40 cm, H 200 cm, nur Abholung")
   }
 
-  /// The fastest of a few readings, in seconds.
-  private func fastest(_ text: String) -> TimeInterval {
-    (1...3).map { _ -> TimeInterval in
-      let start = Date()
-      _ = sizesFromText(text, .cm)
-      return Date().timeIntervalSince(start)
-    }.min()!
+  /// How often the reading looks at a token: the same for the same text, on any machine.
+  private func visits(_ text: String) -> Int {
+    var count = 0
+    _ = sizesFromText(text, .cm, visits: &count)
+    return count
   }
 
-  // Kotlin: four times the text takes four times as long to read, not sixteen
-  func testFourTimesTheTextTakesFourTimesAsLongToReadNotSixteen() {
-    for piece in ["12 x ", "3'6\" ", "L 12 x ", "1.200 mm x "] {
-      let count = maxSizeTextLength / piece.utf16.count
-      let long = String(repeating: piece, count: count)
-      let short = String(repeating: piece, count: count / 4)
-      _ = fastest(short)
-      let shortTime = fastest(short)
-      let longTime = fastest(long)
-      XCTAssertLessThanOrEqual(
-        longTime, 8 * shortTime + 0.05, "\(piece): \(shortTime) s, then \(longTime) s")
+  // Kotlin: twice the text is read in twice the visits, not four times
+  func testTwiceTheTextIsReadInTwiceTheVisitsNotFourTimes() {
+    let pieces = ["12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ", "4 x W 45 x ", "1.200,50 x ", "3' , "]
+    for piece in pieces {
+      let n = maxSizeTextLength / piece.utf16.count / 4  // four times is still whole, nothing cut off
+      var counts: [Int] = []
+      for times in [1, 2, 4] {
+        let repeats = n * times
+        let count = visits(String(repeating: piece, count: repeats))
+        // A few visits for each character, however long the text.
+        let bound = 4 * piece.utf16.count * repeats
+        XCTAssertGreaterThanOrEqual(count, repeats, piece)
+        XCTAssertLessThanOrEqual(count, bound, piece)
+        // Reading the text again from each of its pieces would be far over that bound.
+        XCTAssertGreaterThan(repeats * (repeats + 1) / 2, bound)
+        counts.append(count)
+      }
+      // No clock: the count is exact, and so is its growth, but for the two ends of the text.
+      XCTAssertLessThanOrEqual(counts[1], 2 * counts[0] + 16, "\(piece): \(counts)")
+      XCTAssertLessThanOrEqual(counts[2], 4 * counts[0] + 16, "\(piece): \(counts)")
     }
   }
 

@@ -35,10 +35,18 @@ data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Flo
  * A whole page is read, up to [MAX_SIZE_TEXT_LENGTH] characters, in a time that grows with its
  * length and no faster. Null when no side is found.
  */
-fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
-    val tokens = tokenize(bounded(text)) ?: return null
-    val chains = chains(tokens)
-    val order = orderHint(tokens)
+fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? = sizesFromText(text, defaultUnit, Visits())
+
+/**
+ * How many times a reading looked at a token: each turn of each loop over the text. The tests
+ * hold it to a bound that grows with the text and no faster, without a clock.
+ */
+internal class Visits { var count = 0 }
+
+internal fun sizesFromText(text: String, defaultUnit: LengthUnit, visits: Visits): TextSizes? {
+    val tokens = tokenize(bounded(text), visits) ?: return null
+    val chains = chains(tokens, visits)
+    val order = orderHint(tokens, visits)
     val sides = arrayOfNulls<Float>(3)
 
     fun put(role: Role, cm: Float) {
@@ -58,7 +66,7 @@ fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
             put(role, cm)
         }
     } else {
-        named(tokens).forEach { (role, m) -> put(role, m.cm(defaultUnit)) }
+        named(tokens, visits).forEach { (role, m) -> put(role, m.cm(defaultUnit)) }
         chains.firstOrNull { it.size == 2 }?.let { two ->
             assign(two, order).forEach { (role, item) -> put(role, item.cm(two, defaultUnit)) }
         }
@@ -170,7 +178,7 @@ private fun plainForms(text: String): String {
 /** Only these are digits past [plainForms]: what [String.toFloat] reads. */
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
-private fun tokenize(text: String): List<Token>? {
+private fun tokenize(text: String, visits: Visits): List<Token>? {
     val s = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
         .replace(Regex("\\p{Mn}+"), "")
         .lowercase()
@@ -180,6 +188,7 @@ private fun tokenize(text: String): List<Token>? {
     val out = mutableListOf<Token>()
     var i = 0
     while (i < s.length) {
+        visits.count++
         val c = s[i]
         when {
             c.isPlainDigit() -> {
@@ -214,10 +223,11 @@ private fun tokenize(text: String): List<Token>? {
     val folded = ArrayList<Token>(out.size)
     var k = 0
     while (k < out.size) {
+        visits.count++
         val feet = out[k] as? Token.Num
         if (feet != null && out.getOrNull(k + 1) == Token.Per(30.48f)) {
             var next = k + 2
-            while (out.getOrNull(next) == Token.Other) next++
+            while (out.getOrNull(next) == Token.Other) { next++; visits.count++ }
             val inches = out.getOrNull(next) as? Token.Num
             if (inches != null) {
                 if (next != k + 2 || !inches.value.isFinite() ||
@@ -329,7 +339,7 @@ private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
  * - from its first size with a side on it, when all before are plain numbers: a count, as in
  *   "4 x B 45 x T 52 x H 90 cm".
  */
-private fun chains(tokens: List<Token>): List<List<Item>> {
+private fun chains(tokens: List<Token>, visits: Visits): List<List<Item>> {
     val found = mutableListOf<List<Item>>()
     var i = 0
     var stripped = -1 // where a run is read again without its leading side letter
@@ -339,6 +349,7 @@ private fun chains(tokens: List<Token>): List<List<Item>> {
         val starts = mutableListOf<Int>()
         var j = i
         while (true) {
+            visits.count++
             val (item, next) = item(tokens, j) ?: break
             chain += item
             starts += j
@@ -388,11 +399,12 @@ private fun item(tokens: List<Token>, start: Int): Pair<Item, Int>? {
 }
 
 /** A written order such as "(W x D x H)" or "L x P x H", or null. */
-private fun orderHint(tokens: List<Token>): List<Role>? {
+private fun orderHint(tokens: List<Token>, visits: Visits): List<Role>? {
     for (i in tokens.indices) {
         val roles = mutableListOf<Role>()
         var k = i
         while (true) {
+            visits.count++
             val label = tokens.getOrNull(k) as? Token.Label ?: break
             roles += label.role
             if (tokens.getOrNull(k + 1) == Token.Times) k += 2 else break
@@ -442,9 +454,10 @@ private fun resolve(roles: List<Role?>, repeatsDrop: Boolean = false): List<Role
  * letter counts only before its number: "300 l" is a fridge's litres, not a length. A word needs
  * a unit with its number.
  */
-private fun named(tokens: List<Token>): List<Pair<Role, Measure>> {
+private fun named(tokens: List<Token>, visits: Visits): List<Pair<Role, Measure>> {
     val raw = mutableListOf<Pair<Role, Measure>>()
     for (k in tokens.indices) {
+        visits.count++
         val label = tokens[k] as? Token.Label
         if (label != null) {
             val num = tokens.getOrNull(k + 1) as? Token.Num ?: continue

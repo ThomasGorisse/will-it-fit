@@ -178,26 +178,28 @@ class SizeTextTest {
 
     // --- Long texts --------------------------------------------------------------------------
 
-    /** The fastest of a few readings: the JIT and the collector are not what is measured. */
-    private fun fastestNanos(text: String): Long = (1..5).minOf {
-        val start = System.nanoTime()
-        sizesFromText(text, LengthUnit.CM)
-        System.nanoTime() - start
-    }
+    /** How often the reading looks at a token: the same for the same text, on any machine. */
+    private fun visits(text: String): Int = Visits().also { sizesFromText(text, LengthUnit.CM, it) }.count
 
     @Test
-    fun `four times the text takes four times as long to read, not sixteen`() {
+    fun `twice the text is read in twice the visits, not four times`() {
         // Each of these was read again from each of its numbers, or shifted the rest of the list.
-        for (piece in listOf("12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ")) {
-            val long = piece.repeat(MAX_SIZE_TEXT_LENGTH / piece.length) // whole, nothing cut off
-            val short = piece.repeat(MAX_SIZE_TEXT_LENGTH / piece.length / 4)
-            fastestNanos(short)
-            val shortNanos = fastestNanos(short)
-            val longNanos = fastestNanos(long)
-            assertTrue(
-                "$piece: $shortNanos ns for a quarter, $longNanos ns for the whole",
-                longNanos <= 8 * shortNanos + 50_000_000,
-            )
+        val pieces = listOf("12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ", "4 x W 45 x ", "1.200,50 x ", "3' , ")
+        for (piece in pieces) {
+            val n = MAX_SIZE_TEXT_LENGTH / piece.length / 4 // four times is still whole, nothing cut off
+            val counts = listOf(1, 2, 4).map { times ->
+                val repeats = n * times
+                val count = visits(piece.repeat(repeats))
+                // A few visits for each character, however long the text.
+                val bound = 4L * piece.length * repeats
+                assertTrue("$piece: $count visits for $repeats pieces", count >= repeats && count <= bound)
+                // Reading the text again from each of its pieces would be far over that bound.
+                assertTrue(repeats.toLong() * (repeats + 1) / 2 > bound)
+                count
+            }
+            // No clock: the count is exact, and so is its growth, but for the two ends of the text.
+            assertTrue("$piece: $counts", counts[1] <= 2 * counts[0] + 16)
+            assertTrue("$piece: $counts", counts[2] <= 4 * counts[0] + 16)
         }
     }
 
