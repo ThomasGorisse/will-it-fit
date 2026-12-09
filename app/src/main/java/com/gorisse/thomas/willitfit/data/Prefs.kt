@@ -202,11 +202,12 @@ class Prefs internal constructor(
             else if (p.contains("boot_l")) null else example.seatsDownLengthCm,
         )
         // Boot.isValid checks individual lengths, so also check the folded/normal relation
-        // after filling gaps with the example. Preserve the opening and all coherent fields.
+        // after filling gaps with the example. A folded length that no longer fits is optional
+        // data: it becomes unknown, and the measured opening still counts, as for lift and stairs.
         val coherent = value.seatsDownLengthCm?.let { it >= value.lengthCm } != false
         val repaired = if (coherent) value else value.copy(seatsDownLengthCm = null)
         return SavedSpace(repaired.takeIf { it.isValid } ?: example,
-            measured = value.isValid && coherent && p.getBoolean("boot_typed", false) &&
+            measured = repaired.isValid && p.getBoolean("boot_typed", false) &&
                 storedLength("boot_ow") != null && storedLength("boot_oh") != null)
     }
 
