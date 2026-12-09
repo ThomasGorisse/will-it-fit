@@ -19,8 +19,8 @@ enum CameraAccess {
   var authorized = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
   var permissionChecked = false
   var useTape = false
-  /// False for a space that is not an opening (a hallway): a scanned door must never fill it.
-  var scansOpenings = true
+  /// The space being measured. A scanned door never fills a hallway; the tape only fills this space.
+  var space: Space = .door
   /// What has been measured, kept apart from the camera session.
   var progress = MeasureProgress()
   var target: MeasureField = .doorWidth
@@ -35,7 +35,8 @@ enum CameraAccess {
     RoomCaptureSession.isSupported
     #endif
   }
-  var tapeOnly: Bool { useTape || !Self.lidarSupported || !scansOpenings }
+  var offersRoomScan: Bool { MeasureField.offersRoomScan(space, lidar: Self.lidarSupported) }
+  var tapeOnly: Bool { MeasureField.tapeOnly(space, lidar: Self.lidarSupported, prefersTape: useTape) }
   func requestCamera() async {
     authorized = await CameraAccess.request()
     permissionChecked = true
@@ -70,7 +71,7 @@ struct MeasureView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var capture = MeasurementController()
   var body: some View {
-    FeatureGate(feature: state.check.space == .hall ? .hallTape : .doorTape) {
+    FeatureGate(feature: state.check.space == .door ? .doorTape : .hallTape) {
       Page {
         Eyebrow(text: "04 / Measure the opening")
         #if targetEnvironment(simulator)
@@ -85,7 +86,7 @@ struct MeasureView: View {
     }
     .navigationTitle("Measure").navigationBarTitleDisplayMode(.inline)
     .task {
-      capture.scansOpenings = MeasureField.opening(of: state.check.space) != nil
+      capture.space = state.check.space
       #if !targetEnvironment(simulator)
       await capture.requestCamera()
       #endif
@@ -104,8 +105,11 @@ struct MeasureView: View {
     } else if !ARWorldTrackingConfiguration.isSupported {
       Text("AR measurement needs a device with a supported camera.").font(.title2)
       Button("Enter dimensions manually") { dismiss() }.buttonStyle(SecondaryAction())
+    } else if targets.isEmpty {
+      // Nothing here is measured with the camera (a car boot): no measurement is taken or applied.
+      Button("Enter dimensions manually") { dismiss() }.buttonStyle(SecondaryAction())
     } else {
-      if MeasurementController.lidarSupported && capture.scansOpenings {
+      if capture.offersRoomScan {
         Picker("Measurement method", selection: $capture.useTape) {
           Text("Room scan").tag(false); Text("2-point tape").tag(true)
         }.pickerStyle(.segmented).onChange(of: capture.useTape) { _, _ in capture.restart() }
@@ -131,9 +135,7 @@ struct MeasureView: View {
         .font(.footnote).foregroundStyle(Ink.muted)
     }
   }
-  private var targets: [MeasureField] {
-    state.check.space == .hall ? [.hallWidth, .hallTurn, .hallHeight] : [.doorWidth, .doorHeight]
-  }
+  private var targets: [MeasureField] { MeasureField.tape(of: state.check.space) }
   @ViewBuilder private var measuredDistance: some View {
     if let cm = capture.progress.distanceCm, targets.contains(capture.target) {
       Text(formatLength(cm, state.check.unit)).font(.largeTitle).monospacedDigit()
@@ -189,45 +191,49 @@ struct RoomScanner: UIViewRepresentable {
   func makeUIView(context: Context) -> RoomCaptureView {
     let view = RoomCaptureView(frame: .zero)
     controller.roomView = view
+    context.coordinator.scan = controller.progress.cameraID
     view.captureSession.delegate = context.coordinator
     view.captureSession.run(configuration: RoomCaptureSession.Configuration())
     return view
   }
   func updateUIView(_ uiView: RoomCaptureView, context: Context) {}
   static func dismantleUIView(_ view: RoomCaptureView, coordinator: Coordinator) {
-    coordinator.visible = false
     view.captureSession.delegate = nil
     view.captureSession.stop()
     view.captureSession.arSession.pause()
   }
   final class Coordinator: NSObject, RoomCaptureSessionDelegate {
     let controller: MeasurementController
-    var visible = true
+    /// The scan this view runs. Its outcome, found openings or a failure, only ever ends that
+    /// scan: `MeasureProgress.finish` refuses it once another scan has started.
+    var scan = UUID()
     init(_ controller: MeasurementController) { self.controller = controller }
     func captureSession(_ session: RoomCaptureSession, didEndWith data: CapturedRoomData, error: Error?) {
       Task { @MainActor in
-        guard visible else { return }
+        let scan = self.scan
         if let error {
-          controller.message = String(localized: "Scan stopped: \(error.localizedDescription). Try the 2-point tape.")
-          controller.progress.finish([])
+          if controller.progress.finish([], scan: scan) {
+            controller.message = String(localized: "Scan stopped: \(error.localizedDescription). Try the 2-point tape.")
+          }
           return
         }
         do {
           let room = try await RoomBuilder(options: [.beautifyObjects]).capturedRoom(from: data)
-          guard visible else { return }
           // Doors and openings only: they measure an opening, never the hallway around them.
           let openings: [ScannedOpening] = (room.doors + room.openings).compactMap { surface in
             let w = surface.dimensions.x * 100, h = surface.dimensions.y * 100
             guard usableTapeCm(w) != nil, usableTapeCm(h) != nil else { return nil }
             return ScannedOpening(id: surface.identifier, widthCm: w, heightCm: h)
           }.sorted { $0.widthCm < $1.widthCm }
-          controller.progress.finish(openings)
-          controller.message = openings.isEmpty
-            ? String(localized: "No usable door or opening found. Try a wider scan or use 2-point tape.")
-            : String(localized: "Choose the opening you want to check.")
+          if controller.progress.finish(openings, scan: scan) {
+            controller.message = openings.isEmpty
+              ? String(localized: "No usable door or opening found. Try a wider scan or use 2-point tape.")
+              : String(localized: "Choose the opening you want to check.")
+          }
         } catch {
-          controller.progress.finish([])
-          controller.message = String(localized: "Couldn’t process the scan. Use 2-point tape. \(error.localizedDescription)")
+          if controller.progress.finish([], scan: scan) {
+            controller.message = String(localized: "Couldn’t process the scan. Use 2-point tape. \(error.localizedDescription)")
+          }
         }
       }
     }

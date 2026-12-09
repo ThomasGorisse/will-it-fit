@@ -22,6 +22,18 @@ extension MeasureField {
     case .hall, .boot: return nil
     }
   }
+  /// The sides the 2-point tape may fill: always those of the space being checked, never
+  /// another's. A car boot has none.
+  public static func tape(of space: Space) -> [MeasureField] { Self.space(space) }
+  /// The room scan is offered only where it can fill something: a LiDAR device, and a space
+  /// that is an opening.
+  public static func offersRoomScan(_ space: Space, lidar: Bool) -> Bool {
+    lidar && opening(of: space) != nil
+  }
+  /// Whether Measure shows the tape: asked for, or the only way for this space and device.
+  public static func tapeOnly(_ space: Space, lidar: Bool, prefersTape: Bool) -> Bool {
+    prefersTape || !offersRoomScan(space, lidar: lidar)
+  }
 }
 
 extension CheckViewModel {
@@ -51,16 +63,23 @@ public struct MeasureProgress: Equatable, Sendable {
   public private(set) var distanceCm: Float?
   public init() {}
 
-  public mutating func beginFinishing() { if !finished { finishing = true } }
-  public mutating func finish(_ openings: [ScannedOpening]) {
+  /// "Finish scan": the camera is let go and the scan is processed.
+  public mutating func beginFinishing() { if !finished && cameraOn { finishing = true } }
+  /// The outcome of the scan started under `scan` (its `cameraID`), found openings or none after a
+  /// failure. An outcome that comes back after that scan was abandoned (interrupted before
+  /// "Finish scan", restarted, another method chosen) is refused and changes nothing.
+  @discardableResult public mutating func finish(_ openings: [ScannedOpening], scan: UUID) -> Bool {
+    guard scan == cameraID, cameraOn, !finished else { return false }
     self.openings = openings; finishing = false; finished = true
+    return true
   }
   public mutating func measured(_ cm: Float?) { distanceCm = cm }
-  /// The camera is gone. A finished room scan needs it no more and stays on screen as it is; an
-  /// unfinished scan is lost with its session; a measured distance is kept for the return.
+  /// The camera is gone. A room scan that is finished, or being processed after "Finish scan",
+  /// needs it no more: it goes on to its result and stays on screen. A scan still in progress is
+  /// lost with its session; a measured distance is kept for the return.
   public mutating func interrupt() {
-    guard !finished else { return }
-    cameraOn = false; finishing = false
+    guard !finished, !finishing else { return }
+    cameraOn = false
   }
   /// Back from an interruption: a new camera session, and whatever was already measured.
   public mutating func resume() {
