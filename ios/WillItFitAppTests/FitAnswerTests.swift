@@ -75,14 +75,15 @@ final class FitAnswerTests: XCTestCase {
     XCTAssertTrue(answer.detail.hasPrefix("0.4 cm too big · "), answer.detail)
   }
 
-  func testTinyOversizeDoorShowsAtLeastATenthInEitherUnit() throws {
+  func testTinyOversizeDoorShowsLessThanATenthInEitherUnit() throws {
     for unit in LengthUnit.allCases {
       var vm = CheckViewModel(unit: unit)
       for field in MeasureField.object { vm.setCm(field, 80.01) }
       vm.setCm(.doorWidth, 80)
       let answer = try XCTUnwrap(vm.answer())
       XCTAssertEqual(answer.tone, .fails)
-      XCTAssertTrue(answer.detail.hasPrefix("0.1 \(unit.symbol) too big"), answer.detail)
+      // 0.01 cm over: never "0", and not "0.1", ten times what it is.
+      XCTAssertTrue(answer.detail.hasPrefix("< 0.1 \(unit.symbol) too big"), answer.detail)
       XCTAssertEqual(vm.object?.widthCm, 80.01)
     }
   }
