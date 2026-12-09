@@ -134,7 +134,6 @@
     <string name="boot_width">Breite</string>
     <string name="boot_height">Höhe</string>
     <string name="boot_length">Länge</string>
-    <string name="boot_help">Öffnung innerhalb der Dichtungen; Breite zwischen Radkästen; Bodenlänge bei aufgestellten Sitzen; Höhe bis Abdeckung oder Dach. Gerade hinein, ohne Kippen.</string>
     <string name="boot_example">Kompaktkombi</string>
     <string name="boot_example_help">Bis du eigene Maße eingibst, gilt das Beispiel des Kompaktkombis.</string>
     <string name="boot_margin_spare">%1$s Spielraum · %2$s</string>
@@ -213,7 +212,6 @@
     <string name="lift_depth">Tiefe</string>
     <string name="lift_help">Miss die lichte Türöffnung und den Innenraum der Kabine. Die Prüfung setzt einen freien Vorraum voraus und geht davon aus, dass der Gegenstand beim Tragen nicht gekippt wird.</string>
     <string name="lift_example_help">Bis zu deinen Maßen wird ein typischer Aufzug verwendet</string>
-    <string name="lift_margin_over">%1$s zu groß · %2$s</string>
     <string name="lift_limit_door_width">Türbreite</string>
     <string name="lift_limit_door_height">Türhöhe</string>
     <string name="lift_check_entry">Einfahrt in den Aufzug prüfen</string>

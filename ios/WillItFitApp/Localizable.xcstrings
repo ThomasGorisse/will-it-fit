@@ -1558,47 +1558,6 @@
         }
       }
     },
-    "Car": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voiture"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coche"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carro"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Car"
-          }
-        }
-      }
-    },
     "Car boot": {
       "extractionState": "manual",
       "localizations": {
@@ -6883,47 +6842,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check your model year, trim and the narrowest point of the opening."
-          }
-        }
-      }
-    },
-    "For a hallway, this fills the entrance width and clear height only. Measure the width after the turn separately.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour un couloir, cela remplit seulement la largeur d’entrée et la hauteur libre. Mesurez à part la largeur après le virage."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bei einem Flur werden nur Eingangsbreite und lichte Höhe übernommen. Messen Sie die Breite nach der Kurve separat."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para un pasillo, solo se rellenan el ancho de entrada y la altura libre. Mida el ancho después del giro por separado."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per un corridoio, vengono compilate solo la larghezza d’ingresso e l’altezza libera. Misura separatamente la larghezza dopo la svolta."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para um corredor, apenas a largura de entrada e a altura livre são preenchidas. Meça a largura após a curva separadamente."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "For a hallway, this fills the entrance width and clear height only. Measure the width after the turn separately."
           }
         }
       }

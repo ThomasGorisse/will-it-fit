@@ -134,7 +134,6 @@
     <string name="boot_width">Ancho</string>
     <string name="boot_height">Alto</string>
     <string name="boot_length">Largo</string>
-    <string name="boot_help">Apertura dentro de las juntas; ancho entre pasos de rueda; largo del suelo con asientos levantados; alto hasta bandeja o techo. Recto, sin inclinar.</string>
     <string name="boot_example">Familiar compacto</string>
     <string name="boot_example_help">Se usa el ejemplo del familiar compacto hasta que introduzcas tus medidas.</string>
     <string name="boot_margin_spare">%1$s de margen · %2$s</string>
@@ -213,7 +212,6 @@
     <string name="lift_depth">Fondo</string>
     <string name="lift_help">Mide el hueco libre de la puerta y el interior de la cabina. El cálculo supone un rellano despejado y que el objeto se lleva sin inclinarlo.</string>
     <string name="lift_example_help">Se usa un ascensor típico hasta que introduzcas tus medidas</string>
-    <string name="lift_margin_over">Sobran %1$s · %2$s</string>
     <string name="lift_limit_door_width">ancho de puerta</string>
     <string name="lift_limit_door_height">alto de puerta</string>
     <string name="lift_check_entry">Comprueba la entrada al ascensor</string>
