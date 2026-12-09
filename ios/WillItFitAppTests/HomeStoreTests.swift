@@ -32,8 +32,27 @@ import WillItFitCore
     let state = AppState(defaults: defaults)
     state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=80x80x80&door=90x210")))
     XCTAssertNil(state.exampleTitle)
+    state.check.space = .hall
+    XCTAssertNotNil(state.exampleTitle)
     state.path = []
     XCTAssertNotNil(state.exampleTitle)
+  }
+
+  func testSellerLinkAfterSharedDoorUsesTypicalDoorUntilLocallyMeasured() throws {
+    let suite = "SellerExample-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=80x80x80&door=90x210")))
+    state.receive(try XCTUnwrap(URL(string: "https://thomasgorisse.github.io/willitfit/?o=80x80x80&name=Cube")))
+    state.setUnit(.inch)
+    XCTAssertNotNil(state.exampleTitle)
+    XCTAssertEqual(state.check.inputs[.doorWidth]?.cm, Door.typicalFor(.inch).widthCm)
+    state.check.edit(.doorWidth, text: "36")
+    XCTAssertNil(state.exampleTitle)
+    state.path = []
+    XCTAssertNotNil(state.exampleTitle)
+    XCTAssertTrue(state.home.measured.isEmpty)
   }
 
   func testApplyingTheTypicalOpeningKeepsItsMeasuredSizeInInchesAndAfterRelaunch() throws {

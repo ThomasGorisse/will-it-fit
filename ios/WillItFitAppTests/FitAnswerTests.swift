@@ -18,7 +18,14 @@ final class FitAnswerTests: XCTestCase {
     XCTAssertEqual(answer.tone, .fails)
     XCTAssertEqual(answer.headline, "No, it won’t go through")
     XCTAssertTrue(answer.detail.contains("too big · "), answer.detail)
-    guard case .door = answer.stage else { return XCTFail("a door stage") }
+    let example = try XCTUnwrap(model(.sofa3, .door).answer(isExample: true))
+    XCTAssertEqual(example.headline, answer.headline)
+    XCTAssertEqual(example.detail, answer.detail)
+    guard case let .door(_, _, verdict, miss) = answer.stage,
+          case let .door(_, _, exampleVerdict, exampleMiss) = example.stage else { return XCTFail("a door stage") }
+    XCTAssertEqual(exampleVerdict, verdict)
+    XCTAssertTrue(miss)
+    XCTAssertFalse(exampleMiss)
     XCTAssertNil(answer.hall)
   }
 

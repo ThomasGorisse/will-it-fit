@@ -7,9 +7,9 @@ import WillItFitAppModel
 
 /// What the stage shows: the object, the space it goes into and the core's answer.
 enum StageContent: Equatable {
-  case door(Dimensions, Door, DoorVerdict)
+  case door(Dimensions, Door, DoorVerdict, miss: Bool)
   case boot(Dimensions, Boot, BootVerdict)
-  case lift(Dimensions, Lift, LiftVerdict)
+  case lift(Dimensions, Lift, LiftVerdict, miss: Bool)
 }
 
 /// The 3D stage above the sheet, as on Android: the object at its real size, carried the way the
@@ -382,6 +382,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
   private var target = SIMD3<Float>(0, 0.5, 0)
   private var shown: StageContent?
   private var shownDark: Bool?
+  private var hasUpdatedWithScene = false
   private let loadingIndicator = UIActivityIndicatorView(style: .medium)
   private var sceneTask: Task<Void, Never>?
   private var lightTask: Task<Void, Never>?
@@ -430,11 +431,11 @@ private final class StageTouchObserver: UIGestureRecognizer {
 
   static func prepareScene(_ content: StageContent, dark: Bool) async {
     switch content {
-    case let .door(dims, _, verdict):
-      await Furniture.prepare(dims, miss: !verdict.fits)
+    case let .door(dims, _, _, miss):
+      await Furniture.prepare(dims, miss: miss)
       await Furniture.prepare(dark ? "floor_night" : "floor")
     case let .boot(dims, _, verdict): await Furniture.prepare(dims, miss: !verdict.fits)
-    case let .lift(dims, _, verdict): await Furniture.prepare(dims, miss: !verdict.fits)
+    case let .lift(dims, _, _, miss): await Furniture.prepare(dims, miss: miss)
     }
   }
 
@@ -450,6 +451,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
       loadingIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
       loadingIndicator.centerYAnchor.constraint(equalTo: view.centerYAnchor)
     ])
+    hasUpdatedWithScene = false
     loadingIndicator.startAnimating()
     hasStudioLight = false
     defaultLightExponent = view.environment.lighting.intensityExponent
@@ -482,7 +484,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     doubleTap.require(toFail: pinch)
     view.addGestureRecognizer(pan); view.addGestureRecognizer(pinch); view.addGestureRecognizer(doubleTap)
     update = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
-      MainActor.assumeIsolated { self?.tick(event.deltaTime) }
+      MainActor.assumeIsolated { self?.sceneDidUpdate(event.deltaTime) }
     }
   }
   func detach() {
@@ -535,7 +537,6 @@ private final class StageTouchObserver: UIGestureRecognizer {
     if shown == content && shownDark == dark {
       // Cancel an obsolete pending edit even if the user has returned to the shown sizes.
       cancelScene()
-      loadingIndicator.stopAnimating()
       if view.bounds.size != lastSize {
         lastSize = view.bounds.size
         pendingFrame = sceneBounds // tick reframes without rebuilding any entities.
@@ -544,7 +545,6 @@ private final class StageTouchObserver: UIGestureRecognizer {
     }
     guard pendingContent != content || pendingDark != dark else { return }
     cancelScene()
-    loadingIndicator.startAnimating()
     let request = revision
     pendingContent = content; pendingDark = dark
     sceneTask = Task { [weak self] in
@@ -571,9 +571,9 @@ private final class StageTouchObserver: UIGestureRecognizer {
     let bounds: (center: SIMD3<Float>, half: SIMD3<Float>)
     mover = nil; path = nil
     switch content {
-    case let .door(dims, door, verdict): bounds = buildDoor(anchor, dims, door, verdict, palette)
+    case let .door(dims, door, verdict, miss): bounds = buildDoor(anchor, dims, door, verdict, palette, miss: miss)
     case let .boot(dims, boot, verdict): bounds = buildBoot(anchor, dims, boot, verdict, palette)
-    case let .lift(dims, lift, verdict): bounds = buildLift(anchor, dims, lift, verdict, palette)
+    case let .lift(dims, lift, verdict, miss): bounds = buildLift(anchor, dims, lift, verdict, palette, miss: miss)
     }
     // A low sun from the front right that throws the object's shadow on the floor; warm at night.
     let sun = DirectionalLight()
@@ -599,7 +599,15 @@ private final class StageTouchObserver: UIGestureRecognizer {
     sceneBounds = bounds
     if reframe { pendingFrame = bounds; flushCameraRequests() }
     applyCamera()
-    loadingIndicator.stopAnimating()
+  }
+
+  func sceneDidUpdate(_ dt: TimeInterval) {
+    // RealityKit updates before drawing. Allow a full frame with the first anchor installed.
+    if shown != nil && loadingIndicator.isAnimating {
+      if hasUpdatedWithScene { loadingIndicator.stopAnimating() }
+      hasUpdatedWithScene = true
+    }
+    tick(dt)
   }
 
   // Android's DEFAULT_FOCAL_LENGTH_MM = 28 on a 24 mm-high frame.
@@ -754,7 +762,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
   private static let startGap: Float = 0.55
 
   private func buildDoor(_ root: Entity, _ dims: Dimensions, _ door: Door, _ v: DoorVerdict,
-                         _ p: StagePalette) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
+                         _ p: StagePalette, miss: Bool) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
     let across = dims.side(v.carry.across) / 100, up = dims.side(v.carry.up) / 100
     let along = dims.side(v.carry.along) / 100
     let dw = door.widthCm / 100, dh = door.heightCm / 100
@@ -813,7 +821,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     // The object, carried along the path.
     let mover = Entity()
     Furniture.shadow(mover, footprint: [across, along], at: .zero, dark: p.dark)
-    let object = Furniture.carried(dims, v.carry, miss: !v.fits)
+    let object = Furniture.carried(dims, v.carry, miss: miss)
     object.position = [0, up / 2, 0]
     mover.addChild(object)
     root.addChild(mover)
@@ -914,7 +922,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
   // MARK: Lift
 
   private func buildLift(_ root: Entity, _ dims: Dimensions, _ lift: Lift, _ v: LiftVerdict,
-                         _ p: StagePalette) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
+                         _ p: StagePalette, miss: Bool) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
     let w = lift.cabinWidthCm / 100, d = lift.cabinDepthCm / 100, h = lift.cabinHeightCm / 100
     let ow = lift.doorWidthCm / 100, oh = lift.doorHeightCm / 100
     let up = dims.side(v.carry.up) / 100, across = dims.side(v.carry.across) / 100
@@ -943,7 +951,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
       cube(root, [0.1, oh + 0.1, 0.08], [s * (ow / 2 + 0.05), (oh + 0.1) / 2, 0.075], panel)
     }
     cube(root, [ow + 0.2, 0.1, 0.08], [0, oh + 0.05, 0.075], panel)
-    let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg, miss: !v.fits)
+    let object = Furniture.carried(dims, v.carry, yaw: v.angleDeg, miss: miss)
     object.position = v.fits ? [0, up / 2, -d / 2] : [0, up / 2 - 0.04, outsideZ]
     root.addChild(object)
     Furniture.shadow(root, footprint: [fw, fd], at: [0, v.fits ? 0 : -0.04, v.fits ? -d / 2 : outsideZ], dark: p.dark)

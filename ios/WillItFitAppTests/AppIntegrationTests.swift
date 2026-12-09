@@ -74,6 +74,30 @@ import WillItFitAppModel
     XCTAssertTrue((card.activityItems.first as? UIImage) === image)
   }
 
+  func testExampleCardReopensWithOnlyTheObjectForEveryExampleSpace() throws {
+    let suite = "ExampleCard-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let sender = AppState(defaults: defaults)
+    sender.setUnit(.inch)
+    sender.open(.sofa3)
+    let object = try XCTUnwrap(sender.check.object)
+    for space in [Space.door, .hall, .lift] {
+      sender.check.space = space
+      let isExample = sender.exampleTitle != nil
+      XCTAssertTrue(isExample)
+      let answer = try XCTUnwrap(sender.check.answer(isExample: isExample))
+      let card = ShareImage.card(image: UIImage(), answer: answer, unit: .inch, isExample: isExample)
+      let url = try XCTUnwrap(card.activityItems.last as? URL)
+      XCTAssertEqual(url.absoluteString, SharedCheck(dims: object, unit: .inch).link())
+      let receiver = AppState(defaults: defaults)
+      receiver.receive(url)
+      XCTAssertTrue(receiver.check.needsSpaceChoice)
+      receiver.check.space = space
+      XCTAssertNotNil(receiver.exampleTitle)
+    }
+  }
+
   func testCardAttachmentReopensThePicturedDoorCheck() throws {
     let suite = "CardLink-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

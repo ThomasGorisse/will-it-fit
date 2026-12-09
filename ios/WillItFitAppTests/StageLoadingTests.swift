@@ -42,7 +42,7 @@ import WillItFitCore
     let returned = expectation(description: "Cancelled first load returns late")
     let door = Door.typical
     let bike = Preset.bike.dimensions, washer = Preset.washer.dimensions
-    let first = StageContent.door(bike, door, checkDoor(bike, door))
+    let first = StageContent.door(bike, door, checkDoor(bike, door), miss: false)
     let coordinator = StageCoordinator(handle: handle, loadScene: { content, dark in
       if content == first { await firstLoad.pause(started: started) }
       await StageCoordinator.prepareScene(content, dark: dark)
@@ -57,10 +57,16 @@ import WillItFitCore
     XCTAssertTrue(indicator.isAnimating)
     XCTAssertFalse(handle.matches(first, false))
     let staleShare = Task { await handle.snapshot(for: first, dark: false) }
-    let latest = StageContent.door(washer, door, checkDoor(washer, door))
+    let latest = StageContent.door(washer, door, checkDoor(washer, door), miss: false)
     coordinator.show(latest, dark: false)
     await coordinator.waitForScene()
     XCTAssertEqual(view.scene.anchors.count, 1)
+    // The offscreen view has assembled its entities but has not drawn a frame yet.
+    coordinator.show(latest, dark: false)
+    XCTAssertTrue(indicator.isAnimating)
+    coordinator.sceneDidUpdate(1.0 / 60)
+    XCTAssertTrue(indicator.isAnimating)
+    coordinator.sceneDidUpdate(1.0 / 60)
     XCTAssertFalse(indicator.isAnimating)
     XCTAssertTrue(indicator.isHidden)
     let anchor = try XCTUnwrap(view.scene.anchors.first)
@@ -82,6 +88,12 @@ import WillItFitCore
     coordinator.show(latest, dark: false)
     await coordinator.waitForScene()
     XCTAssertTrue(view.scene.anchors.first === anchor)
+    let edit = doorContent(.sofa2)
+    coordinator.show(edit, dark: false)
+    XCTAssertFalse(indicator.isAnimating)
+    await coordinator.waitForScene()
+    XCTAssertTrue(handle.matches(edit, false))
+    XCTAssertFalse(indicator.isAnimating)
   }
 
   func testZeroSizeInvalidatesPendingLoadAndReturningToItsContentLoadsAgain() async throws {
@@ -176,7 +188,7 @@ import WillItFitCore
 
   private func doorContent(_ preset: Preset) -> StageContent {
     let dims = preset.dimensions, door = Door.typical
-    return .door(dims, door, checkDoor(dims, door))
+    return .door(dims, door, checkDoor(dims, door), miss: false)
   }
 }
 

@@ -10,6 +10,7 @@ struct HallPlan: View {
   let verdict: HallVerdict
   let unit: LengthUnit
   var name: String = ""
+  var isExample = false
   @Environment(\.colorScheme) private var scheme
   var body: some View {
     Canvas { context, size in
@@ -18,7 +19,7 @@ struct HallPlan: View {
       let floorFill = Ink.adaptiveResolved(0xD6D2C9, 0x2E3035, dark)
       let line = Ink.adaptiveResolved(0x8A8D94, 0x5D6068, dark)
       let ink = Ink.adaptiveResolved(0x141517, 0xF2F1ED, dark)
-      let objectFill = verdict.fits ? Ink.adaptiveResolved(0x55585F, 0x8E929A, dark) : Ink.adaptiveResolved(0xB91C1C, 0xF87171, dark)
+      let objectFill = isExample || verdict.fits ? Ink.adaptiveResolved(0x55585F, 0x8E929A, dark) : Ink.adaptiveResolved(0xB91C1C, 0xF87171, dark)
       context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(wallFill))
       let a = CGFloat(hall.widthCm), b = CGFloat(hall.turnWidthCm)
       let along = CGFloat(object.side(verdict.carry.along))
