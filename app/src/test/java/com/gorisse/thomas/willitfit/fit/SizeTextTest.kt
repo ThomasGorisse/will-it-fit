@@ -3,6 +3,7 @@ package com.gorisse.thomas.willitfit.fit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SizeTextTest {
@@ -110,5 +111,154 @@ class SizeTextTest {
         assertSides(120f, 60f, 75f, "Dimensions: 1\u00a0200 x 600 x 750 mm")
         assertSides(120f, 60f, 75f, "Breite: 1.200 mm, Tiefe: 600 mm, Höhe: 750 mm")
         assertSides(120.5f, null, null, "Largeur : 1.205 m")
+    }
+
+    // --- Thousands marks before millimetres -------------------------------------------------
+
+    @Test
+    fun `a thousands mark is read as one once the run is known to be in millimetres`() {
+        // German catalogues: the unit comes once, after the last number.
+        assertSides(120f, 60f, 75f, "1.200 × 600 × 750 mm")
+        assertSides(120f, 60f, 75f, "Maße: 1.200 x 600 x 750 mm")
+        assertSides(120f, 60f, 75f, "1,200 x 600 x 750 mm")
+        assertSides(180f, 40f, 200f, "Abmessungen (B x T x H): 1.800 x 400 x 2.000 mm")
+        assertSides(160f, 90f, 75f, "Esstisch LxBxH 1.600 x 900 x 750 mm")
+        assertSides(120f, 60f, null, "Tischplatte 1.200 x 600 mm")
+        // Already read before, and still: the unit on each number, or sides named one by one.
+        assertSides(120f, 60f, 210f, "Schrank, Maße: B 1.200 mm x T 600 mm x H 2.100 mm")
+        assertSides(120f, 60f, 75f, "1.200mm x 600mm x 750mm")
+        assertSides(200f, 90f, 75f, "Länge 2.000 mm, Breite 900 mm, Höhe 750 mm")
+        assertSides(60f, 56f, 202f, "600x560x2020 mm")
+    }
+
+    @Test
+    fun `the same mark stays a decimal one in metres, centimetres and inches`() {
+        assertSides(200f, 160f, 45f, "2.000 x 1.600 x 0.450 m")
+        assertSides(120.5f, 98f, 83f, "1.205 x 0.98 x 0.83 m")
+        assertSides(120.5f, 60.25f, 75f, "120.500 x 60.250 x 75.000 cm")
+        assertSides(47.25f * 2.54f, 23.625f * 2.54f, 29.5f * 2.54f, "47.250\" x 23.625\" x 29.500\"")
+        assertSides(223f, 98f, 83f, "2,230 x 0,980 x 0,830 m")
+    }
+
+    @Test
+    fun `a side too thin or too long to be one is left out, the others stand`() {
+        assertSides(160f, 230f, null, "Tapis 160 x 230 x 0,5 cm")
+        assertSides(120f, 60f, null, "Plateau en verre : 120 × 60 × 0,5 cm")
+        assertSides(60f, 90f, null, "Miroir 600 x 900 x 4 mm")
+        assertSides(null, 60f, 75f, "0,5 x 60 x 75 cm")
+        assertSides(null, 60f, 75f, "12000 x 600 x 750 mm")
+    }
+
+    @Test
+    fun `a side that cannot be read gives nothing rather than two sides beside an old one`() {
+        assertNull(cm("1/0 x 60 x 75 cm"))
+        assertNull(cm("0/0 x 60 x 75 cm"))
+        // Neither 12 mm nor 12 m: the mark gives no size either way.
+        assertNull(cm("12.000 x 600 x 750 mm"))
+    }
+
+    // --- Long texts --------------------------------------------------------------------------
+
+    /** The fastest of a few readings: the JIT and the collector are not what is measured. */
+    private fun fastestNanos(text: String): Long = (1..5).minOf {
+        val start = System.nanoTime()
+        sizesFromText(text, LengthUnit.CM)
+        System.nanoTime() - start
+    }
+
+    @Test
+    fun `four times the text takes four times as long to read, not sixteen`() {
+        // Each of these was read again from each of its numbers, or shifted the rest of the list.
+        for (piece in listOf("12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ")) {
+            val long = piece.repeat(MAX_SIZE_TEXT_LENGTH / piece.length) // whole, nothing cut off
+            val short = piece.repeat(MAX_SIZE_TEXT_LENGTH / piece.length / 4)
+            fastestNanos(short)
+            val shortNanos = fastestNanos(short)
+            val longNanos = fastestNanos(long)
+            assertTrue(
+                "$piece: $shortNanos ns for a quarter, $longNanos ns for the whole",
+                longNanos <= 8 * shortNanos + 50_000_000,
+            )
+        }
+    }
+
+    @Test
+    fun `four sizes with a side each are not a triplet made of the last three`() {
+        // Only the side named on its own is read.
+        assertSides(null, 40f, null, "L 120 x l 60 x H 75 x P 40 cm")
+    }
+
+    @Test
+    fun `four plain numbers in a run give nothing, as before`() {
+        assertNull(cm("120 x 60 x 75 x 40 cm"))
+    }
+
+    @Test
+    fun `a count before the sizes is not one of them`() {
+        assertSides(45f, 52f, 90f, "Stühle 4 x B 45 x T 52 x H 90 cm")
+        assertSides(45f, 52f, 90f, "4 x H 90 x B 45 x T 52 cm")
+        assertSides(45f, 52f, 90f, "2 Stück, 2 x 45B x 52T x 90H cm")
+    }
+
+    @Test
+    fun `a whole page selected still gives its sizes`() {
+        val page = "Lorem ipsum dolor sit amet.\n".repeat(5_000) // 140,000 characters
+        assertSides(223f, 98f, 83f, page + "Dimensions du produit : 223 x 98 x 83 cm")
+        assertSides(223f, 98f, 83f, "Dimensions du produit : 223 x 98 x 83 cm\n" + page + page)
+    }
+
+    @Test
+    fun `where the reading stops, a run is left out, never read short`() {
+        val lines = "Lorem ipsum dolor sit amet.\n".repeat(7_000) // 196,000 characters
+        fun upTo98(before: String) = before + "a".repeat(MAX_SIZE_TEXT_LENGTH - before.length - "223 x 98".length - 1) + " "
+        // The limit falls right after "98": the line is left out whole, not read as 223 x 98.
+        assertNull(cm(upTo98(lines) + "223 x 98 x 83 cm"))
+        // Without a line break, the run the limit falls in is not read either.
+        val flat = "lorem ".repeat(30_000)
+        assertNull(cm(upTo98(flat) + "223 x 98 x 83 cm"))
+        assertNull(cm(upTo98(flat) + "223 x 98  x 83 cm"))
+        assertNull(cm(upTo98(flat) + " 223 x 98 x 83 cm"))
+    }
+
+    // --- Digits of other scripts -------------------------------------------------------------
+
+    @Test
+    fun `full-width and other scripts' digits are read like plain ones`() {
+        assertSides(120f, 60f, 75f, "１２０ x ６０ x ７５ cm")
+        assertSides(120f, 60f, 75f, "サイズ：１２０×６０×７５ｃｍ")
+        assertSides(120f, 60f, 75f, "１２０ｘ６０ｘ７５ｃｍ")
+        assertSides(120.5f, 60f, 75f, "１２０．５ x ６０ x ７５ cm")
+        assertSides(120f, 60f, 75f, "١٢٠ x ٦٠ x ٧٥ cm")
+        assertSides(120f, 60f, 75f, "۱۲۰ × ۶۰ × ۷۵ cm")
+        assertSides(120f, 60f, 75f, "१२० x ६० x ७५ cm")
+        assertSides(120f, 60f, 75f, "Ｗ１２０ × Ｄ６０ × Ｈ７５ cm")
+        assertSides(120f, 60f, 75f, "１.２００ × ６００ × ７５０ mm")
+    }
+
+    @Test
+    fun `a superscript is not a digit`() {
+        assertNull(cm("Tapis 12m²"))
+        assertNull(cm("Volume 2 m³, surface 12 m²"))
+        // A fraction or metres-and-centimetres written in another script read the same.
+        assertSides(35.5f * 2.54f, 24f * 2.54f, 72f * 2.54f, "３５ １/２\"W x ２４\"D x ７２\"H")
+        assertSides(180f, 90f, 75f, "１ｍ８０ x ９０ｃｍ x ７５ｃｍ")
+    }
+
+    // --- Listings as they are written ----------------------------------------------------------
+
+    @Test
+    fun `listings as the big sites write them`() {
+        // IKEA
+        assertSides(228f, 95f, 83f, "Largeur: 228 cm\nProfondeur: 95 cm\nHauteur: 83 cm")
+        assertSides(89.75f * 2.54f, 37.375f * 2.54f, 32.625f * 2.54f, "Width: 89 3/4 \" Depth: 37 3/8 \" Height: 32 5/8 \"")
+        // Amazon
+        assertSides(200f, 90f, 75f, "Produktabmessungen ‎90T x 200B x 75H cm")
+        assertSides(47.2f * 2.54f, 23.6f * 2.54f, 29.5f * 2.54f, "Item Dimensions LxWxH: 47.2 x 23.6 x 29.5 inches")
+        // Leboncoin
+        assertSides(180f, 90f, 75f, "Table en chêne L 180 x l 90 x H 75 cm, à venir chercher sur place")
+        assertSides(240f, 160f, 85f, "Canapé d'angle, dimensions : longueur 2m40 profondeur 1m60 hauteur 85 cm")
+        // Kleinanzeigen
+        assertSides(220f, 95f, 85f, "Sofa BxTxH 220x95x85 cm, Nichtraucherhaushalt")
+        assertSides(180f, 40f, 200f, "Regal B 180 cm, T 40 cm, H 200 cm, nur Abholung")
     }
 }

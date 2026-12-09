@@ -2,10 +2,19 @@ import Foundation
 
 private enum Role: Int { case width, depth, height, length }
 private enum Token: Equatable {
-  case num(Float)
+  /// The second value: what "1.200" or "1,200" is worth if its unit turns out to be millimetres.
+  case num(Float, Float?)
   case per(Float)
   case label(Role, Bool)
   case times, other
+}
+private let cmPerMm: Float = 0.1
+
+/// A number in centimetres once its unit is known. "1.200" is 1.2 in metres and twelve hundred in
+/// millimetres, where nobody writes thousandths: the unit of a run often comes after its last
+/// number ("1.200 x 600 x 750 mm"), so the mark is read here and not with the digits.
+private func inCm(_ value: Float, _ thousands: Float?, _ cmPer: Float) -> Float {
+  (cmPer == cmPerMm ? thousands ?? value : value) * cmPer
 }
 private let units: [String: Float] = [
   "cm": 1,
@@ -18,13 +27,13 @@ private let units: [String: Float] = [
   "centimetri": 1,
   "centimetro": 1,
   "centimetros": 1,
-  "mm": 0.1,
-  "millimetre": 0.1,
-  "millimetres": 0.1,
-  "millimeter": 0.1,
-  "millimeters": 0.1,
-  "millimetri": 0.1,
-  "milimetros": 0.1,
+  "mm": cmPerMm,
+  "millimetre": cmPerMm,
+  "millimetres": cmPerMm,
+  "millimeter": cmPerMm,
+  "millimeters": cmPerMm,
+  "millimetri": cmPerMm,
+  "milimetros": cmPerMm,
   "m": 100,
   "metre": 100,
   "metres": 100,
@@ -107,8 +116,28 @@ extension TextSizes {
       heightCm: heightCm ?? dims.heightCm)
   }
 }
+/// How much of a text is read, in UTF-16 units as on Android: a whole product page and more.
+public let maxSizeTextLength = 200_000
+
+/// The part of `text` that is read: whole lines, so that no run of sizes is cut in two. A text
+/// that long without a line break is cut at a space, and whatever run the cut falls in is left
+/// dangling on a "x": it is not read, rather than read short.
+private func bounded(_ text: String) -> String {
+  guard text.utf16.count > maxSizeTextLength else { return text }
+  var head = Array(text.utf16.prefix(maxSizeTextLength))
+  if let line = head.lastIndex(of: 0x0A), line > 0 {
+    head.removeSubrange(line...)
+  } else {
+    if let space = head.lastIndex(of: 0x20), space > 0 { head.removeSubrange(space...) }
+    head.append(contentsOf: " x".utf16)
+  }
+  return String(decoding: head, as: UTF16.self)
+}
+/// A side outside `Dimensions.minCm...maxCm` is left out and the others stand: a rug is
+/// "160 x 230 x 0,5 cm". A side of a run of three that cannot be read at all gives nothing: the
+/// two others would sit beside a third left from the object before.
 public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSizes? {
-  guard let tokens = tokenize(text) else { return nil }
+  guard let tokens = tokenize(bounded(text)) else { return nil }
   let runs = chains(tokens)
   let order = orderHint(tokens)
   var sides: [Float?] = [nil, nil, nil]
@@ -116,10 +145,15 @@ public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSize
     if validLengths([cm]) && sides[role.rawValue] == nil { sides[role.rawValue] = cm }
   }
   if let three = runs.first(where: { $0.count == 3 }) {
-    for (role, item) in assign(three, order) { put(role, item.cm(three, defaultUnit)) }
+    for (role, item) in assign(three, order) {
+      let cm = item.cm(three, defaultUnit)
+      // Not a number ("1/0"), or a mark that gives no size as a decimal one or as thousands.
+      if !cm.isFinite || (item.thousands != nil && !validLengths([cm])) { return nil }
+      put(role, cm)
+    }
   } else {
     for (role, measure) in named(tokens) {
-      put(role, measure.value * (measure.cmPer ?? defaultUnit.toCm(1)))
+      put(role, inCm(measure.value, measure.thousands, measure.cmPer ?? defaultUnit.toCm(1)))
     }
     if let two = runs.first(where: { $0.count == 2 }) {
       for (role, item) in assign(two, order) { put(role, item.cm(two, defaultUnit)) }
@@ -128,36 +162,82 @@ public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSize
   let found = TextSizes(widthCm: sides[0], depthCm: sides[1], heightCm: sides[2])
   return found.count > 0 ? found : nil
 }
-private func match(_ pattern: String, _ chars: [Character], _ start: Int) -> [String]? {
-  let s = String(chars.dropFirst(start))
-  let regex = try! NSRegularExpression(pattern: pattern)
+private let mixedFraction = try! NSRegularExpression(pattern: #"([0-9]+) ([0-9]+)/([0-9]+)"#)
+private let fraction = try! NSRegularExpression(pattern: #"([0-9]+)/([0-9]+)"#)
+private let spacedThousands = try! NSRegularExpression(
+  pattern: #"([0-9]{1,3}) ([0-9]{3})(?![0-9.,/])"#)
+private let metresCm = try! NSRegularExpression(pattern: #"m([0-9]{1,2})(?![0-9.,])"#)
+
+/// The groups of `regex` at `start`, or nil. Only the next characters are looked at, more than
+/// any number is long, so that a long text is not copied once for each of its numbers.
+private func match(_ regex: NSRegularExpression, _ chars: [Character], _ start: Int) -> [String]? {
+  let s = String(chars[start..<min(chars.count, start + 64)])
   guard let m = regex.firstMatch(in: s, options: .anchored, range: NSRange(s.startIndex..., in: s))
   else { return nil }
   return (0..<m.numberOfRanges).map { Range(m.range(at: $0), in: s).map { String(s[$0]) } ?? "" }
 }
-private func number(_ s: [Character], _ start: Int) -> (Float, Int) {
-  if let m = match(#"(\d+) (\d+)/(\d+)"#, s, start) {
-    return (Float(m[1])! + Float(m[2])! / Float(m[3])!, start + m[0].count)
+private func number(_ s: [Character], _ start: Int) -> (Float, Float?, Int) {
+  if let m = match(mixedFraction, s, start) {
+    return (Float(m[1])! + Float(m[2])! / Float(m[3])!, nil, start + m[0].count)
   }
-  if let m = match(#"(\d+)/(\d+)"#, s, start) {
-    return (Float(m[1])! / Float(m[2])!, start + m[0].count)
+  if let m = match(fraction, s, start) {
+    return (Float(m[1])! / Float(m[2])!, nil, start + m[0].count)
   }
-  if let m = match(#"(\d{1,3}) (\d{3})(?![\d.,/])"#, s, start) {
-    return (Float(m[1] + m[2])!, start + m[0].count)
-  }
-  if let m = match(#"(\d{1,3})[.,](\d{3}) ?mm\b"#, s, start) {
-    return (Float(m[1] + m[2])!, start + m[1].count + 4)
+  if let m = match(spacedThousands, s, start) {
+    return (Float(m[1] + m[2])!, nil, start + m[0].count)
   }
   var j = start
-  while j < s.count && s[j].isNumber { j += 1 }
-  if j + 1 < s.count && (s[j] == "," || s[j] == ".") && s[j + 1].isNumber {
+  while j < s.count && s[j].isPlainDigit { j += 1 }
+  let whole = j - start
+  var decimals = 0
+  if j + 1 < s.count && (s[j] == "," || s[j] == ".") && s[j + 1].isPlainDigit {
     j += 1
-    while j < s.count && s[j].isNumber { j += 1 }
+    while j < s.count && s[j].isPlainDigit {
+      j += 1
+      decimals += 1
+    }
   }
-  return (Float(String(s[start..<j]).replacingOccurrences(of: ",", with: ".")) ?? .nan, j)
+  let value = Float(String(s[start..<j]).replacingOccurrences(of: ",", with: ".")) ?? .nan
+  // "1.200" or "1,200": one to three digits, a mark, three digits. Not "0.750".
+  var thousands: Float?
+  if (1...3).contains(whole) && decimals == 3 && s[start] != "0" {
+    thousands = Float(String(s[start..<(start + whole)] + s[(j - 3)..<j]))
+  }
+  return (value, thousands, j)
+}
+/// Digits of any script and full-width forms as their plain ones: "１２０ｘ６０ｃｍ" and "١٢٠" read
+/// like "120x60cm" and "120". Not a compatibility normalisation of the whole text: the "²" of
+/// "12m²" is not a digit.
+private func plainForms(_ text: String) -> String {
+  var out = String.UnicodeScalarView()
+  for u in text.unicodeScalars {
+    let v = u.value
+    if v < 0x80 {
+      out.append(u)
+    } else if u.properties.generalCategory == .decimalNumber,
+      let n = u.properties.numericValue, (0...9).contains(n)
+    {
+      out.append(Unicode.Scalar(UInt8(0x30 + Int(n))))
+    } else if (0xFF01...0xFF5E).contains(v), let plain = Unicode.Scalar(v - 0xFEE0) {
+      out.append(plain)  // full-width letters and signs
+    } else if v == 0x3000 {
+      out.append(" ")  // ideographic space
+    } else if v == 0x066B {
+      out.append(".")  // Arabic decimal mark
+    } else if v == 0x066C {
+      out.append(",")  // Arabic thousands mark
+    } else {
+      out.append(u)
+    }
+  }
+  return String(out)
+}
+extension Character {
+  /// Only these are digits past `plainForms`: what `Float` reads.
+  fileprivate var isPlainDigit: Bool { isASCII && isNumber }
 }
 private func tokenize(_ text: String) -> [Token]? {
-  var s = text.decomposedStringWithCanonicalMapping.replacingOccurrences(
+  var s = plainForms(text).decomposedStringWithCanonicalMapping.replacingOccurrences(
     of: #"\p{Mn}+"#, with: "", options: .regularExpression
   ).lowercased()
   for c in ["×", "✕", "✖", "*"] { s = s.replacingOccurrences(of: c, with: "x") }
@@ -168,14 +248,14 @@ private func tokenize(_ text: String) -> [Token]? {
   var i = 0
   while i < chars.count {
     let c = chars[i]
-    if c.isNumber {
-      let (value, end) = number(chars, i)
-      out.append(.num(value))
-      if let metres = match(#"m(\d{1,2})(?![\d.,])"#, chars, end),
-        !String(chars.dropFirst(end)).hasPrefix("mm")
+    if c.isPlainDigit {
+      let (value, thousands, end) = number(chars, i)
+      out.append(.num(value, thousands))
+      if !(end + 1 < chars.count && chars[end] == "m" && chars[end + 1] == "m"),
+        let metres = match(metresCm, chars, end)
       {
         let cmPart = Float(metres[1])! * (metres[1].count == 1 ? 10 : 1)
-        out[out.count - 1] = .num(value + cmPart / 100)
+        out[out.count - 1] = .num(value + cmPart / 100, nil)
         out.append(.per(100))
         i = end + metres[0].count
       } else {
@@ -184,7 +264,7 @@ private func tokenize(_ text: String) -> [Token]? {
     } else if c.isLetter {
       var j = i
       while j < chars.count && chars[j].isLetter { j += 1 }
-      word(String(chars[i..<j]), j < chars.count && chars[j].isNumber, &out)
+      word(String(chars[i..<j]), j < chars.count && chars[j].isPlainDigit, &out)
       i = j
     } else if ["'", "’", "′"].contains(c) {
       out.append(.per(30.48))
@@ -199,22 +279,27 @@ private func tokenize(_ text: String) -> [Token]? {
       i += 1
     }
   }
-  // Fold a compound before either chains or named sides can start at the inch part.
+  // Fold a compound before either chains or named sides can start at the inch part. Into a new
+  // array, read once: taking tokens out of the middle of an array costs its length each time.
+  var folded: [Token] = []
+  folded.reserveCapacity(out.count)
   var k = 0
-  while k + 2 < out.count {
-    if case .num(let feet) = out[k], out[k + 1] == .per(30.48) {
+  while k < out.count {
+    if case .num(let feet, _) = out[k], token(out, k + 1) == .per(30.48) {
       var next = k + 2
       while token(out, next) == .other { next += 1 }
-      if case .num(let inches)? = token(out, next) {
+      if case .num(let inches, _)? = token(out, next) {
         guard next == k + 2, inches.isFinite, token(out, next + 1) == .per(LengthUnit.cmPerInch)
         else { return nil }
-        out[k] = .num(feet * 12 + inches)
-        out.removeSubrange((k + 1)...(k + 2))
+        folded.append(.num(feet * 12 + inches, nil))
+        k += 3  // the feet, their mark and the inches; the inch mark stays as the unit
+        continue
       }
     }
+    folded.append(out[k])
     k += 1
   }
-  return out
+  return folded
 }
 private func word(_ w: String, _ followedByDigit: Bool, _ out: inout [Token]) {
   if followedByDigit && w.count > 1 && w.hasSuffix("x") {
@@ -248,10 +333,13 @@ private func word(_ w: String, _ followedByDigit: Bool, _ out: inout [Token]) {
 }
 private struct Item {
   let value: Float
+  let thousands: Float?
   var cmPer: Float?
   var role: Role?
+  /// In the unit written on it, else the one the run ends with, else the app's.
   func cm(_ chain: [Item], _ unit: LengthUnit) -> Float {
-    value * (cmPer ?? chain.last(where: { $0.cmPer != nil })?.cmPer ?? unit.toCm(1))
+    inCm(
+      value, thousands, cmPer ?? chain.last(where: { $0.cmPer != nil })?.cmPer ?? unit.toCm(1))
   }
 }
 private func token(_ tokens: [Token], _ index: Int) -> Token? {
@@ -265,7 +353,7 @@ private func item(_ tokens: [Token], _ start: Int) -> (Item, Int)? {
     role = r
     k += 1
   }
-  guard case .num(let num)? = token(tokens, k) else { return nil }
+  guard case .num(let num, let thousands)? = token(tokens, k) else { return nil }
   k += 1
   if case .per(let v)? = token(tokens, k) {
     cmPer = v
@@ -279,16 +367,20 @@ private func item(_ tokens: [Token], _ start: Int) -> (Item, Int)? {
       k += 1
     }
   }
-  return (Item(value: num, cmPer: cmPer, role: role), k)
+  return (Item(value: num, thousands: thousands, cmPer: cmPer, role: role), k)
 }
 private func chains(_ tokens: [Token]) -> [[Item]] {
   var found: [[Item]] = []
   var i = 0
+  var stripped = -1  // where a run is read again without its leading side letter
+  var resumed = -1  // where a run is read again from its first size with a side on it
   while i < tokens.count {
     var chain: [Item] = []
+    var starts: [Int] = []
     var j = i
     while let (m, next) = item(tokens, j) {
       chain.append(m)
+      starts.append(j)
       if token(tokens, next) == .times {
         j = next + 1
       } else {
@@ -298,12 +390,32 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
     }
     let bare =
       chain.allSatisfy { $0.cmPer == nil && $0.role == nil } && chain.contains { $0.value < 10 }
-    let complete = token(tokens, i - 1) != .times && token(tokens, j - 1) != .times
-    if (2...3).contains(chain.count) && !bare && complete {
-      found.append(chain)
+    let complete =
+      (i == resumed || token(tokens, i - 1) != .times) && token(tokens, j - 1) != .times
+    // A run is never read again from each of its numbers: four numbers are not a triplet, and
+    // the time stays linear however long the run. A run that is not taken is read once more,
+    // either without the side letter in front of it, which may be the end of a written order
+    // ("H x B x T: 83 x …"), or from its first size with a side on it, when all before are plain
+    // numbers: a count, as in "4 x B 45 x T 52 x H 90 cm".
+    let taken = (2...3).contains(chain.count) && !bare && complete
+    if taken { found.append(chain) }
+    var startsWithLabel = false
+    if case .label = tokens[i] { startsWithLabel = true }
+    let sided = chain.firstIndex { $0.role != nil } ?? 0
+    if taken {
       i = j
-    } else {
+    } else if chain.count < 2 {
       i += 1
+    } else if i == resumed || i == stripped {
+      i = j
+    } else if startsWithLabel {
+      i += 1
+      stripped = i
+    } else if sided > 0 && chain[..<sided].allSatisfy({ $0.cmPer == nil }) {
+      i = starts[sided]
+      resumed = i
+    } else {
+      i = j
     }
   }
   return found
@@ -350,26 +462,28 @@ private func assign(_ chain: [Item], _ order: [Role]?) -> [(Role, Item)] {
 }
 private struct Measure {
   let value: Float
+  let thousands: Float?
   let cmPer: Float?
 }
 private func named(_ tokens: [Token]) -> [(Role, Measure)] {
   var raw: [(Role, Measure)] = []
   for k in tokens.indices {
     if case .label(let role, let letter) = tokens[k] {
-      guard case .num(let num)? = token(tokens, k + 1), token(tokens, k + 2) != .times else {
-        continue
-      }
+      guard case .num(let num, let thousands)? = token(tokens, k + 1),
+        token(tokens, k + 2) != .times
+      else { continue }
       var unit: Float?
       if case .per(let v)? = token(tokens, k + 2) { unit = v }
       if unit == nil && !letter { continue }
-      raw.append((role, Measure(value: num, cmPer: unit)))
+      raw.append((role, Measure(value: num, thousands: thousands, cmPer: unit)))
       continue
     }
-    guard case .num(let num) = tokens[k], case .per(let unit)? = token(tokens, k + 1),
+    guard case .num(let num, let thousands) = tokens[k],
+      case .per(let unit)? = token(tokens, k + 1),
       case .label(let role, false)? = token(tokens, k + 2)
     else { continue }
     if case .num? = token(tokens, k + 3) { continue }
-    raw.append((role, Measure(value: num, cmPer: unit)))
+    raw.append((role, Measure(value: num, thousands: thousands, cmPer: unit)))
   }
   return zip(resolve(raw.map { $0.0 }, repeatsDrop: true), raw.map(\.1)).compactMap { role, m in
     role.map { ($0, m) }

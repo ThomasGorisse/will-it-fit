@@ -119,4 +119,143 @@ final class SizeTextTest: XCTestCase {
     assertSides(120.5, nil, nil, "Largeur : 1.205 m")
   }
 
+  // Kotlin: a thousands mark is read as one once the run is known to be in millimetres
+  func testAThousandsMarkIsReadAsOneOnceTheRunIsKnownToBeInMillimetres() {
+    assertSides(120, 60, 75, "1.200 × 600 × 750 mm")
+    assertSides(120, 60, 75, "Maße: 1.200 x 600 x 750 mm")
+    assertSides(120, 60, 75, "1,200 x 600 x 750 mm")
+    assertSides(180, 40, 200, "Abmessungen (B x T x H): 1.800 x 400 x 2.000 mm")
+    assertSides(160, 90, 75, "Esstisch LxBxH 1.600 x 900 x 750 mm")
+    assertSides(120, 60, nil, "Tischplatte 1.200 x 600 mm")
+    assertSides(120, 60, 210, "Schrank, Maße: B 1.200 mm x T 600 mm x H 2.100 mm")
+    assertSides(120, 60, 75, "1.200mm x 600mm x 750mm")
+    assertSides(200, 90, 75, "Länge 2.000 mm, Breite 900 mm, Höhe 750 mm")
+    assertSides(60, 56, 202, "600x560x2020 mm")
+  }
+
+  // Kotlin: the same mark stays a decimal one in metres, centimetres and inches
+  func testTheSameMarkStaysADecimalOneInMetresCentimetresAndInches() {
+    assertSides(200, 160, 45, "2.000 x 1.600 x 0.450 m")
+    assertSides(120.5, 98, 83, "1.205 x 0.98 x 0.83 m")
+    assertSides(120.5, 60.25, 75, "120.500 x 60.250 x 75.000 cm")
+    assertSides(47.25 * 2.54, 23.625 * 2.54, 29.5 * 2.54, "47.250\" x 23.625\" x 29.500\"")
+    assertSides(223, 98, 83, "2,230 x 0,980 x 0,830 m")
+  }
+
+  // Kotlin: a side too thin or too long to be one is left out, the others stand
+  func testASideTooThinOrTooLongToBeOneIsLeftOutTheOthersStand() {
+    assertSides(160, 230, nil, "Tapis 160 x 230 x 0,5 cm")
+    assertSides(120, 60, nil, "Plateau en verre : 120 × 60 × 0,5 cm")
+    assertSides(60, 90, nil, "Miroir 600 x 900 x 4 mm")
+    assertSides(nil, 60, 75, "0,5 x 60 x 75 cm")
+    assertSides(nil, 60, 75, "12000 x 600 x 750 mm")
+  }
+
+  // Kotlin: a side that cannot be read gives nothing rather than two sides beside an old one
+  func testASideThatCannotBeReadGivesNothingRatherThanTwoSidesBesideAnOldOne() {
+    XCTAssertNil(sizesFromText("1/0 x 60 x 75 cm", .cm))
+    XCTAssertNil(sizesFromText("0/0 x 60 x 75 cm", .cm))
+    XCTAssertNil(sizesFromText("12.000 x 600 x 750 mm", .cm))
+  }
+
+  // Kotlin: listings as the big sites write them
+  func testListingsAsTheBigSitesWriteThem() {
+    assertSides(228, 95, 83, "Largeur: 228 cm\nProfondeur: 95 cm\nHauteur: 83 cm")
+    assertSides(
+      89.75 * 2.54, 37.375 * 2.54, 32.625 * 2.54,
+      "Width: 89 3/4 \" Depth: 37 3/8 \" Height: 32 5/8 \"")
+    assertSides(200, 90, 75, "Produktabmessungen \u{200e}90T x 200B x 75H cm")
+    assertSides(
+      47.2 * 2.54, 23.6 * 2.54, 29.5 * 2.54, "Item Dimensions LxWxH: 47.2 x 23.6 x 29.5 inches")
+    assertSides(
+      180, 90, 75, "Table en chêne L 180 x l 90 x H 75 cm, à venir chercher sur place")
+    assertSides(
+      240, 160, 85, "Canapé d'angle, dimensions : longueur 2m40 profondeur 1m60 hauteur 85 cm")
+    assertSides(220, 95, 85, "Sofa BxTxH 220x95x85 cm, Nichtraucherhaushalt")
+    assertSides(180, 40, 200, "Regal B 180 cm, T 40 cm, H 200 cm, nur Abholung")
+  }
+
+  /// The fastest of a few readings, in seconds.
+  private func fastest(_ text: String) -> TimeInterval {
+    (1...3).map { _ -> TimeInterval in
+      let start = Date()
+      _ = sizesFromText(text, .cm)
+      return Date().timeIntervalSince(start)
+    }.min()!
+  }
+
+  // Kotlin: four times the text takes four times as long to read, not sixteen
+  func testFourTimesTheTextTakesFourTimesAsLongToReadNotSixteen() {
+    for piece in ["12 x ", "3'6\" ", "L 12 x ", "1.200 mm x "] {
+      let count = maxSizeTextLength / piece.utf16.count
+      let long = String(repeating: piece, count: count)
+      let short = String(repeating: piece, count: count / 4)
+      _ = fastest(short)
+      let shortTime = fastest(short)
+      let longTime = fastest(long)
+      XCTAssertLessThanOrEqual(
+        longTime, 8 * shortTime + 0.05, "\(piece): \(shortTime) s, then \(longTime) s")
+    }
+  }
+
+  // Kotlin: four sizes with a side each are not a triplet made of the last three
+  func testFourSizesWithASideEachAreNotATripletMadeOfTheLastThree() {
+    assertSides(nil, 40, nil, "L 120 x l 60 x H 75 x P 40 cm")
+  }
+
+  // Kotlin: four plain numbers in a run give nothing, as before
+  func testFourPlainNumbersInARunGiveNothingAsBefore() {
+    XCTAssertNil(sizesFromText("120 x 60 x 75 x 40 cm", .cm))
+  }
+
+  // Kotlin: a count before the sizes is not one of them
+  func testACountBeforeTheSizesIsNotOneOfThem() {
+    assertSides(45, 52, 90, "Stühle 4 x B 45 x T 52 x H 90 cm")
+    assertSides(45, 52, 90, "4 x H 90 x B 45 x T 52 cm")
+    assertSides(45, 52, 90, "2 Stück, 2 x 45B x 52T x 90H cm")
+  }
+
+  // Kotlin: a whole page selected still gives its sizes
+  func testAWholePageSelectedStillGivesItsSizes() {
+    let page = String(repeating: "Lorem ipsum dolor sit amet.\n", count: 5_000)
+    assertSides(223, 98, 83, page + "Dimensions du produit : 223 x 98 x 83 cm")
+    assertSides(223, 98, 83, "Dimensions du produit : 223 x 98 x 83 cm\n" + page + page)
+  }
+
+  // Kotlin: where the reading stops, a run is left out, never read short
+  func testWhereTheReadingStopsARunIsLeftOutNeverReadShort() {
+    let lines = String(repeating: "Lorem ipsum dolor sit amet.\n", count: 7_000)
+    func upTo98(_ before: String) -> String {
+      let pad = maxSizeTextLength - before.utf16.count - "223 x 98".utf16.count - 1
+      return before + String(repeating: "a", count: pad) + " "
+    }
+    XCTAssertNil(sizesFromText(upTo98(lines) + "223 x 98 x 83 cm", .cm))
+    let flat = String(repeating: "lorem ", count: 30_000)
+    XCTAssertNil(sizesFromText(upTo98(flat) + "223 x 98 x 83 cm", .cm))
+    XCTAssertNil(sizesFromText(upTo98(flat) + "223 x 98  x 83 cm", .cm))
+    XCTAssertNil(sizesFromText(upTo98(flat) + " 223 x 98 x 83 cm", .cm))
+  }
+
+  // Kotlin: full-width and other scripts' digits are read like plain ones
+  func testFullWidthAndOtherScriptsDigitsAreReadLikePlainOnes() {
+    assertSides(120, 60, 75, "１２０ x ６０ x ７５ cm")
+    assertSides(120, 60, 75, "サイズ：１２０×６０×７５ｃｍ")
+    assertSides(120, 60, 75, "１２０ｘ６０ｘ７５ｃｍ")
+    assertSides(120.5, 60, 75, "１２０．５ x ６０ x ７５ cm")
+    assertSides(120, 60, 75, "١٢٠ x ٦٠ x ٧٥ cm")
+    assertSides(120, 60, 75, "۱۲۰ × ۶۰ × ۷۵ cm")
+    assertSides(120, 60, 75, "१२० x ६० x ७५ cm")
+    assertSides(120, 60, 75, "Ｗ１２０ × Ｄ６０ × Ｈ７５ cm")
+    assertSides(120, 60, 75, "１.２００ × ６００ × ７５０ mm")
+  }
+
+  // Kotlin: a superscript is not a digit
+  func testASuperscriptIsNotADigit() {
+    XCTAssertNil(sizesFromText("Tapis 12m²", .cm))
+    XCTAssertNil(sizesFromText("Volume 2 m³, surface 12 m²", .cm))
+    // Never a crash on a fraction or a metres-and-centimetres written in another script.
+    assertSides(35.5 * 2.54, 24 * 2.54, 72 * 2.54, "３５ １/２\"W x ２４\"D x ７２\"H")
+    assertSides(180, 90, 75, "１ｍ８０ x ９０ｃｍ x ７５ｃｍ")
+  }
+
 }
