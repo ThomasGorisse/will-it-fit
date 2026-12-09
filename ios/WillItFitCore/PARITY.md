@@ -1,7 +1,8 @@
 # Kotlin → Swift parity
 
 The baseline is the 12 files under `app/src/main/java/com/gorisse/thomas/willitfit/fit/`
-in this worktree, with all 13 matching Kotlin test files under `app/src/test`.
+in this worktree, with all 13 matching Kotlin test files under `app/src/test`,
+plus `data/PrefsStairsTest.kt` for the saved-stairs rule.
 Each Swift test method carries the source Kotlin method name in a comment. Short
 constructors and assertion helpers are test-only; all expected values, tolerances,
 loops and permutations retain the source cases. Android code is read-only.
@@ -94,8 +95,8 @@ The per-file rows count the cases from the original parity suite and the stairs 
 | StairsCheckTest | 6 | 6 |
 | PrefsStairsTest | 6 | 6 |
 | **Ported total for these suites** | **125** | **125** |
-| SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 3 |
-| Other core test cases | — | 61 |
+| SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
+| Other core test cases (Swift-only suites, extra cases in ported files) | — | 60 |
 | **Swift core total** | — | **189** |
 | App model tests | — | 39 |
 | **Swift package total** | — | **228** |
@@ -133,8 +134,14 @@ and are ignored by Git.
 
 ## Stairs (iOS core)
 
-`checkStairs` now checks straight flights and quarter-turn landings in the Swift
-core. It accounts for pitch when checking headroom and reuses the hallway turn
-for a level carry on the landing. Invalid edits leave the last saved flight
-intact. Restoring an older record repairs each invalid dimension individually,
-so a bad step rise preserves a usable measured width. Stairs have no iOS UI yet.
+`checkStairs` ports `StairsCheck.kt`: straight flights and quarter-turn landings,
+with pitch-aware headroom and the hallway turn reused for a level carry on the
+landing. `savedStairs` ports the pure rule behind Android's saved stairs
+(`Prefs.kt`): each invalid dimension falls back to the typical value on its own,
+and the flight counts as measured only when width and headroom are valid.
+
+Only these two pieces are ported. iOS has no stairs storage: a future store must
+call `savedStairs(…, typical: .typicalFor(unit))` on every read, as Android does,
+rather than persist a `SavedStairs`, so the typical flight follows the unit.
+Stairs are still not a `Space`, and are not in shared links, Tape, My home or
+HomeVerdict; there is no iOS UI. The My home note above therefore still holds.
