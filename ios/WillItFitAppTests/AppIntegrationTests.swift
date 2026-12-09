@@ -10,6 +10,7 @@ import WillItFitAppModel
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let state = AppState(defaults: defaults)
+    state.setUnit(.cm) // The typed "85" below is in centimetres, whatever the simulator's locale.
     state.check.setCm(.hallWidth, 110)
     let original = state.check
     state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=200x30x180&hall=80x140x240")))
