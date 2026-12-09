@@ -5,6 +5,23 @@ import XCTest
 
 final class TapeTest: XCTestCase {
 
+  func testTapePlanesSurviveMergedAnchorsButRejectDifferentSurfaces() {
+    let floor = TapePlane(point: [0, 0, 0], normal: [0, 1, 0])
+    // Different anchor, translated along the floor; flipped/scaled normals are equivalent.
+    XCTAssertTrue(floor.isCoplanar(with: TapePlane(point: [2, 0, 3], normal: [0, -2, 0])))
+    XCTAssertTrue(floor.isCoplanar(with: TapePlane(point: [0, 0.01, 0], normal: [0, 1, 0])))
+    XCTAssertFalse(floor.isCoplanar(with: TapePlane(point: [0, 0.03, 0], normal: [0, 1, 0])))
+    XCTAssertFalse(floor.isCoplanar(with: TapePlane(point: [0, 0, 0], normal: [1, 0, 0])))
+    let wall = TapePlane(point: [1, 0, 0], normal: [1, 0, 0])
+    XCTAssertTrue(wall.isCoplanar(with: TapePlane(point: [1, 2, 3], normal: [-1, 0, 0])))
+    XCTAssertFalse(wall.isCoplanar(with: TapePlane(point: [1.1, 2, 3], normal: [1, 0, 0])))
+    let angle = 6 * Float.pi / 180
+    XCTAssertFalse(floor.isCoplanar(with: TapePlane(point: .zero, normal: [sin(angle), cos(angle), 0])))
+    // Non-finite points/normals must not bypass the surface guard.
+    XCTAssertFalse(floor.isCoplanar(with: TapePlane(point: [.nan, 0, 0], normal: [0, 1, 0])))
+    XCTAssertFalse(floor.isCoplanar(with: TapePlane(point: .zero, normal: .zero)))
+  }
+
   // Kotlin: lengthIsTheStraightDistanceInCentimetres
   func testLengthIsTheStraightDistanceInCentimetres() {
     eq(50, tapeCm(P(0, 0, 0), P(0.3, 0, 0.4)), 1e-3)

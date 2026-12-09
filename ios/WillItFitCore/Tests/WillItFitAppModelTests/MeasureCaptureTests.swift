@@ -5,6 +5,42 @@ import WillItFitAppModel
 final class MeasureCaptureTests: XCTestCase {
   private let sideDoor = ScannedOpening(widthCm: 80, heightCm: 200)
 
+  func testLiftEntranceOffersScanOnLidarAndTapeOnEveryDevice() {
+    let opening = MeasureField.opening(of: .lift)
+    XCTAssertEqual(opening?.width, .liftDoorWidth)
+    XCTAssertEqual(opening?.height, .liftDoorHeight)
+    XCTAssertTrue(MeasureField.offersRoomScan(.lift, lidar: true))
+    XCTAssertFalse(MeasureField.tapeOnly(.lift, lidar: true, prefersTape: false))
+    XCTAssertTrue(MeasureField.tapeOnly(.lift, lidar: true, prefersTape: true))
+    XCTAssertFalse(MeasureField.offersRoomScan(.lift, lidar: false))
+    XCTAssertTrue(MeasureField.tapeOnly(.lift, lidar: false, prefersTape: false))
+  }
+
+  func testEveryLiftTapeTargetAppliesOnlyToItsOwnField() {
+    let targets = MeasureField.tape(of: .lift)
+    XCTAssertFalse(targets.isEmpty)
+    XCTAssertEqual(targets, [.liftDoorWidth, .liftDoorHeight, .liftWidth, .liftDepth, .liftHeight])
+    for unit in LengthUnit.allCases {
+      for target in targets {
+        var check = CheckViewModel(unit: unit)
+        check.space = .lift
+        let before = check.inputs
+        check.setCm(target, 123.4)
+        XCTAssertEqual(check.inputs[target]?.cm, 123.4)
+        for field in MeasureField.allCases where field != target {
+          XCTAssertEqual(check.inputs[field], before[field], field.rawValue)
+        }
+      }
+    }
+  }
+
+  func testLiftMeasurementLinkIsOfferedByTheCheckScreenPolicy() {
+    XCTAssertTrue(MeasureField.offersMeasurement(.lift))
+    XCTAssertTrue(MeasureField.offersMeasurement(.door))
+    XCTAssertTrue(MeasureField.offersMeasurement(.hall))
+    XCTAssertFalse(MeasureField.offersMeasurement(.boot))
+  }
+
   func testAScannedDoorNeverReplacesAHallwaySize() throws {
     var check = CheckViewModel()
     check.space = .hall

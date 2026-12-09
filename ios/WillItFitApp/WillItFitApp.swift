@@ -4,11 +4,15 @@ import WillItFitCore
 import WillItFitAppModel
 
 @MainActor @Observable final class AppState {
-  var check: CheckViewModel { didSet { if !switchingUnit { home.capture(old: oldValue, new: check) } } }
+  var check: CheckViewModel { didSet { if !switchingUnit && beforeShared == nil { home.capture(old: oldValue, new: check) } } }
   private var switchingUnit = false
+  /// A shared check is a working copy, including manual/AR edits, never a saved home.
+  private var beforeShared: CheckViewModel?
   var home: HomeStore
   private let defaults: UserDefaults
-  var path: [Route] = []
+  var path: [Route] = [] {
+    didSet { if path.isEmpty { endSharedCheck() } }
+  }
   var showPass = false
   var linkError: String?
   init(defaults: UserDefaults = .standard) {
@@ -26,7 +30,7 @@ import WillItFitAppModel
     next.setUnit(unit)
     // Spaces never measured still show the typical size, which follows the unit (30 × 80 in, not
     // 30.7 × 78.7). It is not a measurement: My home keeps calling them typical.
-    for space in [Space.door, .hall, .lift] where !home.measured.contains(space) {
+    for space in [Space.door, .hall, .lift] where beforeShared == nil && !home.measured.contains(space) {
       next.followTypical(space, from: from)
     }
     switchingUnit = true
@@ -35,11 +39,28 @@ import WillItFitAppModel
     defaults.set(unit.rawValue, forKey: "lengthUnit")
   }
   func receive(_ url: URL) {
+    if let shared = SharedCheck.parse(url: url) {
+      if beforeShared == nil { beforeShared = check }
+      check.importCheck(shared)
+      linkError = nil; path = [.check]; showPass = false
+      return
+    }
     guard let item = SellerItem.parse(url: url) else {
       linkError = String(localized: "This item link is invalid. Use a Will It Fit seller link with W×D×H between 1 and 1000 cm.")
       return
     }
-    check.importItem(item); path = [.check]; showPass = false
+    endSharedCheck()
+    check.importItem(item); linkError = nil; path = [.check]; showPass = false
+  }
+  private func endSharedCheck() {
+    guard var original = beforeShared else { return }
+    let from = original.unit
+    original.setUnit(check.unit)
+    for space in [Space.door, .hall, .lift] where !home.measured.contains(space) {
+      original.followTypical(space, from: from)
+    }
+    check = original // Restore while home capture is still suppressed.
+    beforeShared = nil
   }
   func open(_ preset: Preset) {
     check.select(preset)

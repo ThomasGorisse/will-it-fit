@@ -36,6 +36,15 @@ extension SharedCheck {
     return fields.joined(separator: "&")
   }
   public func link() -> String { "\(Self.linkBase)#\(query())" }
+  /// Android shares a fragment, and also accepts a query (older links/install referrers).
+  /// Keep URL validation at the boundary, separate from the shared parameter parser.
+  public static func parse(url: URL) -> Self? {
+    guard let c = URLComponents(url: url, resolvingAgainstBaseURL: false),
+      c.scheme?.lowercased() == "https", c.host?.lowercased() == host,
+      c.user == nil, c.password == nil, c.port == nil,
+      c.path == path || c.path == String(path.dropLast()) else { return nil }
+    return parse(c.percentEncodedFragment ?? c.percentEncodedQuery)
+  }
   public static func parse(_ query: String?) -> Self? {
     guard var query, !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
       query.utf16.count <= 512

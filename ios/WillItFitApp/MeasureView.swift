@@ -171,7 +171,7 @@ struct MeasureView: View {
       }
       ForEach(Array(capture.progress.openings.enumerated()), id: \.element.id) { index, opening in
         Button("Use opening \(index + 1) · \(formatLength(opening.widthCm, state.check.unit)) × \(formatLength(opening.heightCm, state.check.unit))") {
-          // Only a door takes a scanned opening; a hallway never reaches this list.
+          // A door or lift entrance takes an opening; a hallway never reaches this list.
           if state.check.useOpening(opening) { dismiss() }
         }.buttonStyle(SecondaryAction())
       }
@@ -273,7 +273,7 @@ struct TapeCamera: UIViewRepresentable {
   final class Coordinator: NSObject, ARSessionDelegate {
     let controller: MeasurementController
     weak var view: ARView?
-    var first: (point: SIMD3<Float>, plane: UUID)?
+    var first: (point: SIMD3<Float>, plane: TapePlane)?
     var anchors: [AnchorEntity] = []
     var visible = true
     init(_ controller: MeasurementController) { self.controller = controller }
@@ -291,7 +291,10 @@ struct TapeCamera: UIViewRepresentable {
       }
       let column = hit.worldTransform.columns.3
       let point = SIMD3<Float>(column.x, column.y, column.z)
-      if let first, first.plane != plane.identifier {
+      // ARPlaneAnchor's local Y is the surface normal, also for vertical planes.
+      let normal = plane.transform.columns.1
+      let surface = TapePlane(point: point, normal: [normal.x, normal.y, normal.z])
+      if let first, !first.plane.isCoplanar(with: surface) {
         controller.message = String(localized: "Use two points on the same plane. Reset to choose a new surface."); return
       }
       if let first {
@@ -309,7 +312,7 @@ struct TapeCamera: UIViewRepresentable {
         line.orientation = simd_quatf(from: [0, 0, 1], to: simd_normalize(delta))
         view.scene.addAnchor(anchor); anchors.append(anchor)
       } else {
-        first = (point, plane.identifier)
+        first = (point, surface)
         controller.message = String(localized: "First point set. Tap the other end on the same plane.")
       }
       let anchor = AnchorEntity(world: point)

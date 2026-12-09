@@ -3157,6 +3157,47 @@
         }
       }
     },
+    "Measure the lift with AR": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurer l’ascenseur en AR"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufzug mit AR messen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir el ascensor con RA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misura l’ascensore in AR"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir o elevador com RA"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the lift with AR"
+          }
+        }
+      }
+    },
     "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles.": {
       "extractionState": "manual",
       "localizations": {
