@@ -1,6 +1,5 @@
 import XCTest
 import UIKit
-import StoreKit
 @testable import WillItFit
 import WillItFitCore
 import WillItFitAppModel

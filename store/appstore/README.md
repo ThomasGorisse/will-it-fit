@@ -3,7 +3,7 @@
 First submission, English (U.S.) and French (France). Follow
 [ASC_CHECKLIST.md](ASC_CHECKLIST.md) for the ordered Connect fields and upload command.
 Bundle `com.gorisse.thomas.willitfit`, SKU `willitfit-ios`, Utilities / Lifestyle.
-Free, all features available, no purchases while `Premium.on = false`.
+Free, all features available, no purchases.
 
 The first App Store version is **3.2.0**, already deliberately aligned with Android
 in PR #76 (`537fd5e`), not reset to 1.0. `CURRENT_PROJECT_VERSION` defaults to 3;
@@ -25,7 +25,7 @@ in PR #76 (`537fd5e`), not reset to 1.0. `CURRENT_PROJECT_VERSION` defaults to 3
 Run `python3 store/appstore/check.py` from the repository root. It checks every field,
 Unicode normalization, comma-separated keywords without spaces or name-word repeats,
 and source bundle compliance (camera en/fr, encryption, privacy, iPad, optional AR,
-unchanged opaque 1024 icon, Pass off). A single terminal LF is excluded from pasted text.
+unchanged opaque 1024 icon). A single terminal LF is excluded from pasted text.
 
 CI's **App Store screenshots** job publishes `appstore-screenshots` with five native,
 unscaled light-theme PNGs per device/locale, status bar 9:41:

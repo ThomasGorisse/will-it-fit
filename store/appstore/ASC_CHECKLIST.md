@@ -106,7 +106,7 @@ web browser or shared location. These answers describe this iOS binary, not Andr
 - Add price: base country **France**, price **0.00 (Free)**, starting **today**, no end date.
 - App availability: **All Countries or Regions**; enable future territories if offered.
 - Distribution method: **Public — discoverable by anyone on the App Store**.
-- In-App Purchases: **none to add**. `Premium.on` is false; all features are free.
+- In-App Purchases: **none to add**. All features are free.
 - If agreements or EU trader compliance blocks availability: complete the account
   banner with `<Thomas: legal business/trader identity, address, verified phone and email>`.
   These are account declarations; no address or trader answer is invented here.

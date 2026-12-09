@@ -41,7 +41,6 @@ import WillItFitAppModel
   var path: [Route] = [] {
     didSet { if path.isEmpty { endSharedCheck() } }
   }
-  var showPass = false
   var linkError: String?
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
@@ -72,7 +71,7 @@ import WillItFitAppModel
     if let shared = SharedCheck.parse(url: url) {
       beginSharedCheck(space: shared.space)
       check.importCheck(shared)
-      linkError = nil; path = [.check]; showPass = false
+      linkError = nil; path = [.check]
       return
     }
     guard let item = SellerItem.parse(url: url) else {
@@ -80,7 +79,7 @@ import WillItFitAppModel
       return
     }
     beginSharedCheck(space: nil)
-    check.importItem(item); linkError = nil; path = [.check]; showPass = false
+    check.importItem(item); linkError = nil; path = [.check]
   }
   private func beginSharedCheck(space: Space?) {
     if beforeShared == nil { beforeShared = check }
@@ -114,16 +113,10 @@ enum Route: Hashable { case check, measure, place, settings, myHome }
 
 @main struct WillItFitApp: App {
   @State private var state = AppState()
-  @State private var pass = PassStore(observeTransactions: Premium.on)
-  @Environment(\.scenePhase) private var scenePhase
   var body: some Scene {
     WindowGroup {
-      RootView().environment(state).environment(pass)
+      RootView().environment(state)
         .tint(Ink.foreground)
-        .task { if Premium.on { await pass.load() } }
-        .onChange(of: scenePhase) { _, phase in
-          if phase == .active, Premium.on { Task { await pass.refresh() } }
-        }
         .onOpenURL { state.receive($0) }
         #if DEBUG
         .onAppear { Demo.apply(state) }
@@ -151,7 +144,6 @@ struct RootView: View {
           }
         }
     }
-    .sheet(isPresented: $state.showPass) { PassView() }
     .alert("Couldn’t open item", isPresented: Binding(get: { state.linkError != nil }, set: { if !$0 { state.linkError = nil } })) {
       Button("OK") { state.linkError = nil }
     } message: { Text(state.linkError ?? "") }

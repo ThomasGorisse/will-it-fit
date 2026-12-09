@@ -53,19 +53,15 @@ compiled camera localizations, privacy resources and optional AR installation.
   RoomPlan hall intake fills entrance width and clear height only, leaving the turn
   width for separate measurement. Backgrounding and view removal stop camera sessions.
   Simulator Measure shows a real-camera/LiDAR requirement and manual-entry route.
-- `PassStore.swift`, `MoveAndBuy.storekit`: verified StoreKit 2 purchase history,
-  transaction updates, restore, pending/cancel/error states, revocation handling.
 - `WillItFitCore/Sources/WillItFitAppModel`: Foundation-only check/view-model,
-  validation, canonical cm storage, unit formatting and entitlement/gating policy.
+  validation, canonical cm storage and unit formatting.
 - `WillItFitCore/Sources/WillItFitCore/SellerItem.swift`: seller parser and export.
   The existing Sprint 1 fit engine is otherwise unchanged; see `WillItFitCore/PARITY.md`.
 - `WillItFitApp/Assets.xcassets`: supplied 1024 × 1024 opaque single-size AppIcon.
 
-## Move & Buy Pass (off)
+## Free
 
-The app is free: `Premium.on = false` in `Screens.swift`, every check is open, no StoreKit
-call is made and Settings shows no Pass. The StoreKit code and its tests stay in the
-repository, unused.
+The app is free: every check is open and there is no purchase code.
 
 ## Seller links
 

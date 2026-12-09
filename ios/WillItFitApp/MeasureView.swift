@@ -71,18 +71,16 @@ struct MeasureView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var capture = MeasurementController()
   var body: some View {
-    FeatureGate(feature: state.check.space == .door ? .doorTape : .hallTape) {
-      Page {
-        Eyebrow(text: "04 / Measure the opening")
-        #if targetEnvironment(simulator)
-        Text("A camera needs a real device.").font(.largeTitle.weight(.semibold))
-        Text("AR tape needs an iPhone or iPad with a camera and ARKit. Room scanning also needs LiDAR. Enter dimensions manually on this simulator.")
-          .foregroundStyle(Ink.muted)
-        Button("Back to manual dimensions") { dismiss() }.buttonStyle(PrimaryAction())
-        #else
-        cameraContent
-        #endif
-      }
+    Page {
+      Eyebrow(text: "04 / Measure the opening")
+      #if targetEnvironment(simulator)
+      Text("A camera needs a real device.").font(.largeTitle.weight(.semibold))
+      Text("AR tape needs an iPhone or iPad with a camera and ARKit. Room scanning also needs LiDAR. Enter dimensions manually on this simulator.")
+        .foregroundStyle(Ink.muted)
+      Button("Back to manual dimensions") { dismiss() }.buttonStyle(PrimaryAction())
+      #else
+      cameraContent
+      #endif
     }
     .navigationTitle("Measure").navigationBarTitleDisplayMode(.inline)
     .task {
