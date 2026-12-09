@@ -5,6 +5,16 @@ public struct Dimensions: Codable, Equatable, Sendable {
   public var heightCm: Float
   public var source: DimensionSource
   public var presetId: String?
+  // Saved things use this wire format independently of the rebuildable home snapshot.
+  private enum CodingKeys: CodingKey { case widthCm, depthCm, heightCm, source, presetId }
+  public init(from decoder: Decoder) throws {
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(widthCm: try fields.decode(Float.self, forKey: .widthCm),
+      depthCm: try fields.decode(Float.self, forKey: .depthCm),
+      heightCm: try fields.decode(Float.self, forKey: .heightCm),
+      source: try fields.decode(DimensionSource.self, forKey: .source),
+      presetId: try fields.decodeIfPresent(String.self, forKey: .presetId))
+  }
   public init(
     widthCm: Float, depthCm: Float, heightCm: Float, source: DimensionSource = .typed,
     presetId: String? = nil

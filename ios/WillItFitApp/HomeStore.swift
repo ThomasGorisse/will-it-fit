@@ -94,7 +94,7 @@ import WillItFitAppModel
   }
 
   func refreshThings() {
-    if let sharedFile, let contents = try? sharedFile.read(), contents.home != nil { things = contents.things }
+    if let sharedFile, let contents = try? sharedFile.read(), contents.hasMigratedThings { things = contents.things }
   }
 
   @discardableResult func updateThings(_ edit: ([Thing]) -> [Thing]?) -> Bool {

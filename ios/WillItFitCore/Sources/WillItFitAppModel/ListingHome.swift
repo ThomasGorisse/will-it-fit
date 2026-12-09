@@ -39,16 +39,33 @@ public struct SharedHomeFile: Sendable {
   }
 
   public struct Contents: Codable, Equatable {
+    private let formatVersion = 1
+    public private(set) var hasMigratedThings = false
     public private(set) var home: ListingHome?
     public var things: [Thing] = []
     // Shares can arrive before an upgraded app first opens its pre-extension list.
     fileprivate var earlyKeeps: [Thing] = []
 
+    private enum CodingKeys: CodingKey { case formatVersion, hasMigratedThings, things, earlyKeeps, home }
+    fileprivate init() {}
+
+    public init(from decoder: Decoder) throws {
+      let fields = try decoder.container(keyedBy: CodingKeys.self)
+      things = try fields.decode([Thing].self, forKey: .things)
+      earlyKeeps = try fields.decodeIfPresent([Thing].self, forKey: .earlyKeeps) ?? []
+      // The unversioned file first acquired a home key when the host migrated its list.
+      hasMigratedThings = try fields.decodeIfPresent(Bool.self, forKey: .hasMigratedThings) ?? fields.contains(.home)
+      if !fields.contains(.formatVersion) || (try? fields.decode(Int.self, forKey: .formatVersion)) == formatVersion {
+        home = try? fields.decode(ListingHome.self, forKey: .home)
+      }
+    }
+
     public mutating func publish(_ snapshot: ListingHome, legacy: [Thing]) {
-      if home == nil, !legacy.isEmpty {
+      if !hasMigratedThings, !legacy.isEmpty {
         earlyKeeps = things
         things = legacy
       }
+      hasMigratedThings = true
       home = snapshot
     }
 

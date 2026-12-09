@@ -53,4 +53,34 @@ final class SharedHomeFileTests: XCTestCase {
     XCTAssertEqual(saved.count, MyThings.max)
     XCTAssertEqual(Set(saved.map(\.name)).count, MyThings.max)
   }
+
+  func testUnreadableHomeCanBeRebuiltWithoutReimportingTheLegacyList() throws {
+    let saved = Thing(name: "Box", dims: Preset.washer.dimensions)
+    let old = Thing(name: "Removed", dims: Preset.sofa3.dimensions)
+    let encoded = try PropertyListEncoder().encode([saved])
+    let list = try PropertyListSerialization.propertyList(from: encoded, format: nil)
+    // The unversioned file, the current file with a damaged snapshot, and a future format.
+    for version in [nil, 1, 2] as [Int?] {
+      var plist: [String: Any] = ["things": list, "home": ["unit": "unknown"]]
+      if let version {
+        plist["formatVersion"] = version
+        plist["hasMigratedThings"] = true
+      }
+      if version == 2 {
+        let validHome = try PropertyListEncoder().encode(ListingHome.typical())
+        plist["home"] = try PropertyListSerialization.propertyList(from: validHome, format: nil)
+      }
+      let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0)
+      var contents = try PropertyListDecoder().decode(SharedHomeFile.Contents.self, from: data)
+      XCTAssertNil(contents.home)
+      XCTAssertEqual(contents.things, [saved])
+      contents.publish(.typical(), legacy: [old])
+      let repaired = try PropertyListEncoder().encode(contents)
+      let fields = try XCTUnwrap(PropertyListSerialization.propertyList(from: repaired, format: nil) as? [String: Any])
+      XCTAssertEqual(fields["formatVersion"] as? Int, 1)
+      let restored = try PropertyListDecoder().decode(SharedHomeFile.Contents.self, from: repaired)
+      XCTAssertEqual(restored.home, .typical())
+      XCTAssertEqual(restored.things, [saved])
+    }
+  }
 }
