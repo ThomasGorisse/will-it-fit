@@ -72,7 +72,6 @@ import com.gorisse.thomas.willitfit.fit.listingName
 import com.gorisse.thomas.willitfit.ui.ListingSheet
 import com.gorisse.thomas.willitfit.ui.ResultScreen
 import com.gorisse.thomas.willitfit.ui.SettingsScreen
-import com.gorisse.thomas.willitfit.ui.Palette2026Theme
 import com.gorisse.thomas.willitfit.ui.WillItFitTheme
 import com.gorisse.thomas.willitfit.scene.rememberDoorModel
 import java.io.File
@@ -401,15 +400,15 @@ class MainActivity : ComponentActivity() {
                                     route = Route.MEASURE
                                 },
                             )
-                            Route.AR -> Palette2026Theme { ArScreen(
+                            Route.AR -> ArScreen(
                                 dims = dims, unit = unit,
                                 onBack = { route = Route.HOME },
                                 onPhoto = { photoPath = it.path; route = Route.RESULT },
-                            ) }
+                            )
                             Route.RESULT -> photoPath?.let { File(it) }?.takeIf { it.exists() }?.let { file ->
                                 ResultScreen(file, dims, unit, onBack = { route = Route.HOME }, onRetake = { route = Route.AR })
                             } ?: LaunchedEffect(Unit) { route = Route.HOME }
-                            Route.DOOR -> key(doorRevision) { doorFields.SaveableStateProvider(doorRevision) { Palette2026Theme { DoorScreen(
+                            Route.DOOR -> key(doorRevision) { doorFields.SaveableStateProvider(doorRevision) { DoorScreen(
                                 dims = dims, door = editor.door, unit = unit, spacePrefs = spacePrefs, tapeRevision = ::tapeRevision,
                                 preparedDoor = doorModel, returningSession = returningSession, onDoor = editor::editDoor,
                                 onSharedEdit = editor::updateShared,
@@ -422,7 +421,7 @@ class MainActivity : ComponentActivity() {
                                     route = Route.MEASURE
                                 },
                                 shared = shared,
-                            ) } } }
+                            ) } }
                             Route.MEASURE -> MeasureScreen(
                                 unit = unit,
                                 targets = measureSet.targets,

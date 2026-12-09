@@ -165,10 +165,3 @@ fun WillItFitTheme(content: @Composable () -> Unit) {
     }
 }
 
-/**
- * The fit screens (door, boot, hallway, lift) and the AR overlay. They used to switch to a
- * vermilion scheme of their own over a teal app; the whole app now speaks vermilion, so this is
- * the app theme itself, kept as a name for the screens that wrap themselves in it.
- */
-@Composable
-fun Palette2026Theme(content: @Composable () -> Unit) = WillItFitTheme(content)

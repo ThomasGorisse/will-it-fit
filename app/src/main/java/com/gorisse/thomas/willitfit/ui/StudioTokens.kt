@@ -237,23 +237,23 @@ object StudioTokens {
 
     /** Dimensions exactes des composants partagés. */
     object Component {
-        // 2. Chip de mesure (« 1:1 62 × 54 cm »)
+        // Chip de mesure (« 1:1 62 × 54 cm »)
         val MeasureChipHeight: Dp = 32.dp
         val MeasureChipPaddingH: Dp = 12.dp
         val MeasureChipDotSize: Dp = 6.dp
 
-        // 3. Bouton primaire
+        // Bouton primaire
         val PrimaryButtonHeight: Dp = 52.dp
         val PrimaryButtonPaddingH: Dp = 24.dp
         val PrimaryButtonIconSize: Dp = 18.dp
 
-        // 5. Feuille modale
+        // Feuille modale
         val SheetRadius: Dp = Radius.Lg
         val SheetHandleWidth: Dp = 36.dp
         val SheetHandleHeight: Dp = 4.dp
         val SheetHandleTopMargin: Dp = 10.dp
 
-        // 6. Barre d'outils AR
+        // Barre d'outils AR
         val ArDockHeight: Dp = 60.dp
         val ArDockPadding: Dp = 6.dp
         val ArDockRadius: Dp = Radius.Lg

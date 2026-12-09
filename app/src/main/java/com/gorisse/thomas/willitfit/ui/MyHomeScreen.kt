@@ -29,12 +29,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.DoorFront
-import androidx.compose.material.icons.outlined.Elevator
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.TurnRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -77,10 +73,10 @@ import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Stairs as Staircase
-import androidx.compose.material.icons.outlined.Stairs
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Pass
 import com.gorisse.thomas.willitfit.fit.Preset
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.fit.formatMargin
@@ -176,12 +172,12 @@ fun MyHomeScreen(
             Column(Modifier.formWidth().fillMaxSize().verticalScroll(rememberScrollState())) {
                 SectionTitle(stringResource(R.string.home_my_spaces))
                 SpaceItem(
-                    Icons.Outlined.DoorFront, stringResource(R.string.space_door),
+                    Space.DOOR.icon(), stringResource(Space.DOOR.label()),
                     "${formatNumber(home.door.widthCm, unit)} × ${formatLength(home.door.heightCm, unit)}",
                     typed.door, onClick = { onSpace(0) },
                 )
                 SpaceItem(
-                    Icons.Outlined.TurnRight, stringResource(R.string.space_hall),
+                    Space.HALL.icon(), stringResource(Space.HALL.label()),
                     stringResource(
                         R.string.home_my_hall_sizes,
                         formatLength(home.hall.widthCm, unit), formatLength(home.hall.turnWidthCm, unit),
@@ -189,7 +185,7 @@ fun MyHomeScreen(
                     typed.hall, onClick = { onSpace(2) },
                 )
                 SpaceItem(
-                    Icons.Outlined.DirectionsCar, stringResource(R.string.space_boot),
+                    Space.BOOT.icon(), stringResource(Space.BOOT.label()),
                     if (typed.boot && home.missingBoot.isNotEmpty()) stringResource(home.missingBoot.first().label()) + " ?"
                     else stringResource(
                         R.string.home_my_boot_sizes,
@@ -199,7 +195,7 @@ fun MyHomeScreen(
                 )
 
                 SpaceItem(
-                    Icons.Outlined.Elevator, stringResource(R.string.space_lift),
+                    Space.LIFT.icon(), stringResource(Space.LIFT.label()),
                     if (home.lift != null && home.missingLift.isNotEmpty()) stringResource(home.missingLift.first().label()) + " ?"
                     else (home.lift ?: Lift.typicalFor(unit)).let {
                         "${formatNumber(it.cabinWidthCm, unit)} × ${formatNumber(it.cabinDepthCm, unit)} × ${formatLength(it.cabinHeightCm, unit)}"
@@ -207,7 +203,7 @@ fun MyHomeScreen(
                     home.lift != null, onClick = { onSpace(3) },
                 )
                 SpaceItem(
-                    Icons.Outlined.Stairs, stringResource(R.string.space_stairs),
+                    Space.STAIRS.icon(), stringResource(Space.STAIRS.label()),
                     (home.stairs ?: Staircase.typicalFor(unit)).let {
                         "${formatNumber(it.widthCm, unit)} × ${formatLength(it.headroomCm, unit)}"
                     }, typed.stairs, onClick = { onSpace(4) },
@@ -236,11 +232,11 @@ fun MyHomeScreen(
                 ) {
                     cards.forEach { (thing, row) ->
                         ThingCard(thing, unit, if (row == null) emptyList() else listOfNotNull(
-                            Triple(Icons.Outlined.DoorFront, stringResource(R.string.space_door), row.door),
-                            Triple(Icons.Outlined.TurnRight, stringResource(R.string.space_hall), row.hall),
-                            row.lift?.let { Triple(Icons.Outlined.Elevator, stringResource(R.string.space_lift), it) },
-                            row.stairs?.let { Triple(Icons.Outlined.Stairs, stringResource(R.string.space_stairs), it) },
-                            if (typed.boot) Triple(Icons.Outlined.DirectionsCar, stringResource(R.string.space_boot), row.boot) else null,
+                            Triple(Space.DOOR.icon(), stringResource(Space.DOOR.label()), row.door),
+                            Triple(Space.HALL.icon(), stringResource(Space.HALL.label()), row.hall),
+                            row.lift?.let { Triple(Space.LIFT.icon(), stringResource(Space.LIFT.label()), it) },
+                            row.stairs?.let { Triple(Space.STAIRS.icon(), stringResource(Space.STAIRS.label()), it) },
+                            if (typed.boot) Triple(Space.BOOT.icon(), stringResource(Space.BOOT.label()), row.boot) else null,
                         ), onClick = { onPick(thing.dims) }, onRemove = { onRemove(thing) },
                             onLongClick = { editingName = thing.name })
                     }
