@@ -32,6 +32,7 @@ struct MyHomeView: View {
       movingDayList
       addThing
     }
+    .onAppear { state.home.refreshThings() }
     .navigationTitle("My home").navigationBarTitleDisplayMode(.inline)
     .toolbar {
       if !state.home.things.isEmpty {

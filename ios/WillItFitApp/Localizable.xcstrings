@@ -1851,7 +1851,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifiez l’entrée de l’ascenseur"
+            "value": "Vérifiez l’entrée dans l’ascenseur"
           }
         },
         "de": {
@@ -1863,7 +1863,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compruebe la entrada al ascensor"
+            "value": "Comprueba la entrada al ascensor"
           }
         },
         "it": {
@@ -8913,6 +8913,129 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suas medidas"
+          }
+        }
+      }
+    },
+    "%@: goes through, %@ to spare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: goes through, %2$@ to spare"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : ça passe, %2$@ de marge"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: passt, %2$@ Spielraum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: pasa, %2$@ de margen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: passa, %2$@ di margine"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: passa, %2$@ de folga"
+          }
+        }
+      }
+    },
+    "%@: just, %@ to spare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: just, %2$@ to spare"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : de justesse, %2$@ de marge"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: knapp, %2$@ Spielraum"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: justo, %2$@ de margen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: di misura, %2$@ di margine"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: no limite, %2$@ de folga"
+          }
+        }
+      }
+    },
+    "Fits with rear seats down": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fits with rear seats down"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rentre avec les sièges arrière rabattus"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passt mit umgeklappten Rücksitzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabe con los asientos traseros abatidos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entra con i sedili posteriori abbattuti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabe com os bancos traseiros rebatidos"
           }
         }
       }

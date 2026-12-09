@@ -54,14 +54,15 @@ struct ListingSheet: View {
       }
       AnswerView(headline: headline(verdict), tone: tone(verdict)) {
         ForEach(verdict.passes, id: \.0) { space, pass in
+          let seats = pass.rearSeatsDown ? " · " + String(localized: "Fits with rear seats down") : ""
           Label {
             Text(verbatim: pass.needsEntryCheck ? String(localized: "Check the lift entrance") :
-              space.label + " " + formatSignedMargin(pass.marginCm, home.unit)
-                + (pass.rearSeatsDown ? String(localized: " · rear seats down") : ""))
+              space.label + " " + formatSignedMargin(pass.marginCm, home.unit) + seats)
           } icon: {
             let tone: VerdictTone = pass.needsEntryCheck ? .checkEntry : !pass.fits ? .fails : pass.isTight ? .tight : .fits
             Image(systemName: tone.symbol).foregroundStyle(Ink.verdict(tone))
           }.font(.subheadline).monospacedDigit()
+            .accessibilityLabel(Text(verbatim: description(space, pass) + seats))
         }
       }
       if home.typicalEntry {
@@ -79,10 +80,18 @@ struct ListingSheet: View {
 
   private func headline(_ verdict: HomeVerdict) -> String {
     if let (space, pass) = verdict.blockedAt {
-      return String(localized: "\(space.label): blocked, \(formatMargin(pass.marginCm, home.unit)) too big")
+      return description(space, pass)
     }
     if verdict.needsEntryCheck { return String(localized: "Check the lift entrance") }
     return verdict.tight ? String(localized: "It gets in, but only just") : String(localized: "It gets in")
+  }
+
+  private func description(_ space: Space, _ pass: Pass) -> String {
+    if pass.needsEntryCheck { return String(localized: "Check the lift entrance") }
+    let margin = formatMargin(pass.marginCm, home.unit)
+    if !pass.fits { return String(localized: "\(space.label): blocked, \(margin) too big") }
+    if pass.isTight { return String(localized: "\(space.label): just, \(margin) to spare") }
+    return String(localized: "\(space.label): goes through, \(margin) to spare")
   }
 
   private func tone(_ verdict: HomeVerdict) -> VerdictTone {
