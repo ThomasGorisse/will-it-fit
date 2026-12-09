@@ -102,6 +102,26 @@ public func tapeCm(_ a: TapePoint, _ b: TapePoint) -> Float {
   let dz = b.z - a.z
   return sqrt(dx * dx + dy * dy + dz * dz) * 100
 }
+
+/// A detected surface in world metres. ARKit may merge plane anchors between two taps;
+/// coplanarity depends on geometry, not the lifetime of an anchor's identifier.
+public struct TapePlane: Equatable, Sendable {
+  public let point: SIMD3<Float>
+  public let normal: SIMD3<Float>
+  public init(point: SIMD3<Float>, normal: SIMD3<Float>) {
+    self.point = point; self.normal = normal
+  }
+  /// Within 2 cm of both planes and 5 degrees of parallel (either normal direction).
+  /// Conservative tolerances for AR estimates; nearby parallel walls remain distinct.
+  public func isCoplanar(with other: Self) -> Bool {
+    func dot(_ a: SIMD3<Float>, _ b: SIMD3<Float>) -> Float { a.x * b.x + a.y * b.y + a.z * b.z }
+    let length = sqrt(dot(normal, normal)), otherLength = sqrt(dot(other.normal, other.normal))
+    guard length.isFinite, otherLength.isFinite, length > 0.0001, otherLength > 0.0001 else { return false }
+    let n = normal / length, m = other.normal / otherLength, delta = other.point - point
+    return abs(dot(n, m)) >= cos(5 * Float.pi / 180)
+      && abs(dot(delta, n)) <= 0.02 && abs(dot(delta, m)) <= 0.02
+  }
+}
 public func usableTapeCm(_ cm: Float) -> Float? {
   guard validLengths([cm]) else { return nil }
   return Float(kotlinRoundToInt(cm * 10)) / 10

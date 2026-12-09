@@ -160,20 +160,28 @@ private struct PlaceARView: UIViewRepresentable {
       coaching.topAnchor.constraint(equalTo: view.topAnchor),
       coaching.bottomAnchor.constraint(equalTo: view.bottomAnchor)])
     handle.view = view
-    handle.object = Self.model(object)
-    if let model = handle.object { view.installGestures([.translation, .rotation], for: model) }
+    // Furniture's shared cache is filled asynchronously for both the stage and AR placement.
+    context.coordinator.loading = Task { @MainActor [weak coordinator = context.coordinator, weak view] in
+      await Furniture.prepare(object)
+      guard !Task.isCancelled, let coordinator, coordinator.visible, let view,
+        coordinator.handle.view === view else { return }
+      let model = Self.model(object)
+      coordinator.handle.object = model
+      view.installGestures([.translation, .rotation], for: model)
+    }
     view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:))))
     return view
   }
   func updateUIView(_ view: ARView, context: Context) {}
   static func dismantleUIView(_ view: ARView, coordinator: Coordinator) {
     coordinator.visible = false
+    coordinator.loading?.cancel()
     view.session.delegate = nil
     view.session.pause()
   }
 
   /// The object at its real size, with a collision box for the move and turn gestures.
-  static func model(_ dims: Dimensions) -> ModelEntity {
+  @MainActor static func model(_ dims: Dimensions) -> ModelEntity {
     let w = dims.widthCm / 100, h = dims.heightCm / 100, d = dims.depthCm / 100
     let holder = ModelEntity()
     holder.addChild(Furniture.entity(dims))
@@ -183,6 +191,7 @@ private struct PlaceARView: UIViewRepresentable {
 
   final class Coordinator: NSObject, ARSessionDelegate {
     let handle: PlaceHandle
+    var loading: Task<Void, Never>?
     var visible = true
     init(handle: PlaceHandle) { self.handle = handle }
     func session(_ session: ARSession, didFailWithError error: Error) {

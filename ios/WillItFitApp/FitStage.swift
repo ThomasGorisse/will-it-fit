@@ -20,8 +20,17 @@ enum StageContent: Equatable {
   var recenter: () -> Void = {}
   /// Holds the object in the doorway (or against the frame) for a picture.
   var hold: (Bool) -> Void = { _ in }
+  var ready: () async -> Void = {}
   @Published var moved = false
+  /// Scene framing can run during updateUIView; publish on the next main-queue turn.
+  func setMoved(_ value: Bool) {
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.moved != value else { return }
+      self.moved = value
+    }
+  }
   func snapshot() async -> UIImage? {
+    await ready()
     guard let view else { return nil }
     hold(true)
     try? await Task.sleep(nanoseconds: 120_000_000)
@@ -100,13 +109,23 @@ func clear(_ color: UIColor, opacity: Float) -> RealityKit.Material {
 
 /// The studio light (Poly Haven "Studio Small 08", CC0) as image-based lighting, iOS 18+.
 @MainActor enum StudioLight {
-  static let resource: EnvironmentResource? = {
-    guard #available(iOS 18.0, *),
-      let url = Bundle.main.url(forResource: "studio_small_08", withExtension: "hdr"),
-      let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-      let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-    return try? EnvironmentResource(equirectangular: image, withName: "studio")
-  }()
+  private static var loading: Task<EnvironmentResource?, Never>?
+  static func load() async -> EnvironmentResource? {
+    if let loading { return await loading.value }
+    let task = Task { @MainActor () -> EnvironmentResource? in
+      guard #available(iOS 18.0, *),
+        let url = Bundle.main.url(forResource: "studio_small_08", withExtension: "hdr") else { return nil }
+      // Image I/O also decodes the HDR off the UI thread, before RealityKit's async conversion.
+      let image = await Task.detached(priority: .userInitiated) { () -> CGImage? in
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+      }.value
+      guard let image else { return nil }
+      return try? await EnvironmentResource(equirectangular: image, withName: "studio")
+    }
+    loading = task
+    return await task.value
+  }
 }
 
 /// Adds a box, centred on [position], to [parent].
@@ -122,8 +141,39 @@ private func deg(_ d: Float) -> Float { d * .pi / 180 }
 
 // MARK: - Furniture
 
-enum Furniture {
+@MainActor enum Furniture {
   private static var cache: [String: Entity] = [:]
+  private static var loading: [String: Task<Entity?, Never>] = [:]
+
+  /// Shared in-flight requests keep rapid edits from reading the same USDZ more than once.
+  static func prepare(_ name: String) async {
+    if cache[name] != nil { return }
+    if let task = loading[name] { _ = await task.value; return }
+    guard let url = Bundle.main.url(forResource: name, withExtension: "usdz") else { return }
+    let task = Task { @MainActor () -> Entity? in
+      let entity: Entity?
+      if #available(iOS 18.0, *) {
+        entity = try? await Entity(contentsOf: url)
+      } else {
+        // The async initializer needs iOS 18; the publisher supports our iOS 17 minimum.
+        do {
+          var loaded: Entity?
+          for try await value in Entity.loadAsync(contentsOf: url).values { loaded = value; break }
+          entity = loaded
+        } catch { entity = nil }
+      }
+      if let entity { cache[name] = entity }
+      return entity
+    }
+    loading[name] = task
+    _ = await task.value
+    loading[name] = nil
+  }
+  static func prepare(_ dims: Dimensions, miss: Bool = false) async {
+    let name = file(dims)
+    if miss && (name == "sofa2" || name == "sofa3") { await prepare(name + "_miss") }
+    await prepare(name)
+  }
   static func file(_ dims: Dimensions) -> String {
     switch dims.shape {
     case .sofa: return dims.presetId == Preset.sofa2.id ? "sofa2" : "sofa3"
@@ -140,12 +190,9 @@ enum Furniture {
   /// A bundled model (`Models/*.usdz`, converted from the Android GLBs made by
   /// `tools/furniture/make_furniture.py`), or nil.
   static func model(_ name: String) -> Entity? {
-    if let cached = cache[name] { return cached.clone(recursive: true) }
-    guard let url = Bundle.main.url(forResource: name, withExtension: "usdz"),
-      let entity = try? Entity.load(contentsOf: url) else { return nil }
-    cache[name] = entity
-    return entity.clone(recursive: true)
+    cache[name]?.clone(recursive: true)
   }
+
   /// The object, bottom-centre on the origin, front toward +Z, stretched to exactly
   /// width × height × depth.
   static func entity(_ dims: Dimensions, miss: Bool = false) -> Entity {
@@ -319,6 +366,12 @@ private final class StageTouchObserver: UIGestureRecognizer {
   private var target = SIMD3<Float>(0, 0.5, 0)
   private var shown: StageContent?
   private var shownDark: Bool?
+  private var sceneTask: Task<Void, Never>?
+  private var lightTask: Task<Void, Never>?
+  private var revision = 0
+  private var pendingContent: StageContent?
+  private var pendingDark: Bool?
+  private var sceneBounds: (center: SIMD3<Float>, half: SIMD3<Float>)?
   private var update: Cancellable?
   private var mover: Entity?
   private var path: (start: Float, end: Float, fits: Bool, contact: Float)?
@@ -350,9 +403,15 @@ private final class StageTouchObserver: UIGestureRecognizer {
 
   func attach(_ view: ARView) {
     self.view = view
+    lightTask = Task { [weak self, weak view] in
+      let studio = await StudioLight.load()
+      guard !Task.isCancelled, let self, let view, self.view === view else { return }
+      view.environment.lighting.resource = studio
+    }
     handle.view = view
     handle.recenter = { [weak self] in self?.recenter() }
     handle.hold = { [weak self] in self?.holding = $0; self?.tick(0) }
+    handle.ready = { [weak self] in await self?.waitForScene() }
     let touch = StageTouchObserver(target: self, action: #selector(observeTouch(_:)))
     touch.cancelsTouchesInView = false
     view.addGestureRecognizer(touch)
@@ -367,22 +426,65 @@ private final class StageTouchObserver: UIGestureRecognizer {
       MainActor.assumeIsolated { self?.tick(event.deltaTime) }
     }
   }
-  func detach() { update?.cancel(); update = nil }
+  func detach() {
+    update?.cancel(); update = nil
+    sceneTask?.cancel(); sceneTask = nil
+    lightTask?.cancel(); lightTask = nil
+    revision += 1
+    view = nil
+  }
+
+  /// A share waits for the selected scene rather than photographing the previous dimensions.
+  func waitForScene() async {
+    while let task = sceneTask { await task.value }
+  }
 
   func show(_ content: StageContent, dark: Bool) {
     requested = (content, dark)
     guard let view, view.bounds.width > 0, view.bounds.height > 0 else { return }
-    let sizeChanged = view.bounds.size != lastSize
-    guard shown != content || shownDark != dark || sizeChanged else { return }
-    let reframe = shown != content || sizeChanged
+    if shown == content && shownDark == dark {
+      // Cancel an obsolete pending edit even if the user has returned to the shown sizes.
+      sceneTask?.cancel(); sceneTask = nil
+      pendingContent = nil; pendingDark = nil
+      revision += 1
+      if view.bounds.size != lastSize {
+        lastSize = view.bounds.size
+        pendingFrame = sceneBounds // tick reframes without rebuilding any entities.
+      }
+      return
+    }
+    guard pendingContent != content || pendingDark != dark else { return }
+    sceneTask?.cancel()
+    revision += 1
+    let request = revision
+    pendingContent = content; pendingDark = dark
+    sceneTask = Task { [weak self] in
+      // Coalesce typing; the first scene starts loading immediately.
+      if self?.shown != nil { try? await Task.sleep(nanoseconds: 120_000_000) }
+      guard !Task.isCancelled else { return }
+      switch content {
+      case let .door(dims, _, verdict):
+        await Furniture.prepare(dims, miss: !verdict.fits)
+        await Furniture.prepare(dark ? "floor_night" : "floor")
+      case let .boot(dims, _, verdict): await Furniture.prepare(dims, miss: !verdict.fits)
+      case let .lift(dims, _, verdict): await Furniture.prepare(dims, miss: !verdict.fits)
+      }
+      // A late USDZ must never replace a newer selection or a dismissed stage.
+      guard !Task.isCancelled, let self, self.revision == request,
+        self.requested?.0 == content, self.requested?.1 == dark else { return }
+      self.pendingContent = nil; self.pendingDark = nil; self.sceneTask = nil
+      self.render(content, dark: dark)
+    }
+  }
+
+  private func render(_ content: StageContent, dark: Bool) {
+    guard let view, view.bounds.width > 0, view.bounds.height > 0 else { return }
+    let reframe = shown != content || view.bounds.size != lastSize
     shown = content; shownDark = dark; lastSize = view.bounds.size
     view.scene.anchors.removeAll()
     let palette = StagePalette(dark: dark)
     view.environment.background = .color(palette.background)
-    if let studio = StudioLight.resource {
-      view.environment.lighting.resource = studio
-      view.environment.lighting.intensityExponent = dark ? -0.6 : 0.2
-    }
+    view.environment.lighting.intensityExponent = dark ? -0.6 : 0.2
     let anchor = AnchorEntity(world: .zero)
     let bounds: (center: SIMD3<Float>, half: SIMD3<Float>)
     mover = nil; path = nil
@@ -412,6 +514,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     }
     prepareHits(anchor)
     anchor.generateCollisionShapes(recursive: true)
+    sceneBounds = bounds
     if reframe { pendingFrame = bounds; flushCameraRequests() }
     applyCamera()
   }
@@ -483,11 +586,11 @@ private final class StageTouchObserver: UIGestureRecognizer {
     if UIAccessibility.isReduceMotionEnabled {
       flight = nil
       setPose(destination)
-      handle.moved = destination != homePose
+      handle.setMoved(destination != homePose)
       applyCamera()
     } else {
       // Keep Recenter available if a touch interrupts the flight before it reaches home.
-      handle.moved = true
+      handle.setMoved(true)
       flight = (pose, destination, 0)
     }
   }
@@ -518,14 +621,14 @@ private final class StageTouchObserver: UIGestureRecognizer {
     yaw -= Float(t.x) * 0.008
     pitch = min(1.35, max(0.04, pitch + Float(t.y) * 0.006))
     g.setTranslation(.zero, in: g.view)
-    handle.moved = true
+    handle.setMoved(true)
     applyCamera()
   }
   @objc private func pinch(_ g: UIPinchGestureRecognizer) {
     track(g)
     distance = min(homeDistance * 3, max(homeDistance * 0.35, distance / Float(g.scale)))
     g.scale = 1
-    handle.moved = true
+    handle.setMoved(true)
     applyCamera()
   }
 
@@ -539,7 +642,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
       let t = UIAccessibility.isReduceMotionEnabled ? 1 : min(1, animation.elapsed / 0.45)
       setPose(animation.start.interpolated(to: animation.end, progress: t))
       flight = t >= 1 ? nil : animation
-      if t >= 1 { handle.moved = animation.end != homePose }
+      if t >= 1 { handle.setMoved(animation.end != homePose) }
       applyCamera()
     }
     guard let mover, let path else { return }

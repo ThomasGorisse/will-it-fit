@@ -6,6 +6,29 @@ import XCTest
 final class HallCheckTest: XCTestCase {
   private let hall90 = H(90, 90, 240)
 
+  func testAsymmetricTurnFootprintStaysInsideTheHallway() {
+    let object = D(200, 30, 180), hall = H(80, 140, 240)
+    let verdict = checkHall(object, hall)
+    XCTAssertTrue(verdict.fits)
+    eq(52.3, verdict.angleDeg, 0.1)
+    let corners = hallFootprint(object, hall, verdict)
+    XCTAssertEqual(corners.count, 4)
+    // Both the vertices and every edge must stay in the L-shaped floor.
+    for i in corners.indices {
+      let p = corners[i], q = corners[(i + 1) % corners.count]
+      for step in 0...100 {
+        let point = p + (q - p) * (Float(step) / 100)
+        XCTAssertGreaterThanOrEqual(point.x, -0.001)
+        XCTAssertGreaterThanOrEqual(point.y, -0.001)
+        XCTAssertTrue(point.x <= hall.widthCm + 0.001 || point.y <= hall.turnWidthCm + 0.001)
+      }
+    }
+    let edge = corners[1] - corners[0]
+    eq(object.side(verdict.carry.along), sqrt(edge.x * edge.x + edge.y * edge.y), 0.001)
+    let width = corners[2] - corners[1]
+    eq(object.side(verdict.carry.across), sqrt(width.x * width.x + width.y * width.y), 0.001)
+  }
+
   // Kotlin: a thin pole around a square corner is the ladder problem
   func testAThinPoleAroundASquareCornerIsTheLadderProblem() {
     let t = turn(100, 100, 0)

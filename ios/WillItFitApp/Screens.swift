@@ -215,9 +215,9 @@ struct CheckView: View {
         NavigationLink(value: Route.place) {
           Label("See it in your room with AR", systemImage: "arkit").font(.headline)
         }.buttonStyle(SecondaryAction()).accessibilityIdentifier("placeAR").disabled(state.check.object == nil)
-        if state.check.space == .door || state.check.space == .hall {
+        if !MeasureField.tape(of: state.check.space).isEmpty {
           NavigationLink(value: Route.measure) {
-            Label(state.check.space == .door ? String(localized: "Measure the door with AR") : String(localized: "Measure the hallway with AR"), systemImage: "ruler")
+            Label(measureLabel, systemImage: "ruler")
               .font(.headline)
           }.buttonStyle(SecondaryAction()).accessibilityIdentifier("measureAR")
         }
@@ -247,6 +247,14 @@ struct CheckView: View {
     }
   }
 
+  private var measureLabel: String {
+    switch state.check.space {
+    case .door: return String(localized: "Measure the door with AR")
+    case .lift: return String(localized: "Measure the lift with AR")
+    case .hall, .boot: return String(localized: "Measure the hallway with AR")
+    }
+  }
+
   private func makeCard() async {
     sharing = true
     defer { sharing = false }
@@ -268,7 +276,7 @@ struct CheckView: View {
     }
     let card = ShareCard(picture: picture, answer: answer, objectName: state.check.name,
       objectSizes: formatDimensions(object, state.check.unit)
-        + (state.check.space == .boot ? " · \(state.check.car.title)" : ""),
+        + (state.check.space == .boot ? " · \(state.check.carLabel)" : ""),
       space: state.check.space.label, dark: dark)
     return ShareCard.render(card)
   }
@@ -309,21 +317,24 @@ struct CarPicker: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       Menu {
-        Picker("Car", selection: Binding(get: { state.check.car }, set: { state.check.car = $0 })) {
+        Picker("Car", selection: Binding<BootPreset?>(
+          get: { state.check.importedBoot == nil ? state.check.car : nil },
+          set: { if let car = $0 { state.check.car = car } })) {
+          if state.check.importedBoot != nil { Text("Car boot").tag(BootPreset?.none) }
           ForEach(BootPreset.vehicles, id: \.self) { Text($0.title).multilineTextAlignment(.leading)
-              .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).tag($0) }
+              .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).tag(Optional($0)) }
         }
       } label: {
         HStack(spacing: 6) {
-          Text(state.check.car.title).font(.headline).multilineTextAlignment(.leading)
+          Text(state.check.carLabel).font(.headline).multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
           Image(systemName: "chevron.down").font(.footnote.weight(.bold))
         }
       }.accessibilityIdentifier("carPicker")
-      if state.check.car.generic {
+      if state.check.importedBoot == nil && state.check.car.generic {
         Text("Estimated planning values. Measure your own car to confirm.").font(.footnote).foregroundStyle(Ink.muted)
       }
-      let b = state.check.car.boot
+      let b = state.check.boot
       let u = state.check.unit
       Text("Opening \(formatLength(b.openingWidthCm, u)) × \(formatLength(b.openingHeightCm, u))")
         .monospacedDigit()
@@ -331,14 +342,20 @@ struct CarPicker: View {
            + (b.seatsDownLengthCm.map { String(localized: " · \(formatLength($0, u)) seats down") } ?? ""))
         .monospacedDigit().foregroundStyle(Ink.muted)
       // The source, read as text and aligned like the rest; the link stays short.
-      Text(state.check.car.provenance).font(.footnote).foregroundStyle(Ink.muted)
-        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-      if let source = state.check.car.sourceUrl, let url = URL(string: source) {
-        Link(destination: url) { TextAction(title: "Where these sizes come from", external: true) }.font(.footnote.weight(.semibold))
+      if state.check.importedBoot == nil {
+        Text(state.check.car.provenance).font(.footnote).foregroundStyle(Ink.muted)
+          .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        if let source = state.check.car.sourceUrl, let url = URL(string: source) {
+          Link(destination: url) { TextAction(title: "Where these sizes come from", external: true) }.font(.footnote.weight(.semibold))
+        }
       }
       UnitPicker()
     }
   }
+}
+
+extension CheckViewModel {
+  var carLabel: String { importedBoot == nil ? car.title : String(localized: "Car boot") }
 }
 
 struct PassView: View {

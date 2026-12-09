@@ -4,6 +4,54 @@ import WillItFitCore
 @testable import WillItFitAppModel
 
 final class AppModelTests: XCTestCase {
+  func testSharedChecksImportEverySupportedSpaceAndKeepCanonicalSizes() throws {
+    for unit in LengthUnit.allCases {
+      for query in ["o=60x60x85&door=82x205", "o=60x60x85&hall=80x140x240",
+                    "o=60x60x85&lift=82x205x110x140x220",
+                    "o=160x40x50&boot=108x80x103x104x68&bootDown=180"] {
+        let shared = try XCTUnwrap(SharedCheck.parse(query))
+        var model = CheckViewModel(unit: unit)
+        model.importCheck(shared)
+        XCTAssertEqual(model.space, shared.space)
+        XCTAssertEqual(model.unit, unit)
+        XCTAssertEqual(model.object, shared.dims)
+        if let door = shared.door {
+          XCTAssertEqual(model.inputs[.doorWidth]?.cm, door.widthCm)
+          XCTAssertEqual(model.inputs[.doorHeight]?.cm, door.heightCm)
+          XCTAssertEqual(model.verdict?.marginCm, checkDoor(shared.dims, door).marginCm)
+        }
+        if let hall = shared.hall {
+          XCTAssertEqual(model.inputs[.hallWidth]?.cm, hall.widthCm)
+          XCTAssertEqual(model.inputs[.hallTurn]?.cm, hall.turnWidthCm)
+          XCTAssertEqual(model.inputs[.hallHeight]?.cm, hall.ceilingCm)
+          XCTAssertEqual(model.verdict?.marginCm, checkHall(shared.dims, hall).marginCm)
+        }
+        if let lift = shared.lift {
+          XCTAssertEqual(model.inputs[.liftDoorWidth]?.cm, lift.doorWidthCm)
+          XCTAssertEqual(model.inputs[.liftDoorHeight]?.cm, lift.doorHeightCm)
+          XCTAssertEqual(model.inputs[.liftWidth]?.cm, lift.cabinWidthCm)
+          XCTAssertEqual(model.inputs[.liftDepth]?.cm, lift.cabinDepthCm)
+          XCTAssertEqual(model.inputs[.liftHeight]?.cm, lift.cabinHeightCm)
+          XCTAssertEqual(model.verdict?.marginCm, checkLift(shared.dims, lift).marginCm)
+        }
+        if let boot = shared.boot {
+          XCTAssertEqual(model.boot, boot)
+          XCTAssertEqual(model.verdict?.marginCm, checkCarBoot(shared.dims, boot).marginCm)
+          model.car = .clio
+          XCTAssertNil(model.importedBoot)
+          XCTAssertEqual(model.boot, BootPreset.clio.boot)
+        }
+      }
+    }
+    var model = CheckViewModel()
+    let shared = try XCTUnwrap(SharedCheck.parse("o=221x94x83.8&p=sofa3&hall=91.4x91.4x243.8&u=in"))
+    model.importCheck(shared)
+    XCTAssertNil(model.preset)
+    XCTAssertEqual(model.object, shared.dims)
+    model.setUnit(.inch); model.setUnit(.cm)
+    XCTAssertEqual(model.object, shared.dims)
+    XCTAssertEqual(model.inputs[.hallWidth]?.cm, 91.4)
+  }
   func testVerdictMappingAndTightBoundary() {
     XCTAssertEqual(VerdictPresentation(fits: true, marginCm: 2, carry: .upright, detail: "").tone, .fits)
     XCTAssertEqual(VerdictPresentation(fits: true, marginCm: 0, carry: .upright, detail: "").tone, .tight)

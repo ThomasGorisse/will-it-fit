@@ -77,8 +77,12 @@ public struct CheckViewModel: Sendable {
   public private(set) var inputs: [MeasureField: LengthInput] = [:]
   public var name = "3-seat sofa"
   public var preset: Preset? = .sofa3
+  // A shared preset keeps its shape/name but remains typed, so unit switches never round it.
+  private var importedPresetId: String?
   public var space: Space = .door
-  public var car: BootPreset = .estate
+  public var car: BootPreset = .estate { didSet { importedBoot = nil } }
+  public private(set) var importedBoot: Boot?
+  public var boot: Boot { importedBoot ?? car.boot }
   public init(unit: LengthUnit = .cm) {
     self.unit = unit
     for (field, value) in Self.defaults(unit) { inputs[field] = LengthInput(cm: value, unit: unit) }
@@ -104,7 +108,7 @@ public struct CheckViewModel: Sendable {
   }
   public mutating func edit(_ field: MeasureField, text: String) {
     inputs[field]?.edit(text, unit: unit)
-    if MeasureField.object.contains(field) { preset = nil }
+    if MeasureField.object.contains(field) { preset = nil; importedPresetId = nil }
   }
   public mutating func setCm(_ field: MeasureField, _ cm: Float) {
     guard usableTapeCm(cm) != nil else { return }
@@ -126,13 +130,33 @@ public struct CheckViewModel: Sendable {
     for field in fields { if let cm = after[field] { inputs[field] = LengthInput(cm: cm, unit: unit) } }
   }
   public mutating func select(_ preset: Preset) {
+    importedPresetId = nil
     self.preset = preset; name = preset.title
     setObject(preset.dimensionsIn(unit))
   }
   public mutating func importItem(_ item: SellerItem) {
+    importedPresetId = nil; importedBoot = nil
     preset = nil; name = item.name.isEmpty ? "Shared item" : item.name
     setObject(item.dimensions)
     space = .door
+  }
+  /// The receiver keeps their display unit and the sender's canonical centimetres.
+  /// Unsupported spaces (currently Android stairs) still import the object, as an object-only link.
+  public mutating func importCheck(_ check: SharedCheck) {
+    preset = nil; importedPresetId = check.dims.presetId; importedBoot = check.boot
+    name = Preset.byId(importedPresetId)?.title ?? "Shared item"
+    setObject(check.dims)
+    space = check.space ?? .door
+    if let door = check.door {
+      setCm(.doorWidth, door.widthCm); setCm(.doorHeight, door.heightCm)
+    }
+    if let hall = check.hall {
+      setCm(.hallWidth, hall.widthCm); setCm(.hallTurn, hall.turnWidthCm); setCm(.hallHeight, hall.ceilingCm)
+    }
+    if let lift = check.lift {
+      setCm(.liftDoorWidth, lift.doorWidthCm); setCm(.liftDoorHeight, lift.doorHeightCm)
+      setCm(.liftWidth, lift.cabinWidthCm); setCm(.liftDepth, lift.cabinDepthCm); setCm(.liftHeight, lift.cabinHeightCm)
+    }
   }
   private mutating func setObject(_ d: Dimensions) {
     setCm(.objectWidth, d.widthCm); setCm(.objectDepth, d.depthCm); setCm(.objectHeight, d.heightCm)
@@ -140,7 +164,7 @@ public struct CheckViewModel: Sendable {
   public var object: Dimensions? {
     guard let w = inputs[.objectWidth]?.cm, let d = inputs[.objectDepth]?.cm,
       let h = inputs[.objectHeight]?.cm else { return nil }
-    return Dimensions(widthCm: w, depthCm: d, heightCm: h, source: preset == nil ? .typed : .preset, presetId: preset?.id)
+    return Dimensions(widthCm: w, depthCm: d, heightCm: h, source: preset == nil ? .typed : .preset, presetId: preset?.id ?? importedPresetId)
   }
   public var verdict: VerdictPresentation? {
     guard let object, MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
@@ -161,7 +185,7 @@ public struct CheckViewModel: Sendable {
         detail: checkEntry ? "It fits inside the cabin. Check the space to manoeuvre through the door." :
           v.carry.title + (v.diagonal ? " · Floor diagonal" : ""), checkEntry: checkEntry)
     case .boot:
-      let v = checkCarBoot(object, car.boot)
+      let v = checkCarBoot(object, boot)
       return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry,
         detail: v.carry.title + (v.rearSeatsDown ? " · Rear seats folded" : "") + (v.diagonal ? " · Floor diagonal" : ""))
     }

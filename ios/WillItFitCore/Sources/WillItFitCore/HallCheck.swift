@@ -69,3 +69,23 @@ func preferred(_ a: Carry, _ am: Float, _ b: Carry, _ bm: Float) -> Bool {
   if a.isUpright != b.isUpright { return a.isUpright }
   return kotlinCompare(am, bm) != 0 ? kotlinCompare(am, bm) > 0 : a.ordinal < b.ordinal
 }
+
+/// Four corners in centimetres, y down: outer walls x = 0 and y = 0, inner corner
+/// (widthCm, turnWidthCm). Matches Android's hallPlan and the constraints of `turn`.
+public func hallFootprint(_ dims: Dimensions, _ hall: Hall, _ verdict: HallVerdict) -> [SIMD2<Float>] {
+  let across = dims.side(verdict.carry.across), along = dims.side(verdict.carry.along)
+  let a = hall.widthCm, b = hall.turnWidthCm
+  if (!verdict.fits && verdict.limit == .width) || across > min(a, b) {
+    let left = (a - across) / 2, top = b + 6
+    return [[left, top], [left + across, top], [left + across, top + along], [left, top + along]]
+  }
+  // Derive in y-up coordinates, then flip into the plan. The outer long edge fits
+  // between the outer walls; the inner long edge touches the inner corner.
+  let t = verdict.angleDeg * .pi / 180
+  let s = sin(t), c = cos(t)
+  let room = turn(a, b, across).longestCm
+  let start = SIMD2<Float>(0, -(a * s - across) / c)
+  let u = SIMD2<Float>(c, s), n = SIMD2<Float>(s, -c)
+  let p0 = start + u * ((room - along) / 2), p1 = p0 + u * along
+  return [p0, p1, p1 + n * across, p0 + n * across].map { [$0.x, b - $0.y] }
+}
