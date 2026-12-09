@@ -1,2 +1,2 @@
-Dzień przeprowadzki ma datę: wybierz ją w Mój dom, a wieczorem dzień wcześniej otrzymasz jedno przypomnienie o tym, co nie przejdzie.
-W 3D stuknij dwa razy, by zobaczyć z bliska, i ponownie dwa razy, by wrócić. Widok zachowuje kąt, gdy zmieniasz wymiar.
+Każdy ekran daje tę samą odpowiedź: My home i ogłoszenia mówią, kiedy bagażnik wymaga złożenia tylnych siedzeń, a wejście do windy do sprawdzenia nie jest już pokazywane jako zablokowane.
+Pomiar AR czeka na stabilne śledzenie, udostępnione sprawdzenie zachowuje Twoje poprawki, a wymiary jak 1.200 × 600 × 750 mm są poprawnie odczytywane.
