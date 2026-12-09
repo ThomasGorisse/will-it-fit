@@ -41,7 +41,7 @@ extension CheckViewModel {
 
   private func cm(_ field: MeasureField) -> Float? { inputs[field]?.cm }
 
-  func answer() -> FitAnswer? {
+  func answer(isExample: Bool = false) -> FitAnswer? {
     guard !needsSpaceChoice, let object else { return nil }
     let u = unit
     func len(_ value: Float) -> String { formatMargin(value, u) }
@@ -57,7 +57,7 @@ extension CheckViewModel {
       let headline = t == .fits ? String(localized: "Yes, it goes through") : t == .tight ? String(localized: "Yes, but it’s tight") : String(localized: "No, it won’t go through")
       let margin = v.fits ? String(localized: "\(len(v.marginCm)) to spare") : String(localized: "\(len(v.marginCm)) too big")
       return FitAnswer(tone: t, headline: headline, detail: "\(margin) · \(v.carry.phrase)",
-        stage: .door(object, door, v), hall: nil)
+        stage: .door(object, door, v, miss: !isExample && !v.fits), hall: nil)
     case .hall:
       guard let w = cm(.hallWidth), let turn = cm(.hallTurn), let ceiling = cm(.hallHeight) else { return nil }
       let hall = Hall(widthCm: w, turnWidthCm: turn, ceilingCm: ceiling)
@@ -86,7 +86,7 @@ extension CheckViewModel {
       if !v.fits && v.limit == .entry {
         return FitAnswer(tone: .checkEntry, headline: String(localized: "Check the lift entrance"),
           detail: String(localized: "It fits inside the cabin. Check the space to manoeuvre through the door."),
-          stage: .lift(object, lift, v), hall: nil)
+          stage: .lift(object, lift, v, miss: !isExample && !v.fits), hall: nil)
       }
       let t = tone(v.fits, v.marginCm)
       let headline = t == .fits ? String(localized: "Yes, it fits in the lift") : t == .tight ? String(localized: "Yes, but it is a tight fit") : String(localized: "No, it will not fit in the lift")
@@ -99,7 +99,7 @@ extension CheckViewModel {
       let margin = v.fits ? String(localized: "\(len(v.marginCm)) to spare") : String(localized: "\(len(v.marginCm)) too big")
       return FitAnswer(tone: t, headline: headline,
         detail: "\(margin) · \(limit) · \(v.carry.phrase)\(v.diagonal ? String(localized: ", across the floor") : "")",
-        stage: .lift(object, lift, v), hall: nil)
+        stage: .lift(object, lift, v, miss: !isExample && !v.fits), hall: nil)
     case .boot:
       let boot = self.boot
       let v = checkCarBoot(object, boot)

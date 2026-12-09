@@ -1,7 +1,7 @@
 Ce canapé passe-t-il par la porte ? L’armoire rentre-t-elle dans le coffre ? Le frigo prend-il le virage du couloir, tient-il dans l’ascenseur ? Will It Fit répond avant que vous ne portiez quoi que ce soit, en 3D et en taille réelle.
 
 CHOISISSEZ L’OBJET
-Canapé 2 ou 3 places, lit pour matelas de 140 ou 160, armoire, frigo, lave-linge, TV 55 ou 65 pouces, vélo ou poussette, avec des cotes courantes déjà saisies. Ou entrez vos propres largeur, profondeur et hauteur, en centimètres ou en pouces.
+Canapé 2 ou 3 places, lit pour matelas de 140 ou 160 cm, armoire, frigo, lave-linge, TV 55 ou 65 pouces, vélo ou poussette, avec des cotes courantes déjà saisies. Ou entrez vos propres largeur, profondeur et hauteur, en centimètres ou en pouces.
 
 PAR LA PORTE
 Saisissez la largeur et la hauteur utiles dans le cadre. Regardez l’objet passer une vraie porte en 3D, dans la bonne position : debout, sur le côté ou sur le dos. S’il est trop grand, il bute contre le cadre et l’app vous dit de combien.

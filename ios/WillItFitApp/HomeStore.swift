@@ -20,15 +20,18 @@ import WillItFitAppModel
     for (key, cm) in sizes { if let field = MeasureField(rawValue: key) { check.setCm(field, cm) } }
     if let car { check.car = car }
   }
-  func capture(old: CheckViewModel, new: CheckViewModel) {
-    for space in [Space.door, .hall, .lift] {
+  static func editedSpaces(old: CheckViewModel, new: CheckViewModel) -> [Space] {
+    [Space.door, .hall, .lift].filter { space in
       let fields = MeasureField.space(space)
       let appliedMeasurement = fields.contains { new.inputs[$0]?.isMeasured == true && old.inputs[$0]?.isMeasured != true }
-      if appliedMeasurement || fields.contains(where: { old.inputs[$0]?.cm != new.inputs[$0]?.cm }),
-        fields.allSatisfy({ new.inputs[$0]?.cm != nil }) {
-        measured.insert(space)
-        for field in fields { sizes[field.rawValue] = new.inputs[field]?.cm }
-      }
+      return (appliedMeasurement || fields.contains { old.inputs[$0]?.cm != new.inputs[$0]?.cm })
+        && fields.allSatisfy { new.inputs[$0]?.cm != nil }
+    }
+  }
+  func capture(old: CheckViewModel, new: CheckViewModel) {
+    for space in Self.editedSpaces(old: old, new: new) {
+      measured.insert(space)
+      for field in MeasureField.space(space) { sizes[field.rawValue] = new.inputs[field]?.cm }
     }
     defaults.set(try? JSONEncoder().encode(sizes), forKey: "homeSizes")
     defaults.set(measured.map(\.rawValue), forKey: "homeMeasured")

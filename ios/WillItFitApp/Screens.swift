@@ -161,12 +161,12 @@ struct CheckView: View {
 
   private var checkContent: some View {
     GeometryReader { geo in
-      let answer = state.check.answer()
+      let answer = state.check.answer(isExample: state.exampleTitle != nil)
       let stageHeight = max(260, geo.size.height * 0.42)
       VStack(spacing: 0) {
         Group {
           if let hall = answer?.hall {
-            HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name)
+            HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name, isExample: state.exampleTitle != nil)
               .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.horizontal, 16)
           } else if let content = answer?.stage {
             FitStage(content: content, handle: stage)
@@ -187,9 +187,9 @@ struct CheckView: View {
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         Button {
-          let check = state.check, appearance = scheme
+          let check = state.check, appearance = scheme, exampleTitle = state.exampleTitle
           sharing = true
-          Task { await makeCard(check: check, scheme: appearance) }
+          Task { await makeCard(check: check, scheme: appearance, exampleTitle: exampleTitle) }
         } label: { Image(systemName: "square.and.arrow.up") }
           .accessibilityLabel("Share the answer").disabled(sharing || state.check.answer() == nil)
           .accessibilityIdentifier("shareAnswer")
@@ -202,7 +202,7 @@ struct CheckView: View {
     .task {
       guard Demo.card else { return }
       try? await Task.sleep(nanoseconds: 3_000_000_000)
-      guard let card = await shareCard(check: state.check, scheme: scheme), let data = card.image.pngData() else { return }
+      guard let card = await shareCard(check: state.check, scheme: scheme, exampleTitle: state.exampleTitle), let data = card.image.pngData() else { return }
       let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("card.png")
       try? data.write(to: url)
     }
@@ -222,7 +222,7 @@ struct CheckView: View {
             Button { state.path = [] } label: { TextAction(title: "Change object or sizes") }.font(.subheadline.weight(.semibold))
           }
         }
-        if let answer { AnswerView(answer: answer) }
+        if let answer { AnswerView(answer: answer, exampleTitle: state.exampleTitle) }
         else { Text("Complete valid sizes to see the answer.").foregroundStyle(Ink.muted) }
         if state.check.space == .door && state.check.object?.shape == .sofa {
           Text("This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.").font(.footnote).foregroundStyle(Ink.muted)
@@ -277,32 +277,32 @@ struct CheckView: View {
     }
   }
 
-  private func makeCard(check: CheckViewModel, scheme: ColorScheme) async {
+  private func makeCard(check: CheckViewModel, scheme: ColorScheme, exampleTitle: String?) async {
     defer { sharing = false }
-    share = await shareCard(check: check, scheme: scheme)
+    share = await shareCard(check: check, scheme: scheme, exampleTitle: exampleTitle)
   }
 
-  private func shareCard(check: CheckViewModel, scheme: ColorScheme) async -> ShareImage? {
-    guard let answer = check.answer(), let object = check.object else { return nil }
+  private func shareCard(check: CheckViewModel, scheme: ColorScheme, exampleTitle: String?) async -> ShareImage? {
+    guard let answer = check.answer(isExample: exampleTitle != nil), let object = check.object else { return nil }
     let dark = scheme == .dark
     var picture: UIImage?
     if let hall = answer.hall {
-      let plan = HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: check.unit, name: check.name)
+      let plan = HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: check.unit, name: check.name, isExample: exampleTitle != nil)
         .padding(40).frame(width: 1080, height: 1330).background(Ink.adaptiveResolved(0xF4F3EF, 0x1F2023, dark))
         .environment(\.colorScheme, scheme)
       let r = ImageRenderer(content: plan); r.scale = 1
       picture = r.uiImage
     } else if let content = answer.stage {
       guard let image = await stage.snapshot(for: content, dark: dark),
-        state.check.answer()?.stage == content else { return nil }
+        state.check.answer(isExample: state.exampleTitle != nil)?.stage == content else { return nil }
       picture = image
     }
     let card = ShareCard(picture: picture, answer: answer, objectName: check.name,
       objectSizes: formatDimensions(object, check.unit)
         + (check.space == .boot ? " · \(check.carLabel)" : ""),
-      space: check.space.label, dark: dark)
+      space: check.space.label, dark: dark, exampleTitle: exampleTitle)
     guard let image = ShareCard.render(card) else { return nil }
-    return ShareImage.card(image: image, answer: answer, unit: check.unit,
+    return ShareImage.card(image: image, answer: answer, unit: check.unit, isExample: exampleTitle != nil,
       bootPreset: check.importedBoot == nil ? check.car : nil)
   }
 }
@@ -315,14 +315,19 @@ struct AnswerView: View {
   }
   @State private var full = false
   let answer: FitAnswer
+  let exampleTitle: String?
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Image(systemName: answer.tone.symbol)
-          .font(.title.weight(.medium)).foregroundStyle(Ink.verdict(answer.tone))
-        Text(verbatim: answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
+        Image(systemName: exampleTitle == nil ? answer.tone.symbol : "ruler")
+          .font(.title.weight(.medium)).foregroundStyle(exampleTitle == nil ? Ink.verdict(answer.tone) : Ink.muted)
+        Text(verbatim: exampleTitle ?? answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
       }
+      if exampleTitle != nil { Text(verbatim: answer.headline) }
       Text(verbatim: answer.detail).font(.body).monospacedDigit()
+      if exampleTitle != nil {
+        Text("Enter your own measurements in the fields below.").foregroundStyle(Ink.muted)
+      }
       Button {
         if let object = state.check.object {
           full = !state.home.keep(name: state.check.name, dims: object)

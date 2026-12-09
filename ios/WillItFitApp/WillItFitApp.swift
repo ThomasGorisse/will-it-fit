@@ -4,10 +4,32 @@ import WillItFitCore
 import WillItFitAppModel
 
 @MainActor @Observable final class AppState {
-  var check: CheckViewModel { didSet { if !switchingUnit && beforeShared == nil { home.capture(old: oldValue, new: check) } } }
+  var check: CheckViewModel {
+    didSet {
+      guard !switchingUnit else { return }
+      if beforeShared == nil {
+        home.capture(old: oldValue, new: check)
+      } else {
+        sharedMeasurements.formUnion(HomeStore.editedSpaces(old: oldValue, new: check))
+      }
+    }
+  }
   private var switchingUnit = false
   /// A shared check is a working copy, including manual/AR edits, never a saved home.
   private var beforeShared: CheckViewModel?
+  private var sharedMeasurements: Set<Space> = []
+  private func isExample(_ space: Space) -> Bool {
+    space != .boot && !home.measured.contains(space) && !sharedMeasurements.contains(space)
+  }
+  var exampleTitle: String? {
+    let space = check.space
+    guard isExample(space) else { return nil }
+    var description = space.label
+    if space == .door, let width = check.inputs[.doorWidth]?.cm, let height = check.inputs[.doorHeight]?.cm {
+      description += " · \(formatNumber(width, check.unit)) × \(formatLength(height, check.unit))"
+    }
+    return String(localized: "Example · \(description)")
+  }
   var home: HomeStore
   private let defaults: UserDefaults
   var path: [Route] = [] {
@@ -30,7 +52,7 @@ import WillItFitAppModel
     next.setUnit(unit)
     // Spaces never measured still show the typical size, which follows the unit (30 × 80 in, not
     // 30.7 × 78.7). It is not a measurement: My home keeps calling them typical.
-    for space in [Space.door, .hall, .lift] where beforeShared == nil && !home.measured.contains(space) {
+    for space in [Space.door, .hall, .lift] where isExample(space) {
       next.followTypical(space, from: from)
     }
     switchingUnit = true
@@ -40,7 +62,7 @@ import WillItFitAppModel
   }
   func receive(_ url: URL) {
     if let shared = SharedCheck.parse(url: url) {
-      beginSharedCheck()
+      beginSharedCheck(space: shared.space)
       check.importCheck(shared)
       linkError = nil; path = [.check]; showPass = false
       return
@@ -49,14 +71,15 @@ import WillItFitAppModel
       linkError = String(localized: "This item link is invalid. Use a Will It Fit seller link with W×D×H between 1 and 1000 cm.")
       return
     }
-    beginSharedCheck()
+    beginSharedCheck(space: nil)
     check.importItem(item); linkError = nil; path = [.check]; showPass = false
   }
-  private func beginSharedCheck() {
+  private func beginSharedCheck(space: Space?) {
     if beforeShared == nil { beforeShared = check }
     var fresh = CheckViewModel(unit: check.unit)
     home.restore(&fresh)
     check = fresh
+    sharedMeasurements = space.map { [$0] } ?? []
   }
   private func endSharedCheck() {
     guard var original = beforeShared else { return }
@@ -66,6 +89,7 @@ import WillItFitAppModel
       original.followTypical(space, from: from)
     }
     check = original // Restore while home capture is still suppressed.
+    sharedMeasurements.removeAll()
     beforeShared = nil
   }
   func selectCar(_ profile: BootPreset) {

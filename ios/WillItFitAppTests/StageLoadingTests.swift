@@ -1,5 +1,6 @@
 import XCTest
 import RealityKit
+import UIKit
 @testable import WillItFit
 import WillItFitCore
 
@@ -41,22 +42,33 @@ import WillItFitCore
     let returned = expectation(description: "Cancelled first load returns late")
     let door = Door.typical
     let bike = Preset.bike.dimensions, washer = Preset.washer.dimensions
-    let first = StageContent.door(bike, door, checkDoor(bike, door))
+    let first = StageContent.door(bike, door, checkDoor(bike, door), miss: false)
     let coordinator = StageCoordinator(handle: handle, loadScene: { content, dark in
       if content == first { await firstLoad.pause(started: started) }
       await StageCoordinator.prepareScene(content, dark: dark)
       if content == first { returned.fulfill() }
     }, loadLight: { nil })
-    coordinator.attach(view)
+    coordinator.attach(view, dark: false)
     defer { firstLoad.release(); coordinator.detach() }
+    let indicator = try XCTUnwrap(view.subviews.compactMap { $0 as? UIActivityIndicatorView }.first)
+    XCTAssertTrue(indicator.isAnimating)
     coordinator.show(first, dark: false)
     await fulfillment(of: [started], timeout: 10)
+    XCTAssertTrue(indicator.isAnimating)
     XCTAssertFalse(handle.matches(first, false))
     let staleShare = Task { await handle.snapshot(for: first, dark: false) }
-    let latest = StageContent.door(washer, door, checkDoor(washer, door))
+    let latest = StageContent.door(washer, door, checkDoor(washer, door), miss: false)
     coordinator.show(latest, dark: false)
     await coordinator.waitForScene()
     XCTAssertEqual(view.scene.anchors.count, 1)
+    // The offscreen view has assembled its entities but has not drawn a frame yet.
+    coordinator.show(latest, dark: false)
+    XCTAssertTrue(indicator.isAnimating)
+    coordinator.sceneDidUpdate(1.0 / 60)
+    XCTAssertTrue(indicator.isAnimating)
+    coordinator.sceneDidUpdate(1.0 / 60)
+    XCTAssertFalse(indicator.isAnimating)
+    XCTAssertTrue(indicator.isHidden)
     let anchor = try XCTUnwrap(view.scene.anchors.first)
     let object = try XCTUnwrap(anchor.findEntity(named: "stage-object"))
     let size = object.visualBounds(relativeTo: object).extents
@@ -76,6 +88,12 @@ import WillItFitCore
     coordinator.show(latest, dark: false)
     await coordinator.waitForScene()
     XCTAssertTrue(view.scene.anchors.first === anchor)
+    let edit = doorContent(.sofa2)
+    coordinator.show(edit, dark: false)
+    XCTAssertFalse(indicator.isAnimating)
+    await coordinator.waitForScene()
+    XCTAssertTrue(handle.matches(edit, false))
+    XCTAssertFalse(indicator.isAnimating)
   }
 
   func testZeroSizeInvalidatesPendingLoadAndReturningToItsContentLoadsAgain() async throws {
@@ -90,7 +108,7 @@ import WillItFitCore
       await StageCoordinator.prepareScene(content, dark: dark)
       if first { returned.fulfill() }
     }, loadLight: { nil })
-    coordinator.attach(view)
+    coordinator.attach(view, dark: false)
     defer { gate.release(); coordinator.detach() }
     let first = doorContent(.bike)
     coordinator.show(first, dark: false)
@@ -121,7 +139,7 @@ import WillItFitCore
       await StageCoordinator.prepareScene(content, dark: dark)
       if first { returned.fulfill() }
     }, loadLight: { nil })
-    coordinator.attach(view)
+    coordinator.attach(view, dark: false)
     defer { gate.release(); coordinator.detach() }
     let content = doorContent(.washer)
     coordinator.show(content, dark: false)
@@ -134,7 +152,7 @@ import WillItFitCore
     XCTAssertFalse(handle.matches(content, false))
     XCTAssertTrue(view.scene.anchors.isEmpty)
     let nextView = makeView()
-    coordinator.attach(nextView)
+    coordinator.attach(nextView, dark: false)
     coordinator.show(content, dark: false)
     await coordinator.waitForScene()
     XCTAssertTrue(handle.matches(content, false))
@@ -150,7 +168,7 @@ import WillItFitCore
     let coordinator = StageCoordinator(handle: handle, loadLight: {
       await gate.pause(started: started); return nil // iOS 17 / missing HDR resource.
     })
-    coordinator.attach(view)
+    coordinator.attach(view, dark: true)
     defer { gate.release(); coordinator.detach() }
     coordinator.show(doorContent(.washer), dark: true)
     var ready = false
@@ -170,7 +188,7 @@ import WillItFitCore
 
   private func doorContent(_ preset: Preset) -> StageContent {
     let dims = preset.dimensions, door = Door.typical
-    return .door(dims, door, checkDoor(dims, door))
+    return .door(dims, door, checkDoor(dims, door), miss: false)
   }
 }
 
