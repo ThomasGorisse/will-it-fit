@@ -105,11 +105,14 @@ public func formatFieldNumber(_ cm: Float, _ unit: LengthUnit) -> String {
 public func formatLength(_ cm: Float, _ unit: LengthUnit) -> String {
   "\(formatNumber(cm, unit)) \(unit.symbol)"
 }
+/// A margin without its sign. A gap too small for a tenth reads "< 0.1 cm": 0.01 cm is not shown
+/// ten times what it is, and "0" is only an exact touch. Spare room or too big is said by the
+/// words or the sign around it.
 public func formatMargin(_ cm: Float, _ unit: LengthUnit) -> String {
   let tenths = kotlinRoundToInt(abs(unit.fromCm(cm)) * 10)
-  let shown = cm != 0 ? max(1, tenths) : tenths
-  return (1...9).contains(shown)
-    ? "0.\(shown) \(unit.symbol)" : formatLength(abs(cm), unit)
+  if tenths == 0 && cm != 0 { return "< 0.1 \(unit.symbol)" }
+  return (1...9).contains(tenths)
+    ? "0.\(tenths) \(unit.symbol)" : formatLength(abs(cm), unit)
 }
 public func formatDimensions(_ d: Dimensions, _ unit: LengthUnit) -> String {
   "\(formatNumber(d.widthCm, unit)) × \(formatNumber(d.depthCm, unit)) × \(formatNumber(d.heightCm, unit)) \(unit.symbol)"

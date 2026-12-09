@@ -109,12 +109,17 @@ fun formatLength(cm: Float, unit: LengthUnit): String = "${formatNumber(cm, unit
  * A door margin, without its sign: like [formatLength], except that a gap under one unit keeps
  * its tenth. A 78.4 cm object and a 78 cm door read "too big by 0.4 cm", not "by 0 cm"; the same
  * holds in inches ("0.2 in", never "0 in" next to a cross).
+ *
+ * A gap too small for a tenth reads "< 0.1 cm": 0.01 cm is not shown ten times what it is, and
+ * "0" is only an exact touch. Spare room or too big is said by the words or the sign around it.
  */
 fun formatMargin(cm: Float, unit: LengthUnit): String {
     val tenths = (abs(unit.fromCm(cm)) * 10f).roundToInt()
-    // Keep every nonzero gap visible, whether it is spare room or an oversize amount.
-    val shown = if (cm != 0f) tenths.coerceAtLeast(1) else tenths
-    return if (shown in 1..9) "0.$shown ${unit.symbol}" else formatLength(abs(cm), unit)
+    return when {
+        tenths == 0 && cm != 0f -> "< 0.1 ${unit.symbol}"
+        tenths in 1..9 -> "0.$tenths ${unit.symbol}"
+        else -> formatLength(abs(cm), unit)
+    }
 }
 
 /** "220 × 95 × 85 cm" — width × depth × height. */

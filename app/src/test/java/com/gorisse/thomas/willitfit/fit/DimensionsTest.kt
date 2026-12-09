@@ -75,7 +75,8 @@ class DimensionsTest {
     fun `a door margin under a centimetre keeps its tenth`() {
         assertEquals("0.4 cm", formatMargin(-0.4f, LengthUnit.CM))
         assertEquals("0.4 cm", formatMargin(0.4f, LengthUnit.CM))
-        assertEquals("0.1 cm", formatMargin(0.04f, LengthUnit.CM))
+        assertEquals("0.1 cm", formatMargin(0.06f, LengthUnit.CM))
+        assertEquals("< 0.1 cm", formatMargin(0.04f, LengthUnit.CM))
         assertEquals("1 cm", formatMargin(0.96f, LengthUnit.CM))
         assertEquals("12 cm", formatMargin(-12.3f, LengthUnit.CM))
         assertEquals("0.2 in", formatMargin(0.4f, LengthUnit.INCH))
@@ -90,7 +91,12 @@ class DimensionsTest {
         for (unit in LengthUnit.entries) {
             assertEquals("0 ${unit.symbol}", formatMargin(0f, unit))
             for (sign in listOf(-1f, 1f)) {
-                assertEquals("0.1 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.01f), unit))
+                // Not "0.1": that would be ten times the gap.
+                assertEquals("< 0.1 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.01f), unit))
+                assertEquals("< 0.1 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.04f), unit))
+                assertEquals("< 0.1 ${unit.symbol}", formatMargin(sign * Float.MIN_VALUE, unit))
+                assertEquals("0.1 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.06f), unit))
+                assertEquals("0.1 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.1f), unit))
                 assertEquals("0.4 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.4f), unit))
                 assertEquals("0.9 ${unit.symbol}", formatMargin(unit.toCm(sign * 0.9f), unit))
                 assertEquals("1 ${unit.symbol}", formatMargin(unit.toCm(sign), unit))
@@ -98,6 +104,25 @@ class DimensionsTest {
                     assertTrue(formatMargin(sign * n / 1000f, unit) != "0 ${unit.symbol}")
                 }
             }
+        }
+    }
+
+    @Test
+    fun `a hundredth of spare room or of oversize is not shown as a tenth`() {
+        for (unit in LengthUnit.entries) {
+            fun cube(side: Float) = unit.toCm(side).let { Dimensions(it, it, it) }
+            // An 80 cm door, a 32 in one: just under, just over, and an exact touch.
+            val width = if (unit == LengthUnit.CM) 80f else 32f
+            val door = Door(unit.toCm(width), unit.toCm(width) * 3f)
+            val spare = checkDoor(cube(width - 0.01f), door)
+            assertTrue(spare.fits)
+            assertTrue(spare.marginCm > 0f)
+            assertEquals("< 0.1 ${unit.symbol}", formatMargin(spare.marginCm, unit))
+            val over = checkDoor(cube(width + 0.01f), door)
+            assertFalse(over.fits)
+            assertTrue(over.marginCm < 0f)
+            assertEquals("< 0.1 ${unit.symbol}", formatMargin(over.marginCm, unit))
+            assertEquals("0 ${unit.symbol}", formatMargin(checkDoor(cube(width), door).marginCm, unit))
         }
     }
 
