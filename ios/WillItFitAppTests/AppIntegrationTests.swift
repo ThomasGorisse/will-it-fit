@@ -82,7 +82,7 @@ import WillItFitAppModel
     sender.setUnit(.inch)
     sender.open(.sofa3)
     let object = try XCTUnwrap(sender.check.object)
-    for space in [Space.door, .hall, .lift] {
+    for space in [Space.door, .hall, .lift, .stairs] {
       sender.check.space = space
       let isExample = sender.exampleTitle != nil
       XCTAssertTrue(isExample)
@@ -122,13 +122,13 @@ import WillItFitAppModel
     let resources = try XCTUnwrap(Bundle.main.url(forResource: "fr", withExtension: "lproj"))
     let french = try XCTUnwrap(Bundle(url: resources))
     var check = CheckViewModel()
-    let shared = try XCTUnwrap(SharedCheck.parse("o=70x70x70&stairs=65x200x18x25x0"))
+    let shared = try XCTUnwrap(SharedCheck.parse("o=70x70x70"))
     check.importCheck(shared, bundle: french)
     XCTAssertTrue(check.needsSpaceChoice)
     XCTAssertEqual(check.name, "Objet partagé")
   }
 
-  func testIncomingStairsWaitForAChoiceBeforeShowingAnotherVerdict() throws {
+  func testIncomingStairsShowTheSenderFlightAndShareItsCanonicalDimensions() throws {
     let suite = "StairsLink-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
@@ -137,9 +137,13 @@ import WillItFitAppModel
     state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=70x70x70&stairs=65x200x18x25x0")))
     XCTAssertEqual(state.path, [.check])
     XCTAssertEqual(state.check.object?.widthCm, 70)
-    XCTAssertEqual(state.check.checkTitle, String(localized: "Space"))
-    XCTAssertNil(state.check.answer())
-    XCTAssertNil(state.check.verdict)
+    XCTAssertEqual(state.check.checkTitle, Space.stairs.label)
+    XCTAssertEqual(state.check.verdict?.marginCm, -5)
+    let answer = try XCTUnwrap(state.check.answer())
+    XCTAssertEqual(answer.tone, .fails)
+    XCTAssertNil(state.exampleTitle)
+    let card = ShareImage.card(image: UIImage(), answer: answer, unit: .cm)
+    XCTAssertEqual(card.url?.absoluteString, SharedCheck.linkBase + "#o=70x70x70&stairs=65x200x18x25x0")
     state.check.space = .door
     XCTAssertEqual(state.check.checkTitle, Space.door.label)
     XCTAssertEqual(state.check.verdict?.marginCm, 8)

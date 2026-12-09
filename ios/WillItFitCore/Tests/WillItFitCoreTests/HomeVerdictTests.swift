@@ -22,14 +22,16 @@ final class HomeVerdictTests: XCTestCase {
     XCTAssertTrue(text.contains("Lift ?"))
     XCTAssertFalse(text.contains("Lift ✗"))
   }
+  // Kotlin: aCertainBlockBeforeOrAfterTheUnverifiedEntranceWins
   func testACertainBlockBeforeOrAfterTheUnverifiedEntranceWins() {
     let uncertain = Pass(fits: false, isTight: false, marginCm: 0, liftLimit: .entry)
     let row = MovingDayRow(door: clear, hall: clear, boot: clear, lift: uncertain)
     let blocked = Pass(fits: false, isTight: false, marginCm: -3)
     var door = row; door.door = blocked
+    var stairs = row; stairs.stairs = blocked
     var hall = row; hall.hall = blocked
     var boot = row; boot.boot = blocked
-    let cases: [(Space, MovingDayRow)] = [(.door, door), (.hall, hall), (.boot, boot)]
+    let cases: [(Space, MovingDayRow)] = [(.door, door), (.stairs, stairs), (.hall, hall), (.boot, boot)]
     for (space, changed) in cases {
       let verdict = homeVerdict(changed, bootTyped: true)
       XCTAssertEqual(verdict.blockedAt?.0, space)
@@ -53,12 +55,35 @@ final class HomeVerdictTests: XCTestCase {
     XCTAssertFalse(blocked.needsEntryCheck)
     XCTAssertEqual(blocked.blockedAt?.0, .lift)
   }
+  // Kotlin: spacesComeInTheOrderTheyAreMetAndTheCarOnlyOnceMeasured
   func testSpacesFollowEntryOrderAndCarRequiresMeasurement() {
-    let row = MovingDayRow(door: clear, hall: clear, boot: clear, lift: clear)
-    XCTAssertEqual(homeVerdict(row, bootTyped: false).passes.map(\.0), [.door, .lift, .hall])
+    let row = MovingDayRow(door: clear, hall: clear, boot: clear, lift: clear, stairs: clear)
+    XCTAssertEqual(homeVerdict(row, bootTyped: false).passes.map(\.0), [.door, .stairs, .lift, .hall])
     XCTAssertEqual(homeVerdict(row, bootTyped: true).passes.last?.0, .boot)
     XCTAssertEqual(homeVerdict(MovingDayRow(door: clear, hall: clear, boot: clear), bootTyped: false).passes.map(\.0), [.door, .hall])
   }
+  // Kotlin: theFirstSpaceThatStopsItIsTheAnswerAndWhereToLook
+  func testTheFirstSpaceThatStopsItIsTheAnswerAndWhereToLook() {
+    let row = MovingDayRow(door: clear, hall: Pass(fits: false, isTight: false, marginCm: -12),
+      boot: clear, stairs: Pass(fits: false, isTight: false, marginCm: -3))
+    let verdict = homeVerdict(row, bootTyped: false)
+    XCTAssertEqual(verdict.blockedAt?.0, .stairs)
+    XCTAssertEqual(verdict.worst, .stairs)
+    XCTAssertFalse(verdict.tight)
+  }
+
+  func testSofaIsBlockedAtTheSixtyCentimetreStairsWhenTheDoorAndHallFit() {
+    let sofa = D(220, 95, 85)
+    var home = Home(door: O(120, 200), hall: H(250, 250, 240), boot: .estate)
+    XCTAssertTrue(movingDay(sofa, home).getsIn)
+    home.stairs = edit(Stairs.typical) { $0.widthCm = 60 }
+    let row = movingDay(sofa, home)
+    XCTAssertFalse(row.getsIn)
+    let block = homeVerdict(row, bootTyped: false).blockedAt
+    XCTAssertEqual(block?.0, .stairs)
+    XCTAssertEqual(block?.1.marginCm, -25)
+  }
+
   func testFirstBlockWinsAndTightestOnlyWhenAllFit() {
     let fail = Pass(fits: false, isTight: false, marginCm: -12)
     let row = MovingDayRow(door: clear, hall: fail, boot: clear, lift: fail)
@@ -104,6 +129,19 @@ final class HomeVerdictTests: XCTestCase {
     let things = [(Thing(name: "Grandma's sofa", dims: Dimensions(widthCm: 220, depthCm: 95, heightCm: 85)), row)]
     XCTAssertEqual(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car boot", bootTyped: true), "Grandma's sofa — 220 × 95 × 85 cm · Door ✓ +4 cm · Hallway ✗ −12 cm · Car boot ✓ +3 cm\n\nhttps://thomasgorisse.github.io/willitfit/")
     XCTAssertFalse(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car boot", bootTyped: false).contains("Car boot"))
+  }
+  // Kotlin: measuredStairsAppearInThePersonsUnitAndLocale
+  func testMeasuredStairsAppearInThePersonsUnitAndLocale() {
+    let thing = Thing(name: "Box", dims: D(40, 30, 20))
+    let row = MovingDayRow(door: Pass(fits: true, isTight: false, marginCm: 4),
+      hall: Pass(fits: false, isTight: false, marginCm: -12), boot: Pass(fits: true, isTight: false, marginCm: 3))
+    let measured = edit(row) { $0.stairs = Pass(fits: false, isTight: false, marginCm: -5.08) }
+    func checklist(_ row: MovingDayRow, _ unit: LengthUnit) -> String {
+      movingDayChecklist([(thing, row)], unit: unit, door: "Porte", turn: "Couloir", car: "Coffre",
+        bootTyped: false, stairs: "Escalier")
+    }
+    XCTAssertTrue(checklist(measured, .inch).contains("Escalier ✗ −2 in"))
+    XCTAssertFalse(checklist(row, .cm).contains("Escalier"))
   }
   func testChecklistLocalizedInchesLiftAndUncertainEntry() {
     var row = MovingDayRow(door: Pass(fits: true, isTight: false, marginCm: 5.08), hall: Pass(fits: false, isTight: false, marginCm: -2.54), boot: Pass(fits: true, isTight: true, marginCm: 0), lift: Pass(fits: false, isTight: false, marginCm: -5.08))

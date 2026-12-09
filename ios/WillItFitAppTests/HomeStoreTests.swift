@@ -145,6 +145,28 @@ import WillItFitCore
     XCTAssertEqual(AppState(defaults: defaults).home.car, .clio)
   }
 
+  func testMovingDayUsesTheSavedStairsForTheKeptSofa() throws {
+    let suite = "MovingDayStairs-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.check.setCm(.doorWidth, 120)
+    for field in [MeasureField.hallWidth, .hallTurn] { state.check.setCm(field, 250) }
+    XCTAssertTrue(state.home.keep(name: "Sofa", dims: Dimensions(widthCm: 220, depthCm: 95, heightCm: 85)))
+    state.check.space = .stairs
+    let unmeasured = try XCTUnwrap(state.home.rows(for: state.check).first).1
+    XCTAssertNil(unmeasured.stairs)
+    XCTAssertTrue(unmeasured.getsIn)
+
+    state.check.edit(.stairsWidth, text: "60 cm")
+    let restored = AppState(defaults: defaults)
+    let row = try XCTUnwrap(restored.home.rows(for: restored.check).first).1
+    XCTAssertFalse(row.getsIn)
+    XCTAssertEqual(restored.home.verdict(row).blockedAt?.0, .stairs)
+    XCTAssertTrue(restored.home.checklist(for: restored.check).contains(Space.stairs.label + " ✗ −25 cm"))
+  }
+
   func testObjectsAndMeasurementsSurviveRelaunchWithoutOverwriting() throws {
     let suite = "HomeStoreTests-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

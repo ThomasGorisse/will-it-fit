@@ -1,11 +1,9 @@
 # Kotlin → Swift parity
 
-The baseline is the 12 files under `app/src/main/java/com/gorisse/thomas/willitfit/fit/`
-in this worktree, with all 13 matching Kotlin test files under `app/src/test`,
-plus `data/PrefsStairsTest.kt` for the saved-stairs rule.
-Each Swift test method carries the source Kotlin method name in a comment. Short
-constructors and assertion helpers are test-only; all expected values, tolerances,
-loops and permutations retain the source cases. Android code is read-only.
+The original parity suite covers 12 files under `app/src/main/java/com/gorisse/thomas/willitfit/fit/`
+and their 13 Kotlin test files under `app/src/test`. The stairs port also covers
+the solver, saved measurements, moving-day verdicts and shared checklists. Its
+XCTest ports identify the source Kotlin method in a comment.
 
 ## Numeric and algorithm behavior
 
@@ -16,7 +14,7 @@ loops and permutations retain the source cases. Android code is read-only.
 - Six `Carry` cases retain declaration order. Door/hall/lift prefer upright fits;
   boot chooses the largest margin. Equal scores preserve the source order.
   Miss ranking and first limiting-axis ties follow Kotlin. Moving-day groups keep
-  insertion order and continue to use seats-up `checkBoot`, as the source does.
+  insertion order. The car pass uses `checkCarBoot` and includes folded seats when needed.
 - Hall sweeps 0.1…89.9° in 0.1° steps. Lift/boot floor search sweeps 0.1…90°,
   then refines ±0.1° in 200 subdivisions. Straight placements win first; boot
   folding is recommended only when seats up fail and folding produces a fit.
@@ -29,7 +27,7 @@ loops and permutations retain the source cases. Android code is read-only.
   estimate sets are preserved. All 20 named cars and 5 generic profiles exist.
 - Shared links retain field order, tenths, preset-name tolerance, last duplicate
   key behavior, form `+` decoding, 512 UTF-16-unit limit and door → boot → hall →
-  lift priority. A malformed optional folded length leaves legacy boot data usable.
+  lift → stairs priority. A malformed optional folded length leaves legacy boot data usable.
 - SizeText retains tokenization, role resolution, fractions, mixed metre spelling,
   thousands/millimetre rules and first-value precedence. Tape remains pure math,
   including column-major projection and the original asymmetry: object tape edits
@@ -75,9 +73,10 @@ a claim of bit-identical JVM/Darwin behavior for every possible string/Float.
 
 ## Coverage
 
-The per-file rows count the cases from the original parity suite and the stairs port.
+The per-file rows count the original parity cases, the full MovingDayTest suite
+and the stairs ports. The listing-verdict and checklist rows count the cases involving stairs.
 
-| Kotlin test file | Kotlin @Test cases | Swift XCTest cases |
+| Kotlin test file | Kotlin cases represented | Swift XCTest cases |
 | --- | ---: | ---: |
 | DimensionsTest | 15 | 15 |
 | DoorCheckTest | 11 | 11 |
@@ -86,7 +85,9 @@ The per-file rows count the cases from the original parity suite and the stairs 
 | BootCheckTest | 8 | 8 |
 | CarBootCheckTest | 11 | 11 |
 | BootCatalogueTest | 4 | 4 |
-| MovingDayTest | 5 | 5 |
+| MovingDayTest | 7 | 7 |
+| ListingVerdictTest (stairs) | 3 | 3 |
+| MovingDayShareTest (stairs) | 1 | 1 |
 | PresetSourcesTest | 4 | 4 |
 | SharedCheckTest | 11 | 11 |
 | SizeTextTest | 9 | 9 |
@@ -94,12 +95,14 @@ The per-file rows count the cases from the original parity suite and the stairs 
 | BootShareTextTest | 6 | 6 |
 | StairsCheckTest | 6 | 6 |
 | PrefsStairsTest | 6 | 6 |
-| **Ported total for these suites** | **125** | **125** |
+| **Ported total for the cases above** | **131** | **131** |
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
-| Other core test cases (Swift-only suites, extra cases in ported files) | — | 60 |
-| **Swift core total** | — | **189** |
-| App model tests | — | 39 |
-| **Swift package total** | — | **228** |
+| Other core test cases (including additional Kotlin ports and Swift regressions) | — | 58 |
+| **Swift core total** | — | **193** |
+| App model tests | — | 42 |
+| **Swift package total** | — | **235** |
+| App-only tests in WillItFitTests | — | 45 |
+| **Full iOS test target (including the package suites)** | — | **280** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
@@ -111,19 +114,20 @@ source counts, not a claim that the Android tests were executed during this spri
 `MyThings` ports the cleaning, limit, case-insensitive replacement, non-overwriting
 keep, rename, remove and damaged-line storage cases from `MyThingsTest.kt`.
 `HomeVerdictTests` covers entry order, first blocker, tightest space and checklist
-names, dimensions, signs, units, localized labels, optional car/lift and uncertain
+names, dimensions, signs, units, localized labels, optional car/lift/stairs and uncertain
 lift entry from `ListingVerdictTest.kt` and `MovingDayShareTest.kt`.
 Listing-name extraction is outside this change: iOS already imports named SellerItem links.
 The shared text ends with the cross-platform Will It Fit landing page rather than
 Android's Play Store URL. Foundation name cleaning counts Swift characters, so
 supplementary Unicode/grapheme truncation is subject to the text-library limit above.
 
-This port uses the four spaces already supported by the Swift core. Stairs remain
-outside the iOS core. Door and hallway defaults are labeled typical until edited;
-only an edited lift participates in moving-day checks. The published car profile
-is labeled typical, and is omitted from the moving-day checklist/verdict until
-an actual measured-boot editor exists on iOS. The existing stable MovingDay grouping
-and separate-car-trip behavior are retained. UserDefaults stores objects and valid
+My home lists five spaces. Moving day checks the door and hallway, the lift once edited,
+and the stairs when the saved width and headroom are valid. A stair blockage affects
+the entry count. Blocked stairs are reported after the door and before the lift or
+hallway. Tight stairs affect ordering, and the checklist includes the measured
+flight’s signed margin in the selected unit. Door and hallway defaults are labeled
+typical until edited. An explicitly selected car profile appears as an estimate
+in the verdict and checklist. The car is a separate trip. UserDefaults stores objects and valid
 space dimensions on this device. HomeStoreTests exercises restoration, edits,
 rename/delete and keeping conflicting names through the app state.
 
@@ -140,8 +144,19 @@ landing. `savedStairs` ports the pure rule behind Android's saved stairs
 (`Prefs.kt`): each invalid dimension falls back to the typical value on its own,
 and the flight counts as measured only when width and headroom are valid.
 
-Only these two pieces are ported. iOS has no stairs storage: a future store must
-call `savedStairs(…, typical: .typicalFor(unit))` on every read, as Android does,
-rather than persist a `SavedStairs`, so the typical flight follows the unit.
-Stairs are still not a `Space`, and are not in shared links, Tape, My home or
-HomeVerdict; there is no iOS UI. The My home note above therefore still holds.
+Stairs is the fifth choice on the iOS Check screen and opens from My home.
+The editor shares the Door and Hallway fields and verdict layout. It reports
+width, headroom or landing-turn limits from the same solver. The step ranges
+are 10–30 cm rise and 15–40 cm depth. Validation uses canonical centimetres
+when displaying a rounded inch value. The AR tape can fill width and headroom.
+
+HomeStore saves the four raw dimensions and landing switch together in UserDefaults.
+Each read calls `savedStairs(…, typical: .typicalFor(unit))`. The two unit systems
+therefore supply their own defaults even for individual missing or invalid fields.
+A keyboard draft can hide the verdict while the last valid flight remains saved.
+A stairs check link carries all four dimensions and the landing flag. Edits to
+an imported check stay in its working copy.
+
+Android draws a cutaway staircase. iOS has no equivalent illustration, so the
+editor uses the measurement sheet alone. For captures, `-demo stairs:washer`
+opens a fitting example and `-demo stairs:sofa3` opens a width-limited one.

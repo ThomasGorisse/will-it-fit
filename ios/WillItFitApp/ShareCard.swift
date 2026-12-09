@@ -67,8 +67,9 @@ struct ShareImage: Identifiable {
     case let .lift(object, lift, _, _): check = SharedCheck(dims: object, space: .lift, lift: lift, unit: unit)
     case let .boot(object, boot, _): check = SharedCheck(dims: object, space: .boot, boot: boot, unit: unit, bootPreset: bootPreset)
     case nil:
-      guard let (object, hall, _) = answer.hall else { return Self(image: image) }
-      check = SharedCheck(dims: object, space: .hall, hall: hall, unit: unit)
+      if let stairs = answer.stairsCheck { check = stairs }
+      else if let (object, hall, _) = answer.hall { check = SharedCheck(dims: object, space: .hall, hall: hall, unit: unit) }
+      else { return Self(image: image) }
     }
     let attachment = isExample ? SharedCheck(dims: check.dims, unit: unit) : check
     return Self(image: image, url: URL(string: attachment.link()))

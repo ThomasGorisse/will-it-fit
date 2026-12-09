@@ -5,13 +5,17 @@ public enum MeasureField: String, CaseIterable, Sendable {
   case objectWidth, objectDepth, objectHeight, doorWidth, doorHeight
   case hallWidth, hallTurn, hallHeight
   case liftDoorWidth, liftDoorHeight, liftWidth, liftDepth, liftHeight
+  case stairsWidth, stairsHeadroom, stairsRise, stairsGoing
   public var title: String {
     switch self {
-    case .objectWidth, .doorWidth, .hallWidth: return "Width"
+    case .objectWidth, .doorWidth, .hallWidth, .stairsWidth: return "Width"
     case .objectDepth: return "Depth"
     case .objectHeight, .doorHeight: return "Height"
     case .hallTurn: return "Width after turn"
     case .hallHeight: return "Ceiling height"
+    case .stairsHeadroom: return "Headroom"
+    case .stairsRise: return "Step rise"
+    case .stairsGoing: return "Step depth"
     case .liftDoorWidth: return "Door width"
     case .liftDoorHeight: return "Door height"
     case .liftWidth: return "Cabin width"
@@ -25,6 +29,7 @@ public enum MeasureField: String, CaseIterable, Sendable {
     case .door: return [.doorWidth, .doorHeight]
     case .hall: return [.hallWidth, .hallTurn, .hallHeight]
     case .lift: return [.liftDoorWidth, .liftDoorHeight, .liftWidth, .liftDepth, .liftHeight]
+    case .stairs: return [.stairsWidth, .stairsHeadroom, .stairsRise, .stairsGoing]
     case .boot: return []
     }
   }
@@ -34,15 +39,17 @@ public struct LengthInput: Equatable, Sendable {
   public private(set) var text: String
   public private(set) var cm: Float?
   public private(set) var isMeasured: Bool
-  public init(cm: Float, unit: LengthUnit, isMeasured: Bool = false) {
+  public init(cm: Float, unit: LengthUnit, isMeasured: Bool = false, displayText: String? = nil) {
     self.isMeasured = isMeasured
     self.cm = cm
-    self.text = Self.display(cm, unit)
+    self.text = displayText ?? Self.display(cm, unit)
   }
-  public mutating func edit(_ text: String, unit: LengthUnit) {
+  public mutating func edit(_ text: String, unit: LengthUnit, range: ClosedRange<Float>? = nil) {
     self.text = text
     isMeasured = false
-    cm = parseUsableLength(text, unit)
+    cm = parseUsableLength(text, unit).flatMap { value in
+      range?.contains(value) == false ? nil : value
+    }
   }
   public mutating func displayUnit(_ unit: LengthUnit) {
     if let cm { text = Self.display(cm, unit) }
@@ -78,12 +85,19 @@ public struct VerdictPresentation: Equatable, Sendable {
 public struct CheckViewModel: Sendable {
   public private(set) var unit: LengthUnit
   public private(set) var inputs: [MeasureField: LengthInput] = [:]
+  public private(set) var stairMeasurements = StairMeasurements()
+  public var restoredStairs: SavedStairs { stairMeasurements.restored(in: unit) }
   public var name = "3-seat sofa"
   public var preset: Preset? = .sofa3
   // A shared preset keeps its shape/name but remains typed, so unit switches never round it.
   private var importedPresetId: String?
   public private(set) var needsSpaceChoice = false
-  public var space: Space = .door { didSet { needsSpaceChoice = false } }
+  public var space: Space = .door {
+    didSet {
+      needsSpaceChoice = false
+      if oldValue == .stairs, space != .stairs { restoreStairs(stairMeasurements) }
+    }
+  }
   public var car: BootPreset = .estate { didSet { importedBoot = nil } }
   public private(set) var importedBoot: Boot?
   public var boot: Boot { importedBoot ?? car.boot }
@@ -96,27 +110,56 @@ public struct CheckViewModel: Sendable {
   /// Centimetres keep their own typical sizes.
   public static func defaults(_ unit: LengthUnit) -> [MeasureField: Float] {
     let sofa = Preset.sofa3.dimensionsIn(unit)
+    let stairs = StairMeasurements().restored(in: unit).stairs
     let door = Door.typicalFor(unit), hall = Hall.typicalFor(unit), lift = Lift.typicalFor(unit)
     return [
       .objectWidth: sofa.widthCm, .objectDepth: sofa.depthCm, .objectHeight: sofa.heightCm,
       .doorWidth: door.widthCm, .doorHeight: door.heightCm,
+      .stairsWidth: stairs.widthCm, .stairsHeadroom: stairs.headroomCm, .stairsRise: stairs.riseCm, .stairsGoing: stairs.goingCm,
       .hallWidth: hall.widthCm, .hallTurn: hall.turnWidthCm, .hallHeight: hall.ceilingCm,
       .liftDoorWidth: lift.doorWidthCm, .liftDoorHeight: lift.doorHeightCm,
       .liftWidth: lift.cabinWidthCm, .liftDepth: lift.cabinDepthCm, .liftHeight: lift.cabinHeightCm]
   }
   public mutating func edit(_ field: MeasureField, text: String) {
-    inputs[field]?.edit(text, unit: unit)
+    inputs[field]?.edit(text, unit: unit, range: field.stepRange)
+    if let cm = inputs[field]?.cm { updateStairDimension(field, cm: cm) }
     if MeasureField.object.contains(field) { preset = nil; importedPresetId = nil }
   }
   public mutating func setCm(_ field: MeasureField, _ cm: Float, measured: Bool = false) {
     guard let rounded = usableTapeCm(cm) else { return }
-    inputs[field] = LengthInput(cm: measured ? rounded : cm, unit: unit, isMeasured: measured)
+    let value = measured ? rounded : cm
+    guard field.stepRange?.contains(value) != false else { return }
+    inputs[field] = LengthInput(cm: value, unit: unit, isMeasured: measured)
+    updateStairDimension(field, cm: value)
+  }
+  private mutating func updateStairDimension(_ field: MeasureField, cm: Float) {
+    guard let dimension = field.stairDimension else { return }
+    var flight = restoredStairs.stairs
+    flight[keyPath: dimension] = cm
+    stairMeasurements.save(flight, in: unit)
+  }
+  public mutating func setStairsTurn(_ turn: Bool) {
+    var flight = restoredStairs.stairs
+    flight.turn = turn
+    stairMeasurements.save(flight, in: unit)
+  }
+  public mutating func restoreStairs(_ measurements: StairMeasurements) {
+    stairMeasurements = measurements
+    let flight = restoredStairs.stairs
+    for field in MeasureField.space(.stairs) {
+      if let dimension = field.stairDimension {
+        let cm = flight[keyPath: dimension]
+        inputs[field] = LengthInput(cm: cm, unit: unit, displayText: formatFieldNumber(cm, unit))
+      }
+    }
   }
   /// A catalogue item follows the unit (whole inches, as on Android); every other value is only
   /// shown in the new unit, never rounded.
   public mutating func setUnit(_ unit: LengthUnit) {
+    guard unit != self.unit else { return }
     self.unit = unit
     for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
+    restoreStairs(stairMeasurements)
     if let preset { setObject(preset.dimensionsIn(unit)) }
   }
   /// After a unit switch: a space still on the typical size of `from` takes the typical size of
@@ -149,6 +192,11 @@ public struct CheckViewModel: Sendable {
     setObject(check.dims)
     space = check.space ?? .door
     needsSpaceChoice = check.space == nil
+    if let stairs = check.stairs, stairs.isValid {
+      var measurements = StairMeasurements()
+      measurements.save(stairs, in: unit)
+      restoreStairs(measurements)
+    }
     if let door = check.door {
       setCm(.doorWidth, door.widthCm); setCm(.doorHeight, door.heightCm)
     }
@@ -168,10 +216,18 @@ public struct CheckViewModel: Sendable {
       let h = inputs[.objectHeight]?.cm else { return nil }
     return Dimensions(widthCm: w, depthCm: d, heightCm: h, source: preset == nil ? .typed : .preset, presetId: preset?.id ?? importedPresetId)
   }
+  public var stairsVerdict: StairsVerdict? {
+    guard space == .stairs, !needsSpaceChoice, let object, object.isValid,
+      MeasureField.space(.stairs).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
+    return checkStairs(object, restoredStairs.stairs)
+  }
   public var verdict: VerdictPresentation? {
     guard !needsSpaceChoice, let object, MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
     func n(_ field: MeasureField) -> Float { inputs[field]!.cm! }
     switch space {
+    case .stairs:
+      guard let v = stairsVerdict else { return nil }
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry, detail: v.carry.title)
     case .door:
       let v = checkDoor(object, Door(widthCm: n(.doorWidth), heightCm: n(.doorHeight)))
       return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry, detail: v.carry.title)
@@ -208,7 +264,7 @@ extension Preset {
 }
 extension Space {
   public var title: String {
-    switch self { case .door: return "Door"; case .hall: return "Hallway"; case .lift: return "Lift"; case .boot: return "Car boot" }
+    switch self { case .door: return "Door"; case .hall: return "Hallway"; case .lift: return "Lift"; case .boot: return "Car boot"; case .stairs: return "Stairs" }
   }
 }
 extension Carry {

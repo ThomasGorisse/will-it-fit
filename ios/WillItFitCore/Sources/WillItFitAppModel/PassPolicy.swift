@@ -7,7 +7,7 @@ public enum PassProduct {
   public static let ids = [sevenDays, lifetime]
 }
 public enum PassFeature: CaseIterable, Sendable {
-  case door, hall, lift, boot, roomScan, doorTape, hallTape, share
+  case door, hall, lift, boot, stairs, roomScan, doorTape, hallTape, share
 }
 
 /// Verified StoreKit evidence only; the UI must never create evidence to unlock a purchase.
@@ -35,12 +35,12 @@ public struct PassEntitlement: Equatable, Sendable {
   public func allows(_ feature: PassFeature, at now: Date) -> Bool {
     switch feature {
     case .door, .roomScan, .doorTape, .share: return true
-    case .hall, .lift, .boot, .hallTape: return isActive(at: now)
+    case .hall, .lift, .boot, .stairs, .hallTape: return isActive(at: now)
     }
   }
 }
 extension Space {
   public var passFeature: PassFeature {
-    switch self { case .door: return .door; case .hall: return .hall; case .lift: return .lift; case .boot: return .boot }
+    switch self { case .door: return .door; case .hall: return .hall; case .lift: return .lift; case .boot: return .boot; case .stairs: return .stairs }
   }
 }

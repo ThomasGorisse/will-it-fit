@@ -72,6 +72,7 @@ public enum Space: String, Codable, CaseIterable, Sendable {
   case boot = "boot"
   case hall = "hall"
   case lift = "lift"
+  case stairs = "stairs"
 }
 
 public enum TapeTarget: String, Codable, CaseIterable, Sendable {

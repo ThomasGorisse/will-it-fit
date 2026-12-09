@@ -31,6 +31,8 @@ extension SharedCheck {
       if let l = lift {
         addSizes("lift", [l.doorWidthCm, l.doorHeightCm, l.cabinWidthCm, l.cabinDepthCm, l.cabinHeightCm])
       }
+    case .stairs:
+      if let s = stairs { addSizes("stairs", [s.widthCm, s.headroomCm, s.riseCm, s.goingCm, s.turn ? 1 : 0]) }
     case nil: break
     }
     if !exact.isEmpty { fields.append("exact=" + exact.joined(separator: "~")) }
@@ -100,6 +102,10 @@ extension SharedCheck {
         cabinHeightCm: v[4])
       if l.isValid { return Self(dims: dims, space: .lift, lift: l, unit: unit) }
     }
+    if let v = numbers(params["stairs"], 5), v[4] == 0 || v[4] == 1 {
+      let stairs = Stairs(widthCm: v[0], headroomCm: v[1], riseCm: v[2], goingCm: v[3], turn: v[4] == 1)
+      if stairs.isValid { return Self(dims: dims, space: .stairs, stairs: stairs, unit: unit) }
+    }
     return Self(dims: dims, unit: unit)
   }
   /// Android accepts the extension atomically, and only for matching legacy fields.
@@ -112,8 +118,8 @@ extension SharedCheck {
       let key = String(group[..<colon]), value = String(group[group.index(after: colon)...])
       guard let count = counts[key], exact[key] == nil, let sizes = numbers(value, count) else { return [:] }
       if key == "stairs" {
-        guard validLengths(Array(sizes.prefix(4))), (10...30).contains(sizes[2]),
-          (15...40).contains(sizes[3]), sizes[4] == 0 || sizes[4] == 1 else { return [:] }
+        guard validLengths(Array(sizes.prefix(4))), Stairs.riseRangeCm.contains(sizes[2]),
+          Stairs.goingRangeCm.contains(sizes[3]), sizes[4] == 0 || sizes[4] == 1 else { return [:] }
       } else if !validLengths(sizes) { return [:] }
       guard join(sizes) == params[key] else { return [:] }
       exact[key] = value

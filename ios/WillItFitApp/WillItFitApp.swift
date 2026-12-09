@@ -19,7 +19,8 @@ import WillItFitAppModel
   private var beforeShared: CheckViewModel?
   private var sharedMeasurements: Set<Space> = []
   private func isExample(_ space: Space) -> Bool {
-    space != .boot && !home.measured.contains(space) && !sharedMeasurements.contains(space)
+    if space == .stairs { return !check.restoredStairs.measured }
+    return space != .boot && !home.measured.contains(space) && !sharedMeasurements.contains(space)
   }
   var exampleTitle: String? {
     let space = check.space
@@ -27,6 +28,11 @@ import WillItFitAppModel
     var description = space.label
     if space == .door, let width = check.inputs[.doorWidth]?.cm, let height = check.inputs[.doorHeight]?.cm {
       description += " · \(formatNumber(width, check.unit)) × \(formatLength(height, check.unit))"
+    }
+    if space == .stairs {
+      let flight = check.restoredStairs.stairs
+      let size = "\(formatNumber(flight.widthCm, check.unit)) × \(formatLength(flight.headroomCm, check.unit))"
+      description = String(localized: "Stairs \(size)")
     }
     return String(localized: "Example · \(description)")
   }
@@ -39,12 +45,14 @@ import WillItFitAppModel
   var linkError: String?
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
-    home = HomeStore(defaults: defaults)
+    let home = HomeStore(defaults: defaults)
+    self.home = home
     let unit = defaults.string(forKey: "lengthUnit").flatMap(LengthUnit.init(rawValue:))
       ?? LengthUnit.defaultFor(.current)
-    check = CheckViewModel(unit: unit)
-    check.name = Preset.sofa3.label
-    home.restore(&check)
+    var restored = CheckViewModel(unit: unit)
+    restored.name = Preset.sofa3.label
+    home.restore(&restored)
+    check = restored
   }
   func setUnit(_ unit: LengthUnit) {
     var next = check

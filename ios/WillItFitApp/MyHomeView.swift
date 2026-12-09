@@ -65,7 +65,7 @@ struct MyHomeView: View {
   private var spaces: some View {
     VStack(alignment: .leading, spacing: 12) {
       Eyebrow(text: "Your spaces")
-      ForEach([Space.door, .hall, .lift, .boot], id: \.self) { space in
+      ForEach([Space.door, .hall, .lift, .boot, .stairs], id: \.self) { space in
         Button {
           state.check.space = space; state.path.append(.check)
         } label: {
@@ -75,7 +75,7 @@ struct MyHomeView: View {
               Text(sizes(space)).font(.subheadline).monospacedDigit()
               if space == .boot, state.home.car != nil {
                 Text(state.home.bootLabel).font(.caption).foregroundStyle(Ink.muted)
-              } else if !state.home.measured.contains(space) {
+              } else if space == .stairs ? !state.check.restoredStairs.measured : !state.home.measured.contains(space) {
                 Text("Typical, not measured").font(.caption).foregroundStyle(Ink.muted)
               }
             }
@@ -91,7 +91,7 @@ struct MyHomeView: View {
     return VStack(alignment: .leading, spacing: 16) {
       Eyebrow(text: "Moving day")
       if rows.isEmpty {
-        Text("Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift and the car boot.")
+        Text("Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot.")
           .foregroundStyle(Ink.muted).accessibilityIdentifier("emptyHome")
       } else {
         Text("Into your home: \(rows.filter { $0.1.getsIn }.count) of \(rows.count)").font(.headline)
@@ -149,6 +149,9 @@ struct MyHomeView: View {
     switch space {
     case .door: return "\(formatNumber(home.door.widthCm, u)) × \(formatLength(home.door.heightCm, u))"
     case .hall: return String(localized: "\(formatLength(home.hall.widthCm, u)) wide, \(formatLength(home.hall.turnWidthCm, u)) after the turn")
+    case .stairs:
+      let flight = state.check.restoredStairs.stairs
+      return "\(formatNumber(flight.widthCm, u)) × \(formatLength(flight.headroomCm, u))"
     case .lift:
       let fields: [MeasureField] = [.liftWidth, .liftDepth, .liftHeight]
       return fields.compactMap { state.check.inputs[$0]?.cm }.map { formatNumber($0, u) }.joined(separator: " × ") + " \(u.symbol)"
