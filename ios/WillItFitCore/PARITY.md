@@ -29,7 +29,7 @@ loops and permutations retain the source cases. Android code is read-only.
   estimate sets are preserved. All 20 named cars and 5 generic profiles exist.
 - Shared links retain field order, tenths, preset-name tolerance, last duplicate
   key behavior, form `+` decoding, 512 UTF-16-unit limit and door → boot → hall →
-  lift priority. A malformed optional folded length leaves legacy boot data usable.
+  lift → stairs priority. A malformed optional folded length leaves legacy boot data usable.
 - SizeText retains tokenization, role resolution, fractions, mixed metre spelling,
   thousands/millimetre rules and first-value precedence. Tape remains pure math,
   including column-major projection and the original asymmetry: object tape edits
@@ -98,8 +98,10 @@ The per-file rows count the cases from the original parity suite and the stairs 
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
 | Other core test cases (Swift-only suites, extra cases in ported files) | — | 60 |
 | **Swift core total** | — | **189** |
-| App model tests | — | 39 |
-| **Swift package total** | — | **228** |
+| App model tests | — | 42 |
+| **Swift package total** | — | **231** |
+| App-only tests in WillItFitTests | — | 44 |
+| **Full iOS test target (including the package suites)** | — | **275** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
@@ -118,9 +120,10 @@ The shared text ends with the cross-platform Will It Fit landing page rather tha
 Android's Play Store URL. Foundation name cleaning counts Swift characters, so
 supplementary Unicode/grapheme truncation is subject to the text-library limit above.
 
-This port uses the four spaces already supported by the Swift core. Stairs remain
-outside the iOS core. Door and hallway defaults are labeled typical until edited;
-only an edited lift participates in moving-day checks. The published car profile
+My home lists five spaces, including the saved stairs. Moving-day summaries and
+checklists currently evaluate door, hallway, lift and car boot. Door and hallway
+defaults are labeled typical until edited. A lift participates in moving-day
+checks once edited. The published car profile
 is labeled typical, and is omitted from the moving-day checklist/verdict until
 an actual measured-boot editor exists on iOS. The existing stable MovingDay grouping
 and separate-car-trip behavior are retained. UserDefaults stores objects and valid
@@ -140,8 +143,19 @@ landing. `savedStairs` ports the pure rule behind Android's saved stairs
 (`Prefs.kt`): each invalid dimension falls back to the typical value on its own,
 and the flight counts as measured only when width and headroom are valid.
 
-Only these two pieces are ported. iOS has no stairs storage: a future store must
-call `savedStairs(…, typical: .typicalFor(unit))` on every read, as Android does,
-rather than persist a `SavedStairs`, so the typical flight follows the unit.
-Stairs are still not a `Space`, and are not in shared links, Tape, My home or
-HomeVerdict; there is no iOS UI. The My home note above therefore still holds.
+Stairs is the fifth choice on the iOS Check screen and opens from My home.
+The editor shares the Door and Hallway fields and verdict layout. It reports
+width, headroom or landing-turn limits from the same solver. The step ranges
+are 10–30 cm rise and 15–40 cm depth. Validation uses canonical centimetres
+when displaying a rounded inch value. The AR tape can fill width and headroom.
+
+HomeStore saves the four raw dimensions and landing switch together in UserDefaults.
+Each read calls `savedStairs(…, typical: .typicalFor(unit))`. The two unit systems
+therefore supply their own defaults even for individual missing or invalid fields.
+A keyboard draft can hide the verdict while the last valid flight remains saved.
+A stairs check link carries all four dimensions and the landing flag. Edits to
+an imported check stay in its working copy.
+
+Android draws a cutaway staircase. iOS has no equivalent illustration, so the
+editor uses the measurement sheet alone. For captures, `-demo stairs:washer`
+opens a fitting example and `-demo stairs:sofa3` opens a width-limited one.
