@@ -96,13 +96,14 @@ and the stairs ports. The listing-verdict and checklist rows count the cases inv
 | StairsCheckTest | 6 | 6 |
 | PrefsStairsTest | 6 | 6 |
 | **Ported total for the cases above** | **131** | **131** |
+| SharedListingTests (7 share/check intake cases, 2 listing-name cases, 1 iOS regression) | 9 | 10 |
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
 | Other core test cases (including additional Kotlin ports and Swift regressions) | — | 58 |
-| **Swift core total** | — | **193** |
-| App model tests | — | 42 |
-| **Swift package total** | — | **235** |
-| App-only tests in WillItFitTests | — | 45 |
-| **Full iOS test target (including the package suites)** | — | **280** |
+| **Swift core total** | — | **203** |
+| App model tests (including 3 shared-home storage cases) | — | 45 |
+| **Swift package total** | — | **248** |
+| App-only tests in WillItFitTests | — | 47 |
+| **Full iOS test target (including the package suites)** | — | **295** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
@@ -116,7 +117,6 @@ keep, rename, remove and damaged-line storage cases from `MyThingsTest.kt`.
 `HomeVerdictTests` covers entry order, first blocker, tightest space and checklist
 names, dimensions, signs, units, localized labels, optional car/lift/stairs and uncertain
 lift entry from `ListingVerdictTest.kt` and `MovingDayShareTest.kt`.
-Listing-name extraction is outside this change: iOS already imports named SellerItem links.
 The shared text ends with the cross-platform Will It Fit landing page rather than
 Android's Play Store URL. Foundation name cleaning counts Swift characters, so
 supplementary Unicode/grapheme truncation is subject to the text-library limit above.
@@ -135,6 +135,28 @@ Debug capture routes: `-demo myhome-empty`, `-demo myhome`, and
 `-demo myhome -demoShare 1`. They use a separate defaults suite, preserving the
 person's saved list. Generated captures belong in `ios/build/my-home-captures/`
 and are ignored by Git.
+
+## Share a listing (iOS)
+
+| Android reference | iOS path and behavior |
+| --- | --- |
+| `IncomingIntent.kt` | `ShareInput` reads the supplied title, plain text and web URL. `SharedListing` recognizes an embedded check before parsing listing sizes. Android launcher, shortcut and reminder actions have no share-extension equivalent. |
+| `ListingVerdict.kt` | The title comes from the subject or first non-URL, non-size line, with a short trailing shop name removed. Seller URLs use the existing on-device parser. Titles use the iOS seller-name sanitizer. |
+| `MainActivity.openListing` | Three usable sides open the whole-home verdict. Partial sizes use the current object for the missing sides and show the Android size message. A bare marketplace URL with no sizes shows the Android no-size message. The extension leaves the host app's current editor alone. |
+| `ListingSheet.kt` | The extension and the app share `ListingSheet`, the Check answer heading, My home object heading, solver and Keep rules. The summary includes the ordered passes, margins, a typical-size note when needed and a disabled Keep for duplicates or a full list. |
+| `MainActivity.onSee` | The full app opens its existing view of the limiting space. A buyer sharing from another app can Keep, then use “See it in 3D” on that item's My home row. The extension uses only text UI and returns to the sharing app. |
+
+The extension and containing app share a local App Group file. The app publishes
+its measured home and display unit. Before the updated app's first launch, the
+extension uses the typical home. The app imports the previous private My things
+list on first launch and preserves earlier extension keeps. If the imported list
+is full, an early keep takes the next available slot. Both processes check the
+latest list inside the same file lock before writing an atomic replacement.
+
+The app and extension compile one catalogue for en, fr, de, es, it and pt-BR.
+The share change takes the package from 235 to 248 tests and the hosted test
+target from 280 to 295 cases. The new hosted cases exercise item providers and
+the host's migration, refresh and seller-link sheet.
 
 ## Stairs (iOS core)
 
