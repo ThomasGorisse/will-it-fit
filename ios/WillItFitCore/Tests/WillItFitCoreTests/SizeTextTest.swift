@@ -234,6 +234,27 @@ final class SizeTextTest: XCTestCase {
     assertSides(45, 52, 90, "2 Stück, 2 x 45B x 52T x 90H cm")
   }
 
+  // Kotlin: a count before two sizes does not make a third one
+  func testACountBeforeTwoSizesDoesNotMakeAThirdOne() throws {
+    // Four of them, 45 wide and 52 deep: not 4 x 45 x 52 cm, and no height is given.
+    for text in ["4 x W 45 x D 52 cm", "Chairs: 4 x W 45 x D 52 cm", "4 x 45W x 52D cm"] {
+      assertSides(45, 52, nil, text)
+      let found = try XCTUnwrap(sizesFromText(text, .cm))
+      XCTAssertEqual(found.count, 2, text)
+      // The height stays what it was: the object is not said to be whole.
+      let obj = found.applyTo(D(1, 1, 77))
+      eq(45, obj.widthCm, 0.001)
+      eq(52, obj.depthCm, 0.001)
+      eq(77, obj.heightCm, 0.001)
+    }
+    for text in ["4 x W 45 x D 52 x H 90 cm", "4 x 45W x 52D x 90H cm"] {
+      assertSides(45, 52, 90, text)
+      XCTAssertEqual(try XCTUnwrap(sizesFromText(text, .cm)).count, 3, text)
+    }
+    // Without a side on them, the numbers are still sizes.
+    assertSides(40, 45, 52, "40 x 45 x 52 cm")
+  }
+
   // Kotlin: a whole page selected still gives its sizes
   func testAWholePageSelectedStillGivesItsSizes() {
     let page = String(repeating: "Lorem ipsum dolor sit amet.\n", count: 5_000)

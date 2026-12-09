@@ -220,6 +220,23 @@ class SizeTextTest {
     }
 
     @Test
+    fun `a count before two sizes does not make a third one`() {
+        // Four of them, 45 wide and 52 deep: not 4 x 45 x 52 cm, and no height is given.
+        for (text in listOf("4 x W 45 x D 52 cm", "Chairs: 4 x W 45 x D 52 cm", "4 x 45W x 52D cm")) {
+            assertSides(45f, 52f, null, text)
+            assertEquals(text, 2, sizesFromText(text, LengthUnit.CM)!!.count)
+            // The height stays what it was: the object is not said to be whole.
+            assertEquals(Dimensions(45f, 52f, 77f), sizesFromText(text, LengthUnit.CM)!!.applyTo(Dimensions(1f, 1f, 77f)))
+        }
+        for (text in listOf("4 x W 45 x D 52 x H 90 cm", "4 x 45W x 52D x 90H cm")) {
+            assertSides(45f, 52f, 90f, text)
+            assertEquals(text, 3, sizesFromText(text, LengthUnit.CM)!!.count)
+        }
+        // Without a side on them, the numbers are still sizes.
+        assertSides(40f, 45f, 52f, "40 x 45 x 52 cm")
+    }
+
+    @Test
     fun `a whole page selected still gives its sizes`() {
         val page = "Lorem ipsum dolor sit amet.\n".repeat(5_000) // 140,000 characters
         assertSides(223f, 98f, 83f, page + "Dimensions du produit : 223 x 98 x 83 cm")

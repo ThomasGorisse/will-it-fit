@@ -319,6 +319,9 @@ private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
 /**
  * Numbers joined by "x": "223 x 98 x 83 cm", "W 87 x D 37 x H 33 in", "98P x 223L x 83H".
  *
+ * Plain numbers before sizes that each have a side on them are a count, not sizes: "4 x W 45 x
+ * D 52 cm" is two sizes, and the height is not given.
+ *
  * A run is never read again from each of its numbers: four numbers are not a triplet, and the
  * time stays linear however long the run. A run that is not taken is read once more, either
  * - without the side letter in front of it, which may be the end of a written order
@@ -341,13 +344,18 @@ private fun chains(tokens: List<Token>): List<List<Item>> {
             starts += j
             if (next < tokens.size && tokens[next] == Token.Times) j = next + 1 else { j = next; break }
         }
+        val sided = chain.indexOfFirst { it.role != null }
+        // The count goes before the run is said to be two or three sizes.
+        val counted = sided > 0 && chain.size - sided >= 2 &&
+            chain.subList(0, sided).all { it.cmPer == null } &&
+            chain.subList(sided, chain.size).all { it.role != null }
+        val sizes = if (counted) chain.subList(sided, chain.size).toList() else chain
         // Bare numbers with nothing to say they are sizes ("2 x 3-seat") are not taken.
-        val bare = chain.all { it.cmPer == null && it.role == null } && chain.any { it.value < 10f }
+        val bare = sizes.all { it.cmPer == null && it.role == null } && sizes.any { it.value < 10f }
         // A dangling separator belongs to a broken chain; do not salvage its tail as W × D.
         val complete = (i == resumed || tokens.getOrNull(i - 1) != Token.Times) && tokens.getOrNull(j - 1) != Token.Times
-        val taken = chain.size in 2..3 && !bare && complete
-        if (taken) found += chain
-        val sided = chain.indexOfFirst { it.role != null }
+        val taken = sizes.size in 2..3 && !bare && complete
+        if (taken) found += sizes
         i = when {
             taken -> j
             chain.size < 2 -> i + 1

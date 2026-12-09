@@ -398,8 +398,17 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
         break
       }
     }
+    let sided = chain.firstIndex { $0.role != nil } ?? 0
+    // Plain numbers before sizes that each have a side on them are a count, not sizes: "4 x W 45
+    // x D 52 cm" is two sizes, and the height is not given. The count goes before the run is said
+    // to be two or three sizes.
+    let counted =
+      sided > 0 && chain.count - sided >= 2
+      && chain[..<sided].allSatisfy({ $0.cmPer == nil })
+      && chain[sided...].allSatisfy({ $0.role != nil })
+    let sizes = counted ? Array(chain[sided...]) : chain
     let bare =
-      chain.allSatisfy { $0.cmPer == nil && $0.role == nil } && chain.contains { $0.value < 10 }
+      sizes.allSatisfy { $0.cmPer == nil && $0.role == nil } && sizes.contains { $0.value < 10 }
     let complete =
       (i == resumed || token(tokens, i - 1) != .times) && token(tokens, j - 1) != .times
     // A run is never read again from each of its numbers: four numbers are not a triplet, and
@@ -407,11 +416,10 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
     // either without the side letter in front of it, which may be the end of a written order
     // ("H x B x T: 83 x …"), or from its first size with a side on it, when all before are plain
     // numbers: a count, as in "4 x B 45 x T 52 x H 90 cm".
-    let taken = (2...3).contains(chain.count) && !bare && complete
-    if taken { found.append(chain) }
+    let taken = (2...3).contains(sizes.count) && !bare && complete
+    if taken { found.append(sizes) }
     var startsWithLabel = false
     if case .label = tokens[i] { startsWithLabel = true }
-    let sided = chain.firstIndex { $0.role != nil } ?? 0
     if taken {
       i = j
     } else if chain.count < 2 {
