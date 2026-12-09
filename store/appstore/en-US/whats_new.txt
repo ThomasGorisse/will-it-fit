@@ -1,4 +1,5 @@
-In My home, a lift entrance to check is no longer shown as blocked. A margin under 1 cm or 1 in is never shown as zero.
+In My home, a lift entrance to check is no longer shown as blocked, and the car you choose now counts in every answer.
 Scanning a door no longer overwrites your hallway, a finished scan survives a phone call or a lock, and Place shows how to allow the camera instead of a black screen.
-Listing sizes like 1.200 × 600 × 750 mm or a 160 × 230 × 0.5 cm rug are read right.
 The lift entrance can now be measured with AR, the hallway plan keeps a piece that fits inside the walls, and 3D models load without freezing the screen.
+The share card now comes with a link that shows the same check.
+Listing sizes like 1.200,50 mm or “4 x W 45 x D 52 cm” are read right, and a tiny margin shows as “< 0.1 cm” instead of being rounded.
