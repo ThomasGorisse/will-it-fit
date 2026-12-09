@@ -479,7 +479,8 @@ private final class StageTouchObserver: UIGestureRecognizer {
     lightTask?.cancel(); lightTask = nil
     requested = nil; shown = nil; shownDark = nil
     sceneBounds = nil; pendingFrame = nil
-    handle.view = nil
+    // SwiftUI can build the next stage before dismantling this one: only clear our own view.
+    if let view, handle.view === view { handle.view = nil }
     view = nil
   }
 

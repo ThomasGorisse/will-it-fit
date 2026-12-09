@@ -193,7 +193,8 @@ private struct PlaceARView: UIViewRepresentable {
   static func dismantleUIView(_ view: ARView, coordinator: Coordinator) {
     coordinator.visible = false
     coordinator.loading?.cancel()
-    coordinator.handle.detach()
+    // A newer Place view may already own the handle: only detach the one this view set up.
+    if coordinator.handle.view === view { coordinator.handle.detach() }
     view.session.delegate = nil
     view.session.pause()
   }
