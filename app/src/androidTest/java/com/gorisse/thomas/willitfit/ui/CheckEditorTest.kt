@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.ui
 
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -12,7 +13,7 @@ import android.content.Context
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
@@ -20,13 +21,13 @@ import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.data.PremiumState
 import com.gorisse.thomas.willitfit.fit.*
 import com.gorisse.thomas.willitfit.data.takeTape
-import com.gorisse.thomas.willitfit.scene.awaitSceneCoverRemoval
+import com.gorisse.thomas.willitfit.scene.setSceneContentAndAwaitModel
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 class CheckEditorTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test fun anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit() {
@@ -150,18 +151,12 @@ class CheckEditorTest {
     @Test fun aLinkedAndAPickedCarArePersonalWhileTheExampleIsLabelled() {
         val link = SharedCheck(Dimensions(40f, 40f, 40f), Space.BOOT, boot = BootPreset.CLIO.boot)
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
-        // setContent waits for Compose idleness. SceneView awaits frames while the native
-        // surface and model start up, which the recomposer also counts as pending work.
-        compose.mainClock.autoAdvance = false
-        compose.setContent {
+        compose.setSceneContentAndAwaitModel {
             WillItFitTheme {
                 DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {},
                     premiumState = PremiumState.PURCHASED)
             }
         }
-        compose.awaitSceneCoverRemoval()
-        compose.mainClock.autoAdvance = true
-        compose.waitForIdle()
         val example = compose.onNodeWithText(context.getString(R.string.result_enter_yours))
         example.assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo().performClick()

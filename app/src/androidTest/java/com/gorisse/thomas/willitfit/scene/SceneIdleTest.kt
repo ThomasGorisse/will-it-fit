@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.scene
 
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Composition
 import androidx.compose.runtime.ExperimentalComposeRuntimeApi
@@ -11,15 +12,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.tooling.CompositionObserver
 import androidx.compose.runtime.tooling.ObservableComposition
 import androidx.compose.runtime.tooling.setObserver
-import androidx.compose.ui.MotionDurationScale
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.checkDoor
 import com.gorisse.thomas.willitfit.ui.HomeScreen
 import com.gorisse.thomas.willitfit.ui.WillItFitTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -27,9 +31,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalComposeRuntimeApi::class, InternalComposeApi::class, ExperimentalTestApi::class)
 class SceneIdleTest {
-    @get:Rule val compose = createComposeRule(effectContext = object : MotionDurationScale {
-        override val scaleFactor = 1f
-    })
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val sofa = Preset.SOFA_3.dimensions
 
@@ -61,29 +63,31 @@ class SceneIdleTest {
     private fun checkIdle(sample: () -> Unit = {}, screen: @Composable (LengthUnit) -> Unit) {
         val unit = mutableStateOf(LengthUnit.CM)
         lateinit var composition: Composition
-        compose.mainClock.autoAdvance = false
-        compose.setContent {
+        compose.setSceneContentAndAwaitModel {
             val current = currentComposer.composition
             SideEffect { composition = current }
             WillItFitTheme { screen(unit.value) }
         }
-        compose.awaitSceneCoverRemoval()
-        val counter = ScopeCounter()
-        val handle = compose.runOnIdle { checkNotNull(composition.setObserver(counter)) }
-        try {
-            // A real UI change must reach the observer, including when only a child scope restarts.
-            compose.runOnIdle { unit.value = LengthUnit.INCH }
-            compose.mainClock.advanceTimeBy(2_000)
-            val baseline = compose.runOnIdle { counter.entries }
-            assertTrue("The observer must see the unit change", baseline > 0)
-            // Six seconds spans an entire carry cycle, including travel and both pauses.
-            repeat(12) {
-                compose.mainClock.advanceTimeBy(500)
-                compose.runOnIdle(sample)
+        runBlocking(AndroidUiDispatcher.Main) {
+            val counter = ScopeCounter()
+            val handle = checkNotNull(composition.setObserver(counter))
+            try {
+                unit.value = LengthUnit.INCH
+                delay(2_000)
+                val baseline = counter.entries
+                assertTrue("The observer must see the unit change", baseline > 0)
+                // Sample Android frames for a full carry cycle, including both pauses.
+                val start = withFrameMillis { it }
+                do {
+                    val now = withFrameMillis { time ->
+                        sample()
+                        time
+                    }
+                } while (now - start < 6_000)
+                assertEquals("Scopes entered at rest", baseline, counter.entries)
+            } finally {
+                handle.dispose()
             }
-            compose.runOnIdle { assertEquals("Scopes entered at rest", baseline, counter.entries) }
-        } finally {
-            compose.runOnIdle { handle.dispose() }
         }
     }
 

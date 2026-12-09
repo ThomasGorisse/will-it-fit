@@ -1,20 +1,34 @@
 package com.gorisse.thomas.willitfit.scene
 
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 
-/** Drive the real SceneView with the manual clock while Android attaches and draws the surface. */
-internal fun ComposeContentTestRule.awaitSceneCoverRemoval() {
-    val cover = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
-    cover.assertCountEquals(1)
-    waitUntil("the scene loading cover has disappeared", 60_000) {
-        mainClock.advanceTimeByFrame()
-        // A normal semantics query waits for Espresso and another Choreographer frame. Doing
-        // that on each virtual frame makes the wall timeout depend on the speed of that wait.
-        // waitUntil yields to Android between polls so surface and GLB callbacks can run.
-        runOnUiThread { runWithoutImplicitWait { cover.fetchSemanticsNodes().isEmpty() } }
+/** SceneView passes withFrameNanos directly to Filament.beginFrame, which expects Android vsync. */
+internal fun AndroidComposeTestRule<*, ComponentActivity>.setSceneContentAndAwaitModel(
+    content: @Composable () -> Unit,
+) {
+    val host = activity
+    runOnUiThread {
+        val recomposer = host.window.decorView.createLifecycleAwareWindowRecomposer(
+            coroutineContext = object : MotionDurationScale { override val scaleFactor = 1f },
+            lifecycle = host.lifecycle,
+        )
+        host.setContent(parent = recomposer, content = content)
     }
-    cover.assertCountEquals(0)
+
+    val revealed = SemanticsMatcher.keyIsDefined(SceneRevealKey)
+    val scenes = onAllNodes(revealed)
+    waitUntil("the scene has reported why its cover was removed", 60_000) {
+        runOnUiThread { runWithoutImplicitWait { scenes.fetchSemanticsNodes().isNotEmpty() } }
+    }
+    onNode(revealed).assert(SemanticsMatcher.expectValue(SceneRevealKey, SceneReveal.ModelFrame))
+    onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(0)
 }

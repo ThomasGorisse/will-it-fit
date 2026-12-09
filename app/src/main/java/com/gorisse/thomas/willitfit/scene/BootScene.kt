@@ -115,9 +115,9 @@ fun BootScene(
         lightDirection = Direction(-0.55f, -0.7f, -0.45f)
     }
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
-    var objectShown by remember { mutableStateOf(false) }
+    var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
-    SceneCover(MaterialTheme.colorScheme.surface, objectShown, modifier, contentPadding,
+    SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
@@ -231,7 +231,7 @@ fun BootScene(
                 Node(rotation = outerRotation(verdict.carry)) {
                     Node(rotation = innerRotation(verdict.carry)) {
                         Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { objectShown = true })
+                            Furniture(dims, look, contactShadow = false, onShown = { geometry = it })
                         }
                     }
                 }

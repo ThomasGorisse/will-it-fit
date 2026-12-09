@@ -1,6 +1,6 @@
 package com.gorisse.thomas.willitfit.scene
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,19 +18,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val MODEL_GRACE_MS = 10_000L
+private const val MAX_COVER_MS = 12_000L
 
-/** Wait for the model, with a grace period starting at the first actual presentation. */
+internal enum class SceneReveal { ModelFrame, SilhouetteFrame, NoFrame, TimeoutAfterFrame }
+internal val SceneRevealKey = SemanticsPropertyKey<SceneReveal>("SceneReveal")
+
+/** Reveal on a model frame, allowing at most 12 seconds including the fade. */
 @Composable
 internal fun SceneCover(
     color: Color,
-    ready: Boolean,
+    geometry: FurnitureGeometry?,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     requestRender: () -> Unit,
@@ -38,37 +44,45 @@ internal fun SceneCover(
     content: @Composable (onFrame: (Long) -> Unit) -> Unit,
 ) {
     val firstFrame = remember { CompletableDeferred<Unit>() }
-    var presented by remember { mutableStateOf(false) }
-    LaunchedEffect(ready) {
-        if (ready) {
-            // The instance can be attached before its textures are uploaded. Keep asking for
-            // a frame until onFrame acknowledges a presentation with the resources ready.
-            while (!presented) {
-                requestRender()
-                withFrameNanos { }
+    val objectFrame = remember { CompletableDeferred<FurnitureGeometry>() }
+    val opacity = remember { Animatable(1f) }
+    var reveal by remember { mutableStateOf<SceneReveal?>(null) }
+    if (reveal == null) {
+        LaunchedEffect(geometry) {
+            if (geometry != null) {
+                while (!objectFrame.isCompleted) {
+                    requestRender()
+                    withFrameNanos { }
+                }
+            }
+        }
+        LaunchedEffect(Unit) {
+            val revealedGeometry = withTimeoutOrNull(MAX_COVER_MS) {
+                firstFrame.await()
+                val presented = withTimeoutOrNull(MODEL_GRACE_MS) { objectFrame.await() }
+                opacity.animateTo(0f, tween(200))
+                presented
+            }
+            reveal = when (revealedGeometry) {
+                FurnitureGeometry.Model -> SceneReveal.ModelFrame
+                FurnitureGeometry.Silhouette -> SceneReveal.SilhouetteFrame
+                null -> if (firstFrame.isCompleted) SceneReveal.TimeoutAfterFrame else SceneReveal.NoFrame
             }
         }
     }
-    if (!presented) {
-        LaunchedEffect(firstFrame) {
-            firstFrame.await()
-            delay(MODEL_GRACE_MS)
-            presented = true
-        }
-    }
-    val alpha by animateFloatAsState(if (presented) 0f else 1f, tween(200), label = "sceneCover")
-    Box(modifier) {
+    Box(modifier.semantics { reveal?.let { this[SceneRevealKey] = it } }) {
         content {
             // onFrame fires only for a frame that reached the surface (SceneView #3444).
             // The instance exists before gltfio has finished uploading it. Read progress
             // on a rendered frame, after SceneView pumps the model loader.
-            if (!presented) {
+            if (reveal == null && !objectFrame.isCompleted) {
                 if (!firstFrame.isCompleted) firstFrame.complete(Unit)
-                if (ready && resourcesReady()) presented = true
+                if (geometry != null && resourcesReady()) objectFrame.complete(geometry)
             }
         }
-        if (alpha > 0f) Box(
-            Modifier.matchParentSize().alpha(alpha).background(color).padding(contentPadding),
+        if (reveal == null) Box(
+            Modifier.matchParentSize().graphicsLayer { alpha = opacity.value }
+                .background(color).padding(contentPadding),
             contentAlignment = Alignment.Center,
         ) {
             CircularProgressIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,

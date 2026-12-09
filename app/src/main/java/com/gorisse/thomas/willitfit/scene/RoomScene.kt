@@ -153,7 +153,8 @@ fun RoomScene(
     // The object's marks wait for the object: on a first launch its model takes seconds to load,
     // and the marks stood alone on an empty floor until then. Per model: kept across a switch,
     // the bike's lines stood on an empty floor while its file loaded (Pixel 9, 2026-11-29).
-    var objectShown by remember(modelFile(dims.shape, dims.presetId)) { mutableStateOf(false) }
+    var geometry by remember(modelFile(dims.shape, dims.presetId)) { mutableStateOf<FurnitureGeometry?>(null) }
+    val objectShown = geometry != null
 
     // A short pop each time the silhouette changes (sofa -> bed), and when it first appears.
     val pop = remember { Animatable(1f) }
@@ -226,7 +227,7 @@ fun RoomScene(
     // recomposed the home 60 times a second at rest (Pixel 4a Perfetto trace, 2026-12-09).
     val sway = remember { RoomSway() }
     var touched by remember { mutableStateOf(false) }
-    SceneCover(palette.wall, objectShown, modifier, contentPadding,
+    SceneCover(palette.wall, geometry, modifier, contentPadding,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize(),
@@ -265,7 +266,7 @@ fun RoomScene(
                 }
                 val look = rememberFurnitureLook(accent, roomLit = true)
                 Node(scale = Scale(pop.value)) {
-                    Furniture(shown, look, onShown = { objectShown = true })
+                    Furniture(shown, look, onShown = { geometry = it })
                 }
                 // Over the rug (1.4 cm at its top), which hid the width line where it crossed it: the
                 // marks stand 1.6 cm up. SceneView's DimensionMarks draws its floor lines on the floor.

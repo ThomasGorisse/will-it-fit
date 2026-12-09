@@ -203,6 +203,8 @@ fun UpdateFurnitureLook(
     }
 }
 
+internal enum class FurnitureGeometry { Model, Silhouette }
+
 /**
  * The object at [dims], bottom-centre on the origin, front toward +Z, in metres. The modelled
  * furniture (`assets/models/<name>.glb`, made by `tools/furniture/make_furniture.py`) is drawn
@@ -216,7 +218,7 @@ internal fun SceneScope.Furniture(
     look: FurnitureLook,
     shape: Shape = dims.shape,
     contactShadow: Boolean = true,
-    onShown: () -> Unit = {},
+    onShown: (FurnitureGeometry) -> Unit = {},
     prepared: DoorModel? = null,
 ) {
     val file = modelFile(shape, dims.presetId)
@@ -247,10 +249,10 @@ private fun SceneScope.SilhouetteFurniture(
     look: FurnitureLook,
     shape: Shape,
     contactShadow: Boolean,
-    onShown: () -> Unit,
+    onShown: (FurnitureGeometry) -> Unit,
 ) {
     if (contactShadow) ContactShadows(dims, look)
-    LaunchedEffect(Unit) { onShown() }
+    LaunchedEffect(Unit) { onShown(FurnitureGeometry.Silhouette) }
     val base = baseSize(shape, dims)
     Node(
         apply = { name = "stage-object" },
@@ -349,7 +351,7 @@ private fun SceneScope.ModelFurniture(
     dims: Dimensions,
     look: FurnitureLook,
     contactShadow: Boolean,
-    onShown: () -> Unit,
+    onShown: (FurnitureGeometry) -> Unit,
     prepared: DoorModel?,
     fallback: @Composable SceneScope.() -> Unit,
 ) {
@@ -363,7 +365,7 @@ private fun SceneScope.ModelFurniture(
         // Load time on real phones, read from logcat: the emulator is far slower.
         if (instance != null) {
             Log.i("WillItFit", "$file ready in ${SystemClock.uptimeMillis() - asked} ms")
-            onShown()
+            onShown(FurnitureGeometry.Model)
         }
     }
     var late by remember(file) { mutableStateOf(false) }
