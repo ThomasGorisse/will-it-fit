@@ -50,7 +50,7 @@ final class VocabularyTests: XCTestCase {
       XCTAssertGreaterThan(explanation.count, 100)
     }
     let screen = try source("Screens")
-    XCTAssertTrue(screen.contains("Text($0.label).tag($0)"))
+    XCTAssertTrue(screen.contains("titles: Self.order.map(\\.label)"))
     XCTAssertFalse(screen.contains("$0.short"))
     XCTAssertFalse(try source("MeasureView").contains("For a hall,"))
     XCTAssertEqual(Space.hall.title, "Hallway")
