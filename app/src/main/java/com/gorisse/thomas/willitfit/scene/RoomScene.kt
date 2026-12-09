@@ -5,26 +5,21 @@ import com.gorisse.thomas.willitfit.ui.Palette2026
 import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
+import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.rememberModelInstance
-import android.view.MotionEvent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.google.android.filament.LightManager
@@ -54,7 +49,6 @@ import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import kotlin.math.max
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Room colours. Day for the light theme, a lamp-lit evening for the dark one. */
@@ -130,8 +124,7 @@ private const val WALL_T = 0.1f
 /**
  * The first screen: a room corner, the object standing in it at its size with its dimensions
  * written on the floor. One finger turns around it, a pinch comes closer. Each new size grows
- * the object into place; between touches the room sways a few degrees so it never reads as a
- * still image.
+ * the object into place.
  */
 @Composable
 fun RoomScene(
@@ -166,21 +159,6 @@ fun RoomScene(
         if (!objectShown) return@LaunchedEffect
         pop.snapTo(0.82f)
         pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow))
-    }
-
-    // Idle sway, paused for a few seconds after every touch.
-    var lastTouch by remember { mutableLongStateOf(0L) }
-    var sway by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        val start = withFrameMillis { it }
-        while (true) {
-            withFrameMillis { now ->
-                val idle = lastTouch == 0L
-                val target = if (idle) (sin((now - start) / 2600.0) * 7.0).toFloat() else sway
-                // Ease towards the target so a resumed sway never jumps.
-                sway += (target - sway) * 0.04f
-            }
-        }
     }
 
     // Object pushed against the back wall, centred left-right.
@@ -240,11 +218,13 @@ fun RoomScene(
     // at the default 1024 over the whole view, a wardrobe's own frame laid a jagged streak down its
     // door.
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 10f; normalBias = 3f } }
+    val invalidator = rememberRenderInvalidator()
     SceneCover(palette.wall, objectShown, modifier, contentPadding,
-        resourcesReady = { !modelLoader.isLoading }) { onFrame ->
+        requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize(),
             onFrame = onFrame,
+            renderInvalidator = invalidator,
             engine = engine,
             modelLoader = modelLoader,
             materialLoader = materialLoader,
@@ -260,19 +240,11 @@ fun RoomScene(
             cameraManipulator = manipulator,
             onGestureListener = stageGestures(manipulator),
             mainLightNode = sun,
-            onTouchEvent = { e: MotionEvent, hit ->
-                lastTouch = android.os.SystemClock.uptimeMillis()
-                manipulator.touch(e, hit)
-                false
-            },
+            onTouchEvent = { e, hit -> manipulator.touch(e, hit); false },
         ) {
-            Node(rotation = Rotation(y = sway), position = Position(0f, 0f, objZ)) {
-                Node(position = Position(0f, 0f, -objZ)) {
-                    // The floor lamp stands right of the object, beyond its height line and its
-                    // depth tag: at 40 cm out, the bike's depth tag sat on the lamp's foot and its
-                    // pole ran through the tag (Pixel 9, 2026-11-29).
-                    Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
-                }
+            // Keep the lamp beyond the width line and the depth tag, including for the bike.
+            Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
+            Node(position = Position(0f, 0f, objZ)) {
                 val look = rememberFurnitureLook(accent, roomLit = true)
                 Node(scale = Scale(pop.value)) {
                     Furniture(shown, look, onShown = { objectShown = true })

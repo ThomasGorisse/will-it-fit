@@ -301,6 +301,16 @@ class PrefsSpacesTest {
         assertFalse(open().liftTyped)
     }
 
+    @Test fun aCatalogueBootSavedIn362StillCountsAsPersonal() {
+        val car = BootPreset.PEUGEOT_3008.boot
+        open().boot = car
+        file.edit().remove("boot_example").apply()
+        val restored = open()
+        assertTrue(restored.hasBootMeasurements)
+        assertEquals(car, restored.savedHome().boot)
+        assertEquals(checkCarBoot(cube, car).marginCm, movingDay(cube, restored.savedHome()).boot.marginCm, 0f)
+    }
+
     @Test fun validSpacesAndExamplesKeepTheirMeasuredStatus() {
         open().boot = boot
         open().lift = lift

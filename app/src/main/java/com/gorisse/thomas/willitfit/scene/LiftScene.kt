@@ -19,6 +19,7 @@ import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.LiftVerdict
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.side
+import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
 import io.github.sceneview.DEFAULT_FILL_LIGHT_INTENSITY
 import io.github.sceneview.SceneView
@@ -102,12 +103,14 @@ fun LiftScene(
     }
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
     var objectShown by remember { mutableStateOf(false) }
+    val invalidator = rememberRenderInvalidator()
     SceneCover(MaterialTheme.colorScheme.surface, objectShown, modifier, contentPadding,
-        resourcesReady = { !modelLoader.isLoading }) { onFrame ->
+        requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
             environmentLoader = environmentLoader, environment = environment,
             onFrame = onFrame,
+            renderInvalidator = invalidator,
             engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
             autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
             onGestureListener = stageGestures(manipulator),

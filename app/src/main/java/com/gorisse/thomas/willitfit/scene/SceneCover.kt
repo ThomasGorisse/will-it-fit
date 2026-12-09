@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,24 +20,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
-/** Reveal the surface only after a frame with the model (or its fallback) has been drawn. */
+private const val MODEL_GRACE_MS = 10_000L
+
+/** Wait for the model, with a grace period starting at the first actual presentation. */
 @Composable
 internal fun SceneCover(
     color: Color,
     ready: Boolean,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    requestRender: () -> Unit,
     resourcesReady: () -> Boolean = { true },
     content: @Composable (onFrame: (Long) -> Unit) -> Unit,
 ) {
+    var firstFrame by remember { mutableStateOf(false) }
     var presented by remember { mutableStateOf(false) }
+    LaunchedEffect(ready) {
+        if (ready && !presented) requestRender()
+    }
+    LaunchedEffect(firstFrame, presented) {
+        if (firstFrame && !presented) {
+            delay(MODEL_GRACE_MS)
+            presented = true
+        }
+    }
     val alpha by animateFloatAsState(if (presented) 0f else 1f, tween(200), label = "sceneCover")
     Box(modifier) {
         content {
             // onFrame fires only for a frame that reached the surface (SceneView #3444).
             // The instance exists before gltfio has finished uploading it. Read progress
             // on a rendered frame, after SceneView pumps the model loader.
+            if (!firstFrame) firstFrame = true
             if (!presented && ready && resourcesReady()) presented = true
         }
         if (alpha > 0f) Box(

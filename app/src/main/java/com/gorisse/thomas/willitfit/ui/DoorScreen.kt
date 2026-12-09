@@ -81,6 +81,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -279,7 +281,6 @@ internal fun DoorScreen(
         if (offerAllowed && Build.VERSION.SDK_INT >= 33 && !prefs.newsOffered && !prefs.newsOn) {
             delay(1_200)
             newsOffer = true
-            prefs.newsOffered = true
         }
     }
     val checkEntry = elevator && !liftVerdict.fits && liftVerdict.limit == LiftLimit.ENTRY
@@ -363,7 +364,7 @@ internal fun DoorScreen(
     val currentFieldsValid by rememberUpdatedState(fieldsValid && !incomplete)
     // The picture must still show the check whose answer and link were frozen at the click.
     // takePhoto rethrows cancellation and releases its busy state in finally.
-    LaunchedEffect(shareCheck, fieldsValid) { shot?.cancel() }
+    LaunchedEffect(shareCheck, fieldsValid, example) { shot?.cancel() }
     val chooser = stringResource(if (carBoot) R.string.boot_share_chooser else R.string.share_chooser)
     val selectedBootPreset = BootPreset.byId(shareCheck.bootPresetId)
     val bootProvenance = stringResource(selectedBootPreset.provenanceLabel())
@@ -419,7 +420,8 @@ internal fun DoorScreen(
             photoFailure = null
             val clickedCheck = shareCheck
             val clickedSheetPx = sheetPx
-            val link = clickedCheck.link()
+            val clickedExample = usesExample()
+            val link = clickedCheck.link(exampleSpace = clickedExample)
             // Read mutable fields again at suspension boundaries, even before recomposition.
             fun requireSameCheck() {
                 // Space editors are mutable state and may change before recomposition updates
@@ -432,7 +434,7 @@ internal fun DoorScreen(
                     else -> currentShareCheck.copy(space = Space.DOOR)
                 }
                 val unchanged = isShareCurrent(clickedCheck, currentShareCheck, live, currentFieldsValid)
-                if (!unchanged) throw CancellationException("The shared check changed")
+                if (!unchanged || usesExample() != clickedExample) throw CancellationException("The shared check changed")
             }
             shot = scope.launch {
                 requireSameCheck()
@@ -619,6 +621,7 @@ internal fun DoorScreen(
                     }
                     if (offerAllowed && newsOffer) {
                         NewsOfferCard(
+                            onShown = { if (!prefs.newsOffered) prefs.newsOffered = true },
                             onYes = { askNews.launch(Manifest.permission.POST_NOTIFICATIONS) },
                             onNo = { newsOffer = false },
                         )
@@ -720,7 +723,7 @@ internal fun DoorScreen(
                         }
                         BootPresetPicker(boot, onPick = { preset ->
                             if (readOnly) onRequirePremium(PremiumFeature.BOOT) else {
-                                spacePrefs.useExampleBoot(preset)
+                                spacePrefs.boot = preset.boot
                                 boot = preset.boot
                                 missingBoot = emptySet()
                                 shared?.edited(boot = boot)?.let(onSharedEdit)
@@ -909,7 +912,7 @@ private fun BootLimit.label(): Int = when (this) {
 
 /** "Get a note when new checks arrive?": shown once, under a first "yes". */
 @Composable
-private fun NewsOfferCard(onYes: () -> Unit, onNo: () -> Unit) {
+internal fun NewsOfferCard(onShown: () -> Unit, onYes: () -> Unit, onNo: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Surface(
         color = scheme.secondaryContainer,
@@ -921,7 +924,9 @@ private fun NewsOfferCard(onYes: () -> Unit, onNo: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Notifications, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(stringResource(R.string.news_offer), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(end = 8.dp))
+                Text(stringResource(R.string.news_offer), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(end = 8.dp).onGloballyPositioned {
+                    if (!it.boundsInWindow().isEmpty) onShown()
+                })
             }
             Text(
                 stringResource(R.string.news_offer_body),

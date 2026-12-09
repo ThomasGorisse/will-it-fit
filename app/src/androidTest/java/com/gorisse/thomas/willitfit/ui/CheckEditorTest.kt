@@ -1,6 +1,13 @@
 package com.gorisse.thomas.willitfit.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import android.content.Context
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -20,6 +27,26 @@ import org.junit.Test
 class CheckEditorTest {
     @get:Rule val compose = createComposeRule()
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test fun anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit() {
+        var offered = false
+        val visit = mutableIntStateOf(1)
+        compose.setContent {
+            key(visit.intValue) {
+                Column(Modifier.height(160.dp).verticalScroll(rememberScrollState())) {
+                    Spacer(Modifier.height(300.dp))
+                    if (!offered) NewsOfferCard(onShown = { offered = true }, onYes = {}, onNo = {})
+                }
+            }
+        }
+        compose.runOnIdle {
+            org.junit.Assert.assertFalse(offered)
+            visit.intValue++
+        }
+        val offer = compose.onNodeWithText(context.getString(R.string.news_offer))
+        offer.performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { org.junit.Assert.assertTrue(offered) }
+    }
 
     @Test fun firstDoorIsAnExampleUntilEditedAndStaysPersonalAcrossRecreation() {
         val file = context.getSharedPreferences("first_door_test", Context.MODE_PRIVATE)
@@ -119,7 +146,7 @@ class CheckEditorTest {
         compose.runOnIdle { assertEquals(175f, prefs.boot.seatsDownLengthCm) }
     }
 
-    @Test fun choosingTheEstateShowsItsProfileAndEnablesSharingForASmallCube() {
+    @Test fun aLinkedAndAPickedCarArePersonalWhileTheExampleIsLabelled() {
         val link = SharedCheck(Dimensions(40f, 40f, 40f), Space.BOOT, boot = BootPreset.CLIO.boot)
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
         compose.setContent {
@@ -128,13 +155,26 @@ class CheckEditorTest {
                     premiumState = PremiumState.PURCHASED)
             }
         }
+        val example = compose.onNodeWithText(context.getString(R.string.result_enter_yours))
+        example.assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo().performClick()
+        example.assertExists()
         compose.onNodeWithText(context.getString(BootPreset.ESTATE.label())).assertExists()
         compose.onNodeWithText(context.getString(R.string.boot_source_ridc)).assertExists()
         compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length)))
             .assertTextContains(formatFieldNumber(BootPreset.ESTATE.boot.lengthCm, LengthUnit.CM))
         compose.onNodeWithText(context.getString(R.string.boot_yes)).assertExists()
         compose.onNodeWithContentDescription(context.getString(R.string.door_share)).assertIsEnabled()
+        compose.onNodeWithText(context.getString(BootPreset.ESTATE.label())).performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
+            .performTextReplacement("Clio")
+        compose.onNodeWithText(context.getString(BootPreset.CLIO.label())).performClick()
+        example.assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.boot_yes)).assertExists()
+        compose.runOnIdle {
+            org.junit.Assert.assertTrue(prefs.hasBootMeasurements)
+            assertEquals(BootPreset.CLIO.boot, prefs.savedHome().boot)
+        }
     }
 
     @Test fun clioKeepsInvalidLengthAndWithholdsVerdictAfterRecreation() {

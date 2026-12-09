@@ -28,6 +28,7 @@ import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.DoorVerdict
 import com.gorisse.thomas.willitfit.fit.side
+import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
 import io.github.sceneview.SceneView
 import io.github.sceneview.fitCameraToBounds
@@ -121,11 +122,13 @@ internal fun DoorScene(
     // As in the room, through SceneView (google/filament#10565), and a finer map.
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
     var objectShown by remember { mutableStateOf(false) }
+    val invalidator = rememberRenderInvalidator()
     SceneCover(MaterialTheme.colorScheme.surface, objectShown, modifier, contentPadding,
-        resourcesReady = { !modelLoader.isLoading }) { onFrame ->
+        requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
             onFrame = onFrame,
+            renderInvalidator = invalidator,
             engine = engine,
             modelLoader = modelLoader,
             materialLoader = materialLoader,

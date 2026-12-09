@@ -79,7 +79,8 @@ class FirstLaunchTest {
             awaitText(check).performScrollTo().performClick()
             awaitText(yesText).assertExists()
             compose.mainClock.advanceTimeBy(2_000)
-            awaitText(newsText).assertExists()
+            awaitText(newsText).performScrollTo().assertIsDisplayed()
+            compose.runOnIdle { org.junit.Assert.assertTrue(prefs.newsOffered) }
             width.performScrollTo().performClick()
             awaitText(newsText, present = false).assertDoesNotExist()
         }

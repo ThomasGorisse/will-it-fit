@@ -51,10 +51,7 @@ class Prefs internal constructor(
         return Prefs(file, moving).also { draft ->
             draft.takeCheck(check)
             check.lift?.let { draft.lift = it }
-            check.boot?.let { boot ->
-                val preset = BootPreset.byId(check.bootPresetId)
-                if (preset != null && preset.boot == boot) draft.useExampleBoot(preset) else draft.boot = boot
-            }
+            check.boot?.let { draft.boot = it }
         }
     }
 
@@ -239,10 +236,7 @@ class Prefs internal constructor(
         bootKeys.filterValues { storedLength(it) == null }.keys
     val bootTyped: Boolean get() = missingBootFields.isEmpty()
     val hasBootMeasurements: Boolean get() = missingBootFields.size < bootKeys.size && !bootExample
-    // Older versions only saved the numbers. An exact catalogue record is the best
-    // available provenance until a field is confirmed in this version.
-    private val bootExample: Boolean get() = if (p.contains("boot_example")) p.getBoolean("boot_example", false)
-        else bootTyped && BootPreset.entries.any { it.boot == boot }
+    private val bootExample: Boolean get() = p.getBoolean("boot_example", false)
 
     override fun setBootField(target: TapeTarget, cm: Float, base: Boot) {
         val key = bootKeys[target] ?: return
@@ -301,8 +295,8 @@ class Prefs internal constructor(
             .takeIf { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
         else null
 
-    fun useExampleBoot(preset: BootPreset = BootPreset.ESTATE) {
-        saveBoot(preset.boot, example = true)
+    fun useExampleBoot() {
+        saveBoot(BootPreset.ESTATE.boot, example = true)
     }
 
     /** Play's install referrer was read: it is read once, on the first launch that reaches Play. */
