@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
-import com.gorisse.thomas.willitfit.data.PremiumState
 import com.gorisse.thomas.willitfit.fit.*
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +26,7 @@ class StairFieldsTest {
         restoration.setContent {
             WillItFitTheme {
                 DoorScreen(link.dims, draft.door, unit.value, draft, onDoor = {}, onBack = {},
-                    premiumState = PremiumState.PURCHASED, shared = link)
+                    shared = link)
             }
         }
         compose.runOnIdle { unit.value = LengthUnit.INCH }

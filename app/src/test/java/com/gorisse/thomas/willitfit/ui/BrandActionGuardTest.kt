@@ -75,10 +75,6 @@ class BrandActionGuardTest {
     private val exceptions = listOf(
         Exception("java/com/gorisse/thomas/willitfit/ui/HomeScreen.kt", "accent = FurnitureFabric,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/ui/PremiumScreen.kt", "accent = FurnitureFabric, palette = palette, modifier = sceneModifier, contentPadding = scenePadding,", 3,
-            "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/ui/PremiumScreen.kt", "else -> RoomScene(dims = dims, unit = unit, accent = FurnitureFabric, palette = palette,", 1,
-            "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/ui/DoorScreen.kt", "accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,", 3,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/ui/DoorScreen.kt", "accent = planObject, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,", 1,

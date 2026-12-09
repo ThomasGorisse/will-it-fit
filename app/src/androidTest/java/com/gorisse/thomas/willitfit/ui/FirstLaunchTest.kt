@@ -25,7 +25,6 @@ class FirstLaunchTest {
         val prefs = Prefs(context).apply {
             unit = LengthUnit.INCH
             referrerRead = true
-            decideFreshForQa()
         }
         fun node(id: Int) = compose.onNodeWithText(context.getString(id))
         fun awaitText(text: String, present: Boolean = true): SemanticsNodeInteraction {

@@ -28,7 +28,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.DoorFront
@@ -114,8 +113,6 @@ fun MyHomeScreen(
     onPick: (Dimensions) -> Unit,
     onSpace: (Int) -> Unit,
     onBack: () -> Unit,
-    premium: Boolean = false,
-    onRequirePremium: () -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
@@ -245,10 +242,10 @@ fun MyHomeScreen(
                             row.stairs?.let { Triple(Icons.Outlined.Stairs, stringResource(R.string.space_stairs), it) },
                             if (typed.boot) Triple(Icons.Outlined.DirectionsCar, stringResource(R.string.space_boot), row.boot) else null,
                         ), onClick = { onPick(thing.dims) }, onRemove = { onRemove(thing) },
-                            onLongClick = { editingName = thing.name }, editable = premium)
+                            onLongClick = { editingName = thing.name })
                     }
                 }
-                AddThing(current, unit, things, onAdd = onAdd, premium = premium, onRequirePremium = onRequirePremium)
+                AddThing(current, unit, things, onAdd = onAdd)
                 Spacer(Modifier.height(16.dp))
             }
         }
@@ -293,7 +290,6 @@ private fun ThingCard(
     onClick: () -> Unit,
     onRemove: () -> Unit,
     onLongClick: () -> Unit,
-    editable: Boolean,
 ) {
     val scheme = MaterialTheme.colorScheme
     Card(
@@ -301,8 +297,8 @@ private fun ThingCard(
         colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainerHigh),
         modifier = Modifier.fillMaxWidth().combinedClickable(
             onClick = onClick,
-            onLongClick = onLongClick.takeIf { editable },
-            onLongClickLabel = if (editable) stringResource(R.string.home_my_manage) else null,
+            onLongClick = onLongClick,
+            onLongClickLabel = stringResource(R.string.home_my_manage),
         ),
     ) {
         Row(Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.Top) {
@@ -331,7 +327,7 @@ private fun ThingCard(
                     passes.forEach { (icon, name, pass) -> PassChip(icon, name, pass, unit) }
                 }
             }
-            if (editable) IconButton(onClick = onRemove) {
+            IconButton(onClick = onRemove) {
                 Icon(Icons.Outlined.Close, stringResource(R.string.home_my_remove, thing.name), tint = scheme.onSurfaceVariant)
             }
         }
@@ -376,7 +372,7 @@ internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthU
 }
 
 @Composable
-private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>, onAdd: (Thing) -> Unit, premium: Boolean, onRequirePremium: () -> Unit) {
+private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>, onAdd: (Thing) -> Unit) {
     var name by rememberSaveable(current.widthCm, current.depthCm, current.heightCm) { mutableStateOf("") }
     val full = things.size >= MyThings.MAX
     // With nothing typed, the object on screen may already be in the list: say so, add nothing.
@@ -393,7 +389,7 @@ private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>,
         if (focused) bringIntoView.bringIntoView()
     }
     val add = {
-        if (!premium) onRequirePremium() else if (canAdd) { onAdd(Thing(proposed, current)); name = "" }
+        if (canAdd) { onAdd(Thing(proposed, current)); name = "" }
     }
     Text(
         stringResource(R.string.home_my_add_title, formatDimensions(current, unit)),
@@ -424,7 +420,6 @@ private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>,
         Spacer(Modifier.width(8.dp))
         StudioPrimaryButton(
             text = stringResource(R.string.home_my_add), onClick = add, enabled = canAdd,
-            icon = if (!premium) Icons.Outlined.Lock else null,
         )
     }
 }

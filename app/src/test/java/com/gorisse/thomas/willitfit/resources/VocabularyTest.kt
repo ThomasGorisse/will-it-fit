@@ -36,9 +36,9 @@ class VocabularyTest {
             }
             assertTrue("$folder explains RiDC", strings.getValue("boot_source_ridc").length > 100)
         }
-        val consumers = listOf("DoorScreen", "PremiumScreen", "MyHomeScreen", "ListingSheet")
+        val consumers = listOf("DoorScreen", "OnboardingScreen", "MyHomeScreen", "ListingSheet")
         consumers.forEach { file -> keys.forEach { assertTrue("$file: $it", source(file).contains("R.string.$it")) } }
-        val onboarding = source("PremiumScreen")
+        val onboarding = source("OnboardingScreen")
         // The fifth passage is offered too, as a compact band until it has its miniature.
         assertTrue(onboarding.contains("SpaceBand(stringResource(R.string.space_stairs)"))
     }

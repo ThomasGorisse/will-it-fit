@@ -281,7 +281,7 @@ for mode in en-light en-dark fr-light fr-dark; do text_action_tour "$mode"; done
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 a cmd uimode night no >/dev/null 2>&1
 report "Text actions: welcome, boot check/navigation, preset capsule, catalogue, example capsule and Settings in English/French, light/dark. Missing labels above mean missing proof."
-report "Not covered: AR status-card Back requires a live AR tracking failure; dormant Premium links require purchases to be enabled."
+report "Not covered: AR status-card Back requires a live AR tracking failure."
 
 # The screens of the brand-colour motif (home with an object, verdicts, catalogue, listing, My home, Settings).
 # A real phone only (WIF_TOUR_FULL=1, the Pixel 4a bench): the CI emulator renders 3D in software and answers

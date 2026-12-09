@@ -17,8 +17,6 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.ViewInAr
-import com.gorisse.thomas.willitfit.data.PREMIUM_ON
-import com.gorisse.thomas.willitfit.data.PremiumState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -46,9 +44,6 @@ fun SettingsScreen(
     onBack: () -> Unit,
     newsOn: Boolean = false,
     onNews: (Boolean) -> Unit = {},
-    premiumState: PremiumState = PremiumState.UNKNOWN,
-    onPremium: () -> Unit = {},
-    onManagePremium: () -> Unit = {},
 ) {
     AppScaffold(title = stringResource(R.string.settings_title), onBack = onBack) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
@@ -73,25 +68,6 @@ fun SettingsScreen(
                         }
                     },
                 )
-                if (PREMIUM_ON) ListItem(
-                    leadingContent = { Icon(Icons.Outlined.Lock, null) },
-                    headlineContent = { Text(stringResource(R.string.premium_title)) },
-                    supportingContent = {
-                        Column {
-                            Text(stringResource(when (premiumState) {
-                                PremiumState.GRANDFATHERED -> R.string.premium_early
-                                PremiumState.PURCHASED -> R.string.premium_active
-                                PremiumState.UNKNOWN -> R.string.premium_checking
-                                PremiumState.FREE -> R.string.premium_inactive
-                            }))
-                            if (premiumState == PremiumState.PURCHASED) TextAction(
-                                text = stringResource(R.string.premium_manage), onClick = onManagePremium, external = true,
-                            ) else if (premiumState != PremiumState.GRANDFATHERED) TextAction(
-                                text = stringResource(R.string.premium_see_offer), onClick = onPremium,
-                            )
-                        }
-                    },
-                )
                 ListItem(
                     leadingContent = { Icon(Icons.Outlined.Notifications, null) },
                     headlineContent = { Text(stringResource(R.string.news_channel)) },
@@ -107,7 +83,6 @@ fun SettingsScreen(
                         val uriHandler = LocalUriHandler.current
                         Column {
                             Text(stringResource(R.string.settings_privacy))
-                            if (PREMIUM_ON) Text(stringResource(R.string.premium_privacy))
                             TextAction(
                                 text = stringResource(R.string.settings_privacy_policy), external = true,
                                 onClick = { runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) } },

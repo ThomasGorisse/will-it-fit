@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
-import com.gorisse.thomas.willitfit.data.PremiumState
 import com.gorisse.thomas.willitfit.fit.*
 import com.gorisse.thomas.willitfit.data.takeTape
 import com.gorisse.thomas.willitfit.scene.setSceneContentAndAwaitModel
@@ -101,7 +100,7 @@ class CheckEditorTest {
         compose.setContent {
             WillItFitTheme {
                 DoorScreen(link.dims, draft.door, LengthUnit.CM, draft, onDoor = {}, onBack = {},
-                    premiumState = PremiumState.PURCHASED, shared = link, onSharedEdit = { shown = it })
+                    shared = link, onSharedEdit = { shown = it })
             }
         }
         compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.hall_width)))
@@ -117,8 +116,7 @@ class CheckEditorTest {
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
         compose.setContent {
             WillItFitTheme {
-                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {},
-                    premiumState = PremiumState.PURCHASED)
+                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
             }
         }
         val field = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length_seats_down)))
@@ -139,8 +137,7 @@ class CheckEditorTest {
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
         compose.setContent {
             WillItFitTheme {
-                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {},
-                    premiumState = PremiumState.PURCHASED)
+                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
             }
         }
         compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length_seats_down)))
@@ -155,8 +152,7 @@ class CheckEditorTest {
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
         compose.setSceneContentAndAwaitModel {
             WillItFitTheme {
-                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {},
-                    premiumState = PremiumState.PURCHASED)
+                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
             }
         }
         val example = compose.onNodeWithText(context.getString(R.string.result_enter_yours))
@@ -187,8 +183,7 @@ class CheckEditorTest {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
             WillItFitTheme {
-                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {},
-                    premiumState = PremiumState.PURCHASED)
+                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
             }
         }
         compose.onNodeWithText(context.getString(BootPreset.ESTATE.label())).performScrollTo().performClick()

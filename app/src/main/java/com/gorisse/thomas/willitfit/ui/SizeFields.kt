@@ -1,6 +1,5 @@
 package com.gorisse.thomas.willitfit.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -46,8 +45,6 @@ fun LengthFields(
     onChange: (index: Int, cm: Float) -> Unit,
     modifier: Modifier = Modifier,
     onValidChange: (Boolean) -> Unit = {},
-    readOnly: Boolean = false,
-    onReadOnlyClick: () -> Unit = {},
     tapeRevisions: List<Int> = emptyList(),
     ranges: List<ClosedFloatingPointRange<Float>?> = emptyList(),
 ) {
@@ -68,7 +65,6 @@ fun LengthFields(
             LaunchedEffect(error) { valid[i] = !error }
             Box(Modifier.weight(1f)) {
                 OutlinedTextField(
-                    readOnly = readOnly,
                     value = text,
                     onValueChange = { t ->
                         val parsed = fieldLength(t, unit, range)
@@ -92,7 +88,6 @@ fun LengthFields(
                     keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (readOnly) Box(Modifier.matchParentSize().clickable(onClick = onReadOnlyClick))
             }
         }
     }
