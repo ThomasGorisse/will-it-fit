@@ -1,3 +1,3 @@
-Sprawdzenie otwarte z otrzymanego linku nigdy już nie zmienia Twojego zapisanego mieszkania, a udostępniany link zawiera dokładnie widoczne wymiary.
-My home nie mówi już, że coś przejdzie, na podstawie wartości przykładowej: jedna zmierzona szerokość pokazuje, co blokuje, a przypomnienie o przeprowadzce odróżnia „do sprawdzenia” od „zablokowane”.
-Ogłoszenia typu 1.200,50 mm lub „4 x W 45 x D 52 cm” są dobrze odczytywane, a minimalny zapas wyświetla się jako „< 0.1 cm”, bez zaokrąglania.
+Przy pierwszym uruchomieniu wymiary, których nie podano, są wyraźnie oznaczone jako przykład, z zachętą do wpisania własnych; samochód wybrany z listy liczy się jako Twój.
+Widok 3D nie odrysowuje już ekranu bez przerwy, gdy nic się nie rusza, co oszczędza baterię, i nigdy nie miga na czarno podczas wczytywania.
+Stuknięcie już zaznaczonej opcji ją zachowuje, a gdy AR nie jest dostępne na telefonie, aplikacja mówi o tym, zamiast obwiniać połączenie.

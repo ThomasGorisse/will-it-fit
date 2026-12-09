@@ -1,3 +1,3 @@
-Pemeriksaan dari tautan yang diterima tidak pernah lagi mengubah rumah tersimpan Anda, dan tautan yang Anda bagikan memuat ukuran persis yang Anda lihat.
-My home tidak lagi mengatakan barang muat hanya dari nilai contoh: satu lebar terukur menunjukkan apa yang menghalangi, dan pengingat hari pindahan membedakan “perlu dicek” dari “terhalang”.
-Iklan seperti 1.200,50 mm atau “4 x W 45 x D 52 cm” terbaca benar, dan selisih sangat kecil tampil sebagai “< 0.1 cm”, bukan dibulatkan.
+Saat pertama dibuka, ukuran yang belum Anda masukkan ditandai jelas sebagai contoh, dengan ajakan memasukkan ukuran Anda; mobil yang dipilih dari daftar dihitung sebagai milik Anda.
+Tampilan 3D tidak lagi menggambar ulang layar terus-menerus saat tidak ada yang bergerak, sehingga menghemat baterai, dan tidak pernah berkedip hitam saat memuat.
+Mengetuk pilihan yang sudah dicentang mempertahankannya, dan saat AR tidak tersedia di ponsel, aplikasi mengatakannya, bukan menyalahkan koneksi.

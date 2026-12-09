@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 
@@ -35,6 +36,7 @@ class SceneIdleTest {
 
     private val sofa = Preset.SOFA_3.dimensions
 
+    @Ignore("Software-GPU CI emulator never finishes loading the model; passes on a Pixel 4a. See will-it-fit#150")
     @Test fun theHomeSofaSettlesAfterLoading() {
         checkIdle { unit ->
             HomeScreen(dims = sofa, unit = unit, arAvailable = false, onDims = {}, onAr = {},
@@ -42,6 +44,7 @@ class SceneIdleTest {
         }
     }
 
+    @Ignore("Software-GPU CI emulator never finishes loading the model; passes on a Pixel 4a. See will-it-fit#150")
     @Test fun theDoorSofaMovesWithoutRecomposingTheScene() {
         var model: DoorModel? = null
         val positions = mutableListOf<Float>()

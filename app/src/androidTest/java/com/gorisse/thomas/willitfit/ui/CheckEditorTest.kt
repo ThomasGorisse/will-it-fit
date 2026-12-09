@@ -23,6 +23,7 @@ import com.gorisse.thomas.willitfit.fit.*
 import com.gorisse.thomas.willitfit.data.takeTape
 import com.gorisse.thomas.willitfit.scene.setSceneContentAndAwaitModel
 import org.junit.Assert.assertEquals
+import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 
@@ -148,6 +149,7 @@ class CheckEditorTest {
         compose.runOnIdle { assertEquals(175f, prefs.boot.seatsDownLengthCm) }
     }
 
+    @Ignore("Software-GPU CI emulator never finishes loading the model; passes on a Pixel 4a. See will-it-fit#150")
     @Test fun aLinkedAndAPickedCarArePersonalWhileTheExampleIsLabelled() {
         val link = SharedCheck(Dimensions(40f, 40f, 40f), Space.BOOT, boot = BootPreset.CLIO.boot)
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
