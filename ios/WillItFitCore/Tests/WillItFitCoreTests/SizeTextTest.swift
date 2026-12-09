@@ -135,7 +135,7 @@ final class SizeTextTest: XCTestCase {
 
   // Kotlin: thousands and a decimal part, each with its mark, are one number
   func testThousandsAndADecimalPartEachWithItsMarkAreOneNumber() throws {
-    for width in ["1.200,50", "1,200.50", "1 200,50", "1 200.50"] {
+    for width in ["1.200,50", "1,200.50"] {
       let text = "\(width) × 600 × 750 mm"
       // Not 5 x 60 x 75 cm, read from the "50" on.
       assertSides(120.05, 60, 75, text)
@@ -150,6 +150,15 @@ final class SizeTextTest: XCTestCase {
     assertSides(120.05, nil, nil, "Breite: 1.200,50 mm")
     assertSides(120.05, nil, nil, "Width: 1,200.50 mm.")
     assertSides(250.05, 120.05, 75, "2.500,50 x 1.200,50 x 750 mm")
+  }
+
+  // Kotlin: a number before a decimal size is not its thousands
+  func testANumberBeforeADecimalSizeIsNotItsThousands() {
+    // A count, then a size: a space does not glue them.
+    assertSides(152.4, 213.4, nil, "Lot de 2 152,4 x 213,4 cm")
+    assertSides(120.5, 60, nil, "4 120,5 x 60 cm")
+    // So a space is not read as a thousands mark before a decimal part, here as before.
+    assertSides(20.05, 60, 75, "1 200,50 × 600 × 750 mm")
   }
 
   // Kotlin: the same mark stays a decimal one in metres, centimetres and inches

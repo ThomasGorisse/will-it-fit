@@ -176,7 +176,7 @@ private let spacedThousands = try! NSRegularExpression(
   pattern: #"([0-9]{1,3}) ([0-9]{3})(?![0-9.,/])"#)
 private let groupedDecimal = try! NSRegularExpression(
   pattern:
-    #"([1-9][0-9]{0,2})(?:((?:\.[0-9]{3})+),|((?:,[0-9]{3})+)\.| ([0-9]{3})[.,])([0-9]+)(?![0-9]|[.,][0-9])"#
+    #"([1-9][0-9]{0,2})(?:((?:\.[0-9]{3})+),|((?:,[0-9]{3})+)\.)([0-9]+)(?![0-9]|[.,][0-9])"#
 )
 private let metresCm = try! NSRegularExpression(pattern: #"m([0-9]{1,2})(?![0-9.,])"#)
 
@@ -195,11 +195,12 @@ private func number(_ s: [Character], _ start: Int) -> (Float, Float?, Int) {
   if let m = match(fraction, s, start) {
     return (Float(m[1])! / Float(m[2])!, nil, start + m[0].count)
   }
-  // "1.200,50", "1,200.50" or "1 200,50": thousands and a decimal part, each with its own
-  // mark, are one number. Read in two, the "50" would start a run of its own.
+  // "1.200,50" or "1,200.50": thousands and a decimal part, each with its own mark, are one
+  // number. Read in two, the "50" would start a run of its own. Not "1 200,50": a space before
+  // a decimal number is as often a count before a size ("Lot de 2 152,4 x 213,4 cm").
   if let m = match(groupedDecimal, s, start) {
-    let whole = m[1] + (m[2] + m[3] + m[4]).filter(\.isPlainDigit)
-    return (Float("\(whole).\(m[5])") ?? .nan, nil, start + m[0].count)
+    let whole = m[1] + (m[2] + m[3]).filter(\.isPlainDigit)
+    return (Float("\(whole).\(m[4])") ?? .nan, nil, start + m[0].count)
   }
   if let m = match(spacedThousands, s, start) {
     return (Float(m[1] + m[2])!, nil, start + m[0].count)

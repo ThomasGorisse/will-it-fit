@@ -133,7 +133,7 @@ class SizeTextTest {
 
     @Test
     fun `thousands and a decimal part, each with its mark, are one number`() {
-        for (width in listOf("1.200,50", "1,200.50", "1 200,50", "1 200.50")) {
+        for (width in listOf("1.200,50", "1,200.50")) {
             val text = "$width × 600 × 750 mm"
             // Not 5 x 60 x 75 cm, read from the "50" on.
             assertSides(120.05f, 60f, 75f, text)
@@ -148,6 +148,15 @@ class SizeTextTest {
         assertSides(120.05f, null, null, "Breite: 1.200,50 mm")
         assertSides(120.05f, null, null, "Width: 1,200.50 mm.")
         assertSides(250.05f, 120.05f, 75f, "2.500,50 x 1.200,50 x 750 mm")
+    }
+
+    @Test
+    fun `a number before a decimal size is not its thousands`() {
+        // A count, then a size: a space does not glue them.
+        assertSides(152.4f, 213.4f, null, "Lot de 2 152,4 x 213,4 cm")
+        assertSides(120.5f, 60f, null, "4 120,5 x 60 cm")
+        // So a space is not read as a thousands mark before a decimal part, here as before.
+        assertSides(20.05f, 60f, 75f, "1 200,50 × 600 × 750 mm")
     }
 
     @Test
