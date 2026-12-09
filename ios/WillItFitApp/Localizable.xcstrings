@@ -1822,7 +1822,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprueba la entrada al ascensor"
+            "value": "Compruebe la entrada al ascensor"
           }
         },
         "it": {
@@ -2847,7 +2847,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cabe dentro de la cabina. Comprueba si hay espacio para maniobrar al entrar."
+            "value": "Cabe dentro de la cabina. Compruebe si hay espacio para maniobrar al entrar."
           }
         },
         "it": {
@@ -5587,13 +5587,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Maße"
+            "value": "Ihre Maße"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus medidas"
+            "value": "Sus medidas"
           }
         },
         "it": {
@@ -6331,13 +6331,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Prüfung verwendet die vollen Maße deines Sofas. Wenn du die Füße abnimmst, gib die neue Höhe ein und prüfe erneut."
+            "value": "Diese Prüfung verwendet die vollen Maße Ihres Sofas. Wenn Sie die Füße abnehmen, geben Sie die neue Höhe ein und prüfen Sie erneut."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta comprobación usa las dimensiones completas de tu sofá. Si quitas las patas, introduce la nueva altura y comprueba de nuevo."
+            "value": "Esta comprobación usa las dimensiones completas de su sofá. Si quita las patas, introduzca la nueva altura y compruebe de nuevo."
           }
         },
         "it": {
@@ -6577,13 +6577,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tür, Flur, Aufzug, Kofferraum. Wähle den Gegenstand."
+            "value": "Tür, Flur, Aufzug, Kofferraum. Wählen Sie den Gegenstand."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puerta, Pasillo, Ascensor, Maletero. Elige el objeto."
+            "value": "Puerta, Pasillo, Ascensor, Maletero. Elija el objeto."
           }
         },
         "it": {
@@ -6985,13 +6985,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Durchgänge"
+            "value": "Ihre Durchgänge"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus pasos"
+            "value": "Sus pasos"
           }
         },
         "it": {
@@ -7105,13 +7105,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benenne deine Sachen einmal: Am Umzugstag bekommt jede ihre Antwort für Tür, Flur, Aufzug und Kofferraum."
+            "value": "Benennen Sie Ihre Sachen einmal: Am Umzugstag bekommt jede ihre Antwort für Tür, Flur, Aufzug und Kofferraum."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pon nombre a tus cosas una vez: el día de la mudanza, cada una tiene su respuesta para la puerta, el pasillo, el ascensor y el maletero."
+            "value": "Ponga nombre a sus cosas una vez: el día de la mudanza, cada una tiene su respuesta para la puerta, el pasillo, el ascensor y el maletero."
           }
         },
         "it": {
@@ -7145,7 +7145,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In dein Zuhause: %lld von %lld"
+            "value": "In Ihr Zuhause: %lld von %lld"
           }
         },
         "es": {
@@ -7471,7 +7471,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya tienes un objeto con este nombre."
+            "value": "Ya tiene un objeto con este nombre."
           }
         },
         "it": {
@@ -7625,7 +7625,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Liste ist voll (30 Objekte)."
+            "value": "Ihre Liste ist voll (30 Objekte)."
           }
         },
         "es": {
@@ -7834,7 +7834,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprueba la entrada al ascensor."
+            "value": "Compruebe la entrada al ascensor."
           }
         },
         "it": {
