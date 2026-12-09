@@ -138,5 +138,4 @@ separators, zero clearance, negative excess, and all five verdict combinations.
   uses the new estate preset; the existing estate reset also selects it.
 - Shared links keep the existing five-number `boot=` payload and add optional `bootDown=`.
   New app recipients recompute the same configuration. Old links still parse, and malformed
-  optional folded lengths are ignored. Older apps/the external web fallback need their own
-  update to understand folding and the new diagonal result; this branch only changes Android.
+  optional folded lengths are ignored. iOS reads `bootDown=` too (`SharedCheck.swift`).

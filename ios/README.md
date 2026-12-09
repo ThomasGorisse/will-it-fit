@@ -33,8 +33,8 @@ compiled camera localizations, privacy resources and optional AR installation.
   `onOpenURL` and browsing-web activity intake.
 - `Screens.swift`, `Theme.swift`: Home (preset tiles with the Android thumbnails, or your own sizes) →
   Check (Door / Boot / Hall / Lift / Stairs) and Settings. Editorial rows, no card dashboard. Light/dark hex tokens;
-  emerald is reserved for FITS. Text/CTA fills use the guideline's
-  `brand-wif` of the hub (`design/DESIGN.md`, the icon's colour): `#C64220` by day, `#E5714F` at night.
+  emerald is reserved for FITS. Text/CTA fills use the icon's
+  colour: `#C64220` by day, `#E5714F` at night.
 - `FitStage.swift`: the Android fit screen's 3D stage in RealityKit. Door: a real doorway in a
   wall on oak parquet, the object carried through on the Android loop (or stopped against the frame).
   Boot: the car body, open tailgate, seats (folded when the verdict needs them) and the object inside,

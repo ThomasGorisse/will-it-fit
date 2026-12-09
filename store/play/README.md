@@ -26,7 +26,7 @@ If Pillow is missing: `python3 -m venv store/play/frames/.venv`, then
 `store/play/frames/.venv/bin/python3 -m pip install pillow`; use that interpreter to run the script.
 Copy: `frames/captions.json`; font: Avenir Next Bold / Medium (sans fallbacks included).
 Outputs: `frames/out/<locale>/1.jpg`–`6.jpg`, 1242×2208 RGB. `frames/out/<locale>/7.jpg` and the
-1572×465 `frames/out/contact-<locale>.png` are local outputs, ignored by git (since #155).
+1832×465 `frames/out/contact-<locale>.png` are local outputs, ignored by git (since #155).
 Optional: `--locale en-US --locale fr-FR`.
 All caption glyphs and text bounds are checked. Each locale frames its own captures.
 Slide 7 reuses `frames/free-offline-art.png`, staged artwork
