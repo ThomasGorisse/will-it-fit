@@ -28,11 +28,21 @@ class FirstLaunchTest {
             decideFreshForQa()
         }
         fun node(id: Int) = compose.onNodeWithText(context.getString(id))
+        fun awaitText(text: String, present: Boolean = true): SemanticsNodeInteraction {
+            compose.waitUntil(10_000) {
+                compose.mainClock.advanceTimeByFrame()
+                compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() == present
+            }
+            return compose.onNodeWithText(text)
+        }
         fun open() = ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         val next = node(R.string.onboarding_next)
         val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
-        val news = node(R.string.news_offer)
+        val exampleText = context.getString(R.string.result_enter_yours)
+        val yesText = context.getString(R.string.door_yes)
+        val newsText = context.getString(R.string.news_offer)
+        val news = compose.onNodeWithText(newsText)
         open().use { activity ->
             val sofa = node(Preset.DEFAULT.label())
             sofa.performClick().assertIsSelected()
@@ -44,18 +54,20 @@ class FirstLaunchTest {
             hall.performClick().assertIsSelected()
             hall.performClick().assertIsNotSelected()
             door.assertIsSelected()
+            // The door has a live SceneView. Advance to each UI change independently of its frames.
+            compose.mainClock.autoAdvance = false
             next.performClick()
-            node(R.string.result_enter_yours).assertExists()
+            awaitText(exampleText).assertExists()
             width.performScrollTo().performClick().performTextReplacement("36")
-            node(R.string.result_enter_yours).assertDoesNotExist()
+            awaitText(exampleText, present = false).assertDoesNotExist()
             node(R.string.door_yes).assertExists()
             compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_height)))
                 .performScrollTo().performClick().performImeAction()
             compose.mainClock.advanceTimeBy(2_000)
             news.assertDoesNotExist()
             activity.recreate()
+            awaitText(yesText).assertExists()
             node(R.string.result_enter_yours).assertDoesNotExist()
-            node(R.string.door_yes).assertExists()
             compose.mainClock.advanceTimeBy(2_000)
             news.assertDoesNotExist()
             org.junit.Assert.assertFalse(prefs.newsOffered)
@@ -64,15 +76,12 @@ class FirstLaunchTest {
             val check = context.getString(R.string.action_door, context.getString(R.string.space_door),
                 context.getString(R.string.space_hall), context.getString(R.string.space_stairs),
                 context.getString(R.string.space_lift), context.getString(R.string.space_boot))
-            compose.onNodeWithText(check).performScrollTo().performClick()
-            node(R.string.door_yes).assertExists()
+            awaitText(check).performScrollTo().performClick()
+            awaitText(yesText).assertExists()
             compose.mainClock.advanceTimeBy(2_000)
-            compose.waitUntil(10_000) {
-                compose.onAllNodesWithText(context.getString(R.string.news_offer)).fetchSemanticsNodes().isNotEmpty()
-            }
-            news.assertExists()
+            awaitText(newsText).assertExists()
             width.performScrollTo().performClick()
-            news.assertDoesNotExist()
+            awaitText(newsText, present = false).assertDoesNotExist()
         }
     }
 }

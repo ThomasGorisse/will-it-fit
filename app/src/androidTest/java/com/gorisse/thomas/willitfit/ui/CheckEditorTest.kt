@@ -3,6 +3,7 @@ package com.gorisse.thomas.willitfit.ui
 import androidx.compose.runtime.*
 import android.content.Context
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -23,8 +24,21 @@ class CheckEditorTest {
     @Test fun firstDoorIsAnExampleUntilEditedAndStaysPersonalAcrossRecreation() {
         val file = context.getSharedPreferences("first_door_test", Context.MODE_PRIVATE)
         file.edit().clear().commit()
-        val restoration = StateRestorationTester(compose)
+        compose.mainClock.autoAdvance = false
+        // The real surface can keep requesting frames. Give the restoration tester a frame
+        // between saving, removing the children, and emitting the restored children.
+        val restoration = StateRestorationTester(object : ComposeContentTestRule by compose {
+            override fun <T> runOnIdle(action: () -> T): T {
+                compose.mainClock.advanceTimeByFrame()
+                return compose.runOnIdle(action)
+            }
+        })
+        var editorEntries = 0
         restoration.setContent {
+            DisposableEffect(Unit) {
+                editorEntries++
+                onDispose {}
+            }
             val prefs = remember { Prefs(file, file).apply { unit = LengthUnit.INCH } }
             var door by remember { mutableStateOf(prefs.door) }
             WillItFitTheme {
@@ -32,16 +46,20 @@ class CheckEditorTest {
                     onDoor = { prefs.door = it; door = it }, onBack = {})
             }
         }
+        compose.mainClock.advanceTimeByFrame()
         val example = compose.onNodeWithText(context.getString(R.string.result_enter_yours))
         example.assertExists()
         restoration.emulateSavedInstanceStateRestore()
+        assertEquals(2, editorEntries)
         example.assertExists()
         compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
             .performScrollTo().performTextReplacement("36")
+        compose.mainClock.advanceTimeByFrame()
         example.assertDoesNotExist()
         val yes = compose.onNodeWithText(context.getString(R.string.door_yes))
         yes.assertExists()
         restoration.emulateSavedInstanceStateRestore()
+        assertEquals(3, editorEntries)
         example.assertDoesNotExist()
         yes.assertExists()
     }
