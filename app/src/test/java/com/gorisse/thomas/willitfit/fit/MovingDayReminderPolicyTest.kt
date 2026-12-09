@@ -56,7 +56,7 @@ class MovingDayReminderPolicyTest {
     private fun text(things: List<Thing>, home: Home = clearHome, spaces: Set<Space> = measured) =
         movingDayReminderText(things, home, spaces,
             allFit = { "All $it things fit" }, total = { "$it things" },
-            blocked = { count, space -> "$count won't pass ${space.key}" })
+            blocked = { count, space -> "$count won't pass ${space.key}" }, verify = { "Check the entrance" })
 
     @Test fun `empty delivery list produces no notification text`() {
         assertNull(text(emptyList()))
@@ -73,9 +73,9 @@ class MovingDayReminderPolicyTest {
         val home = clearHome.copy(door = Door(40f, 200f), hall = Hall(40f, 40f, 200f),
             stairs = Stairs.TYPICAL.copy(widthCm = 40f))
         assertEquals("2 things · 2 won't pass door", text(listOf(thing, thing), home))
-        assertEquals("2 things · 2 won't pass hall", text(listOf(thing, thing), home, setOf(Space.HALL, Space.STAIRS)))
+        assertEquals("2 things · 2 won't pass stairs", text(listOf(thing, thing), home, setOf(Space.HALL, Space.STAIRS)))
         assertEquals("2 things · 2 won't pass stairs", text(listOf(thing, thing), home, setOf(Space.STAIRS)))
-        assertEquals("All 2 things fit", text(listOf(thing, thing), home, emptySet()))
+        assertEquals("2 things", text(listOf(thing, thing), home, emptySet()))
     }
 
     @Test fun `mixed objects are grouped by their own first blocker`() {
@@ -90,10 +90,20 @@ class MovingDayReminderPolicyTest {
         assertEquals("1 things · 1 won't pass boot", text(listOf(thing), home, setOf(Space.BOOT)))
     }
 
-    @Test fun `measured lift is included before stairs`() {
+    @Test fun `uncertain entrance prompts a check and a measured stair obstruction takes priority`() {
+        val box = Thing("Box", Dimensions(200f, 78f, 190f))
+        val home = Home(Door(250f, 250f), Hall(250f, 250f, 250f), Boot.ESTATE,
+            lift = Lift(82f, 200f, 205f, 90f, 210f))
+        val route = measured - Space.BOOT
+        assertEquals("1 things · Check the entrance", text(listOf(box), home, route))
+        assertEquals("1 things · 1 won't pass stairs", text(listOf(box),
+            home.copy(stairs = Stairs.TYPICAL.copy(widthCm = 65f)), route))
+    }
+
+    @Test fun `reminder uses the listing order for multiple certain blockers`() {
         val home = clearHome.copy(lift = Lift(40f, 200f, 100f, 125f, 210f),
             stairs = Stairs.TYPICAL.copy(widthCm = 40f))
-        assertEquals("1 things · 1 won't pass lift", text(listOf(thing), home))
+        assertEquals("1 things · 1 won't pass stairs", text(listOf(thing), home))
         assertEquals("1 things · 1 won't pass stairs", text(listOf(thing), home, setOf(Space.STAIRS)))
     }
 }

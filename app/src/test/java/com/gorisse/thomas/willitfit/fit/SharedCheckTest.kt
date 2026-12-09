@@ -121,6 +121,39 @@ class SharedCheckTest {
         assertFalse(checkDoor(checks[2].dims, checks[2].door!!).fits)
     }
 
+    /** Door path from 3.6.0 (465d3bb): its query limit, keyed lookup and seven-character numbers. */
+    private fun doorReadBy360(query: String): Pair<Dimensions, Door> {
+        require(query.length <= 512)
+        val fields = query.split('&').associate { it.substringBefore('=') to it.substringAfter('=') }
+        fun numbers(key: String, count: Int): List<Float> = fields.getValue(key).split('x').map {
+            require(it.length in 1..7 && it.all { c -> c.isDigit() || c == '.' })
+            it.toFloat()
+        }.also { require(it.size == count) }
+        val obj = numbers("o", 3)
+        val door = numbers("door", 2)
+        return Dimensions(obj[0], obj[1], obj[2]) to Door(door[0], door[1])
+    }
+
+    @Test fun exactExtensionPreservesBothSidesOfContactAndOldReadersStillGetAValidCheck() {
+        for (size in listOf(79.9996f, 80f, 80.0004f)) {
+            val original = SharedCheck(Dimensions(size, size, size), Space.DOOR, door = Door(80f, 200f))
+            val url = original.query()
+            val legacyFields = url.split('&').filterNot { it.startsWith("exact=") }.joinToString("&")
+            assertEquals("o=80x80x80&door=80x200", legacyFields)
+            val (legacyObject, legacyDoor) = doorReadBy360(url)
+            assertEquals(0f, checkDoor(legacyObject, legacyDoor).marginCm, 0f)
+            val current = SharedCheck.parse(url)!!
+            assertEquals(size.toRawBits(), current.dims.widthCm.toRawBits())
+            assertEquals(80f - size, checkDoor(current.dims, current.door!!).marginCm, 0f)
+        }
+        val rounded = "o=80x80x80&door=80x200"
+        for (invalid in listOf("o:90x90x90", "door:NaNx200", "o:80x80", "unknown:80")) {
+            assertEquals(SharedCheck.parse(rounded), SharedCheck.parse("$rounded&exact=$invalid"))
+        }
+        val check = SharedCheck(Dimensions(80f, 80f, 80f), Space.DOOR, door = Door(79.9996f, 200f))
+        assertEquals(check, SharedCheck.parse(check.query()))
+    }
+
     @Test fun oldRoundedLinksAndUnknownVehicleKeysStillOpenTheirOwnSizes() {
         val old = "o=54.4x54.4x54.4&boot=128.5x54.4x170.4x128.5x54.4"
         val legacy = SharedCheck.parse(old)!!

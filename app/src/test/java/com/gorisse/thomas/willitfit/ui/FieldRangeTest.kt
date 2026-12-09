@@ -5,6 +5,13 @@ import com.gorisse.thomas.willitfit.fit.Stairs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
+import com.gorisse.thomas.willitfit.fit.Door
+import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.withTape
+import com.gorisse.thomas.willitfit.fit.checkDoor
 import org.junit.Test
 
 class FieldRangeTest {
@@ -15,6 +22,30 @@ class FieldRangeTest {
         assertEquals(10f, fieldLength("10", LengthUnit.CM, Stairs.RISE_CM))
         assertEquals(30f, fieldLength("30", LengthUnit.CM, Stairs.RISE_CM))
         assertEquals(40f, fieldLength("40", LengthUnit.CM, Stairs.GOING_CM))
+    }
+
+    @Test fun stairLimitsRemainValidInTheFieldsAfterUnitChangeAndRecreation() {
+        for ((range, cm) in listOf(Stairs.RISE_CM to 10f, Stairs.GOING_CM to 15f,
+            Stairs.RISE_CM to 30f, Stairs.GOING_CM to 40f)) {
+            for (unit in listOf(LengthUnit.CM, LengthUnit.INCH, LengthUnit.INCH)) {
+                assertTrue(validField(null, cm, unit, range))
+            }
+        }
+        assertFalse(validField("3.9", 10f, LengthUnit.INCH, Stairs.RISE_CM))
+        assertFalse(validField("5.9", 15f, LengthUnit.INCH, Stairs.GOING_CM))
+    }
+
+    @Test fun tapedWidthReplacesItsDraftWhileAnotherInvalidFieldSurvives() {
+        val unit = LengthUnit.CM
+        val width = FieldDraft("80,4", 80.4f, unit, 0)
+        val height = FieldDraft("0", 200f, unit, 0)
+        val door = Door(80.4f, 200f).withTape(TapeTarget.DOOR_WIDTH, 79.6f)
+        assertNull(width.forField(door.widthCm, unit, 1))
+        assertEquals("79.6", fieldDisplay(door.widthCm, unit, 1))
+        assertEquals(-0.4f, checkDoor(Dimensions(80f, 80f, 80f), door).marginCm, 0.00001f)
+        assertEquals("0", height.forField(door.heightCm, unit, 0))
+        assertFalse(validField(height.text, door.heightCm, unit, null))
+        assertNull(height.forField(200f, unit, 1))
     }
 
     @Test fun aFieldWithoutItsOwnRangeTakesAnyUsableLength() {

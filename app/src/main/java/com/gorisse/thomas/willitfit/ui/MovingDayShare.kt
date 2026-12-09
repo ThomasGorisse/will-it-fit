@@ -20,7 +20,7 @@ fun movingDayChecklist(
     seatsDown: String = "Fits with rear seats down",
 ): String {
     fun answer(name: String, pass: Pass): String =
-        if (pass.needsEntryCheck) "$name ?"
+        if (pass.needsCheck) "$name ?"
         else "$name ${if (pass.fits) "✓" else "✗"} ${if (pass.marginCm < 0f) "−" else "+"}${formatMargin(pass.marginCm, unit)}" +
             (if (pass.rearSeatsDown) " · $seatsDown" else "")
 

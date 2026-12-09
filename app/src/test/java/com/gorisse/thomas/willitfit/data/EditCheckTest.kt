@@ -12,8 +12,13 @@ import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.TapeTarget
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import android.content.Intent
+import com.gorisse.thomas.willitfit.IncomingIntent
+import com.gorisse.thomas.willitfit.fit.checkLift
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EditCheckTest {
@@ -33,18 +38,12 @@ class EditCheckTest {
     private val fridge = Dimensions(60f, 65f, 185f)
     private val link = SharedCheck(fridge, Space.HALL, hall = Hall(90f, 90f, 240f))
 
-    /** What the screen does with a typed hallway: the working copy follows, the saved home takes it. */
-    private fun Store.type(shown: SharedCheck, value: Hall): SharedCheck {
-        hall = value
-        return shown.edited(hall = value)
-    }
-
     @Test fun theTapeComesOnTopOfACorrectionTypedAfterTheLinkOpened() {
         val store = Store()
         // A 90 cm hallway opens from a link, its width is corrected to 85 cm, then only the ceiling is taped.
         var shown: SharedCheck? = shownCheck(link.query(), null)
         assertEquals(Hall(90f, 90f, 240f), shown?.hall)
-        shown = store.type(shown!!, shown.hall!!.copy(widthCm = 85f))
+        store.editHallField(shown!!.hall!!, 0, 85f, shown) { shown = it }
         shown = store.takeTape(shown, TapeSet.HALL, TapeTarget.HALL_CEILING, 251.3f)
         val both = Hall(85f, 90f, 251.3f)
         assertEquals(both, shown?.hall)
@@ -57,7 +56,7 @@ class EditCheckTest {
 
     @Test fun theWorkingCopySurvivesARecreationOfTheActivity() {
         val store = Store()
-        val typed = store.type(link, link.hall!!.copy(widthCm = 85f))
+        val typed = link.edited(hall = link.hall!!.copy(widthCm = 85f))
         // Recreated: the copy in memory is gone, the saved query brings the edited check back.
         val restored = shownCheck(typed.query(), null)
         assertEquals(Hall(85f, 90f, 240f), restored?.hall)
@@ -68,15 +67,35 @@ class EditCheckTest {
 
     @Test fun aRecreationKeepsSizesAsTypedNotRoundedToTheLink() {
         val store = Store()
-        // 33.5 in is 85.090004 cm as a Float; only the sidecar keeps every bit.
-        val typedWidth = 33.5f * 2.54f
-        val typed = store.type(link, link.hall!!.copy(widthCm = typedWidth))
-        assertEquals(85.09f, shownCheck(typed.query(), null)!!.hall!!.widthCm, 0f)
-        val restored = shownCheck(typed.query(), null, typed.exactSizes())
-        assertEquals(typedWidth, restored!!.hall!!.widthCm, 0f)
+        // The saved state of the earlier editor used a three-decimal query and a sidecar.
+        val typedWidth = 85.0904f
+        val typed = link.edited(hall = link.hall!!.copy(widthCm = typedWidth))
+        val legacyQuery = typed.query().substringBefore("&exact=")
+        assertEquals("o=60x65x185&hall=85.09x90x240", legacyQuery)
+        val rounded = shownCheck(legacyQuery, null)!!.hall!!.widthCm
+        assertEquals(85.09f.toRawBits(), rounded.toRawBits())
+        assertNotEquals(typedWidth.toRawBits(), rounded.toRawBits())
+        val legacyRestore = restoreEditorState(listOf(legacyQuery, typed.exactSizes()!!))!!
+        assertEquals(typedWidth.toRawBits(), legacyRestore.hall!!.widthCm.toRawBits())
+        val restored = restoreEditorState(typed.editorState())
+        assertEquals(typedWidth.toRawBits(), restored!!.hall!!.widthCm.toRawBits())
         val taped = store.takeTape(restored, TapeSet.HALL, TapeTarget.HALL_CEILING, 250f)
         assertEquals(Hall(typedWidth, 90f, 250f), taped?.hall)
         assertEquals(Hall(typedWidth, 90f, 250f), store.hall)
+    }
+
+    @Test fun aSecondIntentStartsWithItsOwnLiftWidthEvenAcrossRotation() {
+        val url = SharedCheck.LINK_BASE + "#o=80.02x80.02x80.02&lift=80x200x110x140x220"
+        fun receive() = (IncomingIntent.parse(Intent.ACTION_VIEW, url) as IncomingIntent.Check).check
+        for (rotate in listOf(false, true)) {
+            var shown = receive()
+            shown = shown.edited(lift = shown.lift!!.copy(doorWidthCm = 80.04f))
+            if (rotate) shown = restoreEditorState(shown.editorState())!!
+            assertTrue(checkLift(shown.dims, shown.lift!!).fits)
+            shown = receive()
+            val restored = restoreEditorState(shown.editorState())!!
+            assertEquals(-0.02f, checkLift(restored.dims, restored.lift!!).marginCm, 0.00001f)
+        }
     }
 
     @Test fun previousVersionRoundedQueryStillRestoresItsExactSidecar() {

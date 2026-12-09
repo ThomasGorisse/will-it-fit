@@ -11,6 +11,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.gorisse.thomas.willitfit.fit.Door
+import com.gorisse.thomas.willitfit.fit.Preset
+import com.gorisse.thomas.willitfit.fit.checkDoor
+import com.gorisse.thomas.willitfit.fit.dimensionsIn
+import com.gorisse.thomas.willitfit.fit.sizesFromText
+import com.gorisse.thomas.willitfit.fit.Hall
+import com.gorisse.thomas.willitfit.fit.Space
+import com.gorisse.thomas.willitfit.fit.homeVerdict
+import com.gorisse.thomas.willitfit.fit.movingDay
+import com.gorisse.thomas.willitfit.fit.TapeTarget
 import org.junit.Test
 
 class PrefsSpacesTest {
@@ -20,6 +30,32 @@ class PrefsSpacesTest {
     private val lift = Lift(65f, 190f, 95f, 115f, 205f)
     private val cube = Dimensions(70f, 70f, 70f)
     private val invalid = listOf(0f, 1001f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)
+
+    @Test fun importedWasherStaysMetricWhenReopenedInInches() {
+        val prefs = open(LengthUnit.INCH)
+        val listed = sizesFromText("60 × 60 × 85 cm", prefs.unit)!!.applyTo(prefs.dimensions)
+        prefs.dimensions = listed
+        val door = Door(60.5f, 200f)
+        repeat(2) {
+            val restored = open(LengthUnit.INCH).dimensions
+            assertEquals(listed, restored)
+            assertEquals(0.5f, checkDoor(restored, door).marginCm, 0.00001f)
+        }
+        prefs.dimensions = Preset.WASHER.dimensions
+        assertEquals(-0.46f, checkDoor(open(LengthUnit.INCH).dimensions, door).marginCm, 0.00001f)
+        file.edit().remove("src").remove("preset").apply()
+        assertEquals(Preset.WASHER.dimensionsIn(LengthUnit.INCH), open(LengthUnit.INCH).dimensions)
+    }
+
+    @Test fun aSingleMeasuredLiftWidthCanBlockBothTheHomeAndListing() {
+        file.edit().putFloat("lift_dw", 65f).apply()
+        assertTrue(open().hasLiftMeasurements)
+        val home = open().savedHome().copy(door = Door(250f, 250f), hall = Hall(250f, 250f, 250f))
+        val row = movingDay(cube, home)
+        assertFalse(row.getsIn)
+        assertEquals(-5f, row.lift!!.marginCm, 0f)
+        assertEquals(Space.LIFT to row.lift, homeVerdict(row, false).blockedAt)
+    }
 
     @Test fun invalidBootFieldsNeverReplaceAStoredBoot() {
         for (bad in invalid) for (value in listOf(
@@ -59,12 +95,12 @@ class PrefsSpacesTest {
             val read = open()
             val expected = saved.mapIndexed { i, cm -> if (keys[i] == key) fallback[i] else cm }
             assertEquals(Boot(expected[0], expected[1], expected[2], expected[3], expected[4], 150f), read.boot)
-            assertEquals(key !in listOf("boot_ow", "boot_oh"), read.bootTyped)
+            assertFalse(read.bootTyped)
         }
         // A corrupt height must never widen the measured opening from 65 cm to the example's.
         open().boot = boot
         file.edit().putFloat("boot_h", 0f).apply()
-        assertTrue(open().bootTyped)
+        assertFalse(open().bootTyped)
         assertFalse(checkCarBoot(cube, open().boot).fits)
     }
 
@@ -80,13 +116,42 @@ class PrefsSpacesTest {
                 val read = open(unit)
                 val expected = saved.mapIndexed { i, cm -> if (keys[i] == key) fallback[i] else cm }
                 assertEquals(Lift(expected[0], expected[1], expected[2], expected[3], expected[4]), read.lift)
-                assertEquals(key !in listOf("lift_dw", "lift_dh"), read.liftTyped)
+                assertFalse(read.liftTyped)
             }
         }
         open().lift = lift
         file.edit().putFloat("lift_ch", 0f).apply()
-        assertTrue(open().liftTyped)
+        assertFalse(open().liftTyped)
         assertFalse(checkLift(cube, open().lift).fits)
+    }
+
+    @Test fun aMissingCabinWidthStaysUnknownAcrossMetricAndInchDisplays() {
+        open().lift = Lift(150f, 200f, 150f, 200f, 210f)
+        file.edit().remove("lift_cw").apply()
+        val box = Dimensions(120f, 120f, 120f)
+        for (unit in listOf(LengthUnit.CM, LengthUnit.INCH, LengthUnit.CM)) {
+            val prefs = open(unit)
+            prefs.setLiftField(TapeTarget.DOOR_HEIGHT, 200f)
+            val row = movingDay(box, prefs.savedHome())
+            assertFalse(prefs.liftTyped)
+            assertFalse(row.lift!!.fits)
+            assertEquals(TapeTarget.CABIN_WIDTH, row.lift.missing)
+        }
+        open().setLiftField(TapeTarget.CABIN_WIDTH, 140f)
+        assertTrue(movingDay(box, open().savedHome()).lift!!.fits)
+    }
+
+    @Test fun aPersonalBootWithoutLengthsCannotRecommendFoldingSeats() {
+        file.edit().putBoolean("boot_typed", true).putFloat("boot_ow", 107.4f).putFloat("boot_oh", 72.9f).apply()
+        val prefs = open()
+        val row = movingDay(Dimensions(160f, 40f, 50f), prefs.savedHome())
+        assertNull(prefs.boot.seatsDownLengthCm)
+        assertFalse(row.boot.rearSeatsDown)
+        assertFalse(row.boot.fits)
+        assertEquals(TapeTarget.BOOT_LENGTH, row.boot.missing)
+        assertTrue(prefs.hasBootMeasurements)
+        prefs.setBootField(TapeTarget.BOOT_OPENING_WIDTH, 35f)
+        assertEquals(-5f, movingDay(Dimensions(160f, 40f, 50f), prefs.savedHome()).boot.marginCm, 0f)
     }
 
     @Test fun anInvalidFoldedLengthDoesNotDiscardTheMeasuredBoot() {
@@ -111,8 +176,8 @@ class PrefsSpacesTest {
             assertEquals(boot.openingHeightCm, read.boot.openingHeightCm, 0f)
             assertEquals(boot.widthCm, read.boot.widthCm, 0f)
             assertEquals(BootPreset.ESTATE.boot.lengthCm, read.boot.lengthCm, 0f)
-            assertNull(read.boot.seatsDownLengthCm)
-            assertTrue(read.bootTyped)
+            assertEquals(100f, read.boot.seatsDownLengthCm)
+            assertFalse(read.bootTyped)
         }
         open().boot = boot
         file.edit().putFloat("boot_down_l", boot.lengthCm - 1f).apply()

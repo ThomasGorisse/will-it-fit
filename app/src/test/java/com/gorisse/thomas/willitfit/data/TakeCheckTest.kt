@@ -11,6 +11,9 @@ import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.withTape
+import com.gorisse.thomas.willitfit.fit.checkDoor
 import org.junit.Test
 
 class TakeCheckTest {
@@ -42,6 +45,25 @@ class TakeCheckTest {
             val own = listOf(store.door, store.boot, store.hall, store.lift, store.stairs)
             store.takeCheck(check)
             assertEquals("$space link", own, listOf(store.door, store.boot, store.hall, store.lift, store.stairs))
+        }
+    }
+
+    @Test fun typingAndTapingTheSharedDoorLeaveThePersonalDoorAfterRestart() {
+        val file = MemoryPreferences()
+        fun reopenHome() = Prefs(file, MemoryPreferences())
+        val home = reopenHome()
+        home.door = Door(70f, 200f)
+        val cube = Dimensions(80f, 80f, 80f)
+        val link = SharedCheck(cube, Space.DOOR, door = Door(90f, 210f))
+        val draft = home.openWorkingCopy(MemoryPreferences(), link)
+        val manual = draft.editDoor(link, link.door!!.copy(heightCm = 208f))!!
+        assertEquals(208f, manual.door!!.heightCm, 0f)
+        val taped = draft.editDoor(manual, manual.door.withTape(TapeTarget.DOOR_HEIGHT, 205f))!!
+        assertEquals(Door(90f, 205f), taped.door)
+        assertEquals(Door(90f, 205f), draft.door)
+        for (saved in listOf(home, reopenHome())) {
+            assertEquals(Door(70f, 200f), saved.door)
+            assertEquals(-10f, checkDoor(cube, saved.door).marginCm, 0f)
         }
     }
 
