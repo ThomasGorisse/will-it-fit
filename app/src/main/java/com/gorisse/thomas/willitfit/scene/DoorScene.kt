@@ -8,12 +8,15 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -25,6 +28,7 @@ import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.DoorVerdict
 import com.gorisse.thomas.willitfit.fit.side
+import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
 import io.github.sceneview.SceneView
 import io.github.sceneview.fitCameraToBounds
@@ -50,7 +54,7 @@ import kotlin.math.max
  * [hold] stops it on that answer — in the doorway, or against the frame — for a picture.
  */
 @Composable
-fun DoorScene(
+internal fun DoorScene(
     dims: Dimensions,
     door: Door,
     verdict: DoorVerdict,
@@ -59,9 +63,10 @@ fun DoorScene(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     hold: Boolean = false,
+    prepared: DoorModel? = null,
 ) {
-    val engine = rememberEngine()
-    val modelLoader = rememberModelLoader(engine)
+    val engine = prepared?.engine ?: rememberEngine()
+    val modelLoader = prepared?.loader ?: rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
 
     val across = dims.side(verdict.carry.across) / 100f
@@ -70,39 +75,12 @@ fun DoorScene(
     val dw = door.widthCm / 100f
     val dh = door.heightCm / 100f
 
-    // 0 = in front of the door, 1 = through it. A miss stops at the frame.
-    val stopAt = if (verdict.fits) 1f else 0.45f
-    val progress by rememberInfiniteTransition(label = "carry").animateFloat(
-        initialValue = 0f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            keyframes {
-                durationMillis = 5600
-                0f at 0
-                0f at 700
-                if (verdict.fits) {
-                    // A beat in the doorway, framed by it: that is the answer to the question.
-                    0.5f at 2100 using FastOutSlowInEasing
-                    0.5f at 3100
-                    1f at 4200 using FastOutSlowInEasing
-                    1f at 4800
-                } else {
-                    stopAt at 3000 using FastOutSlowInEasing
-                    stopAt at 4300
-                }
-                0f at 5600 using FastOutSlowInEasing
-            },
-            RepeatMode.Restart,
-        ),
-        label = "progress",
-    )
+    val fits = verdict.fits
+    val progress = if (hold) null else key(fits) { doorCarryProgress(fits) }
     val startZ = along / 2f + START_GAP
-    val endZ = -(along / 2f + 0.5f)
-    val contactZ = WALL_THICKNESS / 2f + along / 2f + 0.005f
-    // Held for a picture: the object in the doorway, or against the frame.
-    val at = if (hold) (if (verdict.fits) 0.5f else stopAt) else progress
-    val z = if (verdict.fits) startZ + (endZ - startZ) * at
-    else startZ + (contactZ - startZ) * (at / stopAt)
+    val endZ = if (fits) -(along / 2f + 0.5f) else WALL_THICKNESS / 2f + along / 2f + 0.005f
+    // StageCamera samples this centre on double tap. Only the moving node updates it.
+    val carryFocus = remember(up, along) { Position(0f, up / 2f, startZ) }
 
     // Framed on the part of the view the sheet below and the buttons above leave, and on what it
     // leaves once the keyboard pushes the sheet up: the door and the whole object, never cut at an
@@ -124,7 +102,7 @@ fun DoorScene(
     val manipulator = rememberStageCamera(
         view.eye, view.target,
         radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
-        focus = Position(0f, up / 2f, z),
+        focus = carryFocus,
         bounds = Aabb(Position(0f, top / 2f, (front + back) / 2f), Position(halfW, top / 2f, (front - back) / 2f)),
         aspect = aspect,
     )
@@ -143,11 +121,14 @@ fun DoorScene(
     }
     // As in the room, through SceneView (google/filament#10565), and a finer map.
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
-    var objectShown by remember { mutableStateOf(false) }
-    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+    var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
+    val invalidator = rememberRenderInvalidator()
+    SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
+        requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
             onFrame = onFrame,
+            renderInvalidator = invalidator,
             engine = engine,
             modelLoader = modelLoader,
             materialLoader = materialLoader,
@@ -247,11 +228,21 @@ fun DoorScene(
             // side looked like a red-sided prototype box. The answer is the sheet's, and the stop.
             val look = rememberFurnitureLook(accent, roomLit = true)
             // Carried: lifted by half its "up" side, turned about its own centre.
-            Node(position = Position(0f, up / 2f, z)) {
+            Node(position = Position(0f, up / 2f, startZ)) {
+                val carrier = parentNode
+                LaunchedEffect(carrier, progress, up, along, fits) {
+                    // Observe the animation outside composition. Only the carrier's transform
+                    // and the double-tap focus move; the rest of the room has no frame input.
+                    val heldProgress = if (fits) 0.5f else 1f
+                    snapshotFlow { progress?.value ?: heldProgress }.collect { at ->
+                        carryFocus.z = startZ + (endZ - startZ) * at
+                        if (carrier.position != carryFocus) carrier.position = carryFocus.copy()
+                    }
+                }
                 Node(rotation = outerRotation(verdict.carry)) {
                     Node(rotation = innerRotation(verdict.carry)) {
                         Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { objectShown = true })
+                            Furniture(dims, look, contactShadow = false, onShown = { geometry = it }, prepared = prepared)
                         }
                     }
                 }
@@ -259,6 +250,34 @@ fun DoorScene(
         }
     }
 }
+
+/** Travel along the clear path or up to the point of contact with the door frame. */
+@Composable
+private fun doorCarryProgress(fits: Boolean) =
+    rememberInfiniteTransition(label = "carry").animateFloat(
+        initialValue = 0f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            keyframes {
+                durationMillis = 5600
+                0f at 0
+                0f at 700
+                if (fits) {
+                    // A beat in the doorway, framed by it: that is the answer to the question.
+                    0.5f at 2100 using FastOutSlowInEasing
+                    0.5f at 3100
+                    1f at 4200 using FastOutSlowInEasing
+                    1f at 4800
+                } else {
+                    1f at 3000 using FastOutSlowInEasing
+                    1f at 4300
+                }
+                0f at 5600 using FastOutSlowInEasing
+            },
+            RepeatMode.Restart,
+        ),
+        label = "progress",
+    )
 
 private const val WALL_THICKNESS = 0.12f
 

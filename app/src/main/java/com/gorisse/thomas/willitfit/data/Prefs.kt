@@ -55,6 +55,13 @@ class Prefs internal constructor(
         }
     }
 
+    /** Includes edits that confirm the displayed number without changing its value. */
+    internal fun observeEdits(onEdit: () -> Unit): () -> Unit {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> onEdit() }
+        p.registerOnSharedPreferenceChangeListener(listener)
+        return { p.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     var movingDayDate: LocalDate?
         get() {
             val date = moving.getString("date", null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -211,27 +218,32 @@ class Prefs internal constructor(
 
     override var boot: Boot
         get() = readBoot()
-        set(value) {
-            if (!value.isValid) return
-            p.edit {
-                putFloat("boot_ow", value.openingWidthCm); putFloat("boot_oh", value.openingHeightCm)
-                putFloat("boot_l", value.lengthCm); putFloat("boot_w", value.widthCm)
-                putFloat("boot_h", value.heightCm); putBoolean("boot_typed", true)
-                putBoolean(FOLDED_CONFIRMED, true)
-                value.seatsDownLengthCm?.let { putFloat("boot_down_l", it) } ?: remove("boot_down_l")
-            }
+        set(value) = saveBoot(value, example = false)
+
+    private fun saveBoot(value: Boot, example: Boolean) {
+        if (!value.isValid) return
+        p.edit {
+            putBoolean("boot_example", example)
+            putFloat("boot_ow", value.openingWidthCm); putFloat("boot_oh", value.openingHeightCm)
+            putFloat("boot_l", value.lengthCm); putFloat("boot_w", value.widthCm)
+            putFloat("boot_h", value.heightCm); putBoolean("boot_typed", true)
+            putBoolean(FOLDED_CONFIRMED, true)
+            value.seatsDownLengthCm?.let { putFloat("boot_down_l", it) } ?: remove("boot_down_l")
         }
+    }
 
     internal val missingBootFields: Set<TapeTarget> get() =
         bootKeys.filterValues { storedLength(it) == null }.keys
     val bootTyped: Boolean get() = missingBootFields.isEmpty()
-    val hasBootMeasurements: Boolean get() = missingBootFields.size < bootKeys.size
+    val hasBootMeasurements: Boolean get() = missingBootFields.size < bootKeys.size && !bootExample
+    private val bootExample: Boolean get() = p.getBoolean("boot_example", false)
 
     override fun setBootField(target: TapeTarget, cm: Float, base: Boot) {
         val key = bootKeys[target] ?: return
         if (cm !in Dimensions.MIN_CM..Dimensions.MAX_CM) return
         p.edit {
             // Resolve legacy provenance against the record as it was before this edit.
+            putBoolean("boot_example", false)
             putBoolean(FOLDED_CONFIRMED, foldedConfirmed)
             putFloat(key, cm)
             putBoolean("boot_typed", true)
@@ -241,6 +253,7 @@ class Prefs internal constructor(
     fun setFoldedLength(cm: Float) {
         if (cm !in foldedLengthRange) return
         p.edit {
+            putBoolean("boot_example", false)
             putFloat("boot_down_l", cm)
             putBoolean(FOLDED_CONFIRMED, true)
         }
@@ -283,7 +296,7 @@ class Prefs internal constructor(
         else null
 
     fun useExampleBoot() {
-        boot = BootPreset.ESTATE.boot
+        saveBoot(BootPreset.ESTATE.boot, example = true)
     }
 
     /** Play's install referrer was read: it is read once, on the first launch that reaches Play. */

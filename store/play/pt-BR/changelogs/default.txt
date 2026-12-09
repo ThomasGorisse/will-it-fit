@@ -1,3 +1,3 @@
-Uma verificação aberta por um link recebido nunca mais altera sua casa salva, e o link que você compartilha leva as medidas exatas que você vê.
-Minha casa não diz mais que algo passa com base em um valor de exemplo: uma só largura medida mostra o que bloqueia, e o lembrete do dia da mudança distingue “a verificar” de “bloqueado”.
-Anúncios como 1.200,50 mm ou “4 x W 45 x D 52 cm” são lidos corretamente, e uma margem mínima aparece como “< 0.1 cm” em vez de ser arredondada.
+Na primeira abertura, as medidas que você não informou aparecem claramente marcadas como exemplo, com um convite para informar as suas; um carro escolhido na lista conta como seu.
+A vista 3D não redesenha mais a tela sem parar quando nada se move, o que economiza bateria, e nunca pisca em preto durante o carregamento.
+Tocar na opção que já está marcada a mantém, e quando a RA não está disponível no celular, o app avisa em vez de culpar a conexão.

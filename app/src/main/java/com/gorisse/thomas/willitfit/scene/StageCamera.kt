@@ -35,7 +35,8 @@ internal class StageTapMotion(private val touchSlop: Float) {
 internal fun doubleTapFraming(camera: Position, home: StagePose, pivot: Position, hit: Position?, radius: Float, centre: Position = home.target): StagePose {
     val homeDistance = length(home.eye - home.target)
     if (kotlin.math.abs(length(camera - pivot) - homeDistance) > homeDistance * 0.1f) return home
-    val target = hit ?: centre
+    // A moving object can update its centre again during the camera ease. Keep the tapped pose.
+    val target = hit ?: centre.copy()
     val away = camera - target
     val distance = length(away)
     if (distance < 0.001f) return home

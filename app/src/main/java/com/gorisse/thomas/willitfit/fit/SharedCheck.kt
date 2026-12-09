@@ -58,7 +58,10 @@ data class SharedCheck(
         if (unit == LengthUnit.INCH) add("u=in")
     }.joinToString("&")
 
-    fun link(): String = "$LINK_BASE#${query()}"
+    fun link(exampleSpace: Boolean = false): String {
+        val payload = if (exampleSpace) SharedCheck(dims, unit = unit) else this
+        return "$LINK_BASE#${payload.query()}"
+    }
 
     companion object {
         const val HOST = "thomasgorisse.github.io"

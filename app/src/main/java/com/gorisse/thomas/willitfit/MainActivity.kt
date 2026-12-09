@@ -89,6 +89,7 @@ import com.gorisse.thomas.willitfit.ui.ResultScreen
 import com.gorisse.thomas.willitfit.ui.SettingsScreen
 import com.gorisse.thomas.willitfit.ui.Palette2026Theme
 import com.gorisse.thomas.willitfit.ui.WillItFitTheme
+import com.gorisse.thomas.willitfit.scene.rememberDoorModel
 import java.io.File
 
 /** The screens. Home is the root; the others return to where they came from. */
@@ -127,6 +128,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val prefs = Prefs(applicationContext)
+        val previouslyOpened = prefs.lastOpenAt > 0L // Read before onStart records this opening.
         val workingFile = getSharedPreferences("check_editor", MODE_PRIVATE)
         val editor = ViewModelProvider(this, viewModelFactory {
             initializer { CheckEditorViewModel(prefs, workingFile, createSavedStateHandle()) }
@@ -158,6 +160,7 @@ class MainActivity : ComponentActivity() {
         // (SceneView's replay bench), so placement is tested without a phone in hand.
         val replay = replayProbe(intent)
         setContent {
+            val returningSession = rememberSaveable { previouslyOpened }
             replay?.let { ReplayVerdictLog(it) }
             CompositionLocalProvider(LocalARSessionProbe provides replay) {
                 WillItFitTheme {
@@ -207,6 +210,12 @@ class MainActivity : ComponentActivity() {
                         var things by remember { mutableStateOf(prefs.myThings) }
                         val shared = editor.shared
                         val spacePrefs = editor.spacePrefs
+                        // Start loading once the object is chosen. Only the door consumes this
+                        // instance; the AR camera and the other scenes own their own resources.
+                        val preparingDoor = route == Route.ONBOARD_SPACES ||
+                            (route == Route.DOOR && !spacePrefs.carBoot && !spacePrefs.hallway &&
+                                !spacePrefs.liftSelected && !spacePrefs.stairsSelected)
+                        val doorModel = if (preparingDoor && paywall == null) rememberDoorModel(dims) else null
                         val doorFields = rememberSaveableStateHolder()
                         var unit by remember { mutableStateOf(prefs.unit) }
                         // A listing with its three sides is answered for the whole home at once.
@@ -303,7 +312,7 @@ class MainActivity : ComponentActivity() {
                         }
                         /** One of the home's spaces (0 door, 1 boot, 2 hall, 3 lift, 4 stairs), with the object in it. */
                         fun openSpace(space: Int, fromMyHome: Boolean) {
-                            val saved = when (space) { 1 -> prefs.hasBootMeasurements; 2 -> prefs.hallTyped; 3 -> prefs.hasLiftMeasurements; 4 -> prefs.stairsTyped; else -> prefs.doorTyped }
+                            val saved = when (space) { 1 -> prefs.bootTyped || prefs.hasBootMeasurements; 2 -> prefs.hallTyped; 3 -> prefs.hasLiftMeasurements; 4 -> prefs.stairsTyped; else -> prefs.doorTyped }
                             val feature = when (space) { 1 -> PremiumFeature.BOOT; 2 -> PremiumFeature.HALL; 3 -> PremiumFeature.LIFT; 4 -> PremiumFeature.STAIRS; else -> PremiumFeature.DOOR }
                             if (!premium && !saved && space != 0) { requireFeature(feature); return }
                             prefs.stairsSelected = space == 4
@@ -483,7 +492,7 @@ class MainActivity : ComponentActivity() {
                                 } ?: LaunchedEffect(Unit) { route = Route.HOME }
                                 Route.DOOR -> key(doorRevision) { doorFields.SaveableStateProvider(doorRevision) { Palette2026Theme { DoorScreen(
                                     dims = dims, door = editor.door, unit = unit, spacePrefs = spacePrefs, tapeRevision = ::tapeRevision,
-                                    onDoor = editor::editDoor,
+                                    preparedDoor = doorModel, returningSession = returningSession, onDoor = editor::editDoor,
                                     onSharedEdit = editor::updateShared,
                                     onVerdictShown = { doorVerdictSeen = true },
                                     onBack = { route = if (doorFromMyHome) Route.MY_HOME else Route.HOME },

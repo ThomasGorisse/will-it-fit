@@ -1,3 +1,3 @@
-En kontroll som öppnas från en länk du har fått ändrar aldrig mer ditt sparade hem, och länken du delar innehåller exakt de mått du ser.
-My home säger inte längre att något går in utifrån ett exempelvärde: en enda uppmätt bredd räcker för att visa vad som stoppar, och påminnelsen inför flyttdagen skiljer på ”att kontrollera” och ”blockerad”.
-Annonser som 1.200,50 mm eller ”4 x W 45 x D 52 cm” läses rätt, och en pytteliten marginal visas som ”< 0.1 cm” i stället för att avrundas.
+Vid första starten är mått som du inte har angett tydligt markerade som ett exempel, med en uppmaning att ange dina egna; en bil som väljs i listan räknas som din.
+3D-vyn ritar inte längre om skärmen oavbrutet när inget rör sig, vilket sparar batteri, och den blinkar aldrig svart under inläsningen.
+Ett tryck på det val som redan är förbockat behåller det, och när AR inte är tillgängligt på telefonen säger appen det i stället för att skylla på anslutningen.

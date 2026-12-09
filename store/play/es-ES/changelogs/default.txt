@@ -1,3 +1,3 @@
-Una comprobación abierta desde un enlace recibido ya nunca modifica tu casa guardada, y el enlace que compartes lleva las medidas exactas que ves.
-Mi casa ya no dice que algo cabe basándose en un valor de ejemplo: basta una sola anchura medida para mostrar qué lo impide, y el recordatorio del día de la mudanza distingue «por comprobar» de «bloqueado».
-Anuncios como 1.200,50 mm o «4 x W 45 x D 52 cm» se leen bien, y un margen mínimo aparece como «< 0.1 cm» en vez de redondearse.
+En el primer inicio, las medidas que no has introducido aparecen claramente marcadas como ejemplo, con una invitación a introducir las tuyas; un coche elegido de la lista cuenta como tuyo.
+La vista 3D ya no redibuja la pantalla sin parar cuando nada se mueve, lo que ahorra batería, y nunca parpadea en negro durante la carga.
+Tocar la opción que ya está marcada la mantiene, y cuando la RA no está disponible en el móvil, la app lo dice en vez de culpar a la conexión.

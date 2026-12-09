@@ -1,3 +1,3 @@
-Eine Prüfung aus einem erhaltenen Link ändert nie mehr dein gespeichertes Zuhause, und der Link, den du teilst, enthält genau die Maße, die du siehst.
-Mein Zuhause sagt nicht mehr, dass etwas passt, wenn nur ein Beispielwert vorliegt: Eine gemessene Breite zeigt, was blockiert, und die Umzugserinnerung unterscheidet „zu prüfen“ von „blockiert“.
-Anzeigen wie 1.200,50 mm oder „4 x W 45 x D 52 cm“ werden richtig gelesen, und ein winziger Spielraum erscheint als „< 0.1 cm“ statt gerundet.
+Beim ersten Start sind Maße, die du nicht eingegeben hast, klar als Beispiel markiert, mit dem Hinweis, deine eigenen einzugeben; ein Auto aus der Liste zählt als deins.
+Die 3D-Ansicht zeichnet den Bildschirm nicht mehr pausenlos neu, wenn sich nichts bewegt, was Akku spart, und sie blitzt beim Laden nie mehr schwarz auf.
+Tippst du auf die bereits markierte Auswahl, bleibt sie erhalten, und wenn AR auf dem Handy nicht verfügbar ist, sagt die App das, statt der Verbindung die Schuld zu geben.

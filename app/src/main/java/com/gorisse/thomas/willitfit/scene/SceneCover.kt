@@ -1,48 +1,92 @@
 package com.gorisse.thomas.willitfit.scene
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
 
-/**
- * Keep the room colour until Filament presents the loaded scene. A model that is slow to come
- * never hides a scene that is drawing for more than 4 s; a surface that has not presented a single
- * frame yet keeps the cover, since behind it there is only black. Seen in the tour of 01/12 on an
- * emulator: after a locale change the first frame took 3.9 s, the ceiling dropped the cover at 3.8 s
- * and the stairs flashed black for 120 ms.
- */
+private const val MODEL_GRACE_MS = 10_000L
+private const val MAX_COVER_MS = 12_000L
+
+internal enum class SceneReveal { ModelFrame, SilhouetteFrame, NoFrame, TimeoutAfterFrame }
+internal val SceneRevealKey = SemanticsPropertyKey<SceneReveal>("SceneReveal")
+
+/** Reveal on a model frame, allowing at most 12 seconds including the fade. */
 @Composable
 internal fun SceneCover(
     color: Color,
-    ready: Boolean,
+    geometry: FurnitureGeometry?,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    requestRender: () -> Unit,
+    resourcesReady: () -> Boolean = { true },
     content: @Composable (onFrame: (Long) -> Unit) -> Unit,
 ) {
-    var presented by remember { mutableStateOf(false) }
-    var drawing by remember { mutableStateOf(false) }
-    var timedOut by remember { mutableStateOf(false) }
-    // Include the 200 ms fade in the four-second ceiling.
-    LaunchedEffect(Unit) { delay(3_800); timedOut = true }
-    val alpha by animateFloatAsState(
-        if (presented || timedOut && drawing) 0f else 1f, tween(200), label = "sceneCover",
-    )
-    Box(modifier) {
+    val firstFrame = remember { CompletableDeferred<Unit>() }
+    val objectFrame = remember { CompletableDeferred<FurnitureGeometry>() }
+    val opacity = remember { Animatable(1f) }
+    var reveal by remember { mutableStateOf<SceneReveal?>(null) }
+    if (reveal == null) {
+        LaunchedEffect(geometry) {
+            if (geometry != null) {
+                while (!objectFrame.isCompleted) {
+                    requestRender()
+                    withFrameNanos { }
+                }
+            }
+        }
+        LaunchedEffect(Unit) {
+            val revealedGeometry = withTimeoutOrNull(MAX_COVER_MS) {
+                firstFrame.await()
+                val presented = withTimeoutOrNull(MODEL_GRACE_MS) { objectFrame.await() }
+                opacity.animateTo(0f, tween(200))
+                presented
+            }
+            reveal = when (revealedGeometry) {
+                FurnitureGeometry.Model -> SceneReveal.ModelFrame
+                FurnitureGeometry.Silhouette -> SceneReveal.SilhouetteFrame
+                null -> if (firstFrame.isCompleted) SceneReveal.TimeoutAfterFrame else SceneReveal.NoFrame
+            }
+        }
+    }
+    Box(modifier.semantics { reveal?.let { this[SceneRevealKey] = it } }) {
         content {
             // onFrame fires only for a frame that reached the surface (SceneView #3444).
-            if (!drawing) drawing = true
-            if (ready && !presented) presented = true
+            // The instance exists before gltfio has finished uploading it. Read progress
+            // on a rendered frame, after SceneView pumps the model loader.
+            if (reveal == null && !objectFrame.isCompleted) {
+                if (!firstFrame.isCompleted) firstFrame.complete(Unit)
+                if (geometry != null && resourcesReady()) objectFrame.complete(geometry)
+            }
         }
-        if (alpha > 0f) Box(Modifier.matchParentSize().alpha(alpha).background(color))
+        if (reveal == null) Box(
+            Modifier.matchParentSize().graphicsLayer { alpha = opacity.value }
+                .background(color).padding(contentPadding),
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                strokeWidth = 2.dp)
+        }
     }
 }

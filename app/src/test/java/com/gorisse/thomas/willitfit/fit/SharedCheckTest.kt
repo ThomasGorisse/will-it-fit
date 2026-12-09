@@ -41,6 +41,21 @@ class SharedCheckTest {
         assertEquals(back.query(), check.query())
     }
 
+    @Test fun onlyTheObjectTravelsWhenTheSpaceIsAnExample() {
+        val obj = SharedCheck(Preset.SOFA_3.dimensionsIn(LengthUnit.INCH), unit = LengthUnit.INCH)
+        val spaces = listOf(
+            obj.copy(space = Space.DOOR, door = Door(76.2f, 203.2f)),
+            SharedCheck(obj.dims, Space.BOOT, boot = BootPreset.ESTATE.boot, unit = obj.unit),
+            obj.copy(space = Space.HALL, hall = Hall.TYPICAL),
+            obj.copy(space = Space.LIFT, lift = Lift.TYPICAL),
+            obj.copy(space = Space.STAIRS, stairs = Stairs.TYPICAL),
+        )
+        for (check in spaces) {
+            assertEquals(obj.link(), check.link(exampleSpace = true))
+            assertEquals(check.space, SharedCheck.parse(check.link(exampleSpace = false).substringAfter('#'))!!.space)
+        }
+    }
+
     @Test fun linkIsOnTheSite() {
         assertEquals(
             "https://thomasgorisse.github.io/willitfit/check/#o=220x95x85&p=sofa3&door=80x204",

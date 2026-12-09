@@ -5,9 +5,20 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class NewsPolicyTest {
+    @Test fun offerWaitsForALaterSessionAndAQuietPersonalVerdict() {
+        for (fit in listOf(false, true)) for (editing in listOf(false, true)) {
+            assertFalse(NewsPolicy.canOfferAfterVerdict(false, fit, editing))
+        }
+        assertFalse(NewsPolicy.canOfferAfterVerdict(true, false, false))
+        assertFalse(NewsPolicy.canOfferAfterVerdict(true, true, true))
+        assertTrue(NewsPolicy.canOfferAfterVerdict(true, true, false))
+    }
+
     private val paris = ZoneId.of("Europe/Paris")
     private fun at(day: Int, hour: Int, minute: Int = 0) =
         LocalDateTime.of(2026, 12, day, hour, minute).atZone(paris).toInstant().toEpochMilli()

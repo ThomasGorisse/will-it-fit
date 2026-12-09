@@ -8,6 +8,7 @@
 
     <!-- Offline app: nothing is downloaded, no model comes from a URL. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- News and tips, posted on the phone (see data/News.kt); asked once, after a first "yes". -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Premium is off (PREMIUM_ON = false in data/PremiumPolicy.kt): Play Billing is never

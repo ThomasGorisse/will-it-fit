@@ -2,6 +2,7 @@ package com.gorisse.thomas.willitfit.scene
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -19,6 +20,7 @@ import com.gorisse.thomas.willitfit.fit.BootVerdict
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.side
 import com.gorisse.thomas.willitfit.fit.bootFootprint
+import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
 import io.github.sceneview.DEFAULT_FILL_LIGHT_INTENSITY
 import io.github.sceneview.SceneView
@@ -113,12 +115,15 @@ fun BootScene(
         lightDirection = Direction(-0.55f, -0.7f, -0.45f)
     }
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
-    var objectShown by remember { mutableStateOf(false) }
-    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+    var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
+    val invalidator = rememberRenderInvalidator()
+    SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
+        requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
             environmentLoader = environmentLoader, environment = environment,
             onFrame = onFrame,
+            renderInvalidator = invalidator,
             engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
             autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
             onGestureListener = stageGestures(manipulator),
@@ -226,7 +231,7 @@ fun BootScene(
                 Node(rotation = outerRotation(verdict.carry)) {
                     Node(rotation = innerRotation(verdict.carry)) {
                         Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { objectShown = true })
+                            Furniture(dims, look, contactShadow = false, onShown = { geometry = it })
                         }
                     }
                 }

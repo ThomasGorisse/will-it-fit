@@ -1,3 +1,3 @@
-Et tjek, der åbnes fra et link, du har modtaget, ændrer aldrig mere dit gemte hjem, og det link, du deler, indeholder præcis de mål, du ser.
-My home siger ikke længere, at noget kan komme ind, ud fra en eksempelværdi: én målt bredde viser, hvad der blokerer, og påmindelsen før flyttedagen skelner mellem “skal tjekkes” og “blokeret”.
-Annoncer som 1.200,50 mm eller “4 x W 45 x D 52 cm” læses rigtigt, og en meget lille margen vises som “< 0.1 cm” i stedet for at blive afrundet.
+Ved første start er mål, du ikke har indtastet, tydeligt markeret som et eksempel, med en opfordring til at indtaste dine egne; en bil valgt fra listen tæller som din.
+3D-visningen gentegner ikke længere skærmen uafbrudt, når intet bevæger sig, hvilket sparer batteri, og den blinker aldrig sort under indlæsning.
+Et tryk på det valg, der allerede er markeret, beholder det, og når AR ikke er tilgængelig på telefonen, siger appen det i stedet for at give forbindelsen skylden.

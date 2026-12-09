@@ -189,6 +189,7 @@ class PrefsSpacesTest {
         open().boot = example
         file.edit().putBoolean("boot_typed", false).remove("boot_down_confirmed").apply()
         open().setBootField(TapeTarget.BOOT_OPENING_WIDTH, 108f)
+        assertTrue(open().hasBootMeasurements)
         assertEquals(example.copy(openingWidthCm = 108f), open().boot)
         assertEquals(example.seatsDownLengthCm, file.getFloat("boot_down_l", 0f))
     }
@@ -300,6 +301,16 @@ class PrefsSpacesTest {
         assertFalse(open().liftTyped)
     }
 
+    @Test fun aCatalogueBootSavedIn362StillCountsAsPersonal() {
+        val car = BootPreset.PEUGEOT_3008.boot
+        open().boot = car
+        file.edit().remove("boot_example").apply()
+        val restored = open()
+        assertTrue(restored.hasBootMeasurements)
+        assertEquals(car, restored.savedHome().boot)
+        assertEquals(checkCarBoot(cube, car).marginCm, movingDay(cube, restored.savedHome()).boot.marginCm, 0f)
+    }
+
     @Test fun validSpacesAndExamplesKeepTheirMeasuredStatus() {
         open().boot = boot
         open().lift = lift
@@ -308,10 +319,12 @@ class PrefsSpacesTest {
         assertTrue(open().bootTyped)
         assertTrue(open().liftTyped)
         open().useExampleBoot()
+        assertFalse(open().hasBootMeasurements)
         val example = BootPreset.ESTATE.boot
         assertEquals(example, open().boot)
         assertTrue(open().missingBootFields.isEmpty())
         open().setBootField(TapeTarget.BOOT_OPENING_WIDTH, 108f)
+        assertTrue(open().hasBootMeasurements)
         assertEquals(example.copy(openingWidthCm = 108f), open().boot)
         assertEquals(example.seatsDownLengthCm, file.getFloat("boot_down_l", 0f))
     }

@@ -53,6 +53,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -231,7 +232,7 @@ fun ArScreen(
         CompositionLocalProvider(LocalARSessionProbe provides camera) {
             AutoPlacementScene(
                 assetReady = true,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().then(if (availability.offersManualEntry()) Modifier.clearAndSetSemantics {} else Modifier),
                 state = state,
                 engine = engine,
                 modelLoader = modelLoader,
@@ -322,7 +323,7 @@ fun ArScreen(
             }
         }
 
-        if (availability == ARCoreAvailability.Unsupported) UnsupportedArCard(onBack)
+        if (availability.offersManualEntry()) ManualArCard(availability, onBack)
         if (!capturing) {
             WifCoachingOverlay(
                 guidance = guidance,

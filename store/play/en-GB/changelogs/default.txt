@@ -1,3 +1,3 @@
-A check opened from a received link never changes your saved home, and the link you share carries the exact sizes you see.
-My home no longer says a thing fits from an example size: one measured width shows what blocks, and the moving day reminder tells “to check” from “blocked”.
-Listings like 1.200,50 mm or “4 x W 45 x D 52 cm” are read right, and a tiny margin shows as “< 0.1 cm” instead of being rounded.
+On first launch, sizes you haven't entered are clearly marked as an example, with a prompt to enter yours; a car picked from the list counts as yours.
+The 3D view no longer redraws the screen non-stop while nothing moves, which saves battery, and it never flashes black while loading.
+Tapping the choice that is already ticked keeps it, and when AR isn't available on the phone the app says so instead of blaming the connection.

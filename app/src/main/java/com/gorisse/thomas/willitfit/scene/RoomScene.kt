@@ -5,26 +5,21 @@ import com.gorisse.thomas.willitfit.ui.Palette2026
 import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
+import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.rememberModelInstance
-import android.view.MotionEvent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.google.android.filament.LightManager
@@ -130,8 +125,8 @@ private const val WALL_T = 0.1f
 /**
  * The first screen: a room corner, the object standing in it at its size with its dimensions
  * written on the floor. One finger turns around it, a pinch comes closer. Each new size grows
- * the object into place; between touches the room sways a few degrees so it never reads as a
- * still image.
+ * the object into place; until the first touch the room sways a few degrees so it never reads as
+ * a still image.
  */
 @Composable
 fun RoomScene(
@@ -158,7 +153,8 @@ fun RoomScene(
     // The object's marks wait for the object: on a first launch its model takes seconds to load,
     // and the marks stood alone on an empty floor until then. Per model: kept across a switch,
     // the bike's lines stood on an empty floor while its file loaded (Pixel 9, 2026-11-29).
-    var objectShown by remember(modelFile(dims.shape, dims.presetId)) { mutableStateOf(false) }
+    var geometry by remember(modelFile(dims.shape, dims.presetId)) { mutableStateOf<FurnitureGeometry?>(null) }
+    val objectShown = geometry != null
 
     // A short pop each time the silhouette changes (sofa -> bed), and when it first appears.
     val pop = remember { Animatable(1f) }
@@ -166,21 +162,6 @@ fun RoomScene(
         if (!objectShown) return@LaunchedEffect
         pop.snapTo(0.82f)
         pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow))
-    }
-
-    // Idle sway, paused for a few seconds after every touch.
-    var lastTouch by remember { mutableLongStateOf(0L) }
-    var sway by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
-        val start = withFrameMillis { it }
-        while (true) {
-            withFrameMillis { now ->
-                val idle = lastTouch == 0L
-                val target = if (idle) (sin((now - start) / 2600.0) * 7.0).toFloat() else sway
-                // Ease towards the target so a resumed sway never jumps.
-                sway += (target - sway) * 0.04f
-            }
-        }
     }
 
     // Object pushed against the back wall, centred left-right.
@@ -240,10 +221,20 @@ fun RoomScene(
     // at the default 1024 over the whole view, a wardrobe's own frame laid a jagged streak down its
     // door.
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 10f; normalBias = 3f } }
-    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+    val invalidator = rememberRenderInvalidator()
+    // The sway runs on SceneView's animation tick and writes the pivot node directly: no Compose
+    // state changes per frame. 3.6.2 kept it in a mutableFloatStateOf read by the composition, which
+    // recomposed the home 60 times a second at rest (Pixel 4a Perfetto trace, 2026-12-09).
+    val sway = remember { RoomSway() }
+    var touched by remember { mutableStateOf(false) }
+    SceneCover(palette.wall, geometry, modifier, contentPadding,
+        requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize(),
             onFrame = onFrame,
+            // Stops after the first touch: the room stays where it was and rendering can settle.
+            onAnimationFrame = if (touched) null else sway::tick,
+            renderInvalidator = invalidator,
             engine = engine,
             modelLoader = modelLoader,
             materialLoader = materialLoader,
@@ -259,22 +250,23 @@ fun RoomScene(
             cameraManipulator = manipulator,
             onGestureListener = stageGestures(manipulator),
             mainLightNode = sun,
-            onTouchEvent = { e: MotionEvent, hit ->
-                lastTouch = android.os.SystemClock.uptimeMillis()
+            onTouchEvent = { e, hit ->
+                if (!touched) touched = true
                 manipulator.touch(e, hit)
                 false
             },
         ) {
-            Node(rotation = Rotation(y = sway), position = Position(0f, 0f, objZ)) {
+            // The room turns about the object's centre, so the object stays put in the frame.
+            Node(position = Position(0f, 0f, objZ)) {
+                val pivot = parentNode
+                SideEffect { sway.pivot = pivot }
                 Node(position = Position(0f, 0f, -objZ)) {
-                    // The floor lamp stands right of the object, beyond its height line and its
-                    // depth tag: at 40 cm out, the bike's depth tag sat on the lamp's foot and its
-                    // pole ran through the tag (Pixel 9, 2026-11-29).
+                    // Keep the lamp beyond the width line and the depth tag, including for the bike.
                     Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
                 }
                 val look = rememberFurnitureLook(accent, roomLit = true)
                 Node(scale = Scale(pop.value)) {
-                    Furniture(shown, look, onShown = { objectShown = true })
+                    Furniture(shown, look, onShown = { geometry = it })
                 }
                 // Over the rug (1.4 cm at its top), which hid the width line where it crossed it: the
                 // marks stand 1.6 cm up. SceneView's DimensionMarks draws its floor lines on the floor.
@@ -499,4 +491,19 @@ internal fun SceneScope.Parquet(night: Boolean, centre: Position): Boolean {
         }
     }
     return true
+}
+
+/** The home's idle sway, written straight onto [pivot] from SceneView's animation tick. */
+private class RoomSway {
+    var pivot: io.github.sceneview.node.Node? = null
+    private var start = -1L
+    private var angle = 0f
+
+    fun tick(frameTimeNanos: Long) {
+        if (start < 0L) start = frameTimeNanos
+        val target = (sin((frameTimeNanos - start) / 2.6e9) * 7.0).toFloat()
+        // Ease towards the target so the first frames never jump.
+        angle += (target - angle) * 0.04f
+        pivot?.rotation = Rotation(y = angle)
+    }
 }
