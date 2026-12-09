@@ -71,7 +71,8 @@ import WillItFitAppModel
   }
   func checklist(for check: CheckViewModel) -> String {
     movingDayChecklist(rows(for: check), unit: check.unit, door: Space.door.label, turn: Space.hall.label,
-      car: bootLabel, bootTyped: car != nil, lift: Space.lift.label, seatsDown: String(localized: " · rear seats down"))
+      car: bootLabel, bootTyped: car != nil, lift: Space.lift.label, stairs: Space.stairs.label,
+      seatsDown: String(localized: " · rear seats down"))
   }
   func replace(_ things: [Thing]) {
     self.things = things
@@ -85,11 +86,13 @@ import WillItFitAppModel
   func home(for check: CheckViewModel) -> Home {
     var saved = CheckViewModel(unit: check.unit)
     restore(&saved)
+    let flight = saved.restoredStairs
     func n(_ f: MeasureField) -> Float { saved.inputs[f]!.cm! }
     return Home(door: Door(widthCm: n(.doorWidth), heightCm: n(.doorHeight)),
       hall: Hall(widthCm: n(.hallWidth), turnWidthCm: n(.hallTurn), ceilingCm: n(.hallHeight)),
       boot: (car ?? .estate).boot,
       lift: measured.contains(.lift) ? Lift(doorWidthCm: n(.liftDoorWidth), doorHeightCm: n(.liftDoorHeight),
-        cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)) : nil)
+        cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)) : nil,
+      stairs: flight.measured ? flight.stairs : nil)
   }
 }

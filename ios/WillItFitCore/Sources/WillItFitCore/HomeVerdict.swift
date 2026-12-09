@@ -11,6 +11,7 @@ public struct HomeVerdict {
 }
 public func homeVerdict(_ row: MovingDayRow, bootTyped: Bool) -> HomeVerdict {
   var passes: [(Space, Pass)] = [(.door, row.door)]
+  if let stairs = row.stairs { passes.append((.stairs, stairs)) }
   if let lift = row.lift { passes.append((.lift, lift)) }
   passes.append((.hall, row.hall))
   if bootTyped { passes.append((.boot, row.boot)) }
@@ -18,7 +19,8 @@ public func homeVerdict(_ row: MovingDayRow, bootTyped: Bool) -> HomeVerdict {
 }
 
 public func movingDayChecklist(_ rows: [(Thing, MovingDayRow)], unit: LengthUnit,
-  door: String, turn: String, car: String, bootTyped: Bool, lift: String = "Lift", seatsDown: String = " · rear seats down") -> String {
+  door: String, turn: String, car: String, bootTyped: Bool, lift: String = "Lift",
+  stairs: String = "Stairs", seatsDown: String = " · rear seats down") -> String {
   func answer(_ name: String, _ pass: Pass) -> String {
     if pass.needsEntryCheck { return "\(name) ?" }
     return "\(name) \(pass.fits ? "✓" : "✗") \(formatSignedMargin(pass.marginCm, unit))"
@@ -27,6 +29,7 @@ public func movingDayChecklist(_ rows: [(Thing, MovingDayRow)], unit: LengthUnit
   return rows.map { thing, row in
     var answers = [answer(door, row.door), answer(turn, row.hall)]
     if let l = row.lift { answers.append(answer(lift, l)) }
+    if let pass = row.stairs { answers.append(answer(stairs, pass)) }
     if bootTyped { answers.append(answer(car, row.boot)) }
     return "\(thing.name) — \(formatDimensions(thing.dims, unit)) · " + answers.joined(separator: " · ")
   }.joined(separator: "\n") + "\n\nhttps://thomasgorisse.github.io/willitfit/"

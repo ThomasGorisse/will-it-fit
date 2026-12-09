@@ -91,7 +91,7 @@ struct MyHomeView: View {
     return VStack(alignment: .leading, spacing: 16) {
       Eyebrow(text: "Moving day")
       if rows.isEmpty {
-        Text("Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift and the car boot.")
+        Text("Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot.")
           .foregroundStyle(Ink.muted).accessibilityIdentifier("emptyHome")
       } else {
         Text("Into your home: \(rows.filter { $0.1.getsIn }.count) of \(rows.count)").font(.headline)

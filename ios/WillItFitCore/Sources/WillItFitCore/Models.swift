@@ -205,11 +205,13 @@ public struct Home: Codable, Equatable, Sendable {
   public var hall: Hall
   public var boot: Boot
   public var lift: Lift?
-  public init(door: Door, hall: Hall, boot: Boot, lift: Lift? = nil) {
+  public var stairs: Stairs?
+  public init(door: Door, hall: Hall, boot: Boot, lift: Lift? = nil, stairs: Stairs? = nil) {
     self.door = door
     self.hall = hall
     self.boot = boot
     self.lift = lift
+    self.stairs = stairs
   }
 }
 
@@ -218,11 +220,13 @@ public struct MovingDayRow: Codable, Equatable, Sendable {
   public var hall: Pass
   public var boot: Pass
   public var lift: Pass?
-  public init(door: Pass, hall: Pass, boot: Pass, lift: Pass? = nil) {
+  public var stairs: Pass?
+  public init(door: Pass, hall: Pass, boot: Pass, lift: Pass? = nil, stairs: Pass? = nil) {
     self.door = door
     self.hall = hall
     self.boot = boot
     self.lift = lift
+    self.stairs = stairs
   }
 }
 

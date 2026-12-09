@@ -6,6 +6,20 @@ import XCTest
 final class MovingDayTest: XCTestCase {
   private let home = Home(door: O(80, 204), hall: H(90, 90, 240), boot: .estate)
 
+  // Kotlin: onlyMeasuredStairsCountAndTheirOwnCheckDeterminesTheResult
+  func testOnlyMeasuredStairsCountAndTheirOwnCheckDeterminesTheResult() throws {
+    let obj = D(60, 60, 85)
+    let unmeasured = movingDay(obj, home)
+    XCTAssertNil(unmeasured.stairs)
+    let stairs = edit(Stairs.typical) { $0.widthCm = 50 }
+    let blocked = movingDay(obj, edit(home) { $0.stairs = stairs })
+    XCTAssertFalse(blocked.getsIn)
+    XCTAssertEqual(try XCTUnwrap(blocked.stairs).marginCm, checkStairs(obj, stairs).marginCm, accuracy: 0.001)
+    let tight = edit(unmeasured) { $0.stairs = Pass(fits: true, isTight: true, marginCm: 1) }
+    let rows = [("clear", unmeasured), ("tight", tight), ("blocked", blocked)]
+    XCTAssertEqual(orderMovingDay(rows, bootTyped: false).map(\.0), ["blocked", "tight", "clear"])
+  }
+
   // Kotlin: onlyMeasuredLiftCountsForGettingInAndOrdering
   func testOnlyMeasuredLiftCountsForGettingInAndOrdering() {
     let obj = D(60, 60, 85)

@@ -7744,42 +7744,42 @@
         }
       }
     },
-    "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift and the car boot.": {
+    "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift and the car boot."
+            "value": "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nommez vos objets une fois : le jour du déménagement, chacun a sa réponse pour la porte, le couloir, l’ascenseur et le coffre."
+            "value": "Nommez vos objets une fois : le jour du déménagement, chacun a sa réponse pour la porte, le couloir, l’ascenseur, l’escalier et le coffre."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benennen Sie Ihre Sachen einmal: Am Umzugstag bekommt jede ihre Antwort für Tür, Flur, Aufzug und Kofferraum."
+            "value": "Benennen Sie Ihre Sachen einmal: Am Umzugstag bekommt jede ihre Antwort für Tür, Flur, Aufzug, Treppe und Kofferraum."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ponga nombre a sus cosas una vez: el día de la mudanza, cada una tiene su respuesta para la puerta, el pasillo, el ascensor y el maletero."
+            "value": "Ponga nombre a sus cosas una vez: el día de la mudanza, cada una tiene su respuesta para la puerta, el pasillo, el ascensor, la escalera y el maletero."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dai un nome alle tue cose una volta: il giorno del trasloco, ognuna ha la sua risposta per porta, corridoio, ascensore e bagagliaio."
+            "value": "Dai un nome alle tue cose una volta: il giorno del trasloco, ognuna ha la sua risposta per porta, corridoio, ascensore, scale e bagagliaio."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dê nome às suas coisas uma vez: no dia da mudança, cada uma tem a resposta para a porta, o corredor, o elevador e o porta-malas."
+            "value": "Dê nome às suas coisas uma vez: no dia da mudança, cada uma tem a resposta para a porta, o corredor, o elevador, a escada e o porta-malas."
           }
         }
       }
