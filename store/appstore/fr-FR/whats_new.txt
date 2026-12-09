@@ -1,3 +1,3 @@
-Will It Fit parle désormais allemand, espagnol, italien et portugais sur tous ses écrans.
-En pouces, les tailles typiques et les objets du catalogue s'ouvrent en pouces entiers (un canapé 3 places fait 87 × 37 × 33 in).
-Un objet gardé pour le déménagement reste marqué comme gardé après une relance, et Mon logement ne signale plus un nom en double avant que vous en tapiez un.
+Dans Mon logement, une entrée d'ascenseur à vérifier n'est plus affichée comme bloquée. Une marge de moins d'1 cm ou d'1 in n'est plus jamais affichée à zéro.
+Scanner une porte n'écrase plus votre couloir, un scan terminé survit à un appel ou au verrouillage, et Placer explique comment autoriser la caméra au lieu d'un écran noir.
+Les tailles d'annonce comme 1.200 × 600 × 750 mm ou un tapis de 160 × 230 × 0,5 cm sont bien lues.

@@ -32,7 +32,7 @@ Automatic signing uses Thomas’s team `5G3DZ3TH45` for the eventual TestFlight 
 ## TestFlight and App Store
 
 Follow [`store/appstore/ASC_CHECKLIST.md`](../store/appstore/ASC_CHECKLIST.md).
-The marketing version is **3.3.1** (3.3.0 shipped on 2026-12-08). After the app
+The marketing version is **3.3.2** (3.3.1 submitted on 2026-12-09). After the app
 record exists, `ASC_KEY_ID=… ASC_ISSUER_ID=… bash ios/scripts/testflight.sh` from the
 repository root validates the listing, generates the project, archives and uploads
 with a timestamp build number. This command is for the release operator when the
