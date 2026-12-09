@@ -258,8 +258,15 @@ final class SizeTextTest: XCTestCase {
       assertSides(45, 52, 90, text)
       XCTAssertEqual(try XCTUnwrap(sizesFromText(text, .cm)).count, 3, text)
     }
+    assertSides(50, 40, 30, "2 x L 50 x l 40 x H 30 cm")
     // Without a side on them, the numbers are still sizes.
     assertSides(40, 45, 52, "40 x 45 x 52 cm")
+    // A first size without its letter is a size: too big for a count, or not the smallest.
+    assertSides(120, 60, 75, "120 x l 60 x H 75")
+    assertSides(200, 90, 85, "200 x P 90 x H 85 cm")
+    assertSides(25, 45, 52, "25 x W 45 x D 52 cm")
+    assertSides(12, 10, 30, "12 x D 10 x H 30 cm")
+    assertSides(4.5, 45, 52, "4,5 x W 45 x D 52 cm")
   }
 
   // Kotlin: a whole page selected still gives its sizes

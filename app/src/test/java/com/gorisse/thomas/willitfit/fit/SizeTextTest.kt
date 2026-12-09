@@ -234,8 +234,15 @@ class SizeTextTest {
             assertSides(45f, 52f, 90f, text)
             assertEquals(text, 3, sizesFromText(text, LengthUnit.CM)!!.count)
         }
+        assertSides(50f, 40f, 30f, "2 x L 50 x l 40 x H 30 cm")
         // Without a side on them, the numbers are still sizes.
         assertSides(40f, 45f, 52f, "40 x 45 x 52 cm")
+        // A first size without its letter is a size: too big for a count, or not the smallest.
+        assertSides(120f, 60f, 75f, "120 x l 60 x H 75")
+        assertSides(200f, 90f, 85f, "200 x P 90 x H 85 cm")
+        assertSides(25f, 45f, 52f, "25 x W 45 x D 52 cm")
+        assertSides(12f, 10f, 30f, "12 x D 10 x H 30 cm")
+        assertSides(4.5f, 45f, 52f, "4,5 x W 45 x D 52 cm")
     }
 
     @Test

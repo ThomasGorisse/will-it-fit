@@ -148,6 +148,9 @@ private val LETTERS: Map<String, Role> = mapOf(
 
 private val TIMES_WORDS = setOf("x", "by")
 
+/** The most a number before lettered sizes can be and still be how many there are, not a size. */
+private const val MAX_COUNT = 20f
+
 /** Small words between a size and its name, skipped: "83 cm de haut", "Largeur de 223 cm". */
 private val FILLERS = setOf("de", "di", "of", "em")
 
@@ -329,8 +332,9 @@ private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
 /**
  * Numbers joined by "x": "223 x 98 x 83 cm", "W 87 x D 37 x H 33 in", "98P x 223L x 83H".
  *
- * Plain numbers before sizes that each have a side on them are a count, not sizes: "4 x W 45 x
- * D 52 cm" is two sizes, and the height is not given.
+ * A small whole number before sizes that each have a side on them is a count, not a size: "4 x
+ * W 45 x D 52 cm" is two sizes, and the height is not given. It is a count only when it has no
+ * unit, is 20 at most and smaller than each of those sizes: "120 x l 60 x H 75" is three sizes.
  *
  * A run is never read again from each of its numbers: four numbers are not a triplet, and the
  * time stays linear however long the run. A run that is not taken is read once more, either
@@ -358,9 +362,11 @@ private fun chains(tokens: List<Token>, visits: Visits): List<List<Item>> {
         val sided = chain.indexOfFirst { it.role != null }
         // The count goes before the run is said to be two or three sizes. Not where the run is
         // read again without its side letter: that first number is a size ("L 120 x l 60 x …").
-        val counted = i != stripped && sided > 0 && chain.size - sided >= 2 &&
-            chain.subList(0, sided).all { it.cmPer == null } &&
-            chain.subList(sided, chain.size).all { it.role != null }
+        val first = chain.firstOrNull()
+        val counted = i != stripped && sided == 1 && chain.size >= 3 && first != null &&
+            first.cmPer == null && first.num.thousands == null &&
+            first.value % 1f == 0f && first.value <= MAX_COUNT &&
+            chain.subList(1, chain.size).all { it.role != null && it.value > first.value }
         val sizes = if (counted) chain.subList(sided, chain.size).toList() else chain
         // Bare numbers with nothing to say they are sizes ("2 x 3-seat") are not taken.
         val bare = sizes.all { it.cmPer == null && it.role == null } && sizes.any { it.value < 10f }

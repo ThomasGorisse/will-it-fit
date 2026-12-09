@@ -9,6 +9,8 @@ private enum Token: Equatable {
   case times, other
 }
 private let cmPerMm: Float = 0.1
+/// The most a number before lettered sizes can be and still be how many there are, not a size.
+private let maxCount: Float = 20
 
 /// A number in centimetres once its unit is known. "1.200" is 1.2 in metres and twelve hundred in
 /// millimetres, where nobody writes thousandths: the unit of a run often comes after its last
@@ -412,14 +414,18 @@ private func chains(_ tokens: [Token], _ visits: inout Int) -> [[Item]] {
       }
     }
     let sided = chain.firstIndex { $0.role != nil } ?? 0
-    // Plain numbers before sizes that each have a side on them are a count, not sizes: "4 x W 45
-    // x D 52 cm" is two sizes, and the height is not given. The count goes before the run is said
-    // to be two or three sizes. Not where the run is read again without its side letter: that
-    // first number is a size ("L 120 x l 60 x …").
-    let counted =
-      i != stripped && sided > 0 && chain.count - sided >= 2
-      && chain[..<sided].allSatisfy({ $0.cmPer == nil })
-      && chain[sided...].allSatisfy({ $0.role != nil })
+    // A small whole number before sizes that each have a side on them is a count, not a size:
+    // "4 x W 45 x D 52 cm" is two sizes, and the height is not given. It is a count only when it
+    // has no unit, is 20 at most and smaller than each of those sizes: "120 x l 60 x H 75" is
+    // three sizes. The count goes before the run is said to be two or three sizes. Not where the
+    // run is read again without its side letter: that first number is a size ("L 120 x l 60 x …").
+    var counted = false
+    if i != stripped, sided == 1, chain.count >= 3, let first = chain.first {
+      counted =
+        first.cmPer == nil && first.thousands == nil
+        && first.value == first.value.rounded(.down) && first.value <= maxCount
+        && chain[1...].allSatisfy({ $0.role != nil && $0.value > first.value })
+    }
     let sizes = counted ? Array(chain[sided...]) : chain
     let bare =
       sizes.allSatisfy { $0.cmPer == nil && $0.role == nil } && sizes.contains { $0.value < 10 }
