@@ -1,2 +1,3 @@
-Elk scherm geeft hetzelfde antwoord: My home en advertenties zeggen wanneer de kofferbak neergeklapte achterbank nodig heeft, en een liftingang om te controleren staat niet meer als geblokkeerd.
-AR-meten wacht op stabiele tracking, een gedeelde check houdt je correcties vast en maten als 1.200 × 600 × 750 mm worden goed gelezen.
+Een check die je via een ontvangen link opent, wijzigt nooit meer je opgeslagen woning, en de link die je deelt bevat precies de maten die je ziet.
+My home zegt niet meer dat iets past op basis van een voorbeeldwaarde: één gemeten breedte toont wat blokkeert, en de herinnering voor de verhuisdag onderscheidt ‘te controleren’ van ‘geblokkeerd’.
+Advertenties als 1.200,50 mm of ‘4 x W 45 x D 52 cm’ worden goed gelezen, en een piepkleine marge verschijnt als ‘< 0.1 cm’ in plaats van afgerond.

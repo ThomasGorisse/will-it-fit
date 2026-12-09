@@ -1,2 +1,3 @@
-Todas as telas dão a mesma resposta: Minha casa e os anúncios dizem quando o porta-malas precisa dos bancos traseiros rebatidos, e uma entrada de elevador a verificar não aparece mais como bloqueada.
-A medição AR espera um rastreamento estável, uma verificação compartilhada mantém suas correções e medidas como 1.200 × 600 × 750 mm são lidas corretamente.
+Uma verificação aberta por um link recebido nunca mais altera sua casa salva, e o link que você compartilha leva as medidas exatas que você vê.
+Minha casa não diz mais que algo passa com base em um valor de exemplo: uma só largura medida mostra o que bloqueia, e o lembrete do dia da mudança distingue “a verificar” de “bloqueado”.
+Anúncios como 1.200,50 mm ou “4 x W 45 x D 52 cm” são lidos corretamente, e uma margem mínima aparece como “< 0.1 cm” em vez de ser arredondada.

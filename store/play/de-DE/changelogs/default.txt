@@ -1,2 +1,3 @@
-Jeder Bildschirm gibt dieselbe Antwort: Mein Zuhause und Anzeigen sagen, wann der Kofferraum umgeklappte Rücksitze braucht, und ein zu prüfender Aufzugseingang gilt nicht mehr als blockiert.
-Die AR-Messung wartet auf stabiles Tracking, eine geteilte Prüfung behält deine Korrekturen, und Maße wie 1.200 × 600 × 750 mm werden richtig gelesen.
+Eine Prüfung aus einem erhaltenen Link ändert nie mehr dein gespeichertes Zuhause, und der Link, den du teilst, enthält genau die Maße, die du siehst.
+Mein Zuhause sagt nicht mehr, dass etwas passt, wenn nur ein Beispielwert vorliegt: Eine gemessene Breite zeigt, was blockiert, und die Umzugserinnerung unterscheidet „zu prüfen“ von „blockiert“.
+Anzeigen wie 1.200,50 mm oder „4 x W 45 x D 52 cm“ werden richtig gelesen, und ein winziger Spielraum erscheint als „< 0.1 cm“ statt gerundet.

@@ -1,2 +1,3 @@
-Todas las pantallas dan la misma respuesta: Mi casa y los anuncios indican cuándo la cajuela necesita los asientos traseros abatidos, y una entrada de elevador por revisar ya no aparece como bloqueada.
-La medición AR espera un seguimiento estable, una revisión compartida conserva tus correcciones y medidas como 1.200 × 600 × 750 mm se leen bien.
+Una revisión abierta desde un enlace recibido ya nunca modifica tu casa guardada, y el enlace que compartes lleva las medidas exactas que ves.
+Mi casa ya no dice que algo cabe basándose en un valor de ejemplo: basta un solo ancho medido para mostrar qué lo impide, y el recordatorio del día de la mudanza distingue «por revisar» de «bloqueado».
+Anuncios como 1.200,50 mm o «4 x W 45 x D 52 cm» se leen bien, y un margen mínimo aparece como «< 0.1 cm» en vez de redondearse.

@@ -1,2 +1,3 @@
-Hver skjerm gir samme svar: My home og annonser sier når bagasjerommet krever nedfelt baksete, og en heisinngang som må sjekkes, vises ikke lenger som blokkert.
-AR-målingen venter på stabil sporing, en delt sjekk beholder rettelsene dine, og mål som 1.200 × 600 × 750 mm leses riktig.
+En sjekk som åpnes fra en lenke du har fått, endrer aldri mer det lagrede hjemmet ditt, og lenken du deler, inneholder nøyaktig de målene du ser.
+My home sier ikke lenger at noe går inn ut fra en eksempelverdi: én målt bredde er nok til å vise hva som blokkerer, og påminnelsen før flyttedagen skiller mellom «må sjekkes» og «blokkert».
+Annonser som 1.200,50 mm eller «4 x W 45 x D 52 cm» leses riktig, og en bitte liten margin vises som «< 0.1 cm» i stedet for å bli avrundet.

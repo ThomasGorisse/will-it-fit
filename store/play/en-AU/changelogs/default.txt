@@ -1,2 +1,3 @@
-Every screen gives the same answer: My home and listings say when the car boot needs the rear seats down, and a lift entrance to check is no longer shown as blocked.
-AR measuring waits until tracking is steady, a shared check keeps your corrections, and listing sizes like 1.200 × 600 × 750 mm are read right.
+A check opened from a received link never changes your saved home, and the link you share carries the exact sizes you see.
+My home no longer says a thing fits from an example size: one measured width shows what blocks, and the moving day reminder tells “to check” from “blocked”.
+Listings like 1.200,50 mm or “4 x W 45 x D 52 cm” are read right, and a tiny margin shows as “< 0.1 cm” instead of being rounded.
