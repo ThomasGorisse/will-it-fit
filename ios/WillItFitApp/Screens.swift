@@ -222,7 +222,7 @@ struct CheckView: View {
             Button { state.path = [] } label: { TextAction(title: "Change object or sizes") }.font(.subheadline.weight(.semibold))
           }
         }
-        if let answer { AnswerView(answer: answer) }
+        if let answer { AnswerView(answer: answer, exampleTitle: state.exampleTitle) }
         else { Text("Complete valid sizes to see the answer.").foregroundStyle(Ink.muted) }
         if state.check.space == .door && state.check.object?.shape == .sofa {
           Text("This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.").font(.footnote).foregroundStyle(Ink.muted)
@@ -315,14 +315,19 @@ struct AnswerView: View {
   }
   @State private var full = false
   let answer: FitAnswer
+  let exampleTitle: String?
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Image(systemName: answer.tone.symbol)
-          .font(.title.weight(.medium)).foregroundStyle(Ink.verdict(answer.tone))
-        Text(verbatim: answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
+        Image(systemName: exampleTitle == nil ? answer.tone.symbol : "ruler")
+          .font(.title.weight(.medium)).foregroundStyle(exampleTitle == nil ? Ink.verdict(answer.tone) : Ink.muted)
+        Text(verbatim: exampleTitle ?? answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
       }
+      if exampleTitle != nil { Text(verbatim: answer.headline) }
       Text(verbatim: answer.detail).font(.body).monospacedDigit()
+      if exampleTitle != nil {
+        Text("Enter your own measurements in the fields below.").foregroundStyle(Ink.muted)
+      }
       Button {
         if let object = state.check.object {
           full = !state.home.keep(name: state.check.name, dims: object)

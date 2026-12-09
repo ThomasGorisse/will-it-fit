@@ -8,6 +8,15 @@ import WillItFitAppModel
   private var switchingUnit = false
   /// A shared check is a working copy, including manual/AR edits, never a saved home.
   private var beforeShared: CheckViewModel?
+  var exampleTitle: String? {
+    let space = check.space
+    guard beforeShared == nil, space != .boot, !home.measured.contains(space) else { return nil }
+    var description = space.label
+    if space == .door, let width = check.inputs[.doorWidth]?.cm, let height = check.inputs[.doorHeight]?.cm {
+      description += " · \(formatNumber(width, check.unit)) × \(formatLength(height, check.unit))"
+    }
+    return String(localized: "Example · \(description)")
+  }
   var home: HomeStore
   private let defaults: UserDefaults
   var path: [Route] = [] {

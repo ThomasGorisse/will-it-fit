@@ -4,15 +4,49 @@ import WillItFitAppModel
 import WillItFitCore
 
 @MainActor final class HomeStoreTests: XCTestCase {
+  func testFirstCheckShowsAnExampleUntilThatSpaceIsEdited() throws {
+    let suite = "ExampleCheck-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.open(.sofa3)
+    state.setUnit(.inch)
+    XCTAssertEqual(state.exampleTitle, "Example · Door · 30 × 80 in")
+    XCTAssertEqual(state.check.answer()?.tone, .fails)
+    state.check.edit(.doorWidth, text: "36")
+    XCTAssertNil(state.exampleTitle)
+    XCTAssertEqual(state.check.answer()?.tone, .fits)
+    XCTAssertNil(AppState(defaults: defaults).exampleTitle)
+    for space in [Space.hall, .lift] {
+      state.check.space = space
+      XCTAssertNotNil(state.exampleTitle)
+    }
+    state.check.space = .boot
+    XCTAssertNil(state.exampleTitle)
+  }
+
+  func testReceivedDoorCheckShowsTheSendersVerdictEvenInANewHome() throws {
+    let suite = "SharedExampleCheck-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=80x80x80&door=90x210")))
+    XCTAssertNil(state.exampleTitle)
+    state.path = []
+    XCTAssertNotNil(state.exampleTitle)
+  }
+
   func testApplyingTheTypicalOpeningKeepsItsMeasuredSizeInInchesAndAfterRelaunch() throws {
     let suite = "MeasuredTypical-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let state = AppState(defaults: defaults)
     state.setUnit(.cm)
+    XCTAssertNotNil(state.exampleTitle)
     XCTAssertTrue(state.check.useOpening(ScannedOpening(widthCm: 78, heightCm: 200)))
     state.setUnit(.inch)
     for home in [state, AppState(defaults: defaults)] {
+      XCTAssertNil(home.exampleTitle)
       XCTAssertTrue(home.home.measured.contains(.door))
       XCTAssertEqual(home.check.inputs[.doorWidth]?.cm, 78)
       XCTAssertEqual(home.check.inputs[.doorHeight]?.cm, 200)

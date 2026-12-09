@@ -75,7 +75,7 @@ private struct StageView: UIViewRepresentable {
   func makeUIView(context: Context) -> ARView {
     let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
     view.renderOptions.insert(.disableMotionBlur)
-    context.coordinator.attach(view)
+    context.coordinator.attach(view, dark: colorScheme == .dark)
     return view
   }
   func updateUIView(_ view: ARView, context: Context) {
@@ -382,6 +382,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
   private var target = SIMD3<Float>(0, 0.5, 0)
   private var shown: StageContent?
   private var shownDark: Bool?
+  private let loadingIndicator = UIActivityIndicatorView(style: .medium)
   private var sceneTask: Task<Void, Never>?
   private var lightTask: Task<Void, Never>?
   private var hasStudioLight = false
@@ -437,8 +438,19 @@ private final class StageTouchObserver: UIGestureRecognizer {
     }
   }
 
-  func attach(_ view: ARView) {
+  func attach(_ view: ARView, dark: Bool) {
     self.view = view
+    view.environment.background = .color(StagePalette(dark: dark).background)
+    loadingIndicator.isUserInteractionEnabled = false
+    loadingIndicator.isAccessibilityElement = true
+    loadingIndicator.accessibilityLabel = String(localized: "Loading 3D view")
+    loadingIndicator.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(loadingIndicator)
+    NSLayoutConstraint.activate([
+      loadingIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+      loadingIndicator.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+    ])
+    loadingIndicator.startAnimating()
     hasStudioLight = false
     defaultLightExponent = view.environment.lighting.intensityExponent
     lightTask = Task { [weak self, weak view, loadLight] in
@@ -512,6 +524,9 @@ private final class StageTouchObserver: UIGestureRecognizer {
   }
 
   func show(_ content: StageContent, dark: Bool) {
+    if requested?.1 != dark {
+      view?.environment.background = .color(StagePalette(dark: dark).background)
+    }
     requested = (content, dark)
     guard let view, view.bounds.width > 0, view.bounds.height > 0 else {
       cancelScene()
@@ -520,6 +535,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     if shown == content && shownDark == dark {
       // Cancel an obsolete pending edit even if the user has returned to the shown sizes.
       cancelScene()
+      loadingIndicator.stopAnimating()
       if view.bounds.size != lastSize {
         lastSize = view.bounds.size
         pendingFrame = sceneBounds // tick reframes without rebuilding any entities.
@@ -528,6 +544,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     }
     guard pendingContent != content || pendingDark != dark else { return }
     cancelScene()
+    loadingIndicator.startAnimating()
     let request = revision
     pendingContent = content; pendingDark = dark
     sceneTask = Task { [weak self] in
@@ -549,7 +566,6 @@ private final class StageTouchObserver: UIGestureRecognizer {
     shown = content; shownDark = dark; lastSize = view.bounds.size
     view.scene.anchors.removeAll()
     let palette = StagePalette(dark: dark)
-    view.environment.background = .color(palette.background)
     updateLighting()
     let anchor = AnchorEntity(world: .zero)
     let bounds: (center: SIMD3<Float>, half: SIMD3<Float>)
@@ -583,6 +599,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     sceneBounds = bounds
     if reframe { pendingFrame = bounds; flushCameraRequests() }
     applyCamera()
+    loadingIndicator.stopAnimating()
   }
 
   // Android's DEFAULT_FOCAL_LENGTH_MM = 28 on a 24 mm-high frame.
