@@ -24,23 +24,39 @@ struct PlaceView: View {
       }
       #else
       if let object = state.check.object, ARWorldTrackingConfiguration.isSupported {
-        ZStack(alignment: .bottom) {
-          PlaceARView(object: object, handle: place).ignoresSafeArea()
-          VStack(spacing: 12) {
-            Text(place.placed ? "\(state.check.name) · \(formatDimensions(object, state.check.unit))"
-                 : String(localized: "Point at the floor, then tap where it goes."))
-              .font(.subheadline.weight(.semibold)).monospacedDigit()
-              .padding(.horizontal, 14).padding(.vertical, 9)
-              .background(Color.black.opacity(0.55), in: Capsule()).foregroundStyle(.white)
-            HStack(spacing: 12) {
-              Button { place.recenter() } label: { Label("Recenter", systemImage: "scope") }
-                .disabled(!place.placed)
-              Button { Task { await photo(object) } } label: { Label("Photo", systemImage: "camera") }
-                .disabled(!place.placed)
-            }
-            .buttonStyle(SecondaryAction())
+        if !place.permissionChecked {
+          Page { ProgressView("Checking camera permission…") }
+        } else if !place.authorized {
+          // Same guard as Measure: a refused camera gets a way to Settings, not a black screen.
+          Page {
+            Text("Allow camera access to measure.").font(.title2)
+            Link("Open Settings", destination: URL(string: UIApplication.openSettingsURLString)!).foregroundStyle(Ink.foreground)
+            Button("Back to the check") { dismiss() }.buttonStyle(SecondaryAction())
           }
-          .padding(.bottom, 28)
+        } else if let failure = place.failure {
+          Page {
+            Text(verbatim: failure).font(.title2)
+            Button("Back to the check") { dismiss() }.buttonStyle(PrimaryAction())
+          }
+        } else {
+          ZStack(alignment: .bottom) {
+            PlaceARView(object: object, handle: place).ignoresSafeArea()
+            VStack(spacing: 12) {
+              Text(place.placed ? "\(state.check.name) · \(formatDimensions(object, state.check.unit))"
+                   : String(localized: "Point at the floor, then tap where it goes."))
+                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                .padding(.horizontal, 14).padding(.vertical, 9)
+                .background(Color.black.opacity(0.55), in: Capsule()).foregroundStyle(.white)
+              HStack(spacing: 12) {
+                Button { place.recenter() } label: { Label("Recenter", systemImage: "scope") }
+                  .disabled(!place.placed)
+                Button { Task { await photo(object) } } label: { Label("Photo", systemImage: "camera") }
+                  .disabled(!place.placed)
+              }
+              .buttonStyle(SecondaryAction())
+            }
+            .padding(.bottom, 28)
+          }
         }
       } else {
         Page {
@@ -52,6 +68,11 @@ struct PlaceView: View {
     }
     .navigationTitle("In your room").navigationBarTitleDisplayMode(.inline)
     .sheet(item: $share) { item in ActivitySheet(items: [item.image]) }
+    .task {
+      #if !targetEnvironment(simulator)
+      await place.requestCamera()
+      #endif
+    }
   }
 
   private func photo(_ object: Dimensions) async {
@@ -75,6 +96,20 @@ struct PlaceView: View {
   var object: ModelEntity?
   var anchor: AnchorEntity?
   @Published var placed = false
+  @Published var authorized = false
+  @Published var permissionChecked = false
+  /// Set when the AR session stops for good; the screen says so instead of staying black.
+  @Published var failure: String?
+  func requestCamera() async {
+    authorized = await CameraAccess.request()
+    permissionChecked = true
+  }
+  func failed(_ error: Error) {
+    placed = false
+    // Access taken away while the screen was open: back to the way to Settings.
+    if (error as? ARError)?.code == .cameraUnauthorized { authorized = false }
+    else { failure = String(localized: "Camera tracking failed. \(error.localizedDescription)") }
+  }
   func place(at transform: simd_float4x4) {
     guard let view, let object else { return }
     anchor?.removeFromParent()
@@ -111,6 +146,7 @@ private struct PlaceARView: UIViewRepresentable {
       config.sceneReconstruction = .mesh
       view.environment.sceneUnderstanding.options.insert(.occlusion)
     }
+    view.session.delegate = context.coordinator
     view.session.run(config)
     let coaching = ARCoachingOverlayView()
     coaching.session = view.session
@@ -130,7 +166,11 @@ private struct PlaceARView: UIViewRepresentable {
     return view
   }
   func updateUIView(_ view: ARView, context: Context) {}
-  static func dismantleUIView(_ view: ARView, coordinator: Coordinator) { view.session.pause() }
+  static func dismantleUIView(_ view: ARView, coordinator: Coordinator) {
+    coordinator.visible = false
+    view.session.delegate = nil
+    view.session.pause()
+  }
 
   /// The object at its real size, with a collision box for the move and turn gestures.
   static func model(_ dims: Dimensions) -> ModelEntity {
@@ -141,9 +181,16 @@ private struct PlaceARView: UIViewRepresentable {
     return holder
   }
 
-  final class Coordinator: NSObject {
+  final class Coordinator: NSObject, ARSessionDelegate {
     let handle: PlaceHandle
+    var visible = true
     init(handle: PlaceHandle) { self.handle = handle }
+    func session(_ session: ARSession, didFailWithError error: Error) {
+      Task { @MainActor in
+        guard visible else { return }
+        handle.failed(error)
+      }
+    }
     @MainActor @objc func tap(_ g: UITapGestureRecognizer) {
       guard let view = handle.view else { return }
       let point = g.location(in: view)

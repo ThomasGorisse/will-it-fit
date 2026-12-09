@@ -33,13 +33,13 @@ public enum MyThings {
         && $0.dims.depthCm == dims.depthCm && $0.dims.heightCm == dims.heightCm
     }
   }
-  /// The saved name is this name, or the free name keep() gave it ("Sofa (2)", shortened if needed).
+  /// The saved name is this name, or exactly the free name keep() builds from it: the name
+  /// shortened to leave room for " (n)", then " (n)". A longer name with the same start is another.
   private static func named(_ saved: String, _ name: String) -> Bool {
     if same(saved, name) { return true }
     guard let r = saved.range(of: #" \(\d+\)$"#, options: .regularExpression) else { return false }
-    let base = String(saved[..<r.lowerBound])
-    return !base.isEmpty && name.lowercased().hasPrefix(base.lowercased())
-      && (same(base, name) || base.count + (saved.count - base.count) >= maxName - 1)
+    let tag = String(saved[r])
+    return same(saved, String(name.prefix(maxName - tag.count)).trimmingCharacters(in: .whitespaces) + tag)
   }
   public static func keep(_ things: [Thing], name: String, dims: Dimensions) -> [Thing]? {
     let base = cleanName(name)
@@ -63,6 +63,12 @@ public enum MyThings {
   public static func proposedName(_ things: [Thing], typedName: String, defaultName: String) -> String {
     let typed = cleanName(typedName)
     return typed.isEmpty ? suggestedName(things, name: defaultName) : typed
+  }
+  /// With nothing typed, the object on screen may already be in the list under its default name:
+  /// the screen says so and adds nothing.
+  public static func alreadyKept(_ things: [Thing], typedName: String, defaultName: String, dims: Dimensions?) -> Bool {
+    guard let dims, cleanName(typedName).isEmpty else { return false }
+    return contains(things, name: defaultName, dims: dims)
   }
   public static func hasNameConflict(_ things: [Thing], typedName: String) -> Bool {
     !cleanName(typedName).isEmpty && !canName(things, typedName)

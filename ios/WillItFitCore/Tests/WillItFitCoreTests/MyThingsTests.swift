@@ -102,6 +102,45 @@ final class MyThingsTests: XCTestCase {
     full = try XCTUnwrap(MyThings.keep(full, name: long, dims: big))
     XCTAssertTrue(MyThings.contains(full, name: long, dims: big))
   }
+  func testALongerNameWithTheSameStartIsNotTheKeptThing() throws {
+    let base = String(repeating: "A", count: 35)
+    let saved = [Thing(name: base + " (2)", dims: sofa)]
+    XCTAssertTrue(MyThings.contains(saved, name: base, dims: sofa))
+    XCTAssertTrue(MyThings.contains(saved, name: base.lowercased(), dims: sofa))
+    XCTAssertFalse(MyThings.contains(saved, name: base + "B", dims: sofa))
+    XCTAssertEqual(try XCTUnwrap(MyThings.keep(saved, name: base + "B", dims: sofa)).map(\.name), [base + " (2)", base + "B"])
+    // A name shortened for its suffix is still recognised, and only that one.
+    for long in [String(repeating: "x", count: MyThings.maxName), String(repeating: "x", count: 34) + " abcde"] {
+      var things = [Thing(name: long, dims: box)]
+      things = try XCTUnwrap(MyThings.keep(things, name: long, dims: sofa))
+      XCTAssertEqual(things.count, 2)
+      XCTAssertTrue(things[1].name.hasSuffix(" (2)"))
+      XCTAssertTrue(MyThings.contains(things, name: long, dims: sofa))
+      XCTAssertEqual(MyThings.keep(things, name: long, dims: sofa), things)
+    }
+    XCTAssertFalse(MyThings.contains([Thing(name: "Sofa bed (2)", dims: sofa)], name: "Sofa", dims: sofa))
+  }
+  /// My home, nothing typed: the object on screen is already in the list, so nothing is proposed.
+  func testTheObjectOnScreenAlreadyKeptIsNotProposedAgain() {
+    let things = [Thing(name: "3-seat sofa", dims: sofa)]
+    XCTAssertTrue(MyThings.alreadyKept(things, typedName: " ", defaultName: "3-seat sofa", dims: sofa))
+    XCTAssertFalse(MyThings.alreadyKept(things, typedName: "Other", defaultName: "3-seat sofa", dims: sofa))
+    XCTAssertFalse(MyThings.alreadyKept(things, typedName: "", defaultName: "3-seat sofa", dims: box))
+    XCTAssertFalse(MyThings.alreadyKept(things, typedName: "", defaultName: "3-seat sofa", dims: nil))
+    // The name is cleaned before it is compared, on both sides.
+    XCTAssertTrue(MyThings.alreadyKept([Thing(name: " 3-seat   sofa ", dims: sofa)], typedName: "", defaultName: " 3-SEAT \n sofa ", dims: sofa))
+    // Same name, other sides: not kept yet, so a free name is proposed and Keep adds it once.
+    XCTAssertFalse(MyThings.alreadyKept(things, typedName: "", defaultName: "3-seat sofa", dims: box))
+    let proposed = MyThings.proposedName(things, typedName: "", defaultName: "3-seat sofa")
+    XCTAssertEqual(proposed, "3-seat sofa (2)")
+    XCTAssertTrue(MyThings.canName(things, proposed))
+    let both = MyThings.add(things, Thing(name: proposed, dims: box))
+    XCTAssertEqual(both.map(\.name), ["3-seat sofa", "3-seat sofa (2)"])
+    XCTAssertEqual(both[0], things[0])
+    // Kept under its free name, the box is now the object already kept: nothing more to add.
+    XCTAssertTrue(MyThings.alreadyKept(both, typedName: "", defaultName: "3-seat sofa", dims: box))
+    XCTAssertTrue(MyThings.alreadyKept(both, typedName: "", defaultName: "3-seat sofa", dims: sofa))
+  }
   func testDamagedLineKeepsOthers() {
     let stored = MyThings.encode([Thing(name: "A", dims: sofa)]) + "\ngarbage\nB|1,2\n%ZZ|1,2,3\nBad|nan,2,3\n" + MyThings.encode([Thing(name: "C", dims: sofa)])
     XCTAssertEqual(MyThings.decode(stored).map(\.name), ["A", "C"])
