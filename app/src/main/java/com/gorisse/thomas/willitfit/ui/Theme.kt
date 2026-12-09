@@ -114,8 +114,6 @@ object Palette2026 {
     val WarmStone = WifPalette.Light.background
     /** Warm basalt: the night background, and the ink drawn on the light plans. */
     val DeepGraphite = WifPalette.Dark.background
-    val EmeraldLight = WifPalette.Light.success
-    val EmeraldDark = WifPalette.Dark.success
 
     // The 3D stage's wall behind the sheet, as a material: the scene's sun and night lamp darken
     // it, so night starts lighter than basalt to land on it (a #26282C wall rendered pitch black).
@@ -125,11 +123,6 @@ object Palette2026 {
     // The object's footprint on the drawn hallway plan: neutral ink, where it was the brand teal.
     val PlanObjectLight = WifPalette.Light.textSecondary
     val PlanObjectDark = Color(0xFF9C968C)
-}
-
-/** Semantic colours the charter adds to M3: green for "it goes through", and only that. */
-object FitColors {
-    @Composable fun success(): Color = StudioTheme.colors.success
 }
 
 /** The full studio palette of the current theme, for what M3's roles do not name (hairline, accentOnBg). */

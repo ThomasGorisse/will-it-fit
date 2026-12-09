@@ -28,9 +28,6 @@ data class Dimensions(
     val isValid: Boolean
         get() = listOf(widthCm, depthCm, heightCm).all { it.isFinite() && it in MIN_CM..MAX_CM }
 
-    /** The three sides, smallest first. */
-    fun sortedCm(): List<Float> = listOf(widthCm, depthCm, heightCm).sorted()
-
     fun withWidth(cm: Float) = copy(widthCm = cm, source = DimensionSource.TYPED)
     fun withDepth(cm: Float) = copy(depthCm = cm, source = DimensionSource.TYPED)
     fun withHeight(cm: Float) = copy(heightCm = cm, source = DimensionSource.TYPED)

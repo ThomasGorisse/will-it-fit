@@ -40,12 +40,10 @@ import kotlin.math.sin
 /**
  * The turn seen from above, in centimetres, y down: the first hallway comes up from the bottom
  * between x = 0 and x = width, the second one leaves to the right between y = 0 and
- * y = turn width. Their outer walls are x = 0 and y = 0, the inner corner is ([innerCorner]).
+ * y = turn width. Their outer walls are x = 0 and y = 0.
  * [footprint] is the object, four corners, at the tightest point of the turn.
  */
 data class HallPlan(val hall: Hall, val footprint: List<Offset>) {
-    val innerCorner: Offset get() = Offset(hall.widthCm, hall.turnWidthCm)
-
     private val gap: Float get() = max(hall.widthCm, hall.turnWidthCm) * 0.25f
 
     /** Where the first hallway's width is written: across it, past the object. */

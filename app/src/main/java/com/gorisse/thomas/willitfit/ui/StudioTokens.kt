@@ -2,7 +2,6 @@ package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -42,7 +41,6 @@ object StudioTokens {
         val Md: Dp = 12.dp
         val Gutter: Dp = 16.dp
         val Lg: Dp = 24.dp
-        val Xl: Dp = 32.dp
         val TouchMin: Dp = 48.dp
     }
 
@@ -79,11 +77,10 @@ object StudioTokens {
     }
 
     /**
-     * Élévation : les cartes en flux sont plates ([None]) et séparées par saut tonal + filet [Hairline].
+     * Élévation : les cartes en flux sont plates et séparées par saut tonal + filet [Hairline].
      * Seules les surfaces flottantes portent une ombre.
      */
     object Elevation {
-        val None: Dp = 0.dp
         val Floating: Dp = 6.dp
         val Modal: Dp = 12.dp
         val Hairline: Dp = 1.dp
@@ -147,8 +144,6 @@ object StudioTokens {
             fontFeatureSettings = TabularNumerals,
         )
 
-        val Display: TextStyle = display()
-        val Title: TextStyle = title()
         val Card: TextStyle = card()
         val Body: TextStyle = body()
         val Label: TextStyle = label()
@@ -195,12 +190,8 @@ object StudioTokens {
         const val ExitMs: Int = 180
         const val CameraMs: Int = 550
 
-        const val PressScale: Float = 0.97f
-
         const val SettleDamping: Float = 0.82f
         const val SettleStiffness: Float = 420f
-        const val SnappyDamping: Float = 0.90f
-        const val SnappyStiffness: Float = 1200f
 
         val EaseStandard: CubicBezierEasing = CubicBezierEasing(0.20f, 0.00f, 0.00f, 1.00f)
         val EaseEnter: CubicBezierEasing = CubicBezierEasing(0.05f, 0.70f, 0.10f, 1.00f)
@@ -223,12 +214,6 @@ object StudioTokens {
 
         fun <T> settle(motionEnabled: Boolean = true): FiniteAnimationSpec<T> =
             if (motionEnabled) spring(SettleDamping, SettleStiffness) else snap()
-
-        fun <T> snappy(motionEnabled: Boolean = true): FiniteAnimationSpec<T> =
-            if (motionEnabled) spring(SnappyDamping, SnappyStiffness) else snap()
-
-        fun <T> settleSpring(): SpringSpec<T> = spring(SettleDamping, SettleStiffness)
-        fun <T> snappySpring(): SpringSpec<T> = spring(SnappyDamping, SnappyStiffness)
     }
 
     /**
@@ -238,9 +223,6 @@ object StudioTokens {
     object OverMedia {
         /** Voile strictement confiné à l'inset de la barre d'état. */
         val StatusBarScrim: Color = Color(0x99000000)
-
-        /** Fond fumé des pilules et du dock AR (texte blanc ≥ 12:1 sur mur blanc). */
-        val GlassSurface: Color = Color(0xCC121419)
 
         /** Filet interne 1 dp blanc 36 % (lisible sur scène sombre). */
         val EdgeInner: Color = Color(0x5CFFFFFF)
@@ -253,14 +235,8 @@ object StudioTokens {
         val ContentMuted: Color = Color(0xB8FFFFFF)
     }
 
-    /** Dimensions exactes des 8 composants partagés. */
+    /** Dimensions exactes des composants partagés. */
     object Component {
-        // 1. Barre d'action en bas
-        val BottomBarHeight: Dp = 64.dp
-        val BottomBarPillWidth: Dp = 56.dp
-        val BottomBarPillHeight: Dp = 32.dp
-        val BottomBarIconSize: Dp = 22.dp
-
         // 2. Chip de mesure (« 1:1 62 × 54 cm »)
         val MeasureChipHeight: Dp = 32.dp
         val MeasureChipPaddingH: Dp = 12.dp
@@ -271,18 +247,11 @@ object StudioTokens {
         val PrimaryButtonPaddingH: Dp = 24.dp
         val PrimaryButtonIconSize: Dp = 18.dp
 
-        // 4. Carte de modèle
-        const val ModelCardMediaAspect: Float = 4f / 3f
-        val ModelCardRadius: Dp = Radius.Md
-        val ModelCardPadding: Dp = Space.Md
-
         // 5. Feuille modale
         val SheetRadius: Dp = Radius.Lg
         val SheetHandleWidth: Dp = 36.dp
         val SheetHandleHeight: Dp = 4.dp
         val SheetHandleTopMargin: Dp = 10.dp
-        const val SheetPeekFraction: Float = 0.36f
-        const val SheetExpandedFraction: Float = 0.88f
 
         // 6. Barre d'outils AR
         val ArDockHeight: Dp = 60.dp
@@ -291,31 +260,6 @@ object StudioTokens {
         val ArDockItemSize: Dp = Space.TouchMin
         val ArDockItemRadius: Dp = Radius.inner(Radius.Lg, 6.dp) // 22 dp concentrique
         val ArDockIconSize: Dp = 22.dp
-        const val ArDockMaxControls: Int = 4
-
-        // 7. État de chargement 3D
-        val LoadingPillHeight: Dp = 36.dp
-        val LoadingTrackHeight: Dp = 2.dp
-
-        // 8. Toast
-        val ToastMinHeight: Dp = 44.dp
-        val ToastMaxWidth: Dp = 360.dp
-        val ToastRadius: Dp = Radius.Sm
-        val ToastIconSize: Dp = 18.dp
-        const val ToastDurationMs: Long = 2500L
-        const val ToastErrorDurationMs: Long = 4000L
-    }
-
-    /** Cadrage 3D et mise en scène commune (`ASSETS_BAR_2026.md`). */
-    object Stage3D {
-        const val FovDegrees: Float = 32f
-        const val NdcFillMin: Float = 0.75f
-        const val NdcFillMax: Float = 0.82f
-        const val CameraEntryDistanceFactor: Float = 1.06f
-        const val CameraEntryAzimuthDeg: Float = -12f
-        const val MaxHeroTriangles: Int = 150_000
-        const val MaxPropTriangles: Int = 50_000
-        const val MaxGlbSizeMb: Int = 15
     }
 }
 
@@ -445,8 +389,6 @@ data class StudioColorScheme(
  */
 @Immutable
 object WifPalette {
-    const val DefaultIsDark: Boolean = false
-
     val Dark: StudioColorScheme = StudioColorScheme(
         background = Color(0xFF131210),
         surface = Color(0xFF1E1C19),
@@ -474,9 +416,6 @@ object WifPalette {
         success = Color(0xFF047857), // Emerald 700
         error = Color(0xFFB91C1C),
     )
-
-    /** La couleur de marque du hub (`brand-wif`, le fond de l'icône), pour le graphisme et le grand texte. */
-    val Vermilion: Color = Color(0xFFC64220)
 
     fun forTheme(isDark: Boolean): StudioColorScheme = if (isDark) Dark else Light
 }
