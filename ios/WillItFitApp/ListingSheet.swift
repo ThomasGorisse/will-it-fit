@@ -57,7 +57,7 @@ struct ListingSheet: View {
           let seats = pass.rearSeatsDown ? " · " + String(localized: "Fits with rear seats down") : ""
           Label {
             Text(verbatim: pass.needsEntryCheck ? String(localized: "Check the lift entrance") :
-              space.label + " " + formatSignedMargin(pass.marginCm, home.unit) + seats)
+              space.label + " " + formatSignedMargin(pass.marginCm, home.unit, over: !pass.fits) + seats)
           } icon: {
             let tone: VerdictTone = pass.needsEntryCheck ? .checkEntry : !pass.fits ? .fails : pass.isTight ? .tight : .fits
             Image(systemName: tone.symbol).foregroundStyle(Ink.verdict(tone))

@@ -117,8 +117,11 @@ public func formatMargin(_ cm: Float, _ unit: LengthUnit) -> String {
 /// A margin with its sign, "+12 cm" or "−0.4 cm", for a list where a mark already says whether it
 /// goes through. A gap too small for a tenth has no sign: "✓ < 0.1 cm", never "+< 0.1 cm".
 public func formatSignedMargin(_ cm: Float, _ unit: LengthUnit) -> String {
+  formatSignedMargin(cm, unit, over: cm < 0)
+}
+public func formatSignedMargin(_ cm: Float, _ unit: LengthUnit, over: Bool) -> String {
   let margin = formatMargin(cm, unit)
-  return margin.hasPrefix("<") ? margin : (cm < 0 ? "−" : "+") + margin
+  return margin.hasPrefix("<") ? margin : (over ? "−" : "+") + margin
 }
 public func formatDimensions(_ d: Dimensions, _ unit: LengthUnit) -> String {
   "\(formatNumber(d.widthCm, unit)) × \(formatNumber(d.depthCm, unit)) × \(formatNumber(d.heightCm, unit)) \(unit.symbol)"
