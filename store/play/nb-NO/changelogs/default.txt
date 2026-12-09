@@ -1,2 +1,2 @@
-Flyttedagen har en dato: velg den i Mitt hjem og få én påminnelse kvelden før om det som ikke kommer gjennom.
-I 3D: trykk to ganger for å se på nært hold og to ganger til for å gå tilbake. Visningen beholder vinkelen din når du endrer et mål.
+Hver skjerm gir samme svar: My home og annonser sier når bagasjerommet krever nedfelt baksete, og en heisinngang som må sjekkes, vises ikke lenger som blokkert.
+AR-målingen venter på stabil sporing, en delt sjekk beholder rettelsene dine, og mål som 1.200 × 600 × 750 mm leses riktig.

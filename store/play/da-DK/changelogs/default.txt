@@ -1,2 +1,2 @@
-Flyttedagen har en dato: vælg den i Mit hjem, og få én påmindelse aftenen før om det, der ikke kan komme igennem.
-I 3D: tryk to gange for at se tæt på og to gange igen for at gå tilbage. Visningen bevarer din vinkel, når du ændrer et mål.
+Hver skærm giver samme svar: My home og annoncer siger, når bagagerummet kræver nedfældet bagsæde, og en elevatorindgang, der skal tjekkes, vises ikke længere som blokeret.
+AR-måling venter på stabil sporing, et delt tjek beholder dine rettelser, og mål som 1.200 × 600 × 750 mm læses rigtigt.

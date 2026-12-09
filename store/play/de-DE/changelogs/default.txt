@@ -1,2 +1,2 @@
-Der Umzugstag hat ein Datum: Wähle es in Mein Zuhause und erhalte am Vorabend eine einzige Erinnerung daran, was nicht durchpasst.
-In 3D: Doppeltippen für eine Nahansicht, erneut doppeltippen, um zurückzukehren. Beim Ändern eines Maßes bleibt dein Blickwinkel erhalten.
+Jeder Bildschirm gibt dieselbe Antwort: Mein Zuhause und Anzeigen sagen, wann der Kofferraum umgeklappte Rücksitze braucht, und ein zu prüfender Aufzugseingang gilt nicht mehr als blockiert.
+Die AR-Messung wartet auf stabiles Tracking, eine geteilte Prüfung behält deine Korrekturen, und Maße wie 1.200 × 600 × 750 mm werden richtig gelesen.

@@ -1,2 +1,2 @@
-Flyttdagen har ett datum: välj det i Mitt hem och få en enda påminnelse kvällen före om det som inte kommer igenom.
-I 3D: tryck två gånger för en närbild och två gånger till för att gå tillbaka. Vyn behåller din vinkel när du ändrar ett mått.
+Varje skärm ger samma svar: My home och annonser säger när bagageutrymmet kräver nedfällt baksäte, och en hissingång att kontrollera visas inte längre som blockerad.
+AR-mätningen väntar på stabil spårning, en delad kontroll behåller dina ändringar och mått som 1.200 × 600 × 750 mm läses rätt.
