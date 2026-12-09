@@ -9,6 +9,7 @@ import WillItFitAppModel
       guard !switchingUnit else { return }
       if beforeShared == nil {
         home.capture(old: oldValue, new: check)
+        home.publish(check)
       } else {
         sharedMeasurements.formUnion(HomeStore.editedSpaces(old: oldValue, new: check))
       }
@@ -41,10 +42,12 @@ import WillItFitAppModel
   var path: [Route] = [] {
     didSet { if path.isEmpty { endSharedCheck() } }
   }
+  var listing: SellerItem?
   var linkError: String?
-  init(defaults: UserDefaults = .standard) {
+  convenience init() { self.init(defaults: .standard, sharedFile: .appGroup) }
+  init(defaults: UserDefaults, sharedFile: SharedHomeFile? = nil) {
     self.defaults = defaults
-    let home = HomeStore(defaults: defaults)
+    let home = HomeStore(defaults: defaults, sharedFile: sharedFile)
     self.home = home
     let unit = defaults.string(forKey: "lengthUnit").flatMap(LengthUnit.init(rawValue:))
       ?? LengthUnit.defaultFor(.current)
@@ -52,6 +55,7 @@ import WillItFitAppModel
     restored.name = Preset.sofa3.label
     home.restore(&restored)
     check = restored
+    home.publish(check)
   }
   func setUnit(_ unit: LengthUnit) {
     var next = check
@@ -66,8 +70,14 @@ import WillItFitAppModel
     check = next
     switchingUnit = false
     defaults.set(unit.rawValue, forKey: "lengthUnit")
+    home.publish(beforeShared.map { original in
+      var local = original
+      local.setUnit(unit)
+      return local
+    } ?? check)
   }
   func receive(_ url: URL) {
+    listing = nil
     if let shared = SharedCheck.parse(url: url) {
       beginSharedCheck(space: shared.space)
       check.importCheck(shared)
@@ -80,6 +90,7 @@ import WillItFitAppModel
     }
     beginSharedCheck(space: nil)
     check.importItem(item); linkError = nil; path = [.check]
+    listing = item
   }
   private func beginSharedCheck(space: Space?) {
     if beforeShared == nil { beforeShared = check }
@@ -101,7 +112,13 @@ import WillItFitAppModel
   }
   func selectCar(_ profile: BootPreset) {
     check.car = profile
-    if beforeShared == nil { home.selectCar(profile) }
+    if beforeShared == nil { home.selectCar(profile); home.publish(check) }
+  }
+  func open(_ thing: Thing, in space: Space) {
+    check.importCheck(SharedCheck(dims: thing.dims))
+    check.name = thing.name
+    check.space = space
+    path.append(.check)
   }
   func open(_ preset: Preset) {
     check.select(preset)
@@ -112,11 +129,15 @@ import WillItFitAppModel
 enum Route: Hashable { case check, measure, place, settings, myHome }
 
 @main struct WillItFitApp: App {
+  @Environment(\.scenePhase) private var scenePhase
   @State private var state = AppState()
   var body: some Scene {
     WindowGroup {
       RootView().environment(state)
         .tint(Ink.foreground)
+        .onChange(of: scenePhase) { _, phase in
+          if phase == .active { state.home.refreshThings() }
+        }
         .onOpenURL { state.receive($0) }
         #if DEBUG
         .onAppear { Demo.apply(state) }
@@ -143,6 +164,16 @@ struct RootView: View {
           case .myHome: MyHomeView()
           }
         }
+    }
+    .sheet(isPresented: Binding(get: { state.listing != nil }, set: { if !$0 { state.listing = nil } })) {
+      if let item = state.listing {
+        NavigationStack {
+          ListingSheet(item: item, home: state.home.listingHome(for: state.check), things: state.home.things,
+            keep: { _ = state.home.keep(name: $0, dims: item.dimensions) },
+            see: { state.check.space = $0; state.listing = nil })
+            .toolbar { Button("Done") { state.listing = nil } }
+        }
+      }
     }
     .alert("Couldn’t open item", isPresented: Binding(get: { state.linkError != nil }, set: { if !$0 { state.linkError = nil } })) {
       Button("OK") { state.linkError = nil }

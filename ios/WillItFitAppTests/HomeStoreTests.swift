@@ -185,8 +185,8 @@ import WillItFitCore
     XCTAssertEqual(restored.home.home(for: restored.check).lift?.cabinWidthCm, 115)
     restored.check.edit(.doorWidth, text: "")
     XCTAssertEqual(restored.home.home(for: restored.check).door.widthCm, 72)
-    restored.home.replace(MyThings.rename(restored.home.things, oldName: "Box", name: "Books"))
-    restored.home.replace(MyThings.remove(restored.home.things, name: "box (2)"))
+    restored.home.updateThings { MyThings.rename($0, oldName: "Box", name: "Books") }
+    restored.home.updateThings { MyThings.remove($0, name: "box (2)") }
     XCTAssertEqual(HomeStore(defaults: defaults).things.map(\.name), ["Books"])
   }
 }

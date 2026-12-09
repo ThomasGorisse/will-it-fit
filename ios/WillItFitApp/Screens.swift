@@ -209,7 +209,7 @@ struct CheckView: View {
             Button { state.path = [] } label: { TextAction(title: "Change object or sizes") }.font(.subheadline.weight(.semibold))
           }
         }
-        if let answer { AnswerView(answer: answer, exampleTitle: state.exampleTitle) }
+        if let answer { CheckAnswerView(answer: answer, exampleTitle: state.exampleTitle) }
         else if state.check.space == .stairs { Text("Enter the stairs sizes").foregroundStyle(Ink.muted) }
         else { Text("Complete valid sizes to see the answer.").foregroundStyle(Ink.muted) }
         if state.check.space == .door && state.check.object?.shape == .sofa {
@@ -302,7 +302,7 @@ struct CheckView: View {
   }
 }
 
-struct AnswerView: View {
+struct CheckAnswerView: View {
   @Environment(AppState.self) private var state
   private var kept: Bool {
     guard let object = state.check.object else { return false }
@@ -312,12 +312,7 @@ struct AnswerView: View {
   let answer: FitAnswer
   let exampleTitle: String?
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Image(systemName: exampleTitle == nil ? answer.tone.symbol : "ruler")
-          .font(.title.weight(.medium)).foregroundStyle(exampleTitle == nil ? Ink.verdict(answer.tone) : Ink.muted)
-        Text(verbatim: exampleTitle ?? answer.headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
-      }
+    AnswerView(headline: exampleTitle ?? answer.headline, tone: answer.tone, isExample: exampleTitle != nil) {
       if exampleTitle != nil { Text(verbatim: answer.headline) }
       Text(verbatim: answer.detail).font(.body).monospacedDigit()
       if exampleTitle != nil {

@@ -5,11 +5,14 @@ import WillItFitAppModel
 
 @MainActor @Observable final class HomeStore {
   private let defaults: UserDefaults
+  private let sharedFile: SharedHomeFile?
+  private var lastPublished: ListingHome?
   private(set) var things: [Thing]
   private(set) var measured: Set<Space> = []
   private var sizes: [String: Float] = [:]
   private(set) var car: BootPreset?
-  init(defaults: UserDefaults = .standard) {
+  init(defaults: UserDefaults = .standard, sharedFile: SharedHomeFile? = nil) {
+    self.sharedFile = sharedFile
     self.defaults = defaults
     things = MyThings.decode(defaults.string(forKey: "myThings"))
     if let data = defaults.data(forKey: "homeSizes"), let saved = try? JSONDecoder().decode([String: Float].self, from: data) { sizes = saved }
@@ -74,13 +77,45 @@ import WillItFitAppModel
       car: bootLabel, bootTyped: car != nil, lift: Space.lift.label, stairs: Space.stairs.label,
       seatsDown: String(localized: " · rear seats down"))
   }
-  func replace(_ things: [Thing]) {
-    self.things = things
-    defaults.set(MyThings.encode(things), forKey: "myThings")
+  func listingHome(for check: CheckViewModel) -> ListingHome {
+    ListingHome(home: home(for: check), unit: check.unit,
+      current: check.object ?? Preset.sofa3.dimensionsIn(check.unit), includesCar: car != nil,
+      typicalEntry: !measured.contains(.door) || !measured.contains(.hall))
+  }
+
+  func publish(_ check: CheckViewModel) {
+    guard let sharedFile else { return }
+    let snapshot = listingHome(for: check)
+    guard snapshot != lastPublished else { return }
+    if let contents = try? sharedFile.update({ $0.publish(snapshot, legacy: things) }) {
+      things = contents.things
+      lastPublished = snapshot
+    }
+  }
+
+  func refreshThings() {
+    if let sharedFile, let contents = try? sharedFile.read(), contents.home != nil { things = contents.things }
+  }
+
+  @discardableResult func updateThings(_ edit: ([Thing]) -> [Thing]?) -> Bool {
+    if let sharedFile {
+      var accepted = false
+      guard let contents = try? sharedFile.update({ contents in
+        if let updated = edit(contents.things) {
+          accepted = true
+          contents.things = updated
+        }
+      }) else { return false }
+      things = contents.things
+      return accepted
+    }
+    guard let updated = edit(things) else { return false }
+    things = updated
+    defaults.set(MyThings.encode(updated), forKey: "myThings")
+    return true
   }
   @discardableResult func keep(name: String, dims: Dimensions) -> Bool {
-    guard let kept = MyThings.keep(things, name: name, dims: dims) else { return false }
-    replace(kept); return true
+    updateThings { MyThings.keep($0, name: name, dims: dims) }
   }
   /// Saved valid measurements remain usable while an input is temporarily empty in the editor.
   func home(for check: CheckViewModel) -> Home {

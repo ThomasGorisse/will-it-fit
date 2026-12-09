@@ -2,6 +2,13 @@ import Foundation
 import WillItFitCore
 import WillItFitAppModel
 
+/// What the stage shows: the object, the space it goes into and the core's answer.
+enum StageContent: Equatable {
+  case door(Dimensions, Door, DoorVerdict, miss: Bool)
+  case boot(Dimensions, Boot, BootVerdict)
+  case lift(Dimensions, Lift, LiftVerdict, miss: Bool)
+}
+
 /// The answer for the space being checked, worded as on Android, with what the stage draws.
 struct FitAnswer {
   let tone: VerdictTone

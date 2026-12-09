@@ -107,9 +107,3 @@ struct HallPlan: View {
     .accessibilityLabel("Hallway plan: the object turning the corner, \(verdict.fits ? "it makes the turn" : "it does not make the turn").")
   }
 }
-
-extension Ink {
-  static func adaptiveResolved(_ light: UInt32, _ dark: UInt32, _ isDark: Bool) -> Color {
-    Color(uiColor: ui(isDark ? dark : light))
-  }
-}

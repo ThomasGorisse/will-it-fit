@@ -29,10 +29,10 @@ enum Demo {
       state.home = HomeStore(defaults: defaults)
       if parts.first == "myhome" {
         state.check.setCm(.doorWidth, 80)
-        state.home.replace([
+        state.home.updateThings { _ in [
           Thing(name: "Grandma’s sofa", dims: Dimensions(widthCm: 220, depthCm: 95, heightCm: 85)),
           Thing(name: "Moving box", dims: Dimensions(widthCm: 40, depthCm: 30, heightCm: 20)),
-          Thing(name: "Bedside table", dims: Dimensions(widthCm: 45, depthCm: 40, heightCm: 55))])
+          Thing(name: "Bedside table", dims: Dimensions(widthCm: 45, depthCm: 40, heightCm: 55))] }
       }
       state.path = [.myHome]
     case "door": state.check.space = .door; state.path = [.check]

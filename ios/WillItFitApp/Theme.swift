@@ -9,7 +9,6 @@ enum Ink {
   // brand-wif of the hub (design/DESIGN.md), the app icon's colour: white on it 5.0:1, night ink 6.4:1.
   static let action = adaptive(0xC64220, 0xE5714F)
   static let onAction = adaptive(0xFFFFFF, 0x140900)
-  static let stage = Color(uiColor: UIColor { StagePalette(dark: $0.userInterfaceStyle == .dark).background })
   static let surface = adaptive(0xEDEBE5, 0x1A1B1E)
   // The same semantic signal on screen and in the explicitly resolved share image.
   static func verdict(_ tone: VerdictTone, dark: Bool? = nil) -> Color {
@@ -81,6 +80,7 @@ struct Page<Content: View>: View {
     }
     .background(Ink.background).foregroundStyle(Ink.foreground)
     .scrollDismissesKeyboard(.interactively)
+    #if !SHARE_EXTENSION
     .toolbar {
       ToolbarItemGroup(placement: .keyboard) {
         Spacer()
@@ -89,11 +89,18 @@ struct Page<Content: View>: View {
         }
       }
     }
+    #endif
   }
 }
 struct Eyebrow: View {
   let text: LocalizedStringKey
   var body: some View {
     Text(text).textCase(.uppercase).font(.caption.weight(.semibold)).tracking(2).foregroundStyle(Ink.muted)
+  }
+}
+
+extension Ink {
+  static func adaptiveResolved(_ light: UInt32, _ dark: UInt32, _ isDark: Bool) -> Color {
+    Color(uiColor: ui(isDark ? dark : light))
   }
 }
