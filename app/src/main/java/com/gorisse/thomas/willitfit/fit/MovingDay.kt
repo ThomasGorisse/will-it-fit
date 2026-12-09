@@ -1,7 +1,10 @@
 package com.gorisse.thomas.willitfit.fit
 
 /** One answer of moving day, whatever the space: through, tight, or blocked, and by how much. */
-data class Pass(val fits: Boolean, val isTight: Boolean, val marginCm: Float, val liftLimit: LiftLimit? = null)
+data class Pass(val fits: Boolean, val isTight: Boolean, val marginCm: Float, val liftLimit: LiftLimit? = null, val rearSeatsDown: Boolean = false) {
+    /** The cabin fits, but the landing manoeuvre has not been established. */
+    val needsEntryCheck: Boolean get() = !fits && liftLimit == LiftLimit.ENTRY
+}
 
 /** The home's spaces; lifts and stairs are included only once measured. */
 data class Home(val door: Door, val hall: Hall, val boot: Boot, val lift: Lift? = null, val stairs: Stairs? = null)
@@ -17,7 +20,7 @@ fun movingDay(obj: Dimensions, home: Home): MovingDayRow = MovingDayRow(
     hall = checkHall(obj, home.hall).let { Pass(it.fits, it.isTight, it.marginCm) },
     lift = home.lift?.let { checkLift(obj, it) }?.let { Pass(it.fits, it.isTight, it.marginCm, it.limit) },
     stairs = home.stairs?.let { checkStairs(obj, it) }?.let { Pass(it.fits, it.isTight, it.marginCm) },
-    boot = checkBoot(obj, home.boot).let { Pass(it.fits, it.isTight, it.marginCm) },
+    boot = checkCarBoot(obj, home.boot).let { Pass(it.fits, it.isTight, it.marginCm, rearSeatsDown = it.rearSeatsDown) },
 )
 
 /** Stable groups keep the person's insertion order while bringing problems to the top. */

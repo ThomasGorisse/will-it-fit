@@ -68,7 +68,7 @@ final class DimensionsTest: XCTestCase {
   func testADoorMarginUnderACentimetreKeepsItsTenth() {
     eq("0.4 cm", formatMargin(-0.4, .cm))
     eq("0.4 cm", formatMargin(0.4, .cm))
-    eq("0 cm", formatMargin(0.04, .cm))
+    eq("0.1 cm", formatMargin(0.04, .cm))
     eq("1 cm", formatMargin(0.96, .cm))
     eq("12 cm", formatMargin(-12.3, .cm))
     eq("0.2 in", formatMargin(0.4, .inch))

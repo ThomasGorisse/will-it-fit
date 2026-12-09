@@ -107,7 +107,7 @@ public func formatLength(_ cm: Float, _ unit: LengthUnit) -> String {
 }
 public func formatMargin(_ cm: Float, _ unit: LengthUnit) -> String {
   let tenths = kotlinRoundToInt(abs(unit.fromCm(cm)) * 10)
-  let shown = cm < 0 ? max(1, tenths) : tenths
+  let shown = cm != 0 ? max(1, tenths) : tenths
   return (1...9).contains(shown)
     ? "0.\(shown) \(unit.symbol)" : formatLength(abs(cm), unit)
 }

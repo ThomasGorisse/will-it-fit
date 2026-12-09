@@ -17,7 +17,7 @@ struct MyHomeView: View {
   }
   private var checklist: String {
     movingDayChecklist(rows, unit: state.check.unit, door: Space.door.label, turn: Space.hall.label,
-      car: Space.boot.label, bootTyped: false, lift: Space.lift.label)
+      car: Space.boot.label, bootTyped: false, lift: Space.lift.label, seatsDown: String(localized: " · rear seats down"))
   }
   var body: some View {
     Page {
@@ -97,13 +97,11 @@ struct MyHomeView: View {
               Text(formatDimensions(thing.dims, state.check.unit)).font(.subheadline).foregroundStyle(Ink.muted)
               let verdict = homeVerdict(row, bootTyped: false)
               if let blocked = verdict.blockedAt {
-                if blocked.1.liftLimit == .entry {
-                  Label("Check the lift entrance.", systemImage: "questionmark.circle")
-                    .foregroundStyle(Ink.verdict(.checkEntry))
-                } else {
-                  Label { Text("Blocked at \(blocked.0.label)") } icon: { Image(systemName: "xmark.circle") }
-                    .foregroundStyle(Ink.verdict(.fails))
-                }
+                Label { Text("Blocked at \(blocked.0.label)") } icon: { Image(systemName: "xmark.circle") }
+                  .foregroundStyle(Ink.verdict(.fails))
+              } else if verdict.needsEntryCheck {
+                Label("Check the lift entrance.", systemImage: "questionmark.circle")
+                  .foregroundStyle(Ink.verdict(.checkEntry))
               } else {
                 Label(verdict.tight ? String(localized: "A tight fit.") : String(localized: "It fits."), systemImage: verdict.tight ? "exclamationmark.circle" : "checkmark.circle")
                   .foregroundStyle(Ink.verdict(verdict.tight ? .tight : .fits))

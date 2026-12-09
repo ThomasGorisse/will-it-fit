@@ -3,7 +3,6 @@ package com.gorisse.thomas.willitfit.ui
 import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.MovingDayRow
-import com.gorisse.thomas.willitfit.fit.LiftLimit
 import com.gorisse.thomas.willitfit.fit.Pass
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatMargin
@@ -18,10 +17,12 @@ fun movingDayChecklist(
     bootTyped: Boolean,
     lift: String = "Lift",
     stairs: String = "Stairs",
+    seatsDown: String = "Fits with rear seats down",
 ): String {
     fun answer(name: String, pass: Pass): String =
-        if (!pass.fits && pass.liftLimit == LiftLimit.ENTRY) "$name ?"
-        else "$name ${if (pass.fits) "✓" else "✗"} ${if (pass.marginCm < 0f) "−" else "+"}${formatMargin(pass.marginCm, unit)}"
+        if (pass.needsEntryCheck) "$name ?"
+        else "$name ${if (pass.fits) "✓" else "✗"} ${if (pass.marginCm < 0f) "−" else "+"}${formatMargin(pass.marginCm, unit)}" +
+            (if (pass.rearSeatsDown) " · $seatsDown" else "")
 
     return rows.joinToString("\n") { (thing, row) ->
         "${thing.name} — ${formatDimensions(thing.dims, unit)} · " +

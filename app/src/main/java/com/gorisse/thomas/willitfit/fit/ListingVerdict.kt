@@ -5,14 +5,18 @@ package com.gorisse.thomas.willitfit.fit
  * way in, in the order it is met, then the car when its boot was measured (a separate trip).
  */
 data class HomeVerdict(val passes: List<Pair<Space, Pass>>) {
-    /** The first space that stops it, the way it is carried in; null when it gets everywhere. */
-    val blockedAt: Pair<Space, Pass>? get() = passes.firstOrNull { !it.second.fits }
+    /** A certain blockage takes priority over an unverified lift entrance anywhere on the route. */
+    val blockedAt: Pair<Space, Pass>? get() = passes.firstOrNull { !it.second.fits && !it.second.needsEntryCheck }
+
+    /** No certain blockage, but entering the lift still needs checking. */
+    val needsEntryCheck: Boolean get() = blockedAt == null && passes.any { it.second.needsEntryCheck }
 
     /** Gets everywhere, but somewhere with little to spare. */
-    val tight: Boolean get() = blockedAt == null && passes.any { it.second.isTight }
+    val tight: Boolean get() = blockedAt == null && !needsEntryCheck && passes.any { it.second.isTight }
 
-    /** Where to see it in 3D: where it is stopped, else the tightest space, else the door. */
+    /** Where to look: a certain blockage, an unverified entrance, the tightest space, then the door. */
     val worst: Space get() = blockedAt?.first
+        ?: passes.firstOrNull { it.second.needsEntryCheck }?.first
         ?: passes.filter { it.second.isTight }.minByOrNull { it.second.marginCm }?.first
         ?: Space.DOOR
 }

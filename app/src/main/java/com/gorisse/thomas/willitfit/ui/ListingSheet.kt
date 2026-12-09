@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.DoorFront
 import androidx.compose.material.icons.outlined.Elevator
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.Stairs
 import androidx.compose.material.icons.outlined.TurnRight
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -92,10 +93,11 @@ fun ListingSheet(
             Spacer(Modifier.height(16.dp))
 
             val blocked = verdict.blockedAt
+            val checkEntry = verdict.needsEntryCheck
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { heading() }) {
                 Icon(
-                    fitVerdictIcon(blocked == null, verdict.tight), null, Modifier.size(28.dp),
-                    tint = StudioTheme.colors.verdictColor(blocked == null, verdict.tight),
+                    if (checkEntry) Icons.Outlined.Straighten else fitVerdictIcon(blocked == null, verdict.tight), null, Modifier.size(28.dp),
+                    tint = if (checkEntry) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(blocked == null, verdict.tight),
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -103,6 +105,7 @@ fun ListingSheet(
                         blocked != null -> stringResource(
                             R.string.home_my_pass_no, stringResource(blocked.first.label()), formatMargin(blocked.second.marginCm, unit),
                         )
+                        checkEntry -> stringResource(R.string.lift_check_entry)
                         verdict.tight -> stringResource(R.string.listing_tight)
                         else -> stringResource(R.string.listing_gets_in)
                     },

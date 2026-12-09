@@ -60,6 +60,19 @@ final class FitAnswerTests: XCTestCase {
     XCTAssertEqual(VerdictTone.fails.symbol, "xmark.circle")
   }
 
+  func testFourMillimetresTooWideNeverReadsZeroCentimetres() throws {
+    var vm = CheckViewModel(unit: .cm)
+    vm.setCm(.objectWidth, 78.4)
+    vm.setCm(.objectDepth, 80)
+    vm.setCm(.objectHeight, 210)
+    vm.setCm(.doorWidth, 78)
+    vm.setCm(.doorHeight, 200)
+    let answer = try XCTUnwrap(vm.answer())
+    XCTAssertEqual(answer.tone, .fails)
+    XCTAssertEqual(answer.headline, "No, it won’t go through")
+    XCTAssertTrue(answer.detail.hasPrefix("0.4 cm too big · "), answer.detail)
+  }
+
   func testTinyOversizeDoorShowsAtLeastATenthInEitherUnit() throws {
     for unit in LengthUnit.allCases {
       var vm = CheckViewModel(unit: unit)

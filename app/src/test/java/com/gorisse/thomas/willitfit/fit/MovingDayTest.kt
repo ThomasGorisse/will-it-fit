@@ -26,7 +26,21 @@ class MovingDayTest {
         val row = movingDay(sofa, home)
         assertEquals(checkDoor(sofa, home.door).fits, row.door.fits)
         assertEquals(checkHall(sofa, home.hall).marginCm, row.hall.marginCm, 0.001f)
-        assertEquals(checkBoot(sofa, home.boot).fits, row.boot.fits)
+        assertEquals(checkCarBoot(sofa, home.boot).fits, row.boot.fits)
+    }
+
+    @Test fun foldedSeatsGiveTheSameAnswerAsTheBootScreen() {
+        val boot = BootPreset.ESTATE.boot
+        val obj = Dimensions(160f, 40f, 50f)
+        assertFalse(checkBoot(obj, boot).fits)
+        val expected = checkCarBoot(obj, boot)
+        val pass = movingDay(obj, home.copy(boot = boot)).boot
+        assertTrue(expected.fits)
+        assertEquals(expected.fits, pass.fits)
+        assertEquals(expected.isTight, pass.isTight)
+        assertEquals(expected.marginCm, pass.marginCm, 0.001f)
+        assertTrue(pass.rearSeatsDown)
+        assertFalse(movingDay(Dimensions(40f, 30f, 20f), home.copy(boot = boot)).boot.rearSeatsDown)
     }
 
     @Test fun aWasherGetsInAndIntoTheCar() {
