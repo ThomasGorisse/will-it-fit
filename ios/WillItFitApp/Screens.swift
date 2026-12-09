@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import StoreKit
 import WillItFitCore
 import WillItFitAppModel
@@ -213,10 +214,15 @@ struct CheckView: View {
     #endif
   }
 
+  /// Five spaces do not fit equal segments in every language (French "Ascenseur" sets the width
+  /// of all five), so this picker alone sizes its segments by their content.
   private var spacePicker: some View {
-    Picker("Space", selection: Binding(get: { state.check.space }, set: { state.check.space = $0 })) {
-      ForEach(Self.order, id: \.self) { Text($0.label).tag($0) }
-    }.pickerStyle(.segmented).accessibilityIdentifier("space")
+    ContentWidthSegments(
+      titles: Self.order.map(\.label),
+      selection: Binding(
+        get: { Self.order.firstIndex(of: state.check.space) ?? 0 },
+        set: { state.check.space = Self.order[$0] }),
+      identifier: "space")
   }
 
   @ViewBuilder private func sheet(_ answer: FitAnswer?) -> some View {
@@ -486,5 +492,37 @@ struct SettingsView: View {
       Text("Will It Fit · \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
         .font(.footnote).foregroundStyle(Ink.muted)
     }.navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
+  }
+}
+
+/// The system segmented control, with segment widths apportioned by content.
+private struct ContentWidthSegments: UIViewRepresentable {
+  let titles: [String]
+  @Binding var selection: Int
+  let identifier: String
+
+  func makeUIView(context: Context) -> UISegmentedControl {
+    let control = UISegmentedControl(items: titles)
+    control.apportionsSegmentWidthsByContent = true
+    control.accessibilityIdentifier = identifier
+    control.setContentHuggingPriority(.defaultLow, for: .horizontal)
+    control.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .valueChanged)
+    return control
+  }
+
+  func updateUIView(_ control: UISegmentedControl, context: Context) {
+    context.coordinator.selection = $selection
+    for (index, title) in titles.enumerated() where control.titleForSegment(at: index) != title {
+      control.setTitle(title, forSegmentAt: index)
+    }
+    if control.selectedSegmentIndex != selection { control.selectedSegmentIndex = selection }
+  }
+
+  func makeCoordinator() -> Coordinator { Coordinator(selection: $selection) }
+
+  final class Coordinator: NSObject {
+    var selection: Binding<Int>
+    init(selection: Binding<Int>) { self.selection = selection }
+    @objc func changed(_ control: UISegmentedControl) { selection.wrappedValue = control.selectedSegmentIndex }
   }
 }
