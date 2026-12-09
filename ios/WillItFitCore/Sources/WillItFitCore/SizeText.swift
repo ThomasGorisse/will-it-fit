@@ -124,7 +124,7 @@ public let maxSizeTextLength = 200_000
 /// The part of `text` that is read: whole lines, so that no run of sizes is cut in two. A text
 /// that long without a line break is cut at a space, and whatever run the cut falls in is left
 /// dangling on a "x": it is not read, rather than read short.
-private func bounded(_ text: String) -> String {
+func boundedSizeText(_ text: String) -> String {
   guard text.utf16.count > maxSizeTextLength else { return text }
   var head = Array(text.utf16.prefix(maxSizeTextLength))
   if let line = head.lastIndex(of: 0x0A), line > 0 {
@@ -145,7 +145,7 @@ public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSize
 /// `visits`: how many times the reading looked at a token, each turn of each loop over the text.
 /// The tests hold it to a bound that grows with the text and no faster, without a clock.
 func sizesFromText(_ text: String, _ defaultUnit: LengthUnit, visits: inout Int) -> TextSizes? {
-  guard let tokens = tokenize(bounded(text), &visits) else { return nil }
+  guard let tokens = tokenize(boundedSizeText(text), &visits) else { return nil }
   let runs = chains(tokens, &visits)
   let order = orderHint(tokens, &visits)
   var sides: [Float?] = [nil, nil, nil]
