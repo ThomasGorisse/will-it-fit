@@ -19,15 +19,17 @@ import WillItFitAppModel
 private struct ShareView: View {
   let context: NSExtensionContext
   @State private var share: SharedListing?
-  @State private var home = ListingHome.typical()
-  @State private var things: [Thing] = []
+  @State private var contents: SharedHomeFile.Contents?
+  @State private var writableFile: SharedHomeFile?
+  private var home: ListingHome { contents?.home ?? .typical() }
 
   var body: some View {
     NavigationStack {
       Group {
         switch share {
         case .item(let item):
-          ListingSheet(item: item, home: home, things: things, keep: { keep($0, item.dimensions) })
+          ListingSheet(item: item, home: home, things: contents?.things ?? [],
+            keep: writableFile.map { file in { title in keep(title, item.dimensions, in: file) } })
         case .check(let check):
           SharedCheckAnswer(shared: check, home: home)
         case .partial(let dims):
@@ -42,28 +44,27 @@ private struct ShareView: View {
       .toolbar { Button("Done") { context.completeRequest(returningItems: nil) } }
     }.tint(Ink.foreground)
       .task {
-        do {
-          guard let file = SharedHomeFile.appGroup else { throw CocoaError(.fileReadNoPermission) }
-          let contents = try file.read()
-          home = contents.home ?? .typical()
-          things = contents.things
-          let parts = await ShareInput.parts(from: context.inputItems)
-          let snapshot = home
-          let parsed = await Task.detached {
-            SharedListing.read(parts, unit: snapshot.unit, current: snapshot.current)
-          }.value
-          if !Task.isCancelled { share = parsed }
-        } catch { context.cancelRequest(withError: error) }
+        let file = SharedHomeFile.appGroup
+        contents = try? file?.read()
+        writableFile = contents == nil ? nil : file
+        let parts = await ShareInput.parts(from: context.inputItems)
+        let snapshot = home
+        let parsed = await Task.detached {
+          SharedListing.read(parts, unit: snapshot.unit, current: snapshot.current)
+        }.value
+        if !Task.isCancelled { share = parsed }
       }
   }
 
-  private func keep(_ title: String, _ dims: Dimensions) {
+  private func keep(_ title: String, _ dims: Dimensions, in file: SharedHomeFile) {
     do {
-      guard let file = SharedHomeFile.appGroup else { throw CocoaError(.fileWriteNoPermission) }
-      things = try file.update {
+      contents = try file.update {
         if let updated = MyThings.keep($0.things, name: title, dims: dims) { $0.things = updated }
-      }.things
-    } catch { context.cancelRequest(withError: error) }
+      }
+    } catch {
+      contents = try? file.read()
+      writableFile = nil
+    }
   }
 }
 

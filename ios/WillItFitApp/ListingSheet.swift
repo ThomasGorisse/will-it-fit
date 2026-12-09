@@ -40,7 +40,7 @@ struct ListingSheet: View {
   let item: SellerItem
   let home: ListingHome
   let things: [Thing]
-  let keep: (String) -> Void
+  let keep: ((String) -> Void)?
   var see: ((Space) -> Void)?
 
   var body: some View {
@@ -72,8 +72,8 @@ struct ListingSheet: View {
         if let see {
           Button("See it in 3D: \(verdict.worst.label)") { see(verdict.worst) }.buttonStyle(PrimaryAction())
         }
-        Button(kept ? String(localized: "Kept in My home") : String(localized: "Keep for moving day")) { keep(title) }
-          .buttonStyle(SecondaryAction()).disabled(kept || things.count >= MyThings.max)
+        Button(kept ? String(localized: "Kept in My home") : String(localized: "Keep for moving day")) { keep?(title) }
+          .buttonStyle(SecondaryAction()).disabled(keep == nil || kept || things.count >= MyThings.max)
       }
     }
   }
