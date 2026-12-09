@@ -34,7 +34,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             // No signing config here: release signing happens outside this repo.
         }
     }
@@ -67,13 +67,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
-    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.extended)
     implementation(libs.play.review)
     implementation(libs.install.referrer)
     implementation(libs.androidx.work.runtime)
-    debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
     debugImplementation("androidx.compose.ui:ui-test-manifest")
