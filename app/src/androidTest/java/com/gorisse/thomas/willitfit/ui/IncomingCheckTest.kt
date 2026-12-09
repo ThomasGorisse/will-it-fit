@@ -34,7 +34,7 @@ class IncomingCheckTest {
         prefs.liftSelected = false
         prefs.hallway = false
         prefs.carBoot = false
-        val launch = Intent(context, MainActivity::class.java).putExtra("qa_premium", "on")
+        val launch = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<MainActivity>(launch).use { activity ->
             val checkSpaces = compose.onNodeWithText(context.getString(R.string.action_door,
@@ -87,7 +87,7 @@ class IncomingCheckTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val url = SharedCheck.LINK_BASE + "#o=80.02x80.02x80.02&lift=80x200x110x140x220"
         fun opening() = Intent(Intent.ACTION_VIEW, Uri.parse(url), context, MainActivity::class.java)
-            .putExtra("qa_premium", "on").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<MainActivity>(opening()).use { activity ->
             for (rotate in listOf(false, true)) {
                 val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))

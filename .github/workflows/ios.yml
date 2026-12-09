@@ -43,11 +43,7 @@ jobs:
           echo "Simulator $UDID"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           set -o pipefail
-          # PassStoreTests need a live StoreKit test session, which the hosted runner never answers
-          # (all three fail in 20 ms on product lookup). The Pass is off (Premium.on = false); they
-          # still run in local Xcode, where they pass (136/136 on 29/11).
           xcodebuild test -scheme WillItFit -destination "id=$UDID" \
-            -skip-testing:WillItFitTests/PassStoreTests \
             CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/test.log" 2>&1 \
             || { grep -E ": error: |error: -\[" "$RUNNER_TEMP/test.log" | head -40; tail -n 120 "$RUNNER_TEMP/test.log"; exit 1; }
           tail -n 120 "$RUNNER_TEMP/test.log"

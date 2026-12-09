@@ -1,12 +1,7 @@
 import SwiftUI
 import UIKit
-import StoreKit
 import WillItFitCore
 import WillItFitAppModel
-
-/// Android 3.1.0+ is free at 100 % (`PremiumPolicy.PREMIUM_ON = false`); iOS mirrors it. The
-/// Move & Buy Pass code stays ready behind this switch.
-enum Premium { static let on = false }
 
 struct HomeView: View {
   @Environment(AppState.self) private var state
@@ -110,30 +105,6 @@ struct LengthRow: View {
   }
 }
 
-struct FeatureGate<Content: View>: View {
-  @Environment(PassStore.self) private var pass
-  @Environment(AppState.self) private var state
-  let feature: PassFeature
-  @ViewBuilder var content: Content
-  var body: some View {
-    if !Premium.on { content } else {
-      TimelineView(.periodic(from: .now, by: 1)) { timeline in
-        if pass.entitlement.allows(feature, at: timeline.date) { content }
-        else {
-          VStack(alignment: .leading, spacing: 20) {
-            Eyebrow(text: "Move & Buy Pass")
-            Text("Every tight spot.").font(.largeTitle.weight(.semibold))
-            Text("Unlock hallway turns, lifts, car boots and their AR tape. Door checks stay free.")
-              .foregroundStyle(Ink.muted)
-            Button("Choose a pass") { state.showPass = true }.buttonStyle(PrimaryAction())
-          }.padding(24).frame(maxWidth: 640).frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Ink.background)
-        }
-      }
-    }
-  }
-}
-
 /// Android's fit screen: the 3D stage on top, the sheet below with the spaces, the object,
 /// the answer and the sizes of the space.
 struct CheckView: View {
@@ -183,9 +154,7 @@ struct CheckView: View {
           }
           .frame(height: stageHeight).frame(maxWidth: .infinity).background(Ink.stage)
         }
-        FeatureGate(feature: state.check.space.passFeature) {
-          sheet(answer)
-        }
+        sheet(answer)
       }
     }
     .background(Ink.background)
@@ -421,69 +390,12 @@ extension CheckViewModel {
   var carLabel: String { importedBoot == nil ? car.title : String(localized: "Car boot") }
 }
 
-struct PassView: View {
-  @Environment(PassStore.self) private var pass
-  @Environment(\.dismiss) private var dismiss
-  var body: some View {
-    NavigationStack {
-      Page {
-        Eyebrow(text: "Move & Buy Pass")
-        Text("A little certainty.\nFor the big move.").font(.largeTitle.weight(.semibold))
-        Text("Hallway turns. Lift cabins. Twenty car boots in 3D. AR tape for your hallway.")
-          .font(.title3).foregroundStyle(Ink.muted)
-        Text("Door checks, room scans and sharing stay free.").foregroundStyle(Ink.muted)
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-          if pass.entitlement.isActive(at: context.date) {
-            Text(pass.entitlement.lifetime ? "Lifetime pass active" : "Your 7-day pass is active")
-              .font(.headline)
-            Button("Continue") { dismiss() }.buttonStyle(PrimaryAction())
-          }
-        }
-        ForEach(Array(pass.products.enumerated()), id: \.element.id) { index, product in
-          VStack(alignment: .leading, spacing: 12) {
-            Divider()
-            Text(product.id == PassProduct.sevenDays ? "7 days" : "Lifetime").font(.title2)
-            Text(product.id == PassProduct.sevenDays ? "Seven days from purchase. No automatic renewal." : "One purchase. Yours for good.")
-              .font(.subheadline).foregroundStyle(Ink.muted)
-            let purchase = Button("Unlock — \(product.displayPrice)") { Task { await pass.purchase(product) } }
-            // No new selection: the first existing offer owns the primary action until active.
-            if index == 0 && !pass.entitlement.isActive(at: .now) {
-              purchase.buttonStyle(PrimaryAction()).disabled(pass.busy)
-            } else {
-              purchase.buttonStyle(SecondaryAction()).disabled(pass.busy)
-            }
-          }
-        }
-        if pass.products.isEmpty {
-          Button("Reload passes") { Task { await pass.load() } }.buttonStyle(SecondaryAction()).disabled(pass.busy)
-        }
-        if pass.busy { ProgressView("Contacting the App Store…") }
-        if let message = pass.message { Text(message).font(.footnote).accessibilityIdentifier("purchaseStatus") }
-        Button("Restore purchases") { Task { await pass.restore() } }.buttonStyle(SecondaryAction()).disabled(pass.busy)
-        Text("Payment is handled by the App Store. Prices above come from your storefront.").font(.footnote).foregroundStyle(Ink.muted)
-        Link(destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!) { TextAction(title: "Privacy policy", external: true) }
-        Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) { TextAction(title: "Terms of use", external: true) }
-      }
-      .navigationTitle("Pass").navigationBarTitleDisplayMode(.inline)
-      .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
-    }
-  }
-}
 struct SettingsView: View {
-  @Environment(AppState.self) private var state
-  @Environment(PassStore.self) private var pass
   var body: some View {
     Page {
       Eyebrow(text: "Make it yours")
       Text("Settings").font(.largeTitle.weight(.semibold))
       UnitPicker()
-      if Premium.on {
-        Divider()
-        Button("Move & Buy Pass") { state.showPass = true }.buttonStyle(SecondaryAction())
-        Button("Restore purchases") { Task { await pass.restore() } }.buttonStyle(SecondaryAction()).disabled(pass.busy)
-        if pass.busy { ProgressView() }
-        if let message = pass.message { Text(message).font(.footnote) }
-      }
       Divider()
       Text("Free, offline, no account and no ads. Camera measurements stay on this device.").foregroundStyle(Ink.muted)
       Link(destination: URL(string: "https://thomasgorisse.github.io/willitfit/privacy/")!) { TextAction(title: "Privacy policy", external: true) }

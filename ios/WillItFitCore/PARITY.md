@@ -68,7 +68,7 @@ a claim of bit-identical JVM/Darwin behavior for every possible string/Float.
    fixtures are copied into test-only Swift data, so tests do not read Android XML
    or depend on the checkout layout at runtime.
 7. **Serialization:** Codable is a native Swift addition. It is not an Android
-   preferences/billing persistence port or a promise to decode Android storage.
+   preferences persistence port or a promise to decode Android storage.
    The shared URL protocol is the existing interchange format.
 
 ## Coverage

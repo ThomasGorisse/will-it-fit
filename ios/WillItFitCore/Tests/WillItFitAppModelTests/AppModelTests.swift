@@ -207,31 +207,4 @@ final class AppModelTests: XCTestCase {
     XCTAssertEqual(BootPreset.vehicles.count, 20)
     XCTAssertEqual(Set(BootPreset.vehicles.map(\.title)).count, 20)
   }
-  func testFreeAndPaidGatesMirrorAndroidPolicy() {
-    let free = PassEntitlement()
-    let now = Date(timeIntervalSince1970: 1000)
-    for feature in [PassFeature.door, .doorTape, .roomScan, .share] { XCTAssertTrue(free.allows(feature, at: now)) }
-    for feature in [PassFeature.hall, .lift, .boot, .hallTape] { XCTAssertFalse(free.allows(feature, at: now)) }
-    let paid = PassEntitlement(lifetime: true)
-    for feature in PassFeature.allCases { XCTAssertTrue(paid.allows(feature, at: now)) }
-  }
-  func testSevenDayExpiryAndRefunds() {
-    let start = Date(timeIntervalSince1970: 1000)
-    let pass = PassEntitlement(evidence: [PurchaseEvidence(productID: PassProduct.sevenDays, purchasedAt: start)])
-    XCTAssertTrue(pass.isActive(at: start.addingTimeInterval(604799)))
-    XCTAssertFalse(pass.isActive(at: start.addingTimeInterval(604800)))
-    let refunded = PassEntitlement(evidence: [PurchaseEvidence(productID: PassProduct.lifetime, purchasedAt: start, revoked: true)])
-    XCTAssertFalse(refunded.isActive(at: start))
-    let lifetime = PassEntitlement(evidence: [PurchaseEvidence(productID: PassProduct.lifetime, purchasedAt: start)])
-    XCTAssertTrue(lifetime.isActive(at: start.addingTimeInterval(999999999)))
-    let unknown = PassEntitlement(evidence: [PurchaseEvidence(productID: "unrelated", purchasedAt: start)])
-    XCTAssertFalse(unknown.isActive(at: start))
-  }
-  func testRepurchaseExtendsPassWithoutStacking() {
-    let start = Date(timeIntervalSince1970: 1000)
-    let pass = PassEntitlement(evidence: [
-      PurchaseEvidence(productID: PassProduct.sevenDays, purchasedAt: start),
-      PurchaseEvidence(productID: PassProduct.sevenDays, purchasedAt: start.addingTimeInterval(300000))])
-    XCTAssertEqual(pass.expiresAt, start.addingTimeInterval(904800))
-  }
 }

@@ -58,14 +58,11 @@ targets:
       - sdk: RealityKit.framework
       - sdk: ARKit.framework
       - sdk: RoomPlan.framework
-      - sdk: StoreKit.framework
   WillItFitTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - WillItFitAppTests
-      - path: MoveAndBuy.storekit
-        buildPhase: resources
       - WillItFitCore/Tests/WillItFitCoreTests
       - WillItFitCore/Tests/WillItFitAppModelTests
     dependencies:
@@ -86,7 +83,6 @@ schemes:
         WillItFitTests: [test]
     run:
       config: Debug
-      storeKitConfiguration: MoveAndBuy.storekit
     test:
       config: Debug
       targets: [WillItFitTests]

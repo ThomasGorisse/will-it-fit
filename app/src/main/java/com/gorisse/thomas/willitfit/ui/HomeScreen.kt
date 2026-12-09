@@ -97,7 +97,6 @@ fun HomeScreen(
     onMeasure: () -> Unit = {},
     onMyHome: () -> Unit = {},
     recentSizes: List<Dimensions> = emptyList(),
-    premium: Boolean = false,
 ) {
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
@@ -173,10 +172,7 @@ fun HomeScreen(
                     }
                     // My home: the person's door, hallway and car, and their things for moving day.
                     IconButton(onClick = onMyHome) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.home_my_title))
-                            if (!premium) PremiumLock()
-                        }
+                        Icon(Icons.Outlined.Home, contentDescription = stringResource(R.string.home_my_title))
                     }
                     IconButton(onClick = onSettings) {
                         Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_title))

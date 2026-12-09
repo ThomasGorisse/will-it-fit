@@ -984,47 +984,6 @@
         }
       }
     },
-    "A little certainty.\nFor the big move.": {
-      "extractionState": "manual",
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un peu de certitude.\nPour le grand déménagement."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein bisschen Gewissheit.\nFür den großen Umzug."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un poco de certeza.\nPara la gran mudanza."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un po’ di certezza.\nPer il grande trasloco."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um pouco de certeza.\nPara a grande mudança."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A little certainty.\nFor the big move."
-          }
-        }
-      }
-    },
     "A rectangular estimate. Measure the narrowest point, packaging included.": {
       "extractionState": "manual",
       "localizations": {

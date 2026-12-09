@@ -92,8 +92,7 @@ def check():
             length = struct.unpack(">I", icon[offset:offset + 4])[0]
             assert icon[offset + 4:offset + 8] != b"tRNS", "Icon must not have transparency"
             offset += length + 12
-        assert "enum Premium { static let on = false }" in (APP / "Screens.swift").read_text()
-        print("PASS bundle sources: encryption, camera en/fr, iPad, optional AR, privacy, opaque 1024 icon, Pass off")
+        print("PASS bundle sources: encryption, camera en/fr, iPad, optional AR, privacy, opaque 1024 icon")
     except (OSError, ValueError, KeyError, AssertionError, struct.error) as exc:
         errors.append(f"Bundle compliance: {type(exc).__name__} {exc}")
     for error in errors:

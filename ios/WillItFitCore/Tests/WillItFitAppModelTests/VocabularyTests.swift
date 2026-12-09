@@ -61,7 +61,7 @@ final class VocabularyTests: XCTestCase {
   func testEstimateAppearsOnceOnlyForAGenericSelectionAndRowsCanWrap() throws {
     let screen = try source("Screens")
     let picker = try XCTUnwrap(screen.components(separatedBy: "struct CarPicker: View").last)
-      .components(separatedBy: "struct PassView: View")[0]
+      .components(separatedBy: "struct SettingsView: View")[0]
     let note = "Estimated planning values. Measure your own car to confirm."
     XCTAssertEqual(picker.components(separatedBy: note).count - 1, 1)
     XCTAssertTrue(picker.contains("if state.check.car.generic {\n        Text(\"\(note)\")"))

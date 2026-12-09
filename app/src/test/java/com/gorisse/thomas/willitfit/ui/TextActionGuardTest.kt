@@ -64,8 +64,8 @@ class TextActionGuardTest {
     @Test fun destinationsKeepTheirGlyphAndSharedInk() {
         val destinations = mapOf(
             "DoorScreen.kt" to mapOf("boot_change_object" to false),
-            "PremiumScreen.kt" to mapOf("onboarding_skip" to false),
-            "SettingsScreen.kt" to mapOf("premium_manage" to true, "premium_see_offer" to false, "settings_privacy_policy" to true),
+            "OnboardingScreen.kt" to mapOf("onboarding_skip" to false),
+            "SettingsScreen.kt" to mapOf("settings_privacy_policy" to true),
             "ArScreen.kt" to mapOf("action_back" to false),
         )
         destinations.forEach { (file, labels) ->
@@ -126,10 +126,9 @@ private object TextActionGuard {
         // These are whole controls/cards, never bare clickable labels. Do not blanket-exempt their files.
         TextActionException("MyHomeScreen.kt", "SpaceItem", "Existing whole space row with secondary capsule", ".clickable(onClick = onClick)"),
         TextActionException("MyHomeScreen.kt", "ThingCard", "Existing whole saved-object card with long press", """
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick.takeIf { editable },
-                onLongClickLabel = if (editable) stringResource(R.string.home_my_manage) else null,)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick,
+                onLongClickLabel = stringResource(R.string.home_my_manage),)
         """),
-        TextActionException("SizeFields.kt", "LengthFields", "Existing read-only field overlay opens the feature gate", ".clickable(onClick = onReadOnlyClick)"),
     )
 
     data class Call(val start: Int, val text: String)
