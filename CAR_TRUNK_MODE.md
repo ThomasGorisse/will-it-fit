@@ -1,7 +1,5 @@
 # Car boot / trunk 3D mode
 
-Implemented on `feat/car-trunk-3d`. No version bump, release, Play action or paid API.
-
 ## What changed
 
 From **Size**, enter dimensions or pick an existing object, tap **Through the door?**, then
@@ -142,84 +140,3 @@ separators, zero clearance, negative excess, and all five verdict combinations.
   New app recipients recompute the same configuration. Old links still parse, and malformed
   optional folded lengths are ignored. Older apps/the external web fallback need their own
   update to understand folding and the new diagonal result; this branch only changes Android.
-
-## Validation
-
-**Compiled: yes. Seen on screen: no.** The actual Android app and tests compiled against
-this checkout's configured dependencies; no APK assembly, installation, emulator or device was
-used. PNG appearance, chooser handoff and layout are still unverified visually.
-
-Disk was checked before both build attempts: initially 11 GiB, then 8.09 GiB for the final
-incremental run (8.1 GiB in `df -h /`). All Gradle execution was protected by
-`lockf -k /tmp/mac-build.lock`; a brief occupied-lock attempt exited without starting Gradle,
-then a bounded wait acquired the lock. No other session's process was stopped.
-
-Final command (with a second free-space guard inside the acquired lock):
-
-```sh
-JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home \
-ANDROID_HOME=/Users/thomasgorisse/Library/Android/sdk \
-GRADLE_USER_HOME=/Users/thomasgorisse/.gradle-codex \
-lockf -k -t 180 /tmp/mac-build.lock /bin/zsh -c '
-  python3 -c "import shutil, sys; sys.exit(0 if shutil.disk_usage(\"/\").free >= 8 * 2**30 else 1)" &&
-  ./gradlew :app:testDebugUnitTest :app:compileDebugKotlin --offline \
-    --console=plain --no-daemon --max-workers=2 \
-    -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx1536m
-'
-```
-
-Real final Gradle output:
-
-```text
-Free GiB: 8.09
-> Task :app:compileDebugKotlin UP-TO-DATE
-> Task :app:compileDebugUnitTestKotlin
-> Task :app:testDebugUnitTest
-BUILD SUCCESSFUL in 12s
-27 actionable tasks: 2 executed, 25 up-to-date
-```
-
-The initial run executed `:app:compileDebugKotlin` successfully, including the new Compose
-picker and PNG renderer. It ran 186 JVM tests with one failing translation check: the test had
-incorrectly required a locale override for the punctuation-only `door_object` resource marked
-`translatable="false"`. Correcting the test's selection resolved that failure; no translatable
-feature resource was excluded. The first compile used Kotlin's compiler fallback after its
-daemon failed; the final run explicitly used in-process compilation. Existing AGP deprecation
-and FSEvents warnings did not prevent compilation or tests.
-
-Final JUnit XML report totals, read from `app/build/test-results/testDebugUnitTest/TEST-*.xml`:
-
-```text
-{'tests': 186, 'failures': 0, 'errors': 0, 'skipped': 0}
-BootCatalogueTest 4 tests, 0 failures
-BootShareTextTest 6 tests, 0 failures
-CarBootCheckTest 11 tests, 0 failures
-BootTranslationsTest 1 tests, 0 failures
-```
-
-The full existing suite ran, including shared-link compatibility and the independent
-corner-projection grid now exercised across all 25 profiles. Additional checks passed:
-
-```text
-values-de: 99/99 feature translations; format arguments match
-values-es: 99/99 feature translations; format arguments match
-values-fr: 99/99 feature translations; format arguments match
-values-it: 99/99 feature translations; format arguments match
-values-pt-rBR: 99/99 feature translations; format arguments match
-All resource XML parses; boot resource references resolve; git diff --check passed.
-```
-
-Full local Gradle logs: `/tmp/wif-car-trunk-gradle.log` (initial compile/run) and
-`/tmp/wif-car-trunk-gradle-final.log` (successful final run). HTML test report:
-`app/build/reports/tests/testDebugUnitTest/index.html`.
-
-## What remains
-
-- No device actions are authorized. Android display, large font/landscape layout, exported PNG
-  appearance, and the receiving share-sheet app must be visually checked in a later session.
-- The separate shared-check website and older recipients still need their own changes to show
-  diagonal/folding verdicts; Android shared links remain backward compatible.
-- This is still a conservative rectangular planning check, not a physical loading simulation.
-
-No commit, push, version bump, paid API call, deploy or store action was performed. No ADB,
-emulator, simulator, package install/uninstall, launch, device start or device stop was used.

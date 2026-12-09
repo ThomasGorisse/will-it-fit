@@ -38,4 +38,3 @@ Kotlin, Jetpack Compose, Material 3 (stable, Compose BOM 2026.09.00), SceneView 
 (`arsceneview`), AGP 9.5, JDK 21, compileSdk 37, minSdk 28.
 
 The debug build installs as `com.gorisse.thomas.willitfit.debug`, next to the Play version.
-Release signing and Play upload are not in this repository.

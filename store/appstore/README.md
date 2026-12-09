@@ -1,7 +1,6 @@
 # App Store listing (iOS)
 
-First submission, English (U.S.) and French (France). Follow
-[ASC_CHECKLIST.md](ASC_CHECKLIST.md) for the ordered Connect fields and upload command.
+Follow [ASC_CHECKLIST.md](ASC_CHECKLIST.md) for the ordered Connect fields and upload command.
 Bundle `com.gorisse.thomas.willitfit`, SKU `willitfit-ios`, Utilities / Lifestyle.
 Free, all features available, no purchases while `Premium.on = false`.
 
@@ -41,8 +40,3 @@ App privacy is **Data Not Collected**: no login, analytics or app network reques
 camera processing stays local and sharing requires a user-selected destination.
 The source manifest declares only UserDefaults reason CA92.1. The Release CI job
 also verifies the compiled plist, localized camera strings and bundled manifest.
-
-**Website deployment remains required before submission:** the existing privacy URL
-currently describes Android only. `privacy-policy-ios.html` provides English/French
-iOS policy sections to integrate into that page in the website repository. No website
-or App Store Connect setting is changed by this branch. See the checklist's first gate.
