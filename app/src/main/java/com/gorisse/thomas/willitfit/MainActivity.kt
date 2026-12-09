@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +83,7 @@ import com.gorisse.thomas.willitfit.ui.HomeScreen
 import com.gorisse.thomas.willitfit.ui.MeasureScreen
 import com.gorisse.thomas.willitfit.ui.HomeTyped
 import com.gorisse.thomas.willitfit.ui.MyHomeScreen
+import com.gorisse.thomas.willitfit.ui.MyHomeVerdicts
 import com.gorisse.thomas.willitfit.data.MyThings
 import com.gorisse.thomas.willitfit.fit.listingName
 import com.gorisse.thomas.willitfit.ui.ListingSheet
@@ -96,6 +98,7 @@ import java.io.File
 private enum class Route { HOME, AR, RESULT, DOOR, SETTINGS, MEASURE, MY_HOME, START, ONBOARD_OBJECT, ONBOARD_SPACES }
 
 class MainActivity : ComponentActivity() {
+    private val homeVerdicts by lazy { ViewModelProvider(this)[MyHomeVerdicts::class.java] }
     private lateinit var billing: Billing
     private var referrerPending by mutableStateOf(false)
     private var incomingIntents by mutableStateOf<List<IncomingIntent>>(emptyList())
@@ -536,6 +539,7 @@ class MainActivity : ComponentActivity() {
                                 )
                                 Route.MY_HOME -> {
                                     MyHomeScreen(
+                                        answers = homeVerdicts,
                                         home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped }),
                                         typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped, prefs.stairsTyped),
                                         things = things,
