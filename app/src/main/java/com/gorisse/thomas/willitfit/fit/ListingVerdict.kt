@@ -6,17 +6,19 @@ package com.gorisse.thomas.willitfit.fit
  */
 data class HomeVerdict(val passes: List<Pair<Space, Pass>>) {
     /** A certain blockage takes priority over an unverified lift entrance anywhere on the route. */
-    val blockedAt: Pair<Space, Pass>? get() = passes.firstOrNull { !it.second.fits && !it.second.needsEntryCheck }
+    val blockedAt: Pair<Space, Pass>? get() = passes.firstOrNull { !it.second.fits && !it.second.needsCheck }
 
     /** No certain blockage, but entering the lift still needs checking. */
     val needsEntryCheck: Boolean get() = blockedAt == null && passes.any { it.second.needsEntryCheck }
 
+    val toVerify get() = passes.firstOrNull { it.second.needsCheck }?.takeIf { blockedAt == null }
+
     /** Gets everywhere, but somewhere with little to spare. */
-    val tight: Boolean get() = blockedAt == null && !needsEntryCheck && passes.any { it.second.isTight }
+    val tight: Boolean get() = blockedAt == null && toVerify == null && passes.any { it.second.isTight }
 
     /** Where to look: a certain blockage, an unverified entrance, the tightest space, then the door. */
     val worst: Space get() = blockedAt?.first
-        ?: passes.firstOrNull { it.second.needsEntryCheck }?.first
+        ?: toVerify?.first
         ?: passes.filter { it.second.isTight }.minByOrNull { it.second.marginCm }?.first
         ?: Space.DOOR
 }

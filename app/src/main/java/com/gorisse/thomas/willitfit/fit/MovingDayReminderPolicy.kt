@@ -21,17 +21,19 @@ fun movingDayReminderText(
     allFit: (Int) -> String,
     total: (Int) -> String,
     blocked: (Int, Space) -> String,
+    verify: (Pass) -> String,
 ): String? {
     if (things.isEmpty()) return null
     val counts = linkedMapOf<Space, Int>()
+    val checks = linkedSetOf<String>()
     things.forEach { thing ->
-        val row = movingDay(thing.dims, home)
-        val first = listOf(
-            Space.DOOR to row.door, Space.HALL to row.hall,
-            Space.LIFT to row.lift, Space.STAIRS to row.stairs, Space.BOOT to row.boot,
-        ).firstOrNull { (space, pass) -> space in measured && pass?.fits == false }?.first
-        if (first != null) counts[first] = (counts[first] ?: 0) + 1
+        val passes = homeVerdict(movingDay(thing.dims, home), Space.BOOT in measured).passes
+        val verdict = HomeVerdict(passes.filter { it.first in measured })
+        val blocker = verdict.blockedAt?.first
+        if (blocker != null) counts[blocker] = (counts[blocker] ?: 0) + 1
+        else verdict.toVerify?.let { checks += verify(it.second) }
     }
-    if (counts.isEmpty()) return allFit(things.size)
-    return (listOf(total(things.size)) + counts.map { (space, count) -> blocked(count, space) }).joinToString(" · ")
+    if (counts.isEmpty() && checks.isEmpty() && measured.isNotEmpty()) return allFit(things.size)
+    return (listOf(total(things.size)) + counts.map { (space, count) -> blocked(count, space) } + checks)
+        .joinToString(" · ")
 }

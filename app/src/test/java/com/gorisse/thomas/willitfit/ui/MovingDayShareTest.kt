@@ -10,7 +10,12 @@ import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.MovingDayRow
 import com.gorisse.thomas.willitfit.fit.Pass
+import com.gorisse.thomas.willitfit.fit.formatMargin
+import com.gorisse.thomas.willitfit.fit.formatSignedMargin
 import com.gorisse.thomas.willitfit.fit.movingDay
+import com.gorisse.thomas.willitfit.resources.readStrings
+import com.gorisse.thomas.willitfit.resources.resourceRoot
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -95,4 +100,34 @@ class MovingDayShareTest {
             "Porte", "Couloir", "Coffre", false, stairs = "Escalier").contains("Escalier"))
     }
 
+    @Test fun aHundredthOfMarginReadsUnderATenthOnScreenAndInTheShare() {
+        for (unit in LengthUnit.entries) {
+            val under = "< 0.1 ${unit.symbol}"
+            // 0.01 of the unit, to spare and too big.
+            val spare = Pass(true, true, unit.toCm(0.01f))
+            val over = Pass(false, false, unit.toCm(-0.01f))
+            // My home, the chip beside the tick or the cross: no sign before "<".
+            assertEquals(under, passMarginText(spare, unit))
+            assertEquals(under, passMarginText(over, unit))
+            // My home, the sentence read aloud for the chip.
+            val strings = readStrings(File(resourceRoot(), "values"))
+            assertEquals("Door: just, $under to spare",
+                String.format(strings.getValue("home_my_pass_tight"), "Door", formatMargin(spare.marginCm, unit)))
+            assertEquals("Door: blocked, $under too big",
+                String.format(strings.getValue("home_my_pass_no"), "Door", formatMargin(over.marginCm, unit)))
+            // The shared list.
+            val text = movingDayChecklist(listOf(Thing("Box", Dimensions(40f, 30f, 20f)) to row.copy(door = spare, hall = over)),
+                unit, "Porte", "Couloir", "Coffre", true)
+            assertTrue(text, text.contains("Porte ✓ $under · Couloir ✗ $under · Coffre ✓ +"))
+            assertTrue(text, !text.contains("+<") && !text.contains("−<"))
+        }
+        // Any other margin keeps its sign, and zero is a plus.
+        assertEquals("+3 cm", passMarginText(Pass(true, false, 3f), LengthUnit.CM))
+        assertEquals("+0.4 cm", passMarginText(Pass(true, true, 0.4f), LengthUnit.CM))
+        assertEquals("−5 cm", passMarginText(Pass(false, false, -5f), LengthUnit.CM))
+        assertEquals("+0 cm", passMarginText(Pass(true, true, 0f), LengthUnit.CM))
+        assertEquals("+12 cm", formatSignedMargin(12f, LengthUnit.CM))
+        assertEquals("−0.4 cm", formatSignedMargin(-0.4f, LengthUnit.CM))
+        assertEquals("< 0.1 in", formatSignedMargin(-0.01f, LengthUnit.INCH))
+    }
 }

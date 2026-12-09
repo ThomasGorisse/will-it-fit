@@ -37,10 +37,12 @@ extension Carry {
 }
 
 extension CheckViewModel {
+  var checkTitle: String { needsSpaceChoice ? String(localized: "Space") : space.label }
+
   private func cm(_ field: MeasureField) -> Float? { inputs[field]?.cm }
 
   func answer() -> FitAnswer? {
-    guard let object else { return nil }
+    guard !needsSpaceChoice, let object else { return nil }
     let u = unit
     func len(_ value: Float) -> String { formatMargin(value, u) }
     func tone(_ fits: Bool, _ margin: Float) -> VerdictTone {

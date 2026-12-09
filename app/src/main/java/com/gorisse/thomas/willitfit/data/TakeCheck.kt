@@ -7,6 +7,8 @@ import com.gorisse.thomas.willitfit.fit.Hall
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.SharedCheck
+import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.withTape
 import com.gorisse.thomas.willitfit.fit.Space
 
 /** What opening a check sees: the object, the saved spaces, and which space is open. */
@@ -14,10 +16,12 @@ interface CheckStore {
     var dimensions: Dimensions
     var door: Door
     var boot: Boot
+    fun setBootField(target: TapeTarget, cm: Float, base: Boot = boot) { boot = base.withTape(target, cm) }
     var hall: Hall
     var stairs: Stairs
     var stairsSelected: Boolean
     var lift: Lift
+    fun setLiftField(target: TapeTarget, cm: Float) { lift = lift.withTape(target, cm) }
     var liftSelected: Boolean
     var carBoot: Boolean
     var hallway: Boolean

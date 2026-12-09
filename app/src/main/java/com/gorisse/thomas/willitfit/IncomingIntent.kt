@@ -15,15 +15,18 @@ internal sealed interface IncomingIntent {
     data class Note(val destination: String) : IncomingIntent
 
     companion object {
+        private val words = Regex("\\s+")
+
+        private fun checkUrl(text: String?): SharedCheck? {
+            val uri = runCatching { URI(text ?: return null) }.getOrNull() ?: return null
+            if (uri.scheme != "https" || uri.host != SharedCheck.HOST ||
+                uri.path?.trimEnd('/') != SharedCheck.PATH.trimEnd('/')) return null
+            return SharedCheck.parse(uri.rawFragment ?: uri.rawQuery)
+        }
+
         /** Android-free parsing boundary, also used by JVM tests. */
         fun parse(action: String?, data: String? = null, extra: (String) -> Any? = { null }): IncomingIntent? {
-            if (action == Intent.ACTION_VIEW) {
-                val uri = runCatching { URI(data ?: "") }.getOrNull()
-                if (uri?.scheme == "https" && uri.host == SharedCheck.HOST &&
-                    uri.path?.trimEnd('/') == SharedCheck.PATH.trimEnd('/')) {
-                    SharedCheck.parse(uri.rawFragment ?: uri.rawQuery)?.let { return Check(it) }
-                }
-            }
+            if (action == Intent.ACTION_VIEW) checkUrl(data)?.let { return Check(it) }
             SizeShortcuts.dimensions(action, extra)?.let {
                 return Size(it, SizeShortcuts.usedId(extra))
             }
@@ -35,7 +38,15 @@ internal sealed interface IncomingIntent {
                 Intent.ACTION_PROCESS_TEXT -> (extra(Intent.EXTRA_PROCESS_TEXT) as? CharSequence)?.toString()
                 else -> null
             }
-            text?.takeIf { it.isNotBlank() }?.let { return Listing(it) }
+            if (!text.isNullOrBlank()) {
+                for (word in words.splitToSequence(text)) {
+                    val token = word.trim('(', ')', '<', '>', '[', ']', '"', '.', ',', ';')
+                    if (token.startsWith(SharedCheck.LINK_BASE.trimEnd('/'))) {
+                        checkUrl(token)?.let { return Check(it) }
+                    }
+                }
+                return Listing(text)
+            }
             return (extra(News.EXTRA_OPEN) as? String)?.let { Note(it) }
         }
     }

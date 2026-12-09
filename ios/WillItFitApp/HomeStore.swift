@@ -8,7 +8,7 @@ import WillItFitAppModel
   private(set) var things: [Thing]
   private(set) var measured: Set<Space> = []
   private var sizes: [String: Float] = [:]
-  private var car: BootPreset?
+  private(set) var car: BootPreset?
   init(defaults: UserDefaults = .standard) {
     self.defaults = defaults
     things = MyThings.decode(defaults.string(forKey: "myThings"))
@@ -23,16 +23,32 @@ import WillItFitAppModel
   func capture(old: CheckViewModel, new: CheckViewModel) {
     for space in [Space.door, .hall, .lift] {
       let fields = MeasureField.space(space)
-      if fields.contains(where: { old.inputs[$0]?.cm != new.inputs[$0]?.cm }),
+      let appliedMeasurement = fields.contains { new.inputs[$0]?.isMeasured == true && old.inputs[$0]?.isMeasured != true }
+      if appliedMeasurement || fields.contains(where: { old.inputs[$0]?.cm != new.inputs[$0]?.cm }),
         fields.allSatisfy({ new.inputs[$0]?.cm != nil }) {
         measured.insert(space)
         for field in fields { sizes[field.rawValue] = new.inputs[field]?.cm }
       }
     }
-    // iOS currently offers published car profiles, not a measured boot editor.
-    if old.car != new.car { car = new.car; defaults.set(new.car.rawValue, forKey: "homeCar") }
     defaults.set(try? JSONEncoder().encode(sizes), forKey: "homeSizes")
     defaults.set(measured.map(\.rawValue), forKey: "homeMeasured")
+  }
+  func selectCar(_ profile: BootPreset) {
+    car = profile
+    defaults.set(profile.rawValue, forKey: "homeCar")
+  }
+  var bootLabel: String {
+    guard let car else { return Space.boot.label }
+    return "\(car.title) · " + String(localized: "Profile estimate")
+  }
+  func verdict(_ row: MovingDayRow) -> HomeVerdict { homeVerdict(row, bootTyped: car != nil) }
+  func rows(for check: CheckViewModel) -> [(Thing, MovingDayRow)] {
+    let saved = home(for: check)
+    return orderMovingDay(things.map { ($0, movingDay($0.dims, saved)) }, bootTyped: car != nil)
+  }
+  func checklist(for check: CheckViewModel) -> String {
+    movingDayChecklist(rows(for: check), unit: check.unit, door: Space.door.label, turn: Space.hall.label,
+      car: bootLabel, bootTyped: car != nil, lift: Space.lift.label, seatsDown: String(localized: " · rear seats down"))
   }
   func replace(_ things: [Thing]) {
     self.things = things
@@ -49,7 +65,7 @@ import WillItFitAppModel
     func n(_ f: MeasureField) -> Float { saved.inputs[f]!.cm! }
     return Home(door: Door(widthCm: n(.doorWidth), heightCm: n(.doorHeight)),
       hall: Hall(widthCm: n(.hallWidth), turnWidthCm: n(.hallTurn), ceilingCm: n(.hallHeight)),
-      boot: (car ?? check.car).boot,
+      boot: (car ?? .estate).boot,
       lift: measured.contains(.lift) ? Lift(doorWidthCm: n(.liftDoorWidth), doorHeightCm: n(.liftDoorHeight),
         cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)) : nil)
   }

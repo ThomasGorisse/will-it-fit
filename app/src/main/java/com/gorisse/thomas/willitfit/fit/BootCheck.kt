@@ -28,6 +28,7 @@ data class BootVerdict(
     val fits: Boolean, val carry: Carry, val marginCm: Float, val limit: BootLimit,
     val angleDeg: Float = 0f,
     val rearSeatsDown: Boolean = false,
+    val missing: TapeTarget? = null,
 ) {
     val isTight: Boolean get() = fits && marginCm < DoorVerdict.TIGHT_CM
     val diagonal: Boolean get() = angleDeg > 0f && angleDeg < 90f
@@ -63,6 +64,15 @@ fun checkBoot(obj: Dimensions, boot: Boot): BootVerdict {
         verdict(carry, angle)
     }.sortedWith(order).first()
     return if (diagonal.fits) diagonal else straight
+}
+
+/** A repaired display size cannot establish a fit. Check for an obstruction even at maximum clearance. */
+fun checkCarBoot(obj: Dimensions, boot: Boot, missing: Set<TapeTarget>): BootVerdict {
+    if (missing.isEmpty()) return checkCarBoot(obj, boot)
+    val largest = missing.fold(boot) { space, field -> space.withTape(field, Dimensions.MAX_CM) }
+    val possible = checkCarBoot(obj, largest)
+    return if (!possible.fits) possible else possible.copy(fits = false, marginCm = 0f,
+        rearSeatsDown = false, missing = missing.first())
 }
 
 /** Recommend folding only when no seats-up placement fits; a miss still describes seats up. */

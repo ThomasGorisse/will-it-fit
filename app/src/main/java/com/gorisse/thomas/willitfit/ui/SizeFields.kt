@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.formatFieldNumber
 import com.gorisse.thomas.willitfit.fit.parseUsableLength
@@ -39,13 +41,14 @@ import kotlin.math.floor
 @Composable
 fun LengthFields(
     labels: List<String>,
-    values: List<Float>,
+    values: List<Float?>,
     unit: LengthUnit,
     onChange: (index: Int, cm: Float) -> Unit,
     modifier: Modifier = Modifier,
     onValidChange: (Boolean) -> Unit = {},
     readOnly: Boolean = false,
     onReadOnlyClick: () -> Unit = {},
+    tapeRevisions: List<Int> = emptyList(),
     ranges: List<ClosedFloatingPointRange<Float>?> = emptyList(),
 ) {
     val valid = remember { mutableStateMapOf<Int, Boolean>() }
@@ -55,31 +58,22 @@ fun LengthFields(
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         labels.forEachIndexed { i, label ->
             val external = values[i]
-            val shown = formatFieldNumber(external, unit)
-            // Saved: what is being typed, an entry in error included, comes back after a rotation
-            // or a trip to the AR tape instead of the last valid size.
-            var text by rememberSaveable { mutableStateOf(shown) }
-            // The size the field last followed. A preset, a taped length or a unit change moves it
-            // and rewrites the field, unless it already says the same; coming back with the same
-            // size leaves what was typed alone.
-            var synced by rememberSaveable { mutableStateOf(shown) }
-            LaunchedEffect(shown) {
-                if (shown != synced) {
-                    synced = shown
-                    if (parseUsableLength(text, unit)?.let { formatFieldNumber(it, unit) } != shown) text = shown
-                }
-            }
-            // Out of range ("0.1", "5000") is an error too: the answer would be about no real object.
+            val revision = tapeRevisions.getOrElse(i) { 0 }
+            var saved by rememberSaveable { mutableStateOf<FieldDraft?>(null) }
+            val draft = saved?.forField(external, unit, revision)
+            if (saved != null && draft == null) SideEffect { saved = null }
+            val text = draft ?: fieldDisplay(external, unit, revision)
             val range = ranges.getOrNull(i)
-            val error = fieldLength(text, unit, range) == null
+            val error = !validField(draft, external, unit, range)
             LaunchedEffect(error) { valid[i] = !error }
             Box(Modifier.weight(1f)) {
                 OutlinedTextField(
                     readOnly = readOnly,
                     value = text,
                     onValueChange = { t ->
-                        text = t
-                        fieldLength(t, unit, range)?.let { onChange(i, it) }
+                        val parsed = fieldLength(t, unit, range)
+                        saved = FieldDraft(t, parsed ?: external, unit, revision)
+                        if (parsed != null) onChange(i, parsed)
                     },
                     label = {
                         Text(label, maxLines = 1, softWrap = false,
@@ -103,6 +97,24 @@ fun LengthFields(
         }
     }
 }
+
+/** A draft belongs to one canonical value, in one unit, since the last tape application. */
+internal data class FieldDraft(val text: String, val cm: Float?, val unit: LengthUnit, val revision: Int) : java.io.Serializable {
+    fun forField(value: Float?, displayUnit: LengthUnit, tapeRevision: Int): String? =
+        text.takeIf { cm == value && unit == displayUnit && revision == tapeRevision }
+}
+
+internal fun fieldDisplay(cm: Float?, unit: LengthUnit, tapeRevision: Int): String {
+    if (cm == null) return ""
+    if (tapeRevision == 0) return formatFieldNumber(cm, unit)
+    return java.math.BigDecimal(unit.fromCm(cm).toString()).setScale(3, java.math.RoundingMode.HALF_UP)
+        .stripTrailingZeros().toPlainString()
+}
+
+/** Display formatting is lossy. Only parse the text when it came from the keyboard. */
+internal fun validField(draft: String?, cm: Float?, unit: LengthUnit, range: ClosedFloatingPointRange<Float>?): Boolean =
+    if (draft != null) fieldLength(draft, unit, range) != null
+    else cm == null || (cm in Dimensions.MIN_CM..Dimensions.MAX_CM && (range == null || cm in range))
 
 /** What a field hands on: a usable length, within the field's own [range] when it has one. */
 fun fieldLength(text: String, unit: LengthUnit, range: ClosedFloatingPointRange<Float>?): Float? =

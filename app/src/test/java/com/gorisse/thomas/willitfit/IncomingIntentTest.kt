@@ -7,6 +7,8 @@ import com.gorisse.thomas.willitfit.data.MovingDayReminder
 import com.gorisse.thomas.willitfit.data.TrialReminder
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
+import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.checkDoor
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -29,6 +31,26 @@ class IncomingIntentTest {
         assertEquals(IncomingIntent.Listing("200 x 90 x 85 cm"), parse(Intent.ACTION_PROCESS_TEXT,
             mapOf(Intent.EXTRA_PROCESS_TEXT to StringBuilder("200 x 90 x 85 cm"), Intent.EXTRA_SUBJECT to "ignored")))
         assertEquals(IncomingIntent.Listing("Sofa"), parse(Intent.ACTION_SEND, mapOf(Intent.EXTRA_SUBJECT to "Sofa")))
+    }
+
+    @Test fun `opening sharing and selecting our link keep the door and physical clearance`() {
+        val url = SharedCheck.LINK_BASE + "#o=76.2x76.2x76.2&door=78.74x203.2&u=in"
+        val results = listOf(parse(Intent.ACTION_VIEW, url = url),
+            parse(Intent.ACTION_SEND, mapOf(Intent.EXTRA_SUBJECT to "Door", Intent.EXTRA_TEXT to url)),
+            parse(Intent.ACTION_PROCESS_TEXT, mapOf(Intent.EXTRA_PROCESS_TEXT to url)),
+            parse(Intent.ACTION_SEND, mapOf(Intent.EXTRA_TEXT to "See ($url).")))
+        for (result in results) for (unit in LengthUnit.entries) {
+            val check = (result as IncomingIntent.Check).check
+            val clearance = checkDoor(check.dims, check.door!!).marginCm
+            assertEquals(if (unit == LengthUnit.CM) 2.54f else 1f, unit.fromCm(clearance), 0.00001f)
+        }
+    }
+
+    @Test fun `iOS door card attachment opens with the pictured deficit`() {
+        val url = "https://thomasgorisse.github.io/willitfit/check/#o=80x80x80&door=75x200"
+        val check = (parse(Intent.ACTION_VIEW, url = url) as IncomingIntent.Check).check
+        assertEquals(Space.DOOR, check.space)
+        assertEquals(-5f, checkDoor(check.dims, check.door!!).marginCm, 0f)
     }
 
     @Test fun `links keep the named space in both fragment and query forms`() {

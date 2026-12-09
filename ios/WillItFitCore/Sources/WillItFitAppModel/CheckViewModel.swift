@@ -33,12 +33,15 @@ public enum MeasureField: String, CaseIterable, Sendable {
 public struct LengthInput: Equatable, Sendable {
   public private(set) var text: String
   public private(set) var cm: Float?
-  public init(cm: Float, unit: LengthUnit) {
+  public private(set) var isMeasured: Bool
+  public init(cm: Float, unit: LengthUnit, isMeasured: Bool = false) {
+    self.isMeasured = isMeasured
     self.cm = cm
     self.text = Self.display(cm, unit)
   }
   public mutating func edit(_ text: String, unit: LengthUnit) {
     self.text = text
+    isMeasured = false
     cm = parseUsableLength(text, unit)
   }
   public mutating func displayUnit(_ unit: LengthUnit) {
@@ -79,7 +82,8 @@ public struct CheckViewModel: Sendable {
   public var preset: Preset? = .sofa3
   // A shared preset keeps its shape/name but remains typed, so unit switches never round it.
   private var importedPresetId: String?
-  public var space: Space = .door
+  public private(set) var needsSpaceChoice = false
+  public var space: Space = .door { didSet { needsSpaceChoice = false } }
   public var car: BootPreset = .estate { didSet { importedBoot = nil } }
   public private(set) var importedBoot: Boot?
   public var boot: Boot { importedBoot ?? car.boot }
@@ -91,14 +95,8 @@ public struct CheckViewModel: Sendable {
   /// Android: the three-seat sofa is 87 × 37 × 33 in and the door 30 × 80 in, not 37.4 or 78.7.
   /// Centimetres keep their own typical sizes.
   public static func defaults(_ unit: LengthUnit) -> [MeasureField: Float] {
-    guard unit == .inch else {
-      return [
-        .objectWidth: 220, .objectDepth: 95, .objectHeight: 85, .doorWidth: 78, .doorHeight: 200,
-        .hallWidth: 100, .hallTurn: 100, .hallHeight: 240,
-        .liftDoorWidth: 80, .liftDoorHeight: 200, .liftWidth: 110, .liftDepth: 140, .liftHeight: 220]
-    }
-    let sofa = Preset.sofa3.dimensionsIn(.inch)
-    let door = Door.typicalInch, hall = Hall.typicalInch, lift = Lift.typicalInch
+    let sofa = Preset.sofa3.dimensionsIn(unit)
+    let door = Door.typicalFor(unit), hall = Hall.typicalFor(unit), lift = Lift.typicalFor(unit)
     return [
       .objectWidth: sofa.widthCm, .objectDepth: sofa.depthCm, .objectHeight: sofa.heightCm,
       .doorWidth: door.widthCm, .doorHeight: door.heightCm,
@@ -110,9 +108,9 @@ public struct CheckViewModel: Sendable {
     inputs[field]?.edit(text, unit: unit)
     if MeasureField.object.contains(field) { preset = nil; importedPresetId = nil }
   }
-  public mutating func setCm(_ field: MeasureField, _ cm: Float) {
-    guard usableTapeCm(cm) != nil else { return }
-    inputs[field] = LengthInput(cm: cm, unit: unit)
+  public mutating func setCm(_ field: MeasureField, _ cm: Float, measured: Bool = false) {
+    guard let rounded = usableTapeCm(cm) else { return }
+    inputs[field] = LengthInput(cm: measured ? rounded : cm, unit: unit, isMeasured: measured)
   }
   /// A catalogue item follows the unit (whole inches, as on Android); every other value is only
   /// shown in the new unit, never rounded.
@@ -136,17 +134,21 @@ public struct CheckViewModel: Sendable {
   }
   public mutating func importItem(_ item: SellerItem) {
     importedPresetId = nil; importedBoot = nil
-    preset = nil; name = item.name.isEmpty ? "Shared item" : item.name
+    preset = nil; name = item.name.isEmpty ? NSLocalizedString("Shared item", comment: "") : item.name
     setObject(item.dimensions)
     space = .door
   }
   /// The receiver keeps their display unit and the sender's canonical centimetres.
-  /// Unsupported spaces (currently Android stairs) still import the object, as an object-only link.
-  public mutating func importCheck(_ check: SharedCheck) {
-    preset = nil; importedPresetId = check.dims.presetId; importedBoot = check.boot
-    name = Preset.byId(importedPresetId)?.title ?? "Shared item"
+  /// With no supported space, keep the object until the recipient chooses what to check.
+  public mutating func importCheck(_ check: SharedCheck, bundle: Bundle = .main) {
+    preset = nil; importedPresetId = check.dims.presetId
+    if let profile = check.bootPreset, profile.boot == check.boot { car = profile }
+    else { importedBoot = check.boot }
+    let nameKey = Preset.byId(importedPresetId)?.title ?? "Shared item"
+    name = NSLocalizedString(nameKey, bundle: bundle, comment: "")
     setObject(check.dims)
     space = check.space ?? .door
+    needsSpaceChoice = check.space == nil
     if let door = check.door {
       setCm(.doorWidth, door.widthCm); setCm(.doorHeight, door.heightCm)
     }
@@ -167,7 +169,7 @@ public struct CheckViewModel: Sendable {
     return Dimensions(widthCm: w, depthCm: d, heightCm: h, source: preset == nil ? .typed : .preset, presetId: preset?.id ?? importedPresetId)
   }
   public var verdict: VerdictPresentation? {
-    guard let object, MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
+    guard !needsSpaceChoice, let object, MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
     func n(_ field: MeasureField) -> Float { inputs[field]!.cm! }
     switch space {
     case .door:
