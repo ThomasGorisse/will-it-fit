@@ -106,12 +106,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /**
- * What the AR camera does: the object at real size. The two-point tape is its own screen
- * ([MeasureScreen]): it needs walls and depth, and no object in the way.
- */
-enum class ArTool { OBJECT /*, MEASURE */ }
-
-/**
  * Screen 2, "In my room". The object lands on the floor at real size by itself — no tap — with its
  * dimensions on the floor around it. Drag slides it, twist turns it; the size is locked.
  */
@@ -134,7 +128,6 @@ fun ArScreen(
     // The size is the answer here: the marks stay on whenever the object stands (#5209).
     val state = remember { AutoPlacementState().apply { allowsScaling = false; alwaysShowsDimensions = true } }
     ARHapticFeedback(state)
-    @Suppress("UNUSED_VARIABLE") val tool = ArTool.OBJECT
     // Below a QA replay probe, if a harness provides one: ours passes everything on to it.
     val outerProbe = LocalARSessionProbe.current
     val camera = remember(outerProbe) { CameraWatch(outerProbe) }

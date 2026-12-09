@@ -38,13 +38,3 @@ fun publishSizeShortcuts(context: Context, prefs: Prefs) {
         else ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
     }.onFailure { Log.w("WillItFit", "Shortcuts not published", it) }
 }
-
-@Suppress("DEPRECATION")
-fun Intent.shortcutDimensions() = runCatching {
-    SizeShortcuts.dimensions(action) { extras?.get(it) }
-}.getOrNull()
-
-@Suppress("DEPRECATION")
-fun Intent.sizeShortcutId() = runCatching {
-    SizeShortcuts.usedId { extras?.get(it) }
-}.getOrNull()

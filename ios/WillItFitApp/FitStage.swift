@@ -92,7 +92,6 @@ struct StagePalette {
   var wall: UIColor { Ink.ui(dark ? 0x4B4743 : 0xE7E1D6) }
   var floor: UIColor { Ink.ui(dark ? 0x4A4C52 : 0xCFCBC2) }
   var skirting: UIColor { Ink.ui(dark ? 0x6E7178 : 0xF4F3EF) }
-  var ground: UIColor { Ink.ui(dark ? 0x3A3C41 : 0xC9C6BE) }
   var background: UIColor { Ink.ui(dark ? 0x1C1D20 : 0xE4E0D8) }
   /// The studio sweep under the car and the lift: one matte surface from floor to backdrop.
   var sweep: UIColor { Ink.ui(dark ? 0x34363B : 0xDDD8CE) }

@@ -7,7 +7,6 @@ enum Ink {
   static let foreground = adaptive(0x141517, 0xF2F1ED)
   static let muted = adaptive(0x55585F, 0x9FA3AB)
   // brand-wif of the hub (design/DESIGN.md), the app icon's colour: white on it 5.0:1, night ink 6.4:1.
-  static let accent = adaptive(0xC64220, 0xE5714F)
   static let action = adaptive(0xC64220, 0xE5714F)
   static let onAction = adaptive(0xFFFFFF, 0x140900)
   static let stage = Color(uiColor: UIColor { StagePalette(dark: $0.userInterfaceStyle == .dark).background })
