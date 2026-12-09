@@ -1,3 +1,4 @@
 Dans Mon logement, une entrée d'ascenseur à vérifier n'est plus affichée comme bloquée. Une marge de moins d'1 cm ou d'1 in n'est plus jamais affichée à zéro.
 Scanner une porte n'écrase plus votre couloir, un scan terminé survit à un appel ou au verrouillage, et Placer explique comment autoriser la caméra au lieu d'un écran noir.
 Les tailles d'annonce comme 1.200 × 600 × 750 mm ou un tapis de 160 × 230 × 0,5 cm sont bien lues.
+L'entrée de l'ascenseur se mesure maintenant en AR, le plan du couloir garde dans les murs un meuble qui passe, et les modèles 3D se chargent sans figer l'écran.
