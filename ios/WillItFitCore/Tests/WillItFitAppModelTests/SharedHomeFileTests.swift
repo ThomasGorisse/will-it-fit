@@ -51,6 +51,22 @@ final class SharedHomeFileTests: XCTestCase {
     XCTAssertEqual(contents.things, full + queued)
   }
 
+  func testOnlyAnAvailableContainerCanStartWithAnEmptyList() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let file = SharedHomeFile(directory: folder)
+    XCTAssertThrowsError(try file.read())
+
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    XCTAssertTrue(try file.read().things.isEmpty)
+    let url = folder.appendingPathComponent("MovingDay.plist")
+    let unreadable = Data([0xff])
+    try unreadable.write(to: url)
+    XCTAssertThrowsError(try file.read())
+    XCTAssertThrowsError(try file.update { $0.publish(.typical(), legacy: []) })
+    XCTAssertEqual(try Data(contentsOf: url), unreadable)
+  }
+
   func testConcurrentKeepsRespectNamesAndCapacity() throws {
     let file = try file()
     DispatchQueue.concurrentPerform(iterations: MyThings.max + 4) { i in

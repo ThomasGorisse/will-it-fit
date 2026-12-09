@@ -150,13 +150,17 @@ The extension and containing app share a local App Group file. The app publishes
 its measured home and display unit. Before the updated app's first launch, the
 extension uses the typical home. The app imports the previous private My things
 list on first launch and shows earlier extension keeps immediately, even when the
-merge takes the list over 30 objects. The limit applies to the next Keep. Both processes check the
-latest list inside the same file lock before writing an atomic replacement.
+merge takes the list over 30 objects. The limit applies to the next Keep. Both
+processes check the latest list inside the same file lock before writing an atomic
+replacement. If the home snapshot cannot be decoded, the app keeps the list and
+rebuilds the snapshot. If shared storage is unavailable, the extension shows a
+read-only verdict using typical measurements.
 
 The app and extension compile one catalogue for en, fr, de, es, it and pt-BR.
-The share change takes the package from 235 to 248 tests and the hosted test
-target from 280 to 295 cases. The new hosted cases exercise item providers and
-the host's migration, refresh and seller-link sheet.
+The share change takes the package from 235 to 251 tests and the hosted test
+target from 280 to 300 cases. The new hosted cases exercise item providers,
+migration after a failed write, snapshot writes during editing, list refresh
+and the seller-link sheet.
 
 ## Stairs (iOS core)
 

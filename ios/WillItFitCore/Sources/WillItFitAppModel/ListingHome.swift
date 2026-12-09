@@ -93,7 +93,12 @@ public struct SharedHomeFile: Sendable {
 
   private func load(_ url: URL) throws -> Contents {
     do { return try PropertyListDecoder().decode(Contents.self, from: Data(contentsOf: url)) }
-    catch let error as CocoaError where error.code == .fileReadNoSuchFile { return Contents() }
+    catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+      // Only a missing plist in an existing App Group represents an empty list.
+      let directory = try url.deletingLastPathComponent().resourceValues(forKeys: [.isDirectoryKey])
+      guard directory.isDirectory == true else { throw error }
+      return Contents()
+    }
   }
 
   @discardableResult public func update(_ change: (inout Contents) -> Void) throws -> Contents {
