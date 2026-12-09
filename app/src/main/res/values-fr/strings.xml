@@ -134,7 +134,6 @@
     <string name="boot_width">Largeur</string>
     <string name="boot_height">Hauteur</string>
     <string name="boot_length">Longueur</string>
-    <string name="boot_help">Ouverture à l\'intérieur des joints ; largeur entre passages de roue ; longueur au sol, sièges relevés ; hauteur à la tablette ou au toit. Tout droit, sans incliner.</string>
     <string name="boot_example">Break compact</string>
     <string name="boot_example_help">L\'exemple du break compact est utilisé tant que vous n\'avez pas saisi vos mesures.</string>
     <string name="boot_margin_spare">%1$s de marge · %2$s</string>
@@ -213,7 +212,6 @@
     <string name="lift_depth">Profondeur</string>
     <string name="lift_help">Mesurez l’ouverture et l’intérieur de la cabine. Le calcul suppose un palier dégagé et un objet porté sans l’incliner.</string>
     <string name="lift_example_help">Un ascenseur type est utilisé en attendant vos mesures</string>
-    <string name="lift_margin_over">%1$s de trop · %2$s</string>
     <string name="lift_limit_door_width">largeur de porte</string>
     <string name="lift_limit_door_height">hauteur de porte</string>
     <string name="lift_check_entry">Vérifiez l’entrée dans l’ascenseur</string>

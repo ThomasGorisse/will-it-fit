@@ -134,7 +134,6 @@
     <string name="boot_width">Largura</string>
     <string name="boot_height">Altura</string>
     <string name="boot_length">Comprimento</string>
-    <string name="boot_help">Abertura dentro das borrachas; largura entre caixas de roda; comprimento do piso com bancos levantados; altura até o tampão ou teto. Reto, sem inclinar.</string>
     <string name="boot_example">Perua compacta</string>
     <string name="boot_example_help">O exemplo da perua compacta é usado até você digitar suas medidas.</string>
     <string name="boot_margin_spare">%1$s de folga · %2$s</string>
@@ -213,7 +212,6 @@
     <string name="lift_depth">Fundo</string>
     <string name="lift_help">Meça o vão livre da porta e o espaço interno da cabine. O cálculo considera um hall livre e o objeto transportado sem inclinação.</string>
     <string name="lift_example_help">Usando um elevador típico até você informar suas medidas</string>
-    <string name="lift_margin_over">%1$s a mais · %2$s</string>
     <string name="lift_limit_door_width">largura da porta</string>
     <string name="lift_limit_door_height">altura da porta</string>
     <string name="lift_check_entry">Confira a entrada do elevador</string>

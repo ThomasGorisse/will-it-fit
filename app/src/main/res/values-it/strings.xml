@@ -134,7 +134,6 @@
     <string name="boot_width">Larghezza</string>
     <string name="boot_height">Altezza</string>
     <string name="boot_length">Lunghezza</string>
-    <string name="boot_help">Apertura dentro le guarnizioni; larghezza tra passaruota; lunghezza del fondo con sedili alzati; altezza alla cappelliera o al tetto. Dritto, senza inclinare.</string>
     <string name="boot_example">Familiare compatta</string>
     <string name="boot_example_help">Si usa l\'esempio della familiare compatta finché non inserisci le tue misure.</string>
     <string name="boot_margin_spare">%1$s di margine · %2$s</string>
@@ -213,7 +212,6 @@
     <string name="lift_depth">Profondità</string>
     <string name="lift_help">Misura la luce della porta e lo spazio interno della cabina. Il calcolo presuppone un pianerottolo libero e un oggetto trasportato senza inclinarlo.</string>
     <string name="lift_example_help">Usiamo un ascensore tipico finché non inserisci le tue misure</string>
-    <string name="lift_margin_over">%1$s di troppo · %2$s</string>
     <string name="lift_limit_door_width">larghezza porta</string>
     <string name="lift_limit_door_height">altezza porta</string>
     <string name="lift_check_entry">Verifica l’ingresso in ascensore</string>

@@ -157,7 +157,6 @@
     <string name="boot_width">Width</string>
     <string name="boot_height">Height</string>
     <string name="boot_length">Length</string>
-    <string name="boot_help">Opening inside the seals; width between wheel arches; floor length with seats up; height to shelf or roof. Straight in, without tilting.</string>
     <string name="boot_example">Estate car</string>
     <string name="boot_example_help">Using the estate car example until you enter your own measurements.</string>
     <string name="boot_margin_spare">%1$s to spare · %2$s</string>
@@ -239,7 +238,6 @@
     <string name="lift_depth">Depth</string>
     <string name="lift_help">Measure the clear opening and the inside of the cabin. The check assumes an open lobby and a level carry.</string>
     <string name="lift_example_help">Using a typical lift until you enter yours</string>
-    <string name="lift_margin_over">%1$s too big · %2$s</string>
     <string name="lift_limit_door_width">door width</string>
     <string name="lift_limit_door_height">door height</string>
     <string name="lift_check_entry">Check the lift entrance</string>
