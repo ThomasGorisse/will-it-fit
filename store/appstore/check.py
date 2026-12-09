@@ -47,6 +47,15 @@ def check():
                 url = urlparse(value)
                 if url.scheme != "https" or not url.netloc or any(c.isspace() for c in value):
                     errors.append(f"{path}: expected an HTTPS URL")
+        # App Store Connect rejects any "<" or ">" in release notes as markup (HTTP 409 on submit).
+        notes = ROOT / locale / "whats_new.txt"
+        if notes.exists():
+            value = notes.read_text(encoding="utf-8").removesuffix("\n")
+            print(f"{locale}/whats_new: {len(value)}/4000")
+            if not value.strip() or len(value) > 4000:
+                errors.append(f"{notes}: empty or exceeds 4000 characters")
+            if "<" in value or ">" in value:
+                errors.append(f"{notes}: App Store Connect refuses < and > as markup")
         name_words = set(re.findall(r"\w+", fields.get("name", "").casefold()))
         keywords = fields.get("keywords", "").split(",")
         if any(not k or any(c.isspace() for c in k) for k in keywords):
