@@ -3,6 +3,7 @@ package com.gorisse.thomas.willitfit.fit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SizeTextTest {
@@ -140,35 +141,83 @@ class SizeTextTest {
     }
 
     @Test
-    fun `a triplet with a side that cannot be a size gives nothing rather than two sides`() {
-        // Two sides out of three would leave the third one of the object before in place.
-        assertNull(cm("0,5 x 60 x 75 cm"))
-        assertNull(cm("12000 x 600 x 750 mm"))
-        assertNull(cm("Dimensions: 0 x 98 x 83 cm"))
+    fun `a side too thin or too long to be one is left out, the others stand`() {
+        assertSides(160f, 230f, null, "Tapis 160 x 230 x 0,5 cm")
+        assertSides(120f, 60f, null, "Plateau en verre : 120 × 60 × 0,5 cm")
+        assertSides(60f, 90f, null, "Miroir 600 x 900 x 4 mm")
+        assertSides(null, 60f, 75f, "0,5 x 60 x 75 cm")
+        assertSides(null, 60f, 75f, "12000 x 600 x 750 mm")
+    }
+
+    @Test
+    fun `a side that cannot be read gives nothing rather than two sides beside an old one`() {
+        assertNull(cm("1/0 x 60 x 75 cm"))
+        assertNull(cm("0/0 x 60 x 75 cm"))
+        // Neither 12 mm nor 12 m: the mark gives no size either way.
+        assertNull(cm("12.000 x 600 x 750 mm"))
     }
 
     // --- Long texts --------------------------------------------------------------------------
 
-    @Test(timeout = 5_000)
-    fun `a very long run of numbers is read once, not from each of its numbers`() {
-        assertSides(223f, 98f, 83f, "Dimensions : 223 x 98 x 83 cm\n" + "12 x ".repeat(70_000))
-        assertNull(cm("12 x ".repeat(70_000) + "12"))
-        assertNull(cm("3'6\" ".repeat(40_000)))
+    /** The fastest of a few readings: the JIT and the collector are not what is measured. */
+    private fun fastestNanos(text: String): Long = (1..5).minOf {
+        val start = System.nanoTime()
+        sizesFromText(text, LengthUnit.CM)
+        System.nanoTime() - start
     }
 
     @Test
-    fun `four numbers in a run are not a triplet, whichever three`() {
-        assertNull(cm("120 x 60 x 75 x 40 cm"))
-        // The last three are not width, depth and height: only the side named on its own is read.
+    fun `four times the text takes four times as long to read, not sixteen`() {
+        // Each of these was read again from each of its numbers, or shifted the rest of the list.
+        for (piece in listOf("12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ")) {
+            val long = piece.repeat(MAX_SIZE_TEXT_LENGTH / piece.length) // whole, nothing cut off
+            val short = piece.repeat(MAX_SIZE_TEXT_LENGTH / piece.length / 4)
+            fastestNanos(short)
+            val shortNanos = fastestNanos(short)
+            val longNanos = fastestNanos(long)
+            assertTrue(
+                "$piece: $shortNanos ns for a quarter, $longNanos ns for the whole",
+                longNanos <= 8 * shortNanos + 50_000_000,
+            )
+        }
+    }
+
+    @Test
+    fun `four sizes with a side each are not a triplet made of the last three`() {
+        // Only the side named on its own is read.
         assertSides(null, 40f, null, "L 120 x l 60 x H 75 x P 40 cm")
     }
 
     @Test
-    fun `only the beginning of a very long text is read`() {
-        val page = "Lorem ipsum dolor sit amet. ".repeat(200) // 5,600 characters: a long description
-        assertSides(223f, 98f, 83f, page + "Dimensions : 223 x 98 x 83 cm")
-        assertSides(223f, 98f, 83f, "Dimensions : 223 x 98 x 83 cm " + page.repeat(10))
-        assertNull(cm(page.repeat(10) + "Dimensions : 223 x 98 x 83 cm"))
+    fun `four plain numbers in a run give nothing, as before`() {
+        assertNull(cm("120 x 60 x 75 x 40 cm"))
+    }
+
+    @Test
+    fun `a count before the sizes is not one of them`() {
+        assertSides(45f, 52f, 90f, "Stühle 4 x B 45 x T 52 x H 90 cm")
+        assertSides(45f, 52f, 90f, "4 x H 90 x B 45 x T 52 cm")
+        assertSides(45f, 52f, 90f, "2 Stück, 2 x 45B x 52T x 90H cm")
+    }
+
+    @Test
+    fun `a whole page selected still gives its sizes`() {
+        val page = "Lorem ipsum dolor sit amet.\n".repeat(5_000) // 140,000 characters
+        assertSides(223f, 98f, 83f, page + "Dimensions du produit : 223 x 98 x 83 cm")
+        assertSides(223f, 98f, 83f, "Dimensions du produit : 223 x 98 x 83 cm\n" + page + page)
+    }
+
+    @Test
+    fun `where the reading stops, a run is left out, never read short`() {
+        val lines = "Lorem ipsum dolor sit amet.\n".repeat(7_000) // 196,000 characters
+        fun upTo98(before: String) = before + "a".repeat(MAX_SIZE_TEXT_LENGTH - before.length - "223 x 98".length - 1) + " "
+        // The limit falls right after "98": the line is left out whole, not read as 223 x 98.
+        assertNull(cm(upTo98(lines) + "223 x 98 x 83 cm"))
+        // Without a line break, the run the limit falls in is not read either.
+        val flat = "lorem ".repeat(30_000)
+        assertNull(cm(upTo98(flat) + "223 x 98 x 83 cm"))
+        assertNull(cm(upTo98(flat) + "223 x 98  x 83 cm"))
+        assertNull(cm(upTo98(flat) + " 223 x 98 x 83 cm"))
     }
 
     // --- Digits of other scripts -------------------------------------------------------------

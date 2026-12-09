@@ -28,11 +28,12 @@ data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Flo
  * - Otherwise named sides: "Hauteur : 83 cm", "H 83", "83 cm high", "83 cm de haut".
  * - A run of two numbers ("160 x 200", a bed) is width × depth, unless named.
  *
- * Only the first [MAX_SIZE_TEXT_LENGTH] characters are read: a whole page selected by mistake
- * costs no more than a long description.
+ * A side outside [Dimensions.MIN_CM]..[Dimensions.MAX_CM] is left out and the others stand: a
+ * rug is "160 x 230 x 0,5 cm". A side of a run of three that cannot be read at all gives nothing:
+ * the two others would sit beside a third left from the object before.
  *
- * Null when no side between [Dimensions.MIN_CM] and [Dimensions.MAX_CM] is found, and when one
- * side of a run of three is not: two sides would sit beside a third left from the object before.
+ * A whole page is read, up to [MAX_SIZE_TEXT_LENGTH] characters, in a time that grows with its
+ * length and no faster. Null when no side is found.
  */
 fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
     val tokens = tokenize(bounded(text)) ?: return null
@@ -48,9 +49,14 @@ fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
 
     val three = chains.firstOrNull { it.size == 3 }
     if (three != null) {
-        val read = assign(three, order).map { (role, item) -> role to item.cm(three, defaultUnit) }
-        if (read.size < 3 || read.any { (_, cm) -> !(cm in Dimensions.MIN_CM..Dimensions.MAX_CM) }) return null
-        read.forEach { (role, cm) -> put(role, cm) }
+        for ((role, item) in assign(three, order)) {
+            val cm = item.cm(three, defaultUnit)
+            // Not a number ("1/0"), or a mark that gives no size as a decimal one or as thousands.
+            val unreadable = !cm.isFinite() ||
+                (item.num.thousands != null && cm !in Dimensions.MIN_CM..Dimensions.MAX_CM)
+            if (unreadable) return null
+            put(role, cm)
+        }
     } else {
         named(tokens).forEach { (role, m) -> put(role, m.cm(defaultUnit)) }
         chains.firstOrNull { it.size == 2 }?.let { two ->
@@ -63,15 +69,21 @@ fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
 
 // ---------------------------------------------------------------------------------------------
 
-/** How much of a text is read, in UTF-16 units as on iOS: several screens of a listing. */
-const val MAX_SIZE_TEXT_LENGTH = 20_000
+/** How much of a text is read, in UTF-16 units as on iOS: a whole product page and more. */
+const val MAX_SIZE_TEXT_LENGTH = 200_000
 
-/** The part of [text] that is read, cut at a space so that no number is cut in two. */
+/**
+ * The part of [text] that is read: whole lines, so that no run of sizes is cut in two. A text
+ * that long without a line break is cut at a space, and whatever run the cut falls in is left
+ * dangling on a "x": it is not read, rather than read short.
+ */
 private fun bounded(text: String): String {
     if (text.length <= MAX_SIZE_TEXT_LENGTH) return text
     val head = text.substring(0, MAX_SIZE_TEXT_LENGTH)
-    val cut = head.lastIndexOfAny(charArrayOf(' ', '\n'))
-    return if (cut > 0) head.substring(0, cut) else head
+    val line = head.lastIndexOf('\n')
+    if (line > 0) return head.substring(0, line)
+    val space = head.lastIndexOf(' ')
+    return (if (space > 0) head.substring(0, space) else head) + " x"
 }
 
 /** Which side a word names. LENGTH is the long side of a listing: width, or depth beside WIDTH. */
@@ -198,23 +210,27 @@ private fun tokenize(text: String): List<Token>? {
         }
     }
     // Collapse feet and inches before either chains or named sides can start at the inch part.
+    // Into a new list, read once: taking tokens out of the middle of a list costs its length each time.
+    val folded = ArrayList<Token>(out.size)
     var k = 0
-    while (k + 2 < out.size) {
+    while (k < out.size) {
         val feet = out[k] as? Token.Num
-        if (feet != null && out[k + 1] == Token.Per(30.48f)) {
+        if (feet != null && out.getOrNull(k + 1) == Token.Per(30.48f)) {
             var next = k + 2
             while (out.getOrNull(next) == Token.Other) next++
             val inches = out.getOrNull(next) as? Token.Num
             if (inches != null) {
                 if (next != k + 2 || !inches.value.isFinite() ||
                     out.getOrNull(next + 1) != Token.Per(LengthUnit.CM_PER_INCH)) return null
-                out[k] = Token.Num(feet.value * 12f + inches.value)
-                out.subList(k + 1, k + 3).clear()
+                folded += Token.Num(feet.value * 12f + inches.value)
+                k += 3 // the feet, their mark and the inches; the inch mark stays as the unit
+                continue
             }
         }
+        folded += out[k]
         k++
     }
-    return out
+    return folded
 }
 
 private val METRES_CM = Regex("m(\\d{1,2})(?![\\d.,])")
@@ -294,28 +310,43 @@ private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
 /**
  * Numbers joined by "x": "223 x 98 x 83 cm", "W 87 x D 37 x H 33 in", "98P x 223L x 83H".
  *
- * Each run is read once, however long. A run that is not taken is tried again only without the
- * side letter in front of it, which may be the end of a written order ("H x B x T: 83 x …"):
- * never from each of its numbers, so four numbers are not a triplet and the time stays linear.
+ * A run is never read again from each of its numbers: four numbers are not a triplet, and the
+ * time stays linear however long the run. A run that is not taken is read once more, either
+ * - without the side letter in front of it, which may be the end of a written order
+ *   ("H x B x T: 83 x …"), or
+ * - from its first size with a side on it, when all before are plain numbers: a count, as in
+ *   "4 x B 45 x T 52 x H 90 cm".
  */
 private fun chains(tokens: List<Token>): List<List<Item>> {
     val found = mutableListOf<List<Item>>()
     var i = 0
+    var stripped = -1 // where a run is read again without its leading side letter
+    var resumed = -1 // where a run is read again from its first size with a side on it
     while (i < tokens.size) {
         val chain = mutableListOf<Item>()
+        val starts = mutableListOf<Int>()
         var j = i
         while (true) {
             val (item, next) = item(tokens, j) ?: break
             chain += item
+            starts += j
             if (next < tokens.size && tokens[next] == Token.Times) j = next + 1 else { j = next; break }
         }
         // Bare numbers with nothing to say they are sizes ("2 x 3-seat") are not taken.
         val bare = chain.all { it.cmPer == null && it.role == null } && chain.any { it.value < 10f }
         // A dangling separator belongs to a broken chain; do not salvage its tail as W × D.
-        val complete = tokens.getOrNull(i - 1) != Token.Times && tokens.getOrNull(j - 1) != Token.Times
+        val complete = (i == resumed || tokens.getOrNull(i - 1) != Token.Times) && tokens.getOrNull(j - 1) != Token.Times
         val taken = chain.size in 2..3 && !bare && complete
         if (taken) found += chain
-        i = if (taken || (chain.size >= 2 && tokens[i] !is Token.Label)) j else i + 1
+        val sided = chain.indexOfFirst { it.role != null }
+        i = when {
+            taken -> j
+            chain.size < 2 -> i + 1
+            i == resumed || i == stripped -> j
+            tokens[i] is Token.Label -> (i + 1).also { stripped = it }
+            sided > 0 && chain.subList(0, sided).all { it.cmPer == null } -> starts[sided].also { resumed = it }
+            else -> j
+        }
     }
     return found
 }

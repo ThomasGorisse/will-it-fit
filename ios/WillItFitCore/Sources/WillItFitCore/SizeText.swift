@@ -116,18 +116,26 @@ extension TextSizes {
       heightCm: heightCm ?? dims.heightCm)
   }
 }
-/// How much of a text is read, in UTF-16 units as on Android: several screens of a listing.
-public let maxSizeTextLength = 20_000
+/// How much of a text is read, in UTF-16 units as on Android: a whole product page and more.
+public let maxSizeTextLength = 200_000
 
-/// The part of `text` that is read, cut at a space so that no number is cut in two.
+/// The part of `text` that is read: whole lines, so that no run of sizes is cut in two. A text
+/// that long without a line break is cut at a space, and whatever run the cut falls in is left
+/// dangling on a "x": it is not read, rather than read short.
 private func bounded(_ text: String) -> String {
   guard text.utf16.count > maxSizeTextLength else { return text }
   var head = Array(text.utf16.prefix(maxSizeTextLength))
-  if let cut = head.lastIndex(where: { $0 == 0x20 || $0 == 0x0A }), cut > 0 {
-    head.removeSubrange(cut...)
+  if let line = head.lastIndex(of: 0x0A), line > 0 {
+    head.removeSubrange(line...)
+  } else {
+    if let space = head.lastIndex(of: 0x20), space > 0 { head.removeSubrange(space...) }
+    head.append(contentsOf: " x".utf16)
   }
   return String(decoding: head, as: UTF16.self)
 }
+/// A side outside `Dimensions.minCm...maxCm` is left out and the others stand: a rug is
+/// "160 x 230 x 0,5 cm". A side of a run of three that cannot be read at all gives nothing: the
+/// two others would sit beside a third left from the object before.
 public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSizes? {
   guard let tokens = tokenize(bounded(text)) else { return nil }
   let runs = chains(tokens)
@@ -137,11 +145,12 @@ public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSize
     if validLengths([cm]) && sides[role.rawValue] == nil { sides[role.rawValue] = cm }
   }
   if let three = runs.first(where: { $0.count == 3 }) {
-    // One side of a run of three that cannot be a size: nothing is taken, rather than two sides
-    // beside a third left from the object before.
-    let read = assign(three, order).map { ($0.0, $0.1.cm(three, defaultUnit)) }
-    guard read.count == 3, validLengths(read.map(\.1)) else { return nil }
-    for (role, cm) in read { put(role, cm) }
+    for (role, item) in assign(three, order) {
+      let cm = item.cm(three, defaultUnit)
+      // Not a number ("1/0"), or a mark that gives no size as a decimal one or as thousands.
+      if !cm.isFinite || (item.thousands != nil && !validLengths([cm])) { return nil }
+      put(role, cm)
+    }
   } else {
     for (role, measure) in named(tokens) {
       put(role, inCm(measure.value, measure.thousands, measure.cmPer ?? defaultUnit.toCm(1)))
@@ -270,22 +279,27 @@ private func tokenize(_ text: String) -> [Token]? {
       i += 1
     }
   }
-  // Fold a compound before either chains or named sides can start at the inch part.
+  // Fold a compound before either chains or named sides can start at the inch part. Into a new
+  // array, read once: taking tokens out of the middle of an array costs its length each time.
+  var folded: [Token] = []
+  folded.reserveCapacity(out.count)
   var k = 0
-  while k + 2 < out.count {
-    if case .num(let feet, _) = out[k], out[k + 1] == .per(30.48) {
+  while k < out.count {
+    if case .num(let feet, _) = out[k], token(out, k + 1) == .per(30.48) {
       var next = k + 2
       while token(out, next) == .other { next += 1 }
       if case .num(let inches, _)? = token(out, next) {
         guard next == k + 2, inches.isFinite, token(out, next + 1) == .per(LengthUnit.cmPerInch)
         else { return nil }
-        out[k] = .num(feet * 12 + inches, nil)
-        out.removeSubrange((k + 1)...(k + 2))
+        folded.append(.num(feet * 12 + inches, nil))
+        k += 3  // the feet, their mark and the inches; the inch mark stays as the unit
+        continue
       }
     }
+    folded.append(out[k])
     k += 1
   }
-  return out
+  return folded
 }
 private func word(_ w: String, _ followedByDigit: Bool, _ out: inout [Token]) {
   if followedByDigit && w.count > 1 && w.hasSuffix("x") {
@@ -358,11 +372,15 @@ private func item(_ tokens: [Token], _ start: Int) -> (Item, Int)? {
 private func chains(_ tokens: [Token]) -> [[Item]] {
   var found: [[Item]] = []
   var i = 0
+  var stripped = -1  // where a run is read again without its leading side letter
+  var resumed = -1  // where a run is read again from its first size with a side on it
   while i < tokens.count {
     var chain: [Item] = []
+    var starts: [Int] = []
     var j = i
     while let (m, next) = item(tokens, j) {
       chain.append(m)
+      starts.append(j)
       if token(tokens, next) == .times {
         j = next + 1
       } else {
@@ -372,16 +390,33 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
     }
     let bare =
       chain.allSatisfy { $0.cmPer == nil && $0.role == nil } && chain.contains { $0.value < 10 }
-    let complete = token(tokens, i - 1) != .times && token(tokens, j - 1) != .times
-    // Each run is read once, however long. A run that is not taken is tried again only without
-    // the side letter in front of it, which may be the end of a written order ("H x B x T: 83 x
-    // …"): never from each of its numbers, so four numbers are not a triplet and the time stays
-    // linear.
+    let complete =
+      (i == resumed || token(tokens, i - 1) != .times) && token(tokens, j - 1) != .times
+    // A run is never read again from each of its numbers: four numbers are not a triplet, and
+    // the time stays linear however long the run. A run that is not taken is read once more,
+    // either without the side letter in front of it, which may be the end of a written order
+    // ("H x B x T: 83 x …"), or from its first size with a side on it, when all before are plain
+    // numbers: a count, as in "4 x B 45 x T 52 x H 90 cm".
     let taken = (2...3).contains(chain.count) && !bare && complete
     if taken { found.append(chain) }
     var startsWithLabel = false
     if case .label = tokens[i] { startsWithLabel = true }
-    i = taken || (chain.count >= 2 && !startsWithLabel) ? j : i + 1
+    let sided = chain.firstIndex { $0.role != nil } ?? 0
+    if taken {
+      i = j
+    } else if chain.count < 2 {
+      i += 1
+    } else if i == resumed || i == stripped {
+      i = j
+    } else if startsWithLabel {
+      i += 1
+      stripped = i
+    } else if sided > 0 && chain[..<sided].allSatisfy({ $0.cmPer == nil }) {
+      i = starts[sided]
+      resumed = i
+    } else {
+      i = j
+    }
   }
   return found
 }
