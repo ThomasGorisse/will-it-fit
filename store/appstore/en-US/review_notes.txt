@@ -1,4 +1,4 @@
-No login, account or demo credentials are needed. All features are free. The Move & Buy Pass is disabled; there are no purchases or subscriptions to configure or test in this release.
+No login, account or demo credentials are needed. All features are free. There are no in-app purchases or subscriptions.
 
 The app checks rectangular object sizes against a door, car boot, L-shaped hallway or lift. All calculations, bundled 3D models and camera processing run on the device. The app makes no network calls and collects no data. Privacy/terms links open an external browser; the system share sheet sends content only to a destination chosen by the user.
 
