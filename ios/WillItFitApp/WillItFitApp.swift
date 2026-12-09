@@ -89,7 +89,9 @@ import WillItFitAppModel
       return
     }
     beginSharedCheck(space: nil)
-    check.importItem(item); linkError = nil; path = [.check]
+    check.importItem(item)
+    check.name = item.listingTitle
+    linkError = nil; path = [.check]
     listing = item
   }
   private func beginSharedCheck(space: Space?) {

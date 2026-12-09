@@ -127,8 +127,8 @@ the entry count. Blocked stairs are reported after the door and before the lift 
 hallway. Tight stairs affect ordering, and the checklist includes the measured
 flight’s signed margin in the selected unit. Door and hallway defaults are labeled
 typical until edited. An explicitly selected car profile appears as an estimate
-in the verdict and checklist. The car is a separate trip. UserDefaults stores objects and valid
-space dimensions on this device. HomeStoreTests exercises restoration, edits,
+in the verdict and checklist. The car is a separate trip. UserDefaults stores the valid space dimensions on this device.
+The shared App Group file holds the current My things list. HomeStoreTests exercises restoration, edits,
 rename/delete and keeping conflicting names through the app state.
 
 Debug capture routes: `-demo myhome-empty`, `-demo myhome`, and

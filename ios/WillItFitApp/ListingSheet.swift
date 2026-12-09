@@ -44,7 +44,7 @@ struct ListingSheet: View {
   var see: ((Space) -> Void)?
 
   var body: some View {
-    let title = item.name.isEmpty ? String(localized: "Your size") : item.name
+    let title = item.listingTitle
     let verdict = home.verdict(for: item.dimensions)
     let kept = MyThings.contains(things, name: title, dims: item.dimensions)
     Page {

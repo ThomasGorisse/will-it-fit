@@ -16,6 +16,19 @@ final class ShareExtensionTests: XCTestCase {
     XCTAssertEqual(parts, ["Chair", "40 x 50 x 60 cm", "https://example.com/42"])
     XCTAssertEqual(SharedListing.read(parts, unit: .cm, current: Preset.sofa3.dimensions),
       .item(SellerItem(dimensions: Dimensions(widthCm: 40, depthCm: 50, heightCm: 60), name: "Chair")))
+
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try "80 x 70 x 60 cm".write(to: file, atomically: true, encoding: .utf8)
+    defer { try? FileManager.default.removeItem(at: file) }
+    let attachment = NSItemProvider()
+    attachment.registerFileRepresentation(forTypeIdentifier: UTType.utf8PlainText.identifier,
+      fileOptions: [], visibility: .all) { completion in
+      completion(file, false, nil)
+      return nil
+    }
+    item.attachments = [attachment]
+    let fileParts = await ShareInput.parts(from: [item])
+    XCTAssertEqual(fileParts, ["Chair", "80 x 70 x 60 cm"])
   }
 
   @MainActor func testHostMigratesHomeAndSeesExtensionKeepsOnResume() throws {
@@ -44,6 +57,8 @@ final class ShareExtensionTests: XCTestCase {
     app.receive(link)
     XCTAssertEqual(app.listing, SellerItem(dimensions: dims, name: "Box"))
     XCTAssertEqual(app.home.listingHome(for: app.check).verdict(for: dims).worst, .door)
+    app.receive(try XCTUnwrap(SellerItem(dimensions: dims, name: "").url))
+    XCTAssertEqual(app.check.name, app.listing?.listingTitle)
     app.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=80x80x80&door=90x210")))
     XCTAssertNil(app.listing)
     XCTAssertEqual(try file.read().home?.home.door.widthCm, 75)

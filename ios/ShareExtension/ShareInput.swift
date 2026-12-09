@@ -23,8 +23,12 @@ enum ShareInput {
         // need not vend its parent plain-text identifier.
         for type in [UTType.plainText, .url] where remaining > 0 {
           for id in provider.registeredTypeIdentifiers where accepts(id, as: type) {
-            guard let value = try? await provider.loadItem(forTypeIdentifier: id, options: nil),
-                  let text = string(from: value, identifier: id, budget: remaining) else { continue }
+            let value = try? await provider.loadItem(forTypeIdentifier: id, options: nil)
+            var text = value.flatMap { string(from: $0, identifier: id, budget: remaining) }
+            if text == nil, type == .plainText {
+              text = await fileText(from: provider, identifier: id, budget: remaining)
+            }
+            guard let text, !text.isEmpty else { continue }
             if type == .url, !["https", "http"].contains(URL(string: text)?.scheme?.lowercased()) { continue }
             append(text)
             break
@@ -39,6 +43,22 @@ enum ShareInput {
     if type == .plainText, [UTType.text, .utf8PlainText, .utf16PlainText, .utf16ExternalPlainText]
         .contains(where: { $0.identifier == id }) { return true }
     return id == type.identifier || (id != UTType.fileURL.identifier && UTType(id)?.conforms(to: type) == true)
+  }
+
+  // Some hosts register a temporary file as their plain-text representation. Read only the
+  // provider's coordinated copy, while its callback still owns it, up to the parser's budget.
+  private static func fileText(from provider: NSItemProvider, identifier: String, budget: Int) async -> String? {
+    await withCheckedContinuation { continuation in
+      provider.loadFileRepresentation(forTypeIdentifier: identifier) { url, _ in
+        guard let url, url.isFileURL, let handle = try? FileHandle(forReadingFrom: url) else {
+          continuation.resume(returning: nil)
+          return
+        }
+        defer { try? handle.close() }
+        let data = try? handle.read(upToCount: 4 * budget)
+        continuation.resume(returning: data.flatMap { string(from: $0 as NSData, identifier: identifier, budget: budget) })
+      }
+    }
   }
 
   private static func string(from value: NSSecureCoding, identifier: String, budget: Int) -> String? {
