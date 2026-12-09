@@ -1,4 +1,4 @@
-Aucun compte, identifiant ni accès de démonstration requis. Toutes les fonctions sont gratuites. Le Move & Buy Pass est désactivé : aucun achat ni abonnement à configurer ou à tester dans cette version.
+Aucun compte, identifiant ni accès de démonstration requis. Toutes les fonctions sont gratuites. L’app n’a ni achat intégré ni abonnement.
 
 L’app compare les cotes d’un objet rectangulaire à une porte, un coffre, un couloir en L ou un ascenseur. Calculs, modèles 3D intégrés et traitement caméra restent sur l’appareil. L’app ne fait aucun appel réseau et ne collecte aucune donnée. Les liens de confidentialité et de conditions ouvrent un navigateur externe. La feuille de partage système envoie uniquement le contenu choisi vers la destination choisie par l’utilisateur.
 
