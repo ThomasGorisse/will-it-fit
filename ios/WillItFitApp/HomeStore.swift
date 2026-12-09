@@ -18,6 +18,15 @@ import WillItFitAppModel
   }
   func restore(_ check: inout CheckViewModel) {
     for (key, cm) in sizes { if let field = MeasureField(rawValue: key) { check.setCm(field, cm) } }
+    let raw = defaults.dictionary(forKey: "homeStairs") ?? [:]
+    func length(_ key: String) -> Float? {
+      guard let cm = raw[key] as? Float else { return nil }
+      // NaN compares unequal to itself and would make an unrelated edit rewrite this record.
+      return cm.isFinite ? cm : 0
+    }
+    check.restoreStairs(StairMeasurements(widthCm: length("width"), headroomCm: length("headroom"),
+      riseCm: length("rise"), goingCm: length("going"), turn: raw["turn"] as? Bool ?? false))
+    if defaults.bool(forKey: "stairsSelected") { check.space = .stairs }
     if let car { check.car = car }
   }
   static func editedSpaces(old: CheckViewModel, new: CheckViewModel) -> [Space] {
@@ -29,6 +38,17 @@ import WillItFitAppModel
     }
   }
   func capture(old: CheckViewModel, new: CheckViewModel) {
+    if old.space != new.space {
+      defaults.set(new.space == .stairs, forKey: "stairsSelected")
+    }
+    if old.stairMeasurements != new.stairMeasurements {
+      let saved = new.restoredStairs
+      if saved.measured {
+        let flight = saved.stairs
+        defaults.set(["width": flight.widthCm, "headroom": flight.headroomCm, "rise": flight.riseCm,
+          "going": flight.goingCm, "turn": flight.turn] as [String: Any], forKey: "homeStairs")
+      }
+    }
     for space in Self.editedSpaces(old: old, new: new) {
       measured.insert(space)
       for field in MeasureField.space(space) { sizes[field.rawValue] = new.inputs[field]?.cm }

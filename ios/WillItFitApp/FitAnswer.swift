@@ -9,6 +9,7 @@ struct FitAnswer {
   let detail: String
   let stage: StageContent?
   let hall: (Dimensions, Hall, HallVerdict)?
+  var stairsCheck: SharedCheck? = nil
 }
 
 extension VerdictTone {
@@ -58,6 +59,22 @@ extension CheckViewModel {
       let margin = v.fits ? String(localized: "\(len(v.marginCm)) to spare") : String(localized: "\(len(v.marginCm)) too big")
       return FitAnswer(tone: t, headline: headline, detail: "\(margin) · \(v.carry.phrase)",
         stage: .door(object, door, v, miss: !isExample && !v.fits), hall: nil)
+    case .stairs:
+      guard let v = stairsVerdict else { return nil }
+      let headline = !v.fits ? String(localized: "No, it won't go up the stairs")
+        : v.isTight ? String(localized: "Yes, but the stairs are tight") : String(localized: "Yes, it goes up the stairs")
+      let margin: String
+      if v.fits { margin = String(localized: "\(len(v.marginCm)) to spare") }
+      else {
+        switch v.limit {
+        case .width: margin = String(localized: "\(len(v.marginCm)) too wide for the stairs")
+        case .headroom: margin = String(localized: "\(len(v.marginCm)) too tall for the stair ceiling")
+        case .turn: margin = String(localized: "\(len(v.marginCm)) too long for the landing turn")
+        }
+      }
+      let how = v.carry == .upright ? String(localized: "upright, facing ahead") : v.carry.phrase
+      return FitAnswer(tone: tone(v.fits, v.marginCm), headline: headline, detail: "\(margin) · \(how)",
+        stage: nil, hall: nil, stairsCheck: SharedCheck(dims: object, space: .stairs, stairs: restoredStairs.stairs, unit: unit))
     case .hall:
       guard let w = cm(.hallWidth), let turn = cm(.hallTurn), let ceiling = cm(.hallHeight) else { return nil }
       let hall = Hall(widthCm: w, turnWidthCm: turn, ceilingCm: ceiling)

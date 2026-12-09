@@ -99,8 +99,10 @@ struct LengthRow: View {
         Text(state.check.unit.symbol).foregroundStyle(Ink.muted).frame(width: 26, alignment: .trailing)
       }
       if state.check.inputs[field]?.cm == nil {
-        Text("Use a dimension equivalent to 1–1000 cm.")
-          .font(.caption).foregroundStyle(Ink.verdict(.fails))
+        Group {
+          if let range = field.stepRangeText(in: state.check.unit) { Text(verbatim: range) }
+          else { Text("Use a dimension equivalent to 1–1000 cm.") }
+        }.font(.caption).foregroundStyle(Ink.verdict(.fails))
       }
       Divider()
     }
@@ -131,7 +133,7 @@ struct FeatureGate<Content: View>: View {
   }
 }
 
-/// Android's fit screen: the 3D stage on top, the sheet below with the four spaces, the object,
+/// Android's fit screen: the 3D stage on top, the sheet below with the spaces, the object,
 /// the answer and the sizes of the space.
 struct CheckView: View {
   @Environment(AppState.self) private var state
@@ -139,7 +141,7 @@ struct CheckView: View {
   @StateObject private var stage = StageHandle()
   @State private var share: ShareImage?
   @State private var sharing = false
-  private static let order: [Space] = [.door, .boot, .hall, .lift]
+  private static let order = Space.allCases
   var body: some View {
     Group {
       if state.check.needsSpaceChoice {
@@ -164,20 +166,22 @@ struct CheckView: View {
       let answer = state.check.answer(isExample: state.exampleTitle != nil)
       let stageHeight = max(260, geo.size.height * 0.42)
       VStack(spacing: 0) {
-        Group {
-          if let hall = answer?.hall {
-            HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name, isExample: state.exampleTitle != nil)
-              .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.horizontal, 16)
-          } else if let content = answer?.stage {
-            FitStage(content: content, handle: stage)
-          } else {
-            ZStack {
-              Ink.stage
-              Text("Enter valid sizes to see it in 3D.").foregroundStyle(Ink.muted)
+        if state.check.space != .stairs {
+          Group {
+            if let hall = answer?.hall {
+              HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name, isExample: state.exampleTitle != nil)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.horizontal, 16)
+            } else if let content = answer?.stage {
+              FitStage(content: content, handle: stage)
+            } else {
+              ZStack {
+                Ink.stage
+                Text("Enter valid sizes to see it in 3D.").foregroundStyle(Ink.muted)
+              }
             }
           }
+          .frame(height: stageHeight).frame(maxWidth: .infinity).background(Ink.stage)
         }
-        .frame(height: stageHeight).frame(maxWidth: .infinity).background(Ink.stage)
         FeatureGate(feature: state.check.space.passFeature) {
           sheet(answer)
         }
@@ -209,12 +213,20 @@ struct CheckView: View {
     #endif
   }
 
+  private var spacePicker: some View {
+    Picker("Space", selection: Binding(get: { state.check.space }, set: { state.check.space = $0 })) {
+      ForEach(Self.order, id: \.self) { Text($0.label).tag($0) }
+    }.pickerStyle(.segmented).accessibilityIdentifier("space")
+  }
+
   @ViewBuilder private func sheet(_ answer: FitAnswer?) -> some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 22) {
-        Picker("Space", selection: Binding(get: { state.check.space }, set: { state.check.space = $0 })) {
-          ForEach(Self.order, id: \.self) { Text($0.label).tag($0) }
-        }.pickerStyle(.segmented).accessibilityIdentifier("space")
+        ViewThatFits(in: .horizontal) {
+          spacePicker
+          ScrollView(.horizontal) { spacePicker.fixedSize() }
+            .defaultScrollAnchor(state.check.space == .stairs ? .trailing : .leading)
+        }
         if let object = state.check.object {
           VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: "\(state.check.name) · \(formatDimensions(object, state.check.unit))")
@@ -223,6 +235,7 @@ struct CheckView: View {
           }
         }
         if let answer { AnswerView(answer: answer, exampleTitle: state.exampleTitle) }
+        else if state.check.space == .stairs { Text("Enter the stairs sizes").foregroundStyle(Ink.muted) }
         else { Text("Complete valid sizes to see the answer.").foregroundStyle(Ink.muted) }
         if state.check.space == .door && state.check.object?.shape == .sofa {
           Text("This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.").font(.footnote).foregroundStyle(Ink.muted)
@@ -231,6 +244,11 @@ struct CheckView: View {
         else {
           VStack(spacing: 14) {
             ForEach(MeasureField.space(state.check.space), id: \.self) { LengthRow(field: $0) }
+          }
+          if state.check.space == .stairs {
+            Toggle("Turns on a landing", isOn: Binding(get: { state.check.restoredStairs.stairs.turn },
+              set: { state.check.setStairsTurn($0) }))
+              .accessibilityIdentifier("stairsTurn")
           }
           UnitPicker()
         }
@@ -265,6 +283,7 @@ struct CheckView: View {
     case .door: return String(localized: "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles.")
     case .hall: return String(localized: "Wall to wall at the narrowest point. Turning through a door? Enter its width as Width after turn. Carried level, without tilting.")
     case .lift: return String(localized: "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway.")
+    case .stairs: return String(localized: "Straight flights and quarter landings. Spiral stairs aren't covered.")
     case .boot: return String(localized: "Check your model year, trim and the narrowest point of the opening.")
     }
   }
@@ -273,6 +292,7 @@ struct CheckView: View {
     switch state.check.space {
     case .door: return String(localized: "Measure the door with AR")
     case .lift: return String(localized: "Measure the lift with AR")
+    case .stairs: return String(localized: "Measure the stairs")
     case .hall, .boot: return String(localized: "Measure the hallway with AR")
     }
   }

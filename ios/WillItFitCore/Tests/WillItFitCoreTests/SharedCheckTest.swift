@@ -26,7 +26,7 @@ final class SharedCheckTest: XCTestCase {
       ("o=220x95x85&door=80", SharedCheck(dims: D(220, 95, 85, .typed, "sofa3"))),
       ("o=1x2x3&o=4x5x6&door=80x204", SharedCheck(dims: D(4, 5, 6), space: .door, door: O(80, 204))),
       ("utm_source=share&o=60%78%36%30x85&door=80x204", SharedCheck(dims: washer, space: .door, door: O(80, 204))),
-      ("o=60x60x85&stairs=80x200x18x25x0", SharedCheck(dims: washer)),
+      ("o=60x60x85&stairs=80x200x18x25x0", SharedCheck(dims: washer, space: .stairs, stairs: .typical)),
     ]
     for (query, expected) in cases {
       for path in ["/willitfit/check", "/willitfit/check/"] {

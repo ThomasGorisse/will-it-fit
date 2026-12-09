@@ -129,6 +129,7 @@ final class AppModelTests: XCTestCase {
       case .door: expected = checkDoor(object, .typical).marginCm
       case .hall: expected = checkHall(object, .typical).marginCm
       case .lift: expected = checkLift(object, .typical).marginCm
+      case .stairs: expected = checkStairs(object, .typical).marginCm
       case .boot: expected = checkCarBoot(object, BootPreset.estate.boot).marginCm
       }
       XCTAssertEqual(actual.marginCm, expected, space.title)
