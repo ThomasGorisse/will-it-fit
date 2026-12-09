@@ -193,7 +193,7 @@ class SizeTextTest {
     @Test
     fun `twice the text is read in twice the visits, not four times`() {
         // Each of these was read again from each of its numbers, or shifted the rest of the list.
-        val pieces = listOf("12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ", "4 x W 45 x ", "1.200,50 x ", "3' , ")
+        val pieces = listOf("12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ", "4 x W 45 x ", "1.200,50 x ", "3' , ", "1,200,300,400,", "1.200.300.400.")
         for (piece in pieces) {
             val n = MAX_SIZE_TEXT_LENGTH / piece.length / 4 // four times is still whole, nothing cut off
             val counts = listOf(1, 2, 4).map { times ->
@@ -202,13 +202,26 @@ class SizeTextTest {
                 // A few visits for each character, however long the text.
                 val bound = 4L * piece.length * repeats
                 assertTrue("$piece: $count visits for $repeats pieces", count >= repeats && count <= bound)
-                // Reading the text again from each of its pieces would be far over that bound.
-                assertTrue(repeats.toLong() * (repeats + 1) / 2 > bound)
                 count
             }
             // No clock: the count is exact, and so is its growth, but for the two ends of the text.
             assertTrue("$piece: $counts", counts[1] <= 2 * counts[0] + 16)
             assertTrue("$piece: $counts", counts[2] <= 4 * counts[0] + 16)
+        }
+    }
+
+    @Test
+    fun `a long list of grouped numbers is not read to its end from each number`() {
+        // The count does not see what a pattern reads: a wide limit on the clock does. Linear, this
+        // takes a few milliseconds; read again from each of its 50,000 numbers, far longer.
+        for (list in listOf("1,200,300,400,", "1.200.300.400.", "1 200 300 400 ")) {
+            val text = list.repeat(MAX_SIZE_TEXT_LENGTH / list.length)
+            val fastest = (1..3).minOf {
+                val start = System.nanoTime()
+                sizesFromText(text, LengthUnit.CM)
+                System.nanoTime() - start
+            }
+            assertTrue("$list: ${fastest / 1_000_000} ms", fastest < 2_000_000_000L)
         }
     }
 

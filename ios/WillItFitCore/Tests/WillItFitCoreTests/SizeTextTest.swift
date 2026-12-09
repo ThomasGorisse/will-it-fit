@@ -212,7 +212,9 @@ final class SizeTextTest: XCTestCase {
 
   // Kotlin: twice the text is read in twice the visits, not four times
   func testTwiceTheTextIsReadInTwiceTheVisitsNotFourTimes() {
-    let pieces = ["12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ", "4 x W 45 x ", "1.200,50 x ", "3' , "]
+    let pieces = ["12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ", "4 x W 45 x ", "1.200,50 x ", "3' , ", "1,200,300,400,",
+      "1.200.300.400.",
+    ]
     for piece in pieces {
       let n = maxSizeTextLength / piece.utf16.count / 4  // four times is still whole, nothing cut off
       var counts: [Int] = []
@@ -223,13 +225,25 @@ final class SizeTextTest: XCTestCase {
         let bound = 4 * piece.utf16.count * repeats
         XCTAssertGreaterThanOrEqual(count, repeats, piece)
         XCTAssertLessThanOrEqual(count, bound, piece)
-        // Reading the text again from each of its pieces would be far over that bound.
-        XCTAssertGreaterThan(repeats * (repeats + 1) / 2, bound)
         counts.append(count)
       }
       // No clock: the count is exact, and so is its growth, but for the two ends of the text.
       XCTAssertLessThanOrEqual(counts[1], 2 * counts[0] + 16, "\(piece): \(counts)")
       XCTAssertLessThanOrEqual(counts[2], 4 * counts[0] + 16, "\(piece): \(counts)")
+    }
+  }
+
+  // Kotlin: a long list of grouped numbers is not read to its end from each number
+  func testALongListOfGroupedNumbersIsNotReadToItsEndFromEachNumber() {
+    // The count does not see what a pattern reads: a wide limit on the clock does. Linear, an
+    // unoptimised build takes a couple of seconds here; read again from each of its 50,000
+    // numbers, far longer.
+    for list in ["1,200,300,400,", "1.200.300.400.", "1 200 300 400 "] {
+      let text = String(repeating: list, count: maxSizeTextLength / list.utf16.count)
+      let start = Date()
+      _ = sizesFromText(text, .cm)
+      let seconds = Date().timeIntervalSince(start)
+      XCTAssertLessThan(seconds, 10, list)
     }
   }
 

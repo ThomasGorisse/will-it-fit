@@ -250,8 +250,10 @@ private val METRES_CM = Regex("m(\\d{1,2})(?![\\d.,])")
 private val MIXED_FRACTION = Regex("(\\d+) (\\d+)/(\\d+)")
 private val FRACTION = Regex("(\\d+)/(\\d+)")
 private val SPACED_THOUSANDS = Regex("(\\d{1,3}) (\\d{3})(?![\\d.,/])")
+// At most three groups of thousands: a longer list of numbers ("1,200,300,400,…") must not be
+// read to its end from each of its numbers.
 private val GROUPED_DECIMAL =
-    Regex("([1-9]\\d{0,2})(?:((?:\\.\\d{3})+),|((?:,\\d{3})+)\\.)(\\d+)(?!\\d|[.,]\\d)")
+    Regex("([1-9]\\d{0,2})(?:((?:\\.\\d{3}){1,3}),|((?:,\\d{3}){1,3})\\.)(\\d+)(?!\\d|[.,]\\d)")
 
 /**
  * The number at [start] in [s], and where it ends: "83", "2,23", "35 1/2", "1 200" and

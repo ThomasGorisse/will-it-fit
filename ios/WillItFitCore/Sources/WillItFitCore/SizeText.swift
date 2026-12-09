@@ -174,9 +174,11 @@ private let mixedFraction = try! NSRegularExpression(pattern: #"([0-9]+) ([0-9]+
 private let fraction = try! NSRegularExpression(pattern: #"([0-9]+)/([0-9]+)"#)
 private let spacedThousands = try! NSRegularExpression(
   pattern: #"([0-9]{1,3}) ([0-9]{3})(?![0-9.,/])"#)
+// At most three groups of thousands: a longer list of numbers ("1,200,300,400,…") must not be
+// read to its end from each of its numbers.
 private let groupedDecimal = try! NSRegularExpression(
   pattern:
-    #"([1-9][0-9]{0,2})(?:((?:\.[0-9]{3})+),|((?:,[0-9]{3})+)\.)([0-9]+)(?![0-9]|[.,][0-9])"#
+    #"([1-9][0-9]{0,2})(?:((?:\.[0-9]{3}){1,3}),|((?:,[0-9]{3}){1,3})\.)([0-9]+)(?![0-9]|[.,][0-9])"#
 )
 private let metresCm = try! NSRegularExpression(pattern: #"m([0-9]{1,2})(?![0-9.,])"#)
 
