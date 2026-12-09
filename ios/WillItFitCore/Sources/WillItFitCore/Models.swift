@@ -37,6 +37,23 @@ public struct Hall: Codable, Equatable, Sendable {
   }
 }
 
+/// Clear width and vertical headroom from a step nose, with the rise and going of one step.
+/// A turn denotes a quarter landing between two equal-width flights.
+public struct Stairs: Codable, Equatable, Sendable {
+  public var widthCm: Float
+  public var headroomCm: Float
+  public var riseCm: Float
+  public var goingCm: Float
+  public var turn: Bool
+  public init(widthCm: Float, headroomCm: Float, riseCm: Float, goingCm: Float, turn: Bool) {
+    self.widthCm = widthCm
+    self.headroomCm = headroomCm
+    self.riseCm = riseCm
+    self.goingCm = goingCm
+    self.turn = turn
+  }
+}
+
 public struct Lift: Codable, Equatable, Sendable {
   public var doorWidthCm: Float
   public var doorHeightCm: Float
@@ -98,6 +115,25 @@ public struct HallVerdict: Codable, Equatable, Sendable {
     self.marginCm = marginCm
     self.limit = limit
     self.angleDeg = angleDeg
+  }
+}
+
+public struct StairsVerdict: Codable, Equatable, Sendable {
+  public var fits: Bool
+  public var carry: Carry
+  public var marginCm: Float
+  public var limit: StairsLimit
+  public var pitchDeg: Float
+  public var turnAngleDeg: Float
+  public init(
+    fits: Bool, carry: Carry, marginCm: Float, limit: StairsLimit, pitchDeg: Float, turnAngleDeg: Float
+  ) {
+    self.fits = fits
+    self.carry = carry
+    self.marginCm = marginCm
+    self.limit = limit
+    self.pitchDeg = pitchDeg
+    self.turnAngleDeg = turnAngleDeg
   }
 }
 

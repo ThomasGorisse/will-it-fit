@@ -24,6 +24,12 @@ public enum HallLimit: String, Codable, CaseIterable, Sendable {
   case ceiling = "CEILING"
 }
 
+public enum StairsLimit: String, Codable, CaseIterable, Sendable {
+  case width = "WIDTH"
+  case headroom = "HEADROOM"
+  case turn = "TURN"
+}
+
 public enum LiftLimit: String, Codable, CaseIterable, Sendable {
   case doorWidth = "DOOR_WIDTH"
   case doorHeight = "DOOR_HEIGHT"
