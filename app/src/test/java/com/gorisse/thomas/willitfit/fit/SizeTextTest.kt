@@ -263,6 +263,10 @@ class SizeTextTest {
         assertSides(120f, 60f, 75f, "120 x l 60 x H 75")
         assertSides(200f, 90f, 85f, "200 x P 90 x H 85 cm")
         assertSides(25f, 45f, 52f, "25 x W 45 x D 52 cm")
+        // A shelf 18 cm deep keeps its depth: over ten is a size.
+        assertSides(18f, 80f, 30f, "18 x L 80 x H 30 cm")
+        assertEquals(3, sizesFromText("18 x L 80 x H 30 cm", LengthUnit.CM)!!.count)
+        assertEquals(2, sizesFromText("4 x W 45 x D 52", LengthUnit.CM)!!.count)
         assertSides(12f, 10f, 30f, "12 x D 10 x H 30 cm")
         assertSides(4.5f, 45f, 52f, "4,5 x W 45 x D 52 cm")
     }

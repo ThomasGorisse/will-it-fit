@@ -149,7 +149,7 @@ private val LETTERS: Map<String, Role> = mapOf(
 private val TIMES_WORDS = setOf("x", "by")
 
 /** The most a number before lettered sizes can be and still be how many there are, not a size. */
-private const val MAX_COUNT = 20f
+private const val MAX_COUNT = 10f
 
 /** Small words between a size and its name, skipped: "83 cm de haut", "Largeur de 223 cm". */
 private val FILLERS = setOf("de", "di", "of", "em")
@@ -337,7 +337,7 @@ private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
  *
  * A small whole number before sizes that each have a side on them is a count, not a size: "4 x
  * W 45 x D 52 cm" is two sizes, and the height is not given. It is a count only when it has no
- * unit, is 20 at most and smaller than each of those sizes: "120 x l 60 x H 75" is three sizes.
+ * unit, is 10 at most and smaller than each of those sizes: "120 x l 60 x H 75" is three sizes.
  *
  * A run is never read again from each of its numbers: four numbers are not a triplet, and the
  * time stays linear however long the run. A run that is not taken is read once more, either

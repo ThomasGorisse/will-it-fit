@@ -10,7 +10,7 @@ private enum Token: Equatable {
 }
 private let cmPerMm: Float = 0.1
 /// The most a number before lettered sizes can be and still be how many there are, not a size.
-private let maxCount: Float = 20
+private let maxCount: Float = 10
 
 /// A number in centimetres once its unit is known. "1.200" is 1.2 in metres and twelve hundred in
 /// millimetres, where nobody writes thousandths: the unit of a run often comes after its last
@@ -419,7 +419,7 @@ private func chains(_ tokens: [Token], _ visits: inout Int) -> [[Item]] {
     let sided = chain.firstIndex { $0.role != nil } ?? 0
     // A small whole number before sizes that each have a side on them is a count, not a size:
     // "4 x W 45 x D 52 cm" is two sizes, and the height is not given. It is a count only when it
-    // has no unit, is 20 at most and smaller than each of those sizes: "120 x l 60 x H 75" is
+    // has no unit, is 10 at most and smaller than each of those sizes: "120 x l 60 x H 75" is
     // three sizes. The count goes before the run is said to be two or three sizes. Not where the
     // run is read again without its side letter: that first number is a size ("L 120 x l 60 x …").
     var counted = false
