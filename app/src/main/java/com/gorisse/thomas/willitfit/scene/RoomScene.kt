@@ -49,6 +49,7 @@ import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import kotlin.math.max
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Room colours. Day for the light theme, a lamp-lit evening for the dark one. */
@@ -124,7 +125,8 @@ private const val WALL_T = 0.1f
 /**
  * The first screen: a room corner, the object standing in it at its size with its dimensions
  * written on the floor. One finger turns around it, a pinch comes closer. Each new size grows
- * the object into place.
+ * the object into place; until the first touch the room sways a few degrees so it never reads as
+ * a still image.
  */
 @Composable
 fun RoomScene(
@@ -219,11 +221,18 @@ fun RoomScene(
     // door.
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 10f; normalBias = 3f } }
     val invalidator = rememberRenderInvalidator()
+    // The sway runs on SceneView's animation tick and writes the pivot node directly: no Compose
+    // state changes per frame. 3.6.2 kept it in a mutableFloatStateOf read by the composition, which
+    // recomposed the home 60 times a second at rest (Pixel 4a Perfetto trace, 2026-12-09).
+    val sway = remember { RoomSway() }
+    var touched by remember { mutableStateOf(false) }
     SceneCover(palette.wall, objectShown, modifier, contentPadding,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize(),
             onFrame = onFrame,
+            // Stops after the first touch: the room stays where it was and rendering can settle.
+            onAnimationFrame = if (touched) null else sway::tick,
             renderInvalidator = invalidator,
             engine = engine,
             modelLoader = modelLoader,
@@ -240,11 +249,20 @@ fun RoomScene(
             cameraManipulator = manipulator,
             onGestureListener = stageGestures(manipulator),
             mainLightNode = sun,
-            onTouchEvent = { e, hit -> manipulator.touch(e, hit); false },
+            onTouchEvent = { e, hit ->
+                if (!touched) touched = true
+                manipulator.touch(e, hit)
+                false
+            },
         ) {
-            // Keep the lamp beyond the width line and the depth tag, including for the bike.
-            Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
+            // The room turns about the object's centre, so the object stays put in the frame.
             Node(position = Position(0f, 0f, objZ)) {
+                val pivot = parentNode
+                SideEffect { sway.pivot = pivot }
+                Node(position = Position(0f, 0f, -objZ)) {
+                    // Keep the lamp beyond the width line and the depth tag, including for the bike.
+                    Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
+                }
                 val look = rememberFurnitureLook(accent, roomLit = true)
                 Node(scale = Scale(pop.value)) {
                     Furniture(shown, look, onShown = { objectShown = true })
@@ -472,4 +490,19 @@ internal fun SceneScope.Parquet(night: Boolean, centre: Position): Boolean {
         }
     }
     return true
+}
+
+/** The home's idle sway, written straight onto [pivot] from SceneView's animation tick. */
+private class RoomSway {
+    var pivot: io.github.sceneview.node.Node? = null
+    private var start = -1L
+    private var angle = 0f
+
+    fun tick(frameTimeNanos: Long) {
+        if (start < 0L) start = frameTimeNanos
+        val target = (sin((frameTimeNanos - start) / 2.6e9) * 7.0).toFloat()
+        // Ease towards the target so the first frames never jump.
+        angle += (target - angle) * 0.04f
+        pivot?.rotation = Rotation(y = angle)
+    }
 }
