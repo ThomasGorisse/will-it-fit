@@ -246,8 +246,7 @@ class Prefs internal constructor(
         }
     }
 
-    internal val foldedLengthRange get() =
-        (storedLength("boot_l") ?: BootPreset.ESTATE.boot.lengthCm)..Dimensions.MAX_CM
+    internal val foldedLengthRange get() = boot.lengthCm..Dimensions.MAX_CM
 
     /** Keep a confirmed measurement editable even when a longer normal length invalidates it. */
     internal val foldedLengthForEditor: Float?
@@ -266,13 +265,14 @@ class Prefs internal constructor(
 
     private fun readBoot(): Boot {
         val example = BootPreset.ESTATE.boot
+        val length = storedLength("boot_l") ?: example.lengthCm
         return Boot(
             storedLength("boot_ow") ?: example.openingWidthCm,
             storedLength("boot_oh") ?: example.openingHeightCm,
-            storedLength("boot_l") ?: example.lengthCm,
+            length,
             storedLength("boot_w") ?: example.widthCm,
             storedLength("boot_h") ?: example.heightCm,
-            foldedLengthForEditor?.takeIf { it in foldedLengthRange },
+            foldedLengthForEditor?.takeIf { it >= length },
         )
     }
 

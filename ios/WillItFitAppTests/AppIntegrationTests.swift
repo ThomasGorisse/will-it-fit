@@ -66,6 +66,14 @@ import WillItFitAppModel
     XCTAssertEqual(state.check.verdict?.marginCm, -10)
   }
 
+  func testCardWithoutALinkSharesOnlyTheRenderedImage() {
+    let image = UIImage()
+    let answer = FitAnswer(tone: .fits, headline: "", detail: "", stage: nil, hall: nil)
+    let card = ShareImage.card(image: image, answer: answer, unit: .cm)
+    XCTAssertEqual(card.activityItems.count, 1)
+    XCTAssertTrue((card.activityItems.first as? UIImage) === image)
+  }
+
   func testCardAttachmentReopensThePicturedDoorCheck() throws {
     let suite = "CardLink-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -76,7 +84,7 @@ import WillItFitAppModel
     for field in MeasureField.object { sender.edit(field, text: "80") }
     sender.setCm(.doorWidth, 75)
     let answer = try XCTUnwrap(sender.answer())
-    let card = try XCTUnwrap(ShareImage.card(image: UIImage(), answer: answer, unit: sender.unit))
+    let card = ShareImage.card(image: UIImage(), answer: answer, unit: sender.unit)
     let url = try XCTUnwrap(card.activityItems.last as? URL)
     XCTAssertEqual(url.absoluteString, SharedCheck.linkBase + "#o=80x80x80&door=75x200")
     receiver.receive(url)
@@ -84,6 +92,16 @@ import WillItFitAppModel
     XCTAssertEqual(receiver.check.space, .door)
     XCTAssertEqual(receiver.check.answer()?.tone, answer.tone)
     XCTAssertEqual(receiver.check.verdict?.marginCm, -5)
+  }
+
+  func testSpaceChoiceUsesTheImportedObjectNameInFrench() throws {
+    let resources = try XCTUnwrap(Bundle.main.url(forResource: "fr", withExtension: "lproj"))
+    let french = try XCTUnwrap(Bundle(url: resources))
+    var check = CheckViewModel()
+    let shared = try XCTUnwrap(SharedCheck.parse("o=70x70x70&stairs=65x200x18x25x0"))
+    check.importCheck(shared, bundle: french)
+    XCTAssertTrue(check.needsSpaceChoice)
+    XCTAssertEqual(check.name, "Objet partagé")
   }
 
   func testIncomingStairsWaitForAChoiceBeforeShowingAnotherVerdict() throws {
@@ -115,8 +133,8 @@ import WillItFitAppModel
     XCTAssertNil(state.check.importedBoot)
     XCTAssertNotNil(state.check.car.sourceUrl)
     XCTAssertEqual(try XCTUnwrap(state.check.verdict).marginCm, -0.024, accuracy: 0.00001)
-    let card = try XCTUnwrap(ShareImage.card(image: UIImage(), answer: try XCTUnwrap(state.check.answer()),
-      unit: .cm, bootPreset: state.check.car))
+    let card = ShareImage.card(image: UIImage(), answer: try XCTUnwrap(state.check.answer()),
+      unit: .cm, bootPreset: state.check.car)
     XCTAssertEqual((card.activityItems.last as? URL)?.absoluteString, link)
     state.receive(try XCTUnwrap(URL(string: link.replacingOccurrences(of: "54.356&", with: "55&"))))
     XCTAssertEqual(state.check.carLabel, String(localized: "Car boot"))

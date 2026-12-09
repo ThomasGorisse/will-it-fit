@@ -59,18 +59,17 @@ struct ShareImage: Identifiable {
   let image: UIImage
   var activityItems: [Any] { [image] + (url.map { [$0 as Any] } ?? []) }
 
-  static func card(image: UIImage, answer: FitAnswer, unit: LengthUnit, bootPreset: BootPreset? = nil) -> Self? {
+  static func card(image: UIImage, answer: FitAnswer, unit: LengthUnit, bootPreset: BootPreset? = nil) -> Self {
     let check: SharedCheck
     switch answer.stage {
     case let .door(object, door, _): check = SharedCheck(dims: object, space: .door, door: door, unit: unit)
     case let .lift(object, lift, _): check = SharedCheck(dims: object, space: .lift, lift: lift, unit: unit)
     case let .boot(object, boot, _): check = SharedCheck(dims: object, space: .boot, boot: boot, unit: unit, bootPreset: bootPreset)
     case nil:
-      guard let (object, hall, _) = answer.hall else { return nil }
+      guard let (object, hall, _) = answer.hall else { return Self(image: image) }
       check = SharedCheck(dims: object, space: .hall, hall: hall, unit: unit)
     }
-    guard let url = URL(string: check.link()) else { return nil }
-    return Self(image: image, url: url)
+    return Self(image: image, url: URL(string: check.link()))
   }
   var url: URL? = nil
 }

@@ -111,9 +111,13 @@ final class SharedCheckTest: XCTestCase {
 
   func testExactContactAndInchLinksMatchAndroid() throws {
     let legacy = "o=80x80x80&door=80x200"
-    for size: Float in [79.9996, 80, 80.0004] {
+    let androidContactLinks: [(Float, String)] = [
+      (79.9996, "o=80x80x80&door=80x200&exact=o:79.9996x79.9996x79.9996"),
+      (80, legacy),
+      (80.0004, "o=80x80x80&door=80x200&exact=o:80.0004x80.0004x80.0004"),
+    ]
+    for (size, android) in androidContactLinks {
       let check = SharedCheck(dims: D(size, size, size), space: .door, door: O(80, 200))
-      let android = legacy + (size == 80 ? "" : "&exact=o:\(size)x\(size)x\(size)")
       XCTAssertEqual(check.query(), android)
       let received = try XCTUnwrap(SharedCheck.parse(android))
       XCTAssertEqual(received.dims, check.dims)
@@ -125,6 +129,11 @@ final class SharedCheckTest: XCTestCase {
       XCTAssertEqual(received, check)
       XCTAssertEqual(checkDoor(received.dims, try XCTUnwrap(received.door)).marginCm, 0)
     }
+    let inchLink = "o=85.09x85.09x85.09&door=85.09x200&exact=o:85.090004x85.090004x85.090004~door:85.090004x200.0&u=in"
+    let inchCheck = SharedCheck(dims: D(85.090004, 85.090004, 85.090004), space: .door,
+      door: O(85.090004, 200), unit: .inch)
+    XCTAssertEqual(inchCheck.query(), inchLink)
+    XCTAssertEqual(SharedCheck.parse(inchLink), inchCheck)
     for bad in ["o:90x90x90", "door:NaNx200", "o:80x80", "unknown:80", "o:80x80x80~o:80x80x80",
                 "o:80.0004x80x80~bootDown:180", "o:80.0004x80x80~", "o:0x80x80"] {
       XCTAssertEqual(SharedCheck.parse(legacy + "&exact=" + bad), SharedCheck.parse(legacy))

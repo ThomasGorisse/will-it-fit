@@ -21,6 +21,24 @@ import WillItFitCore
     }
   }
 
+  func testTypicalMeasuredDoorSurvivesRelaunchBeforeSwitchingToInches() throws {
+    let suite = "RelaunchedMeasuredDoor-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    let door = Door.typicalFor(.cm)
+    XCTAssertTrue(state.check.useOpening(ScannedOpening(widthCm: door.widthCm, heightCm: door.heightCm)))
+
+    let restored = AppState(defaults: defaults)
+    XCTAssertEqual(restored.home.measured, [.door])
+    restored.setUnit(.inch)
+    XCTAssertEqual(restored.check.inputs[.doorWidth]?.cm, door.widthCm)
+    XCTAssertEqual(restored.check.inputs[.doorHeight]?.cm, door.heightCm)
+    for field in MeasureField.object { restored.check.setCm(field, 77) }
+    XCTAssertEqual(restored.check.verdict?.marginCm, 1)
+  }
+
   func testRoomScanAndTapeStoreTheSameMillimetreAndVerdict() throws {
     let meters: Float = 0.8004
     let opening = try XCTUnwrap(ScannedOpening(id: UUID(), widthMeters: meters, heightMeters: 2))
@@ -33,7 +51,8 @@ import WillItFitCore
         let state = AppState(defaults: defaults)
         state.setUnit(unit)
         if scan { XCTAssertTrue(state.check.useOpening(opening)) }
-        else { state.check.setCm(.doorWidth, try XCTUnwrap(usableTapeCm(distance)), measured: true) }
+        else { state.check.setCm(.doorWidth, distance, measured: true) }
+        XCTAssertEqual(state.check.inputs[.doorWidth]?.cm, 80)
         let restored = AppState(defaults: defaults)
         XCTAssertEqual(restored.check.inputs[.doorWidth]?.cm, 80)
         for field in MeasureField.object { restored.check.setCm(field, 80.02) }

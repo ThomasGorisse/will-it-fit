@@ -153,9 +153,14 @@ class SharedCheckTest {
     }
 
     @Test fun exactExtensionPreservesBothSidesOfContactAndOldReadersStillGetAValidCheck() {
-        for (size in listOf(79.9996f, 80f, 80.0004f)) {
+        for ((size, expected) in listOf(
+            79.9996f to "o=80x80x80&door=80x200&exact=o:79.9996x79.9996x79.9996",
+            80f to "o=80x80x80&door=80x200",
+            80.0004f to "o=80x80x80&door=80x200&exact=o:80.0004x80.0004x80.0004",
+        )) {
             val original = SharedCheck(Dimensions(size, size, size), Space.DOOR, door = Door(80f, 200f))
             val url = original.query()
+            assertEquals(expected, url)
             val legacyFields = url.split('&').filterNot { it.startsWith("exact=") }.joinToString("&")
             assertEquals("o=80x80x80&door=80x200", legacyFields)
             val (legacyObject, legacyDoor) = doorReadBy360(url)
@@ -170,6 +175,15 @@ class SharedCheckTest {
         }
         val check = SharedCheck(Dimensions(80f, 80f, 80f), Space.DOOR, door = Door(79.9996f, 200f))
         assertEquals(check, SharedCheck.parse(check.query()))
+    }
+
+    @Test fun readsSwiftExactObjectAndDoorInInches() {
+        val swift = "o=85.09x85.09x85.09&door=85.09x200&exact=o:85.090004x85.090004x85.090004~door:85.090004x200.0&u=in"
+        val width = 85.090004f
+        val expected = SharedCheck(Dimensions(width, width, width), Space.DOOR,
+            door = Door(width, 200f), unit = LengthUnit.INCH)
+        assertEquals(expected, SharedCheck.parse(swift))
+        assertEquals(swift, expected.query())
     }
 
     @Test fun oldRoundedLinksAndUnknownVehicleKeysStillOpenTheirOwnSizes() {

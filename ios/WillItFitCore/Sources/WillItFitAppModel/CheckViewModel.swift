@@ -109,8 +109,8 @@ public struct CheckViewModel: Sendable {
     if MeasureField.object.contains(field) { preset = nil; importedPresetId = nil }
   }
   public mutating func setCm(_ field: MeasureField, _ cm: Float, measured: Bool = false) {
-    guard usableTapeCm(cm) != nil else { return }
-    inputs[field] = LengthInput(cm: cm, unit: unit, isMeasured: measured)
+    guard let rounded = usableTapeCm(cm) else { return }
+    inputs[field] = LengthInput(cm: measured ? rounded : cm, unit: unit, isMeasured: measured)
   }
   /// A catalogue item follows the unit (whole inches, as on Android); every other value is only
   /// shown in the new unit, never rounded.
@@ -134,17 +134,18 @@ public struct CheckViewModel: Sendable {
   }
   public mutating func importItem(_ item: SellerItem) {
     importedPresetId = nil; importedBoot = nil
-    preset = nil; name = item.name.isEmpty ? "Shared item" : item.name
+    preset = nil; name = item.name.isEmpty ? NSLocalizedString("Shared item", comment: "") : item.name
     setObject(item.dimensions)
     space = .door
   }
   /// The receiver keeps their display unit and the sender's canonical centimetres.
   /// With no supported space, keep the object until the recipient chooses what to check.
-  public mutating func importCheck(_ check: SharedCheck) {
+  public mutating func importCheck(_ check: SharedCheck, bundle: Bundle = .main) {
     preset = nil; importedPresetId = check.dims.presetId
     if let profile = check.bootPreset, profile.boot == check.boot { car = profile }
     else { importedBoot = check.boot }
-    name = Preset.byId(importedPresetId)?.title ?? "Shared item"
+    let nameKey = Preset.byId(importedPresetId)?.title ?? "Shared item"
+    name = NSLocalizedString(nameKey, bundle: bundle, comment: "")
     setObject(check.dims)
     space = check.space ?? .door
     needsSpaceChoice = check.space == nil

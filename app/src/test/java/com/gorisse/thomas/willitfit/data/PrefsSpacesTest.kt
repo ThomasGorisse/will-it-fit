@@ -209,6 +209,27 @@ class PrefsSpacesTest {
         }
     }
 
+    @Test fun foldedLengthUsesTheDisplayedCityVanOrExampleLength() {
+        val prefs = open()
+        assertEquals(BootPreset.ESTATE.boot.lengthCm, prefs.foldedLengthRange.start, 0f)
+        prefs.setFoldedLength(100f)
+        assertNull(prefs.foldedLengthForEditor)
+        prefs.setFoldedLength(prefs.boot.lengthCm)
+        assertEquals(prefs.boot.lengthCm, open().boot.seatsDownLengthCm)
+
+        prefs.boot = BootPreset.CITY.boot
+        assertTrue(validField("100", null, prefs.unit, prefs.foldedLengthRange))
+        prefs.setFoldedLength(100f)
+        assertEquals(100f, open().boot.seatsDownLengthCm)
+
+        prefs.boot = BootPreset.VAN.boot
+        assertFalse(validField("180", null, prefs.unit, prefs.foldedLengthRange))
+        prefs.setFoldedLength(180f)
+        assertNull(open().foldedLengthForEditor)
+        prefs.setFoldedLength(prefs.boot.lengthCm)
+        assertEquals(prefs.boot.lengthCm, open().boot.seatsDownLengthCm)
+    }
+
     @Test fun aLongerNormalLengthLeavesTheFoldedMeasurementVisibleInError() {
         val prefs = open()
         assertEquals(105.5f, prefs.foldedLengthRange.start, 0f)
