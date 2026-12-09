@@ -5,6 +5,23 @@ import WillItFitCore
 import WillItFitAppModel
 
 @MainActor final class AppIntegrationTests: XCTestCase {
+  func testSharedStairsShowNoDoorAnswerUntilDoorIsChosen() throws {
+    let suite = "SharedStairsTests-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=70x70x70&stairs=65x200x18x25x0")))
+
+    XCTAssertEqual(state.path, [.check])
+    XCTAssertEqual(state.check.checkTitle, String(localized: "Stairs still need checking"))
+    XCTAssertNil(state.check.answer()?.headline)
+    state.check.space = .door
+    XCTAssertEqual(state.check.checkTitle, Space.door.label)
+    XCTAssertEqual(state.check.answer()?.headline, String(localized: "Yes, it goes through"))
+    XCTAssertEqual(state.check.verdict?.marginCm, 8)
+  }
+
   func testAndroidCheckAndAREditsDoNotOverwriteTheSavedHome() throws {
     let suite = "SharedCheckTests-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

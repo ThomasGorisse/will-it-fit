@@ -6,6 +6,15 @@ import XCTest
 final class SharedCheckTest: XCTestCase {
   private let sofa = Preset.sofa3.dimensions
 
+  func testSharedStairsSurviveAnIOSLinkRoundTrip() throws {
+    let query = "o=70x70x70&stairs=65x200x18x25x0"
+    XCTAssertEqual(try XCTUnwrap(SharedCheck.parse(query)).query(), query)
+    for bad in ["65x200x18x25", "0x200x18x25x0", "65x200x5x25x0", "65x200x18x60x0", "65x200x18x25x2"] {
+      let shared = try XCTUnwrap(SharedCheck.parse("o=70x70x70&stairs=\(bad)"))
+      XCTAssertNil(shared.stairsPayload, bad)
+    }
+  }
+
   func testAndroid360And361URLsUseTheSameParameterParser() throws {
     // Literal Android wire formats: legacy boot links and the optional folded-seat extension.
     for query in [

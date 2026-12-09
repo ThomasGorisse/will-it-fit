@@ -79,7 +79,10 @@ public struct CheckViewModel: Sendable {
   public var preset: Preset? = .sofa3
   // A shared preset keeps its shape/name but remains typed, so unit switches never round it.
   private var importedPresetId: String?
-  public var space: Space = .door
+  public private(set) var needsSpaceChoice = false
+  public var space: Space = .door {
+    didSet { needsSpaceChoice = false }
+  }
   public var car: BootPreset = .estate { didSet { importedBoot = nil } }
   public private(set) var importedBoot: Boot?
   public var boot: Boot { importedBoot ?? car.boot }
@@ -141,12 +144,16 @@ public struct CheckViewModel: Sendable {
     space = .door
   }
   /// The receiver keeps their display unit and the sender's canonical centimetres.
-  /// Unsupported spaces (currently Android stairs) still import the object, as an object-only link.
+  /// A shared staircase needs an explicit choice before checking this object in another space.
   public mutating func importCheck(_ check: SharedCheck) {
     preset = nil; importedPresetId = check.dims.presetId; importedBoot = check.boot
     name = Preset.byId(importedPresetId)?.title ?? "Shared item"
     setObject(check.dims)
-    space = check.space ?? .door
+    if check.stairsPayload != nil {
+      needsSpaceChoice = true
+    } else {
+      space = check.space ?? .door
+    }
     if let door = check.door {
       setCm(.doorWidth, door.widthCm); setCm(.doorHeight, door.heightCm)
     }
@@ -167,7 +174,8 @@ public struct CheckViewModel: Sendable {
     return Dimensions(widthCm: w, depthCm: d, heightCm: h, source: preset == nil ? .typed : .preset, presetId: preset?.id ?? importedPresetId)
   }
   public var verdict: VerdictPresentation? {
-    guard let object, MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
+    guard !needsSpaceChoice, let object,
+      MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
     func n(_ field: MeasureField) -> Float { inputs[field]!.cm! }
     switch space {
     case .door:

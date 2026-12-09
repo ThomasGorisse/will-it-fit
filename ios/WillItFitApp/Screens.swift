@@ -141,6 +141,25 @@ struct CheckView: View {
   @State private var sharing = false
   private static let order: [Space] = [.door, .boot, .hall, .lift]
   var body: some View {
+    Group {
+      if state.check.needsSpaceChoice {
+        Page {
+          if let object = state.check.object {
+            Text(verbatim: formatDimensions(object, state.check.unit)).monospacedDigit()
+          }
+          Text("Choose another space to check this item.")
+          ForEach(Self.order, id: \.self) { space in
+            Button(space.label) { state.check.space = space }.buttonStyle(SecondaryAction())
+          }
+        }
+      } else {
+        fitCheck
+      }
+    }
+    .navigationTitle(state.check.checkTitle).navigationBarTitleDisplayMode(.inline)
+  }
+
+  private var fitCheck: some View {
     GeometryReader { geo in
       let answer = state.check.answer()
       let stageHeight = max(260, geo.size.height * 0.42)
@@ -165,7 +184,6 @@ struct CheckView: View {
       }
     }
     .background(Ink.background)
-    .navigationTitle(state.check.space.label).navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         Button {

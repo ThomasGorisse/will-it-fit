@@ -1886,6 +1886,47 @@
         }
       }
     },
+    "Choose another space to check this item.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un autre espace pour vérifier si cet objet y passe."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle einen anderen Bereich, um zu prüfen, ob der Gegenstand passt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige otro espacio para comprobar si cabe este objeto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un altro spazio per verificare se questo oggetto ci passa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha outro espaço para verificar se este objeto cabe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another space to check this item."
+          }
+        }
+      }
+    },
     "Choose endpoints between 1 and 1000 cm apart.": {
       "extractionState": "manual",
       "localizations": {
@@ -4382,6 +4423,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Share the answer"
+          }
+        }
+      }
+    },
+    "Stairs still need checking": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’escalier reste à vérifier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Treppe muss noch geprüft werden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta comprobar la escalera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La scala è ancora da verificare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda é preciso verificar a escada"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stairs still need checking"
           }
         }
       }

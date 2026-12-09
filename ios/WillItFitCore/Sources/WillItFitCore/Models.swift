@@ -197,6 +197,8 @@ public struct SharedCheck: Codable, Equatable, Sendable {
   public var boot: Boot?
   public var hall: Hall?
   public var lift: Lift?
+  /// Android's stair measurements, retained in the link while iOS has no stair calculator.
+  public internal(set) var stairsPayload: String?
   public var unit: LengthUnit
   public init(
     dims: Dimensions, space: Space? = nil, door: Door? = nil, boot: Boot? = nil, hall: Hall? = nil,

@@ -7,6 +7,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SharedCheckTest {
+    @Test fun sharedCubeIsFiveCentimetresTooWideForTheStairs() {
+        val shared = SharedCheck.parse("o=70x70x70&stairs=65x200x18x25x0")!!
+        assertEquals(Space.STAIRS, shared.space)
+        val verdict = checkStairs(shared.dims, shared.stairs!!)
+        assertFalse(verdict.fits)
+        assertEquals(-5f, verdict.marginCm, 0f)
+    }
+
     @Test fun bootFoldedLengthRoundTripsWithoutChangingOldLinks() {
         val check = SharedCheck(Dimensions(160f, 40f, 50f), Space.BOOT, boot = BootPreset.ESTATE.boot)
         val parsed = SharedCheck.parse(check.query())!!

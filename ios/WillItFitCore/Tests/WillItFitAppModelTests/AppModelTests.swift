@@ -4,6 +4,18 @@ import WillItFitCore
 @testable import WillItFitAppModel
 
 final class AppModelTests: XCTestCase {
+  func testSharedStairsWaitForASpaceChoiceBeforeCalculating() throws {
+    let shared = try XCTUnwrap(SharedCheck.parse("o=70x70x70&stairs=65x200x18x25x0"))
+    var model = CheckViewModel(unit: .cm)
+    model.importCheck(shared)
+    XCTAssertEqual(model.object, shared.dims)
+    XCTAssertNil(model.verdict)
+    model.setUnit(.inch)
+    XCTAssertNil(model.verdict)
+    model.space = .door
+    XCTAssertEqual(model.verdict?.marginCm, 8)
+  }
+
   func testInvalidSharedLiftIsDiscardedAsAWholeBeforeImport() throws {
     for unit in LengthUnit.allCases {
       for bad in ["0x205x111x142x223", "82x0x111x142x223", "82x205x0x142x223",

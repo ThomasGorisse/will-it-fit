@@ -30,7 +30,8 @@ extension SharedCheck {
               l.doorWidthCm, l.doorHeightCm, l.cabinWidthCm, l.cabinDepthCm, l.cabinHeightCm,
             ]))
       }
-    case nil: break
+    case nil:
+      if let stairsPayload { fields.append("stairs=" + stairsPayload) }
     }
     if unit == .inch { fields.append("u=in") }
     return fields.joined(separator: "&")
@@ -93,7 +94,14 @@ extension SharedCheck {
         cabinHeightCm: v[4])
       if l.isValid { return Self(dims: dims, space: .lift, lift: l, unit: unit) }
     }
-    return Self(dims: dims, unit: unit)
+    var check = Self(dims: dims, unit: unit)
+    // Android sends the flight width, headroom, step rise, step going and a landing-turn flag.
+    if let stairs = params["stairs"], let v = numbers(stairs, 5),
+      validLengths([v[0], v[1]]), (10...30).contains(v[2]), (15...40).contains(v[3]),
+      v[4] == 0 || v[4] == 1 {
+      check.stairsPayload = stairs
+    }
+    return check
   }
   private static func numbers(_ text: String?, _ count: Int) -> [Float]? {
     guard let text else { return nil }
