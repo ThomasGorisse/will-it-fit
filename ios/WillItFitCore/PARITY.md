@@ -1,7 +1,8 @@
 # Kotlin → Swift parity
 
 The baseline is the 12 files under `app/src/main/java/com/gorisse/thomas/willitfit/fit/`
-in this worktree, with all 13 matching Kotlin test files under `app/src/test`.
+in this worktree, with all 13 matching Kotlin test files under `app/src/test`,
+plus `data/PrefsStairsTest.kt` for the saved-stairs rule.
 Each Swift test method carries the source Kotlin method name in a comment. Short
 constructors and assertion helpers are test-only; all expected values, tolerances,
 loops and permutations retain the source cases. Android code is read-only.
@@ -74,6 +75,8 @@ a claim of bit-identical JVM/Darwin behavior for every possible string/Float.
 
 ## Coverage
 
+The per-file rows count the cases from the original parity suite and the stairs port.
+
 | Kotlin test file | Kotlin @Test cases | Swift XCTest cases |
 | --- | ---: | ---: |
 | DimensionsTest | 15 | 15 |
@@ -89,9 +92,14 @@ a claim of bit-identical JVM/Darwin behavior for every possible string/Float.
 | SizeTextTest | 9 | 9 |
 | TapeTest | 9 | 9 |
 | BootShareTextTest | 6 | 6 |
-| **Ported total** | **113** | **113** |
-| SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 3 |
-| **Swift total** | — | **116** |
+| StairsCheckTest | 6 | 6 |
+| PrefsStairsTest | 6 | 6 |
+| **Ported total for these suites** | **125** | **125** |
+| SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
+| Other core test cases (Swift-only suites, extra cases in ported files) | — | 60 |
+| **Swift core total** | — | **189** |
+| App model tests | — | 39 |
+| **Swift package total** | — | **228** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
@@ -123,3 +131,17 @@ Debug capture routes: `-demo myhome-empty`, `-demo myhome`, and
 `-demo myhome -demoShare 1`. They use a separate defaults suite, preserving the
 person's saved list. Generated captures belong in `ios/build/my-home-captures/`
 and are ignored by Git.
+
+## Stairs (iOS core)
+
+`checkStairs` ports `StairsCheck.kt`: straight flights and quarter-turn landings,
+with pitch-aware headroom and the hallway turn reused for a level carry on the
+landing. `savedStairs` ports the pure rule behind Android's saved stairs
+(`Prefs.kt`): each invalid dimension falls back to the typical value on its own,
+and the flight counts as measured only when width and headroom are valid.
+
+Only these two pieces are ported. iOS has no stairs storage: a future store must
+call `savedStairs(…, typical: .typicalFor(unit))` on every read, as Android does,
+rather than persist a `SavedStairs`, so the typical flight follows the unit.
+Stairs are still not a `Space`, and are not in shared links, Tape, My home or
+HomeVerdict; there is no iOS UI. The My home note above therefore still holds.
