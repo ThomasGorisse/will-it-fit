@@ -44,6 +44,11 @@ import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
 
+internal fun stairsMarginLabel(limitLabel: String, verdict: StairsVerdict, unit: LengthUnit): String {
+    val mark = if (verdict.fits) "✓" else "✗"
+    return "$limitLabel $mark ${formatSignedMargin(verdict.marginCm, unit, over = !verdict.fits)}"
+}
+
 /** Cutaway flight: the near wall and ceiling are outlined so they never hide the carry. */
 @Composable
 fun StairsScene(
@@ -201,7 +206,7 @@ fun StairsScene(
                 position = Position(0f, rise + 0.1f, 0.5f), cameraPositionProvider = { cameraNode.worldPosition })
             TextNode(text = formatLength(stairs.headroomCm, unit), widthMeters = 0.85f, heightMeters = 0.22f,
                 position = Position(w / 2f + 0.35f, rise + h + 0.12f, 0.35f), cameraPositionProvider = { cameraNode.worldPosition })
-            TextNode(text = "$limitLabel ${formatSignedMargin(verdict.marginCm, unit)}",
+            TextNode(text = stairsMarginLabel(limitLabel, verdict, unit),
                 widthMeters = 1.15f, heightMeters = 0.28f,
                 position = marginPosition,
                 textColor = (if (verdict.fits) Color.White else FurnitureMiss).toArgb(),
