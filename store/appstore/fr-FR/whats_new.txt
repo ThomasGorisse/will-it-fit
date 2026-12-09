@@ -2,4 +2,4 @@ Dans Mon logement, une entrée d'ascenseur à vérifier n'est plus affichée com
 Scanner une porte n'écrase plus votre couloir, un scan terminé survit à un appel ou au verrouillage, et Placer explique comment autoriser la caméra au lieu d'un écran noir.
 L'entrée de l'ascenseur se mesure maintenant en AR, le plan du couloir garde dans les murs un meuble qui passe, et les modèles 3D se chargent sans figer l'écran.
 La carte partagée est maintenant accompagnée d'un lien qui montre le même contrôle.
-Les annonces comme 1.200,50 mm ou « 4 x W 45 x D 52 cm » sont bien lues, et une marge minuscule s'affiche « < 0.1 cm » au lieu d'être arrondie.
+Les annonces comme 1.200,50 mm ou « 4 x W 45 x D 52 cm » sont bien lues, et une marge de moins de 0,1 cm n'est plus arrondie.
