@@ -75,6 +75,7 @@ import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.MyThings
 import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.MovingDayRow
 import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Stairs as Staircase
@@ -88,6 +89,10 @@ import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
 import com.gorisse.thomas.willitfit.fit.movingDay
 import com.gorisse.thomas.willitfit.fit.orderMovingDay
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 /** Which of the home's spaces the person measured; the others are the typical ones. */
 data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, val lift: Boolean = false, val stairs: Boolean = false)
@@ -114,7 +119,22 @@ fun MyHomeScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
-    val rows = orderMovingDay(things.map { it to movingDay(it.dims, home) }, bootTyped = typed.boot)
+    // Names, dialogs and units do not change a fit. Equal sizes share one calculation, and
+    // resetting the keyed state prevents answers for the previous home from being shown.
+    val sizes = remember(things) { things.map { it.dims }.toSet() }
+    val verdicts = remember(home, sizes) { mutableStateOf<Map<Dimensions, MovingDayRow>>(emptyMap()) }
+    LaunchedEffect(home, sizes) {
+        verdicts.value = withContext(Dispatchers.Default) {
+            sizes.associateWith { size ->
+                ensureActive()
+                movingDay(size, home)
+            }
+        }
+    }
+    val rows = remember(things, verdicts.value, typed.boot) {
+        orderMovingDay(things.mapNotNull { thing -> verdicts.value[thing.dims]?.let { thing to it } }, bootTyped = typed.boot)
+    }
+    val answersReady = rows.size == things.size
     val shareLabel = stringResource(R.string.home_my_share)
     val checklist = movingDayChecklist(
         rows, unit,
@@ -145,7 +165,7 @@ fun MyHomeScreen(
                     putExtra(Intent.EXTRA_TEXT, checklist)
                 }
                 context.startActivity(Intent.createChooser(intent, shareLabel))
-            }) {
+            }, enabled = answersReady) {
                 Icon(Icons.Outlined.Share, shareLabel)
             }
         },
@@ -196,7 +216,7 @@ fun MyHomeScreen(
                 if (things.isNotEmpty()) {
                     MovingDayDateRow()
                     val inCount = rows.count { it.second.getsIn }
-                    Text(
+                    if (answersReady) Text(
                         stringResource(R.string.home_my_summary, inCount, things.size),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),

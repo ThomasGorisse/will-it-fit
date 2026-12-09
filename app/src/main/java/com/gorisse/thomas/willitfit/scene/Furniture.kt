@@ -24,6 +24,7 @@ import com.gorisse.thomas.willitfit.fit.Shape
 import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.fit.shape
 import io.github.sceneview.SceneScope
+import io.github.sceneview.loaders.MaterialLoader
 import io.github.sceneview.material.setColor
 import io.github.sceneview.math.Direction
 import io.github.sceneview.math.Position
@@ -114,10 +115,23 @@ fun SceneScope.rememberFurnitureLook(
     selectable: Boolean = false,
     roomLit: Boolean = false,
 ): FurnitureLook {
+    val look = rememberFurnitureMaterials(materialLoader, accent, transparent, selectable)
+    UpdateFurnitureLook(look, accent, opacity, transparent, roomLit)
+    return look
+}
+
+/** Allocate once for the loader's owner, independently of any replaceable AR content. */
+@Composable
+fun rememberFurnitureMaterials(
+    materialLoader: MaterialLoader,
+    accent: Color,
+    transparent: Boolean = false,
+    selectable: Boolean = false,
+): FurnitureLook {
     // Cushions a breath lighter than the frame, as on the target: same cloth, more light.
     val soft = lerp(accent, Color.White, 0.04f)
     val start = if (transparent) 0f else 1f
-    val look = remember(materialLoader, transparent, selectable) {
+    return remember(materialLoader, transparent, selectable) {
         fun mat(c: Color, metallic: Float = 0f, roughness: Float = 0.75f) =
             materialLoader.createColorInstance(c.copy(alpha = start), metallic = metallic, roughness = roughness)
         FurnitureLook(
@@ -131,6 +145,18 @@ fun SceneScope.rememberFurnitureLook(
             selectable = selectable,
         )
     }
+}
+
+/** Update a reusable set of materials without allocating instances for each placement. */
+@Composable
+fun UpdateFurnitureLook(
+    look: FurnitureLook,
+    accent: Color,
+    opacity: Float = 1f,
+    transparent: Boolean = false,
+    roomLit: Boolean = false,
+) {
+    val soft = lerp(accent, Color.White, 0.04f)
     SideEffect {
         look.accent = accent
         look.accentSoft = soft
@@ -145,7 +171,6 @@ fun SceneScope.rememberFurnitureLook(
         look.white.setColor(Linen.copy(alpha = a))
         look.glass.setColor(Screen.copy(alpha = a))
     }
-    return look
 }
 
 /**

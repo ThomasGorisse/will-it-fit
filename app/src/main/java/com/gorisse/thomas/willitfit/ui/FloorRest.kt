@@ -17,9 +17,15 @@ object FloorRest {
      */
     const val CAMERA_OVER_FLOOR_M = 0.7f
 
-    /** How far the object and its marks go down to stand on the floor: 0 when it is on it. */
-    fun drop(floorY: Float?, placedY: Float): Float =
-        if (floorY != null && placedY - floorY > RAISED_M) floorY - placedY else 0f
+    /**
+     * How far the object and its marks move vertically. An explicitly kept world height wins
+     * over later floor detections and anchor refinements, until the placement is reset.
+     */
+    fun drop(floorY: Float?, placedY: Float, keptY: Float? = null): Float = when {
+        keptY != null -> keptY - placedY
+        floorY != null && placedY - floorY > RAISED_M -> floorY - placedY
+        else -> 0f
+    }
 
     /**
      * Whether the object may stand on a bed or a table nobody can tell from the floor yet: it did

@@ -17,9 +17,8 @@ import com.gorisse.thomas.willitfit.fit.withTape
  *
  * [query] names the copy across a recreation of the activity, [edited] is the same copy in
  * memory. [edited] counts only while it is the check [query] names: once the person leaves the
- * check, or opens another, it is no longer shown. A link carries sizes to the millimetre, so a
- * recreated copy takes its sizes from [exact] ([exactSizes]): 33.5 in stays 85.09 cm, not 85.1,
- * and a verdict at the limit does not flip on a rotation.
+ * check, or opens another, it is no longer shown. Links now retain exact Float sizes. The
+ * [exact] ([exactSizes]) sidecar remains alongside the query in saved activity state.
  */
 fun shownCheck(query: String?, edited: SharedCheck?, exact: String? = null): SharedCheck? =
     edited?.takeIf { query != null && it.query() == query } ?: SharedCheck.parse(query)?.withExactSizes(exact)
@@ -38,7 +37,7 @@ fun SharedCheck.exactSizes(): String? = when (space) {
 
 /**
  * This check with its space at the precision of [sizes]. Only sizes that are this check's own
- * are taken: they must read, and round to the same link.
+ * are taken: they must read and serialize to the same link.
  */
 fun SharedCheck.withExactSizes(sizes: String?): SharedCheck {
     val v = sizes?.split(';')?.map { it.toFloatOrNull() ?: return this } ?: return this

@@ -68,10 +68,10 @@ class EditCheckTest {
 
     @Test fun aRecreationKeepsSizesAsTypedNotRoundedToTheLink() {
         val store = Store()
-        // 33.5 in is 85.09 cm; a link carries 85.1.
+        // 33.5 in is 85.09 cm; the link now keeps that exact Float too.
         val typedWidth = 33.5f * 2.54f
         val typed = store.type(link, link.hall!!.copy(widthCm = typedWidth))
-        assertEquals(85.1f, shownCheck(typed.query(), null)!!.hall!!.widthCm, 0f)
+        assertEquals(typedWidth, shownCheck(typed.query(), null)!!.hall!!.widthCm, 0f)
         val restored = shownCheck(typed.query(), null, typed.exactSizes())
         assertEquals(typedWidth, restored!!.hall!!.widthCm, 0f)
         val taped = store.takeTape(restored, TapeSet.HALL, TapeTarget.HALL_CEILING, 250f)

@@ -1,15 +1,13 @@
 package com.gorisse.thomas.willitfit.fit
 
 import java.net.URLDecoder
-import java.util.Locale
-import kotlin.math.roundToInt
 
 /** The space a check was about. */
 enum class Space(val key: String) { DOOR("door"), BOOT("boot"), HALL("hall"), LIFT("lift"), STAIRS("stairs") }
 
 /**
  * A check, as a link carries it: the object, and the door, boot, hallway, lift or stairs it was checked
- * against. Sizes travel in centimetres to the tenth; the receiver reads them in their own unit.
+ * against. Sizes travel as exact Float centimetres; the receiver reads them in their own unit.
  * [unit] is the sender's, only for the web page that shows the sizes as they were typed.
  *
  * The link is the share text's: `https://thomasgorisse.github.io/willitfit/check/#o=220x95x85&door=80x204`.
@@ -26,6 +24,7 @@ data class SharedCheck(
     val lift: Lift? = null,
     val stairs: Stairs? = null,
     val unit: LengthUnit = LengthUnit.CM,
+    val bootPresetId: String? = BootPreset.entries.firstOrNull { it.boot == boot }?.id,
 ) {
     /** The sizes as the link carries them, without "#". Keys are short: the link goes into a chat message. */
     fun query(): String = buildList {
@@ -36,6 +35,9 @@ data class SharedCheck(
             Space.BOOT -> boot?.let {
                 add("boot=" + join(it.openingWidthCm, it.openingHeightCm, it.lengthCm, it.widthCm, it.heightCm))
                 it.seatsDownLengthCm?.let { length -> add("bootDown=" + join(length)) }
+                BootPreset.byId(bootPresetId)?.takeIf { preset -> preset.boot == it }?.let { preset ->
+                    add("bootId=${preset.id}")
+                }
             }
             Space.HALL -> hall?.let { add("hall=" + join(it.widthCm, it.turnWidthCm, it.ceilingCm)) }
             Space.LIFT -> lift?.let { add("lift=" + join(it.doorWidthCm, it.doorHeightCm, it.cabinWidthCm, it.cabinDepthCm, it.cabinHeightCm)) }
@@ -75,7 +77,7 @@ data class SharedCheck(
             val typed = Dimensions(o[0], o[1], o[2])
             if (!typed.isValid) return null
             // The preset's name comes along only while the sizes are still the preset's.
-            // Sent to the tenth: 87 in is 220.98 cm, back as 221.
+            // Older links rounded to the tenth: keep their preset names readable too.
             fun near(a: Float, b: Float) = kotlin.math.abs(a - b) < 0.06f
             val isPreset = preset != null && LengthUnit.entries.map { preset.dimensionsIn(it) }.any {
                 near(it.widthCm, typed.widthCm) && near(it.depthCm, typed.depthCm) && near(it.heightCm, typed.heightCm)
@@ -95,7 +97,10 @@ data class SharedCheck(
                     ?.takeIf { cm -> cm in Dimensions.MIN_CM..Dimensions.MAX_CM }
                 Boot(it[0], it[1], it[2], it[3], it[4], down)
             }?.takeIf { it.isValid }?.let {
-                return SharedCheck(dims, Space.BOOT, boot = it, unit = unit)
+                // The sizes remain authoritative, even if a future catalog revises a vehicle.
+                val preset = BootPreset.byId(params["bootId"])?.takeIf { preset -> preset.boot == it }
+                    ?: BootPreset.entries.firstOrNull { preset -> preset.boot == it }
+                return SharedCheck(dims, Space.BOOT, boot = it, unit = unit, bootPresetId = preset?.id)
             }
             numbers(params["hall"], 3)?.let { Hall(it[0], it[1], it[2]) }?.takeIf { it.isValid }?.let {
                 return SharedCheck(dims, Space.HALL, hall = it, unit = unit)
@@ -114,16 +119,13 @@ data class SharedCheck(
             val parts = text?.split('x') ?: return null
             if (parts.size != count) return null
             val values = parts.map { part ->
-                if (part.isEmpty() || part.length > 7 || !part.all { it.isDigit() || it == '.' }) return null
+                if (part.isEmpty() || part.length > 16 || !part.all { it.isDigit() || it == '.' }) return null
                 part.toFloatOrNull()?.takeIf { it.isFinite() } ?: return null
             }
             return values
         }
 
-        /** Centimetres to the tenth, without a trailing ".0": "220", "87.6". */
-        private fun join(vararg cm: Float): String = cm.joinToString("x") { value ->
-            val tenths = (value * 10f).roundToInt()
-            if (tenths % 10 == 0) (tenths / 10).toString() else String.format(Locale.ROOT, "%d.%d", tenths / 10, tenths % 10)
-        }
+        /** Shortest decimal that reads back to the same Float; no rounding near a fit boundary. */
+        private fun join(vararg cm: Float): String = cm.joinToString("x") { it.toString().removeSuffix(".0") }
     }
 }

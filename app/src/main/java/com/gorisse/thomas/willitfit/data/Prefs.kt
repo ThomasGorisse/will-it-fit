@@ -146,40 +146,62 @@ class Prefs internal constructor(
         get() = p.getBoolean("lift_selected", false)
         set(value) = p.edit { putBoolean("lift_selected", value) }
 
-    val liftTyped: Boolean get() = p.contains("lift_dw")
+    // As with stairs' width/headroom, keep a measured opening in My home even when an old
+    // cabin field needs repair: dropping the lift would silently let a too-wide object in.
+    val liftTyped: Boolean get() = storedLength("lift_dw") != null && storedLength("lift_dh") != null
 
     override var lift: Lift
         get() {
             val t = Lift.typicalFor(unit)
-            return Lift(p.getFloat("lift_dw", t.doorWidthCm), p.getFloat("lift_dh", t.doorHeightCm),
-                p.getFloat("lift_cw", t.cabinWidthCm), p.getFloat("lift_cd", t.cabinDepthCm),
-                p.getFloat("lift_ch", t.cabinHeightCm)).takeIf { it.isValid } ?: t
+            return Lift(
+                storedLength("lift_dw") ?: t.doorWidthCm,
+                storedLength("lift_dh") ?: t.doorHeightCm,
+                storedLength("lift_cw") ?: t.cabinWidthCm,
+                storedLength("lift_cd") ?: t.cabinDepthCm,
+                storedLength("lift_ch") ?: t.cabinHeightCm,
+            )
         }
-        set(value) = p.edit {
-            putFloat("lift_dw", value.doorWidthCm); putFloat("lift_dh", value.doorHeightCm)
-            putFloat("lift_cw", value.cabinWidthCm); putFloat("lift_cd", value.cabinDepthCm)
-            putFloat("lift_ch", value.cabinHeightCm)
+        set(value) {
+            if (!value.isValid) return
+            p.edit {
+                putFloat("lift_dw", value.doorWidthCm); putFloat("lift_dh", value.doorHeightCm)
+                putFloat("lift_cw", value.cabinWidthCm); putFloat("lift_cd", value.cabinDepthCm)
+                putFloat("lift_ch", value.cabinHeightCm)
+            }
         }
 
     override var boot: Boot
         get() {
             val example = BootPreset.ESTATE.boot
             return Boot(
-                p.getFloat("boot_ow", example.openingWidthCm), p.getFloat("boot_oh", example.openingHeightCm),
-                p.getFloat("boot_l", example.lengthCm), p.getFloat("boot_w", example.widthCm),
-                p.getFloat("boot_h", example.heightCm),
-                if (p.contains("boot_down_l")) p.getFloat("boot_down_l", 0f)
+                storedLength("boot_ow") ?: example.openingWidthCm,
+                storedLength("boot_oh") ?: example.openingHeightCm,
+                storedLength("boot_l") ?: example.lengthCm,
+                storedLength("boot_w") ?: example.widthCm,
+                storedLength("boot_h") ?: example.heightCm,
+                // An invalid folded length is unknown, never an invented longer usable space.
+                if (p.contains("boot_down_l")) storedLength("boot_down_l")
                 else if (p.contains("boot_l")) null else example.seatsDownLengthCm,
-            ).takeIf { it.isValid } ?: example
+            )
         }
-        set(value) = p.edit {
-            putFloat("boot_ow", value.openingWidthCm); putFloat("boot_oh", value.openingHeightCm)
-            putFloat("boot_l", value.lengthCm); putFloat("boot_w", value.widthCm)
-            putFloat("boot_h", value.heightCm); putBoolean("boot_typed", true)
-            value.seatsDownLengthCm?.let { putFloat("boot_down_l", it) } ?: remove("boot_down_l")
+        set(value) {
+            if (!value.isValid) return
+            p.edit {
+                putFloat("boot_ow", value.openingWidthCm); putFloat("boot_oh", value.openingHeightCm)
+                putFloat("boot_l", value.lengthCm); putFloat("boot_w", value.widthCm)
+                putFloat("boot_h", value.heightCm); putBoolean("boot_typed", true)
+                value.seatsDownLengthCm?.let { putFloat("boot_down_l", it) } ?: remove("boot_down_l")
+            }
         }
 
-    val bootTyped: Boolean get() = p.getBoolean("boot_typed", false)
+    val bootTyped: Boolean get() = p.getBoolean("boot_typed", false) &&
+        storedLength("boot_ow") != null && storedLength("boot_oh") != null
+
+    /** Keep every usable stored field when repairing data written by an older version. */
+    private fun storedLength(key: String): Float? =
+        if (p.contains(key)) p.getFloat(key, 0f)
+            .takeIf { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+        else null
 
     fun useExampleBoot() {
         boot = BootPreset.ESTATE.boot
