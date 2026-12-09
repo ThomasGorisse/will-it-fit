@@ -10,24 +10,8 @@ Bundle ID: `com.gorisse.thomas.willitfit`. Display name: **Will It Fit**.
 builds and CI must run XcodeGen first. `WillItFitApp/Info.plist` and the commented
 associated-domains entitlement are retained as reviewable app configuration.
 
-On the shared MacBook Air, use the [iOS workflow](../.github/workflows/ios.yml)
-for app builds, full Xcode tests and simulator screenshots. Do not boot a simulator
-or run a local archive/test build there. CI runs three parallel jobs, each capped at
-25 minutes: tests and existing visual QA, an unsigned Release archive for
-`generic/platform=iOS`, and the exact App Store screenshot set.
-
-Pure core and view-model tests can run locally without an iOS runtime, only after
-`df -h /` shows at least **8 GiB** free:
-
-```sh
-cd ios/WillItFitCore
-/usr/bin/lockf -k /tmp/mac-build.lock swift test
-```
-
-In environments that reject SwiftPM's nested `sandbox-exec`, use
-`swift test --disable-sandbox` inside the existing host sandbox. The native Xcode
-suite includes the same package tests plus app link-intake and StoreKit tests.
-Automatic signing uses Thomas’s team `5G3DZ3TH45` for the eventual TestFlight upload.
+Build, test and capture App Store screenshots through the [iOS workflow](../.github/workflows/ios.yml).
+Core tests also run locally: `cd ios/WillItFitCore && swift test`.
 
 ## TestFlight and App Store
 
@@ -35,9 +19,7 @@ Follow [`store/appstore/ASC_CHECKLIST.md`](../store/appstore/ASC_CHECKLIST.md).
 The marketing version is **3.3.2** (3.3.1 submitted on 2026-12-09). After the app
 record exists, `ASC_KEY_ID=… ASC_ISSUER_ID=… bash ios/scripts/testflight.sh` from the
 repository root validates the listing, generates the project, archives and uploads
-with a timestamp build number. This command is for the release operator when the
-shared Mac has sufficient space; it was not run during release preparation.
-Never print or copy the existing private key.
+with a timestamp build number. Never print or copy the private key.
 
 CI publishes `appstore-screenshots` with five shots for each of en-US/fr-FR on
 `iphone-6.9` (1320 × 2868) and `ipad-13` (2064 × 2752), light theme, status bar 9:41.
@@ -79,36 +61,11 @@ compiled camera localizations, privacy resources and optional AR installation.
   The existing Sprint 1 fit engine is otherwise unchanged; see `WillItFitCore/PARITY.md`.
 - `WillItFitApp/Assets.xcassets`: supplied 1024 × 1024 opaque single-size AppIcon.
 
-## Move & Buy Pass (off, as on Android)
+## Move & Buy Pass (off)
 
-Android 3.1.0+ is free at 100 % (`PREMIUM_ON = false`). iOS mirrors it with `Premium.on = false`
-in `Screens.swift`: every check is open, no StoreKit call is made and Settings shows no Pass. The
-code and tests below stay ready for the day the switch is turned on.
-
-The Xcode run scheme selects the local StoreKit configuration. No App Store Connect
-configuration was changed. Prices in UI come only from `Product.displayPrice`.
-
-| Product | Local price | Type / access |
-| --- | --- | --- |
-| `wif_pass_7d` | €3.99 | Non-renewing subscription; 604800 seconds from verified purchase date |
-| `wif_pass_lifetime` | €9.99 | Non-consumable; no expiry |
-
-The Android policy is explicit in `data/PremiumPolicy.kt`, although Android currently
-sets `PREMIUM_ON = false`. iOS mirrors the **defined policy with gates enabled**:
-
-| Free | Pass |
-| --- | --- |
-| Door check, door tape, RoomPlan scan, object-link sharing, Settings | Hall, Lift and Boot checks (including 3D Boot), hall tape |
-
-The fallback of gating only AR scan and 3D save/share was not used because the Android
-policy is readable. Boot save/share is accessible with Boot access; sharing itself
-has no extra gate. Seller-item links contain an object, not a promised shared space
-check, so they do not bypass the Hall/Lift/Boot gates. Android grandfathering and its
-separate read-only shared-check format are not ported in this new iOS app.
-
-Seven-day expiry is evaluated against the current time, including while a screen is
-open. Refunds/revocations are excluded from verified history. Restoring a 7-day pass
-keeps the original expiry; repurchase starts a new seven-day window without stacking.
+The app is free: `Premium.on = false` in `Screens.swift`, every check is open, no StoreKit
+call is made and Settings shows no Pass. The StoreKit code and its tests stay in the
+repository, unused.
 
 ## Seller links
 
@@ -126,12 +83,9 @@ the app's signing team and that entitlement is uncommented. No website change wa
 
 ## Verification and device QA
 
-See [`IOS_SPRINT2.md`](IOS_SPRINT2.md) for this sprint's actual results. Compilation
-checks do not establish visual or camera correctness. Verify on an iPhone with LiDAR
-and one without it: permission denial, scan/no-opening/error flow, tape accuracy,
-background/resume, Check updates, gesture rendering, Save/Share and light/dark/Dynamic
-Type. Run the local StoreKit tests and pending/restore/refund flows on a working
-simulator. Real purchases additionally require App Store Connect setup in a later task.
+Compilation checks do not establish visual or camera correctness. Verify on an iPhone with
+LiDAR and one without it: permission denial, scan/no-opening/error flow, tape accuracy,
+background/resume, gesture rendering, Save/Share, light/dark and Dynamic Type.
 
 ## Credits
 

@@ -1,35 +1,32 @@
 # Will It Fit
 
-**Answer "will it fit?" in under thirty seconds: type three sizes or tap a typical object, see it at real size in your room or carried through your door, and send the photo.**
+**Answer "will it fit?" in under thirty seconds: share a furniture listing, type three sizes or tap a typical object, check it through your door, hallway, stairs, lift and car boot or see it at real size in your room, and send the photo.**
 
-Free Android app, no account, no ads, no purchases, works offline. Play listing:
-`com.gorisse.thomas.willitfit` ("Will It Fit: AR Furniture Size").
+Free app, no account, no ads, no purchases, works offline.
+Android: [Google Play](https://play.google.com/store/apps/details?id=com.gorisse.thomas.willitfit) ("Will It Fit: Furniture & Ruler").
+iOS: [App Store](https://apps.apple.com/app/id6843017159) ("Will It Fit: Door & Car Boot"), source in [`ios/`](ios/).
 
 ## The screens
 
-1. **Size** (home). A live 3D room from the first frame: the object stands against the wall at
-   its size, dimensions written on the floor. Width, depth, height (cm or inches) and typical
-   objects: sofas, beds, wardrobe, fridge, washer, TVs, bike, stroller.
-2. **In my room** (AR). The object lands on the floor at real size by itself; drag to slide,
-   twist to turn, size locked. Photo button.
-3. **Result**. The photo with the dimensions written on it; share or retake.
-4. **Through the door?** No camera. Door opening → yes or no, the margin, and which way to
-   carry it, acted out in 3D.
-5. **Car boot** (the Boot tab in the door check). Pick a city car, compact, estate, SUV or van,
-   adjust its measurements, and see the object under an open hatch. Checks the opening and cargo
-   space, including a floor diagonal or folding the rear seats. Data and limitations:
-   [CAR_TRUNK_MODE.md](CAR_TRUNK_MODE.md).
-6. **Settings**. Units, privacy, licences.
-7. **AR tape** (from the ruler on home, or "Measure the door with AR"). Aim the dot at one end,
-   tap +, aim at the other: the length shows on the line, then goes into a side of the object or
-   of the door.
+1. **Share a listing**. Share a furniture listing, or a selection of its sizes, from a browser or a
+   shopping app; the app reads width, depth and height on the phone and checks door, stairs, lift,
+   hallway and car in order.
+2. **Size** (home). A live 3D room with the object at its size; typical objects or your own sizes
+   in cm or inches.
+3. **Checks**. Door (six straight orientations), hallway with a right-angle turn, stairs with a
+   quarter landing, lift door and cabin, car boot (twenty vehicle profiles plus five generic
+   presets, see [CAR_TRUNK_MODE.md](CAR_TRUNK_MODE.md)).
+4. **My home**. Enter each space once; every object you keep gets its answer, and moving day shows
+   what gets in.
+5. **In my room** (AR). The object at real size on the floor; photo with its sizes.
+6. **AR tape**. Two points; the distance goes into the object or the space.
+7. **Share**. A picture of the check with its verdict and sizes, plus a link that reopens it.
 
 ## Built for what comes next
 
 - `fit/Dimensions.kt` is the one dimensions type, with its `DimensionSource` (typed, preset,
   and later measured).
 - `ui/MeasureScreen.kt` is the two-point AR tape; its maths (`fit/Tape.kt`) is unit-tested.
-- A room scan will come from SceneView's room engine, into the same AR screen.
 
 ## Build
 
@@ -37,7 +34,7 @@ Free Android app, no account, no ads, no purchases, works offline. Play listing:
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-Kotlin, Jetpack Compose, Material 3 (stable, Compose BOM 2026.09.00), SceneView 4.69.0
+Kotlin, Jetpack Compose, Material 3 (stable, Compose BOM 2026.09.00), SceneView 4.79.0
 (`arsceneview`), AGP 9.5, JDK 21, compileSdk 37, minSdk 28.
 
 The debug build installs as `com.gorisse.thomas.willitfit.debug`, next to the Play version.
