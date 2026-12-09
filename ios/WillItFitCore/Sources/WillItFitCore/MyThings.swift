@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Thing: Equatable, Sendable {
+public struct Thing: Codable, Equatable, Sendable {
   public var name: String
   public var dims: Dimensions
   public init(name: String, dims: Dimensions) { self.name = name; self.dims = dims }
