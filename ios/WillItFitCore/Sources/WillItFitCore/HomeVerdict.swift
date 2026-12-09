@@ -21,7 +21,7 @@ public func movingDayChecklist(_ rows: [(Thing, MovingDayRow)], unit: LengthUnit
   door: String, turn: String, car: String, bootTyped: Bool, lift: String = "Lift", seatsDown: String = " · rear seats down") -> String {
   func answer(_ name: String, _ pass: Pass) -> String {
     if pass.needsEntryCheck { return "\(name) ?" }
-    return "\(name) \(pass.fits ? "✓" : "✗") \(pass.marginCm < 0 ? "−" : "+")\(formatMargin(pass.marginCm, unit))"
+    return "\(name) \(pass.fits ? "✓" : "✗") \(formatSignedMargin(pass.marginCm, unit))"
       + (pass.rearSeatsDown ? seatsDown : "")
   }
   return rows.map { thing, row in

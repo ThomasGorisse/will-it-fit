@@ -68,13 +68,54 @@ final class DimensionsTest: XCTestCase {
   func testADoorMarginUnderACentimetreKeepsItsTenth() {
     eq("0.4 cm", formatMargin(-0.4, .cm))
     eq("0.4 cm", formatMargin(0.4, .cm))
-    eq("0.1 cm", formatMargin(0.04, .cm))
+    eq("0.1 cm", formatMargin(0.06, .cm))
+    eq("< 0.1 cm", formatMargin(0.04, .cm))
     eq("1 cm", formatMargin(0.96, .cm))
     eq("12 cm", formatMargin(-12.3, .cm))
     eq("0.2 in", formatMargin(0.4, .inch))
     let v = checkDoor(D(78.4, 80, 210), O(78, 200))
     XCTAssertFalse(v.fits)
     eq("0.4 cm", formatMargin(v.marginCm, .cm))
+  }
+
+  // Kotlin: every nonzero margin stays visible in centimetres and inches
+  func testEveryNonzeroMarginStaysVisibleInCentimetresAndInches() {
+    for unit in LengthUnit.allCases {
+      eq("0 \(unit.symbol)", formatMargin(0, unit))
+      for sign in [Float(-1), Float(1)] {
+        // Not "0.1": that would be ten times the gap.
+        eq("< 0.1 \(unit.symbol)", formatMargin(unit.toCm(sign * 0.01), unit))
+        eq("< 0.1 \(unit.symbol)", formatMargin(unit.toCm(sign * 0.04), unit))
+        eq("< 0.1 \(unit.symbol)", formatMargin(sign * Float.leastNonzeroMagnitude, unit))
+        eq("0.1 \(unit.symbol)", formatMargin(unit.toCm(sign * 0.06), unit))
+        eq("0.1 \(unit.symbol)", formatMargin(unit.toCm(sign * 0.1), unit))
+        eq("0.4 \(unit.symbol)", formatMargin(unit.toCm(sign * 0.4), unit))
+        eq("0.9 \(unit.symbol)", formatMargin(unit.toCm(sign * 0.9), unit))
+        eq("1 \(unit.symbol)", formatMargin(unit.toCm(sign), unit))
+        for n in 1...1000 {
+          XCTAssertNotEqual(formatMargin(sign * Float(n) / 1000, unit), "0 \(unit.symbol)")
+        }
+      }
+    }
+  }
+
+  // Kotlin: a hundredth of spare room or of oversize is not shown as a tenth
+  func testAHundredthOfSpareRoomOrOfOversizeIsNotShownAsATenth() {
+    for unit in LengthUnit.allCases {
+      func cube(_ side: Float) -> Dimensions { D(unit.toCm(side), unit.toCm(side), unit.toCm(side)) }
+      // An 80 cm door, a 32 in one: just under, just over, and an exact touch.
+      let width: Float = unit == .cm ? 80 : 32
+      let door = O(unit.toCm(width), unit.toCm(width) * 3)
+      let spare = checkDoor(cube(width - 0.01), door)
+      XCTAssertTrue(spare.fits)
+      XCTAssertGreaterThan(spare.marginCm, 0)
+      eq("< 0.1 \(unit.symbol)", formatMargin(spare.marginCm, unit))
+      let over = checkDoor(cube(width + 0.01), door)
+      XCTAssertFalse(over.fits)
+      XCTAssertLessThan(over.marginCm, 0)
+      eq("< 0.1 \(unit.symbol)", formatMargin(over.marginCm, unit))
+      eq("0 \(unit.symbol)", formatMargin(checkDoor(cube(width), door).marginCm, unit))
+    }
   }
 
   // Kotlin: validity bounds

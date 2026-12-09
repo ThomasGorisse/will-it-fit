@@ -132,6 +132,34 @@ class SizeTextTest {
     }
 
     @Test
+    fun `thousands and a decimal part, each with its mark, are one number`() {
+        for (width in listOf("1.200,50", "1,200.50")) {
+            val text = "$width × 600 × 750 mm"
+            // Not 5 x 60 x 75 cm, read from the "50" on.
+            assertSides(120.05f, 60f, 75f, text)
+            val obj = sizesFromText(text, LengthUnit.CM)!!.applyTo(Dimensions(1f, 1f, 1f))
+            assertEquals(120.05f, obj.widthCm, 0.001f)
+            assertEquals(60f, obj.depthCm, 0.001f)
+            assertEquals(75f, obj.heightCm, 0.001f)
+            // The smallest face is 60 cm: it does not go through a 50 cm opening.
+            assertFalse(checkDoor(obj, Door(50f, 200f)).fits)
+        }
+        assertSides(120.05f, 60f, 75f, "B 1.200,50 mm x T 600 mm x H 750 mm")
+        assertSides(120.05f, null, null, "Breite: 1.200,50 mm")
+        assertSides(120.05f, null, null, "Width: 1,200.50 mm.")
+        assertSides(250.05f, 120.05f, 75f, "2.500,50 x 1.200,50 x 750 mm")
+    }
+
+    @Test
+    fun `a number before a decimal size is not its thousands`() {
+        // A count, then a size: a space does not glue them.
+        assertSides(152.4f, 213.4f, null, "Lot de 2 152,4 x 213,4 cm")
+        assertSides(120.5f, 60f, null, "4 120,5 x 60 cm")
+        // So a space is not read as a thousands mark before a decimal part, here as before.
+        assertSides(20.05f, 60f, 75f, "1 200,50 × 600 × 750 mm")
+    }
+
+    @Test
     fun `the same mark stays a decimal one in metres, centimetres and inches`() {
         assertSides(200f, 160f, 45f, "2.000 x 1.600 x 0.450 m")
         assertSides(120.5f, 98f, 83f, "1.205 x 0.98 x 0.83 m")
@@ -159,26 +187,41 @@ class SizeTextTest {
 
     // --- Long texts --------------------------------------------------------------------------
 
-    /** The fastest of a few readings: the JIT and the collector are not what is measured. */
-    private fun fastestNanos(text: String): Long = (1..5).minOf {
-        val start = System.nanoTime()
-        sizesFromText(text, LengthUnit.CM)
-        System.nanoTime() - start
+    /** How often the reading looks at a token: the same for the same text, on any machine. */
+    private fun visits(text: String): Int = Visits().also { sizesFromText(text, LengthUnit.CM, it) }.count
+
+    @Test
+    fun `twice the text is read in twice the visits, not four times`() {
+        // Each of these was read again from each of its numbers, or shifted the rest of the list.
+        val pieces = listOf("12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ", "4 x W 45 x ", "1.200,50 x ", "3' , ", "1,200,300,400,", "1.200.300.400.")
+        for (piece in pieces) {
+            val n = MAX_SIZE_TEXT_LENGTH / piece.length / 4 // four times is still whole, nothing cut off
+            val counts = listOf(1, 2, 4).map { times ->
+                val repeats = n * times
+                val count = visits(piece.repeat(repeats))
+                // A few visits for each character, however long the text.
+                val bound = 4L * piece.length * repeats
+                assertTrue("$piece: $count visits for $repeats pieces", count >= repeats && count <= bound)
+                count
+            }
+            // No clock: the count is exact, and so is its growth, but for the two ends of the text.
+            assertTrue("$piece: $counts", counts[1] <= 2 * counts[0] + 16)
+            assertTrue("$piece: $counts", counts[2] <= 4 * counts[0] + 16)
+        }
     }
 
     @Test
-    fun `four times the text takes four times as long to read, not sixteen`() {
-        // Each of these was read again from each of its numbers, or shifted the rest of the list.
-        for (piece in listOf("12 x ", "3'6\" ", "L 12 x ", "1.200 mm x ")) {
-            val long = piece.repeat(MAX_SIZE_TEXT_LENGTH / piece.length) // whole, nothing cut off
-            val short = piece.repeat(MAX_SIZE_TEXT_LENGTH / piece.length / 4)
-            fastestNanos(short)
-            val shortNanos = fastestNanos(short)
-            val longNanos = fastestNanos(long)
-            assertTrue(
-                "$piece: $shortNanos ns for a quarter, $longNanos ns for the whole",
-                longNanos <= 8 * shortNanos + 50_000_000,
-            )
+    fun `a long list of grouped numbers is not read to its end from each number`() {
+        // The count does not see what a pattern reads: a wide limit on the clock does. Linear, this
+        // takes a few milliseconds; read again from each of its 50,000 numbers, far longer.
+        for (list in listOf("1,200,300,400,", "1.200.300.400.", "1 200 300 400 ")) {
+            val text = list.repeat(MAX_SIZE_TEXT_LENGTH / list.length)
+            val fastest = (1..3).minOf {
+                val start = System.nanoTime()
+                sizesFromText(text, LengthUnit.CM)
+                System.nanoTime() - start
+            }
+            assertTrue("$list: ${fastest / 1_000_000} ms", fastest < 2_000_000_000L)
         }
     }
 
@@ -198,6 +241,34 @@ class SizeTextTest {
         assertSides(45f, 52f, 90f, "Stühle 4 x B 45 x T 52 x H 90 cm")
         assertSides(45f, 52f, 90f, "4 x H 90 x B 45 x T 52 cm")
         assertSides(45f, 52f, 90f, "2 Stück, 2 x 45B x 52T x 90H cm")
+    }
+
+    @Test
+    fun `a count before two sizes does not make a third one`() {
+        // Four of them, 45 wide and 52 deep: not 4 x 45 x 52 cm, and no height is given.
+        for (text in listOf("4 x W 45 x D 52 cm", "Chairs: 4 x W 45 x D 52 cm", "4 x 45W x 52D cm")) {
+            assertSides(45f, 52f, null, text)
+            assertEquals(text, 2, sizesFromText(text, LengthUnit.CM)!!.count)
+            // The height stays what it was: the object is not said to be whole.
+            assertEquals(Dimensions(45f, 52f, 77f), sizesFromText(text, LengthUnit.CM)!!.applyTo(Dimensions(1f, 1f, 77f)))
+        }
+        for (text in listOf("4 x W 45 x D 52 x H 90 cm", "4 x 45W x 52D x 90H cm")) {
+            assertSides(45f, 52f, 90f, text)
+            assertEquals(text, 3, sizesFromText(text, LengthUnit.CM)!!.count)
+        }
+        assertSides(50f, 40f, 30f, "2 x L 50 x l 40 x H 30 cm")
+        // Without a side on them, the numbers are still sizes.
+        assertSides(40f, 45f, 52f, "40 x 45 x 52 cm")
+        // A first size without its letter is a size: too big for a count, or not the smallest.
+        assertSides(120f, 60f, 75f, "120 x l 60 x H 75")
+        assertSides(200f, 90f, 85f, "200 x P 90 x H 85 cm")
+        assertSides(25f, 45f, 52f, "25 x W 45 x D 52 cm")
+        // A shelf 18 cm deep keeps its depth: over ten is a size.
+        assertSides(18f, 80f, 30f, "18 x L 80 x H 30 cm")
+        assertEquals(3, sizesFromText("18 x L 80 x H 30 cm", LengthUnit.CM)!!.count)
+        assertEquals(2, sizesFromText("4 x W 45 x D 52", LengthUnit.CM)!!.count)
+        assertSides(12f, 10f, 30f, "12 x D 10 x H 30 cm")
+        assertSides(4.5f, 45f, 52f, "4,5 x W 45 x D 52 cm")
     }
 
     @Test

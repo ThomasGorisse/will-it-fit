@@ -35,10 +35,18 @@ data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Flo
  * A whole page is read, up to [MAX_SIZE_TEXT_LENGTH] characters, in a time that grows with its
  * length and no faster. Null when no side is found.
  */
-fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
-    val tokens = tokenize(bounded(text)) ?: return null
-    val chains = chains(tokens)
-    val order = orderHint(tokens)
+fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? = sizesFromText(text, defaultUnit, Visits())
+
+/**
+ * How many times a reading looked at a token: each turn of each loop over the text. The tests
+ * hold it to a bound that grows with the text and no faster, without a clock.
+ */
+internal class Visits { var count = 0 }
+
+internal fun sizesFromText(text: String, defaultUnit: LengthUnit, visits: Visits): TextSizes? {
+    val tokens = tokenize(bounded(text), visits) ?: return null
+    val chains = chains(tokens, visits)
+    val order = orderHint(tokens, visits)
     val sides = arrayOfNulls<Float>(3)
 
     fun put(role: Role, cm: Float) {
@@ -58,7 +66,7 @@ fun sizesFromText(text: String, defaultUnit: LengthUnit): TextSizes? {
             put(role, cm)
         }
     } else {
-        named(tokens).forEach { (role, m) -> put(role, m.cm(defaultUnit)) }
+        named(tokens, visits).forEach { (role, m) -> put(role, m.cm(defaultUnit)) }
         chains.firstOrNull { it.size == 2 }?.let { two ->
             assign(two, order).forEach { (role, item) -> put(role, item.cm(two, defaultUnit)) }
         }
@@ -140,6 +148,9 @@ private val LETTERS: Map<String, Role> = mapOf(
 
 private val TIMES_WORDS = setOf("x", "by")
 
+/** The most a number before lettered sizes can be and still be how many there are, not a size. */
+private const val MAX_COUNT = 10f
+
 /** Small words between a size and its name, skipped: "83 cm de haut", "Largeur de 223 cm". */
 private val FILLERS = setOf("de", "di", "of", "em")
 
@@ -170,7 +181,7 @@ private fun plainForms(text: String): String {
 /** Only these are digits past [plainForms]: what [String.toFloat] reads. */
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
-private fun tokenize(text: String): List<Token>? {
+private fun tokenize(text: String, visits: Visits): List<Token>? {
     val s = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
         .replace(Regex("\\p{Mn}+"), "")
         .lowercase()
@@ -180,6 +191,7 @@ private fun tokenize(text: String): List<Token>? {
     val out = mutableListOf<Token>()
     var i = 0
     while (i < s.length) {
+        visits.count++
         val c = s[i]
         when {
             c.isPlainDigit() -> {
@@ -214,10 +226,11 @@ private fun tokenize(text: String): List<Token>? {
     val folded = ArrayList<Token>(out.size)
     var k = 0
     while (k < out.size) {
+        visits.count++
         val feet = out[k] as? Token.Num
         if (feet != null && out.getOrNull(k + 1) == Token.Per(30.48f)) {
             var next = k + 2
-            while (out.getOrNull(next) == Token.Other) next++
+            while (out.getOrNull(next) == Token.Other) { next++; visits.count++ }
             val inches = out.getOrNull(next) as? Token.Num
             if (inches != null) {
                 if (next != k + 2 || !inches.value.isFinite() ||
@@ -237,10 +250,14 @@ private val METRES_CM = Regex("m(\\d{1,2})(?![\\d.,])")
 private val MIXED_FRACTION = Regex("(\\d+) (\\d+)/(\\d+)")
 private val FRACTION = Regex("(\\d+)/(\\d+)")
 private val SPACED_THOUSANDS = Regex("(\\d{1,3}) (\\d{3})(?![\\d.,/])")
+// At most three groups of thousands: a longer list of numbers ("1,200,300,400,…") must not be
+// read to its end from each of its numbers.
+private val GROUPED_DECIMAL =
+    Regex("([1-9]\\d{0,2})(?:((?:\\.\\d{3}){1,3}),|((?:,\\d{3}){1,3})\\.)(\\d+)(?!\\d|[.,]\\d)")
 
 /**
- * The number at [start] in [s], and where it ends: "83", "2,23", "35 1/2" and "1 200" are each
- * one number. A fraction is never read alone: in "35 1/2\"W" the "2" is not a width.
+ * The number at [start] in [s], and where it ends: "83", "2,23", "35 1/2", "1 200" and
+ * "1.200,50" are each one number. A fraction is never read alone: in "35 1/2\"W" the "2" is not a width.
  */
 private fun number(s: String, start: Int): Pair<Token.Num, Int> {
     MIXED_FRACTION.matchAt(s, start)?.let { m ->
@@ -250,6 +267,14 @@ private fun number(s: String, start: Int): Pair<Token.Num, Int> {
     FRACTION.matchAt(s, start)?.let { m ->
         val (top, bottom) = m.destructured
         return Token.Num(top.toFloat() / bottom.toFloat()) to m.range.last + 1
+    }
+    // "1.200,50" or "1,200.50": thousands and a decimal part, each with its own mark, are one
+    // number. Read in two, the "50" would start a run of its own. Not "1 200,50": a space before
+    // a decimal number is as often a count before a size ("Lot de 2 152,4 x 213,4 cm").
+    GROUPED_DECIMAL.matchAt(s, start)?.let { m ->
+        val g = m.groupValues
+        val whole = g[1] + (g[2] + g[3]).filter { it.isPlainDigit() }
+        return Token.Num("$whole.${g[4]}".toFloat()) to m.range.last + 1
     }
     // "1 200 x 600 x 750 mm": a space between thousands.
     SPACED_THOUSANDS.matchAt(s, start)?.let { m ->
@@ -310,6 +335,10 @@ private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
 /**
  * Numbers joined by "x": "223 x 98 x 83 cm", "W 87 x D 37 x H 33 in", "98P x 223L x 83H".
  *
+ * A small whole number before sizes that each have a side on them is a count, not a size: "4 x
+ * W 45 x D 52 cm" is two sizes, and the height is not given. It is a count only when it has no
+ * unit, is 10 at most and smaller than each of those sizes: "120 x l 60 x H 75" is three sizes.
+ *
  * A run is never read again from each of its numbers: four numbers are not a triplet, and the
  * time stays linear however long the run. A run that is not taken is read once more, either
  * - without the side letter in front of it, which may be the end of a written order
@@ -317,7 +346,7 @@ private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
  * - from its first size with a side on it, when all before are plain numbers: a count, as in
  *   "4 x B 45 x T 52 x H 90 cm".
  */
-private fun chains(tokens: List<Token>): List<List<Item>> {
+private fun chains(tokens: List<Token>, visits: Visits): List<List<Item>> {
     val found = mutableListOf<List<Item>>()
     var i = 0
     var stripped = -1 // where a run is read again without its leading side letter
@@ -327,18 +356,27 @@ private fun chains(tokens: List<Token>): List<List<Item>> {
         val starts = mutableListOf<Int>()
         var j = i
         while (true) {
+            visits.count++
             val (item, next) = item(tokens, j) ?: break
             chain += item
             starts += j
             if (next < tokens.size && tokens[next] == Token.Times) j = next + 1 else { j = next; break }
         }
+        val sided = chain.indexOfFirst { it.role != null }
+        // The count goes before the run is said to be two or three sizes. Not where the run is
+        // read again without its side letter: that first number is a size ("L 120 x l 60 x …").
+        val first = chain.firstOrNull()
+        val counted = i != stripped && sided == 1 && chain.size >= 3 && first != null &&
+            first.cmPer == null && first.num.thousands == null &&
+            first.value % 1f == 0f && first.value <= MAX_COUNT &&
+            chain.subList(1, chain.size).all { it.role != null && it.value > first.value }
+        val sizes = if (counted) chain.subList(sided, chain.size).toList() else chain
         // Bare numbers with nothing to say they are sizes ("2 x 3-seat") are not taken.
-        val bare = chain.all { it.cmPer == null && it.role == null } && chain.any { it.value < 10f }
+        val bare = sizes.all { it.cmPer == null && it.role == null } && sizes.any { it.value < 10f }
         // A dangling separator belongs to a broken chain; do not salvage its tail as W × D.
         val complete = (i == resumed || tokens.getOrNull(i - 1) != Token.Times) && tokens.getOrNull(j - 1) != Token.Times
-        val taken = chain.size in 2..3 && !bare && complete
-        if (taken) found += chain
-        val sided = chain.indexOfFirst { it.role != null }
+        val taken = sizes.size in 2..3 && !bare && complete
+        if (taken) found += sizes
         i = when {
             taken -> j
             chain.size < 2 -> i + 1
@@ -371,11 +409,12 @@ private fun item(tokens: List<Token>, start: Int): Pair<Item, Int>? {
 }
 
 /** A written order such as "(W x D x H)" or "L x P x H", or null. */
-private fun orderHint(tokens: List<Token>): List<Role>? {
+private fun orderHint(tokens: List<Token>, visits: Visits): List<Role>? {
     for (i in tokens.indices) {
         val roles = mutableListOf<Role>()
         var k = i
         while (true) {
+            visits.count++
             val label = tokens.getOrNull(k) as? Token.Label ?: break
             roles += label.role
             if (tokens.getOrNull(k + 1) == Token.Times) k += 2 else break
@@ -425,9 +464,10 @@ private fun resolve(roles: List<Role?>, repeatsDrop: Boolean = false): List<Role
  * letter counts only before its number: "300 l" is a fridge's litres, not a length. A word needs
  * a unit with its number.
  */
-private fun named(tokens: List<Token>): List<Pair<Role, Measure>> {
+private fun named(tokens: List<Token>, visits: Visits): List<Pair<Role, Measure>> {
     val raw = mutableListOf<Pair<Role, Measure>>()
     for (k in tokens.indices) {
+        visits.count++
         val label = tokens[k] as? Token.Label
         if (label != null) {
             val num = tokens.getOrNull(k + 1) as? Token.Num ?: continue

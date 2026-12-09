@@ -18,7 +18,7 @@ import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.StairsLimit
 import com.gorisse.thomas.willitfit.fit.formatLength
-import com.gorisse.thomas.willitfit.fit.formatMargin
+import com.gorisse.thomas.willitfit.fit.formatSignedMargin
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import com.gorisse.thomas.willitfit.R
@@ -201,7 +201,7 @@ fun StairsScene(
                 position = Position(0f, rise + 0.1f, 0.5f), cameraPositionProvider = { cameraNode.worldPosition })
             TextNode(text = formatLength(stairs.headroomCm, unit), widthMeters = 0.85f, heightMeters = 0.22f,
                 position = Position(w / 2f + 0.35f, rise + h + 0.12f, 0.35f), cameraPositionProvider = { cameraNode.worldPosition })
-            TextNode(text = "$limitLabel ${if (verdict.marginCm < 0f) "−" else "+"}${formatMargin(verdict.marginCm, unit)}",
+            TextNode(text = "$limitLabel ${formatSignedMargin(verdict.marginCm, unit)}",
                 widthMeters = 1.15f, heightMeters = 0.28f,
                 position = marginPosition,
                 textColor = (if (verdict.fits) Color.White else FurnitureMiss).toArgb(),

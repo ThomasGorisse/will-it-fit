@@ -92,7 +92,8 @@ final class VocabularyTests: XCTestCase {
     for unit in LengthUnit.allCases {
       XCTAssertEqual(formatMargin(0, unit), "0 \(unit.symbol)")
       for sign in [Float(-1), Float(1)] {
-        XCTAssertEqual(formatMargin(unit.toCm(sign * 0.01), unit), "0.1 \(unit.symbol)")
+        XCTAssertEqual(formatMargin(unit.toCm(sign * 0.01), unit), "< 0.1 \(unit.symbol)")
+        XCTAssertEqual(formatMargin(unit.toCm(sign * 0.06), unit), "0.1 \(unit.symbol)")
         XCTAssertEqual(formatMargin(unit.toCm(sign * 0.4), unit), "0.4 \(unit.symbol)")
         XCTAssertEqual(formatMargin(unit.toCm(sign * 0.9), unit), "0.9 \(unit.symbol)")
         XCTAssertEqual(formatMargin(unit.toCm(sign), unit), "1 \(unit.symbol)")

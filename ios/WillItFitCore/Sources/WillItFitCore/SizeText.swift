@@ -9,6 +9,8 @@ private enum Token: Equatable {
   case times, other
 }
 private let cmPerMm: Float = 0.1
+/// The most a number before lettered sizes can be and still be how many there are, not a size.
+private let maxCount: Float = 10
 
 /// A number in centimetres once its unit is known. "1.200" is 1.2 in metres and twelve hundred in
 /// millimetres, where nobody writes thousandths: the unit of a run often comes after its last
@@ -137,9 +139,15 @@ private func bounded(_ text: String) -> String {
 /// "160 x 230 x 0,5 cm". A side of a run of three that cannot be read at all gives nothing: the
 /// two others would sit beside a third left from the object before.
 public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSizes? {
-  guard let tokens = tokenize(bounded(text)) else { return nil }
-  let runs = chains(tokens)
-  let order = orderHint(tokens)
+  var visits = 0
+  return sizesFromText(text, defaultUnit, visits: &visits)
+}
+/// `visits`: how many times the reading looked at a token, each turn of each loop over the text.
+/// The tests hold it to a bound that grows with the text and no faster, without a clock.
+func sizesFromText(_ text: String, _ defaultUnit: LengthUnit, visits: inout Int) -> TextSizes? {
+  guard let tokens = tokenize(bounded(text), &visits) else { return nil }
+  let runs = chains(tokens, &visits)
+  let order = orderHint(tokens, &visits)
   var sides: [Float?] = [nil, nil, nil]
   func put(_ role: Role, _ cm: Float) {
     if validLengths([cm]) && sides[role.rawValue] == nil { sides[role.rawValue] = cm }
@@ -152,7 +160,7 @@ public func sizesFromText(_ text: String, _ defaultUnit: LengthUnit) -> TextSize
       put(role, cm)
     }
   } else {
-    for (role, measure) in named(tokens) {
+    for (role, measure) in named(tokens, &visits) {
       put(role, inCm(measure.value, measure.thousands, measure.cmPer ?? defaultUnit.toCm(1)))
     }
     if let two = runs.first(where: { $0.count == 2 }) {
@@ -166,6 +174,12 @@ private let mixedFraction = try! NSRegularExpression(pattern: #"([0-9]+) ([0-9]+
 private let fraction = try! NSRegularExpression(pattern: #"([0-9]+)/([0-9]+)"#)
 private let spacedThousands = try! NSRegularExpression(
   pattern: #"([0-9]{1,3}) ([0-9]{3})(?![0-9.,/])"#)
+// At most three groups of thousands: a longer list of numbers ("1,200,300,400,…") must not be
+// read to its end from each of its numbers.
+private let groupedDecimal = try! NSRegularExpression(
+  pattern:
+    #"([1-9][0-9]{0,2})(?:((?:\.[0-9]{3}){1,3}),|((?:,[0-9]{3}){1,3})\.)([0-9]+)(?![0-9]|[.,][0-9])"#
+)
 private let metresCm = try! NSRegularExpression(pattern: #"m([0-9]{1,2})(?![0-9.,])"#)
 
 /// The groups of `regex` at `start`, or nil. Only the next characters are looked at, more than
@@ -182,6 +196,13 @@ private func number(_ s: [Character], _ start: Int) -> (Float, Float?, Int) {
   }
   if let m = match(fraction, s, start) {
     return (Float(m[1])! / Float(m[2])!, nil, start + m[0].count)
+  }
+  // "1.200,50" or "1,200.50": thousands and a decimal part, each with its own mark, are one
+  // number. Read in two, the "50" would start a run of its own. Not "1 200,50": a space before
+  // a decimal number is as often a count before a size ("Lot de 2 152,4 x 213,4 cm").
+  if let m = match(groupedDecimal, s, start) {
+    let whole = m[1] + (m[2] + m[3]).filter(\.isPlainDigit)
+    return (Float("\(whole).\(m[4])") ?? .nan, nil, start + m[0].count)
   }
   if let m = match(spacedThousands, s, start) {
     return (Float(m[1] + m[2])!, nil, start + m[0].count)
@@ -236,7 +257,7 @@ extension Character {
   /// Only these are digits past `plainForms`: what `Float` reads.
   fileprivate var isPlainDigit: Bool { isASCII && isNumber }
 }
-private func tokenize(_ text: String) -> [Token]? {
+private func tokenize(_ text: String, _ visits: inout Int) -> [Token]? {
   var s = plainForms(text).decomposedStringWithCanonicalMapping.replacingOccurrences(
     of: #"\p{Mn}+"#, with: "", options: .regularExpression
   ).lowercased()
@@ -247,6 +268,7 @@ private func tokenize(_ text: String) -> [Token]? {
   var out: [Token] = []
   var i = 0
   while i < chars.count {
+    visits += 1
     let c = chars[i]
     if c.isPlainDigit {
       let (value, thousands, end) = number(chars, i)
@@ -285,9 +307,13 @@ private func tokenize(_ text: String) -> [Token]? {
   folded.reserveCapacity(out.count)
   var k = 0
   while k < out.count {
+    visits += 1
     if case .num(let feet, _) = out[k], token(out, k + 1) == .per(30.48) {
       var next = k + 2
-      while token(out, next) == .other { next += 1 }
+      while token(out, next) == .other {
+        next += 1
+        visits += 1
+      }
       if case .num(let inches, _)? = token(out, next) {
         guard next == k + 2, inches.isFinite, token(out, next + 1) == .per(LengthUnit.cmPerInch)
         else { return nil }
@@ -369,7 +395,7 @@ private func item(_ tokens: [Token], _ start: Int) -> (Item, Int)? {
   }
   return (Item(value: num, thousands: thousands, cmPer: cmPer, role: role), k)
 }
-private func chains(_ tokens: [Token]) -> [[Item]] {
+private func chains(_ tokens: [Token], _ visits: inout Int) -> [[Item]] {
   var found: [[Item]] = []
   var i = 0
   var stripped = -1  // where a run is read again without its leading side letter
@@ -378,7 +404,9 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
     var chain: [Item] = []
     var starts: [Int] = []
     var j = i
-    while let (m, next) = item(tokens, j) {
+    while true {
+      visits += 1
+      guard let (m, next) = item(tokens, j) else { break }
       chain.append(m)
       starts.append(j)
       if token(tokens, next) == .times {
@@ -388,8 +416,22 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
         break
       }
     }
+    let sided = chain.firstIndex { $0.role != nil } ?? 0
+    // A small whole number before sizes that each have a side on them is a count, not a size:
+    // "4 x W 45 x D 52 cm" is two sizes, and the height is not given. It is a count only when it
+    // has no unit, is 10 at most and smaller than each of those sizes: "120 x l 60 x H 75" is
+    // three sizes. The count goes before the run is said to be two or three sizes. Not where the
+    // run is read again without its side letter: that first number is a size ("L 120 x l 60 x …").
+    var counted = false
+    if i != stripped, sided == 1, chain.count >= 3, let first = chain.first {
+      counted =
+        first.cmPer == nil && first.thousands == nil
+        && first.value == first.value.rounded(.down) && first.value <= maxCount
+        && chain[1...].allSatisfy({ $0.role != nil && $0.value > first.value })
+    }
+    let sizes = counted ? Array(chain[sided...]) : chain
     let bare =
-      chain.allSatisfy { $0.cmPer == nil && $0.role == nil } && chain.contains { $0.value < 10 }
+      sizes.allSatisfy { $0.cmPer == nil && $0.role == nil } && sizes.contains { $0.value < 10 }
     let complete =
       (i == resumed || token(tokens, i - 1) != .times) && token(tokens, j - 1) != .times
     // A run is never read again from each of its numbers: four numbers are not a triplet, and
@@ -397,11 +439,10 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
     // either without the side letter in front of it, which may be the end of a written order
     // ("H x B x T: 83 x …"), or from its first size with a side on it, when all before are plain
     // numbers: a count, as in "4 x B 45 x T 52 x H 90 cm".
-    let taken = (2...3).contains(chain.count) && !bare && complete
-    if taken { found.append(chain) }
+    let taken = (2...3).contains(sizes.count) && !bare && complete
+    if taken { found.append(sizes) }
     var startsWithLabel = false
     if case .label = tokens[i] { startsWithLabel = true }
-    let sided = chain.firstIndex { $0.role != nil } ?? 0
     if taken {
       i = j
     } else if chain.count < 2 {
@@ -420,11 +461,13 @@ private func chains(_ tokens: [Token]) -> [[Item]] {
   }
   return found
 }
-private func orderHint(_ tokens: [Token]) -> [Role]? {
+private func orderHint(_ tokens: [Token], _ visits: inout Int) -> [Role]? {
   for i in tokens.indices {
     var roles: [Role] = []
     var k = i
-    while case .label(let r, _)? = token(tokens, k) {
+    while true {
+      visits += 1
+      guard case .label(let r, _)? = token(tokens, k) else { break }
       roles.append(r)
       if token(tokens, k + 1) == .times { k += 2 } else { break }
     }
@@ -465,9 +508,10 @@ private struct Measure {
   let thousands: Float?
   let cmPer: Float?
 }
-private func named(_ tokens: [Token]) -> [(Role, Measure)] {
+private func named(_ tokens: [Token], _ visits: inout Int) -> [(Role, Measure)] {
   var raw: [(Role, Measure)] = []
   for k in tokens.indices {
+    visits += 1
     if case .label(let role, let letter) = tokens[k] {
       guard case .num(let num, let thousands)? = token(tokens, k + 1),
         token(tokens, k + 2) != .times
