@@ -46,6 +46,13 @@ class IncomingIntentTest {
         }
     }
 
+    @Test fun `iOS door card attachment opens with the pictured deficit`() {
+        val url = "https://thomasgorisse.github.io/willitfit/check/#o=80x80x80&door=75x200"
+        val check = (parse(Intent.ACTION_VIEW, url = url) as IncomingIntent.Check).check
+        assertEquals(Space.DOOR, check.space)
+        assertEquals(-5f, checkDoor(check.dims, check.door!!).marginCm, 0f)
+    }
+
     @Test fun `links keep the named space in both fragment and query forms`() {
         val spaces = mapOf(
             Space.DOOR to "door=80x204", Space.BOOT to "boot=100x80x150x120x100",

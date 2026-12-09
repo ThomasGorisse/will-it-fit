@@ -25,6 +25,8 @@ public enum BootPreset: String, Codable, CaseIterable, Sendable {
   case f150 = "F150"
   case van6m3 = "VAN_6M3"
 
+  public var linkID: String { rawValue.lowercased() }
+
   public var boot: Boot {
     switch self {
     case .city:

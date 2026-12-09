@@ -8,23 +8,37 @@ final class SharedCheckTest: XCTestCase {
 
   func testAndroid360And361URLsUseTheSameParameterParser() throws {
     // Literal Android wire formats: legacy boot links and the optional folded-seat extension.
-    for query in [
-      "o=220x95x85&p=sofa3&door=80x204",
-      "o=160x40x50&boot=108x80x103x104x68",
-      "o=160x40x50&boot=108x80x103x104x68&bootDown=180",
-      "o=221x94x83.8&p=sofa3&hall=91.4x91.4x243.8&u=in",
-      "o=60x60x85&lift=80x200x100x125x210",
-      "o=60x60x85&lift=0x200x100x125x210",
-      "o=220x95x85&door=80",
-      "o=1x2x3&o=4x5x6&door=80x204",
-      "utm_source=share&o=60%78%36%30x85&door=80x204",
-      "o=60x60x85&stairs=80x200x18x25x0",
-    ] {
-      let expected = try XCTUnwrap(SharedCheck.parse(query))
+    let washer = D(60, 60, 85, .typed, "washer")
+    let folded = Boot(openingWidthCm: 108, openingHeightCm: 80, lengthCm: 103,
+      widthCm: 104, heightCm: 68, seatsDownLengthCm: 180)
+    let cases: [(String, SharedCheck)] = [
+      ("o=220x95x85&p=sofa3&door=80x204",
+        SharedCheck(dims: D(220, 95, 85, .typed, "sofa3"), space: .door, door: O(80, 204))),
+      ("o=160x40x50&boot=108x80x103x104x68",
+        SharedCheck(dims: D(160, 40, 50), space: .boot, boot: .estate)),
+      ("o=160x40x50&boot=108x80x103x104x68&bootDown=180",
+        SharedCheck(dims: D(160, 40, 50), space: .boot, boot: folded)),
+      ("o=221x94x83.8&p=sofa3&hall=91.4x91.4x243.8&u=in",
+        SharedCheck(dims: D(221, 94, 83.8, .typed, "sofa3"), space: .hall,
+          hall: Hall(widthCm: 91.4, turnWidthCm: 91.4, ceilingCm: 243.8), unit: .inch)),
+      ("o=60x60x85&lift=80x200x100x125x210", SharedCheck(dims: washer, space: .lift, lift: .typical)),
+      ("o=60x60x85&lift=0x200x100x125x210", SharedCheck(dims: washer)),
+      ("o=220x95x85&door=80", SharedCheck(dims: D(220, 95, 85, .typed, "sofa3"))),
+      ("o=1x2x3&o=4x5x6&door=80x204", SharedCheck(dims: D(4, 5, 6), space: .door, door: O(80, 204))),
+      ("utm_source=share&o=60%78%36%30x85&door=80x204", SharedCheck(dims: washer, space: .door, door: O(80, 204))),
+      ("o=60x60x85&stairs=80x200x18x25x0", SharedCheck(dims: washer)),
+    ]
+    for (query, expected) in cases {
       for path in ["/willitfit/check", "/willitfit/check/"] {
         for separator in ["#", "?"] {
           let url = try XCTUnwrap(URL(string: "https://\(SharedCheck.host)\(path)\(separator)\(query)"))
-          XCTAssertEqual(SharedCheck.parse(url: url), expected, url.absoluteString)
+          let parsed = try XCTUnwrap(SharedCheck.parse(url: url))
+          XCTAssertEqual(parsed, expected, url.absoluteString)
+          if let boot = parsed.boot {
+            let verdict = checkCarBoot(parsed.dims, boot)
+            XCTAssertEqual(verdict.fits, expected.boot?.seatsDownLengthCm == 180)
+            XCTAssertEqual(verdict.rearSeatsDown, verdict.fits)
+          }
         }
       }
     }
@@ -95,16 +109,37 @@ final class SharedCheckTest: XCTestCase {
     eq(hall, SharedCheck.parse("#" + hall.query()))
   }
 
-  // Kotlin: inchesTravelToTheTenth
-  func testInchesTravelToTheTenth() {
+  func testExactContactAndInchLinksMatchAndroid() throws {
+    let legacy = "o=80x80x80&door=80x200"
+    for size: Float in [79.9996, 80, 80.0004] {
+      let check = SharedCheck(dims: D(size, size, size), space: .door, door: O(80, 200))
+      let android = legacy + (size == 80 ? "" : "&exact=o:\(size)x\(size)x\(size)")
+      XCTAssertEqual(check.query(), android)
+      let received = try XCTUnwrap(SharedCheck.parse(android))
+      XCTAssertEqual(received.dims, check.dims)
+      XCTAssertEqual(checkDoor(received.dims, try XCTUnwrap(received.door)).marginCm, 80 - size)
+    }
+    for width in [LengthUnit.inch.toCm(33.5), 85.090004] {
+      let check = SharedCheck(dims: D(width, width, width), space: .door, door: O(width, 200), unit: .inch)
+      let received = try XCTUnwrap(SharedCheck.parse(check.query()))
+      XCTAssertEqual(received, check)
+      XCTAssertEqual(checkDoor(received.dims, try XCTUnwrap(received.door)).marginCm, 0)
+    }
+    for bad in ["o:90x90x90", "door:NaNx200", "o:80x80", "unknown:80", "o:80x80x80~o:80x80x80",
+                "o:80.0004x80x80~bootDown:180", "o:80.0004x80x80~", "o:0x80x80"] {
+      XCTAssertEqual(SharedCheck.parse(legacy + "&exact=" + bad), SharedCheck.parse(legacy))
+    }
+  }
+
+  func testInchesKeepTheirCanonicalSizes() {
     let check = SharedCheck(
       dims: Preset.sofa3.dimensionsIn(.inch), space: .hall, hall: .typicalInch, unit: .inch)
-    eq("o=221x94x83.8&p=sofa3&hall=91.4x91.4x243.8&u=in", check.query())
+    XCTAssertTrue(check.query().hasPrefix("o=220.98x93.98x83.82&p=sofa3&hall=91.44x91.44x243.84"))
     let back = SharedCheck.parse(check.query())!
     eq("sofa3", back.dims.presetId)
     eq(DimensionSource.typed, back.dims.source)
-    eq(221, back.dims.widthCm)
-    eq(83.8, back.dims.heightCm)
+    eq(check.dims.widthCm, back.dims.widthCm)
+    eq(check.dims.heightCm, back.dims.heightCm)
     eq(LengthUnit.inch, back.unit)
     eq(36, LengthUnit.inch.fromCm(back.hall!.widthCm), 0.05)
   }

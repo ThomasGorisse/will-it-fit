@@ -6,6 +6,11 @@ public struct ScannedOpening: Identifiable, Equatable, Sendable {
   public let id: UUID
   public let widthCm: Float
   public let heightCm: Float
+  public init?(id: UUID, widthMeters: Float, heightMeters: Float) {
+    guard let width = usableTapeCm(widthMeters * 100),
+      let height = usableTapeCm(heightMeters * 100) else { return nil }
+    self.init(id: id, widthCm: width, heightCm: height)
+  }
   public init(id: UUID = UUID(), widthCm: Float, heightCm: Float) {
     self.id = id; self.widthCm = widthCm; self.heightCm = heightCm
   }
@@ -44,7 +49,8 @@ extension CheckViewModel {
   @discardableResult public mutating func useOpening(_ opening: ScannedOpening) -> Bool {
     guard let fields = MeasureField.opening(of: space),
       usableTapeCm(opening.widthCm) != nil, usableTapeCm(opening.heightCm) != nil else { return false }
-    setCm(fields.width, opening.widthCm); setCm(fields.height, opening.heightCm)
+    setCm(fields.width, opening.widthCm, measured: true)
+    setCm(fields.height, opening.heightCm, measured: true)
     return true
   }
 }

@@ -40,7 +40,7 @@ import WillItFitAppModel
   }
   func receive(_ url: URL) {
     if let shared = SharedCheck.parse(url: url) {
-      if beforeShared == nil { beforeShared = check }
+      beginSharedCheck()
       check.importCheck(shared)
       linkError = nil; path = [.check]; showPass = false
       return
@@ -49,8 +49,14 @@ import WillItFitAppModel
       linkError = String(localized: "This item link is invalid. Use a Will It Fit seller link with W×D×H between 1 and 1000 cm.")
       return
     }
-    endSharedCheck()
+    beginSharedCheck()
     check.importItem(item); linkError = nil; path = [.check]; showPass = false
+  }
+  private func beginSharedCheck() {
+    if beforeShared == nil { beforeShared = check }
+    var fresh = CheckViewModel(unit: check.unit)
+    home.restore(&fresh)
+    check = fresh
   }
   private func endSharedCheck() {
     guard var original = beforeShared else { return }
@@ -61,6 +67,10 @@ import WillItFitAppModel
     }
     check = original // Restore while home capture is still suppressed.
     beforeShared = nil
+  }
+  func selectCar(_ profile: BootPreset) {
+    check.car = profile
+    if beforeShared == nil { home.selectCar(profile) }
   }
   func open(_ preset: Preset) {
     check.select(preset)

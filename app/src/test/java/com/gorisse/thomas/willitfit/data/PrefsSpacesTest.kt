@@ -21,6 +21,7 @@ import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.homeVerdict
 import com.gorisse.thomas.willitfit.fit.movingDay
 import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.ui.validField
 import org.junit.Test
 
 class PrefsSpacesTest {
@@ -208,6 +209,26 @@ class PrefsSpacesTest {
         }
     }
 
+    @Test fun aLongerNormalLengthLeavesTheFoldedMeasurementVisibleInError() {
+        val prefs = open()
+        assertEquals(105.5f, prefs.foldedLengthRange.start, 0f)
+        assertFalse(validField("90", null, LengthUnit.CM, prefs.foldedLengthRange))
+        prefs.setFoldedLength(90f)
+        assertNull(prefs.foldedLengthForEditor)
+
+        prefs.setFoldedLength(120f)
+        prefs.setBootField(TapeTarget.BOOT_LENGTH, 130f)
+        for (unit in LengthUnit.entries) {
+            val restored = open(unit)
+            assertEquals(120f, restored.foldedLengthForEditor)
+            assertFalse(validField(null, restored.foldedLengthForEditor, unit, restored.foldedLengthRange))
+            assertNull(restored.boot.seatsDownLengthCm)
+        }
+        prefs.setBootField(TapeTarget.BOOT_LENGTH, 110f)
+        assertEquals(120f, prefs.boot.seatsDownLengthCm)
+        assertTrue(validField(null, prefs.foldedLengthForEditor, prefs.unit, prefs.foldedLengthRange))
+    }
+
     @Test fun anInvalidFoldedLengthDoesNotDiscardTheMeasuredBoot() {
         for (bad in invalid) {
             open().boot = boot
@@ -230,7 +251,8 @@ class PrefsSpacesTest {
             assertEquals(boot.openingHeightCm, read.boot.openingHeightCm, 0f)
             assertEquals(boot.widthCm, read.boot.widthCm, 0f)
             assertEquals(BootPreset.ESTATE.boot.lengthCm, read.boot.lengthCm, 0f)
-            assertEquals(100f, read.boot.seatsDownLengthCm)
+            assertNull(read.boot.seatsDownLengthCm)
+            assertEquals(100f, read.foldedLengthForEditor)
             assertFalse(read.bootTyped)
         }
         open().boot = boot

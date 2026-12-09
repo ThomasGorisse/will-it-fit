@@ -9,7 +9,7 @@ struct MyHomeView: View {
   @State private var renamed = ""
   @State private var sharing = false
   private var rows: [(Thing, MovingDayRow)] {
-    orderMovingDay(state.home.things.map { ($0, movingDay($0.dims, state.home.home(for: state.check))) }, bootTyped: false)
+    state.home.rows(for: state.check)
   }
   /// With nothing typed, the object on screen may already be in the list: say so, add nothing.
   private var alreadyKept: Bool {
@@ -24,8 +24,7 @@ struct MyHomeView: View {
       && MyThings.canName(state.home.things, proposedName)
   }
   private var checklist: String {
-    movingDayChecklist(rows, unit: state.check.unit, door: Space.door.label, turn: Space.hall.label,
-      car: Space.boot.label, bootTyped: false, lift: Space.lift.label, seatsDown: String(localized: " · rear seats down"))
+    state.home.checklist(for: state.check)
   }
   var body: some View {
     Page {
@@ -74,7 +73,9 @@ struct MyHomeView: View {
             VStack(alignment: .leading, spacing: 4) {
               Text(space.label).font(.headline)
               Text(sizes(space)).font(.subheadline).monospacedDigit()
-              if !state.home.measured.contains(space) {
+              if space == .boot, state.home.car != nil {
+                Text(state.home.bootLabel).font(.caption).foregroundStyle(Ink.muted)
+              } else if !state.home.measured.contains(space) {
                 Text("Typical, not measured").font(.caption).foregroundStyle(Ink.muted)
               }
             }
@@ -103,9 +104,9 @@ struct MyHomeView: View {
                 Image(systemName: "pencil").accessibilityLabel("Rename or delete")
               }
               Text(formatDimensions(thing.dims, state.check.unit)).font(.subheadline).foregroundStyle(Ink.muted)
-              let verdict = homeVerdict(row, bootTyped: false)
+              let verdict = state.home.verdict(row)
               if let blocked = verdict.blockedAt {
-                Label { Text("Blocked at \(blocked.0.label)") } icon: { Image(systemName: "xmark.circle") }
+                Label { Text("Blocked at \(blocked.0 == .boot ? state.home.bootLabel : blocked.0.label)") } icon: { Image(systemName: "xmark.circle") }
                   .foregroundStyle(Ink.verdict(.fails))
               } else if verdict.needsEntryCheck {
                 Label("Check the lift entrance.", systemImage: "questionmark.circle")

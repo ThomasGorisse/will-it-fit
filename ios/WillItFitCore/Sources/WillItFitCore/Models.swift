@@ -198,9 +198,10 @@ public struct SharedCheck: Codable, Equatable, Sendable {
   public var hall: Hall?
   public var lift: Lift?
   public var unit: LengthUnit
+  public var bootPreset: BootPreset?
   public init(
     dims: Dimensions, space: Space? = nil, door: Door? = nil, boot: Boot? = nil, hall: Hall? = nil,
-    lift: Lift? = nil, unit: LengthUnit = .cm
+    lift: Lift? = nil, unit: LengthUnit = .cm, bootPreset: BootPreset? = nil
   ) {
     self.dims = dims
     self.space = space
@@ -209,6 +210,7 @@ public struct SharedCheck: Codable, Equatable, Sendable {
     self.hall = hall
     self.lift = lift
     self.unit = unit
+    self.bootPreset = bootPreset
   }
 }
 
