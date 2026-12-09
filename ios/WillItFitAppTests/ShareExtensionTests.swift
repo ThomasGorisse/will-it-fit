@@ -6,6 +6,18 @@ import WillItFitCore
 @testable import WillItFit
 
 final class ShareExtensionTests: XCTestCase {
+  private func temporaryStorage() throws -> (UserDefaults, URL) {
+    let id = UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: id))
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(id)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    addTeardownBlock {
+      UserDefaults(suiteName: id)?.removePersistentDomain(forName: id)
+      try FileManager.default.removeItem(at: folder)
+    }
+    return (defaults, folder)
+  }
+
   func testProviderTitleTextAndWebURLReachListingReader() async throws {
     let item = NSExtensionItem()
     item.attributedTitle = NSAttributedString(string: "Chair")
@@ -33,11 +45,7 @@ final class ShareExtensionTests: XCTestCase {
   }
 
   @MainActor func testHostMigratesHomeAndSeesExtensionKeepsOnResume() throws {
-    let id = UUID().uuidString
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: id))
-    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(id)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
-    defer { defaults.removePersistentDomain(forName: id); try? FileManager.default.removeItem(at: folder) }
+    let (defaults, folder) = try temporaryStorage()
     let old = AppState(defaults: defaults)
     old.setUnit(.cm)
     old.check.edit(.doorWidth, text: "75")
@@ -66,11 +74,7 @@ final class ShareExtensionTests: XCTestCase {
   }
 
   @MainActor func testListEditRetriesMigrationAfterTheFirstPublishFails() throws {
-    let id = UUID().uuidString
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: id))
-    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(id)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
-    defer { defaults.removePersistentDomain(forName: id); try? FileManager.default.removeItem(at: folder) }
+    let (defaults, folder) = try temporaryStorage()
     let legacy = MyThings.encode([Thing(name: "Box", dims: Preset.washer.dimensions)])
     defaults.set(legacy, forKey: "myThings")
     let early = Thing(name: "Shared", dims: Preset.sofa3.dimensions)
@@ -95,5 +99,30 @@ final class ShareExtensionTests: XCTestCase {
     XCTAssertNotNil(try file.read().home)
     let relaunched = AppState(defaults: defaults, sharedFile: file)
     XCTAssertEqual(relaunched.home.things.map(\.name), ["Books", "Chair", "Shared"])
+  }
+
+  @MainActor func testOnlyChangesToTheListingSnapshotWriteTheSharedFile() throws {
+    let (defaults, folder) = try temporaryStorage()
+    let writes = OSAllocatedUnfairLock(initialState: 0)
+    let file = SharedHomeFile(directory: folder) { data, url in
+      try data.write(to: url, options: .atomic)
+      writes.withLock { $0 += 1 }
+    }
+    let app = AppState(defaults: defaults, sharedFile: file)
+    app.check.name = "C"
+    app.check.name = "Ch"
+    app.check.space = .hall
+    app.check.edit(.doorWidth, text: "")
+    XCTAssertNil(defaults.data(forKey: "homeSizes"))
+    XCTAssertEqual(writes.withLock { $0 }, 1)
+
+    app.check.edit(.doorWidth, text: "75 cm")
+    app.check.edit(.doorWidth, text: "75.00 cm")
+    XCTAssertEqual(try file.read().home?.home.door.widthCm, 75)
+    XCTAssertEqual(writes.withLock { $0 }, 2)
+
+    app.check.edit(.objectHeight, text: "121 cm")
+    XCTAssertEqual(try file.read().home?.current.heightCm, 121)
+    XCTAssertEqual(writes.withLock { $0 }, 3)
   }
 }

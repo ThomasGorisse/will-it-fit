@@ -44,7 +44,8 @@ import WillItFitAppModel
     if old.space != new.space {
       defaults.set(new.space == .stairs, forKey: "stairsSelected")
     }
-    if old.stairMeasurements != new.stairMeasurements {
+    let stairsChanged = old.stairMeasurements != new.stairMeasurements
+    if stairsChanged {
       let saved = new.restoredStairs
       if saved.measured {
         let flight = saved.stairs
@@ -52,12 +53,18 @@ import WillItFitAppModel
           "going": flight.goingCm, "turn": flight.turn] as [String: Any], forKey: "homeStairs")
       }
     }
-    for space in Self.editedSpaces(old: old, new: new) {
-      measured.insert(space)
-      for field in MeasureField.space(space) { sizes[field.rawValue] = new.inputs[field]?.cm }
+    let edited = Self.editedSpaces(old: old, new: new)
+    if !edited.isEmpty {
+      for space in edited {
+        measured.insert(space)
+        for field in MeasureField.space(space) { sizes[field.rawValue] = new.inputs[field]?.cm }
+      }
+      defaults.set(try? JSONEncoder().encode(sizes), forKey: "homeSizes")
+      defaults.set(measured.map(\.rawValue), forKey: "homeMeasured")
     }
-    defaults.set(try? JSONEncoder().encode(sizes), forKey: "homeSizes")
-    defaults.set(measured.map(\.rawValue), forKey: "homeMeasured")
+    if lastPublished == nil || !edited.isEmpty || stairsChanged || old.unit != new.unit || old.object != new.object {
+      publish(new)
+    }
   }
   func selectCar(_ profile: BootPreset) {
     car = profile
@@ -89,9 +96,12 @@ import WillItFitAppModel
     guard let sharedFile else { return }
     let snapshot = listingHome(for: check)
     guard snapshot != lastPublished else { return }
-    if let contents = try? sharedFile.update({ $0.publish(snapshot, legacy: legacyThings) }) {
+    do {
+      let contents = try sharedFile.update { $0.publish(snapshot, legacy: legacyThings) }
       things = contents.things
       lastPublished = snapshot
+    } catch {
+      lastPublished = nil // Retry even if the next edit only changes the name.
     }
   }
 

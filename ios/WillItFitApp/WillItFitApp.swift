@@ -9,7 +9,6 @@ import WillItFitAppModel
       guard !switchingUnit else { return }
       if beforeShared == nil {
         home.capture(old: oldValue, new: check)
-        home.publish(check)
       } else {
         sharedMeasurements.formUnion(HomeStore.editedSpaces(old: oldValue, new: check))
       }
