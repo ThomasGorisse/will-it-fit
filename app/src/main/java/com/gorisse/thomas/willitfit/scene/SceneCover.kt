@@ -15,11 +15,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 
 private const val MODEL_GRACE_MS = 10_000L
@@ -35,13 +37,21 @@ internal fun SceneCover(
     resourcesReady: () -> Boolean = { true },
     content: @Composable (onFrame: (Long) -> Unit) -> Unit,
 ) {
-    var firstFrame by remember { mutableStateOf(false) }
+    val firstFrame = remember { CompletableDeferred<Unit>() }
     var presented by remember { mutableStateOf(false) }
     LaunchedEffect(ready) {
-        if (ready && !presented) requestRender()
+        if (ready) {
+            // The instance can be attached before its textures are uploaded. Keep asking for
+            // a frame until onFrame acknowledges a presentation with the resources ready.
+            while (!presented) {
+                requestRender()
+                withFrameNanos { }
+            }
+        }
     }
-    LaunchedEffect(firstFrame, presented) {
-        if (firstFrame && !presented) {
+    if (!presented) {
+        LaunchedEffect(firstFrame) {
+            firstFrame.await()
             delay(MODEL_GRACE_MS)
             presented = true
         }
@@ -52,8 +62,10 @@ internal fun SceneCover(
             // onFrame fires only for a frame that reached the surface (SceneView #3444).
             // The instance exists before gltfio has finished uploading it. Read progress
             // on a rendered frame, after SceneView pumps the model loader.
-            if (!firstFrame) firstFrame = true
-            if (!presented && ready && resourcesReady()) presented = true
+            if (!presented) {
+                if (!firstFrame.isCompleted) firstFrame.complete(Unit)
+                if (ready && resourcesReady()) presented = true
+            }
         }
         if (alpha > 0f) Box(
             Modifier.matchParentSize().alpha(alpha).background(color).padding(contentPadding),

@@ -12,11 +12,8 @@ import androidx.compose.runtime.tooling.CompositionObserver
 import androidx.compose.runtime.tooling.ObservableComposition
 import androidx.compose.runtime.tooling.setObserver
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Preset
@@ -70,12 +67,7 @@ class SceneIdleTest {
             SideEffect { composition = current }
             WillItFitTheme { screen(unit.value) }
         }
-        val cover = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
-        cover.assertCountEquals(1)
-        compose.waitUntil(60_000) {
-            compose.mainClock.advanceTimeByFrame()
-            cover.fetchSemanticsNodes().isEmpty()
-        }
+        compose.awaitSceneCoverRemoval()
         val counter = ScopeCounter()
         val handle = compose.runOnIdle { checkNotNull(composition.setObserver(counter)) }
         try {
