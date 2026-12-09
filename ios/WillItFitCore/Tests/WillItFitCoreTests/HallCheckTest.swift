@@ -6,6 +6,25 @@ import XCTest
 final class HallCheckTest: XCTestCase {
   private let hall90 = H(90, 90, 240)
 
+  func testFootprintAtRightAngleAndSolverBoundaryAnglesIsFiniteAndKeepsItsSize() {
+    let object = D(1, 10, 1)
+    let wideFirst = H(1000, 1, 240), wideSecond = H(1, 1000, 240)
+    let low = turn(wideFirst.widthCm, wideFirst.turnWidthCm, 1).angleDeg
+    let high = turn(wideSecond.widthCm, wideSecond.turnWidthCm, 1).angleDeg
+    eq(0.1, low, 0.001)
+    eq(89.9, high, 0.001)
+    for (hall, angle) in [(hall90, Float(90)), (hall90, 0), (wideFirst, low), (wideSecond, high)] {
+      let verdict = HallVerdict(fits: true, carry: .upright, marginCm: 0, limit: .turn, angleDeg: angle)
+      let corners = hallFootprint(object, hall, verdict)
+      XCTAssertEqual(corners.count, 4)
+      for point in corners { XCTAssertTrue(point.x.isFinite && point.y.isFinite, "\(angle): \(point)") }
+      for i in corners.indices {
+        let edge = corners[(i + 1) % corners.count] - corners[i]
+        eq(i % 2 == 0 ? 10 : 1, sqrt(edge.x * edge.x + edge.y * edge.y), 0.001)
+      }
+    }
+  }
+
   func testAsymmetricTurnFootprintStaysInsideTheHallway() {
     let object = D(200, 30, 180), hall = H(80, 140, 240)
     let verdict = checkHall(object, hall)

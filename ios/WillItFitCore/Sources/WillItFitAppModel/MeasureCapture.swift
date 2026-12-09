@@ -25,6 +25,8 @@ extension MeasureField {
   /// The sides the 2-point tape may fill: always those of the space being checked, never
   /// another's. A car boot has none.
   public static func tape(of space: Space) -> [MeasureField] { Self.space(space) }
+  /// The check screen offers the measurement route whenever this space has tape targets.
+  public static func offersMeasurement(_ space: Space) -> Bool { !tape(of: space).isEmpty }
   /// The room scan is offered only where it can fill something: a LiDAR device, and a space
   /// that is an opening.
   public static func offersRoomScan(_ space: Space, lidar: Bool) -> Bool {

@@ -58,10 +58,10 @@ struct HallPlan: View {
       footprint.addLines(corners); footprint.closeSubpath()
       let center = CGPoint(x: (corners[0].x + corners[2].x) / 2, y: (corners[0].y + corners[2].y) / 2)
       context.fill(footprint, with: .color(objectFill.opacity(0.94)))
-      let inset = CGAffineTransform(translationX: -center.x, y: -center.y)
+      let footprintInset = CGAffineTransform(translationX: -center.x, y: -center.y)
         .concatenating(CGAffineTransform(scaleX: 0.9, y: 0.9))
         .concatenating(CGAffineTransform(translationX: center.x, y: center.y))
-      context.stroke(footprint.applying(inset),
+      context.stroke(footprint.applying(footprintInset),
         with: .color(wallFill.opacity(0.35)), lineWidth: 1)
       context.stroke(footprint, with: .color(wallFill), lineWidth: 1.5)
       // The object's name along its long side, so the shape is never anonymous.

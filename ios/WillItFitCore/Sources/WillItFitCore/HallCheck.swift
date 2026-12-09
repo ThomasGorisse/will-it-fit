@@ -81,11 +81,19 @@ public func hallFootprint(_ dims: Dimensions, _ hall: Hall, _ verdict: HallVerdi
   }
   // Derive in y-up coordinates, then flip into the plan. The outer long edge fits
   // between the outer walls; the inner long edge touches the inner corner.
-  let t = verdict.angleDeg * .pi / 180
+  // Double precision keeps the solver's 0.1° / 89.9° boundary angles stable.
+  let t = Double(verdict.angleDeg) * .pi / 180
   let s = sin(t), c = cos(t)
-  let room = turn(a, b, across).longestCm
-  let start = SIMD2<Float>(0, -(a * s - across) / c)
-  let u = SIMD2<Float>(c, s), n = SIMD2<Float>(s, -c)
-  let p0 = start + u * ((room - along) / 2), p1 = p0 + u * along
-  return [p0, p1, p1 + n * across, p0 + n * across].map { [$0.x, b - $0.y] }
+  if abs(c) < 0.000001 {
+    // At 90° there is no unique wall intersection to divide by. Show the object
+    // aligned in the incoming leg, keeping its true footprint and orientation.
+    let left = (a - across) / 2
+    return [[left, b + along], [left, b], [left + across, b], [left + across, b + along]]
+  }
+  let room = Double(turn(a, b, across).longestCm)
+  let start = SIMD2<Double>(0, -(Double(a) * s - Double(across)) / c)
+  let u = SIMD2<Double>(c, s), n = SIMD2<Double>(s, -c)
+  let p0 = start + u * ((room - Double(along)) / 2), p1 = p0 + u * Double(along)
+  return [p0, p1, p1 + n * Double(across), p0 + n * Double(across)]
+    .map { [Float($0.x), Float(Double(b) - $0.y)] }
 }

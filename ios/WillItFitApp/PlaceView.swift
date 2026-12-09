@@ -93,7 +93,8 @@ struct PlaceView: View {
 
 @MainActor final class PlaceHandle: ObservableObject {
   weak var view: ARView?
-  var object: ModelEntity?
+  private(set) var object: ModelEntity?
+  private var pendingPlacement: simd_float4x4?
   var anchor: AnchorEntity?
   @Published var placed = false
   @Published var authorized = false
@@ -105,13 +106,20 @@ struct PlaceView: View {
     permissionChecked = true
   }
   func failed(_ error: Error) {
+    pendingPlacement = nil
     placed = false
     // Access taken away while the screen was open: back to the way to Settings.
     if (error as? ARError)?.code == .cameraUnauthorized { authorized = false }
     else { failure = String(localized: "Camera tracking failed. \(error.localizedDescription)") }
   }
   func place(at transform: simd_float4x4) {
-    guard let view, let object else { return }
+    guard let view else { return }
+    guard let object else {
+      // The hit already belongs to this AR session. Keep the latest tap while USDZ loads.
+      pendingPlacement = transform
+      return
+    }
+    pendingPlacement = nil
     anchor?.removeFromParent()
     let anchor = AnchorEntity(world: transform)
     anchor.addChild(object)
@@ -119,6 +127,15 @@ struct PlaceView: View {
     view.scene.addAnchor(anchor)
     self.anchor = anchor
     placed = true
+  }
+  func loaded(_ object: ModelEntity) {
+    self.object = object
+    if let pendingPlacement { place(at: pendingPlacement) }
+  }
+  func detach() {
+    pendingPlacement = nil
+    anchor?.removeFromParent(); anchor = nil
+    object = nil; view = nil
   }
   func recenter() {
     guard let view, let result = view.raycast(from: CGPoint(x: view.bounds.midX, y: view.bounds.midY),
@@ -166,8 +183,8 @@ private struct PlaceARView: UIViewRepresentable {
       guard !Task.isCancelled, let coordinator, coordinator.visible, let view,
         coordinator.handle.view === view else { return }
       let model = Self.model(object)
-      coordinator.handle.object = model
       view.installGestures([.translation, .rotation], for: model)
+      coordinator.handle.loaded(model)
     }
     view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap(_:))))
     return view
@@ -176,6 +193,7 @@ private struct PlaceARView: UIViewRepresentable {
   static func dismantleUIView(_ view: ARView, coordinator: Coordinator) {
     coordinator.visible = false
     coordinator.loading?.cancel()
+    coordinator.handle.detach()
     view.session.delegate = nil
     view.session.pause()
   }

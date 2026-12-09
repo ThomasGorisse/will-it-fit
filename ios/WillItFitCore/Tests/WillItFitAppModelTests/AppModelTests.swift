@@ -4,6 +4,32 @@ import WillItFitCore
 @testable import WillItFitAppModel
 
 final class AppModelTests: XCTestCase {
+  func testInvalidSharedLiftIsDiscardedAsAWholeBeforeImport() throws {
+    for unit in LengthUnit.allCases {
+      for bad in ["0x205x111x142x223", "82x0x111x142x223", "82x205x0x142x223",
+                  "82x205x111x0x223", "82x205x111x142x0", "82x205x111x142x1001",
+                  "82xNaNx111x142x223", "82x205x111x142"] {
+        var recipient = CheckViewModel(unit: unit)
+        for (index, field) in MeasureField.space(.lift).enumerated() {
+          recipient.setCm(field, Float(300 + index))
+        }
+        recipient.space = .lift
+        let before = recipient.inputs
+        let shared = try XCTUnwrap(SharedCheck.parse("o=60x60x85&lift=\(bad)"))
+        XCTAssertNil(shared.space, bad)
+        XCTAssertNil(shared.lift, bad)
+        recipient.importCheck(shared)
+        XCTAssertEqual(recipient.space, .door) // Same object-only fallback as Android.
+        XCTAssertEqual(recipient.object, shared.dims)
+        for field in MeasureField.allCases where !MeasureField.object.contains(field) {
+          XCTAssertEqual(recipient.inputs[field], before[field], "\(bad)/\(field)")
+        }
+        XCTAssertEqual(recipient.verdict?.marginCm,
+          checkDoor(shared.dims, Door(widthCm: before[.doorWidth]!.cm!, heightCm: before[.doorHeight]!.cm!)).marginCm)
+      }
+    }
+  }
+
   func testSharedChecksImportEverySupportedSpaceAndKeepCanonicalSizes() throws {
     for unit in LengthUnit.allCases {
       for query in ["o=60x60x85&door=82x205", "o=60x60x85&hall=80x140x240",

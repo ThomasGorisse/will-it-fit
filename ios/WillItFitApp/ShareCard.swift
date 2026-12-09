@@ -54,7 +54,11 @@ struct ShareCard: View {
   }
 }
 
-struct ShareImage: Identifiable { let id = UUID(); let image: UIImage }
+struct ShareImage: Identifiable {
+  let id = UUID()
+  let image: UIImage
+  var url: URL? = nil
+}
 
 struct ActivitySheet: UIViewControllerRepresentable {
   let items: [Any]

@@ -17,8 +17,11 @@ final class MeasureCaptureTests: XCTestCase {
   }
 
   func testEveryLiftTapeTargetAppliesOnlyToItsOwnField() {
+    let targets = MeasureField.tape(of: .lift)
+    XCTAssertFalse(targets.isEmpty)
+    XCTAssertEqual(targets, [.liftDoorWidth, .liftDoorHeight, .liftWidth, .liftDepth, .liftHeight])
     for unit in LengthUnit.allCases {
-      for target in MeasureField.tape(of: .lift) {
+      for target in targets {
         var check = CheckViewModel(unit: unit)
         check.space = .lift
         let before = check.inputs
@@ -29,6 +32,13 @@ final class MeasureCaptureTests: XCTestCase {
         }
       }
     }
+  }
+
+  func testLiftMeasurementLinkIsOfferedByTheCheckScreenPolicy() {
+    XCTAssertTrue(MeasureField.offersMeasurement(.lift))
+    XCTAssertTrue(MeasureField.offersMeasurement(.door))
+    XCTAssertTrue(MeasureField.offersMeasurement(.hall))
+    XCTAssertFalse(MeasureField.offersMeasurement(.boot))
   }
 
   func testAScannedDoorNeverReplacesAHallwaySize() throws {
