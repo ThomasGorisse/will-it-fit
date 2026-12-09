@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.core.content.edit
 import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.BootPreset
+import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
@@ -18,6 +19,8 @@ import com.gorisse.thomas.willitfit.fit.SavedStairs
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.savedStairs
 import com.gorisse.thomas.willitfit.fit.withMatchingPreset
+import com.gorisse.thomas.willitfit.fit.Home
+import com.gorisse.thomas.willitfit.fit.TapeTarget
 import java.util.Locale
 import java.time.LocalDate
 
@@ -31,6 +34,26 @@ class Prefs internal constructor(
         context.getSharedPreferences("will_it_fit", Context.MODE_PRIVATE),
         context.getSharedPreferences("moving_day", Context.MODE_PRIVATE),
     )
+
+    /** Seed the check editor's private scratch file from the saved spaces on each new link. */
+    internal fun openWorkingCopy(file: SharedPreferences, check: SharedCheck): Prefs {
+        file.edit {
+            clear()
+            for ((key, value) in p.all) {
+                if (listOf("door_", "boot_", "hall_", "stairs_", "lift_").none(key::startsWith)) continue
+                when (value) {
+                    is Float -> putFloat(key, value)
+                    is Boolean -> putBoolean(key, value)
+                }
+            }
+            putString(KEY_UNIT, unit.name)
+        }
+        return Prefs(file, moving).also { draft ->
+            draft.takeCheck(check)
+            check.lift?.let { draft.lift = it }
+            check.boot?.let { draft.boot = it }
+        }
+    }
 
     var movingDayDate: LocalDate?
         get() {
@@ -65,7 +88,7 @@ class Prefs internal constructor(
             if (!d.isValid) return Preset.DEFAULT.dimensionsIn(u)
             // A typical size untouched since it was picked reads in the unit of the day: 3.0.x
             // kept the centimetre size for everyone, so inches showed 86.6 × 37.4 × 33.5.
-            val matched = d.withMatchingPreset()
+            val matched = if (p.contains("src")) d else d.withMatchingPreset()
             val preset = Preset.byId(matched.presetId)
             return if (matched.source == DimensionSource.PRESET && preset != null) preset.dimensionsIn(u) else matched
         }
@@ -146,12 +169,25 @@ class Prefs internal constructor(
         get() = p.getBoolean("lift_selected", false)
         set(value) = p.edit { putBoolean("lift_selected", value) }
 
-    // As with stairs' width/headroom, keep a measured opening in My home even when an old
-    // cabin field needs repair: dropping the lift would silently let a too-wide object in.
-    val liftTyped: Boolean get() = readLift().measured
+    val liftTyped: Boolean get() = missingLiftFields.isEmpty()
+
+    override fun setLiftField(target: TapeTarget, cm: Float) {
+        val key = liftKeys[target] ?: return
+        if (cm in Dimensions.MIN_CM..Dimensions.MAX_CM) p.edit { putFloat(key, cm) }
+    }
+
+    val hasLiftMeasurements: Boolean get() = missingLiftFields.size < liftKeys.size
+
+    internal val missingLiftFields get() = liftKeys.filterValues { storedLength(it) == null }.keys
+
+    internal fun savedHome(): Home {
+        val missing = missingLiftFields
+        return Home(door, hall, boot, lift.takeIf { missing.size < liftKeys.size },
+            stairs.takeIf { stairsTyped }, missingLift = missing, missingBoot = missingBootFields)
+    }
 
     override var lift: Lift
-        get() = readLift().value
+        get() = readLift()
         set(value) {
             if (!value.isValid) return
             p.edit {
@@ -161,7 +197,7 @@ class Prefs internal constructor(
             }
         }
 
-    private fun readLift(): SavedSpace<Lift> {
+    private fun readLift(): Lift {
         val t = Lift.typicalFor(unit)
         val value = Lift(
             storedLength("lift_dw") ?: t.doorWidthCm,
@@ -170,48 +206,70 @@ class Prefs internal constructor(
             storedLength("lift_cd") ?: t.cabinDepthCm,
             storedLength("lift_ch") ?: t.cabinHeightCm,
         )
-        // Lift validity currently constrains individual lengths only. Keep the final check
-        // explicit so a repaired value can never be presented as a measured, invalid cabin.
-        return SavedSpace(value.takeIf { it.isValid } ?: t,
-            measured = value.isValid && storedLength("lift_dw") != null && storedLength("lift_dh") != null)
+        return value
     }
 
     override var boot: Boot
-        get() = readBoot().value
+        get() = readBoot()
         set(value) {
             if (!value.isValid) return
             p.edit {
                 putFloat("boot_ow", value.openingWidthCm); putFloat("boot_oh", value.openingHeightCm)
                 putFloat("boot_l", value.lengthCm); putFloat("boot_w", value.widthCm)
                 putFloat("boot_h", value.heightCm); putBoolean("boot_typed", true)
+                putBoolean(FOLDED_CONFIRMED, true)
                 value.seatsDownLengthCm?.let { putFloat("boot_down_l", it) } ?: remove("boot_down_l")
             }
         }
 
-    val bootTyped: Boolean get() = readBoot().measured
+    internal val missingBootFields: Set<TapeTarget> get() =
+        bootKeys.filterValues { storedLength(it) == null }.keys
+    val bootTyped: Boolean get() = missingBootFields.isEmpty()
+    val hasBootMeasurements: Boolean get() = missingBootFields.size < bootKeys.size
 
-    private fun readBoot(): SavedSpace<Boot> {
+    override fun setBootField(target: TapeTarget, cm: Float, base: Boot) {
+        val key = bootKeys[target] ?: return
+        if (cm !in Dimensions.MIN_CM..Dimensions.MAX_CM) return
+        p.edit {
+            // Resolve legacy provenance against the record as it was before this edit.
+            putBoolean(FOLDED_CONFIRMED, foldedConfirmed)
+            putFloat(key, cm)
+            putBoolean("boot_typed", true)
+        }
+    }
+
+    fun setFoldedLength(cm: Float) {
+        if (cm !in foldedLengthRange) return
+        p.edit {
+            putFloat("boot_down_l", cm)
+            putBoolean(FOLDED_CONFIRMED, true)
+        }
+    }
+
+    internal val foldedLengthRange get() = (storedLength("boot_l") ?: Dimensions.MIN_CM)..Dimensions.MAX_CM
+
+    private val foldedConfirmed: Boolean
+        get() {
+            if (p.contains(FOLDED_CONFIRMED)) return p.getBoolean(FOLDED_CONFIRMED, false)
+            // 3.6.1 copied every example dimension on the first edit. Keep the raw value
+            // recoverable when a personal record still carries the exact example length.
+            val copiedExample = p.getBoolean("boot_typed", false) && storedLength("boot_down_l") == 183.6f &&
+                legacyEstateFields.keys.all(p::contains) &&
+                legacyEstateFields.any { (key, cm) -> p.getFloat(key, 0f) != cm }
+            return !copiedExample
+        }
+
+    private fun readBoot(): Boot {
         val example = BootPreset.ESTATE.boot
-        val value = Boot(
+        return Boot(
             storedLength("boot_ow") ?: example.openingWidthCm,
             storedLength("boot_oh") ?: example.openingHeightCm,
             storedLength("boot_l") ?: example.lengthCm,
             storedLength("boot_w") ?: example.widthCm,
             storedLength("boot_h") ?: example.heightCm,
-            if (p.contains("boot_down_l")) storedLength("boot_down_l")
-            else if (p.contains("boot_l")) null else example.seatsDownLengthCm,
+            storedLength("boot_down_l")?.takeIf { foldedConfirmed && it in foldedLengthRange },
         )
-        // Boot.isValid checks individual lengths, so also check the folded/normal relation
-        // after filling gaps with the example. A folded length that no longer fits is optional
-        // data: it becomes unknown, and the measured opening still counts, as for lift and stairs.
-        val coherent = value.seatsDownLengthCm?.let { it >= value.lengthCm } != false
-        val repaired = if (coherent) value else value.copy(seatsDownLengthCm = null)
-        return SavedSpace(repaired.takeIf { it.isValid } ?: example,
-            measured = repaired.isValid && p.getBoolean("boot_typed", false) &&
-                storedLength("boot_ow") != null && storedLength("boot_oh") != null)
     }
-
-    private data class SavedSpace<T>(val value: T, val measured: Boolean)
 
     /** Keep every usable stored field when repairing data written by an older version. */
     private fun storedLength(key: String): Float? =
@@ -221,7 +279,6 @@ class Prefs internal constructor(
 
     fun useExampleBoot() {
         boot = BootPreset.ESTATE.boot
-        p.edit().putBoolean("boot_typed", false).apply()
     }
 
     /** Play's install referrer was read: it is read once, on the first launch that reaches Play. */
@@ -332,6 +389,18 @@ class Prefs internal constructor(
         set(value) = p.edit { putString("trial_reminded_token", value) }
 
     private companion object {
+        const val FOLDED_CONFIRMED = "boot_down_confirmed"
+        // Frozen to the example shipped in 3.6.1, independent of future catalogue changes.
+        val legacyEstateFields = mapOf("boot_ow" to 107.4f, "boot_oh" to 72.9f, "boot_l" to 105.5f,
+            "boot_w" to 104.3f, "boot_h" to 68f)
+        val bootKeys = mapOf(
+            TapeTarget.BOOT_OPENING_WIDTH to "boot_ow", TapeTarget.BOOT_OPENING_HEIGHT to "boot_oh",
+            TapeTarget.BOOT_LENGTH to "boot_l", TapeTarget.BOOT_WIDTH to "boot_w", TapeTarget.BOOT_HEIGHT to "boot_h",
+        )
+        val liftKeys = mapOf(
+            TapeTarget.DOOR_WIDTH to "lift_dw", TapeTarget.DOOR_HEIGHT to "lift_dh",
+            TapeTarget.CABIN_WIDTH to "lift_cw", TapeTarget.CABIN_DEPTH to "lift_cd", TapeTarget.CABIN_HEIGHT to "lift_ch",
+        )
         const val KEY_RECENT_SIZES = "recent_sizes_v1"
         const val KEY_MY_THINGS = "my_things_v1"
         const val KEY_UNIT = "unit"

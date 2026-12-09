@@ -93,7 +93,8 @@ fun ListingSheet(
             Spacer(Modifier.height(16.dp))
 
             val blocked = verdict.blockedAt
-            val checkEntry = verdict.needsEntryCheck
+            val pending = verdict.toVerify?.second
+            val checkEntry = pending != null
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { heading() }) {
                 Icon(
                     if (checkEntry) Icons.Outlined.Straighten else fitVerdictIcon(blocked == null, verdict.tight), null, Modifier.size(28.dp),
@@ -105,7 +106,7 @@ fun ListingSheet(
                         blocked != null -> stringResource(
                             R.string.home_my_pass_no, stringResource(blocked.first.label()), formatMargin(blocked.second.marginCm, unit),
                         )
-                        checkEntry -> stringResource(R.string.lift_check_entry)
+                        pending != null -> pending.verificationText()
                         verdict.tight -> stringResource(R.string.listing_tight)
                         else -> stringResource(R.string.listing_gets_in)
                     },

@@ -37,6 +37,7 @@ data class LiftVerdict(
     val limit: LiftLimit,
     val diagonal: Boolean,
     val angleDeg: Float = 0f,
+    val missing: TapeTarget? = null,
 ) {
     val isTight: Boolean get() = fits && marginCm < DoorVerdict.TIGHT_CM
 }
@@ -99,6 +100,15 @@ private fun liftEntry(across: Float, along: Float, lift: Lift): Pair<Float, Floa
     }
     val width = run.toFloat()
     return liftFloor(across, along, if (width > run) width.nextDown() else width, depth, door)
+}
+
+/** Relax unknown constraints to the largest supported cabin. Only a certain obstruction survives. */
+fun checkLift(obj: Dimensions, lift: Lift, missing: Set<TapeTarget>): LiftVerdict {
+    if (missing.isEmpty()) return checkLift(obj, lift)
+    val largest = missing.fold(lift) { cabin, field -> cabin.withTape(field, Dimensions.MAX_CM) }
+    val possible = checkLift(obj, largest)
+    return if (!possible.fits && possible.limit != LiftLimit.ENTRY) possible
+        else possible.copy(fits = false, marginCm = 0f, missing = missing.first())
 }
 
 fun checkLift(obj: Dimensions, lift: Lift): LiftVerdict {

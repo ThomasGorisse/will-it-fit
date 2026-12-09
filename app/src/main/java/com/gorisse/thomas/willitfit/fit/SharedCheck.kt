@@ -30,22 +30,31 @@ data class SharedCheck(
 ) {
     /** The sizes as the link carries them, without "#". Keys are short: the link goes into a chat message. */
     fun query(): String = buildList {
-        add("o=" + join(dims.widthCm, dims.depthCm, dims.heightCm))
+        val precise = mutableListOf<String>()
+        fun addSizes(key: String, vararg cm: Float) {
+            val rounded = join(*cm)
+            add("$key=$rounded")
+            if (rounded.split('x').map { it.toFloat() } != cm.toList()) {
+                precise += "$key:" + cm.joinToString("x") { it.toString() }
+            }
+        }
+        addSizes("o", dims.widthCm, dims.depthCm, dims.heightCm)
         dims.presetId?.let { add("p=$it") }
         when (space) {
-            Space.DOOR -> door?.let { add("door=" + join(it.widthCm, it.heightCm)) }
+            Space.DOOR -> door?.let { addSizes("door", it.widthCm, it.heightCm) }
             Space.BOOT -> boot?.let {
-                add("boot=" + join(it.openingWidthCm, it.openingHeightCm, it.lengthCm, it.widthCm, it.heightCm))
-                it.seatsDownLengthCm?.let { length -> add("bootDown=" + join(length)) }
+                addSizes("boot", it.openingWidthCm, it.openingHeightCm, it.lengthCm, it.widthCm, it.heightCm)
+                it.seatsDownLengthCm?.let { length -> addSizes("bootDown", length) }
                 BootPreset.byId(bootPresetId)?.takeIf { preset -> preset.boot == it }?.let { preset ->
                     add("bootId=${preset.id}")
                 }
             }
-            Space.HALL -> hall?.let { add("hall=" + join(it.widthCm, it.turnWidthCm, it.ceilingCm)) }
-            Space.LIFT -> lift?.let { add("lift=" + join(it.doorWidthCm, it.doorHeightCm, it.cabinWidthCm, it.cabinDepthCm, it.cabinHeightCm)) }
-            Space.STAIRS -> stairs?.let { add("stairs=" + join(it.widthCm, it.headroomCm, it.riseCm, it.goingCm, if (it.turn) 1f else 0f)) }
+            Space.HALL -> hall?.let { addSizes("hall", it.widthCm, it.turnWidthCm, it.ceilingCm) }
+            Space.LIFT -> lift?.let { addSizes("lift", it.doorWidthCm, it.doorHeightCm, it.cabinWidthCm, it.cabinDepthCm, it.cabinHeightCm) }
+            Space.STAIRS -> stairs?.let { addSizes("stairs", it.widthCm, it.headroomCm, it.riseCm, it.goingCm, if (it.turn) 1f else 0f) }
             null -> Unit
         }
+        if (precise.isNotEmpty()) add("exact=" + precise.joinToString("~"))
         if (unit == LengthUnit.INCH) add("u=in")
     }.joinToString("&")
 
@@ -73,7 +82,8 @@ data class SharedCheck(
                 val value = runCatching { URLDecoder.decode(pair.substring(i + 1), "UTF-8") }.getOrNull()
                     ?: return@mapNotNull null
                 key to value
-            }.toMap()
+            }.toMap().toMutableMap()
+            val exactKeys = restorePrecision(params)
             val o = numbers(params["o"], 3) ?: return null
             val preset = Preset.byId(params["p"])
             val typed = Dimensions(o[0], o[1], o[2])
@@ -101,8 +111,10 @@ data class SharedCheck(
             }?.takeIf { it.isValid }?.let {
                 // Restore catalog Float precision only when its sizes serialize to this same link.
                 // A revised vehicle or an old tenth-rounded link keeps its own dimensions.
-                val preset = BootPreset.byId(params["bootId"])?.takeIf { preset -> preset.boot.linkSizes() == it.linkSizes() }
-                    ?: BootPreset.entries.firstOrNull { preset -> preset.boot == it }
+                val preset = BootPreset.byId(params["bootId"])?.takeIf { candidate ->
+                    if ("boot" in exactKeys || "bootDown" in exactKeys) candidate.boot == it
+                    else candidate.boot.linkSizes() == it.linkSizes()
+                } ?: BootPreset.entries.firstOrNull { candidate -> candidate.boot == it }
                 return SharedCheck(dims, Space.BOOT, boot = preset?.boot ?: it, unit = unit, bootPresetId = preset?.id)
             }
             numbers(params["hall"], 3)?.let { Hall(it[0], it[1], it[2]) }?.takeIf { it.isValid }?.let {
@@ -116,6 +128,28 @@ data class SharedCheck(
                     return SharedCheck(dims, Space.STAIRS, stairs = it, unit = unit)
                 }
             return SharedCheck(dims, unit = unit)
+        }
+
+        /** Accept extra digits only for fields present in the old link and rounding back to those sizes. */
+        private fun restorePrecision(params: MutableMap<String, String>): Set<String> {
+            val counts = mapOf("o" to 3, "door" to 2, "boot" to 5, "bootDown" to 1,
+                "hall" to 3, "lift" to 5, "stairs" to 5)
+            val exact = mutableMapOf<String, String>()
+            for (group in params["exact"]?.split('~') ?: return emptySet()) {
+                val key = group.substringBefore(':')
+                val count = counts[key] ?: return emptySet()
+                if (key in exact) return emptySet()
+                val value = group.substringAfter(':', "")
+                val sizes = numbers(value, count) ?: return emptySet()
+                val lengths = if (key == "stairs") sizes.dropLast(1) else sizes
+                if (lengths.any { it !in Dimensions.MIN_CM..Dimensions.MAX_CM }) return emptySet()
+                if (key == "stairs" && sizes.last() !in listOf(0f, 1f)) return emptySet()
+                if (key == "stairs" && !Stairs(sizes[0], sizes[1], sizes[2], sizes[3], false).isValid) return emptySet()
+                if (join(*sizes.toFloatArray()) != params[key]) return emptySet()
+                exact[key] = value
+            }
+            params.putAll(exact)
+            return exact.keys
         }
 
         private fun numbers(text: String?, count: Int): List<Float>? {

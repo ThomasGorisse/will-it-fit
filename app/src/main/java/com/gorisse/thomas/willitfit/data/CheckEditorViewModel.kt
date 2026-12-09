@@ -1,0 +1,55 @@
+package com.gorisse.thomas.willitfit.data
+
+import android.content.SharedPreferences
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import com.gorisse.thomas.willitfit.fit.Door
+import com.gorisse.thomas.willitfit.fit.SharedCheck
+import com.gorisse.thomas.willitfit.fit.TapeSet
+import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.withTape
+
+/** Owns the space being edited by both the keyboard and the AR tape. */
+internal class CheckEditorViewModel(
+    private val home: Prefs,
+    private val workingFile: SharedPreferences,
+    private val state: SavedStateHandle,
+) : ViewModel() {
+    private val working = Prefs(workingFile, workingFile)
+    var shared by mutableStateOf(state.get<ArrayList<String>>("shared")?.let(::restoreEditorState))
+        private set
+    val spacePrefs get() = if (shared == null) home else working
+    var door by mutableStateOf(shared?.door ?: spacePrefs.door)
+        private set
+
+    fun open(check: SharedCheck) {
+        home.dimensions = check.dims
+        val space = check.takeIf { it.space != null }
+        if (space != null) home.openWorkingCopy(workingFile, space)
+        updateShared(space)
+        door = space?.door ?: spacePrefs.door
+    }
+
+    fun close() {
+        updateShared(null)
+        door = home.door
+    }
+
+    fun updateShared(check: SharedCheck?) {
+        shared = check
+        state["shared"] = check?.let { ArrayList(it.editorState()) }
+    }
+
+    fun editDoor(value: Door) {
+        door = value
+        updateShared(spacePrefs.editDoor(shared, value))
+    }
+
+    fun tapeSpace(set: TapeSet, target: TapeTarget, cm: Float) {
+        if (set == TapeSet.DOOR) editDoor(door.withTape(target, cm))
+        else updateShared(spacePrefs.takeTape(shared, set, target, cm))
+    }
+}

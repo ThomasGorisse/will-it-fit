@@ -11,6 +11,10 @@ import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import com.gorisse.thomas.willitfit.fit.TapeSet
+import com.gorisse.thomas.willitfit.fit.TapeTarget
+import androidx.lifecycle.SavedStateHandle
+import com.gorisse.thomas.willitfit.fit.checkDoor
 import org.junit.Test
 
 class TakeCheckTest {
@@ -43,6 +47,41 @@ class TakeCheckTest {
             store.takeCheck(check)
             assertEquals("$space link", own, listOf(store.door, store.boot, store.hall, store.lift, store.stairs))
         }
+    }
+
+    @Test fun typingAndTapingTheSharedDoorLeaveThePersonalDoorAfterRestart() {
+        val file = MemoryPreferences()
+        fun reopenHome() = Prefs(file, MemoryPreferences())
+        val home = reopenHome()
+        home.door = Door(70f, 200f)
+        val cube = Dimensions(80f, 80f, 80f)
+        val link = SharedCheck(cube, Space.DOOR, door = Door(90f, 210f))
+        val editor = CheckEditorViewModel(home, MemoryPreferences(), SavedStateHandle())
+        editor.open(link)
+        editor.editDoor(editor.door.copy(heightCm = 208f))
+        assertEquals(208f, editor.shared!!.door!!.heightCm, 0f)
+        editor.tapeSpace(TapeSet.DOOR, TapeTarget.DOOR_HEIGHT, 205f)
+        assertEquals(Door(90f, 205f), editor.shared!!.door)
+        assertEquals(Door(90f, 205f), editor.spacePrefs.door)
+        editor.close()
+        for (saved in listOf(home, reopenHome())) {
+            assertEquals(Door(70f, 200f), saved.door)
+            assertEquals(-10f, checkDoor(cube, saved.door).marginCm, 0f)
+        }
+    }
+
+    @Test fun anObjectOnlyOpeningUsesTheHomeDoorImmediately() {
+        val file = MemoryPreferences()
+        val home = Prefs(file, MemoryPreferences())
+        home.door = Door(70f, 200f)
+        val scratch = MemoryPreferences()
+        val editor = CheckEditorViewModel(home, scratch, SavedStateHandle())
+        val check = SharedCheck.parse("#o=80x80x80")!!
+        editor.open(check)
+        assertTrue(scratch.getAll().isEmpty())
+        editor.editDoor(editor.door.copy(widthCm = 90f))
+        val saved = Prefs(file, MemoryPreferences())
+        assertEquals(10f, checkDoor(saved.dimensions, saved.savedHome().door).marginCm, 0f)
     }
 
     @Test fun aSharedCheckOpensItsObjectAndSpace() {

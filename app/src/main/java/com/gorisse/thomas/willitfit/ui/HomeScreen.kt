@@ -86,6 +86,7 @@ import com.gorisse.thomas.willitfit.scene.RoomScene
  */
 @Composable
 fun HomeScreen(
+    tapeRevisions: List<Int> = emptyList(),
     dims: Dimensions,
     unit: LengthUnit,
     arAvailable: Boolean,
@@ -183,6 +184,7 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
                 LengthFields(
+                    tapeRevisions = tapeRevisions,
                     labels = listOf(
                         stringResource(R.string.field_width),
                         stringResource(R.string.field_depth),

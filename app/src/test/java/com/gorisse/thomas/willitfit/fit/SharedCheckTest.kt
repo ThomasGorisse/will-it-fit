@@ -73,6 +73,24 @@ class SharedCheckTest {
         assertEquals(36f, LengthUnit.INCH.fromCm(back.hall!!.widthCm), 0.05f)
     }
 
+    @Test fun aTypedInchDoorRestoresEveryBitAlongsideThe360Door() {
+        val typed = parseUsableLength("33.5 in", LengthUnit.CM)!!
+        // Include the adjacent Float from the report even if the keyboard conversion
+        // lands on the shorter decimal. Both share the same 3.6.0 representation.
+        for (width in listOf(typed, 85.090004f)) {
+            val check = SharedCheck(Dimensions(width, width, width), Space.DOOR,
+                door = Door(width, 200f), unit = LengthUnit.INCH)
+            val query = check.query()
+            val (oldObject, oldDoor) = doorReadBy360(query)
+            assertEquals(85.09f, oldDoor.widthCm, 0f)
+            assertEquals(oldDoor.widthCm, oldObject.widthCm, 0f)
+            if (width != oldDoor.widthCm) assertTrue(query.contains("&exact="))
+            val current = SharedCheck.parse(query)!!
+            assertEquals(width.toRawBits(), current.dims.widthCm.toRawBits())
+            assertEquals(width.toRawBits(), current.door!!.widthCm.toRawBits())
+        }
+    }
+
     @Test fun aCatalogVehicleKeepsItsVerdictAtTheHeightBoundary() {
         val vehicle = BootPreset.F150
         for (height in listOf(54.38f, vehicle.boot.heightCm)) {
@@ -119,6 +137,39 @@ class SharedCheckTest {
         assertTrue(checks.first().query().startsWith("o=85.09x84.614x999.999"))
         assertTrue(checkDoor(checks[1].dims, checks[1].door!!).fits)
         assertFalse(checkDoor(checks[2].dims, checks[2].door!!).fits)
+    }
+
+    /** Door path from 3.6.0 (465d3bb): its query limit, keyed lookup and seven-character numbers. */
+    private fun doorReadBy360(query: String): Pair<Dimensions, Door> {
+        require(query.length <= 512)
+        val fields = query.split('&').associate { it.substringBefore('=') to it.substringAfter('=') }
+        fun numbers(key: String, count: Int): List<Float> = fields.getValue(key).split('x').map {
+            require(it.length in 1..7 && it.all { c -> c.isDigit() || c == '.' })
+            it.toFloat()
+        }.also { require(it.size == count) }
+        val obj = numbers("o", 3)
+        val door = numbers("door", 2)
+        return Dimensions(obj[0], obj[1], obj[2]) to Door(door[0], door[1])
+    }
+
+    @Test fun exactExtensionPreservesBothSidesOfContactAndOldReadersStillGetAValidCheck() {
+        for (size in listOf(79.9996f, 80f, 80.0004f)) {
+            val original = SharedCheck(Dimensions(size, size, size), Space.DOOR, door = Door(80f, 200f))
+            val url = original.query()
+            val legacyFields = url.split('&').filterNot { it.startsWith("exact=") }.joinToString("&")
+            assertEquals("o=80x80x80&door=80x200", legacyFields)
+            val (legacyObject, legacyDoor) = doorReadBy360(url)
+            assertEquals(0f, checkDoor(legacyObject, legacyDoor).marginCm, 0f)
+            val current = SharedCheck.parse(url)!!
+            assertEquals(size.toRawBits(), current.dims.widthCm.toRawBits())
+            assertEquals(80f - size, checkDoor(current.dims, current.door!!).marginCm, 0f)
+        }
+        val rounded = "o=80x80x80&door=80x200"
+        for (invalid in listOf("o:90x90x90", "door:NaNx200", "o:80x80", "unknown:80")) {
+            assertEquals(SharedCheck.parse(rounded), SharedCheck.parse("$rounded&exact=$invalid"))
+        }
+        val check = SharedCheck(Dimensions(80f, 80f, 80f), Space.DOOR, door = Door(79.9996f, 200f))
+        assertEquals(check, SharedCheck.parse(check.query()))
     }
 
     @Test fun oldRoundedLinksAndUnknownVehicleKeysStillOpenTheirOwnSizes() {

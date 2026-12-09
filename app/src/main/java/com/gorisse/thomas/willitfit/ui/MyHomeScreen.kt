@@ -87,14 +87,13 @@ import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
 import com.gorisse.thomas.willitfit.fit.movingDay
-import com.gorisse.thomas.willitfit.fit.orderMovingDay
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /** Which of the home's spaces the person measured; the others are the typical ones. */
-data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, val lift: Boolean = false, val stairs: Boolean = false)
+data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, val stairs: Boolean = false)
 
 /**
  * "My home": the front door, the hallway and the car, typed once in the checks, and the person's
@@ -124,20 +123,18 @@ fun MyHomeScreen(
     val sizes = remember(things) { things.map { it.dims }.toSet() }
     val result = answers.result
     LaunchedEffect(home, sizes) {
-        if (answers.result?.let { it.home == home && it.sizes == sizes } == true) return@LaunchedEffect
-        val next = withContext(Dispatchers.Default) {
-            sizes.associateWith { size ->
-                ensureActive()
-                movingDay(size, home)
+        answers.refresh(home, sizes) {
+            withContext(Dispatchers.Default) {
+                sizes.associateWith { size ->
+                    ensureActive()
+                    movingDay(size, home)
+                }
             }
         }
-        answers.result = MyHomeVerdicts.Answers(home, sizes, next)
     }
-    val verdicts = result?.rows.orEmpty()
-    val rows = remember(things, verdicts, typed.boot) {
-        orderMovingDay(things.mapNotNull { thing -> verdicts[thing.dims]?.let { thing to it } }, bootTyped = typed.boot)
-    }
-    // Old answers stay visible during recalculation, but cannot be shared as the new home's.
+    val cards = remember(result, home, things, typed.boot) { answers.cardsFor(home, things, typed.boot) }
+    val rows = cards.mapNotNull { (thing, row) -> row?.let { thing to it } }
+    // A new home can be shared once every object has its current answer.
     val answersReady = result?.let { it.home == home && it.sizes == sizes } == true && rows.size == things.size
     val shareLabel = stringResource(R.string.home_my_share)
     val checklist = movingDayChecklist(
@@ -195,7 +192,8 @@ fun MyHomeScreen(
                 )
                 SpaceItem(
                     Icons.Outlined.DirectionsCar, stringResource(R.string.space_boot),
-                    stringResource(
+                    if (typed.boot && home.missingBoot.isNotEmpty()) stringResource(home.missingBoot.first().label()) + " ?"
+                    else stringResource(
                         R.string.home_my_boot_sizes,
                         "${formatNumber(home.boot.openingWidthCm, unit)} × ${formatLength(home.boot.openingHeightCm, unit)}",
                     ),
@@ -204,10 +202,11 @@ fun MyHomeScreen(
 
                 SpaceItem(
                     Icons.Outlined.Elevator, stringResource(R.string.space_lift),
-                    (home.lift ?: Lift.typicalFor(unit)).let {
+                    if (home.lift != null && home.missingLift.isNotEmpty()) stringResource(home.missingLift.first().label()) + " ?"
+                    else (home.lift ?: Lift.typicalFor(unit)).let {
                         "${formatNumber(it.cabinWidthCm, unit)} × ${formatNumber(it.cabinDepthCm, unit)} × ${formatLength(it.cabinHeightCm, unit)}"
                     },
-                    typed.lift, onClick = { onSpace(3) },
+                    home.lift != null, onClick = { onSpace(3) },
                 )
                 SpaceItem(
                     Icons.Outlined.Stairs, stringResource(R.string.space_stairs),
@@ -237,8 +236,8 @@ fun MyHomeScreen(
                     Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    rows.forEach { (thing, row) ->
-                        ThingCard(thing, unit, listOfNotNull(
+                    cards.forEach { (thing, row) ->
+                        ThingCard(thing, unit, if (row == null) emptyList() else listOfNotNull(
                             Triple(Icons.Outlined.DoorFront, stringResource(R.string.space_door), row.door),
                             Triple(Icons.Outlined.TurnRight, stringResource(R.string.space_hall), row.hall),
                             row.lift?.let { Triple(Icons.Outlined.Elevator, stringResource(R.string.space_lift), it) },
@@ -327,6 +326,7 @@ private fun ThingCard(
                 )
                 Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (passes.isEmpty()) androidx.compose.material3.LinearProgressIndicator()
                     passes.forEach { (icon, name, pass) -> PassChip(icon, name, pass, unit) }
                 }
             }
@@ -338,10 +338,14 @@ private fun ThingCard(
 }
 
 @Composable
+internal fun Pass.verificationText(): String = missing?.let { stringResource(it.label()) + " ?" }
+    ?: stringResource(R.string.lift_check_entry)
+
+@Composable
 internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthUnit) {
     val scheme = MaterialTheme.colorScheme
-    if (pass.needsEntryCheck) {
-        Text(stringResource(R.string.lift_check_entry), style = MaterialTheme.typography.labelLarge)
+    if (pass.needsCheck) {
+        Text(pass.verificationText(), style = MaterialTheme.typography.labelLarge)
         return
     }
     val margin = formatMargin(pass.marginCm, unit)

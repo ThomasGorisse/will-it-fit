@@ -24,6 +24,12 @@ import kotlin.math.roundToInt
 fun shownCheck(query: String?, edited: SharedCheck?, exact: String? = null): SharedCheck? =
     edited?.takeIf { query != null && it.query() == query } ?: SharedCheck.parse(query)?.withExactSizes(exact)
 
+/** Save the current opening and its exact values together, replacing both on the next intent. */
+internal fun SharedCheck.editorState() = listOf(query())
+
+internal fun restoreEditorState(state: List<String>): SharedCheck? =
+    shownCheck(state.firstOrNull(), null, state.getOrNull(1))
+
 /** The sizes of the space the check brought, at full precision, to save next to its query. */
 fun SharedCheck.exactSizes(): String? = when (space) {
     Space.DOOR -> door?.let { listOf(it.widthCm, it.heightCm) }
@@ -67,7 +73,8 @@ fun SharedCheck.withExactSizes(sizes: String?): SharedCheck {
     val stored = exactSizes()?.split(';')?.map { it.toFloat() }
     val legacy = rounded != null && stored != null && rounded.size == stored.size &&
         rounded.zip(stored).all { (tenth, cm) -> tenth / 10f == cm }
-    return exact.takeIf { it.query() == query() || legacy } ?: this
+    fun SharedCheck.roundedFields() = query().split('&').filterNot { it.startsWith("exact=") }
+    return exact.takeIf { it.roundedFields() == roundedFields() || legacy } ?: this
 }
 
 /**
@@ -86,6 +93,22 @@ fun SharedCheck.edited(
     stairs = stairs?.takeIf { this.stairs != null && it.isValid } ?: this.stairs,
 )
 
+/** Store only in the active editor: a received check has its own private space store. */
+internal fun CheckStore.editDoor(shown: SharedCheck?, value: Door): SharedCheck? {
+    if (value.isValid) door = value
+    return shown?.edited(door = value)
+}
+
+/** The hallway field callback, shared by the editor and its keyboard-to-tape regression test. */
+internal fun CheckStore.editHallField(
+    current: Hall, index: Int, cm: Float, shown: SharedCheck?, onSharedEdit: (SharedCheck) -> Unit,
+): Hall {
+    val updated = current.withTape(TapeTarget.HALL[index], cm)
+    hall = updated
+    shown?.edited(hall = updated)?.let(onSharedEdit)
+    return updated
+}
+
 /**
  * A length from the tape, for the boot, hallway, lift or stairs: it lands on the space as it is
  * on screen, [shown]'s copy when a shared check brought that space, the saved one otherwise. So
@@ -96,9 +119,13 @@ fun SharedCheck.edited(
  * screen's own state and are not handled here.
  */
 fun CheckStore.takeTape(shown: SharedCheck?, set: TapeSet, target: TapeTarget, cm: Float): SharedCheck? = when (set) {
-    TapeSet.BOOT -> (shown?.boot ?: boot).withTape(target, cm).let { boot = it; shown?.edited(boot = it) }
+    TapeSet.BOOT -> {
+        setBootField(target, cm, shown?.boot ?: boot)
+        shown?.edited(boot = boot)
+    }
     TapeSet.HALL -> (shown?.hall ?: hall).withTape(target, cm).let { hall = it; shown?.edited(hall = it) }
-    TapeSet.LIFT -> (shown?.lift ?: lift).withTape(target, cm).let { lift = it; shown?.edited(lift = it) }
+    TapeSet.LIFT -> shown?.lift?.withTape(target, cm)?.let { lift = it; shown.edited(lift = it) }
+        ?: run { setLiftField(target, cm); shown }
     TapeSet.STAIRS -> (shown?.stairs ?: stairs).withTape(target, cm).let {
         if (it.isValid) stairs = it
         shown?.edited(stairs = it)

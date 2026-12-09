@@ -20,7 +20,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.gorisse.thomas.willitfit.MainActivity
 import com.gorisse.thomas.willitfit.R
-import com.gorisse.thomas.willitfit.fit.Home
+import com.gorisse.thomas.willitfit.ui.label
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.movingDayReminderAt
 import com.gorisse.thomas.willitfit.fit.movingDayReminderText
@@ -93,18 +93,19 @@ object MovingDayReminder {
         // The clock or zone may have changed since enqueueing.
         if (at > now) { schedule(context, replace = true); return }
         if (!allowed(context)) return
-        val home = Home(prefs.door, prefs.hall, prefs.boot,
-            prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped })
+        val home = prefs.savedHome()
         val measured = buildSet {
             if (prefs.doorTyped) add(Space.DOOR)
             if (prefs.hallTyped) add(Space.HALL)
-            if (prefs.liftTyped) add(Space.LIFT)
+            if (home.lift != null) add(Space.LIFT)
             if (prefs.stairsTyped) add(Space.STAIRS)
-            if (prefs.bootTyped) add(Space.BOOT)
+            if (prefs.hasBootMeasurements) add(Space.BOOT)
         }
         val body = movingDayReminderText(prefs.myThings, home, measured,
             allFit = { context.resources.getQuantityString(R.plurals.moving_day_all_fit, it, it) },
             total = { context.resources.getQuantityString(R.plurals.moving_day_things, it, it) },
+            verify = { pass -> pass.missing?.let { context.getString(it.label()) + " ?" }
+                ?: context.getString(R.string.lift_check_entry) },
             blocked = { count, space ->
                 val label = when (space) {
                     Space.DOOR -> R.plurals.moving_day_blocked_door

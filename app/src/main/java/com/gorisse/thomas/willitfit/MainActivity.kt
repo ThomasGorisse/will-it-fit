@@ -30,6 +30,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -50,15 +53,11 @@ import com.gorisse.thomas.willitfit.data.PremiumFeature
 import com.gorisse.thomas.willitfit.data.samplePremiumPlans
 import com.gorisse.thomas.willitfit.data.toUi
 import com.gorisse.thomas.willitfit.data.canUseTape
-import com.gorisse.thomas.willitfit.data.edited
-import com.gorisse.thomas.willitfit.data.exactSizes
-import com.gorisse.thomas.willitfit.data.shownCheck
-import com.gorisse.thomas.willitfit.data.takeTape
+import com.gorisse.thomas.willitfit.data.CheckEditorViewModel
 import com.gorisse.thomas.willitfit.data.PREMIUM_ON
 import com.gorisse.thomas.willitfit.data.PremiumState
 import com.gorisse.thomas.willitfit.data.MovingDayReminder
 import com.gorisse.thomas.willitfit.data.TrialReminder
-import com.gorisse.thomas.willitfit.data.takeCheck
 import com.gorisse.thomas.willitfit.data.canUse
 import com.gorisse.thomas.willitfit.ui.OnboardingScreen
 import com.gorisse.thomas.willitfit.ui.PaywallScreen
@@ -68,7 +67,6 @@ import com.gorisse.thomas.willitfit.data.RecentSizes
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.data.ReviewPolicy
 import com.gorisse.thomas.willitfit.fit.DimensionSource
-import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
@@ -87,7 +85,6 @@ import com.gorisse.thomas.willitfit.ui.MyHomeVerdicts
 import com.gorisse.thomas.willitfit.data.MyThings
 import com.gorisse.thomas.willitfit.fit.listingName
 import com.gorisse.thomas.willitfit.ui.ListingSheet
-import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.ui.ResultScreen
 import com.gorisse.thomas.willitfit.ui.SettingsScreen
 import com.gorisse.thomas.willitfit.ui.Palette2026Theme
@@ -130,6 +127,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val prefs = Prefs(applicationContext)
+        val workingFile = getSharedPreferences("check_editor", MODE_PRIVATE)
+        val editor = ViewModelProvider(this, viewModelFactory {
+            initializer { CheckEditorViewModel(prefs, workingFile, createSavedStateHandle()) }
+        })[CheckEditorViewModel::class.java]
         val qa = if (BuildConfig.DEBUG) intent.getStringExtra("qa_premium") else null
         if (PREMIUM_ON && BuildConfig.DEBUG && qa == "fresh" && savedInstanceState == null) { prefs.resetPremiumWelcome(); prefs.decideFreshForQa() }
         val installed = packageManager.getPackageInfo(packageName, 0)
@@ -204,22 +205,9 @@ class MainActivity : ComponentActivity() {
                         var dims by remember { mutableStateOf(prefs.dimensions) }
                         // My home and the listing verdict share the saved list, reloaded on recreation.
                         var things by remember { mutableStateOf(prefs.myThings) }
-                        // A shared check shows the sender's space until the person leaves it; the
-                        // query survives a recreation. Opening it never writes the saved home: only
-                        // an edit does, typed or taped, as on any space.
-                        var sharedQuery by rememberSaveable { mutableStateOf<String?>(null) }
-                        // One working copy: the link's sizes, then every edit on top of the last.
-                        var sharedEdited by remember { mutableStateOf<SharedCheck?>(null) }
-                        // Its sizes as typed: the query alone would round them on a recreation.
-                        var sharedExact by rememberSaveable { mutableStateOf<String?>(null) }
-                        val shared = remember(sharedQuery, sharedEdited) { shownCheck(sharedQuery, sharedEdited, sharedExact) }
-                        fun editShared(check: SharedCheck?) {
-                            if (check != null) { sharedEdited = check; sharedExact = check.exactSizes(); sharedQuery = check.query() }
-                        }
-                        // What is being typed on the check screen, an entry in error included, is
-                        // kept while the AR tape is open over it.
+                        val shared = editor.shared
+                        val spacePrefs = editor.spacePrefs
                         val doorFields = rememberSaveableStateHolder()
-                        var door by remember { mutableStateOf(shared?.door ?: prefs.door) }
                         var unit by remember { mutableStateOf(prefs.unit) }
                         // A listing with its three sides is answered for the whole home at once.
                         var listingOpen by rememberSaveable { mutableStateOf(false) }
@@ -279,14 +267,18 @@ class MainActivity : ComponentActivity() {
                         }
                         // Which sizes the tape fills, kept across rotation; a tape note measures the door.
                         var measureSet by rememberSaveable { mutableStateOf(TapeSet.OBJECT) }
+                        var tapeRevisions by rememberSaveable { mutableStateOf(hashMapOf<String, Int>()) }
+                        fun tapeRevision(set: TapeSet, target: com.gorisse.thomas.willitfit.fit.TapeTarget) =
+                            tapeRevisions["$set/$target"] ?: 0
                         // A space opened from My home goes back there.
                         var doorFromMyHome by rememberSaveable { mutableStateOf(false) }
                         /** Space indices stay in Prefs so the check and tape agree. */
                         fun selectSpace(feature: PremiumFeature) {
-                            prefs.stairsSelected = feature == PremiumFeature.STAIRS
-                            prefs.liftSelected = feature == PremiumFeature.LIFT
-                            prefs.hallway = feature == PremiumFeature.HALL
-                            prefs.carBoot = feature == PremiumFeature.BOOT
+                            val selected = editor.spacePrefs
+                            selected.stairsSelected = feature == PremiumFeature.STAIRS
+                            selected.liftSelected = feature == PremiumFeature.LIFT
+                            selected.hallway = feature == PremiumFeature.HALL
+                            selected.carBoot = feature == PremiumFeature.BOOT
                         }
                         /** A purchase continues the feature that opened the offer. */
                         fun openFeature(feature: PremiumFeature) {
@@ -311,7 +303,7 @@ class MainActivity : ComponentActivity() {
                         }
                         /** One of the home's spaces (0 door, 1 boot, 2 hall, 3 lift, 4 stairs), with the object in it. */
                         fun openSpace(space: Int, fromMyHome: Boolean) {
-                            val saved = when (space) { 1 -> prefs.bootTyped; 2 -> prefs.hallTyped; 3 -> prefs.liftTyped; 4 -> prefs.stairsTyped; else -> prefs.doorTyped }
+                            val saved = when (space) { 1 -> prefs.hasBootMeasurements; 2 -> prefs.hallTyped; 3 -> prefs.hasLiftMeasurements; 4 -> prefs.stairsTyped; else -> prefs.doorTyped }
                             val feature = when (space) { 1 -> PremiumFeature.BOOT; 2 -> PremiumFeature.HALL; 3 -> PremiumFeature.LIFT; 4 -> PremiumFeature.STAIRS; else -> PremiumFeature.DOOR }
                             if (!premium && !saved && space != 0) { requireFeature(feature); return }
                             prefs.stairsSelected = space == 4
@@ -341,10 +333,9 @@ class MainActivity : ComponentActivity() {
                         fun openCheck(check: SharedCheck) {
                             prefs.onboardingDone = true
                             paywall = null; onboardingOffer = false; listingOpen = false
-                            readOnlyCheck = true
-                            prefs.takeCheck(check)
-                            sharedQuery = check.query()
-                            dims = check.dims; door = check.door ?: prefs.door
+                            editor.open(check)
+                            readOnlyCheck = check.space != null
+                            dims = check.dims
                             doorFromMyHome = false; doorVerdictSeen = false; doorRevision++
                             route = if (check.space != null) Route.DOOR else Route.HOME
                             Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
@@ -356,18 +347,18 @@ class MainActivity : ComponentActivity() {
                             when (opening) {
                                 is IncomingIntent.Check -> openCheck(opening.check)
                                 is IncomingIntent.Listing -> {
-                                    sharedQuery = null; readOnlyCheck = false; door = prefs.door
+                                    editor.close(); readOnlyCheck = false
                                     route = Route.HOME
                                     openListing(opening.text)
                                 }
                                 is IncomingIntent.Size -> {
-                                    sharedQuery = null; readOnlyCheck = false; door = prefs.door
+                                    editor.close(); readOnlyCheck = false
                                     dims = opening.dimensions; prefs.dimensions = dims
                                     opening.shortcutId?.let { ShortcutManagerCompat.reportShortcutUsed(this@MainActivity, it) }
                                     doorRevision++; route = Route.DOOR
                                 }
                                 is IncomingIntent.Note -> {
-                                    sharedQuery = null; readOnlyCheck = false; door = prefs.door
+                                    editor.close(); readOnlyCheck = false
                                     route = Route.HOME
                                     val feature = when (opening.destination) {
                                         News.OPEN_DOOR -> PremiumFeature.DOOR
@@ -403,8 +394,8 @@ class MainActivity : ComponentActivity() {
                             if (route in setOf(Route.HOME, Route.START, Route.ONBOARD_OBJECT, Route.ONBOARD_SPACES)) openCheck(check)
                         }
                         LaunchedEffect(route) {
-                            if (sharedQuery != null && route != Route.DOOR && route != Route.MEASURE) {
-                                sharedQuery = null; door = prefs.door
+                            if (editor.shared != null && route != Route.DOOR && route != Route.MEASURE) {
+                                editor.close()
                             }
                             if (route != Route.DOOR && route != Route.MEASURE) doorFields.removeState(doorRevision)
                         }
@@ -423,8 +414,8 @@ class MainActivity : ComponentActivity() {
                         if (listingOpen && route == Route.HOME && paywall == null) ListingSheet(
                             name = listingTitle, dims = dims, unit = unit, things = things,
                             canKeep = { MyThings.keep(things, it, dims) != null },
-                            home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped }),
-                            typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped, prefs.stairsTyped),
+                            home = prefs.savedHome(),
+                            typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.hasBootMeasurements, prefs.stairsTyped),
                             onSee = { space ->
                                 listingOpen = false
                                 openSpace(when (space) { Space.BOOT -> 1; Space.HALL -> 2; Space.LIFT -> 3; Space.STAIRS -> 4; Space.DOOR -> 0 }, fromMyHome = false)
@@ -462,6 +453,7 @@ class MainActivity : ComponentActivity() {
                                     onBack = { if (route == Route.ONBOARD_SPACES) route = Route.ONBOARD_OBJECT else finishWelcome() },
                                 )
                                 Route.HOME -> HomeScreen(
+                                    tapeRevisions = TapeSet.OBJECT.targets.map { tapeRevision(TapeSet.OBJECT, it) },
                                     dims = dims, unit = unit, arAvailable = arAvailable, recentSizes = recentSizes, premium = premium,
                                     onDims = { dims = it; if (it.isValid) prefs.dimensions = it },
                                     onAr = { route = Route.AR },
@@ -490,9 +482,9 @@ class MainActivity : ComponentActivity() {
                                     ResultScreen(file, dims, unit, onBack = { route = Route.HOME }, onRetake = { route = Route.AR })
                                 } ?: LaunchedEffect(Unit) { route = Route.HOME }
                                 Route.DOOR -> key(doorRevision) { doorFields.SaveableStateProvider(doorRevision) { Palette2026Theme { DoorScreen(
-                                    dims = dims, door = door, unit = unit,
-                                    onDoor = { door = it; if (it.isValid) prefs.door = it; editShared(shared?.edited(door = it)) },
-                                    onSharedEdit = { editShared(it) },
+                                    dims = dims, door = editor.door, unit = unit, spacePrefs = spacePrefs, tapeRevision = ::tapeRevision,
+                                    onDoor = editor::editDoor,
+                                    onSharedEdit = editor::updateShared,
                                     onVerdictShown = { doorVerdictSeen = true },
                                     onBack = { route = if (doorFromMyHome) Route.MY_HOME else Route.HOME },
                                     onEditObject = { route = Route.HOME },
@@ -522,26 +514,21 @@ class MainActivity : ComponentActivity() {
                                             if (premiumState == PremiumState.FREE) requireFeature(PremiumFeature.TAPE)
                                             return@MeasureScreen
                                         }
-                                        when (measureSet) {
-                                            // A length lands on the space as it is on screen, a shared check's
-                                            // copy included, and is saved as a typed size is.
-                                            TapeSet.DOOR -> {
-                                                door = door.withTape(target, cm); if (door.isValid) prefs.door = door
-                                                editShared(shared?.edited(door = door))
-                                            }
-                                            TapeSet.OBJECT -> {
-                                                dims = dims.withTape(target, cm); if (dims.isValid) prefs.dimensions = dims
-                                            }
-                                            else -> editShared(prefs.takeTape(shared, measureSet, target, cm))
+                                        tapeRevisions = HashMap(tapeRevisions).apply {
+                                            put("$measureSet/$target", tapeRevision(measureSet, target) + 1)
                                         }
+                                        if (measureSet == TapeSet.OBJECT) {
+                                            dims = dims.withTape(target, cm)
+                                            if (dims.isValid) prefs.dimensions = dims
+                                        } else editor.tapeSpace(measureSet, target, cm)
                                     },
                                     onBack = { route = if (measureSet != TapeSet.OBJECT) Route.DOOR else Route.HOME },
                                 )
                                 Route.MY_HOME -> {
                                     MyHomeScreen(
                                         answers = homeVerdicts,
-                                        home = Home(door, prefs.hall, prefs.boot, prefs.lift.takeIf { prefs.liftTyped }, prefs.stairs.takeIf { prefs.stairsTyped }),
-                                        typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.bootTyped, prefs.liftTyped, prefs.stairsTyped),
+                                        home = prefs.savedHome(),
+                                        typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.hasBootMeasurements, prefs.stairsTyped),
                                         things = things,
                                         current = dims,
                                         unit = unit,
@@ -596,8 +583,8 @@ class MainActivity : ComponentActivity() {
                                             dims = preset.dimensionsIn(new); prefs.dimensions = dims
                                         }
                                         // A door never typed in is the default, not a measure: it follows too.
-                                        if (!prefs.doorTyped) door = Door.typicalFor(new)
                                         unit = new; prefs.unit = new
+                                        editor.close()
                                         publishSizeShortcuts(this@MainActivity, prefs)
                                     },
                                     onBack = { route = Route.HOME },
