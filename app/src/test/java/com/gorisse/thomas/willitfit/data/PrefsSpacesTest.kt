@@ -100,6 +100,26 @@ class PrefsSpacesTest {
         assertNull(open().boot.seatsDownLengthCm)
     }
 
+    @Test fun aFoldedLengthShorterThanTheRepairedNormalLengthIsUnknownAndUnmeasured() {
+        for (unit in LengthUnit.entries) {
+            open(unit).boot = boot
+            // The old normal length is corrupt. Its example fallback is longer than 100 cm.
+            file.edit().putFloat("boot_l", 0f).putFloat("boot_down_l", 100f).apply()
+            val read = open(unit)
+            assertTrue(read.boot.isValid)
+            assertEquals(boot.openingWidthCm, read.boot.openingWidthCm, 0f)
+            assertEquals(boot.openingHeightCm, read.boot.openingHeightCm, 0f)
+            assertEquals(boot.widthCm, read.boot.widthCm, 0f)
+            assertEquals(BootPreset.ESTATE.boot.lengthCm, read.boot.lengthCm, 0f)
+            assertNull(read.boot.seatsDownLengthCm)
+            assertFalse(read.bootTyped)
+        }
+        open().boot = boot
+        file.edit().putFloat("boot_down_l", boot.lengthCm - 1f).apply()
+        assertNull(open().boot.seatsDownLengthCm)
+        assertFalse(open().bootTyped)
+    }
+
     @Test fun incompleteOldSpacesPreserveWhatWasMeasuredWithoutClaimingToBeMeasured() {
         file.edit().putFloat("boot_ow", 65f).putBoolean("boot_typed", true).putFloat("lift_dw", 65f).apply()
         assertEquals(65f, open().boot.openingWidthCm)

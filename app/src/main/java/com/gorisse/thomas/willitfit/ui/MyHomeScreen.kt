@@ -75,7 +75,6 @@ import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.MyThings
 import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.Dimensions
-import com.gorisse.thomas.willitfit.fit.MovingDayRow
 import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Stairs as Staircase
@@ -104,6 +103,7 @@ data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, va
 @Composable
 fun MyHomeScreen(
     home: Home,
+    answers: MyHomeVerdicts,
     typed: HomeTyped,
     things: List<Thing>,
     current: Dimensions,
@@ -119,22 +119,26 @@ fun MyHomeScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     val context = LocalContext.current
-    // Names, dialogs and units do not change a fit. Equal sizes share one calculation, and
-    // resetting the keyed state prevents answers for the previous home from being shown.
+    // Names, dialogs and units do not change a fit. The activity's ViewModel retains the
+    // last completed map across rotation and input changes, keeping the list and scroll stable.
     val sizes = remember(things) { things.map { it.dims }.toSet() }
-    val verdicts = remember(home, sizes) { mutableStateOf<Map<Dimensions, MovingDayRow>>(emptyMap()) }
+    val result = answers.result
     LaunchedEffect(home, sizes) {
-        verdicts.value = withContext(Dispatchers.Default) {
+        if (answers.result?.let { it.home == home && it.sizes == sizes } == true) return@LaunchedEffect
+        val next = withContext(Dispatchers.Default) {
             sizes.associateWith { size ->
                 ensureActive()
                 movingDay(size, home)
             }
         }
+        answers.result = MyHomeVerdicts.Answers(home, sizes, next)
     }
-    val rows = remember(things, verdicts.value, typed.boot) {
-        orderMovingDay(things.mapNotNull { thing -> verdicts.value[thing.dims]?.let { thing to it } }, bootTyped = typed.boot)
+    val verdicts = result?.rows.orEmpty()
+    val rows = remember(things, verdicts, typed.boot) {
+        orderMovingDay(things.mapNotNull { thing -> verdicts[thing.dims]?.let { thing to it } }, bootTyped = typed.boot)
     }
-    val answersReady = rows.size == things.size
+    // Old answers stay visible during recalculation, but cannot be shared as the new home's.
+    val answersReady = result?.let { it.home == home && it.sizes == sizes } == true && rows.size == things.size
     val shareLabel = stringResource(R.string.home_my_share)
     val checklist = movingDayChecklist(
         rows, unit,

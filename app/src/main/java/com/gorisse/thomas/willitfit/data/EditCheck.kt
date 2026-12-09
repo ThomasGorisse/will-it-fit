@@ -10,6 +10,7 @@ import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.withTape
+import kotlin.math.roundToInt
 
 /**
  * A shared check on screen is one working copy: it starts as the link's sizes and takes every
@@ -17,7 +18,7 @@ import com.gorisse.thomas.willitfit.fit.withTape
  *
  * [query] names the copy across a recreation of the activity, [edited] is the same copy in
  * memory. [edited] counts only while it is the check [query] names: once the person leaves the
- * check, or opens another, it is no longer shown. Links now retain exact Float sizes. The
+ * check, or opens another, it is no longer shown. Links retain three decimal places. The
  * [exact] ([exactSizes]) sidecar remains alongside the query in saved activity state.
  */
 fun shownCheck(query: String?, edited: SharedCheck?, exact: String? = null): SharedCheck? =
@@ -37,7 +38,8 @@ fun SharedCheck.exactSizes(): String? = when (space) {
 
 /**
  * This check with its space at the precision of [sizes]. Only sizes that are this check's own
- * are taken: they must read and serialize to the same link.
+ * are taken: they must be valid and serialize to the same link, or to the previous version
+ * of that link (centimetres rounded to the tenth).
  */
 fun SharedCheck.withExactSizes(sizes: String?): SharedCheck {
     val v = sizes?.split(';')?.map { it.toFloatOrNull() ?: return this } ?: return this
@@ -50,7 +52,22 @@ fun SharedCheck.withExactSizes(sizes: String?): SharedCheck {
         Space.STAIRS -> stairs?.takeIf { v.size == 4 }?.let { copy(stairs = Stairs(v[0], v[1], v[2], v[3], it.turn)) } ?: this
         null -> this
     }
-    return exact.takeIf { it.query() == query() } ?: this
+    val valid = when (space) {
+        Space.DOOR -> exact.door?.isValid
+        Space.BOOT -> exact.boot?.isValid
+        Space.HALL -> exact.hall?.isValid
+        Space.LIFT -> exact.lift?.isValid
+        Space.STAIRS -> exact.stairs?.isValid
+        null -> false
+    } == true
+    if (!valid) return this
+    // Only the space has a sidecar. Compare the old rounded sizes field by field; unrelated
+    // sizes, NaN and malformed values cannot sneak in through a general distance tolerance.
+    val rounded = exact.exactSizes()?.split(';')?.map { (it.toFloat() * 10f).roundToInt() }
+    val stored = exactSizes()?.split(';')?.map { it.toFloat() }
+    val legacy = rounded != null && stored != null && rounded.size == stored.size &&
+        rounded.zip(stored).all { (tenth, cm) -> tenth / 10f == cm }
+    return exact.takeIf { it.query() == query() || legacy } ?: this
 }
 
 /**

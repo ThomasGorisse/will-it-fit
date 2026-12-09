@@ -109,61 +109,86 @@ private val Screen = Color(0xFF07090D)
 
 @Composable
 fun SceneScope.rememberFurnitureLook(
-    accent: Color,
+    fabricColor: Color,
     opacity: Float = 1f,
     transparent: Boolean = false,
     selectable: Boolean = false,
     roomLit: Boolean = false,
 ): FurnitureLook {
-    val look = rememberFurnitureMaterials(materialLoader, accent, transparent, selectable)
-    UpdateFurnitureLook(look, accent, opacity, transparent, roomLit)
+    val look = rememberFurnitureMaterials(materialLoader, fabricColor, transparent, selectable)
+    UpdateFurnitureLook(look, fabricColor, opacity, transparent, roomLit)
     return look
 }
 
-/** Allocate once for the loader's owner, independently of any replaceable AR content. */
+/** Loader-owned materials: disposing furniture nodes never destroys these shared instances. */
 @Composable
 fun rememberFurnitureMaterials(
     materialLoader: MaterialLoader,
-    accent: Color,
+    fabricColor: Color,
     transparent: Boolean = false,
     selectable: Boolean = false,
+): FurnitureLook = remember(materialLoader, transparent, selectable) {
+    createFurnitureMaterials(materialLoader, fabricColor, transparent, selectable)
+}
+
+/** Each live placement leases a distinct look; only a disposed placement's look is reused. */
+internal class FurnitureMaterialPool(private val create: () -> FurnitureLook) {
+    private val available = mutableListOf<FurnitureLook>()
+
+    fun acquire(): FurnitureLook = if (available.isEmpty()) create() else available.removeAt(available.lastIndex)
+    fun release(look: FurnitureLook) { available += look }
+}
+
+@Composable
+internal fun rememberFurnitureMaterialPool(
+    materialLoader: MaterialLoader,
+    fabricColor: Color,
+): FurnitureMaterialPool = remember(materialLoader, fabricColor) {
+    FurnitureMaterialPool {
+        createFurnitureMaterials(materialLoader, fabricColor, transparent = true, selectable = true)
+    }
+}
+
+private fun createFurnitureMaterials(
+    materialLoader: MaterialLoader,
+    accent: Color,
+    transparent: Boolean,
+    selectable: Boolean,
 ): FurnitureLook {
     // Cushions a breath lighter than the frame, as on the target: same cloth, more light.
     val soft = lerp(accent, Color.White, 0.04f)
     val start = if (transparent) 0f else 1f
-    return remember(materialLoader, transparent, selectable) {
-        fun mat(c: Color, metallic: Float = 0f, roughness: Float = 0.75f) =
-            materialLoader.createColorInstance(c.copy(alpha = start), metallic = metallic, roughness = roughness)
-        FurnitureLook(
-            body = mat(accent, roughness = 0.85f),
-            soft = mat(soft, roughness = 0.9f),
-            wood = mat(Oak, roughness = 0.55f),
-            dark = mat(Charcoal, roughness = 0.6f),
-            metal = mat(Steel, metallic = 0.9f, roughness = 0.3f),
-            white = mat(Linen, roughness = 0.9f),
-            glass = mat(Screen, roughness = 0.08f),
-            selectable = selectable,
-        )
-    }
+    fun mat(c: Color, metallic: Float = 0f, roughness: Float = 0.75f) =
+        materialLoader.createColorInstance(c.copy(alpha = start), metallic = metallic, roughness = roughness)
+    return FurnitureLook(
+        body = mat(accent, roughness = 0.85f),
+        soft = mat(soft, roughness = 0.9f),
+        wood = mat(Oak, roughness = 0.55f),
+        dark = mat(Charcoal, roughness = 0.6f),
+        metal = mat(Steel, metallic = 0.9f, roughness = 0.3f),
+        white = mat(Linen, roughness = 0.9f),
+        glass = mat(Screen, roughness = 0.08f),
+        selectable = selectable,
+    )
 }
 
 /** Update a reusable set of materials without allocating instances for each placement. */
 @Composable
 fun UpdateFurnitureLook(
     look: FurnitureLook,
-    accent: Color,
+    fabricColor: Color,
     opacity: Float = 1f,
     transparent: Boolean = false,
     roomLit: Boolean = false,
 ) {
-    val soft = lerp(accent, Color.White, 0.04f)
+    val soft = lerp(fabricColor, Color.White, 0.04f)
     SideEffect {
-        look.accent = accent
+        look.accent = fabricColor
         look.accentSoft = soft
         look.opacity = opacity
         look.roomLit = roomLit
         val a = if (transparent) opacity else 1f
-        look.body.setColor(accent.copy(alpha = a))
+        look.body.setColor(look.accent.copy(alpha = a))
         look.soft.setColor(soft.copy(alpha = a))
         look.wood.setColor(Oak.copy(alpha = a))
         look.dark.setColor(Charcoal.copy(alpha = a))

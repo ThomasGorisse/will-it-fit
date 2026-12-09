@@ -68,15 +68,25 @@ class EditCheckTest {
 
     @Test fun aRecreationKeepsSizesAsTypedNotRoundedToTheLink() {
         val store = Store()
-        // 33.5 in is 85.09 cm; the link now keeps that exact Float too.
+        // 33.5 in is 85.090004 cm as a Float; only the sidecar keeps every bit.
         val typedWidth = 33.5f * 2.54f
         val typed = store.type(link, link.hall!!.copy(widthCm = typedWidth))
-        assertEquals(typedWidth, shownCheck(typed.query(), null)!!.hall!!.widthCm, 0f)
+        assertEquals(85.09f, shownCheck(typed.query(), null)!!.hall!!.widthCm, 0f)
         val restored = shownCheck(typed.query(), null, typed.exactSizes())
         assertEquals(typedWidth, restored!!.hall!!.widthCm, 0f)
         val taped = store.takeTape(restored, TapeSet.HALL, TapeTarget.HALL_CEILING, 250f)
         assertEquals(Hall(typedWidth, 90f, 250f), taped?.hall)
         assertEquals(Hall(typedWidth, 90f, 250f), store.hall)
+    }
+
+    @Test fun previousVersionRoundedQueryStillRestoresItsExactSidecar() {
+        val query = "o=60x65x185&hall=85.1x90x240"
+        val restored = shownCheck(query, null, "85.09;90.0;240.0")!!
+        assertEquals(85.09f, restored.hall!!.widthCm, 0f)
+        assertEquals(restored.hall, shownCheck(restored.query(), null, restored.exactSizes())!!.hall)
+        assertEquals(85.1f, shownCheck(query, null, "85.16;90;240")!!.hall!!.widthCm, 0f)
+        assertEquals(85.1f, shownCheck(query, null, "NaN;90;240")!!.hall!!.widthCm, 0f)
+        assertEquals(85.1f, shownCheck(query, null, "85.09;90;-1")!!.hall!!.widthCm, 0f)
     }
 
     @Test fun everySpaceComesBackExactAfterARecreation() {

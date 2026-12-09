@@ -1,13 +1,15 @@
 package com.gorisse.thomas.willitfit.fit
 
 import java.net.URLDecoder
+import java.util.Locale
 
 /** The space a check was about. */
 enum class Space(val key: String) { DOOR("door"), BOOT("boot"), HALL("hall"), LIFT("lift"), STAIRS("stairs") }
 
 /**
  * A check, as a link carries it: the object, and the door, boot, hallway, lift or stairs it was checked
- * against. Sizes travel as exact Float centimetres; the receiver reads them in their own unit.
+ * against. Sizes travel as centimetres with at most three decimals, readable by older apps;
+ * the receiver reads them in their own unit.
  * [unit] is the sender's, only for the web page that shows the sizes as they were typed.
  *
  * The link is the share text's: `https://thomasgorisse.github.io/willitfit/check/#o=220x95x85&door=80x204`.
@@ -97,10 +99,11 @@ data class SharedCheck(
                     ?.takeIf { cm -> cm in Dimensions.MIN_CM..Dimensions.MAX_CM }
                 Boot(it[0], it[1], it[2], it[3], it[4], down)
             }?.takeIf { it.isValid }?.let {
-                // The sizes remain authoritative, even if a future catalog revises a vehicle.
-                val preset = BootPreset.byId(params["bootId"])?.takeIf { preset -> preset.boot == it }
+                // Restore catalog Float precision only when its sizes serialize to this same link.
+                // A revised vehicle or an old tenth-rounded link keeps its own dimensions.
+                val preset = BootPreset.byId(params["bootId"])?.takeIf { preset -> preset.boot.linkSizes() == it.linkSizes() }
                     ?: BootPreset.entries.firstOrNull { preset -> preset.boot == it }
-                return SharedCheck(dims, Space.BOOT, boot = it, unit = unit, bootPresetId = preset?.id)
+                return SharedCheck(dims, Space.BOOT, boot = preset?.boot ?: it, unit = unit, bootPresetId = preset?.id)
             }
             numbers(params["hall"], 3)?.let { Hall(it[0], it[1], it[2]) }?.takeIf { it.isValid }?.let {
                 return SharedCheck(dims, Space.HALL, hall = it, unit = unit)
@@ -125,7 +128,13 @@ data class SharedCheck(
             return values
         }
 
-        /** Shortest decimal that reads back to the same Float; no rounding near a fit boundary. */
-        private fun join(vararg cm: Float): String = cm.joinToString("x") { it.toString().removeSuffix(".0") }
+        private fun Boot.linkSizes(): String =
+            join(openingWidthCm, openingHeightCm, lengthCm, widthCm, heightCm) +
+                (seatsDownLengthCm?.let { "&" + join(it) } ?: "")
+
+        /** 3.6.0 accepts at most seven characters per size: 999.999 is the longest below 1000. */
+        private fun join(vararg cm: Float): String = cm.joinToString("x") {
+            String.format(Locale.ROOT, "%.3f", it).trimEnd('0').trimEnd('.')
+        }
     }
 }

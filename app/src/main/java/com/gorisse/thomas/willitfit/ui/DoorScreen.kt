@@ -379,19 +379,20 @@ fun DoorScreen(
             if (shot?.isActive == true) return@share // one picture at a time, saving included
             photoFailure = null
             val clickedCheck = shareCheck
-            val clickedSpace = shareSpace
             val clickedSheetPx = sheetPx
             val link = clickedCheck.link()
             // Read mutable fields again at suspension boundaries, even before recomposition.
             fun requireSameCheck() {
-                val unchanged = currentFieldsValid && currentShareCheck == clickedCheck &&
-                    space == clickedSpace && when (clickedCheck.space) {
-                    Space.BOOT -> boot == clickedCheck.boot
-                    Space.HALL -> hall == clickedCheck.hall
-                    Space.LIFT -> lift == clickedCheck.lift
-                    Space.STAIRS -> stairs == clickedCheck.stairs
-                    else -> true // Door, object and unit changes cancel via LaunchedEffect above.
+                // Space editors are mutable state and may change before recomposition updates
+                // currentShareCheck. Freeze neither their live fields nor the selected space.
+                val live = when (space) {
+                    1 -> currentShareCheck.copy(space = Space.BOOT, boot = boot)
+                    2 -> currentShareCheck.copy(space = Space.HALL, hall = hall)
+                    3 -> currentShareCheck.copy(space = Space.LIFT, lift = lift)
+                    4 -> currentShareCheck.copy(space = Space.STAIRS, stairs = stairs)
+                    else -> currentShareCheck.copy(space = Space.DOOR)
                 }
+                val unchanged = isShareCurrent(clickedCheck, currentShareCheck, live, currentFieldsValid)
                 if (!unchanged) throw CancellationException("The shared check changed")
             }
             shot = scope.launch {
@@ -428,7 +429,7 @@ fun DoorScreen(
                         // The card: the answer, then the margin in large (with how it is carried
                         // through a door; the picture shows how it lies elsewhere), then the sizes.
                         savePhoto(
-                            context, bitmap, answer, if (elevator) margin + liftMargin else if (clickedSpace != 0) marginCore else margin, listOf(objectLine, doorLine),
+                            context, bitmap, answer, if (elevator) margin + liftMargin else if (clickedCheck.space != Space.DOOR) marginCore else margin, listOf(objectLine, doorLine),
                             signature, color,
                             // Neither yes nor no: no mark, the headline says what to check.
                             verdict = when {

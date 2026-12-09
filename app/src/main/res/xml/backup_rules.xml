@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <!-- An include list disables the default cloud backup. Keep the saved home only for
-         direct device transfer (minSdk 28 supports requireFlags), never for cloud transport. -->
-    <include domain="sharedpref" path="will_it_fit.xml" requireFlags="deviceToDeviceTransfer" />
+    <!-- Legacy backup rules cannot exclude only cloud transport without making every other
+         file opt-in. Exclude the saved home from both transports on Android 11 and earlier. -->
+    <exclude domain="sharedpref" path="will_it_fit.xml" />
     <exclude domain="sharedpref" path="moving_day.xml" />
 </full-backup-content>

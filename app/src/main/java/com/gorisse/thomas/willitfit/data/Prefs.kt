@@ -148,19 +148,10 @@ class Prefs internal constructor(
 
     // As with stairs' width/headroom, keep a measured opening in My home even when an old
     // cabin field needs repair: dropping the lift would silently let a too-wide object in.
-    val liftTyped: Boolean get() = storedLength("lift_dw") != null && storedLength("lift_dh") != null
+    val liftTyped: Boolean get() = readLift().measured
 
     override var lift: Lift
-        get() {
-            val t = Lift.typicalFor(unit)
-            return Lift(
-                storedLength("lift_dw") ?: t.doorWidthCm,
-                storedLength("lift_dh") ?: t.doorHeightCm,
-                storedLength("lift_cw") ?: t.cabinWidthCm,
-                storedLength("lift_cd") ?: t.cabinDepthCm,
-                storedLength("lift_ch") ?: t.cabinHeightCm,
-            )
-        }
+        get() = readLift().value
         set(value) {
             if (!value.isValid) return
             p.edit {
@@ -170,20 +161,23 @@ class Prefs internal constructor(
             }
         }
 
+    private fun readLift(): SavedSpace<Lift> {
+        val t = Lift.typicalFor(unit)
+        val value = Lift(
+            storedLength("lift_dw") ?: t.doorWidthCm,
+            storedLength("lift_dh") ?: t.doorHeightCm,
+            storedLength("lift_cw") ?: t.cabinWidthCm,
+            storedLength("lift_cd") ?: t.cabinDepthCm,
+            storedLength("lift_ch") ?: t.cabinHeightCm,
+        )
+        // Lift validity currently constrains individual lengths only. Keep the final check
+        // explicit so a repaired value can never be presented as a measured, invalid cabin.
+        return SavedSpace(value.takeIf { it.isValid } ?: t,
+            measured = value.isValid && storedLength("lift_dw") != null && storedLength("lift_dh") != null)
+    }
+
     override var boot: Boot
-        get() {
-            val example = BootPreset.ESTATE.boot
-            return Boot(
-                storedLength("boot_ow") ?: example.openingWidthCm,
-                storedLength("boot_oh") ?: example.openingHeightCm,
-                storedLength("boot_l") ?: example.lengthCm,
-                storedLength("boot_w") ?: example.widthCm,
-                storedLength("boot_h") ?: example.heightCm,
-                // An invalid folded length is unknown, never an invented longer usable space.
-                if (p.contains("boot_down_l")) storedLength("boot_down_l")
-                else if (p.contains("boot_l")) null else example.seatsDownLengthCm,
-            )
-        }
+        get() = readBoot().value
         set(value) {
             if (!value.isValid) return
             p.edit {
@@ -194,8 +188,29 @@ class Prefs internal constructor(
             }
         }
 
-    val bootTyped: Boolean get() = p.getBoolean("boot_typed", false) &&
-        storedLength("boot_ow") != null && storedLength("boot_oh") != null
+    val bootTyped: Boolean get() = readBoot().measured
+
+    private fun readBoot(): SavedSpace<Boot> {
+        val example = BootPreset.ESTATE.boot
+        val value = Boot(
+            storedLength("boot_ow") ?: example.openingWidthCm,
+            storedLength("boot_oh") ?: example.openingHeightCm,
+            storedLength("boot_l") ?: example.lengthCm,
+            storedLength("boot_w") ?: example.widthCm,
+            storedLength("boot_h") ?: example.heightCm,
+            if (p.contains("boot_down_l")) storedLength("boot_down_l")
+            else if (p.contains("boot_l")) null else example.seatsDownLengthCm,
+        )
+        // Boot.isValid checks individual lengths, so also check the folded/normal relation
+        // after filling gaps with the example. Preserve the opening and all coherent fields.
+        val coherent = value.seatsDownLengthCm?.let { it >= value.lengthCm } != false
+        val repaired = if (coherent) value else value.copy(seatsDownLengthCm = null)
+        return SavedSpace(repaired.takeIf { it.isValid } ?: example,
+            measured = value.isValid && coherent && p.getBoolean("boot_typed", false) &&
+                storedLength("boot_ow") != null && storedLength("boot_oh") != null)
+    }
+
+    private data class SavedSpace<T>(val value: T, val measured: Boolean)
 
     /** Keep every usable stored field when repairing data written by an older version. */
     private fun storedLength(key: String): Float? =
