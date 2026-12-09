@@ -231,7 +231,9 @@ struct CheckView: View {
         ViewThatFits(in: .horizontal) {
           spacePicker
           ScrollView(.horizontal) { spacePicker.fixedSize() }
-            .defaultScrollAnchor(state.check.space == .stairs ? .trailing : .leading)
+            .defaultScrollAnchor(UnitPoint(
+              x: CGFloat(Self.order.firstIndex(of: state.check.space) ?? 0) / CGFloat(max(Self.order.count - 1, 1)),
+              y: 0.5))
         }
         if let object = state.check.object {
           VStack(alignment: .leading, spacing: 6) {
@@ -303,6 +305,19 @@ struct CheckView: View {
     }
   }
 
+  /// The flight the verdict used, for the share card: stairs have no 3D view or plan to show.
+  private func stairsMeasures(_ stairs: Stairs?, _ unit: LengthUnit) -> [(label: String, value: String)] {
+    guard let stairs else { return [] }
+    var rows: [(label: String, value: String)] = [
+      (MeasureField.stairsWidth.label, formatLength(stairs.widthCm, unit)),
+      (MeasureField.stairsHeadroom.label, formatLength(stairs.headroomCm, unit)),
+      (MeasureField.stairsRise.label, formatLength(stairs.riseCm, unit)),
+      (MeasureField.stairsGoing.label, formatLength(stairs.goingCm, unit)),
+    ]
+    if stairs.turn { rows.append((String(localized: "Turns on a landing"), "")) }
+    return rows
+  }
+
   private func makeCard(check: CheckViewModel, scheme: ColorScheme, exampleTitle: String?) async {
     defer { sharing = false }
     share = await shareCard(check: check, scheme: scheme, exampleTitle: exampleTitle)
@@ -326,7 +341,8 @@ struct CheckView: View {
     let card = ShareCard(picture: picture, answer: answer, objectName: check.name,
       objectSizes: formatDimensions(object, check.unit)
         + (check.space == .boot ? " · \(check.carLabel)" : ""),
-      space: check.space.label, dark: dark, exampleTitle: exampleTitle)
+      space: check.space.label, dark: dark, exampleTitle: exampleTitle,
+      measures: picture == nil ? stairsMeasures(answer.stairsCheck?.stairs, check.unit) : [])
     guard let image = ShareCard.render(card) else { return nil }
     return ShareImage.card(image: image, answer: answer, unit: check.unit, isExample: exampleTitle != nil,
       bootPreset: check.importedBoot == nil ? check.car : nil)

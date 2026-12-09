@@ -13,6 +13,8 @@ struct ShareCard: View {
   let space: String
   let dark: Bool
   let exampleTitle: String?
+  /// Measured sizes shown in place of the picture when a space has no view to render (stairs).
+  var measures: [(label: String, value: String)] = []
   var body: some View {
     let bg = Ink.adaptiveResolved(0xF4F3EF, 0x111214, dark)
     let fg = Ink.adaptiveResolved(0x141517, 0xF2F1ED, dark)
@@ -22,6 +24,19 @@ struct ShareCard: View {
       Group {
         if let picture {
           Image(uiImage: picture).resizable().scaledToFill()
+        } else if !measures.isEmpty {
+          VStack(alignment: .leading, spacing: 44) {
+            ForEach(Array(measures.enumerated()), id: \.offset) { _, measure in
+              VStack(alignment: .leading, spacing: 8) {
+                Text(measure.label).font(.system(size: 40, weight: .medium)).foregroundStyle(muted)
+                if !measure.value.isEmpty {
+                  Text(measure.value).font(.system(size: 88, weight: .bold)).monospacedDigit().foregroundStyle(fg)
+                }
+              }
+            }
+          }
+          .padding(.horizontal, 72).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+          .background(Ink.adaptiveResolved(0xE9E6DE, 0x15171A, dark))
         } else { Rectangle().fill(Ink.adaptiveResolved(0xE9E6DE, 0x15171A, dark)) }
       }
       .frame(width: 1080, height: 1330).clipped()
