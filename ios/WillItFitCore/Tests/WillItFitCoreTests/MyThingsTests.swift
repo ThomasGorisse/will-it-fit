@@ -127,8 +127,19 @@ final class MyThingsTests: XCTestCase {
     XCTAssertFalse(MyThings.alreadyKept(things, typedName: "Other", defaultName: "3-seat sofa", dims: sofa))
     XCTAssertFalse(MyThings.alreadyKept(things, typedName: "", defaultName: "3-seat sofa", dims: box))
     XCTAssertFalse(MyThings.alreadyKept(things, typedName: "", defaultName: "3-seat sofa", dims: nil))
-    // Same name, other sides: a free name is proposed and can be kept.
-    XCTAssertEqual(MyThings.proposedName(things, typedName: "", defaultName: "3-seat sofa"), "3-seat sofa (2)")
+    // The name is cleaned before it is compared, on both sides.
+    XCTAssertTrue(MyThings.alreadyKept([Thing(name: " 3-seat   sofa ", dims: sofa)], typedName: "", defaultName: " 3-SEAT \n sofa ", dims: sofa))
+    // Same name, other sides: not kept yet, so a free name is proposed and Keep adds it once.
+    XCTAssertFalse(MyThings.alreadyKept(things, typedName: "", defaultName: "3-seat sofa", dims: box))
+    let proposed = MyThings.proposedName(things, typedName: "", defaultName: "3-seat sofa")
+    XCTAssertEqual(proposed, "3-seat sofa (2)")
+    XCTAssertTrue(MyThings.canName(things, proposed))
+    let both = MyThings.add(things, Thing(name: proposed, dims: box))
+    XCTAssertEqual(both.map(\.name), ["3-seat sofa", "3-seat sofa (2)"])
+    XCTAssertEqual(both[0], things[0])
+    // Kept under its free name, the box is now the object already kept: nothing more to add.
+    XCTAssertTrue(MyThings.alreadyKept(both, typedName: "", defaultName: "3-seat sofa", dims: box))
+    XCTAssertTrue(MyThings.alreadyKept(both, typedName: "", defaultName: "3-seat sofa", dims: sofa))
   }
   func testDamagedLineKeepsOthers() {
     let stored = MyThings.encode([Thing(name: "A", dims: sofa)]) + "\ngarbage\nB|1,2\n%ZZ|1,2,3\nBad|nan,2,3\n" + MyThings.encode([Thing(name: "C", dims: sofa)])

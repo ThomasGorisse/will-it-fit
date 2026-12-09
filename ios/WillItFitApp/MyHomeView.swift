@@ -137,7 +137,7 @@ struct MyHomeView: View {
       }
       if state.home.things.count >= MyThings.max { Text("Your list is full (30 objects).").font(.footnote) }
       Button("Keep") {
-        if let dims = state.check.object {
+        if canAdd, let dims = state.check.object {
           state.home.replace(MyThings.add(state.home.things, Thing(name: proposedName, dims: dims)))
           name = ""
         }
