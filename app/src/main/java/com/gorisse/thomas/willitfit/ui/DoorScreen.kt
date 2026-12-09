@@ -202,6 +202,8 @@ fun DoorScreen(
     var openingValid by remember(space) { mutableStateOf(true) }
     var insideValid by remember(space) { mutableStateOf(true) }
     var foldedLengthValid by remember(space) { mutableStateOf(true) }
+    val foldedLength = spacePrefs.foldedLengthForEditor
+    val foldedRange = spacePrefs.foldedLengthRange
     val bootVerdict = remember(dims, boot, missingBoot) { checkCarBoot(dims, boot, missingBoot) }
     val shownBoot = boot.forVerdict(bootVerdict)
     val bootSheetMaxHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() * 0.62f }
@@ -219,7 +221,7 @@ fun DoorScreen(
     var sheetPx by remember { mutableIntStateOf(0) }
     var doorValid by remember(space) { mutableStateOf(true) }
     val fieldsValid = when {
-        carBoot -> openingValid && insideValid && foldedLengthValid && boot.isValid && dims.isValid
+        carBoot -> openingValid && insideValid && foldedLengthValid && (foldedLength == null || foldedLength in foldedRange) && boot.isValid && dims.isValid
         staircase -> stairsFlightValid && stairsStepValid && stairs.isValid && dims.isValid
         elevator -> openingValid && insideValid
         hallway -> hallValid
@@ -715,8 +717,8 @@ fun DoorScreen(
                         readOnly = readOnly,
                         onReadOnlyClick = { onRequirePremium(PremiumFeature.BOOT) },
                         labels = listOf(stringResource(R.string.boot_length_seats_down)),
-                        values = listOf(boot.seatsDownLengthCm), unit = unit,
-                        ranges = listOf(spacePrefs.foldedLengthRange),
+                        values = listOf(foldedLength), unit = unit,
+                        ranges = listOf(foldedRange),
                         onChange = { _, cm ->
                             spacePrefs.setFoldedLength(cm)
                             boot = spacePrefs.boot

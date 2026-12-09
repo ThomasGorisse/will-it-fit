@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 import StoreKit
 @testable import WillItFit
 import WillItFitCore
@@ -18,13 +19,126 @@ import WillItFitAppModel
     XCTAssertEqual(state.check.space, .hall)
     XCTAssertEqual(state.check.inputs[.hallWidth]?.cm, 80)
     state.check.edit(.hallWidth, text: "85")
-    state.check.setCm(.hallHeight, 250) // Same route as the AR tape.
+    state.check.setCm(.hallHeight, 250, measured: true)
     XCTAssertEqual(state.check.inputs[.hallWidth]?.cm, 85)
     XCTAssertEqual(AppState(defaults: defaults).check.inputs[.hallWidth]?.cm, 110)
     state.path = []
     XCTAssertEqual(state.check.inputs, original.inputs)
     state.check.setCm(.hallWidth, 115)
     XCTAssertEqual(AppState(defaults: defaults).check.inputs[.hallWidth]?.cm, 115)
+  }
+
+  func testDoorMeasurementFromEitherLinkStaysInTheWorkingCopy() throws {
+    let suite = "LinkedDoor-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.check.setCm(.doorWidth, 70)
+    for link in [SharedCheck.linkBase + "#o=80x80x80&door=90x210",
+                 "https://thomasgorisse.github.io/willitfit/?o=80x80x80&name=Cube"] {
+      state.receive(try XCTUnwrap(URL(string: link)))
+      let width: Float = link.contains("/check/") ? 90 : 70
+      state.check.setCm(.doorHeight, 205, measured: true)
+      XCTAssertEqual(state.check.inputs[.doorWidth]?.cm, width)
+      XCTAssertEqual(state.check.inputs[.doorHeight]?.cm, 205)
+      state.path = []
+      for home in [state, AppState(defaults: defaults)] {
+        XCTAssertEqual(home.check.inputs[.doorWidth]?.cm, 70)
+        XCTAssertEqual(home.check.inputs[.doorHeight]?.cm, 200)
+      }
+    }
+  }
+
+  func testSecondImportStartsFromSavedHomeInCurrentUnit() throws {
+    let suite = "ConsecutiveLinks-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.check.setCm(.doorWidth, 70)
+    state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=80x80x80&door=90x210")))
+    XCTAssertEqual(state.check.verdict?.marginCm, 10)
+    state.setUnit(.inch)
+    state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=80x80x80&hall=100x100x240")))
+    state.check.space = .door
+    XCTAssertEqual(state.check.unit, .inch)
+    XCTAssertEqual(state.check.inputs[.doorWidth]?.cm, 70)
+    XCTAssertEqual(state.check.verdict?.marginCm, -10)
+  }
+
+  func testCardWithoutALinkSharesOnlyTheRenderedImage() {
+    let image = UIImage()
+    let answer = FitAnswer(tone: .fits, headline: "", detail: "", stage: nil, hall: nil)
+    let card = ShareImage.card(image: image, answer: answer, unit: .cm)
+    XCTAssertEqual(card.activityItems.count, 1)
+    XCTAssertTrue((card.activityItems.first as? UIImage) === image)
+  }
+
+  func testCardAttachmentReopensThePicturedDoorCheck() throws {
+    let suite = "CardLink-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let receiver = AppState(defaults: defaults)
+    receiver.check.setCm(.doorWidth, 90)
+    var sender = CheckViewModel()
+    for field in MeasureField.object { sender.edit(field, text: "80") }
+    sender.setCm(.doorWidth, 75)
+    let answer = try XCTUnwrap(sender.answer())
+    let card = ShareImage.card(image: UIImage(), answer: answer, unit: sender.unit)
+    let url = try XCTUnwrap(card.activityItems.last as? URL)
+    XCTAssertEqual(url.absoluteString, SharedCheck.linkBase + "#o=80x80x80&door=75x200")
+    receiver.receive(url)
+    XCTAssertEqual(receiver.path, [.check])
+    XCTAssertEqual(receiver.check.space, .door)
+    XCTAssertEqual(receiver.check.answer()?.tone, answer.tone)
+    XCTAssertEqual(receiver.check.verdict?.marginCm, -5)
+  }
+
+  func testSpaceChoiceUsesTheImportedObjectNameInFrench() throws {
+    let resources = try XCTUnwrap(Bundle.main.url(forResource: "fr", withExtension: "lproj"))
+    let french = try XCTUnwrap(Bundle(url: resources))
+    var check = CheckViewModel()
+    let shared = try XCTUnwrap(SharedCheck.parse("o=70x70x70&stairs=65x200x18x25x0"))
+    check.importCheck(shared, bundle: french)
+    XCTAssertTrue(check.needsSpaceChoice)
+    XCTAssertEqual(check.name, "Objet partagé")
+  }
+
+  func testIncomingStairsWaitForAChoiceBeforeShowingAnotherVerdict() throws {
+    let suite = "StairsLink-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=70x70x70&stairs=65x200x18x25x0")))
+    XCTAssertEqual(state.path, [.check])
+    XCTAssertEqual(state.check.object?.widthCm, 70)
+    XCTAssertEqual(state.check.checkTitle, String(localized: "Space"))
+    XCTAssertNil(state.check.answer())
+    XCTAssertNil(state.check.verdict)
+    state.check.space = .door
+    XCTAssertEqual(state.check.checkTitle, Space.door.label)
+    XCTAssertEqual(state.check.verdict?.marginCm, 8)
+    XCTAssertEqual(state.check.answer()?.tone, .fits)
+  }
+
+  func testAndroidFordLinkShowsItsProfileOnlyForMatchingDimensions() throws {
+    let suite = "VehicleLink-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    let link = SharedCheck.linkBase + "#o=54.38x54.38x54.38&boot=128.524x54.356x170.434x128.524x54.356&bootId=f150"
+    state.receive(try XCTUnwrap(URL(string: link)))
+    XCTAssertEqual(state.check.carLabel, "Ford F-150")
+    XCTAssertNil(state.check.importedBoot)
+    XCTAssertNotNil(state.check.car.sourceUrl)
+    XCTAssertEqual(try XCTUnwrap(state.check.verdict).marginCm, -0.024, accuracy: 0.00001)
+    let card = ShareImage.card(image: UIImage(), answer: try XCTUnwrap(state.check.answer()),
+      unit: .cm, bootPreset: state.check.car)
+    XCTAssertEqual((card.activityItems.last as? URL)?.absoluteString, link)
+    state.receive(try XCTUnwrap(URL(string: link.replacingOccurrences(of: "54.356&", with: "55&"))))
+    XCTAssertEqual(state.check.carLabel, String(localized: "Car boot"))
+    XCTAssertEqual(state.check.importedBoot?.heightCm, 55)
   }
 
   func testSharedLiftScanAndUnitChangesStayInTheWorkingCopy() throws {

@@ -39,6 +39,8 @@ public enum MyThings {
     if same(saved, name) { return true }
     guard let r = saved.range(of: #" \(\d+\)$"#, options: .regularExpression) else { return false }
     let tag = String(saved[r])
+    guard let n = Int(tag.dropFirst(2).dropLast()), (2...(max + 1)).contains(n),
+      tag == " (\(n))" else { return false }
     return same(saved, String(name.prefix(maxName - tag.count)).trimmingCharacters(in: .whitespaces) + tag)
   }
   public static func keep(_ things: [Thing], name: String, dims: Dimensions) -> [Thing]? {

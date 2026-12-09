@@ -140,7 +140,7 @@ struct MeasureView: View {
     if let cm = capture.progress.distanceCm, targets.contains(capture.target) {
       Text(formatLength(cm, state.check.unit)).font(.largeTitle).monospacedDigit()
       Button("Use for \(capture.target.label.lowercased())") {
-        state.check.setCm(capture.target, cm)
+        state.check.setCm(capture.target, cm, measured: true)
         capture.resetTape()
         capture.message = String(localized: "Applied to \(capture.target.label.lowercased()). Measure another side or return to Check.")
       }.buttonStyle(PrimaryAction())
@@ -221,9 +221,8 @@ struct RoomScanner: UIViewRepresentable {
           let room = try await RoomBuilder(options: [.beautifyObjects]).capturedRoom(from: data)
           // Doors and openings only: they measure an opening, never the hallway around them.
           let openings: [ScannedOpening] = (room.doors + room.openings).compactMap { surface in
-            let w = surface.dimensions.x * 100, h = surface.dimensions.y * 100
-            guard usableTapeCm(w) != nil, usableTapeCm(h) != nil else { return nil }
-            return ScannedOpening(id: surface.identifier, widthCm: w, heightCm: h)
+            ScannedOpening(id: surface.identifier, widthMeters: surface.dimensions.x,
+              heightMeters: surface.dimensions.y)
           }.sorted { $0.widthCm < $1.widthCm }
           if controller.progress.finish(openings, scan: scan) {
             controller.message = openings.isEmpty

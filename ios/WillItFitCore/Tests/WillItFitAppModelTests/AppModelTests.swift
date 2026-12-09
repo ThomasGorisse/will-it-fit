@@ -19,7 +19,9 @@ final class AppModelTests: XCTestCase {
         XCTAssertNil(shared.space, bad)
         XCTAssertNil(shared.lift, bad)
         recipient.importCheck(shared)
-        XCTAssertEqual(recipient.space, .door) // Same object-only fallback as Android.
+        XCTAssertTrue(recipient.needsSpaceChoice)
+        XCTAssertNil(recipient.verdict)
+        recipient.space = .door
         XCTAssertEqual(recipient.object, shared.dims)
         for field in MeasureField.allCases where !MeasureField.object.contains(field) {
           XCTAssertEqual(recipient.inputs[field], before[field], "\(bad)/\(field)")
@@ -99,6 +101,22 @@ final class AppModelTests: XCTestCase {
     XCTAssertEqual(model.inputs[.objectWidth]?.text, "200")
     XCTAssertEqual(model.verdict?.tone, .checkEntry)
   }
+  func testInitialHallAndCabinMatchAndroidInBothUnits() {
+    for unit in LengthUnit.allCases {
+      var model = CheckViewModel(unit: unit)
+      let hall: [Float] = unit == .cm ? [90, 90, 240] : [36, 36, 96]
+      let lift: [Float] = unit == .cm ? [80, 200, 100, 125, 210] : [36, 84, 51, 80, 96]
+      for (space, sizes) in [(Space.hall, hall), (.lift, lift)] {
+        for (field, size) in zip(MeasureField.space(space), sizes) {
+          XCTAssertEqual(model.inputs[field]?.cm, unit.toCm(size))
+        }
+      }
+      model.space = .hall
+      for field in MeasureField.object { model.setCm(field, 92) }
+      XCTAssertEqual(model.verdict?.marginCm, unit.toCm(hall[0]) - 92)
+    }
+  }
+
   func testEverySpaceUsesCoreVerdict() throws {
     var model = CheckViewModel()
     model.select(.washer)
@@ -109,8 +127,8 @@ final class AppModelTests: XCTestCase {
       let expected: Float
       switch space {
       case .door: expected = checkDoor(object, .typical).marginCm
-      case .hall: expected = checkHall(object, Hall(widthCm: 100, turnWidthCm: 100, ceilingCm: 240)).marginCm
-      case .lift: expected = checkLift(object, Lift(doorWidthCm: 80, doorHeightCm: 200, cabinWidthCm: 110, cabinDepthCm: 140, cabinHeightCm: 220)).marginCm
+      case .hall: expected = checkHall(object, .typical).marginCm
+      case .lift: expected = checkLift(object, .typical).marginCm
       case .boot: expected = checkCarBoot(object, BootPreset.estate.boot).marginCm
       }
       XCTAssertEqual(actual.marginCm, expected, space.title)
@@ -148,7 +166,7 @@ final class AppModelTests: XCTestCase {
     XCTAssertEqual(model.inputs[.hallWidth]?.text, "36")
     model.setUnit(.cm)
     model.followTypical(.hall, from: .inch)
-    XCTAssertEqual(model.inputs[.hallWidth]?.text, "100")
+    XCTAssertEqual(model.inputs[.hallWidth]?.text, "90")
     XCTAssertEqual(model.inputs[.objectDepth]?.text, "95")
     XCTAssertEqual(try XCTUnwrap(model.inputs[.doorWidth]?.cm), 95)
   }

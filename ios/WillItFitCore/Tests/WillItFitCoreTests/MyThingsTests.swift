@@ -4,6 +4,14 @@ import XCTest
 final class MyThingsTests: XCTestCase {
   let sofa = Dimensions(widthCm: 220, depthCm: 95, heightCm: 85, presetId: "sofa3")
   let box = Dimensions(widthCm: 20, depthCm: 30, heightCm: 40)
+  func testOnlyGeneratedSuffixesIdentifyAnAlreadyKeptThing() throws {
+    for suffix in [" (01)", " (1)", " (32)", " (2)"] {
+      let named = "Table" + suffix
+      let things = [Thing(name: named, dims: box)]
+      let kept = try XCTUnwrap(MyThings.keep(things, name: "Table", dims: box))
+      XCTAssertEqual(kept.map(\.name), suffix == " (2)" ? [named] : [named, "Table"])
+    }
+  }
   func testNamesWithSeparatorsSurviveTheRoundTrip() {
     let things = [Thing(name: "Grandma's sofa | big, old\none", dims: sofa), Thing(name: "Frigo + été", dims: box)]
     let back = MyThings.decode(MyThings.encode(things))

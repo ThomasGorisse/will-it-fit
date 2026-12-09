@@ -6,32 +6,34 @@ extension SharedCheck {
   public static let path = "/willitfit/check/"
   public static let linkBase = "https://\(host)\(path)"
   public func query() -> String {
-    var fields = ["o=" + Self.join([dims.widthCm, dims.depthCm, dims.heightCm])]
+    var fields: [String] = [], exact: [String] = []
+    func addSizes(_ key: String, _ sizes: [Float]) {
+      let rounded = Self.join(sizes)
+      fields.append(key + "=" + rounded)
+      if Self.numbers(rounded, sizes.count) != sizes {
+        exact.append(key + ":" + sizes.map { String($0) }.joined(separator: "x"))
+      }
+    }
+    addSizes("o", [dims.widthCm, dims.depthCm, dims.heightCm])
     if let id = dims.presetId { fields.append("p=" + id) }
     switch space {
     case .door:
-      if let d = door { fields.append("door=" + Self.join([d.widthCm, d.heightCm])) }
+      if let d = door { addSizes("door", [d.widthCm, d.heightCm]) }
     case .boot:
       if let b = boot {
-        fields.append(
-          "boot="
-            + Self.join([b.openingWidthCm, b.openingHeightCm, b.lengthCm, b.widthCm, b.heightCm]))
-        if let down = b.seatsDownLengthCm { fields.append("bootDown=" + Self.join([down])) }
+        addSizes("boot", [b.openingWidthCm, b.openingHeightCm, b.lengthCm, b.widthCm, b.heightCm])
+        if let down = b.seatsDownLengthCm { addSizes("bootDown", [down]) }
+        if let bootPreset, bootPreset.boot == b { fields.append("bootId=" + bootPreset.linkID) }
       }
     case .hall:
-      if let h = hall {
-        fields.append("hall=" + Self.join([h.widthCm, h.turnWidthCm, h.ceilingCm]))
-      }
+      if let h = hall { addSizes("hall", [h.widthCm, h.turnWidthCm, h.ceilingCm]) }
     case .lift:
       if let l = lift {
-        fields.append(
-          "lift="
-            + Self.join([
-              l.doorWidthCm, l.doorHeightCm, l.cabinWidthCm, l.cabinDepthCm, l.cabinHeightCm,
-            ]))
+        addSizes("lift", [l.doorWidthCm, l.doorHeightCm, l.cabinWidthCm, l.cabinDepthCm, l.cabinHeightCm])
       }
     case nil: break
     }
+    if !exact.isEmpty { fields.append("exact=" + exact.joined(separator: "~")) }
     if unit == .inch { fields.append("u=in") }
     return fields.joined(separator: "&")
   }
@@ -58,6 +60,8 @@ extension SharedCheck {
       guard let decoded = value.removingPercentEncoding else { continue }
       params[String(pair[..<i])] = decoded  // Last duplicate wins, as Kotlin toMap().
     }
+    let exact = exactFields(params)
+    params.merge(exact) { _, precise in precise }
     guard let o = numbers(params["o"], 3) else { return nil }
     var dims = Dimensions(widthCm: o[0], depthCm: o[1], heightCm: o[2])
     guard dims.isValid else { return nil }
@@ -81,7 +85,10 @@ extension SharedCheck {
       let b = Boot(
         openingWidthCm: v[0], openingHeightCm: v[1], lengthCm: v[2], widthCm: v[3], heightCm: v[4],
         seatsDownLengthCm: down)
-      if b.isValid { return Self(dims: dims, space: .boot, boot: b, unit: unit) }
+      if b.isValid {
+        let preset = BootPreset.allCases.first { $0.linkID == params["bootId"] && $0.boot == b }
+        return Self(dims: dims, space: .boot, boot: b, unit: unit, bootPreset: preset)
+      }
     }
     if let v = numbers(params["hall"], 3) {
       let h = Hall(widthCm: v[0], turnWidthCm: v[1], ceilingCm: v[2])
@@ -95,13 +102,31 @@ extension SharedCheck {
     }
     return Self(dims: dims, unit: unit)
   }
+  /// Android accepts the extension atomically, and only for matching legacy fields.
+  private static func exactFields(_ params: [String: String]) -> [String: String] {
+    guard let payload = params["exact"] else { return [:] }
+    let counts = ["o": 3, "door": 2, "boot": 5, "bootDown": 1, "hall": 3, "lift": 5, "stairs": 5]
+    var exact: [String: String] = [:]
+    for group in payload.components(separatedBy: "~") {
+      guard let colon = group.firstIndex(of: ":") else { return [:] }
+      let key = String(group[..<colon]), value = String(group[group.index(after: colon)...])
+      guard let count = counts[key], exact[key] == nil, let sizes = numbers(value, count) else { return [:] }
+      if key == "stairs" {
+        guard validLengths(Array(sizes.prefix(4))), (10...30).contains(sizes[2]),
+          (15...40).contains(sizes[3]), sizes[4] == 0 || sizes[4] == 1 else { return [:] }
+      } else if !validLengths(sizes) { return [:] }
+      guard join(sizes) == params[key] else { return [:] }
+      exact[key] = value
+    }
+    return exact
+  }
   private static func numbers(_ text: String?, _ count: Int) -> [Float]? {
     guard let text else { return nil }
     let parts = text.split(separator: "x", omittingEmptySubsequences: false)
     guard parts.count == count else { return nil }
     var values: [Float] = []
     for part in parts {
-      guard !part.isEmpty, part.utf16.count <= 7, part.allSatisfy({ $0.isNumber || $0 == "." }),
+      guard !part.isEmpty, part.utf16.count <= 16, part.allSatisfy({ $0.isNumber || $0 == "." }),
         let value = Float(String(part)), value.isFinite
       else { return nil }
       values.append(value)
@@ -110,8 +135,10 @@ extension SharedCheck {
   }
   private static func join(_ cm: [Float]) -> String {
     cm.map {
-      let tenths = kotlinRoundToInt($0 * 10)
-      return tenths % 10 == 0 ? String(tenths / 10) : "\(tenths / 10).\(tenths % 10)"
+      // Java Formatter rounds decimal ties away from zero.
+      let rounded = (Double($0) * 1000).rounded() / 1000
+      return String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), rounded)
+        .replacingOccurrences(of: #"\.?0+$"#, with: "", options: .regularExpression)
     }.joined(separator: "x")
   }
 }

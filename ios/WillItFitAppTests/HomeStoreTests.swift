@@ -1,8 +1,97 @@
 import XCTest
 @testable import WillItFit
+import WillItFitAppModel
 import WillItFitCore
 
 @MainActor final class HomeStoreTests: XCTestCase {
+  func testApplyingTheTypicalOpeningKeepsItsMeasuredSizeInInchesAndAfterRelaunch() throws {
+    let suite = "MeasuredTypical-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    XCTAssertTrue(state.check.useOpening(ScannedOpening(widthCm: 78, heightCm: 200)))
+    state.setUnit(.inch)
+    for home in [state, AppState(defaults: defaults)] {
+      XCTAssertTrue(home.home.measured.contains(.door))
+      XCTAssertEqual(home.check.inputs[.doorWidth]?.cm, 78)
+      XCTAssertEqual(home.check.inputs[.doorHeight]?.cm, 200)
+      for field in MeasureField.object { home.check.setCm(field, 77) }
+      XCTAssertEqual(home.check.verdict?.marginCm, 1)
+    }
+  }
+
+  func testTypicalMeasuredDoorSurvivesRelaunchBeforeSwitchingToInches() throws {
+    let suite = "RelaunchedMeasuredDoor-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    let door = Door.typicalFor(.cm)
+    XCTAssertTrue(state.check.useOpening(ScannedOpening(widthCm: door.widthCm, heightCm: door.heightCm)))
+
+    let restored = AppState(defaults: defaults)
+    XCTAssertEqual(restored.home.measured, [.door])
+    restored.setUnit(.inch)
+    XCTAssertEqual(restored.check.inputs[.doorWidth]?.cm, door.widthCm)
+    XCTAssertEqual(restored.check.inputs[.doorHeight]?.cm, door.heightCm)
+    for field in MeasureField.object { restored.check.setCm(field, 77) }
+    XCTAssertEqual(restored.check.verdict?.marginCm, 1)
+  }
+
+  func testRoomScanAndTapeStoreTheSameMillimetreAndVerdict() throws {
+    let meters: Float = 0.8004
+    let opening = try XCTUnwrap(ScannedOpening(id: UUID(), widthMeters: meters, heightMeters: 2))
+    let distance = tapeCm(TapePoint(x: 0, y: 0, z: 0), TapePoint(x: meters, y: 0, z: 0))
+    for unit in LengthUnit.allCases {
+      for scan in [true, false] {
+        let suite = "ARPrecision-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let state = AppState(defaults: defaults)
+        state.setUnit(unit)
+        if scan { XCTAssertTrue(state.check.useOpening(opening)) }
+        else { state.check.setCm(.doorWidth, distance, measured: true) }
+        XCTAssertEqual(state.check.inputs[.doorWidth]?.cm, 80)
+        let restored = AppState(defaults: defaults)
+        XCTAssertEqual(restored.check.inputs[.doorWidth]?.cm, 80)
+        for field in MeasureField.object { restored.check.setCm(field, 80.02) }
+        XCTAssertEqual(restored.check.verdict?.tone, .fails)
+        XCTAssertEqual(try XCTUnwrap(restored.check.verdict).marginCm, -0.02, accuracy: 0.00001)
+      }
+    }
+  }
+
+  func testOnlyExplicitCarSelectionsCountInHomeAndItsChecklist() throws {
+    let suite = "HomeVehicle-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    let cube = Dimensions(widthCm: 70, depthCm: 70, heightCm: 70)
+    for field in [MeasureField.doorWidth, .hallWidth, .hallTurn] { state.check.setCm(field, 200) }
+    XCTAssertTrue(state.home.keep(name: "Cube", dims: cube))
+    XCTAssertNil(state.home.car)
+    XCTAssertFalse(state.home.checklist(for: state.check).contains(String(localized: "Profile estimate")))
+    state.selectCar(.estate) // Explicitly choosing the initial example counts too.
+    XCTAssertEqual(AppState(defaults: defaults).home.car, .estate)
+    state.selectCar(.clio)
+    let restored = AppState(defaults: defaults)
+    restored.check.space = .boot
+    for field in MeasureField.object { restored.check.setCm(field, 70) }
+    XCTAssertEqual(restored.check.verdict?.marginCm, -10)
+    let row = try XCTUnwrap(restored.home.rows(for: restored.check).first).1
+    let blocked = try XCTUnwrap(restored.home.verdict(row).blockedAt)
+    XCTAssertEqual(blocked.0, .boot)
+    XCTAssertEqual(blocked.1.marginCm, -10)
+    let label = "Renault Clio · " + String(localized: "Profile estimate")
+    XCTAssertEqual(restored.home.bootLabel, label)
+    XCTAssertTrue(restored.home.checklist(for: restored.check).contains(label + " ✗ −10 cm"))
+    restored.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=70x70x70&door=80x200")))
+    restored.selectCar(.golf)
+    XCTAssertEqual(AppState(defaults: defaults).home.car, .clio)
+  }
+
   func testObjectsAndMeasurementsSurviveRelaunchWithoutOverwriting() throws {
     let suite = "HomeStoreTests-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

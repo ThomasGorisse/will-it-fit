@@ -23,7 +23,9 @@ final class FitAnswerTests: XCTestCase {
   }
 
   func testWardrobeMakesTheTurnWithTheCeilingAsLimit() throws {
-    let answer = try XCTUnwrap(model(.wardrobe, .hall).answer())
+    var vm = model(.wardrobe, .hall)
+    vm.setCm(.hallHeight, 225) // The 201 cm wardrobe clears the ceiling by less than the 90 cm hall width.
+    let answer = try XCTUnwrap(vm.answer())
     XCTAssertEqual(answer.tone, .fits)
     XCTAssertEqual(answer.headline, "Yes, it makes the turn")
     XCTAssertTrue(answer.detail.contains("to spare · ceiling · "), answer.detail)
