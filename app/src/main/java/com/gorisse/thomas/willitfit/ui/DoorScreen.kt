@@ -123,6 +123,7 @@ import com.gorisse.thomas.willitfit.scene.FurnitureFabric
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.data.edited
+import com.gorisse.thomas.willitfit.data.editSpace
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Space
@@ -176,8 +177,7 @@ fun DoorScreen(
     }
     val readOnly = (openedReadOnly || space != 0) && !canUse(PremiumFeature.MY_HOME, premiumState)
     val staircase = space == 4
-    // A typed stairs is saved only when it can be checked (Prefs), and a shared check follows it.
-    val saveStairs: (Stairs) -> Unit = { prefs.stairs = it; shared?.edited(stairs = it)?.let(onSharedEdit) }
+    val saveStairs: (Stairs) -> Unit = { prefs.editSpace(shared, stairs = it)?.let(onSharedEdit) }
     var stairs by remember { mutableStateOf(shared?.stairs ?: prefs.stairs) }
     var stairsFlightValid by remember(space) { mutableStateOf(true) }
     var stairsStepValid by remember(space) { mutableStateOf(true) }
@@ -611,8 +611,8 @@ fun DoorScreen(
                         color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
                 } else if (elevator) key(space) {
                     val updateLift: (Lift) -> Unit = {
-                        lift = it; prefs.lift = it; liftTyped = true
-                        shared?.edited(lift = it)?.let(onSharedEdit)
+                        lift = it; liftTyped = true
+                        prefs.editSpace(shared, lift = it)?.let(onSharedEdit)
                     }
                     // Headings stand clear of the fields' floating labels (UI review 02/12, Gemini and Codex).
                     Text(stringResource(R.string.lift_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
@@ -657,8 +657,7 @@ fun DoorScreen(
                                 1 -> hall.copy(turnWidthCm = cm)
                                 else -> hall.copy(ceilingCm = cm)
                             }
-                            prefs.hall = hall
-                            shared?.edited(hall = hall)?.let(onSharedEdit)
+                            prefs.editSpace(shared, hall = hall)?.let(onSharedEdit)
                         },
                         modifier = Modifier.padding(horizontal = 16.dp),
                         onValidChange = { hallValid = it },
@@ -671,8 +670,8 @@ fun DoorScreen(
                     )
                 } else if (carBoot) key(space, bootFieldsRevision) {
                     val updateBoot: (Boot) -> Unit = {
-                        boot = it; prefs.boot = it; bootTyped = true
-                        shared?.edited(boot = it)?.let(onSharedEdit)
+                        boot = it; bootTyped = true
+                        prefs.editSpace(shared, boot = it)?.let(onSharedEdit)
                     }
                     BootPresetPicker(boot, onPick = { preset ->
                         if (readOnly) onRequirePremium(PremiumFeature.BOOT) else {
@@ -721,9 +720,9 @@ fun DoorScreen(
                     )
                     StudioSecondaryButton(text = stringResource(R.string.boot_example), compact = true, onClick = {
                         if (readOnly) { onRequirePremium(PremiumFeature.BOOT); return@StudioSecondaryButton }
-                        prefs.useExampleBoot()
-                        boot = prefs.boot
-                        shared?.edited(boot = boot)?.let(onSharedEdit)
+                        boot = BootPreset.ESTATE.boot
+                        if (shared?.boot != null) onSharedEdit(shared.edited(boot = boot))
+                        else prefs.useExampleBoot()
                         bootTyped = false
                         bootFieldsRevision++
                         openingValid = true

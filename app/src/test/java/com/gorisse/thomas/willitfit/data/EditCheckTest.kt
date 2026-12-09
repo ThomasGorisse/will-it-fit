@@ -1,5 +1,7 @@
 package com.gorisse.thomas.willitfit.data
 
+import android.content.Intent
+import com.gorisse.thomas.willitfit.IncomingIntent
 import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
@@ -11,6 +13,7 @@ import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.checkDoor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -33,50 +36,68 @@ class EditCheckTest {
     private val fridge = Dimensions(60f, 65f, 185f)
     private val link = SharedCheck(fridge, Space.HALL, hall = Hall(90f, 90f, 240f))
 
-    /** What the screen does with a typed hallway: the working copy follows, the saved home takes it. */
-    private fun Store.type(shown: SharedCheck, value: Hall): SharedCheck {
-        hall = value
-        return shown.edited(hall = value)
+    @Test fun tapingOnlyTheHeightOfAReceivedDoorLeavesMyHomeIntactAfterClosingAndRestarting() {
+        val file = MemoryPreferences()
+        fun open() = Prefs(file, MemoryPreferences())
+        val prefs = open()
+        val personal = Door(70f, 200f)
+        prefs.door = personal
+        val url = SharedCheck.LINK_BASE + "#o=80x80x80&door=90x210"
+        val received = (IncomingIntent.parse(Intent.ACTION_VIEW, url) as IncomingIntent.Check).check
+        prefs.takeCheck(received)
+        val edited = prefs.takeTape(received, TapeSet.DOOR, TapeTarget.DOOR_HEIGHT, 205f)!!
+        assertEquals(Door(90f, 205f), edited.door)
+        assertEquals(10f, checkDoor(received.dims, edited.door!!).marginCm, 0f)
+
+        val reopenedDoor = shownCheck(null, edited)?.door ?: prefs.door
+        for (door in listOf(reopenedDoor, open().door)) {
+            assertEquals(personal, door)
+            assertEquals(-10f, checkDoor(received.dims, door).marginCm, 0f)
+        }
     }
 
     @Test fun theTapeComesOnTopOfACorrectionTypedAfterTheLinkOpened() {
         val store = Store()
+        val personal = store.hall
         // A 90 cm hallway opens from a link, its width is corrected to 85 cm, then only the ceiling is taped.
         var shown: SharedCheck? = shownCheck(link.query(), null)
         assertEquals(Hall(90f, 90f, 240f), shown?.hall)
-        shown = store.type(shown!!, shown.hall!!.copy(widthCm = 85f))
+        shown = store.editSpace(shown, hall = shown!!.hall!!.copy(widthCm = 85f))
+        assertEquals(personal, store.hall)
         shown = store.takeTape(shown, TapeSet.HALL, TapeTarget.HALL_CEILING, 251.3f)
         val both = Hall(85f, 90f, 251.3f)
         assertEquals(both, shown?.hall)
-        assertEquals(both, store.hall)
+        assertEquals(personal, store.hall)
         // A second length goes on top of the first.
         shown = store.takeTape(shown, TapeSet.HALL, TapeTarget.HALL_TURN_WIDTH, 88f)
         assertEquals(Hall(85f, 88f, 251.3f), shown?.hall)
-        assertEquals(Hall(85f, 88f, 251.3f), store.hall)
+        assertEquals(personal, store.hall)
     }
 
     @Test fun theWorkingCopySurvivesARecreationOfTheActivity() {
         val store = Store()
-        val typed = store.type(link, link.hall!!.copy(widthCm = 85f))
+        val personal = store.hall
+        val typed = store.editSpace(link, hall = link.hall!!.copy(widthCm = 85f))!!
         // Recreated: the copy in memory is gone, the saved query brings the edited check back.
         val restored = shownCheck(typed.query(), null)
         assertEquals(Hall(85f, 90f, 240f), restored?.hall)
         val taped = store.takeTape(restored, TapeSet.HALL, TapeTarget.HALL_CEILING, 250f)
         assertEquals(Hall(85f, 90f, 250f), taped?.hall)
-        assertEquals(Hall(85f, 90f, 250f), store.hall)
+        assertEquals(personal, store.hall)
     }
 
     @Test fun aRecreationKeepsSizesAsTypedNotRoundedToTheLink() {
         val store = Store()
+        val personal = store.hall
         // 33.5 in is 85.090004 cm as a Float; only the sidecar keeps every bit.
         val typedWidth = 33.5f * 2.54f
-        val typed = store.type(link, link.hall!!.copy(widthCm = typedWidth))
+        val typed = store.editSpace(link, hall = link.hall!!.copy(widthCm = typedWidth))!!
         assertEquals(85.09f, shownCheck(typed.query(), null)!!.hall!!.widthCm, 0f)
         val restored = shownCheck(typed.query(), null, typed.exactSizes())
         assertEquals(typedWidth, restored!!.hall!!.widthCm, 0f)
         val taped = store.takeTape(restored, TapeSet.HALL, TapeTarget.HALL_CEILING, 250f)
         assertEquals(Hall(typedWidth, 90f, 250f), taped?.hall)
-        assertEquals(Hall(typedWidth, 90f, 250f), store.hall)
+        assertEquals(personal, store.hall)
     }
 
     @Test fun previousVersionRoundedQueryStillRestoresItsExactSidecar() {
@@ -137,19 +158,22 @@ class EditCheckTest {
     @Test fun everySpaceALinkBringsIsEditedOnItsOwnCopy() {
         val store = Store()
         val boot = SharedCheck(fridge, Space.BOOT, boot = Boot.ESTATE.copy(lengthCm = 99f))
-        val bootTaped = store.takeTape(boot.edited(boot = boot.boot!!.copy(widthCm = 101f)), TapeSet.BOOT, TapeTarget.BOOT_HEIGHT, 60f)
+        val bootTyped = store.editSpace(boot, boot = boot.boot!!.copy(widthCm = 101f))
+        val bootTaped = store.takeTape(bootTyped, TapeSet.BOOT, TapeTarget.BOOT_HEIGHT, 60f)
         assertEquals(Boot.ESTATE.copy(lengthCm = 99f, widthCm = 101f, heightCm = 60f), bootTaped?.boot)
-        assertEquals(bootTaped?.boot, store.boot)
+        assertEquals(Boot.ESTATE, store.boot)
 
         val lift = SharedCheck(fridge, Space.LIFT, lift = Lift.TYPICAL.copy(doorWidthCm = 70f))
-        val liftTaped = store.takeTape(lift.edited(lift = lift.lift!!.copy(cabinDepthCm = 130f)), TapeSet.LIFT, TapeTarget.CABIN_WIDTH, 105f)
+        val liftTyped = store.editSpace(lift, lift = lift.lift!!.copy(cabinDepthCm = 130f))
+        val liftTaped = store.takeTape(liftTyped, TapeSet.LIFT, TapeTarget.CABIN_WIDTH, 105f)
         assertEquals(Lift.TYPICAL.copy(doorWidthCm = 70f, cabinDepthCm = 130f, cabinWidthCm = 105f), liftTaped?.lift)
-        assertEquals(liftTaped?.lift, store.lift)
+        assertEquals(Lift.TYPICAL, store.lift)
 
         val stairs = SharedCheck(fridge, Space.STAIRS, stairs = Stairs.TYPICAL.copy(widthCm = 90f))
-        val stairsTaped = store.takeTape(stairs.edited(stairs = stairs.stairs!!.copy(riseCm = 17f)), TapeSet.STAIRS, TapeTarget.STAIRS_HEADROOM, 195f)
+        val stairsTyped = store.editSpace(stairs, stairs = stairs.stairs!!.copy(riseCm = 17f))
+        val stairsTaped = store.takeTape(stairsTyped, TapeSet.STAIRS, TapeTarget.STAIRS_HEADROOM, 195f)
         assertEquals(Stairs.TYPICAL.copy(widthCm = 90f, riseCm = 17f, headroomCm = 195f), stairsTaped?.stairs)
-        assertEquals(stairsTaped?.stairs, store.stairs)
+        assertEquals(Stairs.TYPICAL, store.stairs)
     }
 
     @Test fun aSpaceTheLinkDidNotBringIsTheSavedOne() {
@@ -163,6 +187,8 @@ class EditCheckTest {
 
     @Test fun withoutASharedCheckTheTapeEditsTheSavedHome() {
         val store = Store()
+        assertNull(store.takeTape(null, TapeSet.DOOR, TapeTarget.DOOR_HEIGHT, 205f))
+        assertEquals(Door(83f, 205f), store.door)
         assertNull(store.takeTape(null, TapeSet.HALL, TapeTarget.HALL_WIDTH, 87f))
         assertEquals(Hall(87f, 92f, 250f), store.hall)
     }
@@ -176,9 +202,10 @@ class EditCheckTest {
 
     @Test fun theDoorOfADoorLinkFollowsItsEdits() {
         val door = SharedCheck(fridge, Space.DOOR, door = Door(70f, 200f))
-        val edited = door.edited(door = Door(72f, 200f))
+        val store = Store()
+        val personal = store.door
+        val edited = store.editSpace(door, door = Door(72f, 200f))!!
         assertEquals(Door(72f, 200f), shownCheck(edited.query(), null)?.door)
-        // The door and the object are the screen's own state: the tape helper leaves them alone.
-        assertSame(edited, Store().takeTape(edited, TapeSet.DOOR, TapeTarget.DOOR_WIDTH, 80f))
+        assertEquals(personal, store.door)
     }
 }

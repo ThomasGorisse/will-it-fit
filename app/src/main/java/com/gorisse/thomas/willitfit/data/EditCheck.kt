@@ -86,22 +86,25 @@ fun SharedCheck.edited(
     stairs = stairs?.takeIf { this.stairs != null && it.isValid } ?: this.stairs,
 )
 
-/**
- * A length from the tape, for the boot, hallway, lift or stairs: it lands on the space as it is
- * on screen, [shown]'s copy when a shared check brought that space, the saved one otherwise. So
- * it comes on top of what was typed before it, never on the link as it first opened.
- *
- * The saved home takes it as it takes a typed size: the space as edited is saved, stairs only
- * when they can be checked. Returns the check to go on showing. The door and the object are the
- * screen's own state and are not handled here.
- */
+/** Edits the received space in its working copy. A space opened from the person's own home still saves there. */
+internal fun CheckStore.editSpace(
+    shown: SharedCheck?, door: Door? = null, boot: Boot? = null, hall: Hall? = null,
+    lift: Lift? = null, stairs: Stairs? = null,
+): SharedCheck? {
+    if (door != null && shown?.door == null && door.isValid) this.door = door
+    if (boot != null && shown?.boot == null && boot.isValid) this.boot = boot
+    if (hall != null && shown?.hall == null && hall.isValid) this.hall = hall
+    if (lift != null && shown?.lift == null && lift.isValid) this.lift = lift
+    if (stairs != null && shown?.stairs == null && stairs.isValid) this.stairs = stairs
+    return shown?.edited(door, boot, hall, lift, stairs)
+}
+
+/** Apply the tape to the latest displayed sizes, using the same destination as a typed correction. */
 fun CheckStore.takeTape(shown: SharedCheck?, set: TapeSet, target: TapeTarget, cm: Float): SharedCheck? = when (set) {
-    TapeSet.BOOT -> (shown?.boot ?: boot).withTape(target, cm).let { boot = it; shown?.edited(boot = it) }
-    TapeSet.HALL -> (shown?.hall ?: hall).withTape(target, cm).let { hall = it; shown?.edited(hall = it) }
-    TapeSet.LIFT -> (shown?.lift ?: lift).withTape(target, cm).let { lift = it; shown?.edited(lift = it) }
-    TapeSet.STAIRS -> (shown?.stairs ?: stairs).withTape(target, cm).let {
-        if (it.isValid) stairs = it
-        shown?.edited(stairs = it)
-    }
-    TapeSet.DOOR, TapeSet.OBJECT -> shown
+    TapeSet.DOOR -> editSpace(shown, door = (shown?.door ?: door).withTape(target, cm))
+    TapeSet.BOOT -> editSpace(shown, boot = (shown?.boot ?: boot).withTape(target, cm))
+    TapeSet.HALL -> editSpace(shown, hall = (shown?.hall ?: hall).withTape(target, cm))
+    TapeSet.LIFT -> editSpace(shown, lift = (shown?.lift ?: lift).withTape(target, cm))
+    TapeSet.STAIRS -> editSpace(shown, stairs = (shown?.stairs ?: stairs).withTape(target, cm))
+    TapeSet.OBJECT -> shown
 }

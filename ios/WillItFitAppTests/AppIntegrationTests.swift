@@ -5,6 +5,34 @@ import WillItFitCore
 import WillItFitAppModel
 
 @MainActor final class AppIntegrationTests: XCTestCase {
+  func testTapingOnlyTheHeightOfAReceivedDoorLeavesMyHomeIntactAfterClosingAndRestarting() throws {
+    let suite = "SharedDoorTests-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.check.setCm(.doorWidth, 70)
+    state.check.setCm(.doorHeight, 200)
+    state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=80x80x80&door=90x210")))
+    let cube = try XCTUnwrap(state.check.object)
+    state.path.append(.measure)
+    state.check.setCm(.doorHeight, 205)
+    state.path.removeLast()
+    XCTAssertEqual(state.path, [.check])
+    XCTAssertEqual(state.check.inputs[.doorWidth]?.cm, 90)
+    XCTAssertEqual(state.check.inputs[.doorHeight]?.cm, 205)
+    XCTAssertEqual(state.check.verdict?.marginCm, 10)
+
+    state.path = []
+    for app in [state, AppState(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)))] {
+      app.path.append(.myHome)
+      let door = app.home.home(for: app.check).door
+      XCTAssertEqual(door, Door(widthCm: 70, heightCm: 200))
+      XCTAssertEqual(checkDoor(cube, door).marginCm, -10)
+      XCTAssertEqual(app.check.inputs[.doorWidth]?.cm, 70)
+      XCTAssertEqual(app.check.inputs[.doorHeight]?.cm, 200)
+    }
+  }
+
   func testAndroidCheckAndAREditsDoNotOverwriteTheSavedHome() throws {
     let suite = "SharedCheckTests-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
