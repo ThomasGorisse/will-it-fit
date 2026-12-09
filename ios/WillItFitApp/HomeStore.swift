@@ -83,11 +83,13 @@ import WillItFitAppModel
       typicalEntry: !measured.contains(.door) || !measured.contains(.hall))
   }
 
+  private var legacyThings: [Thing] { MyThings.decode(defaults.string(forKey: "myThings")) }
+
   func publish(_ check: CheckViewModel) {
     guard let sharedFile else { return }
     let snapshot = listingHome(for: check)
     guard snapshot != lastPublished else { return }
-    if let contents = try? sharedFile.update({ $0.publish(snapshot, legacy: things) }) {
+    if let contents = try? sharedFile.update({ $0.publish(snapshot, legacy: legacyThings) }) {
       things = contents.things
       lastPublished = snapshot
     }
@@ -101,6 +103,7 @@ import WillItFitAppModel
     if let sharedFile {
       var accepted = false
       guard let contents = try? sharedFile.update({ contents in
+        contents.migrateThings(legacy: legacyThings)
         if let updated = edit(contents.things) {
           accepted = true
           contents.things = updated

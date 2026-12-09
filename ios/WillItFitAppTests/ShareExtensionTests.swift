@@ -1,7 +1,8 @@
 import XCTest
 import UniformTypeIdentifiers
+import os
 import WillItFitCore
-import WillItFitAppModel
+@testable import WillItFitAppModel
 @testable import WillItFit
 
 final class ShareExtensionTests: XCTestCase {
@@ -62,5 +63,37 @@ final class ShareExtensionTests: XCTestCase {
     app.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=80x80x80&door=90x210")))
     XCTAssertNil(app.listing)
     XCTAssertEqual(try file.read().home?.home.door.widthCm, 75)
+  }
+
+  @MainActor func testListEditRetriesMigrationAfterTheFirstPublishFails() throws {
+    let id = UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: id))
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(id)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    defer { defaults.removePersistentDomain(forName: id); try? FileManager.default.removeItem(at: folder) }
+    let legacy = MyThings.encode([Thing(name: "Box", dims: Preset.washer.dimensions)])
+    defaults.set(legacy, forKey: "myThings")
+    let early = Thing(name: "Shared", dims: Preset.sofa3.dimensions)
+    try SharedHomeFile(directory: folder).update { $0.things = [early] }
+    let attempts = OSAllocatedUnfairLock(initialState: 0)
+    let file = SharedHomeFile(directory: folder) { data, url in
+      let attempt = attempts.withLock { count in count += 1; return count }
+      guard attempt > 1 else { throw CocoaError(.fileWriteOutOfSpace) }
+      try data.write(to: url, options: .atomic)
+    }
+    let app = AppState(defaults: defaults, sharedFile: file)
+    XCTAssertEqual(attempts.withLock { $0 }, 1)
+    XCTAssertEqual(defaults.string(forKey: "myThings"), legacy)
+    XCTAssertFalse(try file.read().hasMigratedThings)
+
+    // The retry must read the persisted list even if the host's in-memory copy is stale.
+    let updated = MyThings.decode(legacy) + [Thing(name: "Chair", dims: Preset.sofa2.dimensions)]
+    defaults.set(MyThings.encode(updated), forKey: "myThings")
+    XCTAssertTrue(app.home.updateThings { MyThings.rename($0, oldName: "Box", name: "Books") })
+    XCTAssertEqual(try file.read().things.map(\.name), ["Books", "Chair", "Shared"])
+    app.home.publish(app.check)
+    XCTAssertNotNil(try file.read().home)
+    let relaunched = AppState(defaults: defaults, sharedFile: file)
+    XCTAssertEqual(relaunched.home.things.map(\.name), ["Books", "Chair", "Shared"])
   }
 }

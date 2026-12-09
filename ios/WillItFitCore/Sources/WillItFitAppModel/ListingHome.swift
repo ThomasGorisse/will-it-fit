@@ -32,8 +32,15 @@ public struct ListingHome: Codable, Equatable, Sendable {
 public struct SharedHomeFile: Sendable {
   public static let group = "group.com.gorisse.thomas.willitfit"
   private let file: URL
+  private let write: @Sendable (Data, URL) throws -> Void
 
-  public init(directory: URL) { file = directory.appendingPathComponent("MovingDay.plist") }
+  public init(directory: URL) {
+    self.init(directory: directory) { try $0.write(to: $1, options: .atomic) }
+  }
+  init(directory: URL, write: @escaping @Sendable (Data, URL) throws -> Void) {
+    file = directory.appendingPathComponent("MovingDay.plist")
+    self.write = write
+  }
   public static var appGroup: Self? {
     FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group).map(Self.init(directory:))
   }
@@ -59,13 +66,19 @@ public struct SharedHomeFile: Sendable {
       if let queued = try legacy.decodeIfPresent([Thing].self, forKey: .earlyKeeps) { mergeKeeps(queued) }
     }
 
-    public mutating func publish(_ snapshot: ListingHome, legacy: [Thing]) {
-      if !hasMigratedThings, !legacy.isEmpty {
+    public mutating func migrateThings(legacy: @autoclosure () -> [Thing]) {
+      guard !hasMigratedThings else { return }
+      let legacyThings = legacy()
+      if !legacyThings.isEmpty {
         let keptBeforeMigration = things
-        things = legacy
+        things = legacyThings
         mergeKeeps(keptBeforeMigration)
       }
       hasMigratedThings = true
+    }
+
+    public mutating func publish(_ snapshot: ListingHome, legacy: @autoclosure () -> [Thing]) {
+      migrateThings(legacy: legacy())
       home = snapshot
     }
 
@@ -94,7 +107,7 @@ public struct SharedHomeFile: Sendable {
     let saved = try read()
     var contents = saved
     change(&contents)
-    if contents != saved { try PropertyListEncoder().encode(contents).write(to: file, options: .atomic) }
+    if contents != saved { try write(PropertyListEncoder().encode(contents), file) }
     return contents
   }
 
