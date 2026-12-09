@@ -14,7 +14,7 @@ Outputs (needs rsvg-convert, and Pillow for the opaque squares: store/play/frame
   art/icon/icon.svg, art/icon/icon-monochrome.svg         sources
   app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png, ic_launcher_monochrome.png (432 px)
   ios/WillItFitApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png  (1024, opaque)
-  store/play/icon-512.png, art/icon-512.png                (512, opaque)
+  store/play/icon-512.png                                  (512, opaque)
 Run from the repository root: store/play/frames/.venv/bin/python3 art/icon/make_icon.py
 """
 import pathlib
@@ -96,7 +96,6 @@ def main():
     square = svg(False, True, view="18 18 72 72")
     render(square, ROOT / "ios/WillItFitApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png", 1024, opaque=True)
     render(square, ROOT / "store/play/icon-512.png", 512, opaque=True)
-    render(square, ROOT / "art/icon-512.png", 512, opaque=True)
     # How far the badge reaches, in the mask's radius (the brief asks under 72 %).
     cx, cy, r = BADGE
     reach = ((cx - 54) ** 2 + (cy - 54) ** 2) ** 0.5 + r
