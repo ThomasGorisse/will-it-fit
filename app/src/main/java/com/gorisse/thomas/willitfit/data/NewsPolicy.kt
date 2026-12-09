@@ -30,6 +30,9 @@ data class NewsState(
  * - A new version's note only if the app was not opened since the update.
  */
 object NewsPolicy {
+    fun canOfferAfterVerdict(returningSession: Boolean, personalFit: Boolean, editing: Boolean): Boolean =
+        returningSession && personalFit && !editing
+
     const val MAX_PER_WINDOW = 2
     val WINDOW: Duration = Duration.ofDays(30)
     const val FIRST_HOUR = 10

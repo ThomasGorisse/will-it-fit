@@ -33,7 +33,12 @@ import io.github.sceneview.math.Scale
 import io.github.sceneview.math.Size
 import io.github.sceneview.node.ContactShadowContext
 import io.github.sceneview.node.RenderableNode
+import io.github.sceneview.rememberEngine
+import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberModelInstance
+import io.github.sceneview.model.ModelInstance
+import io.github.sceneview.loaders.ModelLoader
+import com.google.android.filament.Engine
 import kotlin.math.atan2
 import kotlinx.coroutines.delay
 import kotlin.math.hypot
@@ -206,12 +211,13 @@ fun UpdateFurnitureLook(
  * the bounding box is exactly width × height × depth whatever the user types.
  */
 @Composable
-fun SceneScope.Furniture(
+internal fun SceneScope.Furniture(
     dims: Dimensions,
     look: FurnitureLook,
     shape: Shape = dims.shape,
     contactShadow: Boolean = true,
     onShown: () -> Unit = {},
+    prepared: DoorModel? = null,
 ) {
     val file = modelFile(shape, dims.presetId)
     val context = LocalContext.current
@@ -222,7 +228,7 @@ fun SceneScope.Furniture(
         // seconds before the sofa came. A file that never comes (seen with the bike on a Pixel
         // 9: its lines on an empty floor) gives way to the silhouette after MODEL_FALLBACK_MS.
         key(file) {
-            ModelFurniture(file, dims, look, contactShadow, onShown) {
+            ModelFurniture(file, dims, look, contactShadow, onShown, prepared) {
                 SilhouetteFurniture(dims, look, shape, contactShadow, onShown)
             }
         }
@@ -303,6 +309,18 @@ private fun SceneScope.Pool(look: FurnitureLook, intensity: Float, position: Pos
     )
 }
 
+/** Owned above navigation so the choice of passage and the door can use the same GLB load. */
+internal class DoorModel(val engine: Engine, val loader: ModelLoader, val file: String, val instance: ModelInstance?)
+
+@Composable
+internal fun rememberDoorModel(dims: Dimensions): DoorModel? {
+    val file = modelFile(dims.shape, dims.presetId) ?: return null
+    val engine = rememberEngine()
+    val loader = rememberModelLoader(engine)
+    val instance = key(file) { rememberModelInstance(loader, file) }
+    return remember(engine, loader, file, instance) { DoorModel(engine, loader, file, instance) }
+}
+
 /** The modelled object for a shape, as an asset path. */
 internal fun modelFile(shape: Shape, presetId: String?): String? = when (shape) {
     Shape.SOFA -> if (presetId == Preset.SOFA_2.id) "models/sofa2.glb" else "models/sofa3.glb"
@@ -332,13 +350,15 @@ private fun SceneScope.ModelFurniture(
     look: FurnitureLook,
     contactShadow: Boolean,
     onShown: () -> Unit,
+    prepared: DoorModel?,
     fallback: @Composable SceneScope.() -> Unit,
 ) {
     val asked = remember(file) { SystemClock.uptimeMillis() }
     // Each placement loads its own instance. One shared across a reset was not safe: SceneView
     // can build the new placement's ModelNode before the old one leaves, both wrapping the same
     // entities, and on the 4a a body of the old object stayed on the floor without its lines.
-    val instance = rememberModelInstance(modelLoader, file)
+    val instance = if (prepared != null && prepared.file == file && prepared.loader === modelLoader)
+        prepared.instance else rememberModelInstance(modelLoader, file)
     LaunchedEffect(instance) {
         // Load time on real phones, read from logcat: the emulator is far slower.
         if (instance != null) {

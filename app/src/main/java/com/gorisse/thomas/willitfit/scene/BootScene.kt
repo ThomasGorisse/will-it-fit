@@ -2,6 +2,7 @@ package com.gorisse.thomas.willitfit.scene
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -114,7 +115,8 @@ fun BootScene(
     }
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
     var objectShown by remember { mutableStateOf(false) }
-    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+    SceneCover(MaterialTheme.colorScheme.surface, objectShown, modifier, contentPadding,
+        resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
             environmentLoader = environmentLoader, environment = environment,

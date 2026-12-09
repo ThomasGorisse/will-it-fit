@@ -1,5 +1,9 @@
 package com.gorisse.thomas.willitfit.ui
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.ime
+import androidx.compose.ui.focus.onFocusChanged
+import com.gorisse.thomas.willitfit.data.NewsPolicy
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -64,6 +68,7 @@ import com.gorisse.thomas.willitfit.fit.bootShareText
 import com.gorisse.thomas.willitfit.capture.saveBootShareCard
 import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -137,6 +142,7 @@ import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
 import com.gorisse.thomas.willitfit.fit.shape
+import com.gorisse.thomas.willitfit.scene.DoorModel
 import com.gorisse.thomas.willitfit.scene.DoorScene
 import com.gorisse.thomas.willitfit.data.PremiumFeature
 import com.gorisse.thomas.willitfit.data.PremiumState
@@ -149,7 +155,7 @@ import kotlinx.coroutines.launch
 
 /** Door and boot checks, with the chosen orientation shown above the measurement sheet. */
 @Composable
-fun DoorScreen(
+internal fun DoorScreen(
     dims: Dimensions,
     door: Door,
     unit: LengthUnit,
@@ -168,6 +174,8 @@ fun DoorScreen(
     onSharedEdit: (SharedCheck) -> Unit = {},
     onRequirePremium: (PremiumFeature) -> Unit = {},
     onSegmentChanged: () -> Unit = {},
+    preparedDoor: DoorModel? = null,
+    returningSession: Boolean = false,
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { Prefs(context) }
@@ -231,16 +239,7 @@ fun DoorScreen(
     LaunchedEffect(fieldsValid, space) {
         if (fieldsValid) { delay(1_000); onVerdictShown() }
     }
-    // News and tips: offered once, after a first "yes", where Android asks for notifications (13+).
-    // Before 13 they are on from the start, and each note carries its Turn off.
     var newsOffer by remember { mutableStateOf(false) }
-    LaunchedEffect(fieldsValid, space, verdict.fits) {
-        if (fieldsValid && verdict.fits && Build.VERSION.SDK_INT >= 33 && !prefs.newsOffered && !prefs.newsOn) {
-            delay(1_200)
-            prefs.newsOffered = true
-            newsOffer = true
-        }
-    }
     val askNews = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         // A refusal is final: the card never comes back, and Android is not asked again.
         if (granted) News.turnOn(context)
@@ -257,6 +256,32 @@ fun DoorScreen(
 
     val incomplete = (elevator && missingLift.isNotEmpty()) || (carBoot && missingBoot.isNotEmpty())
     val missingField = when { elevator -> liftVerdict.missing; carBoot -> bootVerdict.missing; else -> null }
+    fun usesExample() = when (space) {
+        1 -> !spacePrefs.hasBootMeasurements
+        2 -> shared?.hall == null && !spacePrefs.hallTyped
+        3 -> !spacePrefs.hasLiftMeasurements
+        4 -> shared?.stairs == null && !spacePrefs.stairsTyped
+        else -> shared?.door == null && !spacePrefs.doorTyped
+    }
+    var example by remember(spacePrefs, space, shared?.space) { mutableStateOf(usesExample()) }
+    DisposableEffect(spacePrefs, space, shared?.space) {
+        val unsubscribe = spacePrefs.observeEdits { example = usesExample() }
+        onDispose(unsubscribe)
+    }
+    var fieldFocus by remember { mutableStateOf(false) }
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    val imeOpen = WindowInsets.ime.getBottom(density) > 0
+    val offerAllowed = windowFocused && NewsPolicy.canOfferAfterVerdict(
+        returningSession, personalFit = fieldsValid && !incomplete && !example && verdict.fits,
+        editing = fieldFocus || imeOpen,
+    )
+    LaunchedEffect(offerAllowed, space, verdict) {
+        if (offerAllowed && Build.VERSION.SDK_INT >= 33 && !prefs.newsOffered && !prefs.newsOn) {
+            delay(1_200)
+            newsOffer = true
+            prefs.newsOffered = true
+        }
+    }
     val checkEntry = elevator && !liftVerdict.fits && liftVerdict.limit == LiftLimit.ENTRY
     val answerId = when {
         missingField != null -> missingField.label()
@@ -321,6 +346,9 @@ fun DoorScreen(
     ) else stringResource(
         R.string.photo_door, "${formatNumber(door.widthCm, unit)} × ${formatNumber(door.heightCm, unit)} ${unit.symbol}",
     )
+    val exampleTitle = if (example && missingField == null) stringResource(
+        R.string.result_example, if (carBoot) stringResource(R.string.space_boot) + " · " + doorLine else doorLine,
+    ) else null
     val signature = stringResource(R.string.photo_signature)
     // The link opens the same check for whoever receives it, in the app or on its page.
     val shareSpace = space
@@ -377,7 +405,7 @@ fun DoorScreen(
             palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = Modifier.fillMaxSize(),
             contentPadding = scenePadding,
-            hold = holding,
+            hold = holding, prepared = preparedDoor,
         )
         SceneIconButton(
             onClick = onBack,
@@ -552,6 +580,9 @@ fun DoorScreen(
                             stringResource(when (space) { 4 -> R.string.stairs_enter; 3 -> R.string.lift_enter; 1 -> R.string.boot_enter; 2 -> R.string.hall_enter; else -> R.string.door_enter }),
                             style = MaterialTheme.typography.headlineSmall,
                         )
+                    } else if (exampleTitle != null) {
+                        Text(exampleTitle, style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
+                        Text(answer, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
                     } else AnimatedContent(answerId, label = "verdict") { shownAnswer ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -575,7 +606,10 @@ fun DoorScreen(
                         text = margin + liftMargin,
                         style = MaterialTheme.typography.bodyLarge,
                     )
-                    if (space == 0 && fieldsValid && !verdict.fits && dims.shape == Shape.SOFA) {
+                    if (fieldsValid && exampleTitle != null && !readOnly) Text(
+                        stringResource(R.string.result_enter_yours), style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (exampleTitle == null && space == 0 && fieldsValid && !verdict.fits && dims.shape == Shape.SOFA) {
                         Spacer(Modifier.height(4.dp))
                         Text(
                             stringResource(R.string.door_sofa_hint),
@@ -583,7 +617,7 @@ fun DoorScreen(
                             color = scheme.onSurfaceVariant,
                         )
                     }
-                    AnimatedVisibility(newsOffer) {
+                    if (offerAllowed && newsOffer) {
                         NewsOfferCard(
                             onYes = { askNews.launch(Manifest.permission.POST_NOTIFICATIONS) },
                             onNo = { newsOffer = false },
@@ -591,176 +625,178 @@ fun DoorScreen(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                if (staircase) key(space) {
-                    LengthFields(
-                        tapeRevisions = TapeTarget.STAIRS.map { tapeRevision(TapeSet.STAIRS, it) },
-                        readOnly = readOnly, onReadOnlyClick = { onRequirePremium(PremiumFeature.STAIRS) },
-                        labels = listOf(stringResource(R.string.stairs_width), stringResource(R.string.stairs_headroom)),
-                        values = listOf(stairs.widthCm, stairs.headroomCm), unit = unit,
-                        onChange = { i, cm ->
-                            stairs = if (i == 0) stairs.copy(widthCm = cm) else stairs.copy(headroomCm = cm)
-                            saveStairs(stairs)
-                        }, modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { stairsFlightValid = it },
-                    )
-                    LengthFields(
-                        readOnly = readOnly, onReadOnlyClick = { onRequirePremium(PremiumFeature.STAIRS) },
-                        labels = listOf(stringResource(R.string.stairs_rise), stringResource(R.string.stairs_going)),
-                        values = listOf(stairs.riseCm, stairs.goingCm), unit = unit,
-                        ranges = listOf(Stairs.RISE_CM, Stairs.GOING_CM),
-                        onChange = { i, cm ->
-                            stairs = if (i == 0) stairs.copy(riseCm = cm) else stairs.copy(goingCm = cm)
-                            saveStairs(stairs)
-                        }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onValidChange = { stairsStepValid = it },
-                    )
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.stairs_turn), Modifier.weight(1f))
-                        Switch(checked = stairs.turn, colors = studioSwitchColors(), onCheckedChange = {
-                            if (readOnly) onRequirePremium(PremiumFeature.STAIRS)
-                            else { stairs = stairs.copy(turn = it); saveStairs(stairs) }
-                        })
-                    }
-                    Text(stringResource(R.string.stairs_help), style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
-                } else if (elevator) key(space) {
-                    val updateLift: (TapeTarget, Float) -> Unit = { target, cm ->
-                        lift = lift.withTape(target, cm)
-                        spacePrefs.setLiftField(target, cm)
-                        missingLift = spacePrefs.missingLiftFields
-                        shared?.edited(lift = lift)?.let(onSharedEdit)
-                    }
-                    // Headings stand clear of the fields' floating labels (UI review 02/12, Gemini and Codex).
-                    Text(stringResource(R.string.lift_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
-                    LengthFields(
-                        tapeRevisions = TapeTarget.LIFT.take(2).map { tapeRevision(TapeSet.LIFT, it) },
-                        readOnly = readOnly,
-                        onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
-                        labels = listOf(stringResource(R.string.door_width), stringResource(R.string.door_height)),
-                        values = listOf(lift.doorWidthCm, lift.doorHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i] in missingLift } }, unit = unit,
-                        onChange = { i, cm -> updateLift(TapeTarget.LIFT[i], cm) },
-                        modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
-                    )
-                    Text(stringResource(R.string.lift_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
-                    LengthFields(
-                        tapeRevisions = TapeTarget.LIFT.drop(2).map { tapeRevision(TapeSet.LIFT, it) },
-                        readOnly = readOnly,
-                        onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
-                        labels = listOf(stringResource(R.string.boot_width), stringResource(R.string.lift_depth), stringResource(R.string.boot_height)),
-                        values = listOf(lift.cabinWidthCm, lift.cabinDepthCm, lift.cabinHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i + 2] in missingLift } }, unit = unit,
-                        onChange = { i, cm -> updateLift(TapeTarget.LIFT[i + 2], cm) },
-                        modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
-                    )
-                    Text(
-                        stringResource(R.string.lift_help) + if (missingLift.isNotEmpty()) " " + stringResource(R.string.lift_example_help) else "",
-                        style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
-                    )
-                } else if (hallway) key(space) {
-                    LengthFields(
-                        tapeRevisions = TapeTarget.HALL.map { tapeRevision(TapeSet.HALL, it) },
-                        readOnly = readOnly,
-                        onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
-                        labels = listOf(
-                            stringResource(R.string.hall_width), stringResource(R.string.hall_turn), stringResource(R.string.hall_ceiling),
-                        ),
-                        values = listOf(hall.widthCm, hall.turnWidthCm, hall.ceilingCm),
-                        unit = unit,
-                        onChange = { i, cm ->
-                            hall = spacePrefs.editHallField(hall, i, cm, shared, onSharedEdit)
-                        },
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        onValidChange = { hallValid = it },
-                    )
-                    Text(
-                        stringResource(R.string.hall_help),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
-                    )
-                } else if (carBoot) key(space, bootFieldsRevision) {
-                    val updateBoot: (TapeTarget, Float) -> Unit = { target, cm ->
-                        spacePrefs.setBootField(target, cm)
-                        boot = spacePrefs.boot
-                        missingBoot = spacePrefs.missingBootFields
-                        shared?.edited(boot = boot)?.let(onSharedEdit)
-                    }
-                    BootPresetPicker(boot, onPick = { preset ->
-                        if (readOnly) onRequirePremium(PremiumFeature.BOOT) else {
-                            spacePrefs.boot = preset.boot
-                            boot = preset.boot
-                            missingBoot = emptySet()
-                            shared?.edited(boot = boot)?.let(onSharedEdit)
-                            bootFieldsRevision++
-                            openingValid = true; insideValid = true; foldedLengthValid = true
+                Column(Modifier.onFocusChanged { fieldFocus = it.hasFocus }.focusGroup()) {
+                    if (staircase) key(space) {
+                        LengthFields(
+                            tapeRevisions = TapeTarget.STAIRS.map { tapeRevision(TapeSet.STAIRS, it) },
+                            readOnly = readOnly, onReadOnlyClick = { onRequirePremium(PremiumFeature.STAIRS) },
+                            labels = listOf(stringResource(R.string.stairs_width), stringResource(R.string.stairs_headroom)),
+                            values = listOf(stairs.widthCm, stairs.headroomCm), unit = unit,
+                            onChange = { i, cm ->
+                                stairs = if (i == 0) stairs.copy(widthCm = cm) else stairs.copy(headroomCm = cm)
+                                saveStairs(stairs)
+                            }, modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { stairsFlightValid = it },
+                        )
+                        LengthFields(
+                            readOnly = readOnly, onReadOnlyClick = { onRequirePremium(PremiumFeature.STAIRS) },
+                            labels = listOf(stringResource(R.string.stairs_rise), stringResource(R.string.stairs_going)),
+                            values = listOf(stairs.riseCm, stairs.goingCm), unit = unit,
+                            ranges = listOf(Stairs.RISE_CM, Stairs.GOING_CM),
+                            onChange = { i, cm ->
+                                stairs = if (i == 0) stairs.copy(riseCm = cm) else stairs.copy(goingCm = cm)
+                                saveStairs(stairs)
+                            }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onValidChange = { stairsStepValid = it },
+                        )
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.stairs_turn), Modifier.weight(1f))
+                            Switch(checked = stairs.turn, colors = studioSwitchColors(), onCheckedChange = {
+                                if (readOnly) onRequirePremium(PremiumFeature.STAIRS)
+                                else { stairs = stairs.copy(turn = it); saveStairs(stairs) }
+                            })
                         }
-                    })
-                    Text(stringResource(R.string.boot_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
-                    LengthFields(
-                        tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
-                        readOnly = readOnly,
-                        onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
-                        labels = listOf(stringResource(R.string.boot_width), stringResource(R.string.boot_height)),
-                        values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
-                        onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i], cm) },
-                        modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
-                    )
-                    Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
-                    LengthFields(
-                        tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
-                        readOnly = readOnly,
-                        onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
-                        labels = listOf(stringResource(R.string.boot_length), stringResource(R.string.boot_width), stringResource(R.string.boot_height)),
-                        values = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i + 2] in missingBoot } }, unit = unit,
-                        onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i + 2], cm) },
-                        modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
-                    )
-                    LengthFields(
-                        readOnly = readOnly,
-                        onReadOnlyClick = { onRequirePremium(PremiumFeature.BOOT) },
-                        labels = listOf(stringResource(R.string.boot_length_seats_down)),
-                        values = listOf(foldedLength), unit = unit,
-                        ranges = listOf(foldedRange),
-                        onChange = { _, cm ->
-                            spacePrefs.setFoldedLength(cm)
+                        Text(stringResource(R.string.stairs_help), style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
+                    } else if (elevator) key(space) {
+                        val updateLift: (TapeTarget, Float) -> Unit = { target, cm ->
+                            lift = lift.withTape(target, cm)
+                            spacePrefs.setLiftField(target, cm)
+                            missingLift = spacePrefs.missingLiftFields
+                            shared?.edited(lift = lift)?.let(onSharedEdit)
+                        }
+                        // Headings stand clear of the fields' floating labels (UI review 02/12, Gemini and Codex).
+                        Text(stringResource(R.string.lift_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                        LengthFields(
+                            tapeRevisions = TapeTarget.LIFT.take(2).map { tapeRevision(TapeSet.LIFT, it) },
+                            readOnly = readOnly,
+                            onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
+                            labels = listOf(stringResource(R.string.door_width), stringResource(R.string.door_height)),
+                            values = listOf(lift.doorWidthCm, lift.doorHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i] in missingLift } }, unit = unit,
+                            onChange = { i, cm -> updateLift(TapeTarget.LIFT[i], cm) },
+                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
+                        )
+                        Text(stringResource(R.string.lift_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                        LengthFields(
+                            tapeRevisions = TapeTarget.LIFT.drop(2).map { tapeRevision(TapeSet.LIFT, it) },
+                            readOnly = readOnly,
+                            onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
+                            labels = listOf(stringResource(R.string.boot_width), stringResource(R.string.lift_depth), stringResource(R.string.boot_height)),
+                            values = listOf(lift.cabinWidthCm, lift.cabinDepthCm, lift.cabinHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i + 2] in missingLift } }, unit = unit,
+                            onChange = { i, cm -> updateLift(TapeTarget.LIFT[i + 2], cm) },
+                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
+                        )
+                        Text(
+                            stringResource(R.string.lift_help) + if (missingLift.isNotEmpty()) " " + stringResource(R.string.lift_example_help) else "",
+                            style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                        )
+                    } else if (hallway) key(space) {
+                        LengthFields(
+                            tapeRevisions = TapeTarget.HALL.map { tapeRevision(TapeSet.HALL, it) },
+                            readOnly = readOnly,
+                            onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
+                            labels = listOf(
+                                stringResource(R.string.hall_width), stringResource(R.string.hall_turn), stringResource(R.string.hall_ceiling),
+                            ),
+                            values = listOf(hall.widthCm, hall.turnWidthCm, hall.ceilingCm),
+                            unit = unit,
+                            onChange = { i, cm ->
+                                hall = spacePrefs.editHallField(hall, i, cm, shared, onSharedEdit)
+                            },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            onValidChange = { hallValid = it },
+                        )
+                        Text(
+                            stringResource(R.string.hall_help),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                        )
+                    } else if (carBoot) key(space, bootFieldsRevision) {
+                        val updateBoot: (TapeTarget, Float) -> Unit = { target, cm ->
+                            spacePrefs.setBootField(target, cm)
+                            boot = spacePrefs.boot
+                            missingBoot = spacePrefs.missingBootFields
+                            shared?.edited(boot = boot)?.let(onSharedEdit)
+                        }
+                        BootPresetPicker(boot, onPick = { preset ->
+                            if (readOnly) onRequirePremium(PremiumFeature.BOOT) else {
+                                spacePrefs.useExampleBoot(preset)
+                                boot = preset.boot
+                                missingBoot = emptySet()
+                                shared?.edited(boot = boot)?.let(onSharedEdit)
+                                bootFieldsRevision++
+                                openingValid = true; insideValid = true; foldedLengthValid = true
+                            }
+                        })
+                        Text(stringResource(R.string.boot_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                        LengthFields(
+                            tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
+                            readOnly = readOnly,
+                            onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
+                            labels = listOf(stringResource(R.string.boot_width), stringResource(R.string.boot_height)),
+                            values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
+                            onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i], cm) },
+                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
+                        )
+                        Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                        LengthFields(
+                            tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
+                            readOnly = readOnly,
+                            onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
+                            labels = listOf(stringResource(R.string.boot_length), stringResource(R.string.boot_width), stringResource(R.string.boot_height)),
+                            values = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i + 2] in missingBoot } }, unit = unit,
+                            onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i + 2], cm) },
+                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
+                        )
+                        LengthFields(
+                            readOnly = readOnly,
+                            onReadOnlyClick = { onRequirePremium(PremiumFeature.BOOT) },
+                            labels = listOf(stringResource(R.string.boot_length_seats_down)),
+                            values = listOf(foldedLength), unit = unit,
+                            ranges = listOf(foldedRange),
+                            onChange = { _, cm ->
+                                spacePrefs.setFoldedLength(cm)
+                                boot = spacePrefs.boot
+                                shared?.edited(boot = boot)?.let(onSharedEdit)
+                            },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            onValidChange = { foldedLengthValid = it },
+                        )
+                        Text(
+                            stringResource(R.string.boot_3d_help) + if (missingBoot.isNotEmpty()) " " + stringResource(R.string.boot_example_help) else "",
+                            style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                        )
+                        StudioSecondaryButton(text = stringResource(R.string.boot_example), compact = true, onClick = {
+                            if (readOnly) { onRequirePremium(PremiumFeature.BOOT); return@StudioSecondaryButton }
+                            spacePrefs.useExampleBoot()
                             boot = spacePrefs.boot
                             shared?.edited(boot = boot)?.let(onSharedEdit)
-                        },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        onValidChange = { foldedLengthValid = it },
-                    )
-                    Text(
-                        stringResource(R.string.boot_3d_help) + if (missingBoot.isNotEmpty()) " " + stringResource(R.string.boot_example_help) else "",
-                        style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
-                    )
-                    StudioSecondaryButton(text = stringResource(R.string.boot_example), compact = true, onClick = {
-                        if (readOnly) { onRequirePremium(PremiumFeature.BOOT); return@StudioSecondaryButton }
-                        spacePrefs.useExampleBoot()
-                        boot = spacePrefs.boot
-                        shared?.edited(boot = boot)?.let(onSharedEdit)
-                        missingBoot = spacePrefs.missingBootFields
-                        bootFieldsRevision++
-                        openingValid = true
-                        insideValid = true
-                        foldedLengthValid = true
-                    }, modifier = Modifier.padding(start = 24.dp))
-                } else key(space) {
-                    LengthFields(
-                        tapeRevisions = TapeTarget.DOOR.map { tapeRevision(TapeSet.DOOR, it) },
-                        readOnly = readOnly,
-                        onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
-                        labels = listOf(stringResource(R.string.door_width), stringResource(R.string.door_height)),
-                        values = listOf(door.widthCm, door.heightCm),
-                        unit = unit,
-                        onChange = { i, cm -> onDoor(if (i == 0) door.copy(widthCm = cm) else door.copy(heightCm = cm)) },
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        onValidChange = { doorValid = it },
-                    )
-                    Text(
-                        stringResource(R.string.door_help),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
-                    )
+                            missingBoot = spacePrefs.missingBootFields
+                            bootFieldsRevision++
+                            openingValid = true
+                            insideValid = true
+                            foldedLengthValid = true
+                        }, modifier = Modifier.padding(start = 24.dp))
+                    } else key(space) {
+                        LengthFields(
+                            tapeRevisions = TapeTarget.DOOR.map { tapeRevision(TapeSet.DOOR, it) },
+                            readOnly = readOnly,
+                            onReadOnlyClick = { onRequirePremium(if (space == 0) PremiumFeature.MY_HOME else spaceFeature(space)) },
+                            labels = listOf(stringResource(R.string.door_width), stringResource(R.string.door_height)),
+                            values = listOf(door.widthCm, door.heightCm),
+                            unit = unit,
+                            onChange = { i, cm -> onDoor(if (i == 0) door.copy(widthCm = cm) else door.copy(heightCm = cm)) },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            onValidChange = { doorValid = it },
+                        )
+                        Text(
+                            stringResource(R.string.door_help),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                        )
+                    }
                 }
                 if (arAvailable) StudioSecondaryButton(
                     text = stringResource(when (space) {

@@ -296,10 +296,14 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                                 PresetCard(compact = true, selected = selectedPreset == preset?.id,
                                     label = stringResource(preset?.label() ?: R.string.onboarding_other),
                                     onClick = { onPreset(preset) }, modifier = Modifier.weight(1f), wrapLabel = true) {
-                                    if (preset != null) Image(painterResource(preset.thumbnail()), null,
-                                        contentScale = ContentScale.Fit, modifier = Modifier.size(64.dp))
-                                    else Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Outlined.Edit, null)
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        if (preset != null) Image(painterResource(preset.thumbnail()), null,
+                                            contentScale = ContentScale.Fit, modifier = Modifier.size(64.dp))
+                                        else Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                                            Icon(Icons.Outlined.Edit, null)
+                                        }
+                                        if (selectedPreset == preset?.id) Icon(Icons.Filled.CheckCircle, null,
+                                            Modifier.align(Alignment.TopEnd).size(20.dp))
                                     }
                                 }
                             }
@@ -316,21 +320,24 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
                         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             row.forEach { (key, label, picture) ->
                                 SpaceCard(stringResource(label), picture, key in spaces, Modifier.weight(1f).fillMaxHeight()) {
-                                    onSpaces(if (key in spaces) spaces - key else spaces + key)
+                                    onSpaces(togglePassage(spaces, key))
                                 }
                             }
                         }
                     }
                     // Stairs has no miniature yet: a compact band keeps all five choices whole above Continue.
                     SpaceBand(stringResource(R.string.space_stairs), "STAIRS" in spaces) {
-                        onSpaces(if ("STAIRS" in spaces) spaces - "STAIRS" else spaces + "STAIRS")
+                        onSpaces(togglePassage(spaces, "STAIRS"))
                     }
                 }
                 Spacer(Modifier.height(4.dp))
             }
+            val canContinue = canContinueOnboarding(step, selectedPreset, spaces)
+            if (!canContinue) Text(stringResource(R.string.onboarding_choose_option),
+                modifier = Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.bodyMedium)
             StudioPrimaryButton(
                 text = stringResource(R.string.onboarding_next),
-                onClick = onNext, enabled = canContinueOnboarding(step, selectedPreset, spaces),
+                onClick = onNext, enabled = canContinue,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
             )
         }
@@ -357,7 +364,7 @@ private fun SpaceCard(label: String, @DrawableRes picture: Int, chosen: Boolean,
                 Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
             }
             Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null,
-                Modifier.align(Alignment.TopEnd).padding(12.dp).size(24.dp),
+                Modifier.align(Alignment.TopEnd).padding(8.dp).size(if (chosen) 32.dp else 24.dp),
                 tint = if (chosen) studio.inverseOnSurface else studio.textSecondary)
         }
     }
@@ -374,7 +381,7 @@ private fun SpaceBand(label: String, chosen: Boolean, onClick: () -> Unit) {
         Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Stairs, null, Modifier.size(32.dp))
             Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(horizontal = 16.dp))
-            Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null, Modifier.size(24.dp),
+            Icon(if (chosen) Icons.Filled.CheckCircle else Icons.Outlined.Circle, null, Modifier.size(if (chosen) 32.dp else 24.dp),
                 tint = if (chosen) studio.inverseOnSurface else studio.textSecondary)
         }
     }

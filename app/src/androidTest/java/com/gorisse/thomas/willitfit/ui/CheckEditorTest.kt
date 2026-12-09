@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.ui
 
+import androidx.compose.runtime.*
 import android.content.Context
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -18,6 +19,32 @@ import org.junit.Test
 class CheckEditorTest {
     @get:Rule val compose = createComposeRule()
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Test fun firstDoorIsAnExampleUntilEditedAndStaysPersonalAcrossRecreation() {
+        val file = context.getSharedPreferences("first_door_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val restoration = StateRestorationTester(compose)
+        restoration.setContent {
+            val prefs = remember { Prefs(file, file).apply { unit = LengthUnit.INCH } }
+            var door by remember { mutableStateOf(prefs.door) }
+            WillItFitTheme {
+                DoorScreen(prefs.dimensions, door, prefs.unit, prefs,
+                    onDoor = { prefs.door = it; door = it }, onBack = {})
+            }
+        }
+        val example = compose.onNodeWithText(context.getString(R.string.result_enter_yours))
+        example.assertExists()
+        restoration.emulateSavedInstanceStateRestore()
+        example.assertExists()
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
+            .performScrollTo().performTextReplacement("36")
+        example.assertDoesNotExist()
+        val yes = compose.onNodeWithText(context.getString(R.string.door_yes))
+        yes.assertExists()
+        restoration.emulateSavedInstanceStateRestore()
+        example.assertDoesNotExist()
+        yes.assertExists()
+    }
 
     @Test fun keyboardCorrectionFeedsTheNextTapeApplicationOnTheSharedHall() {
         val link = SharedCheck(Dimensions(60f, 65f, 185f), Space.HALL, hall = Hall(90f, 90f, 240f))

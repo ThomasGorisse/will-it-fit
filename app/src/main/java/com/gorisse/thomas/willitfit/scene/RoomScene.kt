@@ -240,7 +240,8 @@ fun RoomScene(
     // at the default 1024 over the whole view, a wardrobe's own frame laid a jagged streak down its
     // door.
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 10f; normalBias = 3f } }
-    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+    SceneCover(palette.wall, objectShown, modifier, contentPadding,
+        resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize(),
             onFrame = onFrame,

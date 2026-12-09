@@ -336,9 +336,9 @@
     <string name="stairs_measure">Medir la escalera</string>
     <string name="photo_stairs">Escalera %1$s</string>
     <string name="stairs_limit_turn">Rellano</string>
-    <string name="ar_unsupported_title">Este teléfono no admite RA</string>
-    <string name="ar_unsupported_detail">Las comprobaciones 3D funcionan sin ella.</string>
-    <string name="ar_back_to_check">Volver a la comprobación</string>
+    <string name="ar_unsupported_title">La realidad aumentada no está disponible en este teléfono</string>
+    <string name="ar_unsupported_detail">Puedes introducir las medidas a mano para comprobar si cabe.</string>
+    <string name="ar_back_to_check">Introducir medidas</string>
     <string name="door_over_width">%1$s de más de ancho para la puerta</string>
     <string name="door_over_height">%1$s de más de alto para la puerta</string>
     <string name="lift_over_door_width">%1$s de más de ancho para la puerta del ascensor</string>
@@ -399,4 +399,8 @@
         <item quantity="many">%1$d no caben en el maletero</item>
         <item quantity="other">%1$d no caben en el maletero</item>
     </plurals>
+    <string name="result_example">Ejemplo · %1$s</string>
+    <string name="result_enter_yours">Introduce tus medidas en los campos de abajo.</string>
+    <string name="onboarding_choose_option">Elige una opción para continuar.</string>
+    <string name="ar_offline_detail">El teléfono está sin conexión. Puedes introducir las medidas a mano.</string>
 </resources>

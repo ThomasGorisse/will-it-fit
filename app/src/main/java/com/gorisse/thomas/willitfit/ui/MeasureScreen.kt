@@ -134,7 +134,7 @@ fun MeasureScreen(
             onSessionCreated = { tape.bind(it) },
             onSessionResumed = { tape.bind(it); sessionFailed = false },
             arCoreAvailabilityOverlay = { state ->
-                if (state.availability == ARCoreAvailability.Unsupported) UnsupportedArCard(onBack)
+                if (state.availability.offersManualEntry()) ManualArCard(state.availability, onBack)
                 else ARCoreAvailabilityOverlay(state)
             },
             sessionConfiguration = { session, config -> configureTape(session, config) },

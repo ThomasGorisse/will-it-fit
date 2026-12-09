@@ -348,9 +348,9 @@
     <string name="stairs_measure">Measure the stairs</string>
     <string name="photo_stairs">Stairs %1$s</string>
     <string name="stairs_limit_turn">Landing</string>
-    <string name="ar_unsupported_title">This phone can’t do AR</string>
-    <string name="ar_unsupported_detail">The 3D checks work without it.</string>
-    <string name="ar_back_to_check">Back to the check</string>
+    <string name="ar_unsupported_title">AR is unavailable on this phone</string>
+    <string name="ar_unsupported_detail">You can check the fit by entering the dimensions yourself.</string>
+    <string name="ar_back_to_check">Enter dimensions</string>
     <string name="door_over_width">%1$s too wide for the door</string>
     <string name="door_over_height">%1$s too tall for the door</string>
     <string name="lift_over_door_width">%1$s too wide for the lift door</string>
@@ -404,4 +404,8 @@
         <item quantity="one">%1$d won\'t fit in the car boot</item>
         <item quantity="other">%1$d won\'t fit in the car boot</item>
     </plurals>
+    <string name="result_example">Example · %1$s</string>
+    <string name="result_enter_yours">Enter your own measurements in the fields below.</string>
+    <string name="onboarding_choose_option">Choose an option to continue.</string>
+    <string name="ar_offline_detail">Your phone is offline. You can still enter the dimensions yourself.</string>
 </resources>

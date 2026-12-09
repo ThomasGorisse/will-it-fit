@@ -8,6 +8,7 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -50,7 +51,7 @@ import kotlin.math.max
  * [hold] stops it on that answer — in the doorway, or against the frame — for a picture.
  */
 @Composable
-fun DoorScene(
+internal fun DoorScene(
     dims: Dimensions,
     door: Door,
     verdict: DoorVerdict,
@@ -59,9 +60,10 @@ fun DoorScene(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     hold: Boolean = false,
+    prepared: DoorModel? = null,
 ) {
-    val engine = rememberEngine()
-    val modelLoader = rememberModelLoader(engine)
+    val engine = prepared?.engine ?: rememberEngine()
+    val modelLoader = prepared?.loader ?: rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
 
     val across = dims.side(verdict.carry.across) / 100f
@@ -144,7 +146,8 @@ fun DoorScene(
     // As in the room, through SceneView (google/filament#10565), and a finer map.
     LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
     var objectShown by remember { mutableStateOf(false) }
-    SceneCover(palette.wall, objectShown, modifier) { onFrame ->
+    SceneCover(MaterialTheme.colorScheme.surface, objectShown, modifier, contentPadding,
+        resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
             onFrame = onFrame,
@@ -251,7 +254,7 @@ fun DoorScene(
                 Node(rotation = outerRotation(verdict.carry)) {
                     Node(rotation = innerRotation(verdict.carry)) {
                         Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { objectShown = true })
+                            Furniture(dims, look, contactShadow = false, onShown = { objectShown = true }, prepared = prepared)
                         }
                     }
                 }

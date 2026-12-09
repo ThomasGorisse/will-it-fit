@@ -1,6 +1,14 @@
 package com.gorisse.thomas.willitfit.ui
 
 import android.app.Activity
+import android.net.ConnectivityManager
+import android.net.Network
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import io.github.sceneview.ar.ARCoreAvailability
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -257,15 +265,37 @@ fun MeasureChip(
     }
 }
 
-/** Unsupported is permanent: give a way back to the working 3D check, never a retry loop. */
+internal fun ARCoreAvailability?.offersManualEntry(): Boolean =
+    this == ARCoreAvailability.CheckFailed || this == ARCoreAvailability.Unsupported
+
+internal fun arUnavailableDetail(state: ARCoreAvailability?, offline: Boolean): Int =
+    if (state == ARCoreAvailability.CheckFailed && offline) R.string.ar_offline_detail else R.string.ar_unsupported_detail
+
 @Composable
-fun UnsupportedArCard(onBack: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+private fun isOffline(): Boolean {
+    val manager = LocalContext.current.getSystemService(ConnectivityManager::class.java) ?: return false
+    val offline by produceState(manager.activeNetwork == null, manager) {
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) { value = false }
+            override fun onLost(network: Network) { value = manager.activeNetwork == null }
+        }
+        manager.registerDefaultNetworkCallback(callback)
+        value = manager.activeNetwork == null
+        awaitDispose { manager.unregisterNetworkCallback(callback) }
+    }
+    return offline
+}
+
+@Composable
+internal fun ManualArCard(availability: ARCoreAvailability?, onBack: () -> Unit) {
+    val detail = arUnavailableDetail(availability, offline = availability == ARCoreAvailability.CheckFailed && isOffline())
+    Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures {} },
+        contentAlignment = Alignment.Center) {
         OverMediaSurface(modifier = Modifier.padding(24.dp), shape = StudioTokens.Shape.Md, color = ArOverlay.Card) {
             Column(Modifier.padding(20.dp)) {
                 Text(stringResource(R.string.ar_unsupported_title),
                     style = StudioTokens.Type.Card)
-                Text(stringResource(R.string.ar_unsupported_detail),
+                Text(stringResource(detail),
                     modifier = Modifier.padding(vertical = 12.dp), style = StudioTokens.Type.Body)
                 StudioPrimaryButton(text = stringResource(R.string.ar_back_to_check),
                     onClick = onBack, overMedia = true)

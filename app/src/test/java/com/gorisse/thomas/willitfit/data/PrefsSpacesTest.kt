@@ -189,6 +189,7 @@ class PrefsSpacesTest {
         open().boot = example
         file.edit().putBoolean("boot_typed", false).remove("boot_down_confirmed").apply()
         open().setBootField(TapeTarget.BOOT_OPENING_WIDTH, 108f)
+        assertTrue(open().hasBootMeasurements)
         assertEquals(example.copy(openingWidthCm = 108f), open().boot)
         assertEquals(example.seatsDownLengthCm, file.getFloat("boot_down_l", 0f))
     }
@@ -308,10 +309,12 @@ class PrefsSpacesTest {
         assertTrue(open().bootTyped)
         assertTrue(open().liftTyped)
         open().useExampleBoot()
+        assertFalse(open().hasBootMeasurements)
         val example = BootPreset.ESTATE.boot
         assertEquals(example, open().boot)
         assertTrue(open().missingBootFields.isEmpty())
         open().setBootField(TapeTarget.BOOT_OPENING_WIDTH, 108f)
+        assertTrue(open().hasBootMeasurements)
         assertEquals(example.copy(openingWidthCm = 108f), open().boot)
         assertEquals(example.seatsDownLengthCm, file.getFloat("boot_down_l", 0f))
     }
