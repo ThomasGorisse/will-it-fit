@@ -99,7 +99,7 @@ extension CheckViewModel {
         detail: "\(margin) · \(limit) · \(v.carry.phrase)\(v.diagonal ? String(localized: ", across the floor") : "")",
         stage: .lift(object, lift, v), hall: nil)
     case .boot:
-      let boot = car.boot
+      let boot = self.boot
       let v = checkCarBoot(object, boot)
       let t = tone(v.fits, v.marginCm)
       let headline = t == .fits ? String(localized: "Yes, it fits in the car boot") : t == .tight ? String(localized: "Yes, but it’s tight in the car boot") : String(localized: "No, it won’t fit in the car boot")

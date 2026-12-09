@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.fit
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -55,17 +56,81 @@ class SharedCheckTest {
         assertEquals(hall, SharedCheck.parse("#" + hall.query()))
     }
 
-    @Test fun inchesTravelToTheTenth() {
+    @Test fun inchesKeepTheExactSizesSent() {
         val check = SharedCheck(Preset.SOFA_3.dimensionsIn(LengthUnit.INCH), Space.HALL, hall = Hall.TYPICAL_INCH, unit = LengthUnit.INCH)
-        assertEquals("o=221x94x83.8&p=sofa3&hall=91.4x91.4x243.8&u=in", check.query())
+        assertTrue(check.query().endsWith("&u=in"))
         val back = SharedCheck.parse(check.query())!!
         assertEquals("sofa3", back.dims.presetId)
         // The sizes sent, not the receiver's rounding of the preset.
         assertEquals(DimensionSource.TYPED, back.dims.source)
-        assertEquals(221f, back.dims.widthCm)
-        assertEquals(83.8f, back.dims.heightCm)
+        assertEquals(check.dims.widthCm, back.dims.widthCm, 0.00051f)
+        assertEquals(check.dims.depthCm, back.dims.depthCm, 0.00051f)
+        assertEquals(check.dims.heightCm, back.dims.heightCm, 0.00051f)
+        assertEquals(check.hall!!.widthCm, back.hall!!.widthCm, 0.00051f)
+        assertEquals(check.hall.turnWidthCm, back.hall.turnWidthCm, 0.00051f)
+        assertEquals(check.hall.ceilingCm, back.hall.ceilingCm, 0.00051f)
         assertEquals(LengthUnit.INCH, back.unit)
         assertEquals(36f, LengthUnit.INCH.fromCm(back.hall!!.widthCm), 0.05f)
+    }
+
+    @Test fun aCatalogVehicleKeepsItsVerdictAtTheHeightBoundary() {
+        val vehicle = BootPreset.F150
+        for (height in listOf(54.38f, vehicle.boot.heightCm)) {
+            val check = SharedCheck(Dimensions(height, height, height), Space.BOOT, boot = vehicle.boot)
+            val received = SharedCheck.parse(check.query())!!
+            assertEquals(check, received)
+            assertEquals("f150", received.bootPresetId)
+            assertEquals(vehicle, BootPreset.byId(received.bootPresetId))
+            assertEquals(checkCarBoot(check.dims, vehicle.boot), checkCarBoot(received.dims, received.boot!!))
+        }
+        assertFalse(checkCarBoot(Dimensions(54.38f, 54.38f, 54.38f), vehicle.boot).fits)
+        assertTrue(checkCarBoot(Dimensions(54.356f, 54.356f, 54.356f), vehicle.boot).fits)
+    }
+
+    @Test fun everyCatalogVehicleRoundTripsItsExactSizesAndStableKey() {
+        assertEquals(BootPreset.entries.size, BootPreset.entries.map { it.id }.toSet().size)
+        for (vehicle in BootPreset.entries) {
+            val check = SharedCheck(Dimensions(61.123f, 59.321f, 85.432f), Space.BOOT, boot = vehicle.boot)
+            assertEquals(check, SharedCheck.parse(check.query()))
+        }
+    }
+
+    @Test fun generatedSizesRemainReadableBy360AtFitBoundaries() {
+        val checks = listOf(
+            SharedCheck(Dimensions(85.090004f, 84.61375f, 999.999f), Space.DOOR, door = Door(85.09f, 200f)),
+            SharedCheck(Dimensions(85.09f, 85.09f, 85.09f), Space.DOOR, door = Door(85.09f, 200f)),
+            SharedCheck(Dimensions(85.091f, 85.091f, 85.091f), Space.DOOR, door = Door(85.09f, 200f)),
+        ) + BootPreset.entries.map { SharedCheck(Dimensions(54.356f, 54.356f, 54.356f), Space.BOOT, boot = it.boot) }
+        val sizeKeys = setOf("o", "door", "boot", "bootDown", "hall", "lift", "stairs")
+        for (check in checks) {
+            val fields = check.query().split('&').associate { it.substringBefore('=') to it.substringAfter('=') }
+            // Mirror the old numeric reader's limit rather than trusting the new parser.
+            fields.filterKeys { it in sizeKeys }.values.flatMap { it.split('x') }.forEach { size ->
+                assertTrue(size, size.length <= 7)
+                assertTrue(size, size.all { it.isDigit() || it == '.' })
+                assertTrue(size, size.substringAfter('.', "").length <= 3)
+                assertTrue(size, size.toFloat().isFinite())
+            }
+            val received = SharedCheck.parse(check.query())!!
+            if (check.space == Space.DOOR) {
+                assertEquals(checkDoor(check.dims, check.door!!).fits, checkDoor(received.dims, received.door!!).fits)
+            }
+        }
+        assertTrue(checks.first().query().startsWith("o=85.09x84.614x999.999"))
+        assertTrue(checkDoor(checks[1].dims, checks[1].door!!).fits)
+        assertFalse(checkDoor(checks[2].dims, checks[2].door!!).fits)
+    }
+
+    @Test fun oldRoundedLinksAndUnknownVehicleKeysStillOpenTheirOwnSizes() {
+        val old = "o=54.4x54.4x54.4&boot=128.5x54.4x170.4x128.5x54.4"
+        val legacy = SharedCheck.parse(old)!!
+        assertTrue(checkCarBoot(legacy.dims, legacy.boot!!).fits)
+        assertNull(legacy.bootPresetId)
+        assertEquals(legacy, SharedCheck.parse("$old&bootId=unknown"))
+        assertEquals(legacy, SharedCheck.parse("$old&bootId=f150"))
+        val sofa = SharedCheck.parse("o=221x94x83.8&p=sofa3&hall=91.4x91.4x243.8&u=in")!!
+        assertEquals("sofa3", sofa.dims.presetId)
+        assertEquals(221f, sofa.dims.widthCm)
     }
 
     @Test fun typedSizesKeepNoPresetName() {

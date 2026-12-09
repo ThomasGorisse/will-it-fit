@@ -6,6 +6,45 @@ import XCTest
 final class SharedCheckTest: XCTestCase {
   private let sofa = Preset.sofa3.dimensions
 
+  func testAndroid360And361URLsUseTheSameParameterParser() throws {
+    // Literal Android wire formats: legacy boot links and the optional folded-seat extension.
+    for query in [
+      "o=220x95x85&p=sofa3&door=80x204",
+      "o=160x40x50&boot=108x80x103x104x68",
+      "o=160x40x50&boot=108x80x103x104x68&bootDown=180",
+      "o=221x94x83.8&p=sofa3&hall=91.4x91.4x243.8&u=in",
+      "o=60x60x85&lift=80x200x100x125x210",
+      "o=60x60x85&lift=0x200x100x125x210",
+      "o=220x95x85&door=80",
+      "o=1x2x3&o=4x5x6&door=80x204",
+      "utm_source=share&o=60%78%36%30x85&door=80x204",
+      "o=60x60x85&stairs=80x200x18x25x0",
+    ] {
+      let expected = try XCTUnwrap(SharedCheck.parse(query))
+      for path in ["/willitfit/check", "/willitfit/check/"] {
+        for separator in ["#", "?"] {
+          let url = try XCTUnwrap(URL(string: "https://\(SharedCheck.host)\(path)\(separator)\(query)"))
+          XCTAssertEqual(SharedCheck.parse(url: url), expected, url.absoluteString)
+        }
+      }
+    }
+  }
+
+  func testAndroidURLsRejectInvalidObjectsAndUnrelatedOrigins() throws {
+    for query in ["", "utm_source=share", "o=220x95", "o=0x95x85", "o=220x95x9999",
+                  "o=-1x2x3", "o=1e3x2x3", "o=NaNx2x3", "o=" + String(repeating: "1", count: 600)] {
+      XCTAssertNil(SharedCheck.parse(url: try XCTUnwrap(URL(string: SharedCheck.linkBase + "#" + query))))
+    }
+    for base in ["http://thomasgorisse.github.io/willitfit/check/",
+                 "https://evil.example/willitfit/check/", "https://thomasgorisse.github.io/other/",
+                 "https://user@thomasgorisse.github.io/willitfit/check/",
+                 "https://thomasgorisse.github.io:444/willitfit/check/"] {
+      XCTAssertNil(SharedCheck.parse(url: try XCTUnwrap(URL(string: base + "#o=1x2x3"))))
+    }
+    // Android prefers the fragment over the query, even when the fragment is invalid.
+    XCTAssertNil(SharedCheck.parse(url: try XCTUnwrap(URL(string: SharedCheck.linkBase + "?o=1x2x3#o=bad"))))
+  }
+
   // Kotlin: bootFoldedLengthRoundTripsWithoutChangingOldLinks
   func testBootFoldedLengthRoundTripsWithoutChangingOldLinks() {
     let check = SharedCheck(dims: D(160, 40, 50), space: .boot, boot: BootPreset.estate.boot)

@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -60,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.google.ar.core.Anchor
 import com.google.ar.core.Frame
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
@@ -79,7 +81,8 @@ import com.gorisse.thomas.willitfit.fit.toSize
 import io.github.sceneview.DimensionMarks
 import io.github.sceneview.DimensionTagClearance
 import com.gorisse.thomas.willitfit.scene.Furniture
-import com.gorisse.thomas.willitfit.scene.rememberFurnitureLook
+import com.gorisse.thomas.willitfit.scene.rememberFurnitureMaterialPool
+import com.gorisse.thomas.willitfit.scene.UpdateFurnitureLook
 import io.github.sceneview.ar.ARHapticFeedback
 import io.github.sceneview.ar.AutoPlacementNode
 import io.github.sceneview.ar.ARCoreAvailability
@@ -123,6 +126,9 @@ fun ArScreen(
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
+    // Reuse loader-owned materials after disposal, while overlapping placements retain their
+    // own opacity. The loader releases every pooled instance when this screen leaves.
+    val furnitureMaterials = rememberFurnitureMaterialPool(materialLoader, FurnitureFabric)
     // Furniture never changes size in AR: pinch, double-tap and scaleTo are off.
     // The size is the answer here: the marks stay on whenever the object stands (#5209).
     val state = remember { AutoPlacementState().apply { allowsScaling = false; alwaysShowsDimensions = true } }
@@ -176,8 +182,10 @@ fun ArScreen(
     // The object landed on a bed or a table with no lower floor tracked yet (FloorRest, #83): a
     // card asks to point at the floor, until the user keeps it there or a floor shows up.
     var raised by remember { mutableStateOf(false) }
-    var keptRaised by remember { mutableStateOf(false) }
-    LaunchedEffect(state.placementsCreated) { keptRaised = false }
+    var keptSurfaceY by remember(state.placementsCreated) { mutableStateOf<Float?>(null) }
+    var visibleBaseY by remember(state.placementsCreated) { mutableStateOf<Float?>(null) }
+    var visibleAnchor by remember(state.placementsCreated) { mutableStateOf<Anchor?>(null) }
+    var keptAnchor by remember(state.placementsCreated) { mutableStateOf<Anchor?>(null) }
     // Seen on a 65" TV: the object slid off the side of the picture and nothing said how to get
     // it back. Out of the frame's middle for a moment, a Recenter button brings it in front.
     var outOfView by remember { mutableStateOf(false) }
@@ -191,6 +199,10 @@ fun ArScreen(
         // lands on the floor (or plane) the camera is looking at, at the same real size.
         showRecenter = false
         outOfView = false
+        keptSurfaceY = null
+        keptAnchor = null
+        visibleBaseY = null
+        visibleAnchor = null
         state.resetPlacement(SystemClock.uptimeMillis())
     }
     val scheme = MaterialTheme.colorScheme
@@ -236,6 +248,10 @@ fun ArScreen(
                 onTrackingFailureChanged = { trackingFailure = it },
                 onCameraPermissionStateChanged = { cameraDenied = it != null },
             ) { placement ->
+                val furnitureLook = remember(placement, furnitureMaterials) { furnitureMaterials.acquire() }
+                DisposableEffect(placement, furnitureMaterials) {
+                    onDispose { furnitureMaterials.release(furnitureLook) }
+                }
                 // SceneView draws the contact shadow and the footprint ring for a sized node.
                 AutoPlacementNode(placement, state, size = dims.toSize()) { opacity ->
                     // Every object stands on the floor (#83): set down on a bed or a table above
@@ -244,10 +260,16 @@ fun ArScreen(
                     // committed drag, and the floor and camera heights are states of their own.
                     @Suppress("UNUSED_VARIABLE") val phase = state.phase
                     val placedY = placement.pose.ty()
-                    val drop = FloorRest.drop(state.floorHeight, placedY)
+                    val keptY = FloorRest.keptHeight(
+                        keptSurfaceY, moved = keptAnchor !== placement.anchor,
+                    )
+                    val drop = FloorRest.drop(state.floorHeight, placedY, keptY)
                     val onBed = FloorRest.looksRaised(state.floorHeight, state.cameraHeight, placedY)
                     SideEffect {
+                        keptSurfaceY = keptY
+                        visibleAnchor = placement.anchor
                         raised = onBed
+                        visibleBaseY = placedY + drop
                         // SceneView's ring and shadow stay at the anchor, on the bed: once the
                         // object is down, it draws its own shadow on the floor and no ring.
                         state.showsSelectionRing = drop == 0f
@@ -261,6 +283,11 @@ fun ArScreen(
                     val box by rememberUpdatedState(dims)
                     Node(apply = {
                         onFrame = {
+                            // Both committed drags and accessibility moves replace the anchor; neither
+                            // increments placementsCreated. A rotation keeps the same anchor.
+                            keptSurfaceY = FloorRest.keptHeight(
+                                keptSurfaceY, moved = keptAnchor !== placement.anchor,
+                            )
                             val gap = gapToBox(getLocalPosition(camera.position()), box)
                             if (!near && gap < NEAR_HIDE_M) near = true
                             else if (near && gap > NEAR_SHOW_M) near = false
@@ -272,12 +299,12 @@ fun ArScreen(
                         }
                     })
                     val presence by animateFloatAsState(if (near) 0f else 1f, tween(150), label = "near")
-                    val look = rememberFurnitureLook(
-                        FurnitureFabric, opacity = opacity * presence, transparent = true, selectable = true,
+                    UpdateFurnitureLook(
+                        furnitureLook, FurnitureFabric, opacity = opacity * presence, transparent = true,
                     )
                     // The marks wait for the object, should it still be loading.
                     var objectShown by remember { mutableStateOf(false) }
-                    Furniture(dims, look, contactShadow = drop != 0f, onShown = { objectShown = true })
+                    Furniture(dims, furnitureLook, contactShadow = drop != 0f, onShown = { objectShown = true })
                     if (objectShown && state.guide.dimensions) DimensionMarks(
                         size = dims.toSize(),
                         format = { formatLength(it * 100f, unit) },
@@ -331,7 +358,7 @@ fun ArScreen(
                     PlacementPhase.NO_SURFACE -> ArCard.NO_FLOOR
                     PlacementPhase.RECOVERY_FAILED -> ArCard.LOST
                     PlacementPhase.CAMERA_ERROR -> ArCard.CAMERA
-                    else -> if (raised && placed && !keptRaised) ArCard.RAISED else null
+                    else -> if (raised && placed && keptSurfaceY == null) ArCard.RAISED else null
                 }
                 // A failed photo speaks only when the scene has nothing more urgent to say.
                 val failure = photoFailure.takeIf { card == null && !arCoreCard }
@@ -360,9 +387,9 @@ fun ArScreen(
                     StatusCard(
                         card = shownCard,
                         onKeepLooking = { state.keepScanning(SystemClock.uptimeMillis()) },
-                        onPlaceAgain = { state.resetPlacement(SystemClock.uptimeMillis()) },
+                        onPlaceAgain = recenter,
                         onBack = onBack,
-                        onKeepHere = { keptRaised = true },
+                        onKeepHere = { keptAnchor = visibleAnchor; keptSurfaceY = visibleBaseY },
                     )
                 }
                 AnimatedVisibility(

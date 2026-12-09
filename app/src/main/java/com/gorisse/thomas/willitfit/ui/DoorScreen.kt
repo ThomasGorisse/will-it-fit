@@ -69,6 +69,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -137,6 +138,7 @@ import com.gorisse.thomas.willitfit.data.PremiumFeature
 import com.gorisse.thomas.willitfit.data.PremiumState
 import com.gorisse.thomas.willitfit.data.canUse
 import com.gorisse.thomas.willitfit.scene.RoomPalette
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -310,17 +312,21 @@ fun DoorScreen(
     )
     val signature = stringResource(R.string.photo_signature)
     // The link opens the same check for whoever receives it, in the app or on its page.
-    val checkLink = {
-        when (space) {
-            1 -> SharedCheck(dims, Space.BOOT, boot = boot, unit = unit)
-            4 -> SharedCheck(dims, Space.STAIRS, stairs = stairs, unit = unit)
-            3 -> SharedCheck(dims, Space.LIFT, lift = lift, unit = unit)
-            2 -> SharedCheck(dims, Space.HALL, hall = hall, unit = unit)
-            else -> SharedCheck(dims, Space.DOOR, door = door, unit = unit)
-        }.link()
+    val shareSpace = space
+    val shareCheck = when (shareSpace) {
+        1 -> SharedCheck(dims, Space.BOOT, boot = boot, unit = unit)
+        4 -> SharedCheck(dims, Space.STAIRS, stairs = stairs, unit = unit)
+        3 -> SharedCheck(dims, Space.LIFT, lift = lift, unit = unit)
+        2 -> SharedCheck(dims, Space.HALL, hall = hall, unit = unit)
+        else -> SharedCheck(dims, Space.DOOR, door = door, unit = unit)
     }
+    val currentShareCheck by rememberUpdatedState(shareCheck)
+    val currentFieldsValid by rememberUpdatedState(fieldsValid)
+    // The picture must still show the check whose answer and link were frozen at the click.
+    // takePhoto rethrows cancellation and releases its busy state in finally.
+    LaunchedEffect(shareCheck, fieldsValid) { shot?.cancel() }
     val chooser = stringResource(if (carBoot) R.string.boot_share_chooser else R.string.share_chooser)
-    val selectedBootPreset = BootPreset.entries.firstOrNull { it.boot == boot }
+    val selectedBootPreset = BootPreset.byId(shareCheck.bootPresetId)
     val bootProvenance = stringResource(selectedBootPreset.provenanceLabel())
     val cardText = bootShareText(
         stringResource(selectedBootPreset?.label() ?: R.string.boot_share_custom), bootVerdict, unit,
@@ -372,7 +378,25 @@ fun DoorScreen(
             val activity = context as? Activity ?: return@share
             if (shot?.isActive == true) return@share // one picture at a time, saving included
             photoFailure = null
+            val clickedCheck = shareCheck
+            val clickedSheetPx = sheetPx
+            val link = clickedCheck.link()
+            // Read mutable fields again at suspension boundaries, even before recomposition.
+            fun requireSameCheck() {
+                // Space editors are mutable state and may change before recomposition updates
+                // currentShareCheck. Freeze neither their live fields nor the selected space.
+                val live = when (space) {
+                    1 -> currentShareCheck.copy(space = Space.BOOT, boot = boot)
+                    2 -> currentShareCheck.copy(space = Space.HALL, hall = hall)
+                    3 -> currentShareCheck.copy(space = Space.LIFT, lift = lift)
+                    4 -> currentShareCheck.copy(space = Space.STAIRS, stairs = stairs)
+                    else -> currentShareCheck.copy(space = Space.DOOR)
+                }
+                val unchanged = isShareCurrent(clickedCheck, currentShareCheck, live, currentFieldsValid)
+                if (!unchanged) throw CancellationException("The shared check changed")
+            }
             shot = scope.launch {
+                requireSameCheck()
                 val result = if (carBoot) takePhoto(
                     setBusy = {},
                     capture = { PhotoResult.Success(Unit) },
@@ -386,7 +410,7 @@ fun DoorScreen(
                         if (hallway) PhotoResult.Success(
                             // Drawn, not read back from the screen: the plan is not a 3D scene.
                             hallPicture(
-                                dims, hall, hallVerdict, hallLabels, planObject,
+                                clickedCheck.dims, clickedCheck.hall!!, hallVerdict, hallLabels, planObject,
                                 if (dark) RoomPalette.FitNight else RoomPalette.FitDay, measurer, density,
                                 // Drawn to the card's picture frame, so nothing of the plan is cut.
                                 width = CARD_WIDTH, height = CARD_SCENE_HEIGHT,
@@ -394,6 +418,7 @@ fun DoorScreen(
                         ) else {
                             // Hold the object on the answer and let the scene draw it before reading it back.
                             delay(250)
+                            requireSameCheck()
                             captureScene(activity)
                         }
                     },
@@ -404,7 +429,7 @@ fun DoorScreen(
                         // The card: the answer, then the margin in large (with how it is carried
                         // through a door; the picture shows how it lies elsewhere), then the sizes.
                         savePhoto(
-                            context, bitmap, answer, if (elevator) margin + liftMargin else if (space != 0) marginCore else margin, listOf(objectLine, doorLine),
+                            context, bitmap, answer, if (elevator) margin + liftMargin else if (clickedCheck.space != Space.DOOR) marginCore else margin, listOf(objectLine, doorLine),
                             signature, color,
                             // Neither yes nor no: no mark, the headline says what to check.
                             verdict = when {
@@ -417,15 +442,16 @@ fun DoorScreen(
                             background = if (carBoot) bootBackground else null,
                             // The scene shows above the sheet: the rest is behind it. The hallway
                             // plan is drawn for the card, whole.
-                            crop = if (hallway) null else Rect(0, 0, bitmap.width, (bitmap.height - sheetPx + with(density) { 28.dp.roundToPx() }).coerceIn(bitmap.height / 3, bitmap.height)),
+                            crop = if (hallway) null else Rect(0, 0, bitmap.width, (bitmap.height - clickedSheetPx + with(density) { 28.dp.roundToPx() }).coerceIn(bitmap.height / 3, bitmap.height)),
                         )
                     },
                 )
+                requireSameCheck()
                 when (result) {
                     is PhotoResult.Success -> sharePhoto(
                         context, result.value, chooser,
-                        if (carBoot) "${cardText.caption}\n$objectLine · $doorLine\n$bootProvenance\n$cardCaveat\n${checkLink()}"
-                        else "$answer · $margin$liftMargin\n$objectLine · $doorLine\n${checkLink()}",
+                        if (carBoot) "${cardText.caption}\n$objectLine · $doorLine\n$bootProvenance\n$cardCaveat\n$link"
+                        else "$answer · $margin$liftMargin\n$objectLine · $doorLine\n$link",
                     )
                     is PhotoResult.Failure -> photoFailure = result.reason
                 }

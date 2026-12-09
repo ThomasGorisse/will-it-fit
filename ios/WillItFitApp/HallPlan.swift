@@ -21,7 +21,7 @@ struct HallPlan: View {
       let objectFill = verdict.fits ? Ink.adaptiveResolved(0x55585F, 0x8E929A, dark) : Ink.adaptiveResolved(0xB91C1C, 0xF87171, dark)
       context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(wallFill))
       let a = CGFloat(hall.widthCm), b = CGFloat(hall.turnWidthCm)
-      let across = CGFloat(object.side(verdict.carry.across)), along = CGFloat(object.side(verdict.carry.along))
+      let along = CGFloat(object.side(verdict.carry.along))
       // Legs long enough to show the object before and after the corner; the second leg runs on
       // to the right edge, so the plan fills the frame.
       let leg = max(a, b) + along * 0.9
@@ -52,19 +52,16 @@ struct HallPlan: View {
       route.addQuadCurve(to: pt(a / 2 + b / 2, b / 2), control: pt(a / 2, b / 2))
       route.addLine(to: pt(legX - 12, b / 2))
       context.stroke(route, with: .color(ink.opacity(0.45)), style: StrokeStyle(lineWidth: 2, dash: [7, 6]))
-      // The object at the turn, at the core's angle.
-      // Turned by the core's angle from the first leg toward the second, its inner long edge
-      // against the inner corner: what is left toward the outer walls is the margin.
-      let theta = Angle.degrees(Double(verdict.angleDeg))
-      let t = CGFloat(theta.radians)
-      let inward = CGPoint(x: cos(t), y: sin(t))
-      let center = pt(a - inward.x * (across / 2 + 1), b - inward.y * (across / 2 + 1))
-      let place = CGAffineTransform(rotationAngle: CGFloat(theta.radians))
-        .concatenating(CGAffineTransform(translationX: center.x, y: center.y))
-      let rect = CGRect(x: -across * scale / 2, y: -along * scale / 2, width: across * scale, height: along * scale)
-      let footprint = Path(roundedRect: rect, cornerRadius: 4).applying(place)
+      // Draw the same four corners as the solver-derived Android plan.
+      let corners = hallFootprint(object, hall, verdict).map { pt(CGFloat($0.x), CGFloat($0.y)) }
+      var footprint = Path()
+      footprint.addLines(corners); footprint.closeSubpath()
+      let center = CGPoint(x: (corners[0].x + corners[2].x) / 2, y: (corners[0].y + corners[2].y) / 2)
       context.fill(footprint, with: .color(objectFill.opacity(0.94)))
-      context.stroke(Path(roundedRect: rect.insetBy(dx: 4, dy: 4), cornerRadius: 2).applying(place),
+      let footprintInset = CGAffineTransform(translationX: -center.x, y: -center.y)
+        .concatenating(CGAffineTransform(scaleX: 0.9, y: 0.9))
+        .concatenating(CGAffineTransform(translationX: center.x, y: center.y))
+      context.stroke(footprint.applying(footprintInset),
         with: .color(wallFill.opacity(0.35)), lineWidth: 1)
       context.stroke(footprint, with: .color(wallFill), lineWidth: 1.5)
       // The object's name along its long side, so the shape is never anonymous.
@@ -72,7 +69,8 @@ struct HallPlan: View {
         var label = context
         label.translateBy(x: center.x, y: center.y)
         // Along the long side, but never upside down: kept within ±90°.
-        var turn = Double(verdict.angleDeg) + (along >= across ? 90 : 0)
+        var turn = atan2(Double(corners[1].y - corners[0].y), Double(corners[1].x - corners[0].x)) * 180 / .pi
+        if object.side(verdict.carry.across) > object.side(verdict.carry.along) { turn += 90 }
         while turn > 90 { turn -= 180 }
         while turn <= -90 { turn += 180 }
         label.rotate(by: .degrees(turn))

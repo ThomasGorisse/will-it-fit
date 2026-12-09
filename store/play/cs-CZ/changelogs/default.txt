@@ -1,2 +1,2 @@
-Den stěhování má datum: vyberte ho v Můj domov a večer předem dostanete jedno připomenutí s tím, co neprojde.
-Ve 3D dvojitým klepnutím přiblížíte, dalším se vrátíte zpět. Při změně rozměru si pohled zachová váš úhel.
+Každá obrazovka dává stejnou odpověď: My home a inzeráty říkají, kdy kufr vyžaduje sklopená zadní sedadla, a vstup do výtahu ke kontrole se už nezobrazuje jako zablokovaný.
+Měření AR čeká na stabilní sledování, sdílená kontrola zachová vaše opravy a rozměry jako 1.200 × 600 × 750 mm se čtou správně.

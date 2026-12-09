@@ -48,7 +48,9 @@ jobs:
           # still run in local Xcode, where they pass (136/136 on 29/11).
           xcodebuild test -scheme WillItFit -destination "id=$UDID" \
             -skip-testing:WillItFitTests/PassStoreTests \
-            CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" | tail -n 120
+            CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/test.log" 2>&1 \
+            || { grep -E ": error: |error: -\[" "$RUNNER_TEMP/test.log" | head -40; tail -n 120 "$RUNNER_TEMP/test.log"; exit 1; }
+          tail -n 120 "$RUNNER_TEMP/test.log"
       - name: Captures, light and dark
         run: |
           APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/WillItFit.app"

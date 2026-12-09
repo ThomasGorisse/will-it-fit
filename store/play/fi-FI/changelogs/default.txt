@@ -1,2 +1,2 @@
-Muuttopäivällä on päivämäärä: valitse se Oma koti -osiossa ja saat edellisenä iltana yhden muistutuksen tavaroista, jotka eivät mahdu kulkemaan.
-3D-näkymässä kaksoisnapautus näyttää läheltä, toinen palauttaa takaisin. Katselukulma säilyy, kun muutat mittaa.
+Jokainen näkymä antaa saman vastauksen: My home ja ilmoitukset kertovat, milloin tavaratila vaatii takaistuimen kaatamista, eikä tarkistettavaa hissin oviaukkoa enää näytetä estettynä.
+AR-mittaus odottaa vakaata seurantaa, jaettu tarkistus säilyttää korjauksesi ja mitat kuten 1.200 × 600 × 750 mm luetaan oikein.

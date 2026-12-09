@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <!-- Enable only after the website serves an AASA file for the signing team + bundle ID.
+       Both /.well-known/apple-app-site-association and /apple-app-site-association
+       returned HTTP 404 on 2026-12-09. AppState accepts Android check fragments when
+       delivered; enabling this entitlement alone cannot make HTTPS links open the app.
   <key>com.apple.developer.associated-domains</key>
   <array><string>applinks:thomasgorisse.github.io</string></array>
   -->

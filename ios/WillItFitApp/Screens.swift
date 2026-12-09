@@ -168,19 +168,23 @@ struct CheckView: View {
     .navigationTitle(state.check.space.label).navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
-        Button { Task { await makeCard() } } label: { Image(systemName: "square.and.arrow.up") }
+        Button {
+          let check = state.check, appearance = scheme
+          sharing = true
+          Task { await makeCard(check: check, scheme: appearance) }
+        } label: { Image(systemName: "square.and.arrow.up") }
           .accessibilityLabel("Share the answer").disabled(sharing || state.check.answer() == nil)
           .accessibilityIdentifier("shareAnswer")
       }
     }
     .sheet(item: $share) { item in
-      ActivitySheet(items: [item.image] + (state.check.sellerURL.map { [$0 as Any] } ?? []))
+      ActivitySheet(items: [item.image] + (item.url.map { [$0 as Any] } ?? []))
     }
     #if DEBUG
     .task {
       guard Demo.card else { return }
       try? await Task.sleep(nanoseconds: 3_000_000_000)
-      guard let image = await cardImage(), let data = image.pngData() else { return }
+      guard let image = await cardImage(check: state.check, scheme: scheme), let data = image.pngData() else { return }
       let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("card.png")
       try? data.write(to: url)
     }
@@ -215,9 +219,9 @@ struct CheckView: View {
         NavigationLink(value: Route.place) {
           Label("See it in your room with AR", systemImage: "arkit").font(.headline)
         }.buttonStyle(SecondaryAction()).accessibilityIdentifier("placeAR").disabled(state.check.object == nil)
-        if state.check.space == .door || state.check.space == .hall {
+        if MeasureField.offersMeasurement(state.check.space) {
           NavigationLink(value: Route.measure) {
-            Label(state.check.space == .door ? String(localized: "Measure the door with AR") : String(localized: "Measure the hallway with AR"), systemImage: "ruler")
+            Label(measureLabel, systemImage: "ruler")
               .font(.headline)
           }.buttonStyle(SecondaryAction()).accessibilityIdentifier("measureAR")
         }
@@ -247,29 +251,40 @@ struct CheckView: View {
     }
   }
 
-  private func makeCard() async {
-    sharing = true
-    defer { sharing = false }
-    if let image = await cardImage() { share = ShareImage(image: image) }
+  private var measureLabel: String {
+    switch state.check.space {
+    case .door: return String(localized: "Measure the door with AR")
+    case .lift: return String(localized: "Measure the lift with AR")
+    case .hall, .boot: return String(localized: "Measure the hallway with AR")
+    }
   }
 
-  private func cardImage() async -> UIImage? {
-    guard let answer = state.check.answer(), let object = state.check.object else { return nil }
+  private func makeCard(check: CheckViewModel, scheme: ColorScheme) async {
+    defer { sharing = false }
+    if let image = await cardImage(check: check, scheme: scheme) {
+      share = ShareImage(image: image, url: check.sellerURL)
+    }
+  }
+
+  private func cardImage(check: CheckViewModel, scheme: ColorScheme) async -> UIImage? {
+    guard let answer = check.answer(), let object = check.object else { return nil }
     let dark = scheme == .dark
     var picture: UIImage?
     if let hall = answer.hall {
-      let plan = HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name)
+      let plan = HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: check.unit, name: check.name)
         .padding(40).frame(width: 1080, height: 1330).background(Ink.adaptiveResolved(0xF4F3EF, 0x1F2023, dark))
         .environment(\.colorScheme, scheme)
       let r = ImageRenderer(content: plan); r.scale = 1
       picture = r.uiImage
-    } else {
-      picture = await stage.snapshot()
+    } else if let content = answer.stage {
+      guard let image = await stage.snapshot(for: content, dark: dark),
+        state.check.answer()?.stage == content else { return nil }
+      picture = image
     }
-    let card = ShareCard(picture: picture, answer: answer, objectName: state.check.name,
-      objectSizes: formatDimensions(object, state.check.unit)
-        + (state.check.space == .boot ? " · \(state.check.car.title)" : ""),
-      space: state.check.space.label, dark: dark)
+    let card = ShareCard(picture: picture, answer: answer, objectName: check.name,
+      objectSizes: formatDimensions(object, check.unit)
+        + (check.space == .boot ? " · \(check.carLabel)" : ""),
+      space: check.space.label, dark: dark)
     return ShareCard.render(card)
   }
 }
@@ -309,21 +324,22 @@ struct CarPicker: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       Menu {
-        Picker("Car", selection: Binding(get: { state.check.car }, set: { state.check.car = $0 })) {
+        Picker("Car", selection: Binding<BootPreset?>(
+          get: { state.check.importedBoot == nil ? state.check.car : nil },
+          set: { if let car = $0 { state.check.car = car } })) {
+          if state.check.importedBoot != nil { Text("Car boot").tag(BootPreset?.none) }
           ForEach(BootPreset.vehicles, id: \.self) { Text($0.title).multilineTextAlignment(.leading)
-              .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).tag($0) }
+              .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).tag(Optional($0)) }
         }
       } label: {
         HStack(spacing: 6) {
-          Text(state.check.car.title).font(.headline).multilineTextAlignment(.leading)
+          Text(state.check.carLabel).font(.headline).multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
           Image(systemName: "chevron.down").font(.footnote.weight(.bold))
         }
       }.accessibilityIdentifier("carPicker")
-      if state.check.car.generic {
-        Text("Estimated planning values. Measure your own car to confirm.").font(.footnote).foregroundStyle(Ink.muted)
-      }
-      let b = state.check.car.boot
+      if state.check.importedBoot == nil { estimate }
+      let b = state.check.boot
       let u = state.check.unit
       Text("Opening \(formatLength(b.openingWidthCm, u)) × \(formatLength(b.openingHeightCm, u))")
         .monospacedDigit()
@@ -331,14 +347,28 @@ struct CarPicker: View {
            + (b.seatsDownLengthCm.map { String(localized: " · \(formatLength($0, u)) seats down") } ?? ""))
         .monospacedDigit().foregroundStyle(Ink.muted)
       // The source, read as text and aligned like the rest; the link stays short.
-      Text(state.check.car.provenance).font(.footnote).foregroundStyle(Ink.muted)
-        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-      if let source = state.check.car.sourceUrl, let url = URL(string: source) {
-        Link(destination: url) { TextAction(title: "Where these sizes come from", external: true) }.font(.footnote.weight(.semibold))
+      if state.check.importedBoot == nil {
+        Text(state.check.car.provenance).font(.footnote).foregroundStyle(Ink.muted)
+          .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        if let source = state.check.car.sourceUrl, let url = URL(string: source) {
+          Link(destination: url) { TextAction(title: "Where these sizes come from", external: true) }.font(.footnote.weight(.semibold))
+        }
       }
       UnitPicker()
     }
   }
+
+  private var estimate: some View {
+    Group {
+      if state.check.car.generic {
+        Text("Estimated planning values. Measure your own car to confirm.").font(.footnote).foregroundStyle(Ink.muted)
+      }
+    }
+  }
+}
+
+extension CheckViewModel {
+  var carLabel: String { importedBoot == nil ? car.title : String(localized: "Car boot") }
 }
 
 struct PassView: View {
