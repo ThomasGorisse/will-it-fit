@@ -29,7 +29,8 @@ class FirstLaunchTest {
         }
         fun node(id: Int) = compose.onNodeWithText(context.getString(id))
         fun awaitText(text: String, present: Boolean = true): SemanticsNodeInteraction {
-            compose.waitUntil(10_000) {
+            // Wall-clock budget: the software-GPU CI emulator can take over 10 s to bring the app back.
+            compose.waitUntil(30_000) {
                 compose.mainClock.advanceTimeByFrame()
                 compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() == present
             }
