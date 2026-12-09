@@ -74,6 +74,8 @@ a claim of bit-identical JVM/Darwin behavior for every possible string/Float.
 
 ## Coverage
 
+The per-file rows count the cases from the original parity suite and the stairs port.
+
 | Kotlin test file | Kotlin @Test cases | Swift XCTest cases |
 | --- | ---: | ---: |
 | DimensionsTest | 15 | 15 |
@@ -89,9 +91,14 @@ a claim of bit-identical JVM/Darwin behavior for every possible string/Float.
 | SizeTextTest | 9 | 9 |
 | TapeTest | 9 | 9 |
 | BootShareTextTest | 6 | 6 |
-| **Ported total** | **113** | **113** |
+| StairsCheckTest | 6 | 6 |
+| PrefsStairsTest | 6 | 6 |
+| **Ported total for these suites** | **125** | **125** |
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 3 |
-| **Swift total** | — | **116** |
+| Other core test cases | — | 61 |
+| **Swift core total** | — | **189** |
+| App model tests | — | 39 |
+| **Swift package total** | — | **228** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
@@ -123,3 +130,11 @@ Debug capture routes: `-demo myhome-empty`, `-demo myhome`, and
 `-demo myhome -demoShare 1`. They use a separate defaults suite, preserving the
 person's saved list. Generated captures belong in `ios/build/my-home-captures/`
 and are ignored by Git.
+
+## Stairs (iOS core)
+
+`checkStairs` now checks straight flights and quarter-turn landings in the Swift
+core. It accounts for pitch when checking headroom and reuses the hallway turn
+for a level carry on the landing. Invalid edits leave the last saved flight
+intact. Restoring an older record repairs each invalid dimension individually,
+so a bad step rise preserves a usable measured width. Stairs have no iOS UI yet.
