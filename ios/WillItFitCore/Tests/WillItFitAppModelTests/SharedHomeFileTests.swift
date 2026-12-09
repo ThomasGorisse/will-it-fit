@@ -28,15 +28,27 @@ final class SharedHomeFileTests: XCTestCase {
 
   func testUpgradePreservesEarlyShareAndFullLegacyList() throws {
     let file = try file(), dims = Preset.washer.dimensions
-    try file.update { $0.things = [Thing(name: "Box", dims: dims)] }
     let legacy = (1...MyThings.max).map { Thing(name: "Object \($0)", dims: dims) }
+    let box = Thing(name: "Box", dims: dims)
+    let collision = Thing(name: legacy[0].name, dims: Preset.sofa3.dimensions)
+    try file.update { $0.things = [box, legacy[1], collision] }
     try file.update { $0.publish(.typical(), legacy: legacy) }
-    XCTAssertEqual(try file.read().things, legacy)
-    try file.update { $0.things.removeFirst() }
-    XCTAssertEqual(try file.read().things.last?.name, "Box")
-    try file.update { $0.publish(.typical(), legacy: legacy) }
-    XCTAssertEqual(try file.read().things.count, MyThings.max)
-    XCTAssertFalse(try file.read().things.contains(legacy[0]))
+    let expected = legacy + [box, Thing(name: "Object 1 (2)", dims: collision.dims)]
+    XCTAssertEqual(try file.read().things, expected)
+    try file.update { contents in
+      contents.publish(.typical(), legacy: legacy)
+      XCTAssertNil(MyThings.keep(contents.things, name: "Another", dims: dims))
+    }
+    XCTAssertEqual(try file.read().things, expected)
+  }
+
+  func testPreviouslyQueuedKeepsAreVisibleAsSoonAsTheFileIsRead() throws {
+    let dims = Preset.washer.dimensions
+    let full = (1...MyThings.max).map { Thing(name: "Object \($0)", dims: dims) }
+    let queued = [Thing(name: "Box", dims: dims)]
+    let data = try PropertyListEncoder().encode(["things": full, "earlyKeeps": queued])
+    let contents = try PropertyListDecoder().decode(SharedHomeFile.Contents.self, from: data)
+    XCTAssertEqual(contents.things, full + queued)
   }
 
   func testConcurrentKeepsRespectNamesAndCapacity() throws {

@@ -43,36 +43,37 @@ public struct SharedHomeFile: Sendable {
     public private(set) var hasMigratedThings = false
     public private(set) var home: ListingHome?
     public var things: [Thing] = []
-    // Shares can arrive before an upgraded app first opens its pre-extension list.
-    fileprivate var earlyKeeps: [Thing] = []
-
-    private enum CodingKeys: CodingKey { case formatVersion, hasMigratedThings, things, earlyKeeps, home }
+    private enum CodingKeys: CodingKey { case formatVersion, hasMigratedThings, things, home }
+    private enum LegacyKeys: CodingKey { case earlyKeeps }
     fileprivate init() {}
 
     public init(from decoder: Decoder) throws {
       let fields = try decoder.container(keyedBy: CodingKeys.self)
       things = try fields.decode([Thing].self, forKey: .things)
-      earlyKeeps = try fields.decodeIfPresent([Thing].self, forKey: .earlyKeeps) ?? []
       // The unversioned file first acquired a home key when the host migrated its list.
       hasMigratedThings = try fields.decodeIfPresent(Bool.self, forKey: .hasMigratedThings) ?? fields.contains(.home)
       if !fields.contains(.formatVersion) || (try? fields.decode(Int.self, forKey: .formatVersion)) == formatVersion {
         home = try? fields.decode(ListingHome.self, forKey: .home)
       }
+      let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+      if let queued = try legacy.decodeIfPresent([Thing].self, forKey: .earlyKeeps) { mergeKeeps(queued) }
     }
 
     public mutating func publish(_ snapshot: ListingHome, legacy: [Thing]) {
       if !hasMigratedThings, !legacy.isEmpty {
-        earlyKeeps = things
+        let keptBeforeMigration = things
         things = legacy
+        mergeKeeps(keptBeforeMigration)
       }
       hasMigratedThings = true
       home = snapshot
     }
 
-    fileprivate mutating func restoreEarlyKeeps() {
-      while let next = earlyKeeps.first, let kept = MyThings.keep(things, name: next.name, dims: next.dims) {
-        things = kept
-        earlyKeeps.removeFirst()
+    // Both lists are already saved. Capacity only limits the next new Keep.
+    private mutating func mergeKeeps(_ kept: [Thing]) {
+      for thing in kept where !MyThings.contains(things, name: thing.name, dims: thing.dims) {
+        let name = MyThings.suggestedName(things, name: thing.name)
+        things.append(Thing(name: name, dims: thing.dims))
       }
     }
   }
@@ -93,7 +94,6 @@ public struct SharedHomeFile: Sendable {
     let saved = try read()
     var contents = saved
     change(&contents)
-    contents.restoreEarlyKeeps()
     if contents != saved { try PropertyListEncoder().encode(contents).write(to: file, options: .atomic) }
     return contents
   }

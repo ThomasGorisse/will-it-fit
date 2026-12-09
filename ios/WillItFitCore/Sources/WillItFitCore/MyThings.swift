@@ -55,7 +55,7 @@ public enum MyThings {
     let base = cleanName(name)
     guard !base.isEmpty else { return "" }
     if canName(things, base) { return base }
-    for n in 2...(max + 1) {
+    for n in 2...(things.count + 1) {
       let tag = " (\(n))"
       let candidate = String(base.prefix(maxName - tag.count)).trimmingCharacters(in: .whitespaces) + tag
       if canName(things, candidate) { return candidate }

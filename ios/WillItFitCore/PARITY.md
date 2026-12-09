@@ -149,8 +149,8 @@ and are ignored by Git.
 The extension and containing app share a local App Group file. The app publishes
 its measured home and display unit. Before the updated app's first launch, the
 extension uses the typical home. The app imports the previous private My things
-list on first launch and preserves earlier extension keeps. If the imported list
-is full, an early keep takes the next available slot. Both processes check the
+list on first launch and shows earlier extension keeps immediately, even when the
+merge takes the list over 30 objects. The limit applies to the next Keep. Both processes check the
 latest list inside the same file lock before writing an atomic replacement.
 
 The app and extension compile one catalogue for en, fr, de, es, it and pt-BR.
