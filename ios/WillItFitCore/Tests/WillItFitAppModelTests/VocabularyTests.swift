@@ -22,22 +22,21 @@ final class VocabularyTests: XCTestCase {
     return try XCTUnwrap((translation?["stringUnit"] as? [String: Any])?["value"] as? String, "\(language)/\(key)")
   }
 
-  func testCanonicalNamesAndFourPassageHomeCopyInEveryLanguage() throws {
-    // iOS checks four spaces (no stairs yet): the home copy names exactly those four.
-    let keys = ["Door", "Hallway", "Lift", "Car boot"]
+  func testCanonicalNamesAndFivePassageHomeCopyInEveryLanguage() throws {
+    let keys = ["Door", "Hallway", "Stairs", "Lift", "Car boot"]
     let names = [
       "en": keys,
-      "fr": ["Porte", "Couloir", "Ascenseur", "Coffre"],
-      "de": ["Tür", "Flur", "Aufzug", "Kofferraum"],
-      "es": ["Puerta", "Pasillo", "Ascensor", "Maletero"],
-      "it": ["Porta", "Corridoio", "Ascensore", "Bagagliaio"],
-      "pt-BR": ["Porta", "Corredor", "Elevador", "Porta-malas"],
+      "fr": ["Porte", "Couloir", "Escalier", "Ascenseur", "Coffre"],
+      "de": ["Tür", "Flur", "Treppe", "Aufzug", "Kofferraum"],
+      "es": ["Puerta", "Pasillo", "Escalera", "Ascensor", "Maletero"],
+      "it": ["Porta", "Corridoio", "Scale", "Ascensore", "Bagagliaio"],
+      "pt-BR": ["Porta", "Corredor", "Escada", "Elevador", "Porta-malas"],
     ]
     let strings = try catalogue()
-    for alias in ["Hall", "Boot", "Stairs", "Double bed 140", "Double bed 160"] { XCTAssertNil(strings[alias]) }
+    for alias in ["Hall", "Boot", "Double bed 140", "Double bed 160"] { XCTAssertNil(strings[alias]) }
     for (language, expected) in names {
       XCTAssertEqual(try keys.map { try value(strings, $0, language) }, expected, language)
-      for key in ["Door, Hallway, Lift, Car boot?", "Door, Hallway, Lift, Car boot. Pick the object."] {
+      for key in ["Door, Hallway, Stairs, Lift, Car boot?", "Door, Hallway, Stairs, Lift, Car boot. Pick the object."] {
         let copy = try value(strings, key, language)
         let list = copy.components(separatedBy: ". ")[0]
           .trimmingCharacters(in: CharacterSet(charactersIn: "¿? \u{00A0}\u{202F}"))

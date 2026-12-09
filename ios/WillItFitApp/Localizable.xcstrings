@@ -247,6 +247,47 @@
         }
       }
     },
+    "%@ too long for the landing turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too long for the landing turn"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de trop en longueur pour tourner sur le palier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu lang für die Podestkurve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de más de largo para girar en el rellano"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di troppo in lunghezza per girare sul pianerottolo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ comprido demais para virar no patamar"
+          }
+        }
+      }
+    },
     "%@ too long to make the turn": {
       "extractionState": "manual",
       "localizations": {
@@ -370,6 +411,47 @@
         }
       }
     },
+    "%@ too tall for the stair ceiling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too tall for the stair ceiling"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de trop en hauteur sous le plafond de l’escalier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu hoch für die Treppendecke"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de más de alto para el techo de la escalera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di troppo in altezza per il soffitto delle scale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ alto demais para o teto da escada"
+          }
+        }
+      }
+    },
     "%@ too wide for the hallway": {
       "extractionState": "manual",
       "localizations": {
@@ -448,6 +530,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ too wide for the opening · %@"
+          }
+        }
+      }
+    },
+    "%@ too wide for the stairs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too wide for the stairs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de trop en largeur pour l’escalier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ zu breit für die Treppe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ de más de ancho para la escalera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ di troppo in larghezza per le scale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ largo demais para a escada"
           }
         }
       }
@@ -2378,6 +2501,88 @@
         }
       }
     },
+    "Door, Hallway, Stairs, Lift, Car boot. Pick the object.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot. Pick the object."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte, Couloir, Escalier, Ascenseur, Coffre. Choisissez l’objet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tür, Flur, Treppe, Aufzug, Kofferraum. Wählen Sie den Gegenstand."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puerta, Pasillo, Escalera, Ascensor, Maletero. Elija el objeto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta, Corridoio, Scale, Ascensore, Bagagliaio. Scegli l’oggetto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta, Corredor, Escada, Elevador, Porta-malas. Escolha o objeto."
+          }
+        }
+      }
+    },
+    "Door, Hallway, Stairs, Lift, Car boot?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte, Couloir, Escalier, Ascenseur, Coffre ?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tür, Flur, Treppe, Aufzug, Kofferraum?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Puerta, Pasillo, Escalera, Ascensor, Maletero?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta, Corridoio, Scale, Ascensore, Bagagliaio?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta, Corredor, Escada, Elevador, Porta-malas?"
+          }
+        }
+      }
+    },
     "Enter dimensions manually": {
       "extractionState": "manual",
       "localizations": {
@@ -2415,6 +2620,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter dimensions manually"
+          }
+        }
+      }
+    },
+    "Enter the stairs sizes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the stairs sizes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez les dimensions de l’escalier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treppenmaße eingeben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce las medidas de la escalera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci le misure delle scale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite as medidas da escada"
           }
         }
       }
@@ -2661,6 +2907,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hallway plan: the object turning the corner, %@."
+          }
+        }
+      }
+    },
+    "Headroom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headroom"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauteur libre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopfhöhe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altura libre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altezza libera"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altura livre"
           }
         }
       }
@@ -3239,6 +3526,47 @@
         }
       }
     },
+    "Measure the stairs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the stairs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesurer l’escalier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treppe messen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir la escalera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misura le scale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medir a escada"
+          }
+        }
+      }
+    },
     "Measurement method": {
       "extractionState": "manual",
       "localizations": {
@@ -3522,6 +3850,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "No, it will not fit in the lift"
+          }
+        }
+      }
+    },
+    "No, it won't go up the stairs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it won't go up the stairs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non, ça ne monte pas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein, es geht nicht die Treppe hoch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, no sube por la escalera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, non sale per le scale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não, não sobe pela escada"
           }
         }
       }
@@ -4509,6 +4878,211 @@
         }
       }
     },
+    "Stairs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stairs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escalier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treppe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escalera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escada"
+          }
+        }
+      }
+    },
+    "Stairs %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stairs %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escalier %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treppe %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escalera %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scale %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escada %@"
+          }
+        }
+      }
+    },
+    "Step depth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step depth"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giron"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auftritt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huella"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedata"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piso"
+          }
+        }
+      }
+    },
+    "Step rise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step rise"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauteur marche"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stufenhöhe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alto peldaño"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alzata"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espelho"
+          }
+        }
+      }
+    },
+    "Straight flights and quarter landings. Spiral stairs aren't covered.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straight flights and quarter landings. Spiral stairs aren't covered."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volées droites et paliers en quart de tour. Les escaliers en colimaçon ne sont pas couverts."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade Treppenläufe und Vierteldrehungen am Podest. Wendeltreppen werden nicht berücksichtigt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tramos rectos y rellanos de cuarto de vuelta. No incluye escaleras de caracol."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rampe dritte e pianerottoli con svolta ad angolo retto. Le scale a chiocciola non sono incluse."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lances retos e patamares com curva de 90°. Escadas em caracol não estão incluídas."
+          }
+        }
+      }
+    },
     "Stroller": {
       "extractionState": "manual",
       "localizations": {
@@ -4669,6 +5243,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "This item link is invalid. Use a Will It Fit seller link with W×D×H between 1 and 1000 cm."
+          }
+        }
+      }
+    },
+    "Turns on a landing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turns on a landing"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Virage sur un palier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vierteldrehung am Podest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gira en un rellano"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svolta su un pianerottolo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faz uma curva no patamar"
           }
         }
       }
@@ -5370,6 +5985,47 @@
         }
       }
     },
+    "Yes, but the stairs are tight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, but the stairs are tight"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, mais ça passe juste"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, aber es wird eng"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, pero pasa justo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, ma passa a filo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, mas passa justo"
+          }
+        }
+      }
+    },
     "Yes, but the turn is tight": {
       "extractionState": "manual",
       "localizations": {
@@ -5489,6 +6145,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yes, it goes through"
+          }
+        }
+      }
+    },
+    "Yes, it goes up the stairs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it goes up the stairs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, ça monte"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, es geht die Treppe hoch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, sube por la escalera"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, sale per le scale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, sobe pela escada"
           }
         }
       }
@@ -5950,7 +6647,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "sur le dos, tourné"
+            "value": "sur le dos, de profil"
           }
         },
         "de": {
@@ -6032,7 +6729,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "sur le côté, tourné"
+            "value": "sur le côté, de profil"
           }
         },
         "de": {
@@ -6149,13 +6846,54 @@
         }
       }
     },
+    "upright, facing ahead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "upright, facing ahead"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "debout, face à la marche"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aufrecht, in Gehrichtung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de pie, de frente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in piedi, di fronte"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "em pé, de frente"
+          }
+        }
+      }
+    },
     "upright, turned sideways": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "debout, tourné de côté"
+            "value": "debout, de profil"
           }
         },
         "de": {
@@ -6514,88 +7252,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dimensões publicadas pela Renault · altura da abertura estimada. Confira seu furgão."
-          }
-        }
-      }
-    },
-    "Door, Hallway, Lift, Car boot?": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Door, Hallway, Lift, Car boot?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porte, Couloir, Ascenseur, Coffre ?"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tür, Flur, Aufzug, Kofferraum?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Puerta, Pasillo, Ascensor, Maletero?"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porta, Corridoio, Ascensore, Bagagliaio?"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porta, Corredor, Elevador, Porta-malas?"
-          }
-        }
-      }
-    },
-    "Door, Hallway, Lift, Car boot. Pick the object.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Door, Hallway, Lift, Car boot. Pick the object."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porte, Couloir, Ascenseur, Coffre. Choisissez l’objet."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tür, Flur, Aufzug, Kofferraum. Wählen Sie den Gegenstand."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puerta, Pasillo, Ascensor, Maletero. Elija el objeto."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porta, Corridoio, Ascensore, Bagagliaio. Scegli l’oggetto."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porta, Corredor, Elevador, Porta-malas. Escolha o objeto."
           }
         }
       }
@@ -7869,13 +8525,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geben Sie Ihre eigenen Maße in die Felder unten ein."
+            "value": "Gib deine eigenen Maße in die Felder unten ein."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduzca sus medidas en los campos de abajo."
+            "value": "Introduce tus medidas en los campos de abajo."
           }
         },
         "it": {
