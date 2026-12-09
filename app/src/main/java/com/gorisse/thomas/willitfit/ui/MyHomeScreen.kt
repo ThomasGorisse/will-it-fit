@@ -93,7 +93,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /** Which of the home's spaces the person measured; the others are the typical ones. */
-data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, val lift: Boolean = false, val stairs: Boolean = false)
+data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, val stairs: Boolean = false)
 
 /**
  * "My home": the front door, the hallway and the car, typed once in the checks, and the person's

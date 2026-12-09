@@ -217,12 +217,13 @@ class Prefs internal constructor(
                 putFloat("boot_ow", value.openingWidthCm); putFloat("boot_oh", value.openingHeightCm)
                 putFloat("boot_l", value.lengthCm); putFloat("boot_w", value.widthCm)
                 putFloat("boot_h", value.heightCm); putBoolean("boot_typed", true)
+                putBoolean(FOLDED_CONFIRMED, true)
                 value.seatsDownLengthCm?.let { putFloat("boot_down_l", it) } ?: remove("boot_down_l")
             }
         }
 
     internal val missingBootFields: Set<TapeTarget> get() =
-        if (p.getBoolean("boot_typed", false)) bootKeys.filterValues { storedLength(it) == null }.keys else bootKeys.keys
+        bootKeys.filterValues { storedLength(it) == null }.keys
     val bootTyped: Boolean get() = missingBootFields.isEmpty()
     val hasBootMeasurements: Boolean get() = missingBootFields.size < bootKeys.size
 
@@ -230,32 +231,44 @@ class Prefs internal constructor(
         val key = bootKeys[target] ?: return
         if (cm !in Dimensions.MIN_CM..Dimensions.MAX_CM) return
         p.edit {
-            if (!p.getBoolean("boot_typed", false)) {
-                bootKeys.values.forEach { remove(it) }
-                remove("boot_down_l")
-            }
+            // Resolve legacy provenance against the record as it was before this edit.
+            putBoolean(FOLDED_CONFIRMED, foldedConfirmed)
             putFloat(key, cm)
             putBoolean("boot_typed", true)
         }
     }
 
     fun setFoldedLength(cm: Float) {
-        if (cm in Dimensions.MIN_CM..Dimensions.MAX_CM) p.edit { putFloat("boot_down_l", cm) }
+        if (cm !in foldedLengthRange) return
+        p.edit {
+            putFloat("boot_down_l", cm)
+            putBoolean(FOLDED_CONFIRMED, true)
+        }
     }
+
+    internal val foldedLengthRange get() = (storedLength("boot_l") ?: Dimensions.MIN_CM)..Dimensions.MAX_CM
+
+    private val foldedConfirmed: Boolean
+        get() {
+            if (p.contains(FOLDED_CONFIRMED)) return p.getBoolean(FOLDED_CONFIRMED, false)
+            // 3.6.1 copied every example dimension on the first edit. Keep the raw value
+            // recoverable when a personal record still carries the exact example length.
+            val copiedExample = p.getBoolean("boot_typed", false) && storedLength("boot_down_l") == 183.6f &&
+                legacyEstateFields.keys.all(p::contains) &&
+                legacyEstateFields.any { (key, cm) -> p.getFloat(key, 0f) != cm }
+            return !copiedExample
+        }
 
     private fun readBoot(): Boot {
         val example = BootPreset.ESTATE.boot
-        val value = Boot(
+        return Boot(
             storedLength("boot_ow") ?: example.openingWidthCm,
             storedLength("boot_oh") ?: example.openingHeightCm,
             storedLength("boot_l") ?: example.lengthCm,
             storedLength("boot_w") ?: example.widthCm,
             storedLength("boot_h") ?: example.heightCm,
-            if (p.getBoolean("boot_typed", false)) storedLength("boot_down_l") else example.seatsDownLengthCm,
+            storedLength("boot_down_l")?.takeIf { foldedConfirmed && it in foldedLengthRange },
         )
-        val normal = storedLength("boot_l")
-        val folded = value.seatsDownLengthCm
-        return if (normal != null && folded != null && folded < normal) value.copy(seatsDownLengthCm = null) else value
     }
 
     /** Keep every usable stored field when repairing data written by an older version. */
@@ -266,7 +279,6 @@ class Prefs internal constructor(
 
     fun useExampleBoot() {
         boot = BootPreset.ESTATE.boot
-        p.edit().putBoolean("boot_typed", false).apply()
     }
 
     /** Play's install referrer was read: it is read once, on the first launch that reaches Play. */
@@ -377,6 +389,10 @@ class Prefs internal constructor(
         set(value) = p.edit { putString("trial_reminded_token", value) }
 
     private companion object {
+        const val FOLDED_CONFIRMED = "boot_down_confirmed"
+        // Frozen to the example shipped in 3.6.1, independent of future catalogue changes.
+        val legacyEstateFields = mapOf("boot_ow" to 107.4f, "boot_oh" to 72.9f, "boot_l" to 105.5f,
+            "boot_w" to 104.3f, "boot_h" to 68f)
         val bootKeys = mapOf(
             TapeTarget.BOOT_OPENING_WIDTH to "boot_ow", TapeTarget.BOOT_OPENING_HEIGHT to "boot_oh",
             TapeTarget.BOOT_LENGTH to "boot_l", TapeTarget.BOOT_WIDTH to "boot_w", TapeTarget.BOOT_HEIGHT to "boot_h",

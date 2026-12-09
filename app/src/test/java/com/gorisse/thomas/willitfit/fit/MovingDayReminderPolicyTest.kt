@@ -56,7 +56,13 @@ class MovingDayReminderPolicyTest {
     private fun text(things: List<Thing>, home: Home = clearHome, spaces: Set<Space> = measured) =
         movingDayReminderText(things, home, spaces,
             allFit = { "All $it things fit" }, total = { "$it things" },
-            blocked = { count, space -> "$count won't pass ${space.key}" }, verify = { "Check the entrance" })
+            blocked = { count, space -> "$count won't pass ${space.key}" }, verify = { pass ->
+                when {
+                    pass.missing != null -> "Measure ${pass.missing}"
+                    pass.needsEntryCheck -> "Check the entrance"
+                    else -> error("Unexpected verification request for $pass")
+                }
+            })
 
     @Test fun `empty delivery list produces no notification text`() {
         assertNull(text(emptyList()))
@@ -98,6 +104,11 @@ class MovingDayReminderPolicyTest {
         assertEquals("1 things · Check the entrance", text(listOf(box), home, route))
         assertEquals("1 things · 1 won't pass stairs", text(listOf(box),
             home.copy(stairs = Stairs.TYPICAL.copy(widthCm = 65f)), route))
+    }
+
+    @Test fun `a missing lift measurement names the field to verify`() {
+        val home = clearHome.copy(lift = Lift.TYPICAL, missingLift = setOf(TapeTarget.CABIN_WIDTH))
+        assertEquals("1 things · Measure CABIN_WIDTH", text(listOf(thing), home, setOf(Space.LIFT)))
     }
 
     @Test fun `reminder uses the listing order for multiple certain blockers`() {

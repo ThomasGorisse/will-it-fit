@@ -73,6 +73,24 @@ class SharedCheckTest {
         assertEquals(36f, LengthUnit.INCH.fromCm(back.hall!!.widthCm), 0.05f)
     }
 
+    @Test fun aTypedInchDoorRestoresEveryBitAlongsideThe360Door() {
+        val typed = parseUsableLength("33.5 in", LengthUnit.CM)!!
+        // Include the adjacent Float from the report even if the keyboard conversion
+        // lands on the shorter decimal. Both share the same 3.6.0 representation.
+        for (width in listOf(typed, 85.090004f)) {
+            val check = SharedCheck(Dimensions(width, width, width), Space.DOOR,
+                door = Door(width, 200f), unit = LengthUnit.INCH)
+            val query = check.query()
+            val (oldObject, oldDoor) = doorReadBy360(query)
+            assertEquals(85.09f, oldDoor.widthCm, 0f)
+            assertEquals(oldDoor.widthCm, oldObject.widthCm, 0f)
+            if (width != oldDoor.widthCm) assertTrue(query.contains("&exact="))
+            val current = SharedCheck.parse(query)!!
+            assertEquals(width.toRawBits(), current.dims.widthCm.toRawBits())
+            assertEquals(width.toRawBits(), current.door!!.widthCm.toRawBits())
+        }
+    }
+
     @Test fun aCatalogVehicleKeepsItsVerdictAtTheHeightBoundary() {
         val vehicle = BootPreset.F150
         for (height in listOf(54.38f, vehicle.boot.heightCm)) {

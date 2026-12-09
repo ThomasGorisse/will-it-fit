@@ -37,6 +37,61 @@ class CheckEditorTest {
         }
     }
 
+    @Test fun foldedLengthKeepsItsDraftUntilItReachesTheNormalLength() {
+        val link = SharedCheck(Dimensions(135f, 35f, 40f), Space.BOOT, boot = BootPreset.CLIO.boot)
+        val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
+        compose.setContent {
+            WillItFitTheme {
+                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {},
+                    premiumState = PremiumState.PURCHASED)
+            }
+        }
+        val field = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length_seats_down)))
+        for (text in listOf("1", "14")) {
+            field.performScrollTo().performTextReplacement(text)
+            field.assertTextContains(text).assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
+            compose.onNodeWithText(context.getString(R.string.boot_enter)).assertExists()
+            compose.runOnIdle { assertEquals(BootPreset.CLIO.boot, prefs.boot) }
+        }
+        field.performTextReplacement("140")
+        compose.onNodeWithText(context.getString(R.string.boot_yes_seats_down)).assertExists()
+        compose.runOnIdle { assertEquals(140f, prefs.boot.seatsDownLengthCm) }
+    }
+
+    @Test fun aPersonalBootWithoutAFoldedMeasurementCanAddOne() {
+        val link = SharedCheck(Dimensions(160f, 40f, 50f), Space.BOOT,
+            boot = Boot(108f, 80f, 150f, 100f, 68f))
+        val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
+        compose.setContent {
+            WillItFitTheme {
+                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {},
+                    premiumState = PremiumState.PURCHASED)
+            }
+        }
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length_seats_down)))
+            .performScrollTo().performTextReplacement("175")
+        compose.onNodeWithText(context.getString(R.string.boot_yes_seats_down)).assertExists()
+        compose.runOnIdle { assertEquals(175f, prefs.boot.seatsDownLengthCm) }
+    }
+
+    @Test fun choosingTheEstateShowsItsProfileAndEnablesSharingForASmallCube() {
+        val link = SharedCheck(Dimensions(40f, 40f, 40f), Space.BOOT, boot = BootPreset.CLIO.boot)
+        val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
+        compose.setContent {
+            WillItFitTheme {
+                DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {},
+                    premiumState = PremiumState.PURCHASED)
+            }
+        }
+        compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(BootPreset.ESTATE.label())).assertExists()
+        compose.onNodeWithText(context.getString(R.string.boot_source_ridc)).assertExists()
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length)))
+            .assertTextContains(formatFieldNumber(BootPreset.ESTATE.boot.lengthCm, LengthUnit.CM))
+        compose.onNodeWithText(context.getString(R.string.boot_yes)).assertExists()
+        compose.onNodeWithContentDescription(context.getString(R.string.door_share)).assertIsEnabled()
+    }
+
     @Test fun clioKeepsInvalidLengthAndWithholdsVerdictAfterRecreation() {
         val link = SharedCheck(Dimensions(40f, 40f, 40f), Space.BOOT, boot = BootPreset.ESTATE.boot)
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)

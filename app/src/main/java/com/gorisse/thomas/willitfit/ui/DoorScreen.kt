@@ -711,21 +711,20 @@ fun DoorScreen(
                         onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i + 2], cm) },
                         modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
                     )
-                    boot.seatsDownLengthCm?.takeIf { spacePrefs.hasBootMeasurements }?.let { down ->
-                        LengthFields(
-                            readOnly = readOnly,
-                            onReadOnlyClick = { onRequirePremium(PremiumFeature.BOOT) },
-                            labels = listOf(stringResource(R.string.boot_length_seats_down)),
-                            values = listOf(down), unit = unit,
-                            onChange = { _, cm ->
-                                spacePrefs.setFoldedLength(cm)
-                                boot = spacePrefs.boot
-                                shared?.edited(boot = boot)?.let(onSharedEdit)
-                            },
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            onValidChange = { foldedLengthValid = it },
-                        )
-                    }
+                    LengthFields(
+                        readOnly = readOnly,
+                        onReadOnlyClick = { onRequirePremium(PremiumFeature.BOOT) },
+                        labels = listOf(stringResource(R.string.boot_length_seats_down)),
+                        values = listOf(boot.seatsDownLengthCm), unit = unit,
+                        ranges = listOf(spacePrefs.foldedLengthRange),
+                        onChange = { _, cm ->
+                            spacePrefs.setFoldedLength(cm)
+                            boot = spacePrefs.boot
+                            shared?.edited(boot = boot)?.let(onSharedEdit)
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        onValidChange = { foldedLengthValid = it },
+                    )
                     Text(
                         stringResource(R.string.boot_3d_help) + if (missingBoot.isNotEmpty()) " " + stringResource(R.string.boot_example_help) else "",
                         style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,

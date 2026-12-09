@@ -15,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import androidx.lifecycle.SavedStateHandle
 import android.content.Intent
 import com.gorisse.thomas.willitfit.IncomingIntent
 import com.gorisse.thomas.willitfit.fit.checkLift
@@ -88,13 +89,20 @@ class EditCheckTest {
         val url = SharedCheck.LINK_BASE + "#o=80.02x80.02x80.02&lift=80x200x110x140x220"
         fun receive() = (IncomingIntent.parse(Intent.ACTION_VIEW, url) as IncomingIntent.Check).check
         for (rotate in listOf(false, true)) {
-            var shown = receive()
-            shown = shown.edited(lift = shown.lift!!.copy(doorWidthCm = 80.04f))
-            if (rotate) shown = restoreEditorState(shown.editorState())!!
-            assertTrue(checkLift(shown.dims, shown.lift!!).fits)
-            shown = receive()
-            val restored = restoreEditorState(shown.editorState())!!
-            assertEquals(-0.02f, checkLift(restored.dims, restored.lift!!).marginCm, 0.00001f)
+            val home = Prefs(MemoryPreferences(), MemoryPreferences())
+            val scratch = MemoryPreferences()
+            val state = SavedStateHandle()
+            var editor = CheckEditorViewModel(home, scratch, state)
+            editor.open(receive())
+            editor.tapeSpace(TapeSet.LIFT, TapeTarget.DOOR_WIDTH, 80.04f)
+            if (rotate) editor = CheckEditorViewModel(home, scratch, state)
+            assertTrue(checkLift(editor.shared!!.dims, editor.spacePrefs.lift).fits)
+            editor.open(receive())
+            for (current in listOf(editor, CheckEditorViewModel(home, scratch, state))) {
+                val shown = current.shared!!
+                assertEquals(shown.lift, current.spacePrefs.lift)
+                assertEquals(-0.02f, checkLift(shown.dims, shown.lift!!).marginCm, 0.00001f)
+            }
         }
     }
 

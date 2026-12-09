@@ -30,7 +30,12 @@ class TapedFieldTest {
         val height = compose.onNode(hasSetTextAction() and hasText("Height"))
         width.performTextReplacement("80,4")
         height.performTextReplacement("0")
-        compose.runOnIdle { tapeOpen.value = true }
+        width.assertTextContains("80,4")
+        compose.runOnIdle {
+            assertEquals("80", formatFieldNumber(door.value.widthCm, LengthUnit.CM))
+            assertEquals("80", formatFieldNumber(79.6f, LengthUnit.CM))
+            tapeOpen.value = true
+        }
         compose.runOnIdle {
             door.value = door.value.withTape(TapeTarget.DOOR_WIDTH, 79.6f)
             widthRevision.value++
