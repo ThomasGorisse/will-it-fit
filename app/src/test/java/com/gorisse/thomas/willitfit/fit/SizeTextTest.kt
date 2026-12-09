@@ -132,6 +132,25 @@ class SizeTextTest {
     }
 
     @Test
+    fun `thousands and a decimal part, each with its mark, are one number`() {
+        for (width in listOf("1.200,50", "1,200.50", "1 200,50", "1 200.50")) {
+            val text = "$width × 600 × 750 mm"
+            // Not 5 x 60 x 75 cm, read from the "50" on.
+            assertSides(120.05f, 60f, 75f, text)
+            val obj = sizesFromText(text, LengthUnit.CM)!!.applyTo(Dimensions(1f, 1f, 1f))
+            assertEquals(120.05f, obj.widthCm, 0.001f)
+            assertEquals(60f, obj.depthCm, 0.001f)
+            assertEquals(75f, obj.heightCm, 0.001f)
+            // The smallest face is 60 cm: it does not go through a 50 cm opening.
+            assertFalse(checkDoor(obj, Door(50f, 200f)).fits)
+        }
+        assertSides(120.05f, 60f, 75f, "B 1.200,50 mm x T 600 mm x H 750 mm")
+        assertSides(120.05f, null, null, "Breite: 1.200,50 mm")
+        assertSides(120.05f, null, null, "Width: 1,200.50 mm.")
+        assertSides(250.05f, 120.05f, 75f, "2.500,50 x 1.200,50 x 750 mm")
+    }
+
+    @Test
     fun `the same mark stays a decimal one in metres, centimetres and inches`() {
         assertSides(200f, 160f, 45f, "2.000 x 1.600 x 0.450 m")
         assertSides(120.5f, 98f, 83f, "1.205 x 0.98 x 0.83 m")

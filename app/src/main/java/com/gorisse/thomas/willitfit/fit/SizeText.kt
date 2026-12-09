@@ -237,10 +237,12 @@ private val METRES_CM = Regex("m(\\d{1,2})(?![\\d.,])")
 private val MIXED_FRACTION = Regex("(\\d+) (\\d+)/(\\d+)")
 private val FRACTION = Regex("(\\d+)/(\\d+)")
 private val SPACED_THOUSANDS = Regex("(\\d{1,3}) (\\d{3})(?![\\d.,/])")
+private val GROUPED_DECIMAL =
+    Regex("([1-9]\\d{0,2})(?:((?:\\.\\d{3})+),|((?:,\\d{3})+)\\.| (\\d{3})[.,])(\\d+)(?!\\d|[.,]\\d)")
 
 /**
- * The number at [start] in [s], and where it ends: "83", "2,23", "35 1/2" and "1 200" are each
- * one number. A fraction is never read alone: in "35 1/2\"W" the "2" is not a width.
+ * The number at [start] in [s], and where it ends: "83", "2,23", "35 1/2", "1 200" and
+ * "1.200,50" are each one number. A fraction is never read alone: in "35 1/2\"W" the "2" is not a width.
  */
 private fun number(s: String, start: Int): Pair<Token.Num, Int> {
     MIXED_FRACTION.matchAt(s, start)?.let { m ->
@@ -250,6 +252,13 @@ private fun number(s: String, start: Int): Pair<Token.Num, Int> {
     FRACTION.matchAt(s, start)?.let { m ->
         val (top, bottom) = m.destructured
         return Token.Num(top.toFloat() / bottom.toFloat()) to m.range.last + 1
+    }
+    // "1.200,50", "1,200.50" or "1 200,50": thousands and a decimal part, each with its own
+    // mark, are one number. Read in two, the "50" would start a run of its own.
+    GROUPED_DECIMAL.matchAt(s, start)?.let { m ->
+        val g = m.groupValues
+        val whole = g[1] + (g[2] + g[3] + g[4]).filter { it.isPlainDigit() }
+        return Token.Num("$whole.${g[5]}".toFloat()) to m.range.last + 1
     }
     // "1 200 x 600 x 750 mm": a space between thousands.
     SPACED_THOUSANDS.matchAt(s, start)?.let { m ->

@@ -133,6 +133,25 @@ final class SizeTextTest: XCTestCase {
     assertSides(60, 56, 202, "600x560x2020 mm")
   }
 
+  // Kotlin: thousands and a decimal part, each with its mark, are one number
+  func testThousandsAndADecimalPartEachWithItsMarkAreOneNumber() throws {
+    for width in ["1.200,50", "1,200.50", "1 200,50", "1 200.50"] {
+      let text = "\(width) × 600 × 750 mm"
+      // Not 5 x 60 x 75 cm, read from the "50" on.
+      assertSides(120.05, 60, 75, text)
+      let obj = try XCTUnwrap(sizesFromText(text, .cm)).applyTo(D(1, 1, 1))
+      eq(120.05, obj.widthCm, 0.001)
+      eq(60, obj.depthCm, 0.001)
+      eq(75, obj.heightCm, 0.001)
+      // The smallest face is 60 cm: it does not go through a 50 cm opening.
+      XCTAssertFalse(checkDoor(obj, O(50, 200)).fits)
+    }
+    assertSides(120.05, 60, 75, "B 1.200,50 mm x T 600 mm x H 750 mm")
+    assertSides(120.05, nil, nil, "Breite: 1.200,50 mm")
+    assertSides(120.05, nil, nil, "Width: 1,200.50 mm.")
+    assertSides(250.05, 120.05, 75, "2.500,50 x 1.200,50 x 750 mm")
+  }
+
   // Kotlin: the same mark stays a decimal one in metres, centimetres and inches
   func testTheSameMarkStaysADecimalOneInMetresCentimetresAndInches() {
     assertSides(200, 160, 45, "2.000 x 1.600 x 0.450 m")
