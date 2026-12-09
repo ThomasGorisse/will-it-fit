@@ -414,9 +414,10 @@ private func chains(_ tokens: [Token], _ visits: inout Int) -> [[Item]] {
     let sided = chain.firstIndex { $0.role != nil } ?? 0
     // Plain numbers before sizes that each have a side on them are a count, not sizes: "4 x W 45
     // x D 52 cm" is two sizes, and the height is not given. The count goes before the run is said
-    // to be two or three sizes.
+    // to be two or three sizes. Not where the run is read again without its side letter: that
+    // first number is a size ("L 120 x l 60 x …").
     let counted =
-      sided > 0 && chain.count - sided >= 2
+      i != stripped && sided > 0 && chain.count - sided >= 2
       && chain[..<sided].allSatisfy({ $0.cmPer == nil })
       && chain[sided...].allSatisfy({ $0.role != nil })
     let sizes = counted ? Array(chain[sided...]) : chain

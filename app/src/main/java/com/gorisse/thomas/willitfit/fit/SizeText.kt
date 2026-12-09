@@ -356,8 +356,9 @@ private fun chains(tokens: List<Token>, visits: Visits): List<List<Item>> {
             if (next < tokens.size && tokens[next] == Token.Times) j = next + 1 else { j = next; break }
         }
         val sided = chain.indexOfFirst { it.role != null }
-        // The count goes before the run is said to be two or three sizes.
-        val counted = sided > 0 && chain.size - sided >= 2 &&
+        // The count goes before the run is said to be two or three sizes. Not where the run is
+        // read again without its side letter: that first number is a size ("L 120 x l 60 x …").
+        val counted = i != stripped && sided > 0 && chain.size - sided >= 2 &&
             chain.subList(0, sided).all { it.cmPer == null } &&
             chain.subList(sided, chain.size).all { it.role != null }
         val sizes = if (counted) chain.subList(sided, chain.size).toList() else chain
