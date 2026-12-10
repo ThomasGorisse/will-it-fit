@@ -59,6 +59,7 @@ final class ShareExtensionTests: XCTestCase {
     try file.update { $0.things = MyThings.keep($0.things, name: "Box", dims: dims)! }
     app.home.refreshThings()
     XCTAssertEqual(app.home.things.map(\.name), ["Box", "Box (2)"])
+    XCTAssertEqual(HomeStore(defaults: defaults).things, app.home.things)
     app.open(try XCTUnwrap(app.home.things.last), in: .door)
     XCTAssertEqual(app.check.name, "Box (2)")
     XCTAssertEqual(app.check.verdict?.marginCm, -5)
@@ -95,6 +96,7 @@ final class ShareExtensionTests: XCTestCase {
     defaults.set(MyThings.encode(updated), forKey: "myThings")
     XCTAssertTrue(app.home.updateThings { MyThings.rename($0, oldName: "Box", name: "Books") })
     XCTAssertEqual(try file.read().things.map(\.name), ["Books", "Chair", "Shared"])
+    XCTAssertEqual(HomeStore(defaults: defaults).things.map(\.name), ["Books", "Chair", "Shared"])
     app.home.publish(app.check)
     XCTAssertNotNil(try file.read().home)
     let relaunched = AppState(defaults: defaults, sharedFile: file)

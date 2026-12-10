@@ -7,7 +7,11 @@ import WillItFitAppModel
   private let defaults: UserDefaults
   private let sharedFile: SharedHomeFile?
   private var lastPublished: ListingHome?
-  private(set) var things: [Thing]
+  private(set) var things: [Thing] {
+    didSet {
+      if things != oldValue { defaults.set(MyThings.encode(things), forKey: "myThings") }
+    }
+  }
   private(set) var measured: Set<Space> = []
   private var sizes: [String: Float] = [:]
   private(set) var car: BootPreset?
@@ -124,7 +128,6 @@ import WillItFitAppModel
     }
     guard let updated = edit(things) else { return false }
     things = updated
-    defaults.set(MyThings.encode(updated), forKey: "myThings")
     return true
   }
   @discardableResult func keep(name: String, dims: Dimensions) -> Bool {

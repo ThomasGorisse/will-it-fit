@@ -35,6 +35,7 @@ final class SharedHomeFileTests: XCTestCase {
     try file.update { $0.publish(.typical(), legacy: legacy) }
     let expected = legacy + [box, Thing(name: "Object 1 (2)", dims: collision.dims)]
     XCTAssertEqual(try file.read().things, expected)
+    XCTAssertEqual(MyThings.decode(MyThings.encode(expected)).map(\.name), expected.map(\.name))
     try file.update { contents in
       contents.publish(.typical(), legacy: legacy)
       XCTAssertNil(MyThings.keep(contents.things, name: "Another", dims: dims))
