@@ -13,8 +13,8 @@ settings:
     SWIFT_VERSION: '5.0'
     IPHONEOS_DEPLOYMENT_TARGET: '17.0'
     TARGETED_DEVICE_FAMILY: '1,2'
-    # Deliberately aligned with Android in #76; also the first ASC version page.
-    MARKETING_VERSION: '3.3.3'
+    # iOS numbering since 3.2.0 (#76, the first ASC version page); Android has its own.
+    MARKETING_VERSION: '3.4.0'
     CURRENT_PROJECT_VERSION: 3
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: 5G3DZ3TH45

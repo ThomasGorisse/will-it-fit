@@ -1,3 +1,2 @@
-Until you enter or measure a space, the check says it uses a typical size and shows a neutral answer, with a prompt to enter yours; a link you receive keeps its own sizes.
-The 3D view no longer shows black while it loads: it keeps the screen's colour with a small indicator until the scene is ready.
-Sharing an example sends only the object, not the typical space.
+Share a furniture listing to Will It Fit from Safari or another app: select the line with the sizes, or share the whole text, and see right there whether the piece fits your home. If the sizes aren't in what you shared, type them in. Everything is read on your device. Keep it for moving day in one tap.
+New stairs check: enter the width, the headroom and the steps, and say whether it turns on a landing, to see whether the object goes up a straight flight or round a quarter landing. Spiral stairs aren't covered.

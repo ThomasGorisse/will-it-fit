@@ -20,7 +20,7 @@ for key in ("CFBundleShortVersionString", "CFBundleVersion"):
     if not expected or extension_info.get(key) != expected:
         sys.exit(f"ShareExtension {key} must match the app: app={expected!r}, extension={extension_info.get(key)!r}")
 assert info["CFBundleIdentifier"] == "com.gorisse.thomas.willitfit"
-assert info["CFBundleShortVersionString"] == "3.3.3"
+assert info["CFBundleShortVersionString"] == "3.4.0"
 assert info["ITSAppUsesNonExemptEncryption"] is False
 assert info["NSCameraUsageDescription"].strip()
 assert "arkit" not in info.get("UIRequiredDeviceCapabilities", [])
