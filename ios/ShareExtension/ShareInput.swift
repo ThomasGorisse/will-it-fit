@@ -19,9 +19,14 @@ enum ShareInput {
       append(item.attributedTitle?.string)
       append(item.attributedContentText?.string)
       for provider in item.attachments ?? [] where remaining > 0 {
-        // Request the advertised identifier itself. A provider vending utf8-plain-text
-        // need not vend its parent plain-text identifier.
         for type in [UTType.plainText, .url] where remaining > 0 {
+          if type == .url, provider.canLoadObject(ofClass: NSURL.self),
+             let url = await webURLString(from: provider) {
+            append(url)
+            continue
+          }
+          // Request the advertised identifier itself. A provider vending utf8-plain-text
+          // need not vend its parent plain-text identifier.
           for id in provider.registeredTypeIdentifiers where accepts(id, as: type) {
             let value = try? await provider.loadItem(forTypeIdentifier: id, options: nil)
             var text = value.flatMap { string(from: $0, identifier: id, budget: remaining) }
@@ -29,7 +34,7 @@ enum ShareInput {
               text = await fileText(from: provider, identifier: id, budget: remaining)
             }
             guard let text, !text.isEmpty else { continue }
-            if type == .url, !["https", "http"].contains(URL(string: text)?.scheme?.lowercased()) { continue }
+            if type == .url, !isWebScheme(URL(string: text)?.scheme) { continue }
             append(text)
             break
           }
@@ -37,6 +42,24 @@ enum ShareInput {
       }
     }
     return parts
+  }
+
+  private static func webURLString(from provider: NSItemProvider) async -> String? {
+    await withCheckedContinuation { continuation in
+      provider.loadObject(ofClass: NSURL.self) { object, _ in
+        // A plist-backed provider can vend an uninitialized NSURL. Its Core Foundation
+        // scheme is nil, while reading absoluteString raises an Objective-C exception.
+        guard let url = object as? NSURL, isWebScheme(CFURLCopyScheme(url as CFURL) as String?) else {
+          continuation.resume(returning: nil)
+          return
+        }
+        continuation.resume(returning: url.absoluteString)
+      }
+    }
+  }
+
+  private static func isWebScheme(_ scheme: String?) -> Bool {
+    ["http", "https"].contains(scheme?.lowercased())
   }
 
   private static func accepts(_ id: String, as type: UTType) -> Bool {
@@ -71,7 +94,16 @@ enum ShareInput {
         let encoding: String.Encoding = identifier == UTType.utf16PlainText.identifier ? .utf16LittleEndian : .utf16
         return String(data: data.prefix(2 * budget), encoding: encoding)
       }
-      return String(decoding: data.prefix(4 * budget), as: UTF8.self)
+      let bytes = data.prefix(4 * budget)
+      if accepts(identifier, as: .url) {
+        if let url = URL(dataRepresentation: bytes, relativeTo: nil), isWebScheme(url.scheme) {
+          return url.absoluteString
+        }
+        let decoder = PropertyListDecoder()
+        if let url = try? decoder.decode(URL.self, from: bytes) { return url.absoluteString }
+        if let text = try? decoder.decode(String.self, from: bytes) { return text }
+      }
+      return String(decoding: bytes, as: UTF8.self)
     default: return nil
     }
   }
