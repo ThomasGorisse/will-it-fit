@@ -6,6 +6,9 @@ struct LengthRow: View {
   let field: MeasureField
   @Binding var check: CheckViewModel
   var showsEmptyError = true
+  #if SHARE_EXTENSION
+  let focus: FocusState<MeasureField?>.Binding
+  #endif
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       HStack(alignment: .firstTextBaseline) {
@@ -13,6 +16,9 @@ struct LengthRow: View {
         Spacer()
         TextField(field.label, text: Binding(get: { check.inputs[field]?.text ?? "" }, set: { check.edit(field, text: $0) }))
           .keyboardType(.decimalPad).multilineTextAlignment(.trailing).monospacedDigit()
+          #if SHARE_EXTENSION
+          .focused(focus, equals: field)
+          #endif
           .frame(maxWidth: 150).accessibilityIdentifier(field.rawValue)
         Text(check.unit.symbol).foregroundStyle(Ink.muted).frame(width: 26, alignment: .trailing)
       }

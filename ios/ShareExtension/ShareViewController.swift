@@ -20,6 +20,7 @@ import WillItFitAppModel
 private struct ShareView: View {
   let context: NSExtensionContext
   @State private var draft = CheckViewModel()
+  @FocusState private var focusedField: MeasureField?
   @State private var share: SharedListing?
   @State private var contents: SharedHomeFile.Contents?
   @State private var writableFile: SharedHomeFile?
@@ -43,11 +44,17 @@ private struct ShareView: View {
               }
               VStack(spacing: 14) {
                 ForEach(MeasureField.object, id: \.self) { field in
-                  LengthRow(field: field, check: $draft, showsEmptyError: false)
+                  LengthRow(field: field, check: $draft, showsEmptyError: false, focus: $focusedField)
                 }
               }
               if let dims = draft.object {
                 listing(SellerItem(dimensions: dims, name: name), home: home)
+              }
+            }
+            .toolbar {
+              ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { focusedField = nil }
               }
             }
           }
