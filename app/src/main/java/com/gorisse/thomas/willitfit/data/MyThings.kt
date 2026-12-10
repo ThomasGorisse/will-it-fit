@@ -2,7 +2,6 @@ package com.gorisse.thomas.willitfit.data
 
 import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.Dimensions
-import com.gorisse.thomas.willitfit.fit.Preset
 import java.net.URLDecoder
 import java.net.URLEncoder
 
@@ -92,8 +91,7 @@ object MyThings {
     }
 
     fun encode(things: List<Thing>): String = things.joinToString("\n") { t ->
-        val sides = listOfNotNull(t.dims.widthCm, t.dims.depthCm, t.dims.heightCm, t.dims.presetId).joinToString(",")
-        URLEncoder.encode(t.name, "UTF-8") + "|" + sides
+        URLEncoder.encode(t.name, "UTF-8") + "|" + StoredSides.encode(t.dims)
     }
 
     /** A damaged line does not hide the other things. */
@@ -103,13 +101,8 @@ object MyThings {
             val bar = line.indexOf('|')
             if (bar <= 0) return@forEach
             val name = runCatching { URLDecoder.decode(line.substring(0, bar), "UTF-8") }.getOrNull() ?: return@forEach
-            val sides = line.substring(bar + 1).split(',')
-            if (sides.size !in 3..4) return@forEach
-            val w = sides[0].toFloatOrNull() ?: return@forEach
-            val d = sides[1].toFloatOrNull() ?: return@forEach
-            val h = sides[2].toFloatOrNull() ?: return@forEach
-            val preset = sides.getOrNull(3)?.takeIf { Preset.byId(it) != null }
-            things = add(things, Thing(name, Dimensions(w, d, h, source = DimensionSource.TYPED, presetId = preset)))
+            val dims = StoredSides.decode(line.substring(bar + 1)) ?: return@forEach
+            things = add(things, Thing(name, dims))
         }
         return things
     }

@@ -2,7 +2,6 @@ package com.gorisse.thomas.willitfit.data
 
 import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.Dimensions
-import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.withMatchingPreset
 import kotlin.math.abs
 
@@ -19,21 +18,13 @@ object RecentSizes {
     }
 
     // The object it started from rides along, so an edited sofa comes back as a sofa.
-    fun encode(history: List<Dimensions>): String = history.joinToString(";") {
-        listOfNotNull(it.widthCm, it.depthCm, it.heightCm, it.presetId).joinToString(",")
-    }
+    fun encode(history: List<Dimensions>): String = history.joinToString(";") { StoredSides.encode(it) }
 
     /** A damaged entry does not hide the other sizes. */
     fun decode(stored: String?): List<Dimensions> {
         val history = mutableListOf<Dimensions>()
         stored?.split(';')?.forEach { entry ->
-            val sides = entry.split(',')
-            if (sides.size !in 3..4) return@forEach
-            val w = sides[0].toFloatOrNull() ?: return@forEach
-            val d = sides[1].toFloatOrNull() ?: return@forEach
-            val h = sides[2].toFloatOrNull() ?: return@forEach
-            val preset = sides.getOrNull(3)?.takeIf { Preset.byId(it) != null }
-            val dims = ownSize(Dimensions(w, d, h, presetId = preset)) ?: return@forEach
+            val dims = StoredSides.decode(entry)?.let(::ownSize) ?: return@forEach
             if (history.size < 3 && history.none { matches(it, dims) }) history += dims
         }
         return history
