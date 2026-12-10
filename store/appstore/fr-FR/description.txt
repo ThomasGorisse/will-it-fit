@@ -1,7 +1,7 @@
 Ce canapé passe-t-il par la porte ? L’armoire rentre-t-elle dans le coffre ? Le frigo prend-il le virage du couloir, monte-t-il l’escalier, tient-il dans l’ascenseur ? Will It Fit répond avant que vous ne portiez quoi que ce soit, en 3D et en taille réelle.
 
 DIRECTEMENT DEPUIS L’ANNONCE
-Un canapé repéré en ligne ? Partagez l’annonce vers Will It Fit depuis Safari ou une autre app : sélectionnez la ligne des dimensions, ou partagez tout le texte. La largeur, la profondeur et la hauteur sont lues dans le texte partagé, sur l’appareil, rien n’est envoyé nulle part, et vous voyez tout de suite s’il passe chez vous. Si les dimensions n’y sont pas, tapez-les. Gardez-le pour le déménagement en un geste.
+Un canapé repéré en ligne ? Partagez l’annonce vers Will It Fit depuis Safari ou une autre app : sélectionnez la ligne des dimensions, ou partagez tout le texte. La largeur, la profondeur et la hauteur sont lues dans le texte partagé, sur l’appareil (rien n’est envoyé nulle part), et vous voyez tout de suite s’il passe chez vous. Si les dimensions n’y sont pas, saisissez-les. Gardez-le pour le déménagement en un geste.
 
 CHOISISSEZ L’OBJET
 Canapé 2 ou 3 places, lit pour matelas de 140 ou 160 cm, armoire, frigo, lave-linge, TV 55 ou 65 pouces, vélo ou poussette, avec des cotes courantes déjà saisies. Ou entrez vos propres largeur, profondeur et hauteur, en centimètres ou en pouces.
@@ -13,7 +13,7 @@ DANS LE COFFRE
 Vingt voitures courantes, de la Peugeot 308 SW au Tesla Model Y et au Ford F-150, avec des cotes d’ouverture et de coffre issues du catalogue, dont des estimations. Consultez les sources et confirmez les cotes sur votre véhicule. L’objet apparaît dans le coffre, en travers ou sièges rabattus, ou attend derrière la voiture quand il ne rentre pas.
 
 DANS LE VIRAGE, DANS L’ESCALIER, DANS L’ASCENSEUR
-Un plan du couloir en L montre l’objet à l’angle où il tourne. Le contrôle de l’escalier vérifie la largeur, la hauteur libre et les marches, avec ou sans palier en quart de tour ; les escaliers en colimaçon ne sont pas pris en charge. Le test d’ascenseur vérifie la porte et le plancher de la cabine.
+Un plan du couloir en L montre l’objet à l’angle où il tourne. Le contrôle de l’escalier vérifie la largeur, la hauteur libre et les marches, avec ou sans palier en quart de tour ; les escaliers en colimaçon ne sont pas couverts. Le test d’ascenseur vérifie la porte et le plancher de la cabine.
 
 CHEZ VOUS EN RÉALITÉ AUGMENTÉE
 Posez l’objet sur votre sol en taille réelle, déplacez-le, tournez-le, et prenez une photo avec ses cotes inscrites. Sur les iPhone et iPad compatibles, mesurez une porte au mètre AR, ou scannez-la avec le LiDAR. La saisie manuelle fonctionne aussi sans AR.
