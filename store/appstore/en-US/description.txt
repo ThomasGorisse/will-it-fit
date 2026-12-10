@@ -1,7 +1,7 @@
 Will that sofa go through the door? Will the wardrobe fit in your car boot? Can the fridge make the turn in the hallway, go up the stairs, or ride the lift? Will It Fit answers before you lift a thing, in 3D and at real size.
 
 STRAIGHT FROM THE LISTING
-Spotted a sofa online? Share the listing from Safari or another app to Will It Fit. The width, depth and height are read on your iPhone, nothing is sent anywhere, and you see at once whether it fits your home. Keep it for moving day in one tap.
+Spotted a sofa online? Share the listing to Will It Fit from Safari or another app: select the line with its sizes, or share the whole text. The width, depth and height are read from the shared text on your device, nothing is sent anywhere, and you see at once whether the piece fits your home. If the sizes aren't there, type them in. Keep it for moving day in one tap.
 
 PICK THE OBJECT
 2-seat or 3-seat sofa, double bed for a 140 or 160 cm mattress, wardrobe, fridge, washing machine, 55 or 65-inch TV, bicycle or stroller, each with typical sizes already entered. Or type your own width, depth and height in centimetres or inches.
@@ -13,7 +13,7 @@ INTO THE CAR BOOT
 Twenty popular cars, from the Peugeot 308 SW to the Tesla Model Y and the Ford F-150, with catalogue opening and boot sizes, including estimates. Check the source links and confirm the sizes on your own vehicle. See the object inside, across the floor or with the rear seats folded, or waiting behind the car when it will not go in.
 
 ROUND THE HALLWAY, UP THE STAIRS, INTO THE LIFT
-A plan of the L-shaped corridor shows the object at the angle it turns. The stairs check covers the width, the headroom, the steps and quarter landings; spiral stairs aren't covered. The lift check tests the door and the cabin floor.
+A plan of the L-shaped corridor shows the object at the angle it turns. The stairs check takes the width, the headroom and the steps, with or without a quarter landing; spiral stairs aren't supported. The lift check tests the door and the cabin floor.
 
 IN YOUR ROOM WITH AR
 Place the object on your floor at its real size, move it, turn it, and take a photo with its sizes written on it. On supported iPhones and iPads, measure a doorway with the AR tape, or scan it with LiDAR. You can also enter dimensions manually without AR.
