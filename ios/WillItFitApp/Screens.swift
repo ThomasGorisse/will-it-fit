@@ -305,25 +305,6 @@ struct CheckView: View {
     }
   }
 
-  /// The flight the verdict used, for the share card: stairs have no 3D view or plan to show.
-  private func stairsMeasures(_ stairs: Stairs?, _ unit: LengthUnit) -> [(label: String, value: String)] {
-    guard let stairs else { return [] }
-    // Tenths, as formatMargin writes them: a 17.5 cm step must not read 18 cm on the card.
-    func length(_ cm: Float) -> String {
-      let tenths = Int((unit.fromCm(cm) * 10).rounded())
-      let number = tenths % 10 == 0 ? String(tenths / 10) : "\(tenths / 10).\(tenths % 10)"
-      return "\(number) \(unit.symbol)"
-    }
-    var rows: [(label: String, value: String)] = [
-      (MeasureField.stairsWidth.label, length(stairs.widthCm)),
-      (MeasureField.stairsHeadroom.label, length(stairs.headroomCm)),
-      (MeasureField.stairsRise.label, length(stairs.riseCm)),
-      (MeasureField.stairsGoing.label, length(stairs.goingCm)),
-    ]
-    if stairs.turn { rows.append((String(localized: "Turns on a landing"), "")) }
-    return rows
-  }
-
   private func makeCard(check: CheckViewModel, scheme: ColorScheme, exampleTitle: String?) async {
     defer { sharing = false }
     share = await shareCard(check: check, scheme: scheme, exampleTitle: exampleTitle)
@@ -347,8 +328,7 @@ struct CheckView: View {
     let card = ShareCard(picture: picture, answer: answer, objectName: check.name,
       objectSizes: formatDimensions(object, check.unit)
         + (check.space == .boot ? " · \(check.carLabel)" : ""),
-      space: check.space.label, dark: dark, exampleTitle: exampleTitle,
-      measures: picture == nil ? stairsMeasures(answer.stairsCheck?.stairs, check.unit) : [])
+      space: check.space.label, dark: dark, exampleTitle: exampleTitle)
     guard let image = ShareCard.render(card) else { return nil }
     return ShareImage.card(image: image, answer: answer, unit: check.unit, isExample: exampleTitle != nil,
       bootPreset: check.importedBoot == nil ? check.car : nil)
