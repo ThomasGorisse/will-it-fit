@@ -308,11 +308,17 @@ struct CheckView: View {
   /// The flight the verdict used, for the share card: stairs have no 3D view or plan to show.
   private func stairsMeasures(_ stairs: Stairs?, _ unit: LengthUnit) -> [(label: String, value: String)] {
     guard let stairs else { return [] }
+    // Tenths, as formatMargin writes them: a 17.5 cm step must not read 18 cm on the card.
+    func length(_ cm: Float) -> String {
+      let tenths = Int((unit.fromCm(cm) * 10).rounded())
+      let number = tenths % 10 == 0 ? String(tenths / 10) : "\(tenths / 10).\(tenths % 10)"
+      return "\(number) \(unit.symbol)"
+    }
     var rows: [(label: String, value: String)] = [
-      (MeasureField.stairsWidth.label, formatLength(stairs.widthCm, unit)),
-      (MeasureField.stairsHeadroom.label, formatLength(stairs.headroomCm, unit)),
-      (MeasureField.stairsRise.label, formatLength(stairs.riseCm, unit)),
-      (MeasureField.stairsGoing.label, formatLength(stairs.goingCm, unit)),
+      (MeasureField.stairsWidth.label, length(stairs.widthCm)),
+      (MeasureField.stairsHeadroom.label, length(stairs.headroomCm)),
+      (MeasureField.stairsRise.label, length(stairs.riseCm)),
+      (MeasureField.stairsGoing.label, length(stairs.goingCm)),
     ]
     if stairs.turn { rows.append((String(localized: "Turns on a landing"), "")) }
     return rows

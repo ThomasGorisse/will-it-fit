@@ -3,7 +3,7 @@ import UIKit
 import WillItFitCore
 import WillItFitAppModel
 
-/// The answer as a 9:16 card, as on Android: the 3D view (or the hallway plan), the verdict in its
+/// The answer as a 9:16 card, as on Android: the 3D view (or the hallway plan, or the stairs' measures), the verdict in its
 /// colour, the object and its sizes, the space, and the app's name. Rendered at 1080 × 1920.
 struct ShareCard: View {
   let picture: UIImage?
