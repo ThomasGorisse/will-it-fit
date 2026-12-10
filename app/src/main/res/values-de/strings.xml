@@ -63,7 +63,6 @@
     <string name="door_tight">Ja, aber knapp</string>
     <string name="door_no">Nein, das passt nicht durch</string>
     <string name="door_margin_spare">%1$s Luft</string>
-    <string name="door_margin_over">%1$s zu groß</string>
     <string name="door_share">Antwort teilen</string>
     <string name="photo_door">Tür · %1$s</string>
     <string name="door_sofa_hint">Diese Prüfung verwendet die vollen Maße deines Sofas. Wenn du die Füße abnimmst, gib die neue Höhe ein und prüfe erneut.</string>

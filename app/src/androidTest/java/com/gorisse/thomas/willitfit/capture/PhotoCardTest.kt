@@ -55,7 +55,7 @@ class PhotoCardTest {
             // The door's answer: a coloured title and three lines, the longest card there is.
             val door = savePhoto(
                 res, standIn(), res.getString(R.string.door_no),
-                res.getString(R.string.door_margin_over, "3 ${unit.symbol}") + " · " + res.getString(R.string.carry_on_back_sideways),
+                res.getString(R.string.door_over_width, "3 ${unit.symbol}") + " · " + res.getString(R.string.carry_on_back_sideways),
                 listOf(
                     res.getString(R.string.door_object, res.getString(R.string.preset_wardrobe), formatDimensions(Preset.WARDROBE.dimensions, unit)),
                     res.getString(R.string.photo_door, "78 × 200 ${unit.symbol}"),

@@ -63,7 +63,6 @@
     <string name="door_tight">Sì, ma di poco</string>
     <string name="door_no">No, non passa</string>
     <string name="door_margin_spare">%1$s di margine</string>
-    <string name="door_margin_over">%1$s di troppo</string>
     <string name="door_share">Condividi la risposta</string>
     <string name="photo_door">Porta · %1$s</string>
     <string name="door_sofa_hint">Questa verifica usa le dimensioni complete del tuo divano. Se togli i piedini, inserisci la nuova altezza e verifica di nuovo.</string>

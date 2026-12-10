@@ -63,7 +63,6 @@
     <string name="door_tight">Sim, mas fica justo</string>
     <string name="door_no">Não, não passa</string>
     <string name="door_margin_spare">%1$s de folga</string>
-    <string name="door_margin_over">%1$s a mais</string>
     <string name="door_share">Compartilhar a resposta</string>
     <string name="photo_door">Porta · %1$s</string>
     <string name="door_sofa_hint">Esta verificação usa as dimensões completas do seu sofá. Se tirar os pés, informe a nova altura e verifique novamente.</string>
