@@ -122,6 +122,9 @@ jobs:
           FRACTION: ${{ inputs.fraction }}
           COMMIT: ${{ inputs.commit && 'commit' || 'dry' }}
         run: |
+          # The default `bash -e` ignores a failure on the left of a pipe: without pipefail a
+          # publish.py that dies (an edit Play invalidated, 10/12) ended green behind `| tee`.
+          set -o pipefail
           if [ -z "$SERVICE_ACCOUNT" ]; then
             echo "::notice::Not sent: secret PLAY_SERVICE_ACCOUNT_JSON missing"
             echo "Not sent: PLAY_SERVICE_ACCOUNT_JSON missing" >> "$GITHUB_STEP_SUMMARY"; exit 0
