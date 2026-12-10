@@ -28,6 +28,9 @@ Copy: `frames/captions.json`; font: Avenir Next Bold / Medium (sans fallbacks in
 Outputs: `frames/out/<locale>/1.jpg`–`6.jpg`, 1242×2208 RGB. `frames/out/<locale>/7.jpg` and the
 1832×465 `frames/out/contact-<locale>.png` are local outputs, ignored by git (since #155).
 Optional: `--locale en-US --locale fr-FR`.
+To change the slides between releases, `python3 store/play/send_screenshots.py dry|commit` replaces
+only the phone screenshots of every framed locale, in one edit (no build, no listing text).
+Ink follows the ground: `IVORY_SLIDES` (2, 4) and the art slide take dark ink, the teal slides ivory.
 All caption glyphs and text bounds are checked. Each locale frames its own captures.
 Slide 7 reuses `frames/free-offline-art.png`, staged artwork
 made with built-in imagegen (prompt: `frames/free-offline-art-prompt.txt`). No upload occurs.
