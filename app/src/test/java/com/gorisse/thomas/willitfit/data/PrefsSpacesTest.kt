@@ -80,7 +80,7 @@ class PrefsSpacesTest {
             open().lift = lift
             open().lift = value
             assertEquals(lift, open().lift)
-            assertTrue(open().liftTyped)
+            assertTrue(open().missingLiftFields.isEmpty())
             assertFalse(checkLift(cube, open().lift).fits)
         }
     }
@@ -117,12 +117,12 @@ class PrefsSpacesTest {
                 val read = open(unit)
                 val expected = saved.mapIndexed { i, cm -> if (keys[i] == key) fallback[i] else cm }
                 assertEquals(Lift(expected[0], expected[1], expected[2], expected[3], expected[4]), read.lift)
-                assertFalse(read.liftTyped)
+                assertFalse(read.missingLiftFields.isEmpty())
             }
         }
         open().lift = lift
         file.edit().putFloat("lift_ch", 0f).apply()
-        assertFalse(open().liftTyped)
+        assertFalse(open().missingLiftFields.isEmpty())
         assertFalse(checkLift(cube, open().lift).fits)
     }
 
@@ -134,7 +134,7 @@ class PrefsSpacesTest {
             val prefs = open(unit)
             prefs.setLiftField(TapeTarget.DOOR_HEIGHT, 200f)
             val row = movingDay(box, prefs.savedHome())
-            assertFalse(prefs.liftTyped)
+            assertFalse(prefs.missingLiftFields.isEmpty())
             assertFalse(row.lift!!.fits)
             assertEquals(TapeTarget.CABIN_WIDTH, row.lift.missing)
         }
@@ -289,7 +289,7 @@ class PrefsSpacesTest {
         assertEquals(65f, open().boot.openingWidthCm)
         assertEquals(65f, open().lift.doorWidthCm)
         assertFalse(open().bootTyped)
-        assertFalse(open().liftTyped)
+        assertFalse(open().missingLiftFields.isEmpty())
     }
 
     @Test fun invalidFirstEntriesLeaveTheExamplesUnmeasured() {
@@ -298,7 +298,7 @@ class PrefsSpacesTest {
         assertEquals(BootPreset.ESTATE.boot.copy(seatsDownLengthCm = null), open().boot)
         assertEquals(Lift.TYPICAL, open().lift)
         assertFalse(open().bootTyped)
-        assertFalse(open().liftTyped)
+        assertFalse(open().missingLiftFields.isEmpty())
     }
 
     @Test fun aCatalogueBootSavedIn362StillCountsAsPersonal() {
@@ -317,7 +317,7 @@ class PrefsSpacesTest {
         assertEquals(boot, open().boot)
         assertEquals(lift, open().lift)
         assertTrue(open().bootTyped)
-        assertTrue(open().liftTyped)
+        assertTrue(open().missingLiftFields.isEmpty())
         open().useExampleBoot()
         assertFalse(open().hasBootMeasurements)
         val example = BootPreset.ESTATE.boot
