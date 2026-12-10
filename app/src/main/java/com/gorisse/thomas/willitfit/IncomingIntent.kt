@@ -7,6 +7,11 @@ import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import java.net.URI
 
+private val webLink = Regex("\\bhttps?://[^\\s<>]+", RegexOption.IGNORE_CASE)
+
+/** Browsers often share a title and link without the page's size information. */
+internal fun containsWebLink(text: String): Boolean = webLink.containsMatchIn(text)
+
 /** One deliberate opening; launcher intents have no payload and leave the screen alone. */
 internal sealed interface IncomingIntent {
     data class Check(val check: SharedCheck) : IncomingIntent

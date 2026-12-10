@@ -121,6 +121,7 @@
     <!-- Text shared or selected in another app (a listing): the sizes read from it. -->
     <string name="text_sizes_found">Medidas tiradas do texto: %1$s</string>
     <string name="text_sizes_none">Nenhuma medida neste texto. Digite-as ou selecione só a linha das medidas.</string>
+    <string name="text_sizes_none_link">Seu navegador compartilhou apenas o título e o link da página. Na página, selecione a linha com as medidas e compartilhe essa seleção.</string>
     <string name="link_opened">A verificação que te enviaram está aberta, com as medidas dela.</string>
     <string name="space_door">Porta</string>
     <string name="space_boot">Porta-malas</string>
