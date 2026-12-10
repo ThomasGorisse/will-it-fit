@@ -4,7 +4,7 @@ import WillItFitAppModel
 
 struct ThingHeading<Accessory: View>: View {
   let name: String
-  let dimensions: Dimensions
+  let dimensions: Dimensions?
   let unit: LengthUnit
   @ViewBuilder var accessory: Accessory
   var body: some View {
@@ -14,6 +14,25 @@ struct ThingHeading<Accessory: View>: View {
         Spacer()
         accessory
       }
+      if let dimensions {
+        Text(formatDimensions(dimensions, unit)).font(.subheadline).foregroundStyle(Ink.muted)
+      }
+    }
+  }
+}
+
+struct ListingHeading: View {
+  let name: String
+  let dimensions: Dimensions?
+  let unit: LengthUnit
+
+  var body: some View {
+    if !name.isEmpty {
+      VStack(alignment: .leading, spacing: 6) {
+        Eyebrow(text: "From the listing you shared")
+        ThingHeading(name: name, dimensions: dimensions, unit: unit) { EmptyView() }
+      }
+    } else if let dimensions {
       Text(formatDimensions(dimensions, unit)).font(.subheadline).foregroundStyle(Ink.muted)
     }
   }
@@ -42,14 +61,14 @@ struct ListingSheet: View {
   let things: [Thing]
   let keep: ((String) -> Void)?
   var see: ((Space) -> Void)?
+  var showsHeading = true
 
   var body: some View {
     let title = item.listingTitle
     let verdict = home.verdict(for: item.dimensions)
     let kept = MyThings.contains(things, name: title, dims: item.dimensions)
-    VStack(alignment: .leading, spacing: 6) {
-      Eyebrow(text: "From the listing you shared")
-      ThingHeading(name: title, dimensions: item.dimensions, unit: home.unit) { EmptyView() }
+    if showsHeading {
+      ListingHeading(name: title, dimensions: item.dimensions, unit: home.unit)
     }
     AnswerView(headline: headline(verdict), tone: tone(verdict)) {
       ForEach(verdict.passes, id: \.0) { space, pass in

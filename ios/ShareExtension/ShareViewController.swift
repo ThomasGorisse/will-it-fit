@@ -32,23 +32,31 @@ private struct ShareView: View {
         if let home = contents?.home, let share {
           switch share {
           case .item(let item):
-            Page { listing(item, home: home) }
+            Page {
+              ListingHeading(name: item.name, dimensions: item.dimensions, unit: home.unit)
+              listingAnswer(item, home: home)
+            }
           case .check(let check):
             SharedCheckAnswer(shared: check, home: home)
           case .manualEntry(let name, let sizes):
             Page {
-              if sizes == nil {
-                Text("No size found in this text. Type them in, or select just the line with the sizes.")
-              } else if draft.object == nil {
-                Text("Complete valid sizes to see the answer.")
+              let dimensions = draft.object
+              let title = SellerItem.sanitiseName(name)
+              ListingHeading(name: title, dimensions: dimensions, unit: home.unit)
+              if dimensions == nil {
+                if sizes == nil {
+                  Text("No size found in this text. Type them in, or select just the line with the sizes.")
+                } else {
+                  Text("Complete valid sizes to see the answer.")
+                }
               }
               VStack(spacing: 14) {
                 ForEach(MeasureField.object, id: \.self) { field in
                   LengthRow(field: field, check: $draft, showsEmptyError: false, focus: $focusedField)
                 }
               }
-              if let dims = draft.object {
-                listing(SellerItem(dimensions: dims, name: name), home: home)
+              if let dimensions {
+                listingAnswer(SellerItem(dimensions: dimensions, name: title), home: home)
               }
             }
             .toolbar {
@@ -65,7 +73,7 @@ private struct ShareView: View {
         }
       }
       .navigationTitle("Will It Fit").navigationBarTitleDisplayMode(.inline)
-      .toolbar { Button("Done") { context.completeRequest(returningItems: nil) } }
+      .toolbar { Button("Close") { context.completeRequest(returningItems: nil) } }
     }.tint(Ink.foreground)
       .task {
         defer { isLoading = false }
@@ -85,9 +93,10 @@ private struct ShareView: View {
       }
   }
 
-  private func listing(_ item: SellerItem, home: ListingHome) -> some View {
+  private func listingAnswer(_ item: SellerItem, home: ListingHome) -> some View {
     ListingSheet(item: item, home: home, things: contents?.things ?? [],
-      keep: writableFile.map { file in { title in keep(title, item.dimensions, in: file) } })
+      keep: writableFile.map { file in { title in keep(title, item.dimensions, in: file) } },
+      showsHeading: false)
   }
 
   private func keep(_ title: String, _ dims: Dimensions, in file: SharedHomeFile) {
