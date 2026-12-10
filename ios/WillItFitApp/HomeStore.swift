@@ -91,7 +91,7 @@ import WillItFitAppModel
   func listingHome(for check: CheckViewModel) -> ListingHome {
     ListingHome(home: home(for: check), unit: check.unit,
       current: check.object ?? Preset.sofa3.dimensionsIn(check.unit), includesCar: car != nil,
-      typicalEntry: !measured.contains(.door) || !measured.contains(.hall))
+      measured: measured)
   }
 
   private var legacyThings: [Thing] { MyThings.decode(defaults.string(forKey: "myThings")) }

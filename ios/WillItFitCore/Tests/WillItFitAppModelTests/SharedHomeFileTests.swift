@@ -14,9 +14,10 @@ final class SharedHomeFileTests: XCTestCase {
   func testSharedTextUsesBuyersSavedDoorAndCanBeKeptInAnotherProcess() throws {
     let file = try file()
     let home = ListingHome(home: Home(door: Door(widthCm: 75, heightCm: 205), hall: .typical, boot: .estate),
-      unit: .inch, current: Preset.sofa3.dimensions, includesCar: false, typicalEntry: false)
+      unit: .inch, current: Preset.sofa3.dimensions, includesCar: false, measured: [.door])
     try file.update { $0.publish(home, legacy: []) }
     let saved = try XCTUnwrap(file.read().home)
+    XCTAssertEqual(saved.measuredSpaces, [.door])
     let share = SharedListing.read(["Box", "80 x 80 x 80 cm"], unit: saved.unit, current: saved.current)
     guard case let .item(item) = share else { return XCTFail() }
     let verdict = saved.verdict(for: item.dimensions)
@@ -41,6 +42,24 @@ final class SharedHomeFileTests: XCTestCase {
       XCTAssertNil(MyThings.keep(contents.things, name: "Another", dims: dims))
     }
     XCTAssertEqual(try file.read().things, expected)
+  }
+
+  func testObjectOnlyChecksOfferOnlyKnownMeasurements() throws {
+    XCTAssertTrue(ListingHome.typical().measuredSpaces.isEmpty)
+    let home = Home(door: .typical, hall: .typical, boot: .estate, lift: .typical, stairs: .typical)
+    let snapshot = ListingHome(home: home, unit: .cm, current: Preset.sofa3.dimensions,
+      includesCar: true, measured: [.hall, .lift])
+    XCTAssertEqual(snapshot.measuredSpaces, [.hall, .lift, .stairs])
+
+    let data = try PropertyListEncoder().encode(snapshot)
+    var legacy = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+    legacy.removeValue(forKey: "measuredEntry")
+    for typical in [true, false] {
+      legacy["typicalEntry"] = typical
+      let data = try PropertyListSerialization.data(fromPropertyList: legacy, format: .binary, options: 0)
+      let restored = try PropertyListDecoder().decode(ListingHome.self, from: data)
+      XCTAssertEqual(restored.measuredSpaces, typical ? [.lift, .stairs] : [.door, .hall, .lift, .stairs])
+    }
   }
 
   func testPreviouslyQueuedKeepsAreVisibleAsSoonAsTheFileIsRead() throws {

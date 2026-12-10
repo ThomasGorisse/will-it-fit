@@ -9,18 +9,28 @@ public struct ListingHome: Codable, Equatable, Sendable {
   public let current: Dimensions
   public let includesCar: Bool
   public let typicalEntry: Bool
+  private let measuredEntry: Set<Space>?
 
-  public init(home: Home, unit: LengthUnit, current: Dimensions, includesCar: Bool, typicalEntry: Bool) {
+  public init(home: Home, unit: LengthUnit, current: Dimensions, includesCar: Bool, measured: Set<Space>) {
     self.home = home
     self.unit = unit
     self.current = current
     self.includesCar = includesCar
-    self.typicalEntry = typicalEntry
+    self.measuredEntry = measured.intersection([.door, .hall])
+    self.typicalEntry = !measured.isSuperset(of: [.door, .hall])
   }
 
   public static func typical(unit: LengthUnit = .defaultFor(.current)) -> Self {
     Self(home: Home(door: .typicalFor(unit), hall: .typicalFor(unit), boot: .estate), unit: unit,
-         current: Preset.sofa3.dimensionsIn(unit), includesCar: false, typicalEntry: true)
+         current: Preset.sofa3.dimensionsIn(unit), includesCar: false, measured: [])
+  }
+
+  public var measuredSpaces: [Space] {
+    // Older snapshots only recorded whether both entry spaces had been measured.
+    var spaces = measuredEntry ?? (typicalEntry ? [] : [.door, .hall])
+    if home.lift != nil { spaces.insert(.lift) }
+    if home.stairs != nil { spaces.insert(.stairs) }
+    return Space.allCases.filter(spaces.contains)
   }
 
   public func verdict(for dims: Dimensions) -> HomeVerdict {

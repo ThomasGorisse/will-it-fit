@@ -95,7 +95,7 @@ private struct ShareView: View {
   }
 }
 
-/// A check link refers to the sender's pictured space. Object-only checks allow the usual space choice.
+/// A check uses the sender's pictured space or one measured by the recipient.
 private struct SharedCheckAnswer: View {
   let shared: SharedCheck
   let home: ListingHome
@@ -116,8 +116,11 @@ private struct SharedCheckAnswer: View {
         AnswerView(headline: answer.headline, tone: answer.tone) {
           Text(verbatim: answer.detail).monospacedDigit()
         }
+      } else if home.measuredSpaces.isEmpty {
+        Text("Door and hallway at typical sizes until you measure yours in My home.")
+          .font(.footnote).foregroundStyle(Ink.muted)
       } else {
-        ForEach(Space.allCases, id: \.self) { space in
+        ForEach(home.measuredSpaces, id: \.self) { space in
           Button(space.label) { selected = space }.buttonStyle(SecondaryAction())
         }
       }
