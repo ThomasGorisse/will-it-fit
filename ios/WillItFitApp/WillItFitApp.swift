@@ -27,11 +27,11 @@ import WillItFitAppModel
     guard isExample(space) else { return nil }
     var description = space.label
     if space == .door, let width = check.inputs[.doorWidth]?.cm, let height = check.inputs[.doorHeight]?.cm {
-      description += " · \(formatNumber(width, check.unit)) × \(formatLength(height, check.unit))"
+      description += " · " + formatWidthHeight(width, height, check.unit)
     }
     if space == .stairs {
       let flight = check.restoredStairs.stairs
-      let size = "\(formatNumber(flight.widthCm, check.unit)) × \(formatLength(flight.headroomCm, check.unit))"
+      let size = formatWidthHeight(flight.widthCm, flight.headroomCm, check.unit)
       description = String(localized: "Stairs \(size)")
     }
     return String(localized: "Example · \(description)")

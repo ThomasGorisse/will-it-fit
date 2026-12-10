@@ -6,6 +6,11 @@ import WillItFitAppModel
 // string catalog, so French and later languages come from Localizable.xcstrings.
 private func tr(_ english: String) -> String { NSLocalizedString(english, comment: "") }
 
+/// A width and a height with the unit once, "80 × 204 cm", as for a doorway or a flight of stairs.
+func formatWidthHeight(_ widthCm: Float, _ heightCm: Float, _ unit: LengthUnit) -> String {
+  "\(formatNumber(widthCm, unit)) × \(formatLength(heightCm, unit))"
+}
+
 extension Preset { var label: String { tr(title) } }
 extension Space { var label: String { tr(title) } }
 extension MeasureField { var label: String { tr(title) } }
