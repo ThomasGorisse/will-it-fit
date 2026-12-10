@@ -5,6 +5,7 @@ import WillItFitAppModel
 @MainActor final class ShareViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
+    isModalInPresentation = true
     guard let context = extensionContext else { return }
     let root = ShareView(context: context)
     let host = UIHostingController(rootView: root)
@@ -21,36 +22,41 @@ private struct ShareView: View {
   @State private var share: SharedListing?
   @State private var contents: SharedHomeFile.Contents?
   @State private var writableFile: SharedHomeFile?
-  private var home: ListingHome { contents?.home ?? .typical() }
+  @State private var isLoading = true
 
   var body: some View {
     NavigationStack {
       Group {
-        switch share {
-        case .item(let item):
-          ListingSheet(item: item, home: home, things: contents?.things ?? [],
-            keep: writableFile.map { file in { title in keep(title, item.dimensions, in: file) } })
-        case .check(let check):
-          SharedCheckAnswer(shared: check, home: home)
-        case .partial(let dims):
-          Page { Text("Sizes from the text: \(formatDimensions(dims, home.unit))") }
-        case .noSizes:
-          Page { Text("No size found in this text. Type them in, or select just the line with the sizes.") }
-        case nil:
+        if let home = contents?.home, let share {
+          switch share {
+          case .item(let item):
+            ListingSheet(item: item, home: home, things: contents?.things ?? [],
+              keep: writableFile.map { file in { title in keep(title, item.dimensions, in: file) } })
+          case .check(let check):
+            SharedCheckAnswer(shared: check, home: home)
+          case .partial(let dims):
+            Page { Text("Sizes from the text: \(formatDimensions(dims, home.unit))") }
+          case .noSizes:
+            Page { Text("No size found in this text. Type them in, or select just the line with the sizes.") }
+          }
+        } else if isLoading {
           ProgressView()
+        } else {
+          Page { Text("Open Will It Fit once, then share this item again.") }
         }
       }
       .navigationTitle("Will It Fit").navigationBarTitleDisplayMode(.inline)
       .toolbar { Button("Done") { context.completeRequest(returningItems: nil) } }
     }.tint(Ink.foreground)
       .task {
+        defer { isLoading = false }
         let file = SharedHomeFile.appGroup
         contents = try? file?.read()
-        writableFile = contents == nil ? nil : file
+        guard let home = contents?.home else { return }
+        writableFile = file
         let parts = await ShareInput.parts(from: context.inputItems)
-        let snapshot = home
         let parsed = await Task.detached {
-          SharedListing.read(parts, unit: snapshot.unit, current: snapshot.current)
+          SharedListing.read(parts, unit: home.unit, current: home.current)
         }.value
         if !Task.isCancelled { share = parsed }
       }

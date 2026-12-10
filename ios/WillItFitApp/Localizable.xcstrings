@@ -3936,6 +3936,47 @@
         }
       }
     },
+    "Open Will It Fit once, then share this item again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Will It Fit once, then share this item again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Will It Fit une fois, puis partagez à nouveau cet objet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen Sie Will It Fit einmal und teilen Sie diesen Gegenstand dann erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Will It Fit una vez y vuelve a compartir este objeto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Will It Fit una volta, poi condividi di nuovo questo oggetto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Will It Fit uma vez e compartilhe este item de novo."
+          }
+        }
+      }
+    },
     "Open Settings": {
       "extractionState": "manual",
       "localizations": {
