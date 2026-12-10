@@ -54,7 +54,7 @@ struct ShareCard: View {
 
   private func stairsPanel(_ stairs: Stairs, _ unit: LengthUnit, fg: Color, muted: Color) -> some View {
     let tile = Ink.adaptiveResolved(0xF4F3EF, 0x1C1F24, dark)
-    // Tenths, as formatMargin writes them: a 17.5 cm step must not read 18 cm on the card.
+    // Tenths, unlike formatLength: a 17.5 cm step must not read 18 cm on the card.
     func length(_ cm: Float) -> String {
       let tenths = Int((unit.fromCm(cm) * 10).rounded())
       let number = tenths % 10 == 0 ? String(tenths / 10) : "\(tenths / 10).\(tenths % 10)"
