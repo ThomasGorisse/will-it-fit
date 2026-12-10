@@ -8,8 +8,8 @@ final class SharedListingTests: XCTestCase {
 
   // Kotlin: launcher and empty or unsupported intents do nothing
   func testEmptyShareHasNoSizes() {
-    XCTAssertEqual(read(), .noSizes)
-    XCTAssertEqual(read(" \n "), .noSizes)
+    XCTAssertEqual(read(), .noSizes(name: ""))
+    XCTAssertEqual(read(" \n "), .noSizes(name: ""))
   }
 
   // Kotlin: share combines subject and CharSequence text while selection uses selected text
@@ -21,7 +21,7 @@ final class SharedListingTests: XCTestCase {
     XCTAssertEqual(verdict.passes.map(\.0), [.door, .hall])
     XCTAssertEqual(verdict.blockedAt?.0, .door)
     XCTAssertEqual(verdict.blockedAt?.1.marginCm, -10)
-    XCTAssertEqual(read("Sofa"), .noSizes)
+    XCTAssertEqual(read("Sofa", "https://example.com/item/42"), .noSizes(name: "Sofa"))
     XCTAssertEqual(read("200 x 90 x 85 cm"), .item(SellerItem(dimensions: item.dimensions, name: "")))
   }
 
@@ -59,7 +59,7 @@ final class SharedListingTests: XCTestCase {
     for url in ["https://example.com/item/42", "%%%", SharedCheck.linkBase, SharedCheck.linkBase + "#o=0x90x85"] {
       if case .check = read(url) { XCTFail(url) }
     }
-    XCTAssertEqual(read("https://example.com/item/42"), .noSizes)
+    XCTAssertEqual(read("https://example.com/item/42"), .noSizes(name: ""))
   }
 
   // Kotlin: fragment takes precedence over query and valid links take precedence over notes

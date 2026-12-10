@@ -19,6 +19,7 @@ import WillItFitAppModel
 
 private struct ShareView: View {
   let context: NSExtensionContext
+  @State private var draft = CheckViewModel()
   @State private var share: SharedListing?
   @State private var contents: SharedHomeFile.Contents?
   @State private var writableFile: SharedHomeFile?
@@ -30,14 +31,23 @@ private struct ShareView: View {
         if let home = contents?.home, let share {
           switch share {
           case .item(let item):
-            ListingSheet(item: item, home: home, things: contents?.things ?? [],
-              keep: writableFile.map { file in { title in keep(title, item.dimensions, in: file) } })
+            Page { listing(item, home: home) }
           case .check(let check):
             SharedCheckAnswer(shared: check, home: home)
           case .partial(let dims):
             Page { Text("Sizes from the text: \(formatDimensions(dims, home.unit))") }
-          case .noSizes:
-            Page { Text("No size found in this text. Type them in, or select just the line with the sizes.") }
+          case .noSizes(let name):
+            Page {
+              Text("No size found in this text. Type them in, or select just the line with the sizes.")
+              VStack(spacing: 14) {
+                ForEach(MeasureField.object, id: \.self) { field in
+                  LengthRow(field: field, check: $draft, showsEmptyError: false)
+                }
+              }
+              if let dims = draft.object {
+                listing(SellerItem(dimensions: dims, name: name), home: home)
+              }
+            }
           }
         } else if isLoading {
           ProgressView()
@@ -58,8 +68,19 @@ private struct ShareView: View {
         let parsed = await Task.detached {
           SharedListing.read(parts, unit: home.unit, current: home.current)
         }.value
-        if !Task.isCancelled { share = parsed }
+        guard !Task.isCancelled else { return }
+        if case .noSizes = parsed {
+          var empty = CheckViewModel(unit: home.unit)
+          for field in MeasureField.object { empty.edit(field, text: "") }
+          draft = empty
+        }
+        share = parsed
       }
+  }
+
+  private func listing(_ item: SellerItem, home: ListingHome) -> some View {
+    ListingSheet(item: item, home: home, things: contents?.things ?? [],
+      keep: writableFile.map { file in { title in keep(title, item.dimensions, in: file) } })
   }
 
   private func keep(_ title: String, _ dims: Dimensions, in file: SharedHomeFile) {

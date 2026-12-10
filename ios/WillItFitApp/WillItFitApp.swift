@@ -169,10 +169,12 @@ struct RootView: View {
     .sheet(isPresented: Binding(get: { state.listing != nil }, set: { if !$0 { state.listing = nil } })) {
       if let item = state.listing {
         NavigationStack {
-          ListingSheet(item: item, home: state.home.listingHome(for: state.check), things: state.home.things,
-            keep: { _ = state.home.keep(name: $0, dims: item.dimensions) },
-            see: { state.check.space = $0; state.listing = nil })
-            .toolbar { Button("Done") { state.listing = nil } }
+          Page {
+            ListingSheet(item: item, home: state.home.listingHome(for: state.check), things: state.home.things,
+              keep: { _ = state.home.keep(name: $0, dims: item.dimensions) },
+              see: { state.check.space = $0; state.listing = nil })
+          }
+          .toolbar { Button("Done") { state.listing = nil } }
         }
       }
     }

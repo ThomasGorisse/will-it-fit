@@ -65,6 +65,7 @@ targets:
     sources:
       - path: ShareExtension
         excludes: ['Info.plist', '*.entitlements']
+      - WillItFitApp/LengthRow.swift
       - WillItFitApp/ListingSheet.swift
       - WillItFitApp/Theme.swift
       - WillItFitApp/FitAnswer.swift

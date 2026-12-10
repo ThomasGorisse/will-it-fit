@@ -5,7 +5,7 @@ public enum SharedListing: Equatable, Sendable {
   case item(SellerItem)
   case check(SharedCheck)
   case partial(Dimensions)
-  case noSizes
+  case noSizes(name: String)
 
   public static func read(_ parts: [String], unit: LengthUnit, current: Dimensions) -> Self {
     // Use the size reader's own line-safe budget for title extraction and URL scanning as well.
@@ -21,7 +21,7 @@ public enum SharedListing: Equatable, Sendable {
       if seller.name.isEmpty { seller.name = listingName(text) ?? "" }
       return .item(seller)
     }
-    guard let sizes = sizesFromText(text, unit) else { return .noSizes }
+    guard let sizes = sizesFromText(text, unit) else { return .noSizes(name: listingName(text) ?? "") }
     let dimensions = sizes.applyTo(current)
     guard sizes.count == 3 else { return .partial(dimensions) }
     return .item(SellerItem(dimensions: dimensions, name: listingName(text) ?? ""))

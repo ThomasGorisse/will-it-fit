@@ -8,6 +8,7 @@ struct HomeView: View {
   @State private var customOpen = false
   private let columns = [GridItem(.adaptive(minimum: 150), spacing: 14)]
   var body: some View {
+    @Bindable var state = state
     Page {
       Eyebrow(text: "Before you lift")
       VStack(alignment: .leading, spacing: 10) {
@@ -35,7 +36,7 @@ struct HomeView: View {
           TextField("Object name", text: Binding(get: { state.check.name }, set: { state.check.name = $0 }))
             .font(.title3).accessibilityIdentifier("objectName")
           UnitPicker()
-          ForEach(MeasureField.object, id: \.self) { LengthRow(field: $0) }
+          ForEach(MeasureField.object, id: \.self) { LengthRow(field: $0, check: $state.check) }
           Button { state.path.append(.check) } label: {
             HStack { Text("Door, Hallway, Stairs, Lift, Car boot?"); Spacer(); Image(systemName: "arrow.right") }
           }.buttonStyle(PrimaryAction()).disabled(state.check.object == nil).accessibilityIdentifier("checkFit")
@@ -79,29 +80,6 @@ struct UnitPicker: View {
       Text("Centimetres").tag(LengthUnit.cm)
       Text("Inches").tag(LengthUnit.inch)
     }.pickerStyle(.segmented).accessibilityIdentifier("units")
-  }
-}
-struct LengthRow: View {
-  @Environment(AppState.self) private var state
-  let field: MeasureField
-  var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      HStack(alignment: .firstTextBaseline) {
-        Text(field.label)
-        Spacer()
-        TextField(field.label, text: Binding(get: { state.check.inputs[field]?.text ?? "" }, set: { state.check.edit(field, text: $0) }))
-          .keyboardType(.decimalPad).multilineTextAlignment(.trailing).monospacedDigit()
-          .frame(maxWidth: 150).accessibilityIdentifier(field.rawValue)
-        Text(state.check.unit.symbol).foregroundStyle(Ink.muted).frame(width: 26, alignment: .trailing)
-      }
-      if state.check.inputs[field]?.cm == nil {
-        Group {
-          if let range = field.stepRangeText(in: state.check.unit) { Text(verbatim: range) }
-          else { Text("Use a dimension equivalent to 1–1000 cm.") }
-        }.font(.caption).foregroundStyle(Ink.verdict(.fails))
-      }
-      Divider()
-    }
   }
 }
 
@@ -195,6 +173,7 @@ struct CheckView: View {
   }
 
   @ViewBuilder private func sheet(_ answer: FitAnswer?) -> some View {
+    @Bindable var state = state
     ScrollView {
       VStack(alignment: .leading, spacing: 22) {
         ViewThatFits(in: .horizontal) {
@@ -218,7 +197,7 @@ struct CheckView: View {
         if state.check.space == .boot { CarPicker() }
         else {
           VStack(spacing: 14) {
-            ForEach(MeasureField.space(state.check.space), id: \.self) { LengthRow(field: $0) }
+            ForEach(MeasureField.space(state.check.space), id: \.self) { LengthRow(field: $0, check: $state.check) }
           }
           if state.check.space == .stairs {
             Toggle("Turns on a landing", isOn: Binding(get: { state.check.restoredStairs.stairs.turn },

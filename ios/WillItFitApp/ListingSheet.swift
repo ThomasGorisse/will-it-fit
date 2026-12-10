@@ -47,34 +47,32 @@ struct ListingSheet: View {
     let title = item.listingTitle
     let verdict = home.verdict(for: item.dimensions)
     let kept = MyThings.contains(things, name: title, dims: item.dimensions)
-    Page {
-      VStack(alignment: .leading, spacing: 6) {
-        Eyebrow(text: "From the listing you shared")
-        ThingHeading(name: title, dimensions: item.dimensions, unit: home.unit) { EmptyView() }
+    VStack(alignment: .leading, spacing: 6) {
+      Eyebrow(text: "From the listing you shared")
+      ThingHeading(name: title, dimensions: item.dimensions, unit: home.unit) { EmptyView() }
+    }
+    AnswerView(headline: headline(verdict), tone: tone(verdict)) {
+      ForEach(verdict.passes, id: \.0) { space, pass in
+        let seats = pass.rearSeatsDown ? " · " + String(localized: "Fits with rear seats down") : ""
+        Label {
+          Text(verbatim: pass.needsEntryCheck ? String(localized: "Check the lift entrance") :
+            space.label + " " + formatSignedMargin(pass.marginCm, home.unit, over: !pass.fits) + seats)
+        } icon: {
+          let tone: VerdictTone = pass.needsEntryCheck ? .checkEntry : !pass.fits ? .fails : pass.isTight ? .tight : .fits
+          Image(systemName: tone.symbol).foregroundStyle(Ink.verdict(tone))
+        }.font(.subheadline).monospacedDigit()
+          .accessibilityLabel(Text(verbatim: description(space, pass) + seats))
       }
-      AnswerView(headline: headline(verdict), tone: tone(verdict)) {
-        ForEach(verdict.passes, id: \.0) { space, pass in
-          let seats = pass.rearSeatsDown ? " · " + String(localized: "Fits with rear seats down") : ""
-          Label {
-            Text(verbatim: pass.needsEntryCheck ? String(localized: "Check the lift entrance") :
-              space.label + " " + formatSignedMargin(pass.marginCm, home.unit, over: !pass.fits) + seats)
-          } icon: {
-            let tone: VerdictTone = pass.needsEntryCheck ? .checkEntry : !pass.fits ? .fails : pass.isTight ? .tight : .fits
-            Image(systemName: tone.symbol).foregroundStyle(Ink.verdict(tone))
-          }.font(.subheadline).monospacedDigit()
-            .accessibilityLabel(Text(verbatim: description(space, pass) + seats))
-        }
+    }
+    if home.typicalEntry {
+      Text("Door and hallway at typical sizes until you measure yours in My home.").font(.footnote).foregroundStyle(Ink.muted)
+    }
+    VStack(spacing: 8) {
+      if let see {
+        Button("See it in 3D: \(verdict.worst.label)") { see(verdict.worst) }.buttonStyle(PrimaryAction())
       }
-      if home.typicalEntry {
-        Text("Door and hallway at typical sizes until you measure yours in My home.").font(.footnote).foregroundStyle(Ink.muted)
-      }
-      VStack(spacing: 8) {
-        if let see {
-          Button("See it in 3D: \(verdict.worst.label)") { see(verdict.worst) }.buttonStyle(PrimaryAction())
-        }
-        Button(kept ? String(localized: "Kept in My home") : String(localized: "Keep for moving day")) { keep?(title) }
-          .buttonStyle(SecondaryAction()).disabled(keep == nil || kept || things.count >= MyThings.max)
-      }
+      Button(kept ? String(localized: "Kept in My home") : String(localized: "Keep for moving day")) { keep?(title) }
+        .buttonStyle(SecondaryAction()).disabled(keep == nil || kept || things.count >= MyThings.max)
     }
   }
 
