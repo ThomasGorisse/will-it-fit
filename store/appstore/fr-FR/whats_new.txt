@@ -1,3 +1,2 @@
-Tant que vous n'avez ni saisi ni mesuré un espace, le contrôle indique qu'il utilise une taille type et affiche une réponse neutre, avec une invitation à saisir la vôtre ; un lien reçu garde ses propres cotes.
-La vue 3D n'affiche plus de noir pendant le chargement : elle garde la couleur de l'écran avec un petit indicateur jusqu'à ce que la scène soit prête.
-Partager un exemple n'envoie que l'objet, pas l'espace type.
+Partagez une annonce de meuble depuis Safari ou une autre app vers Will It Fit : les dimensions sont lues sur votre iPhone et vous voyez s’il passe chez vous sans quitter la page. Gardez-le pour le jour du déménagement en un geste.
+Nouveau contrôle de l’escalier : saisissez la largeur, la hauteur de passage, les marches et le palier pour savoir si l’objet monte une volée droite ou un palier en quart de tour. Les escaliers en colimaçon ne sont pas couverts.
