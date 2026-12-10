@@ -91,4 +91,13 @@ final class SharedListingTests: XCTestCase {
     XCTAssertEqual(read("https://thomasgorisse.github.io/willitfit/?o=60x60x85&name=Washer"),
                    .item(SellerItem(dimensions: D(60, 60, 85), name: "Washer")))
   }
+
+  func testTitlesFromSharedTextAreSanitisedBeforeManualEntryOrItemDisplay() {
+    let title = "Oak\u{202e}" + String(repeating: "a", count: 60)
+    let clean = "Oak" + String(repeating: "a", count: 57)
+    let item = SellerItem(dimensions: D(80, 70, 60), name: clean)
+    XCTAssertEqual(read(title), .manualEntry(name: clean, sizes: nil))
+    XCTAssertEqual(read(title, "80 x 70 x 60 cm"), .item(item))
+    XCTAssertEqual(read(title, "https://thomasgorisse.github.io/willitfit/?o=80x70x60"), .item(item))
+  }
 }

@@ -16,11 +16,11 @@ public enum SharedListing: Equatable, Sendable {
       if let check = SharedCheck.parse(url: url) { return .check(check) }
       if seller == nil { seller = SellerItem.parse(url: url) }
     }
+    lazy var name = SellerItem.sanitiseName(listingName(text) ?? "")
     if var seller {
-      if seller.name.isEmpty { seller.name = listingName(text) ?? "" }
+      if seller.name.isEmpty { seller.name = name }
       return .item(seller)
     }
-    let name = listingName(text) ?? ""
     let sizes = sizesFromText(text, unit)
     guard let width = sizes?.widthCm, let depth = sizes?.depthCm, let height = sizes?.heightCm else {
       return .manualEntry(name: name, sizes: sizes)

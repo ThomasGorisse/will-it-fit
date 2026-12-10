@@ -27,13 +27,9 @@ struct ListingHeading: View {
   let unit: LengthUnit
 
   var body: some View {
-    if !name.isEmpty {
-      VStack(alignment: .leading, spacing: 6) {
-        Eyebrow(text: "From the listing you shared")
-        ThingHeading(name: name, dimensions: dimensions, unit: unit) { EmptyView() }
-      }
-    } else if let dimensions {
-      Text(formatDimensions(dimensions, unit)).font(.subheadline).foregroundStyle(Ink.muted)
+    VStack(alignment: .leading, spacing: 6) {
+      Eyebrow(text: "From the listing you shared")
+      ThingHeading(name: name, dimensions: dimensions, unit: unit) { EmptyView() }
     }
   }
 }

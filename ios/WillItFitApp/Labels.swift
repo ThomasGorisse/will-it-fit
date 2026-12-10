@@ -6,7 +6,6 @@ import WillItFitAppModel
 // string catalog, so French and later languages come from Localizable.xcstrings.
 private func tr(_ english: String) -> String { NSLocalizedString(english, comment: "") }
 
-extension SellerItem { var listingTitle: String { name.isEmpty ? String(localized: "Your size") : name } }
 extension Preset { var label: String { tr(title) } }
 extension Space { var label: String { tr(title) } }
 extension MeasureField { var label: String { tr(title) } }

@@ -33,31 +33,28 @@ private struct ShareView: View {
           switch share {
           case .item(let item):
             Page {
-              ListingHeading(name: item.name, dimensions: item.dimensions, unit: home.unit)
+              ListingHeading(name: item.listingTitle, dimensions: item.dimensions, unit: home.unit)
               listingAnswer(item, home: home)
             }
           case .check(let check):
             SharedCheckAnswer(shared: check, home: home)
           case .manualEntry(let name, let sizes):
             Page {
-              let dimensions = draft.object
-              let title = SellerItem.sanitiseName(name)
-              ListingHeading(name: title, dimensions: dimensions, unit: home.unit)
-              if dimensions == nil {
-                if sizes == nil {
-                  Text("No size found in this text. Type them in, or select just the line with the sizes.")
-                } else {
-                  Text("Complete valid sizes to see the answer.")
-                }
-              }
+              let prompt = ShareEntryPrompt(name: name, sizes: sizes, dimensions: draft.object)
+              ListingHeading(name: prompt.headingTitle, dimensions: nil, unit: home.unit)
               VStack(spacing: 14) {
                 ForEach(MeasureField.object, id: \.self) { field in
                   LengthRow(field: field, check: $draft, showsEmptyError: false,
                     prompt: Text(verbatim: "—"), focus: $focusedField)
                 }
               }
-              if let dimensions {
-                listingAnswer(SellerItem(dimensions: dimensions, name: title), home: home)
+              switch prompt.content {
+              case .noSizesFound:
+                Text("No size found in this text. Type them in, or select just the line with the sizes.")
+              case .needsValidSizes:
+                Text("Complete valid sizes to see the answer.")
+              case .verdict(let dimensions):
+                listingAnswer(SellerItem(dimensions: dimensions, name: name), home: home)
               }
             }
             .toolbar {
