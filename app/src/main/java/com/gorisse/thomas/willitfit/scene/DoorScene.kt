@@ -19,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,17 +31,13 @@ import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
 import io.github.sceneview.SceneView
 import io.github.sceneview.fitCameraToBounds
-import io.github.sceneview.DEFAULT_FILL_LIGHT_INTENSITY
 import io.github.sceneview.material.setColor
-import io.github.sceneview.math.Direction
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Size
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberEnvironment
 import io.github.sceneview.rememberEnvironmentLoader
-import io.github.sceneview.rememberFillLightNode
-import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
@@ -87,13 +82,7 @@ internal fun DoorScene(
     // edge. Read once the keyboard has settled, not on every frame of its slide: a new framing
     // glides the camera.
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
-    val coveredPx = with(LocalDensity.current) {
-        contentPadding.calculateTopPadding().toPx() + contentPadding.calculateBottomPadding().toPx()
-    }
-    val visibleAspect = if (viewSize.width > 0 && viewSize.height > 0) {
-        viewSize.width / (viewSize.height - coveredPx).coerceAtLeast(viewSize.height * 0.1f)
-    } else 0.6f
-    val aspect = visibleAspect
+    val aspect = visibleViewAspect(viewSize, contentPadding)
     val view = doorView(dw = dw, dh = dh, across = across, up = up, along = along, aspect = aspect)
     val halfW = max(dw / 2f + 0.06f, across / 2f)
     val top = max(dh + 0.06f, up)
@@ -106,21 +95,9 @@ internal fun DoorScene(
         bounds = Aabb(Position(0f, top / 2f, (front + back) / 2f), Position(halfW, top / 2f, (front - back) / 2f)),
         aspect = aspect,
     )
-    // The 3D room's light: the sky's ambient, a low sun from the front right that throws the
-    // object's shadow onto the floor, warm in the evening. With one flat white light the wall read
-    // as a plain brown board and the bed as a beige box.
     val environmentLoader = rememberEnvironmentLoader(engine)
     val environment = rememberEnvironment(environmentLoader)
-    val dayIbl = remember(environment) { environment.indirectLight?.intensity ?: 30_000f }
-    SideEffect { environment.indirectLight?.intensity = if (palette.isNight) dayIbl * 0.6f else dayIbl }
-    val sun = rememberMainLightNode(engine) {
-        intensity = if (palette.isNight) 30_000f else 100_000f
-        // Set in both branches: a theme change keeps this light, so day must undo night's.
-        color = if (palette.isNight) io.github.sceneview.math.Color(1f, 0.86f, 0.7f, 1f) else io.github.sceneview.DEFAULT_MAIN_LIGHT_COLOR
-        lightDirection = Direction(-0.55f, -0.7f, -0.45f)
-    }
-    // As in the room, through SceneView (google/filament#10565), and a finer map.
-    LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
+    val sun = rememberCheckSceneSun(engine, environment, palette)
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
@@ -140,9 +117,7 @@ internal fun DoorScene(
             environmentLoader = environmentLoader,
             environment = environment,
             mainLightNode = sun,
-            fillLightNode = rememberFillLightNode(engine) {
-                intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
-            },
+            fillLightNode = rememberCheckSceneFill(engine, palette),
         ) {
             val wall = remember(materialLoader) { materialLoader.createColorInstance(palette.wall, roughness = 0.95f) }
             val floor = remember(materialLoader) { materialLoader.createColorInstance(palette.floor, roughness = 0.5f) }
@@ -160,7 +135,7 @@ internal fun DoorScene(
             // A wide view (a tablet or an unfolded phone in landscape) saw the 6.5 × 6 m parquet end
             // on a plain floor, at the sides and in front: copies around it, only then. Phones never
             // see past it.
-            if (visibleAspect > 1f) {
+            if (aspect > 1f) {
                 // Three to the left: the view looks left, down the wall, and sees furthest there.
                 for (i in -3..1) for (j in 0..1) {
                     if (i == 0 && j == 0) continue

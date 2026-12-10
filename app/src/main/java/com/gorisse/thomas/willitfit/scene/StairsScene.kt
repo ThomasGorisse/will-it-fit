@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.LengthUnit
@@ -28,11 +26,9 @@ import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.side
 import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
-import io.github.sceneview.DEFAULT_FILL_LIGHT_INTENSITY
 import io.github.sceneview.SceneView
 import io.github.sceneview.fitCameraToBounds
 import io.github.sceneview.material.setColor
-import io.github.sceneview.math.Direction
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Size
@@ -40,8 +36,6 @@ import io.github.sceneview.rememberCameraNode
 import io.github.sceneview.rememberEnvironment
 import io.github.sceneview.rememberEnvironmentLoader
 import io.github.sceneview.rememberEngine
-import io.github.sceneview.rememberFillLightNode
-import io.github.sceneview.rememberMainLightNode
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
@@ -105,13 +99,7 @@ fun StairsScene(
         StairsLimit.TURN -> R.string.stairs_limit_turn
     })
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
-    val coveredPx = with(LocalDensity.current) {
-        contentPadding.calculateTopPadding().toPx() + contentPadding.calculateBottomPadding().toPx()
-    }
-    val visibleAspect = if (viewSize.width > 0 && viewSize.height > 0) {
-        viewSize.width / (viewSize.height - coveredPx).coerceAtLeast(viewSize.height * 0.1f)
-    } else 0.6f
-    val aspect = visibleAspect
+    val aspect = visibleViewAspect(viewSize, contentPadding)
     val view = fitCameraToBounds(
         bounds, direction = VIEW_DIRECTION,
         verticalFovDegrees = verticalFovDegreesForFocalLength(DEFAULT_FOCAL_LENGTH_MM),
@@ -131,15 +119,7 @@ fun StairsScene(
     // Opaque like the door's scene: a transparent SceneView is drawn above the Compose sheet, and
     // the ground then hides the verdict and the fields.
     val environment = rememberEnvironment(environmentLoader)
-    val dayIbl = remember(environment) { environment.indirectLight?.intensity ?: 30_000f }
-    SideEffect { environment.indirectLight?.intensity = if (palette.isNight) dayIbl * 0.6f else dayIbl }
-    val sun = rememberMainLightNode(engine) {
-        intensity = if (palette.isNight) 30_000f else 100_000f
-        // Set in both branches: a theme change keeps this light, so day must undo night's.
-        color = if (palette.isNight) io.github.sceneview.math.Color(1f, 0.86f, 0.7f, 1f) else io.github.sceneview.DEFAULT_MAIN_LIGHT_COLOR
-        lightDirection = Direction(-0.55f, -0.7f, -0.45f)
-    }
-    LaunchedEffect(sun) { sun.updateShadowOptions { mapSize = 2048; shadowFar = 12f; normalBias = 3f } }
+    val sun = rememberCheckSceneSun(engine, environment, palette)
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
@@ -155,9 +135,7 @@ fun StairsScene(
             onTouchEvent = { e, hit -> manipulator.touch(e, hit); false },
             cameraNode = cameraNode,
             mainLightNode = sun,
-            fillLightNode = rememberFillLightNode(engine) {
-                intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
-            },
+            fillLightNode = rememberCheckSceneFill(engine, palette),
         ) {
             val wallColor = if (palette.isNight) Color(0xFF888A88) else Color(0xFFCDD0CB)
             val wall = remember(materialLoader) { materialLoader.createColorInstance(wallColor, metallic = 0.35f, roughness = 0.6f) }
