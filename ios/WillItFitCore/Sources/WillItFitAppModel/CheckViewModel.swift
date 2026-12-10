@@ -67,18 +67,9 @@ public struct VerdictPresentation: Equatable, Sendable {
   public let tone: VerdictTone
   public let marginCm: Float
   public let carry: Carry
-  public let detail: String
-  public var headline: String {
-    switch tone {
-    case .fits: return "It fits."
-    case .tight: return "A tight fit."
-    case .fails: return "It won’t fit."
-    case .checkEntry: return "Check the lift entrance."
-    }
-  }
-  public init(fits: Bool, marginCm: Float, carry: Carry, detail: String, checkEntry: Bool = false) {
+  public init(fits: Bool, marginCm: Float, carry: Carry, checkEntry: Bool = false) {
     tone = checkEntry ? .checkEntry : !fits ? .fails : marginCm < DoorVerdict.tightCm ? .tight : .fits
-    self.marginCm = marginCm; self.carry = carry; self.detail = detail
+    self.marginCm = marginCm; self.carry = carry
   }
 }
 
@@ -235,28 +226,22 @@ public struct CheckViewModel: Sendable {
     switch space {
     case .stairs:
       guard let v = stairsVerdict else { return nil }
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry, detail: v.carry.title)
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry)
     case .door:
       let v = checkDoor(object, Door(widthCm: n(.doorWidth), heightCm: n(.doorHeight)))
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry, detail: v.carry.title)
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry)
     case .hall:
       let v = checkHall(object, Hall(widthCm: n(.hallWidth), turnWidthCm: n(.hallTurn), ceilingCm: n(.hallHeight)))
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry,
-        detail: "\(v.carry.title) · \(v.limit.rawValue.lowercased()) limits the turn")
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry)
     case .lift:
       let v = checkLift(object, Lift(doorWidthCm: n(.liftDoorWidth), doorHeightCm: n(.liftDoorHeight),
         cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)))
-      let checkEntry = !v.fits && v.limit == .entry
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry,
-        detail: checkEntry ? "It fits inside the cabin. Check the space to manoeuvre through the door." :
-          v.carry.title + (v.diagonal ? " · Floor diagonal" : ""), checkEntry: checkEntry)
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry, checkEntry: !v.fits && v.limit == .entry)
     case .boot:
       let v = checkCarBoot(object, boot)
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry,
-        detail: v.carry.title + (v.rearSeatsDown ? " · Rear seats folded" : "") + (v.diagonal ? " · Floor diagonal" : ""))
+      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry)
     }
   }
-  public var sellerURL: URL? { object.flatMap { SellerItem(dimensions: $0, name: name).url } }
 }
 
 extension Preset {
@@ -273,15 +258,6 @@ extension Preset {
 extension Space {
   public var title: String {
     switch self { case .door: return "Door"; case .hall: return "Hallway"; case .lift: return "Lift"; case .boot: return "Car boot"; case .stairs: return "Stairs" }
-  }
-}
-extension Carry {
-  public var title: String {
-    switch self {
-    case .upright: return "Carry upright"; case .uprightSideways: return "Upright, turned sideways"
-    case .onItsSide: return "Lay on its side"; case .onItsSideSideways: return "On its side, turned sideways"
-    case .onItsBack: return "Lay on its back"; case .onItsBackSideways: return "On its back, turned sideways"
-    }
   }
 }
 extension BootPreset {

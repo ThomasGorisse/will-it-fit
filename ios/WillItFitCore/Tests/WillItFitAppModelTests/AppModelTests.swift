@@ -81,9 +81,9 @@ final class AppModelTests: XCTestCase {
     XCTAssertEqual(model.inputs[.hallWidth]?.cm, 91.4)
   }
   func testVerdictMappingAndTightBoundary() {
-    XCTAssertEqual(VerdictPresentation(fits: true, marginCm: 2, carry: .upright, detail: "").tone, .fits)
-    XCTAssertEqual(VerdictPresentation(fits: true, marginCm: 0, carry: .upright, detail: "").tone, .tight)
-    XCTAssertEqual(VerdictPresentation(fits: false, marginCm: -1, carry: .upright, detail: "").tone, .fails)
+    XCTAssertEqual(VerdictPresentation(fits: true, marginCm: 2, carry: .upright).tone, .fits)
+    XCTAssertEqual(VerdictPresentation(fits: true, marginCm: 0, carry: .upright).tone, .tight)
+    XCTAssertEqual(VerdictPresentation(fits: false, marginCm: -1, carry: .upright).tone, .fails)
   }
   func testLiftEntryHeadlineSurvivesAUnitSwitch() {
     var model = CheckViewModel(unit: .inch)
@@ -201,7 +201,6 @@ final class AppModelTests: XCTestCase {
     XCTAssertEqual(model.inputs[.doorWidth]?.cm, 91.2)
     model.setCm(.doorWidth, .nan)
     XCTAssertEqual(model.inputs[.doorWidth]?.cm, 91.2)
-    XCTAssertEqual(SellerItem.parse(url: try XCTUnwrap(model.sellerURL))?.name, "Desk")
   }
   func testTwentyNamedCars() {
     XCTAssertEqual(BootPreset.vehicles.count, 20)
