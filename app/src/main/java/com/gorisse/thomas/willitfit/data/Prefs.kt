@@ -176,8 +176,6 @@ class Prefs internal constructor(
         get() = p.getBoolean("lift_selected", false)
         set(value) = p.edit { putBoolean("lift_selected", value) }
 
-    val liftTyped: Boolean get() = missingLiftFields.isEmpty()
-
     override fun setLiftField(target: TapeTarget, cm: Float) {
         val key = liftKeys[target] ?: return
         if (cm in Dimensions.MIN_CM..Dimensions.MAX_CM) p.edit { putFloat(key, cm) }
