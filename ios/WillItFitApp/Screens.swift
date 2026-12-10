@@ -224,14 +224,7 @@ struct CheckView: View {
     }
     .scrollDismissesKeyboard(.interactively)
     .background(Ink.background).foregroundStyle(Ink.foreground)
-    .toolbar {
-      ToolbarItemGroup(placement: .keyboard) {
-        Spacer()
-        Button("Done") {
-          UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        }
-      }
-    }
+    .keyboardDoneButton()
   }
 
   private var note: String {

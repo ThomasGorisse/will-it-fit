@@ -152,11 +152,11 @@ struct MyHomeView: View {
   private func sizes(_ space: Space) -> String {
     let home = state.home.home(for: state.check), u = state.check.unit
     switch space {
-    case .door: return "\(formatNumber(home.door.widthCm, u)) × \(formatLength(home.door.heightCm, u))"
+    case .door: return formatWidthHeight(home.door.widthCm, home.door.heightCm, u)
     case .hall: return String(localized: "\(formatLength(home.hall.widthCm, u)) wide, \(formatLength(home.hall.turnWidthCm, u)) after the turn")
     case .stairs:
       let flight = state.check.restoredStairs.stairs
-      return "\(formatNumber(flight.widthCm, u)) × \(formatLength(flight.headroomCm, u))"
+      return formatWidthHeight(flight.widthCm, flight.headroomCm, u)
     case .lift:
       let fields: [MeasureField] = [.liftWidth, .liftDepth, .liftHeight]
       return fields.compactMap { state.check.inputs[$0]?.cm }.map { formatNumber($0, u) }.joined(separator: " × ") + " \(u.symbol)"

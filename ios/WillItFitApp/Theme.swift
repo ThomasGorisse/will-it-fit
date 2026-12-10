@@ -81,7 +81,15 @@ struct Page<Content: View>: View {
     .background(Ink.background).foregroundStyle(Ink.foreground)
     .scrollDismissesKeyboard(.interactively)
     #if !SHARE_EXTENSION
-    .toolbar {
+    .keyboardDoneButton()
+    #endif
+  }
+}
+#if !SHARE_EXTENSION
+extension View {
+  /// A Done key above the keyboard: the decimal pad has no return key to dismiss it.
+  func keyboardDoneButton() -> some View {
+    toolbar {
       ToolbarItemGroup(placement: .keyboard) {
         Spacer()
         Button("Done") {
@@ -89,9 +97,9 @@ struct Page<Content: View>: View {
         }
       }
     }
-    #endif
   }
 }
+#endif
 struct Eyebrow: View {
   let text: LocalizedStringKey
   var body: some View {
