@@ -126,8 +126,9 @@ separators, zero clearance, negative excess, and all five verdict combinations.
   to be shorter than the floor diagonal.
 - `checkCarBoot` first tries every seats-up placement, then compares the optional folded length.
   Folding is recommended only if it changes a miss into a fit. A total miss retains the seats-up
-  limiting dimension. The moving-day checklist continues to check seats up with `checkBoot`,
-  avoiding a silent conditional “yes” in its simple pass/fail rows.
+  limiting dimension. The moving-day checklist uses `checkCarBoot` too, and a fit that needs
+  the rear seats down says so in its row (`Pass.rearSeatsDown`), so its “yes” is never a silent
+  conditional one.
 - This is a conservative rectangular corridor with fixed yaw during loading. It assumes the
   object can be carried in the chosen orientation outside the car. It does not simulate roof
   taper, hatch closure, curved seals, sill clearance, folding-seat steps, front seat position,
