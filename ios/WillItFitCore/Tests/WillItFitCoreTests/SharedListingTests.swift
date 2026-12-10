@@ -3,13 +3,13 @@ import XCTest
 
 final class SharedListingTests: XCTestCase {
   private func read(_ parts: String...) -> SharedListing {
-    SharedListing.read(parts, unit: .cm, current: D(100, 50, 60))
+    SharedListing.read(parts, unit: .cm)
   }
 
   // Kotlin: launcher and empty or unsupported intents do nothing
   func testEmptyShareHasNoSizes() {
-    XCTAssertEqual(read(), .noSizes(name: ""))
-    XCTAssertEqual(read(" \n "), .noSizes(name: ""))
+    XCTAssertEqual(read(), .manualEntry(name: "", sizes: nil))
+    XCTAssertEqual(read(" \n "), .manualEntry(name: "", sizes: nil))
   }
 
   // Kotlin: share combines subject and CharSequence text while selection uses selected text
@@ -21,7 +21,7 @@ final class SharedListingTests: XCTestCase {
     XCTAssertEqual(verdict.passes.map(\.0), [.door, .hall])
     XCTAssertEqual(verdict.blockedAt?.0, .door)
     XCTAssertEqual(verdict.blockedAt?.1.marginCm, -10)
-    XCTAssertEqual(read("Sofa", "https://example.com/item/42"), .noSizes(name: "Sofa"))
+    XCTAssertEqual(read("Sofa", "https://example.com/item/42"), .manualEntry(name: "Sofa", sizes: nil))
     XCTAssertEqual(read("200 x 90 x 85 cm"), .item(SellerItem(dimensions: item.dimensions, name: "")))
   }
 
@@ -29,7 +29,7 @@ final class SharedListingTests: XCTestCase {
   func testEmbeddedCheckKeepsItsOwnSpaceAndClearance() throws {
     let url = SharedCheck.linkBase + "#o=76.2x76.2x76.2&door=78.74x203.2&u=in"
     for parts in [[url], ["Door", url], ["See (\(url)).", "40 x 50 x 60 cm"]] {
-      guard case let .check(check) = SharedListing.read(parts, unit: .cm, current: D(1, 1, 1)) else { return XCTFail() }
+      guard case let .check(check) = SharedListing.read(parts, unit: .cm) else { return XCTFail() }
       let clearance = checkDoor(check.dims, try XCTUnwrap(check.door)).marginCm
       XCTAssertEqual(LengthUnit.inch.fromCm(clearance), 1, accuracy: 0.00001)
     }
@@ -59,7 +59,7 @@ final class SharedListingTests: XCTestCase {
     for url in ["https://example.com/item/42", "%%%", SharedCheck.linkBase, SharedCheck.linkBase + "#o=0x90x85"] {
       if case .check = read(url) { XCTFail(url) }
     }
-    XCTAssertEqual(read("https://example.com/item/42"), .noSizes(name: ""))
+    XCTAssertEqual(read("https://example.com/item/42"), .manualEntry(name: "", sizes: nil))
   }
 
   // Kotlin: fragment takes precedence over query and valid links take precedence over notes
@@ -86,7 +86,8 @@ final class SharedListingTests: XCTestCase {
   }
 
   func testPartialSizesAndOfflineSellerURL() {
-    XCTAssertEqual(read("Width 70 cm"), .partial(D(70, 50, 60)))
+    XCTAssertEqual(read("Width 70 cm"),
+      .manualEntry(name: "", sizes: TextSizes(widthCm: 70, depthCm: nil, heightCm: nil)))
     XCTAssertEqual(read("https://thomasgorisse.github.io/willitfit/?o=60x60x85&name=Washer"),
                    .item(SellerItem(dimensions: D(60, 60, 85), name: "Washer")))
   }

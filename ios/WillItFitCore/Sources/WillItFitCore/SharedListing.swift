@@ -4,10 +4,9 @@ import Foundation
 public enum SharedListing: Equatable, Sendable {
   case item(SellerItem)
   case check(SharedCheck)
-  case partial(Dimensions)
-  case noSizes(name: String)
+  case manualEntry(name: String, sizes: TextSizes?)
 
-  public static func read(_ parts: [String], unit: LengthUnit, current: Dimensions) -> Self {
+  public static func read(_ parts: [String], unit: LengthUnit) -> Self {
     // Use the size reader's own line-safe budget for title extraction and URL scanning as well.
     let text = boundedSizeText(parts.joined(separator: "\n"))
     var seller: SellerItem?
@@ -21,10 +20,13 @@ public enum SharedListing: Equatable, Sendable {
       if seller.name.isEmpty { seller.name = listingName(text) ?? "" }
       return .item(seller)
     }
-    guard let sizes = sizesFromText(text, unit) else { return .noSizes(name: listingName(text) ?? "") }
-    let dimensions = sizes.applyTo(current)
-    guard sizes.count == 3 else { return .partial(dimensions) }
-    return .item(SellerItem(dimensions: dimensions, name: listingName(text) ?? ""))
+    let name = listingName(text) ?? ""
+    let sizes = sizesFromText(text, unit)
+    guard let width = sizes?.widthCm, let depth = sizes?.depthCm, let height = sizes?.heightCm else {
+      return .manualEntry(name: name, sizes: sizes)
+    }
+    let dimensions = Dimensions(widthCm: width, depthCm: depth, heightCm: height)
+    return .item(SellerItem(dimensions: dimensions, name: name))
   }
 
   private static let sizeWords = #"(?i)\b(cm|mm|m|in|inch|inches|ft|x|w|d|h|l|p|b|t|a|width|depth|height|length|size|sizes|dimensions|largeur|profondeur|hauteur|longueur|taille|breite|tiefe|höhe|länge|maße|abmessungen|ancho|fondo|alto|largo|profundidad|altura|medidas|larghezza|profondità|altezza|lunghezza|misure|dimensioni|largura|profundidade|comprimento)\b"#

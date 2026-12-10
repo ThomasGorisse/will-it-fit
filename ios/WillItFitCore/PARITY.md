@@ -100,10 +100,10 @@ and the stairs ports. The listing-verdict and checklist rows count the cases inv
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
 | Other core test cases (including additional Kotlin ports and Swift regressions) | — | 58 |
 | **Swift core total** | — | **203** |
-| App model tests (including 8 shared-home cases) | — | 47 |
-| **Swift package total** | — | **250** |
+| App model tests (including 10 shared-home cases) | — | 49 |
+| **Swift package total** | — | **252** |
 | App-only tests in WillItFitTests | — | 46 |
-| **Full iOS test target (including the package suites)** | — | **296** |
+| **Full iOS test target (including the package suites)** | — | **298** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
@@ -142,7 +142,7 @@ and are ignored by Git.
 | --- | --- |
 | `IncomingIntent.kt` | `ShareInput` reads the supplied title, plain text and web URL. `SharedListing` recognizes an embedded check before parsing listing sizes. Android launcher, shortcut and reminder actions have no share-extension equivalent. |
 | `ListingVerdict.kt` | The title comes from the subject or first non-URL, non-size line, with a short trailing shop name removed. Seller URLs use the existing on-device parser. Titles use the iOS seller-name sanitizer. |
-| `MainActivity.openListing` | Three usable sides open the whole-home verdict. Partial sizes use the current object for the missing sides and show the Android size message. A listing without sizes offers width, depth and height fields in the saved unit. Completing them shows the same verdict and Keep action. |
+| `MainActivity.openListing` | Three usable sides open the whole-home verdict. Android applies partial sizes to its current object. The iOS extension opens the same form for partial or missing sizes, prefilling only the sides found in the listing in the saved unit. The verdict and Keep appear once all three fields are valid. |
 | `ListingSheet.kt` | The extension and the app share `ListingSheet`, the Check answer heading, My home object heading, solver and Keep rules. The summary includes the ordered passes, margins, a typical-size note when needed and a disabled Keep for duplicates or a full list. |
 | `MainActivity.onSee` | The full app opens its existing view of the limiting space. A buyer sharing from another app can Keep, then use “See it in 3D” on that item's My home row. The extension uses only text UI and returns to the sharing app. |
 

@@ -34,11 +34,13 @@ private struct ShareView: View {
             Page { listing(item, home: home) }
           case .check(let check):
             SharedCheckAnswer(shared: check, home: home)
-          case .partial(let dims):
-            Page { Text("Sizes from the text: \(formatDimensions(dims, home.unit))") }
-          case .noSizes(let name):
+          case .manualEntry(let name, let sizes):
             Page {
-              Text("No size found in this text. Type them in, or select just the line with the sizes.")
+              if sizes == nil {
+                Text("No size found in this text. Type them in, or select just the line with the sizes.")
+              } else if draft.object == nil {
+                Text("Complete valid sizes to see the answer.")
+              }
               VStack(spacing: 14) {
                 ForEach(MeasureField.object, id: \.self) { field in
                   LengthRow(field: field, check: $draft, showsEmptyError: false)
@@ -66,11 +68,11 @@ private struct ShareView: View {
         writableFile = file
         let parts = await ShareInput.parts(from: context.inputItems)
         let parsed = await Task.detached {
-          SharedListing.read(parts, unit: home.unit, current: home.current)
+          SharedListing.read(parts, unit: home.unit)
         }.value
         guard !Task.isCancelled else { return }
-        if case .noSizes = parsed {
-          draft = .emptyListing(unit: home.unit)
+        if case .manualEntry(_, let sizes) = parsed {
+          draft = .listingDraft(unit: home.unit, sizes: sizes)
         }
         share = parsed
       }

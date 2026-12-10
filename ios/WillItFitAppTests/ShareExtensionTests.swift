@@ -27,7 +27,7 @@ final class ShareExtensionTests: XCTestCase {
     ]
     let parts = await ShareInput.parts(from: [item])
     XCTAssertEqual(parts, ["Chair", "40 x 50 x 60 cm", "https://example.com/42"])
-    XCTAssertEqual(SharedListing.read(parts, unit: .cm, current: Preset.sofa3.dimensions),
+    XCTAssertEqual(SharedListing.read(parts, unit: .cm),
       .item(SellerItem(dimensions: Dimensions(widthCm: 40, depthCm: 50, heightCm: 60), name: "Chair")))
 
     let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

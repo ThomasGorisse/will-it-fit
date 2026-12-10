@@ -18,7 +18,7 @@ final class SharedHomeFileTests: XCTestCase {
     try file.update { $0.publish(home, legacy: []) }
     let saved = try XCTUnwrap(file.read().home)
     XCTAssertEqual(saved.measuredSpaces, [.door])
-    let share = SharedListing.read(["Box", "80 x 80 x 80 cm"], unit: saved.unit, current: saved.current)
+    let share = SharedListing.read(["Box", "80 x 80 x 80 cm"], unit: saved.unit)
     guard case let .item(item) = share else { return XCTFail() }
     let verdict = saved.verdict(for: item.dimensions)
     XCTAssertEqual(verdict.worst, .door)
@@ -68,9 +68,9 @@ final class SharedHomeFileTests: XCTestCase {
     XCTAssertNil(try file.read().home)
     try file.update { $0.publish(home, legacy: []) }
     let parts = ["Armchair", "https://example.com/item/42"]
-    let shared = SharedListing.read(parts, unit: home.unit, current: home.current)
-    guard case .noSizes(let name) = shared else { return XCTFail("Expected manual entry") }
-    var draft = CheckViewModel.emptyListing(unit: home.unit)
+    let shared = SharedListing.read(parts, unit: home.unit)
+    guard case .manualEntry(let name, let sizes) = shared else { return XCTFail("Expected manual entry") }
+    var draft = CheckViewModel.listingDraft(unit: home.unit, sizes: sizes)
     XCTAssertTrue(MeasureField.object.allSatisfy { draft.inputs[$0]?.text == "" })
     draft.edit(.objectWidth, text: "20")
     draft.edit(.objectDepth, text: "16")
@@ -79,12 +79,44 @@ final class SharedHomeFileTests: XCTestCase {
     XCTAssertNil(draft.object)
     draft.edit(.objectHeight, text: "24")
     let item = SellerItem(dimensions: try XCTUnwrap(draft.object), name: name)
-    let parsed = SharedListing.read([name, "20 x 16 x 24 in"], unit: home.unit, current: home.current)
+    let parsed = SharedListing.read([name, "20 x 16 x 24 in"], unit: home.unit)
     XCTAssertEqual(parsed, .item(item))
     try file.update { contents in
       if let kept = MyThings.keep(contents.things, name: item.name, dims: item.dimensions) { contents.things = kept }
     }
     XCTAssertEqual(try file.read().things, [Thing(name: "Armchair", dims: item.dimensions)])
+  }
+
+  func testSharedBedNeedsAValidHeightForItsHomeVerdict() throws {
+    let home = ListingHome.typical(unit: .cm)
+    let share = SharedListing.read(["Lit 140x190", "https://www.leboncoin.fr/ad/ameublement/12345"], unit: home.unit)
+    guard case .manualEntry(let name, let sizes) = share else { return XCTFail("Expected manual entry") }
+    var draft = CheckViewModel.listingDraft(unit: home.unit, sizes: sizes)
+    XCTAssertEqual(draft.inputs[.objectWidth]?.text, "140")
+    XCTAssertEqual(draft.inputs[.objectDepth]?.text, "190")
+    XCTAssertEqual(draft.inputs[.objectHeight]?.text, "")
+    XCTAssertNil(draft.object)
+    draft.edit(.objectHeight, text: "0")
+    XCTAssertNil(draft.object)
+
+    draft.edit(.objectHeight, text: "90")
+    let dimensions = try XCTUnwrap(draft.object)
+    XCTAssertEqual(dimensions, Dimensions(widthCm: 140, depthCm: 190, heightCm: 90))
+    let verdict = home.verdict(for: dimensions)
+    XCTAssertEqual(verdict.blockedAt?.0, .door)
+    XCTAssertEqual(verdict.blockedAt?.1.marginCm, -12)
+    XCTAssertEqual(MyThings.keep([], name: name, dims: dimensions), [Thing(name: "Lit 140x190", dims: dimensions)])
+  }
+
+  func testSharedSofaPrefillsOnlyItsWidthInTheSavedUnit() {
+    let share = SharedListing.read(["Canapé largeur 200 cm"], unit: .inch)
+    guard case .manualEntry(_, let sizes) = share else { return XCTFail("Expected manual entry") }
+    let draft = CheckViewModel.listingDraft(unit: .inch, sizes: sizes)
+    XCTAssertEqual(draft.inputs[.objectWidth]?.text, "78.7")
+    XCTAssertEqual(draft.inputs[.objectWidth]?.cm, 200)
+    XCTAssertEqual(draft.inputs[.objectDepth]?.text, "")
+    XCTAssertEqual(draft.inputs[.objectHeight]?.text, "")
+    XCTAssertNil(draft.object)
   }
 
   func testPreviouslyQueuedKeepsAreVisibleAsSoonAsTheFileIsRead() throws {

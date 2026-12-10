@@ -105,9 +105,12 @@ public struct CheckViewModel: Sendable {
     self.unit = unit
     for (field, value) in Self.defaults(unit) { inputs[field] = LengthInput(cm: value, unit: unit) }
   }
-  public static func emptyListing(unit: LengthUnit) -> Self {
+  public static func listingDraft(unit: LengthUnit, sizes: TextSizes?) -> Self {
     var draft = Self(unit: unit)
     for field in MeasureField.object { draft.edit(field, text: "") }
+    if let width = sizes?.widthCm { draft.setCm(.objectWidth, width) }
+    if let depth = sizes?.depthCm { draft.setCm(.objectDepth, depth) }
+    if let height = sizes?.heightCm { draft.setCm(.objectHeight, height) }
     return draft
   }
   /// What the screen opens on. Where people measure in inches, every side is a whole inch, as on

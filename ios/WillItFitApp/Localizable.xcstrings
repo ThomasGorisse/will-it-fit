@@ -8794,47 +8794,6 @@
         }
       }
     },
-    "Sizes from the text: %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sizes from the text: %1$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailles reprises du texte : %1$@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maße aus dem Text: %1$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medidas tomadas del texto: %1$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Misure prese dal testo: %1$@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medidas tiradas do texto: %1$@"
-          }
-        }
-      }
-    },
     "No size found in this text. Type them in, or select just the line with the sizes.": {
       "extractionState": "manual",
       "localizations": {
