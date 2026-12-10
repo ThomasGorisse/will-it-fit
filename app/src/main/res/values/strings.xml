@@ -70,7 +70,6 @@
     <string name="door_tight">Yes, but it\'s tight</string>
     <string name="door_no">No, it won\'t go through</string>
     <string name="door_margin_spare">%1$s to spare</string>
-    <string name="door_margin_over">%1$s too big</string>
     <string name="door_share">Share the answer</string>
     <string name="photo_door">Door · %1$s</string>
     <string name="door_sofa_hint">This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.</string>
