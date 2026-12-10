@@ -87,4 +87,15 @@ tasks.withType<Test>().configureEach {
     inputs.dir(rootProject.layout.projectDirectory.dir("testdata"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("sharedTestVectors")
+    // Names the shared-vector tests in the log, so a CI run shows that Android read them.
+    addTestListener(object : TestListener {
+        override fun beforeSuite(suite: TestDescriptor) {}
+        override fun afterSuite(suite: TestDescriptor, result: TestResult) {}
+        override fun beforeTest(testDescriptor: TestDescriptor) {}
+        override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {
+            if (testDescriptor.className?.endsWith(".SharedVectorsTest") == true) {
+                println("${testDescriptor.className} > ${testDescriptor.name} ${result.resultType}")
+            }
+        }
+    })
 }
