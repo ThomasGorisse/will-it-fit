@@ -62,6 +62,31 @@ final class SharedHomeFileTests: XCTestCase {
     }
   }
 
+  func testTitleAndURLCanBeCompletedInTheSavedUnitAndKept() throws {
+    let file = try file()
+    let home = ListingHome.typical(unit: .inch)
+    XCTAssertNil(try file.read().home)
+    try file.update { $0.publish(home, legacy: []) }
+    let parts = ["Armchair", "https://example.com/item/42"]
+    let shared = SharedListing.read(parts, unit: home.unit, current: home.current)
+    guard case .noSizes(let name) = shared else { return XCTFail("Expected manual entry") }
+    var draft = CheckViewModel.emptyListing(unit: home.unit)
+    XCTAssertTrue(MeasureField.object.allSatisfy { draft.inputs[$0]?.text == "" })
+    draft.edit(.objectWidth, text: "20")
+    draft.edit(.objectDepth, text: "16")
+    XCTAssertNil(draft.object)
+    draft.edit(.objectHeight, text: "0")
+    XCTAssertNil(draft.object)
+    draft.edit(.objectHeight, text: "24")
+    let item = SellerItem(dimensions: try XCTUnwrap(draft.object), name: name)
+    let parsed = SharedListing.read([name, "20 x 16 x 24 in"], unit: home.unit, current: home.current)
+    XCTAssertEqual(parsed, .item(item))
+    try file.update { contents in
+      if let kept = MyThings.keep(contents.things, name: item.name, dims: item.dimensions) { contents.things = kept }
+    }
+    XCTAssertEqual(try file.read().things, [Thing(name: "Armchair", dims: item.dimensions)])
+  }
+
   func testPreviouslyQueuedKeepsAreVisibleAsSoonAsTheFileIsRead() throws {
     let dims = Preset.washer.dimensions
     let full = (1...MyThings.max).map { Thing(name: "Object \($0)", dims: dims) }

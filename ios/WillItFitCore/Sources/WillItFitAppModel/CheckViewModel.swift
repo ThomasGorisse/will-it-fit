@@ -105,6 +105,11 @@ public struct CheckViewModel: Sendable {
     self.unit = unit
     for (field, value) in Self.defaults(unit) { inputs[field] = LengthInput(cm: value, unit: unit) }
   }
+  public static func emptyListing(unit: LengthUnit) -> Self {
+    var draft = Self(unit: unit)
+    for field in MeasureField.object { draft.edit(field, text: "") }
+    return draft
+  }
   /// What the screen opens on. Where people measure in inches, every side is a whole inch, as on
   /// Android: the three-seat sofa is 87 × 37 × 33 in and the door 30 × 80 in, not 37.4 or 78.7.
   /// Centimetres keep their own typical sizes.

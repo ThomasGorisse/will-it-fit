@@ -70,9 +70,7 @@ private struct ShareView: View {
         }.value
         guard !Task.isCancelled else { return }
         if case .noSizes = parsed {
-          var empty = CheckViewModel(unit: home.unit)
-          for field in MeasureField.object { empty.edit(field, text: "") }
-          draft = empty
+          draft = .emptyListing(unit: home.unit)
         }
         share = parsed
       }
