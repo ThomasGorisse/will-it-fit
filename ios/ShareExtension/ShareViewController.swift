@@ -52,7 +52,8 @@ private struct ShareView: View {
               }
               VStack(spacing: 14) {
                 ForEach(MeasureField.object, id: \.self) { field in
-                  LengthRow(field: field, check: $draft, showsEmptyError: false, focus: $focusedField)
+                  LengthRow(field: field, check: $draft, showsEmptyError: false,
+                    prompt: Text(verbatim: "—"), focus: $focusedField)
                 }
               }
               if let dimensions {
@@ -69,7 +70,8 @@ private struct ShareView: View {
         } else if isLoading {
           ProgressView()
         } else {
-          Page { Text("Open Will It Fit once, then share this item again.") }
+          ContentUnavailableView("Open Will It Fit once, then share this item again.", systemImage: "house")
+            .background(Ink.background)
         }
       }
       .navigationTitle("Will It Fit").navigationBarTitleDisplayMode(.inline)

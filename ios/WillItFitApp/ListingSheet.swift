@@ -67,6 +67,7 @@ struct ListingSheet: View {
     let title = item.listingTitle
     let verdict = home.verdict(for: item.dimensions)
     let kept = MyThings.contains(things, name: title, dims: item.dimensions)
+    let canKeep = keep != nil && !kept && things.count < MyThings.max
     if showsHeading {
       ListingHeading(name: title, dimensions: item.dimensions, unit: home.unit)
     }
@@ -91,7 +92,12 @@ struct ListingSheet: View {
         Button("See it in 3D: \(verdict.worst.label)") { see(verdict.worst) }.buttonStyle(PrimaryAction())
       }
       Button(kept ? String(localized: "Kept in My home") : String(localized: "Keep for moving day")) { keep?(title) }
-        .buttonStyle(SecondaryAction()).disabled(keep == nil || kept || things.count >= MyThings.max)
+        #if SHARE_EXTENSION
+        .buttonStyle(PrimaryAction()).opacity(canKeep ? 1 : 0.45)
+        #else
+        .buttonStyle(SecondaryAction())
+        #endif
+        .disabled(!canKeep)
     }
   }
 
