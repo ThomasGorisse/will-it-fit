@@ -179,7 +179,9 @@ struct CheckView: View {
         ViewThatFits(in: .horizontal) {
           spacePicker
           ScrollView(.horizontal) { spacePicker.fixedSize() }
-            .defaultScrollAnchor(state.check.space == .stairs ? .trailing : .leading)
+            .defaultScrollAnchor(UnitPoint(
+              x: CGFloat(Self.order.firstIndex(of: state.check.space) ?? 0) / CGFloat(max(Self.order.count - 1, 1)),
+              y: 0.5))
         }
         if let object = state.check.object {
           VStack(alignment: .leading, spacing: 6) {
