@@ -80,3 +80,11 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
 }
+
+// SharedVectorsTest reads the cross-platform vectors in ../testdata: with the build cache on, a
+// change there must run the unit tests again.
+tasks.withType<Test>().configureEach {
+    inputs.dir(rootProject.layout.projectDirectory.dir("testdata"))
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .withPropertyName("sharedTestVectors")
+}

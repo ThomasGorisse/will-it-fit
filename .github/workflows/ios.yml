@@ -5,9 +5,9 @@ name: iOS
 on:
   push:
     branches: [main]
-    paths: ['ios/**', 'store/appstore/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'store/appstore/**', 'testdata/**', '.github/workflows/ios.yml']
   pull_request:
-    paths: ['ios/**', 'store/appstore/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'store/appstore/**', 'testdata/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 concurrency:
