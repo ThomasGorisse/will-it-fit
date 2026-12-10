@@ -98,7 +98,7 @@ and the stairs ports. The listing-verdict and checklist rows count the cases inv
 | **Ported total for the cases above** | **131** | **131** |
 | SharedListingTests (7 share/check intake cases, 2 listing-name cases, 1 iOS regression) | 9 | 10 |
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
-| SharedVectorsTest (`testdata/` vectors, also read by the Android SharedVectorsTest) | — | 2 |
+| SharedVectorsTest (`testdata/` vectors, also read by the Android SharedVectorsTest) | — | 3 |
 | Other core test cases (including additional Kotlin ports and Swift regressions) | — | 59 |
 | **Swift core total** | — | **206** |
 | App model tests (including 10 shared-home cases) | — | 53 |
@@ -113,7 +113,7 @@ source counts, not a claim that the Android tests were executed during this spri
 
 ## Shared vectors
 
-`testdata/size-text.json` and `testdata/door.json` at the root of the repository hold
+`testdata/size-text.json`, `testdata/door.json` and `testdata/stairs.json` at the root of the repository hold
 inputs and expected answers that both platforms read: `SharedVectorsTest.kt` on the JVM and
 `SharedVectorsTest.swift` here. A behaviour changed on one side only fails one of the two.
 A case where the platforms disagree stays out of these files.

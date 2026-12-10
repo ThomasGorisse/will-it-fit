@@ -62,6 +62,29 @@ class SharedVectorsTest {
         println("SharedVectorsTest: ${cases.size} door vectors")
     }
 
+    @Test
+    fun `stairs vectors`() {
+        val file = vectors("stairs.json")
+        val tolerance = (file["toleranceCm"] as Double).toFloat()
+        val cases = file.list("cases")
+        assertTrue(cases.isNotEmpty())
+        for (case in cases) {
+            val o = case["object"] as Map<*, *>
+            val s = case["stairs"] as Map<*, *>
+            val e = case["expected"] as Map<*, *>
+            val obj = Dimensions(o.cm("widthCm"), o.cm("depthCm"), o.cm("heightCm"))
+            val stairs = Stairs(s.cm("widthCm"), s.cm("headroomCm"), s.cm("riseCm"), s.cm("goingCm"), s["turn"] as Boolean)
+            val v = checkStairs(obj, stairs)
+            val name = case["name"] as String
+            assertEquals("fits: $name", e["fits"], v.fits)
+            assertEquals("carry: $name", e["carry"], v.carry.name)
+            assertEquals("margin: $name", e.cm("marginCm"), v.marginCm, tolerance)
+            assertEquals("limit: $name", e["limit"], v.limit.name)
+            assertEquals("tight: $name", e["isTight"], v.isTight)
+        }
+        println("SharedVectorsTest: ${cases.size} stairs vectors")
+    }
+
     private fun Map<*, *>.cm(key: String): Float = (this[key] as Double).toFloat()
 
     @Suppress("UNCHECKED_CAST")
