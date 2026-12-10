@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.filament.MaterialInstance
+import com.gorisse.thomas.willitfit.LOG_TAG
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Preset
@@ -242,6 +243,9 @@ internal fun SceneScope.Furniture(
 /** How long a bundled model may take before the built silhouette stands in for it. */
 private const val MODEL_FALLBACK_MS = 4_000L
 
+/** The name of the object's node: StageCamera looks for it to know a tap landed on the object. */
+internal const val STAGE_OBJECT_NODE = "stage-object"
+
 /** The object built from boxes, bars and rings, stretched to [dims]. */
 @Composable
 private fun SceneScope.SilhouetteFurniture(
@@ -255,7 +259,7 @@ private fun SceneScope.SilhouetteFurniture(
     LaunchedEffect(Unit) { onShown(FurnitureGeometry.Silhouette) }
     val base = baseSize(shape, dims)
     Node(
-        apply = { name = "stage-object" },
+        apply = { name = STAGE_OBJECT_NODE },
         scale = Scale(
             dims.widthCm / 100f / base.x,
             dims.heightCm / 100f / base.y,
@@ -364,7 +368,7 @@ private fun SceneScope.ModelFurniture(
     LaunchedEffect(instance) {
         // Load time on real phones, read from logcat: the emulator is far slower.
         if (instance != null) {
-            Log.i("WillItFit", "$file ready in ${SystemClock.uptimeMillis() - asked} ms")
+            Log.i(LOG_TAG, "$file ready in ${SystemClock.uptimeMillis() - asked} ms")
             onShown(FurnitureGeometry.Model)
         }
     }
@@ -375,7 +379,7 @@ private fun SceneScope.ModelFurniture(
     }
     if (instance == null) {
         if (late) {
-            LaunchedEffect(Unit) { Log.w("WillItFit", "$file not ready after $MODEL_FALLBACK_MS ms: silhouette") }
+            LaunchedEffect(Unit) { Log.w(LOG_TAG, "$file not ready after $MODEL_FALLBACK_MS ms: silhouette") }
             fallback()
         }
         return
@@ -403,7 +407,7 @@ private fun SceneScope.ModelFurniture(
         }
     }
     Node(
-        apply = { name = "stage-object" },
+        apply = { name = STAGE_OBJECT_NODE },
         scale = Scale(dims.widthCm / 100f / bw, dims.heightCm / 100f / bh, dims.depthCm / 100f / bd),
     ) {
         ModelNode(

@@ -555,7 +555,7 @@ private fun askForRating(activity: Activity, onDone: (ran: Boolean) -> Unit) {
     val manager = ReviewManagerFactory.create(activity)
     manager.requestReviewFlow().addOnCompleteListener { request ->
         if (!request.isSuccessful) {
-            Log.i("WillItFit", "rating sheet not available: ${request.exception?.message}")
+            Log.i(LOG_TAG, "rating sheet not available: ${request.exception?.message}")
             onDone(false)
             return@addOnCompleteListener
         }
@@ -564,7 +564,7 @@ private fun askForRating(activity: Activity, onDone: (ran: Boolean) -> Unit) {
             return@addOnCompleteListener
         }
         manager.launchReviewFlow(activity, request.result).addOnCompleteListener {
-            Log.i("WillItFit", "rating flow done")
+            Log.i(LOG_TAG, "rating flow done")
             onDone(it.isSuccessful)
         }
     }

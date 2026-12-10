@@ -28,6 +28,7 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.FileProvider
+import com.gorisse.thomas.willitfit.LOG_TAG
 import com.gorisse.thomas.willitfit.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -54,7 +55,7 @@ suspend fun captureScene(activity: Activity): PhotoResult<Bitmap> {
     }
     if (result is PhotoResult.Failure) {
         bitmap.recycle()
-        Log.w("WillItFit", "photo not taken: ${result.reason} (${result.cause})")
+        Log.w(LOG_TAG, "photo not taken: ${result.reason} (${result.cause})")
     }
     return result
 }
@@ -273,7 +274,7 @@ suspend fun saveToGallery(context: Context, file: File): Boolean = withContext(D
     val uri = try {
         resolver.insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values)
     } catch (e: Exception) {
-        Log.w("WillItFit", "photo not added to the gallery", e)
+        Log.w(LOG_TAG, "photo not added to the gallery", e)
         null
     } ?: return@withContext false
     try {
@@ -282,7 +283,7 @@ suspend fun saveToGallery(context: Context, file: File): Boolean = withContext(D
         resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
         true
     } catch (e: Exception) {
-        Log.w("WillItFit", "photo not saved to the gallery", e)
+        Log.w(LOG_TAG, "photo not saved to the gallery", e)
         runCatching { resolver.delete(uri, null, null) }
         false
     }

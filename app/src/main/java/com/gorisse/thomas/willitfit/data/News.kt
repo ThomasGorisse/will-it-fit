@@ -19,6 +19,7 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.gorisse.thomas.willitfit.LOG_TAG
 import com.gorisse.thomas.willitfit.MainActivity
 import com.gorisse.thomas.willitfit.R
 import java.time.ZoneId
@@ -105,7 +106,7 @@ object News {
             .setInputData(workDataOf(KEY_KIND to kind.name))
             .build()
         runCatching { WorkManager.getInstance(context).enqueueUniqueWork(kind.name, ExistingWorkPolicy.REPLACE, request) }
-            .onFailure { Log.w("WillItFit", "News not scheduled", it) }
+            .onFailure { Log.w(LOG_TAG, "News not scheduled", it) }
     }
 
     /** Posts [kind]'s note, with its Turn off action. True when Android took it. */
@@ -138,7 +139,7 @@ object News {
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .build()
         return runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }
-            .onFailure { Log.w("WillItFit", "News not posted", it) }
+            .onFailure { Log.w(LOG_TAG, "News not posted", it) }
             .isSuccess
     }
 }

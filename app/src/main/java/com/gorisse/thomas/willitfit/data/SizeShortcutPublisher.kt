@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.gorisse.thomas.willitfit.LOG_TAG
 import com.gorisse.thomas.willitfit.MainActivity
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.ui.label
@@ -36,5 +37,5 @@ fun publishSizeShortcuts(context: Context, prefs: Prefs) {
     runCatching {
         if (shortcuts.isEmpty()) ShortcutManagerCompat.removeAllDynamicShortcuts(context)
         else ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
-    }.onFailure { Log.w("WillItFit", "Shortcuts not published", it) }
+    }.onFailure { Log.w(LOG_TAG, "Shortcuts not published", it) }
 }
