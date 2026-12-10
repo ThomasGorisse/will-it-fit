@@ -2,6 +2,7 @@ package com.gorisse.thomas.willitfit.capture
 
 import android.util.Log
 import android.view.PixelCopy
+import com.gorisse.thomas.willitfit.LOG_TAG
 import com.gorisse.thomas.willitfit.R
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -58,7 +59,7 @@ suspend fun <B, T> takePhoto(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Throwable) {
-        Log.w("WillItFit", "photo not taken", e)
+        Log.w(LOG_TAG, "photo not taken", e)
         PhotoResult.Failure(PhotoFailure.COPY_FAILED, e.toString())
     } finally {
         setBusy(false)
@@ -70,7 +71,7 @@ suspend fun <B, T> takePhoto(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
-            Log.w("WillItFit", "photo not saved", e)
+            Log.w(LOG_TAG, "photo not saved", e)
             PhotoResult.Failure(PhotoFailure.SAVE_FAILED, e.toString())
         }
     }

@@ -124,7 +124,7 @@ internal class StageCamera(initial: StagePose, radius: Float, touchSlop: Float, 
     }
     fun touch(event: MotionEvent, hit: HitResult?) {
         lastHit = hit?.takeIf {
-            generateSequence(it.nodeOrNull) { node -> node.parent }.any { node -> node.name == "stage-object" }
+            generateSequence(it.nodeOrNull) { node -> node.parent }.any { node -> node.name == STAGE_OBJECT_NODE }
         }?.getWorldPosition()
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
