@@ -99,12 +99,12 @@ and the stairs ports. The listing-verdict and checklist rows count the cases inv
 | SharedListingTests (7 share/check intake cases, 2 listing-name cases, 1 iOS regression) | 9 | 10 |
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
 | SharedVectorsTest (`testdata/` vectors, also read by the Android SharedVectorsTest) | — | 2 |
-| Other core test cases (including additional Kotlin ports and Swift regressions) | — | 58 |
-| **Swift core total** | — | **205** |
-| App model tests (including 10 shared-home cases) | — | 49 |
-| **Swift package total** | — | **254** |
+| Other core test cases (including additional Kotlin ports and Swift regressions) | — | 59 |
+| **Swift core total** | — | **206** |
+| App model tests (including 10 shared-home cases) | — | 53 |
+| **Swift package total** | — | **259** |
 | App-only tests in WillItFitTests | — | 46 |
-| **Full iOS test target (including the package suites)** | — | **300** |
+| **Full iOS test target (including the package suites)** | — | **305** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
