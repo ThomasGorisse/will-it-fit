@@ -7,6 +7,18 @@ import sys
 app = Path(sys.argv[1])
 with (app / "Info.plist").open("rb") as file:
     info = plistlib.load(file)
+extension = app / "PlugIns/ShareExtension.appex"
+if not extension.is_dir():
+    sys.exit(f"Missing embedded share extension: {extension}")
+with (extension / "Info.plist").open("rb") as file:
+    extension_info = plistlib.load(file)
+expected_id = "com.gorisse.thomas.willitfit.ShareExtension"
+if extension_info.get("CFBundleIdentifier") != expected_id:
+    sys.exit(f"ShareExtension CFBundleIdentifier: expected {expected_id}, got {extension_info.get('CFBundleIdentifier')!r}")
+for key in ("CFBundleShortVersionString", "CFBundleVersion"):
+    expected = info.get(key)
+    if not expected or extension_info.get(key) != expected:
+        sys.exit(f"ShareExtension {key} must match the app: app={expected!r}, extension={extension_info.get(key)!r}")
 assert info["CFBundleIdentifier"] == "com.gorisse.thomas.willitfit"
 assert info["CFBundleShortVersionString"] == "3.3.3"
 assert info["ITSAppUsesNonExemptEncryption"] is False
@@ -28,4 +40,4 @@ assert privacy["NSPrivacyTrackingDomains"] == []
 assert privacy["NSPrivacyAccessedAPITypes"] == [{
     "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
     "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]}]
-print(f"PASS: Release {info['CFBundleShortVersionString']} ({info['CFBundleVersion']}), iPhone/iPad, camera en/fr, no ARKit installation requirement, Data Not Collected")
+print(f"PASS: Release {info['CFBundleShortVersionString']} ({info['CFBundleVersion']}), embedded ShareExtension with matching versions, iPhone/iPad, camera en/fr, no ARKit installation requirement, Data Not Collected")

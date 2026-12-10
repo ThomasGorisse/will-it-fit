@@ -32,6 +32,7 @@ struct MyHomeView: View {
       movingDayList
       addThing
     }
+    .onAppear { state.home.refreshThings() }
     .navigationTitle("My home").navigationBarTitleDisplayMode(.inline)
     .toolbar {
       if !state.home.things.isEmpty {
@@ -45,11 +46,11 @@ struct MyHomeView: View {
     .alert("Rename or delete", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
       TextField("Object name", text: $renamed)
       Button("Rename") {
-        if let editing { state.home.replace(MyThings.rename(state.home.things, oldName: editing, name: renamed)) }
+        if let editing { state.home.updateThings { MyThings.rename($0, oldName: editing, name: renamed) } }
         editing = nil
       }.disabled(!MyThings.canName(state.home.things, renamed, exceptName: editing))
       Button("Delete", role: .destructive) {
-        if let editing { state.home.replace(MyThings.remove(state.home.things, name: editing)) }
+        if let editing { state.home.updateThings { MyThings.remove($0, name: editing) } }
         editing = nil
       }
       Button("Cancel", role: .cancel) { editing = nil }
@@ -96,29 +97,29 @@ struct MyHomeView: View {
       } else {
         Text("Into your home: \(rows.filter { $0.1.getsIn }.count) of \(rows.count)").font(.headline)
         ForEach(rows, id: \.0.name) { thing, row in
-          Button { editing = thing.name; renamed = thing.name } label: {
-            VStack(alignment: .leading, spacing: 6) {
-              HStack {
-                Text(thing.name).font(.headline)
-                Spacer()
+          let verdict = state.home.verdict(row)
+          VStack(alignment: .leading, spacing: 6) {
+            Button { editing = thing.name; renamed = thing.name } label: {
+              ThingHeading(name: thing.name, dimensions: thing.dims, unit: state.check.unit) {
                 Image(systemName: "pencil").accessibilityLabel("Rename or delete")
               }
-              Text(formatDimensions(thing.dims, state.check.unit)).font(.subheadline).foregroundStyle(Ink.muted)
-              let verdict = state.home.verdict(row)
-              if let blocked = verdict.blockedAt {
-                Label { Text("Blocked at \(blocked.0 == .boot ? state.home.bootLabel : blocked.0.label)") } icon: { Image(systemName: "xmark.circle") }
-                  .foregroundStyle(Ink.verdict(.fails))
-              } else if verdict.needsEntryCheck {
-                Label("Check the lift entrance.", systemImage: "questionmark.circle")
-                  .foregroundStyle(Ink.verdict(.checkEntry))
-              } else {
-                Label(verdict.tight ? String(localized: "A tight fit.") : String(localized: "It fits."), systemImage: verdict.tight ? "exclamationmark.circle" : "checkmark.circle")
-                  .foregroundStyle(Ink.verdict(verdict.tight ? .tight : .fits))
-              }
-            }.foregroundStyle(Ink.foreground).padding(16)
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .background(Ink.surface, in: RoundedRectangle(cornerRadius: 16))
-          }.buttonStyle(.plain)
+            }.buttonStyle(.plain)
+            if let blocked = verdict.blockedAt {
+              Label { Text("Blocked at \(blocked.0 == .boot ? state.home.bootLabel : blocked.0.label)") } icon: { Image(systemName: "xmark.circle") }
+                .foregroundStyle(Ink.verdict(.fails))
+            } else if verdict.needsEntryCheck {
+              Label("Check the lift entrance.", systemImage: "questionmark.circle")
+                .foregroundStyle(Ink.verdict(.checkEntry))
+            } else {
+              Label(verdict.tight ? String(localized: "A tight fit.") : String(localized: "It fits."), systemImage: verdict.tight ? "exclamationmark.circle" : "checkmark.circle")
+                .foregroundStyle(Ink.verdict(verdict.tight ? .tight : .fits))
+            }
+            Button { state.open(thing, in: verdict.worst) } label: {
+              TextAction(title: "See it in 3D: \(verdict.worst.label)")
+            }
+          }.foregroundStyle(Ink.foreground).padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Ink.surface, in: RoundedRectangle(cornerRadius: 16))
         }
       }
     }
@@ -136,8 +137,12 @@ struct MyHomeView: View {
       }
       if state.home.things.count >= MyThings.max { Text("Your list is full (30 objects).").font(.footnote) }
       Button("Keep") {
-        if canAdd, let dims = state.check.object {
-          state.home.replace(MyThings.add(state.home.things, Thing(name: proposedName, dims: dims)))
+        if canAdd, let dims = state.check.object, state.home.updateThings({ latest in
+          let title = MyThings.proposedName(latest, typedName: name, defaultName: state.check.name)
+          guard latest.count < MyThings.max, MyThings.canName(latest, title),
+            !MyThings.alreadyKept(latest, typedName: name, defaultName: state.check.name, dims: dims) else { return nil }
+          return MyThings.add(latest, Thing(name: title, dims: dims))
+        }) {
           name = ""
         }
       }.buttonStyle(PrimaryAction()).disabled(!canAdd).accessibilityIdentifier("addThing")

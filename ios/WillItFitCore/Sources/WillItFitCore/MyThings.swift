@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Thing: Equatable, Sendable {
+public struct Thing: Codable, Equatable, Sendable {
   public var name: String
   public var dims: Dimensions
   public init(name: String, dims: Dimensions) { self.name = name; self.dims = dims }
@@ -16,13 +16,16 @@ public enum MyThings {
   }
   private static func same(_ a: String, _ b: String) -> Bool { a.caseInsensitiveCompare(b) == .orderedSame }
   public static func add(_ things: [Thing], _ thing: Thing) -> [Thing] {
+    adding(thing, to: things, limit: max)
+  }
+  private static func adding(_ thing: Thing, to things: [Thing], limit: Int) -> [Thing] {
     let name = cleanName(thing.name)
     guard !name.isEmpty, thing.dims.isValid else { return things }
     var result = things
     var dims = thing.dims; dims.source = .typed
     let entry = Thing(name: name, dims: dims)
     if let i = result.firstIndex(where: { same($0.name, name) }) { result[i] = entry }
-    else if result.count < max { result.append(entry) }
+    else if result.count < limit { result.append(entry) }
     return result
   }
   /// Identity for a saved object ignores provenance, but requires all three exact sides.
@@ -55,7 +58,7 @@ public enum MyThings {
     let base = cleanName(name)
     guard !base.isEmpty else { return "" }
     if canName(things, base) { return base }
-    for n in 2...(max + 1) {
+    for n in 2...(things.count + 1) {
       let tag = " (\(n))"
       let candidate = String(base.prefix(maxName - tag.count)).trimmingCharacters(in: .whitespaces) + tag
       if canName(things, candidate) { return candidate }
@@ -100,7 +103,9 @@ public enum MyThings {
       let sides = parts[1].components(separatedBy: ",")
       guard (3...4).contains(sides.count), let w = Float(sides[0]), let d = Float(sides[1]), let h = Float(sides[2]) else { continue }
       let preset = sides.count == 4 && Preset.byId(sides[3]) != nil ? sides[3] : nil
-      things = add(things, Thing(name: name, dims: Dimensions(widthCm: w, depthCm: d, heightCm: h, presetId: preset)))
+      // Migration can merge two saved lists past the limit for new objects.
+      let thing = Thing(name: name, dims: Dimensions(widthCm: w, depthCm: d, heightCm: h, presetId: preset))
+      things = adding(thing, to: things, limit: .max)
     }
     return things
   }

@@ -123,6 +123,9 @@ final class HomeVerdictTests: XCTestCase {
     XCTAssertEqual(formatSignedMargin(-0.4, .cm), "−0.4 cm")
     XCTAssertEqual(formatSignedMargin(0, .cm), "+0 cm")
     XCTAssertEqual(formatSignedMargin(-0.01, .inch), "< 0.1 in")
+    XCTAssertEqual(formatSignedMargin(12, .cm, over: true), "−12 cm")
+    XCTAssertEqual(formatSignedMargin(-0.4, .cm, over: false), "+0.4 cm")
+    XCTAssertEqual(formatSignedMargin(0.01, .inch, over: true), "< 0.1 in")
   }
   func testChecklistNamesSizesSignsLinkAndOptionalCar() {
     let row = MovingDayRow(door: Pass(fits: true, isTight: false, marginCm: 4), hall: Pass(fits: false, isTight: false, marginCm: -12), boot: Pass(fits: true, isTight: false, marginCm: 3))

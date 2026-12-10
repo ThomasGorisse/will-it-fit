@@ -5,11 +5,8 @@ import ImageIO
 import WillItFitCore
 import WillItFitAppModel
 
-/// What the stage shows: the object, the space it goes into and the core's answer.
-enum StageContent: Equatable {
-  case door(Dimensions, Door, DoorVerdict, miss: Bool)
-  case boot(Dimensions, Boot, BootVerdict)
-  case lift(Dimensions, Lift, LiftVerdict, miss: Bool)
+extension Ink {
+  static let stage = Color(uiColor: UIColor { StagePalette(dark: $0.userInterfaceStyle == .dark).background })
 }
 
 /// The 3D stage above the sheet, as on Android: the object at its real size, carried the way the

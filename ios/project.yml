@@ -42,14 +42,15 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-    entitlements:
-      path: WillItFitApp/WillItFit.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gorisse.thomas.willitfit
+        CODE_SIGN_ENTITLEMENTS: WillItFitApp/WillItFit.entitlements
         PRODUCT_NAME: WillItFit
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
+      - target: ShareExtension
+        embed: true
       - package: WillItFitCore
         product: WillItFitCore
       - package: WillItFitCore
@@ -58,11 +59,49 @@ targets:
       - sdk: RealityKit.framework
       - sdk: ARKit.framework
       - sdk: RoomPlan.framework
+  ShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+        excludes: ['Info.plist', '*.entitlements']
+      - WillItFitApp/LengthRow.swift
+      - WillItFitApp/ListingSheet.swift
+      - WillItFitApp/Theme.swift
+      - WillItFitApp/FitAnswer.swift
+      - WillItFitApp/Labels.swift
+      - WillItFitApp/Localizable.xcstrings
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Will It Fit
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gorisse.thomas.willitfit.ShareExtension
+        CODE_SIGN_ENTITLEMENTS: ShareExtension/ShareExtension.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SHARE_EXTENSION
+        SKIP_INSTALL: YES
+    dependencies:
+      - package: WillItFitCore
+        product: WillItFitCore
+      - package: WillItFitCore
+        product: WillItFitAppModel
   WillItFitTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - WillItFitAppTests
+      - ShareExtension/ShareInput.swift
       - WillItFitCore/Tests/WillItFitCoreTests
       - WillItFitCore/Tests/WillItFitAppModelTests
     dependencies:

@@ -96,13 +96,14 @@ and the stairs ports. The listing-verdict and checklist rows count the cases inv
 | StairsCheckTest | 6 | 6 |
 | PrefsStairsTest | 6 | 6 |
 | **Ported total for the cases above** | **131** | **131** |
+| SharedListingTests (7 share/check intake cases, 2 listing-name cases, 1 iOS regression) | 9 | 10 |
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
 | Other core test cases (including additional Kotlin ports and Swift regressions) | — | 58 |
-| **Swift core total** | — | **193** |
-| App model tests | — | 42 |
-| **Swift package total** | — | **235** |
-| App-only tests in WillItFitTests | — | 45 |
-| **Full iOS test target (including the package suites)** | — | **280** |
+| **Swift core total** | — | **203** |
+| App model tests (including 10 shared-home cases) | — | 49 |
+| **Swift package total** | — | **252** |
+| App-only tests in WillItFitTests | — | 46 |
+| **Full iOS test target (including the package suites)** | — | **298** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
@@ -116,7 +117,6 @@ keep, rename, remove and damaged-line storage cases from `MyThingsTest.kt`.
 `HomeVerdictTests` covers entry order, first blocker, tightest space and checklist
 names, dimensions, signs, units, localized labels, optional car/lift/stairs and uncertain
 lift entry from `ListingVerdictTest.kt` and `MovingDayShareTest.kt`.
-Listing-name extraction is outside this change: iOS already imports named SellerItem links.
 The shared text ends with the cross-platform Will It Fit landing page rather than
 Android's Play Store URL. Foundation name cleaning counts Swift characters, so
 supplementary Unicode/grapheme truncation is subject to the text-library limit above.
@@ -127,14 +127,40 @@ the entry count. Blocked stairs are reported after the door and before the lift 
 hallway. Tight stairs affect ordering, and the checklist includes the measured
 flight’s signed margin in the selected unit. Door and hallway defaults are labeled
 typical until edited. An explicitly selected car profile appears as an estimate
-in the verdict and checklist. The car is a separate trip. UserDefaults stores objects and valid
-space dimensions on this device. HomeStoreTests exercises restoration, edits,
+in the verdict and checklist. The car is a separate trip. UserDefaults stores the valid space dimensions on this device.
+The shared App Group file holds the current My things list. HomeStoreTests exercises restoration, edits,
 rename/delete and keeping conflicting names through the app state.
 
 Debug capture routes: `-demo myhome-empty`, `-demo myhome`, and
 `-demo myhome -demoShare 1`. They use a separate defaults suite, preserving the
 person's saved list. Generated captures belong in `ios/build/my-home-captures/`
 and are ignored by Git.
+
+## Share a listing (iOS)
+
+| Android reference | iOS path and behavior |
+| --- | --- |
+| `IncomingIntent.kt` | `ShareInput` reads the supplied title, plain text and web URL. `SharedListing` recognizes an embedded check before parsing listing sizes. Android launcher, shortcut and reminder actions have no share-extension equivalent. |
+| `ListingVerdict.kt` | The title comes from the subject or first non-URL, non-size line, with a short trailing shop name removed. Seller URLs use the existing on-device parser. Titles use the iOS seller-name sanitizer. |
+| `MainActivity.openListing` | Three usable sides open the whole-home verdict. Android applies partial sizes to its current object. The iOS extension opens the same form for partial or missing sizes, prefilling only the sides found in the listing in the saved unit. The verdict and Keep appear once all three fields are valid. |
+| `ListingSheet.kt` | The extension and the app share `ListingSheet`, the Check answer heading, My home object heading, solver and Keep rules. The summary includes the ordered passes, margins, a typical-size note when needed and a disabled Keep for duplicates or a full list. |
+| `MainActivity.onSee` | The full app opens its existing view of the limiting space. A buyer sharing from another app can Keep, then use “See it in 3D” on that item's My home row. The extension uses only text UI and returns to the sharing app. |
+
+The app publishes the home measurements and display unit to a local App Group
+file. The extension asks the user to open Will It Fit once and share again if it
+cannot read a home snapshot. An object-only check offers the spaces the user has
+measured. A check with a pictured space uses the sender's measurements.
+
+On first launch the app merges the previous private My things list with any
+earlier extension keeps. The merged list can exceed 30 objects. The limit
+applies to the next Keep. Both processes read the latest list under the same file
+lock before replacing it atomically. The app mirrors changes to its private
+UserDefaults when it updates or refreshes the list. If the home snapshot cannot
+be decoded, the app preserves the list and rebuilds the snapshot.
+
+The app and extension compile one catalogue for en, fr, de, es, it and pt-BR.
+The four hosted share tests cover item providers, migration after a failed
+write, snapshot writes during editing, list refresh and the seller-link sheet.
 
 ## Stairs (iOS core)
 
