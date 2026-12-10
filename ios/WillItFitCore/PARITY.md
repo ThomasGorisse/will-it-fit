@@ -98,17 +98,25 @@ and the stairs ports. The listing-verdict and checklist rows count the cases inv
 | **Ported total for the cases above** | **131** | **131** |
 | SharedListingTests (7 share/check intake cases, 2 listing-name cases, 1 iOS regression) | 9 | 10 |
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
-| Other core test cases (including additional Kotlin ports and Swift regressions) | — | 58 |
-| **Swift core total** | — | **203** |
-| App model tests (including 10 shared-home cases) | — | 49 |
-| **Swift package total** | — | **252** |
+| SharedVectorsTest (`testdata/` vectors, also read by the Android SharedVectorsTest) | — | 2 |
+| Other core test cases (including additional Kotlin ports and Swift regressions) | — | 59 |
+| **Swift core total** | — | **206** |
+| App model tests (including 10 shared-home cases) | — | 53 |
+| **Swift package total** | — | **259** |
 | App-only tests in WillItFitTests | — | 46 |
-| **Full iOS test target (including the package suites)** | — | **298** |
+| **Full iOS test target (including the package suites)** | — | **305** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
 six shipped UI locales and all five caption outcomes. Kotlin test counts are
 source counts, not a claim that the Android tests were executed during this sprint.
+
+## Shared vectors
+
+`testdata/size-text.json` and `testdata/door.json` at the root of the repository hold
+inputs and expected answers that both platforms read: `SharedVectorsTest.kt` on the JVM and
+`SharedVectorsTest.swift` here. A behaviour changed on one side only fails one of the two.
+A case where the platforms disagree stays out of these files.
 
 ## My home (iOS)
 
