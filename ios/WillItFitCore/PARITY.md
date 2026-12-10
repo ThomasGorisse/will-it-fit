@@ -100,10 +100,10 @@ and the stairs ports. The listing-verdict and checklist rows count the cases inv
 | SwiftParityTest (rounding, Float order, size/Codable adapters) | — | 4 |
 | Other core test cases (including additional Kotlin ports and Swift regressions) | — | 58 |
 | **Swift core total** | — | **203** |
-| App model tests (including 3 shared-home storage cases) | — | 45 |
-| **Swift package total** | — | **248** |
-| App-only tests in WillItFitTests | — | 47 |
-| **Full iOS test target (including the package suites)** | — | **295** |
+| App model tests (including 8 shared-home cases) | — | 47 |
+| **Swift package total** | — | **250** |
+| App-only tests in WillItFitTests | — | 46 |
+| **Full iOS test target (including the package suites)** | — | **296** |
 
 The car-grid case checks 25 × 6 × 3 × 4 = 1,800 combinations and independently
 projects four box corners for every passing result. Caption fixtures cover all
@@ -142,25 +142,25 @@ and are ignored by Git.
 | --- | --- |
 | `IncomingIntent.kt` | `ShareInput` reads the supplied title, plain text and web URL. `SharedListing` recognizes an embedded check before parsing listing sizes. Android launcher, shortcut and reminder actions have no share-extension equivalent. |
 | `ListingVerdict.kt` | The title comes from the subject or first non-URL, non-size line, with a short trailing shop name removed. Seller URLs use the existing on-device parser. Titles use the iOS seller-name sanitizer. |
-| `MainActivity.openListing` | Three usable sides open the whole-home verdict. Partial sizes use the current object for the missing sides and show the Android size message. A bare marketplace URL with no sizes shows the Android no-size message. The extension leaves the host app's current editor alone. |
+| `MainActivity.openListing` | Three usable sides open the whole-home verdict. Partial sizes use the current object for the missing sides and show the Android size message. A listing without sizes offers width, depth and height fields in the saved unit. Completing them shows the same verdict and Keep action. |
 | `ListingSheet.kt` | The extension and the app share `ListingSheet`, the Check answer heading, My home object heading, solver and Keep rules. The summary includes the ordered passes, margins, a typical-size note when needed and a disabled Keep for duplicates or a full list. |
 | `MainActivity.onSee` | The full app opens its existing view of the limiting space. A buyer sharing from another app can Keep, then use “See it in 3D” on that item's My home row. The extension uses only text UI and returns to the sharing app. |
 
-The extension and containing app share a local App Group file. The app publishes
-its measured home and display unit. Before the updated app's first launch, the
-extension uses the typical home. The app imports the previous private My things
-list on first launch and shows earlier extension keeps immediately, even when the
-merge takes the list over 30 objects. The limit applies to the next Keep. Both
-processes check the latest list inside the same file lock before writing an atomic
-replacement. If the home snapshot cannot be decoded, the app keeps the list and
-rebuilds the snapshot. If shared storage is unavailable, the extension shows a
-read-only verdict using typical measurements.
+The app publishes the home measurements and display unit to a local App Group
+file. The extension asks the user to open Will It Fit once and share again if it
+cannot read a home snapshot. An object-only check offers the spaces the user has
+measured. A check with a pictured space uses the sender's measurements.
+
+On first launch the app merges the previous private My things list with any
+earlier extension keeps. The merged list can exceed 30 objects. The limit
+applies to the next Keep. Both processes read the latest list under the same file
+lock before replacing it atomically. The app mirrors changes to its private
+UserDefaults when it updates or refreshes the list. If the home snapshot cannot
+be decoded, the app preserves the list and rebuilds the snapshot.
 
 The app and extension compile one catalogue for en, fr, de, es, it and pt-BR.
-The share change takes the package from 235 to 251 tests and the hosted test
-target from 280 to 300 cases. The new hosted cases exercise item providers,
-migration after a failed write, snapshot writes during editing, list refresh
-and the seller-link sheet.
+The four hosted share tests cover item providers, migration after a failed
+write, snapshot writes during editing, list refresh and the seller-link sheet.
 
 ## Stairs (iOS core)
 
