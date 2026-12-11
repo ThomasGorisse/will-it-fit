@@ -89,9 +89,14 @@ public struct CheckViewModel: Sendable {
       if oldValue == .stairs, space != .stairs { restoreStairs(stairMeasurements) }
     }
   }
-  public var car: BootPreset = .estate { didSet { importedBoot = nil } }
+  public var car: BootPreset = .estate { didSet { importedBoot = nil; catalogueCarID = nil } }
   public private(set) var importedBoot: Boot?
-  public var boot: Boot { importedBoot ?? car.boot }
+  public private(set) var catalogueCarID: String?
+  public var catalogueCar: CatalogueCar? { CarCatalogue.car(catalogueCarID) }
+  public mutating func selectCar(_ profile: CatalogueCar) {
+    importedBoot = nil; catalogueCarID = profile.id
+  }
+  public var boot: Boot { importedBoot ?? catalogueCar?.boot ?? car.boot }
   public init(unit: LengthUnit = .cm) {
     self.unit = unit
     for (field, value) in Self.defaults(unit) { inputs[field] = LengthInput(cm: value, unit: unit) }
@@ -185,7 +190,8 @@ public struct CheckViewModel: Sendable {
   public mutating func importCheck(_ check: SharedCheck, bundle: Bundle = .main) {
     preset = nil; importedPresetId = check.dims.presetId
     if let profile = check.bootPreset, profile.boot == check.boot { car = profile }
-    else { importedBoot = check.boot }
+    else if let profile = CarCatalogue.car(check.catalogueCarID), profile.boot == check.boot { selectCar(profile) }
+    else { catalogueCarID = nil; importedBoot = check.boot }
     let nameKey = Preset.byId(importedPresetId)?.title ?? "Shared item"
     name = NSLocalizedString(nameKey, bundle: bundle, comment: "")
     setObject(check.dims)

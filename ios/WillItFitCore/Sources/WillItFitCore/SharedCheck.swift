@@ -23,7 +23,8 @@ extension SharedCheck {
       if let b = boot {
         addSizes("boot", [b.openingWidthCm, b.openingHeightCm, b.lengthCm, b.widthCm, b.heightCm])
         if let down = b.seatsDownLengthCm { addSizes("bootDown", [down]) }
-        if let bootPreset, bootPreset.boot == b { fields.append("bootId=" + bootPreset.linkID) }
+        if let car = CarCatalogue.car(catalogueCarID), car.boot == b { fields.append("bootId=" + car.id) }
+        else if let bootPreset, bootPreset.boot == b { fields.append("bootId=" + bootPreset.linkID) }
       }
     case .hall:
       if let h = hall { addSizes("hall", [h.widthCm, h.turnWidthCm, h.ceilingCm]) }
@@ -89,7 +90,8 @@ extension SharedCheck {
         seatsDownLengthCm: down)
       if b.isValid {
         let preset = BootPreset.allCases.first { $0.linkID == params["bootId"] && $0.boot == b }
-        return Self(dims: dims, space: .boot, boot: b, unit: unit, bootPreset: preset)
+        return Self(dims: dims, space: .boot, boot: b, unit: unit, bootPreset: preset,
+          catalogueCarID: CarCatalogue.car(params["bootId"]).flatMap { $0.boot == b ? $0.id : nil })
       }
     }
     if let v = numbers(params["hall"], 3) {
