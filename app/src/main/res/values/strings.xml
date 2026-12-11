@@ -254,7 +254,7 @@
     <string name="onboarding_next">Continue</string>
 
     <!-- Car catalogue and boot sharing. -->
-    <string name="boot_catalogue_search">Search cars or presets</string>
+    <string name="boot_catalogue_search">Find your car</string>
     <string name="boot_catalogue_empty">No matching cars or presets</string>
     <string name="boot_catalogue_close">Close</string>
     <string name="boot_source_ridc">Measured by the Research Institute for Disabled Consumers (RiDC) · interior height estimated. Check your own car.</string>
@@ -369,4 +369,5 @@
     <string name="result_enter_yours">Enter your own measurements in the fields below.</string>
     <string name="onboarding_choose_option">Choose an option to continue.</string>
     <string name="ar_offline_detail">Your phone is offline. You can still enter the dimensions yourself.</string>
+    <string name="boot_estimated">estimated</string>
 </resources>

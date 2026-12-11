@@ -83,6 +83,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -93,6 +94,9 @@ import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.withTape
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.Boot
+import com.gorisse.thomas.willitfit.fit.BootCar
+import com.gorisse.thomas.willitfit.fit.BootMeasure
+import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.forVerdict
@@ -192,6 +196,9 @@ internal fun DoorScreen(
     var hall by remember { mutableStateOf(shared?.hall ?: spacePrefs.hall) }
     var hallValid by remember(space) { mutableStateOf(true) }
     var boot by remember { mutableStateOf(shared?.boot ?: spacePrefs.boot) }
+    var bootCarId by rememberSaveable { mutableStateOf(shared?.bootPresetId ?: spacePrefs.bootCarId) }
+    val selectedCar = if (carBoot) CarCatalogue.byId(bootCarId)?.takeIf { it.boot == boot }
+        ?: CarCatalogue.matching(boot) else null
     var missingBoot by remember { mutableStateOf(spacePrefs.missingBootFields) }
     var bootFieldsRevision by rememberSaveable { mutableIntStateOf(0) }
     var openingValid by remember(space) { mutableStateOf(true) }
@@ -339,7 +346,7 @@ internal fun DoorScreen(
     // The link opens the same check for whoever receives it, in the app or on its page.
     val shareSpace = space
     val shareCheck = when (shareSpace) {
-        1 -> SharedCheck(dims, Space.BOOT, boot = boot, unit = unit)
+        1 -> SharedCheck(dims, Space.BOOT, boot = boot, unit = unit, bootPresetId = selectedCar?.id)
         4 -> SharedCheck(dims, Space.STAIRS, stairs = stairs, unit = unit)
         3 -> SharedCheck(dims, Space.LIFT, lift = lift, unit = unit)
         2 -> SharedCheck(dims, Space.HALL, hall = hall, unit = unit)
@@ -352,9 +359,13 @@ internal fun DoorScreen(
     LaunchedEffect(shareCheck, fieldsValid, example) { shot?.cancel() }
     val chooser = stringResource(if (carBoot) R.string.boot_share_chooser else R.string.share_chooser)
     val selectedBootPreset = BootPreset.byId(shareCheck.bootPresetId)
-    val bootProvenance = stringResource(selectedBootPreset.provenanceLabel())
+    val bootProvenance = selectedCar?.takeIf { it.preset == null }?.let { car ->
+        car.sources.joinToString(" · ") { it.name } + if (car.estimated.isNotEmpty())
+            " · " + stringResource(R.string.boot_estimated) else ""
+    }
+        ?: stringResource(selectedBootPreset.provenanceLabel())
     val cardText = bootShareText(
-        stringResource(selectedBootPreset?.label() ?: R.string.boot_share_custom), bootVerdict, unit,
+        selectedCar?.displayName() ?: stringResource(R.string.boot_share_custom), bootVerdict, unit,
         BootShareLabels(
             stringResource(R.string.boot_share_fits), stringResource(R.string.boot_share_misses),
             stringResource(R.string.boot_share_diagonal), stringResource(R.string.boot_share_seats_down),
@@ -692,18 +703,19 @@ internal fun DoorScreen(
                             missingBoot = spacePrefs.missingBootFields
                             shared?.edited(boot = boot)?.let(onSharedEdit)
                         }
-                        BootPresetPicker(boot, onPick = { preset ->
-                            spacePrefs.boot = preset.boot
+                        BootPresetPicker(boot, selectedCar, onPick = { preset ->
+                            spacePrefs.chooseCar(preset)
                             boot = preset.boot
+                            bootCarId = preset.id
                             missingBoot = emptySet()
-                            shared?.edited(boot = boot)?.let(onSharedEdit)
+                            shared?.edited(boot = boot)?.copy(bootPresetId = preset.id)?.let(onSharedEdit)
                             bootFieldsRevision++
                             openingValid = true; insideValid = true; foldedLengthValid = true
                         })
                         Text(stringResource(R.string.boot_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
                             tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
-                            labels = listOf(stringResource(R.string.boot_width), stringResource(R.string.boot_height)),
+                            labels = listOf(selectedCar.measureLabel(BootMeasure.OPENING_WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.OPENING_HEIGHT, R.string.boot_height)),
                             values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
                             onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i], cm) },
                             modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
@@ -711,13 +723,13 @@ internal fun DoorScreen(
                         Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
                             tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
-                            labels = listOf(stringResource(R.string.boot_length), stringResource(R.string.boot_width), stringResource(R.string.boot_height)),
+                            labels = listOf(selectedCar.measureLabel(BootMeasure.LENGTH, R.string.boot_length), selectedCar.measureLabel(BootMeasure.WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.HEIGHT, R.string.boot_height)),
                             values = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i + 2] in missingBoot } }, unit = unit,
                             onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i + 2], cm) },
                             modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
                         )
                         LengthFields(
-                            labels = listOf(stringResource(R.string.boot_length_seats_down)),
+                            labels = listOf(selectedCar.measureLabel(BootMeasure.SEATS_DOWN_LENGTH, R.string.boot_length_seats_down)),
                             values = listOf(foldedLength), unit = unit,
                             ranges = listOf(foldedRange),
                             onChange = { _, cm ->
@@ -788,41 +800,42 @@ internal fun DoorScreen(
 
 /** The dialog owns its scroll; the measurement sheet keeps its existing height and scroll state. */
 @Composable
-private fun BootPresetPicker(boot: Boot, onPick: (BootPreset) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
-    val preset = BootPreset.entries.firstOrNull { it.boot == boot }
-    val labels = BootPreset.entries.associateWith { stringResource(it.label()) }
+internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matching(boot), onPick: (BootCar) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val labels = BootPreset.entries.associate { it.id to stringResource(it.label()) }
+    val savedName = stringResource(R.string.boot_share_custom)
+    val saved = remember(boot, selected, savedName) {
+        selected ?: BootCar("saved", savedName, "", boot, emptySet(), emptyList())
+    }
     Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp)) {
         StudioSecondaryButton(
-            text = stringResource(preset?.label() ?: R.string.boot_preset_choose),
+            text = selected?.displayName() ?: stringResource(R.string.boot_preset_choose),
             onClick = { query = ""; expanded = true },
             icon = Icons.Outlined.ArrowDropDown, compact = true,
         )
-        if (!expanded) Text(stringResource(preset.provenanceLabel()),
+        if (selected?.preset != null || selected == null) Text(stringResource(selected?.preset.provenanceLabel()),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        selected?.let { CarSources(it) }
     }
     if (expanded) AlertDialog(
         onDismissRequest = { expanded = false },
-        title = { Text(stringResource(R.string.boot_preset_choose)) },
+        title = { Text(stringResource(R.string.boot_catalogue_search)) },
         text = {
             Column {
                 OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
                     label = { Text(stringResource(R.string.boot_catalogue_search)) }, modifier = Modifier.fillMaxWidth())
-                val matches = BootPreset.entries.filter { labels.getValue(it).contains(query.trim(), ignoreCase = true) }
+                val matches = remember(query, labels, saved) { CarCatalogue.search(query, labels, saved) }
                 if (matches.isEmpty()) Text(stringResource(R.string.boot_catalogue_empty), Modifier.padding(vertical = 16.dp))
-                if (matches.any { it.generic }) Text(stringResource(R.string.boot_preset_typical),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
-                    items(matches, key = { it.name }) { entry ->
-                        // A start-aligned row, not a TextButton: the button centres its content, so a
-                        // two-line title a pixel wider than the row was shifted left and clipped (#118).
+                    items(matches, key = { it.id }) { entry ->
                         Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp))
                             .clickable(role = Role.Button) { expanded = false; onPick(entry) }
                             .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center) {
-                            Text(labels.getValue(entry), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                            if (!entry.generic) Text(stringResource(entry.provenanceLabel()),
+                            Text(entry.displayName(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                            if (entry.estimated.isNotEmpty()) Text(stringResource(R.string.boot_estimated),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            CarSources(entry)
                         }
                     }
                 }
@@ -830,6 +843,15 @@ private fun BootPresetPicker(boot: Boot, onPick: (BootPreset) -> Unit) {
         },
         confirmButton = { TextButton(onClick = { expanded = false }) { Text(stringResource(R.string.boot_catalogue_close)) } },
     )
+}
+
+@Composable
+private fun CarSources(car: BootCar) {
+    val uri = LocalUriHandler.current
+    car.sources.forEach { source ->
+        TextAction(text = source.name, external = true,
+            onClick = { uri.openUri(source.url) }, modifier = Modifier.fillMaxWidth())
+    }
 }
 
 private fun BootPreset?.provenanceLabel(): Int = when {

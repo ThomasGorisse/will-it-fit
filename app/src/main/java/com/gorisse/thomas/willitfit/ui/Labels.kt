@@ -83,3 +83,14 @@ fun Carry.label(): Int = when (this) {
     Carry.ON_ITS_BACK -> R.string.carry_on_back
     Carry.ON_ITS_BACK_SIDEWAYS -> R.string.carry_on_back_sideways
 }
+
+/** Catalogue labels include the generation; legacy names stay translated. */
+@Composable
+fun com.gorisse.thomas.willitfit.fit.BootCar.displayName(): String =
+    preset?.let { stringResource(it.label()) } ?: title
+
+@Composable
+fun com.gorisse.thomas.willitfit.fit.BootCar?.measureLabel(
+    field: com.gorisse.thomas.willitfit.fit.BootMeasure, @StringRes label: Int,
+): String = stringResource(label) + if (this != null && field in estimated)
+    " · " + stringResource(R.string.boot_estimated) else ""

@@ -1,0 +1,71 @@
+package com.gorisse.thomas.willitfit.ui
+
+import android.content.Context
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
+import com.gorisse.thomas.willitfit.R
+import com.gorisse.thomas.willitfit.data.Prefs
+import com.gorisse.thomas.willitfit.fit.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+
+/** Runs in first-launch CI without loading a 3D scene or requiring AR. */
+class FindCarTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test fun searchPickSaveAndOpenSource() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = context.getSharedPreferences("find_car_test", Context.MODE_PRIVATE)
+        store.edit().clear().commit()
+        val prefs = Prefs(context).openWorkingCopy(store,
+            SharedCheck(Dimensions(40f, 40f, 40f), Space.BOOT, boot = BootPreset.CLIO.boot))
+        val chosen = mutableStateOf(CarCatalogue.matching(prefs.boot))
+        var picked: BootCar? = null
+        var opened: String? = null
+        compose.setContent {
+            WillItFitTheme {
+                CompositionLocalProvider(LocalUriHandler provides object : UriHandler {
+                    override fun openUri(uri: String) { opened = uri }
+                }) {
+                    BootPresetPicker(chosen.value?.boot ?: prefs.boot, selected = chosen.value, onPick = {
+                        prefs.chooseCar(it)
+                        picked = it
+                        chosen.value = it
+                    })
+                }
+            }
+        }
+        compose.onNodeWithText(context.getString(BootPreset.CLIO.label())).performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("golf 2015")
+        val car = CarCatalogue.byId("volkswagen-golf-2012")!!
+        compose.onNodeWithText(car.title).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.boot_estimated)).assertExists()
+        compose.onNodeWithText(CarCatalogue.byId("volkswagen-golf-2019")!!.title).assertDoesNotExist()
+        compose.onNodeWithText(car.sources.first().name).performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(car.sources.first().url, opened)
+            assertNull(picked)
+        }
+        compose.onNodeWithText(car.title).performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(car, picked)
+            assertEquals(car.boot, prefs.boot)
+            assertEquals(car.id, prefs.bootCarId)
+            val reopened = Prefs(store, context.getSharedPreferences("find_car_moving_test", Context.MODE_PRIVATE))
+            assertEquals(car.boot, reopened.boot)
+            assertEquals(car.id, reopened.bootCarId)
+            // Reopen the actual disk store, as an activity/process recreation does.
+            assertEquals(car.id, store.getString("boot_car_id", null))
+            assertEquals(car.boot.openingWidthCm, store.getFloat("boot_ow", 0f))
+            assertEquals(car.boot.heightCm, store.getFloat("boot_h", 0f))
+        }
+        compose.onNode(hasSetTextAction()).assertDoesNotExist()
+        compose.onNodeWithText(car.title).assertIsDisplayed()
+    }
+}

@@ -52,16 +52,13 @@ class VocabularyTest {
         keys.forEach { assertTrue(source("HomeScreen").contains("stringResource(R.string.$it)")) }
     }
 
-    @Test fun estimationIsOutsideCatalogueRowsAndHiddenBehindDialog() {
-        val picker = source("DoorScreen").substringAfter("private fun BootPresetPicker").substringBefore("private fun BootPreset?.provenanceLabel")
-        assertTrue(picker.contains("if (!expanded) Text(stringResource(preset.provenanceLabel())"))
-        val listStart = picker.indexOf("LazyColumn")
-        assertTrue(picker.indexOf("Text(stringResource(R.string.boot_preset_typical)") in 0 until listStart)
-        assertFalse(picker.substring(listStart).contains("R.string.boot_preset_typical"))
-        assertTrue(picker.substring(listStart).contains("if (!entry.generic) Text(stringResource(entry.provenanceLabel())"))
-        assertTrue(picker.substringBefore("LazyColumn").substringAfter("R.string.boot_preset_typical").contains("onSurfaceVariant"))
-        names.keys.forEach { folder ->
+    @Test fun carSearchAndEstimatesUseLocalizedVocabulary() {
+        val expectedSearch = listOf("Find your car", "Trouver ma voiture", "Mein Auto finden",
+            "Encontrar mi coche", "Trova la mia auto", "Encontrar meu carro")
+        names.keys.zip(expectedSearch).forEach { (folder, search) ->
             val strings = readStrings(File(resourceRoot(), folder))
+            assertEquals(folder, search, strings.getValue("boot_catalogue_search"))
+            assertTrue(folder, strings.getValue("boot_estimated").isNotBlank())
             val caveat = strings.getValue("boot_preset_typical")
             assertEquals(folder, 1, strings.values.count { it == caveat })
         }

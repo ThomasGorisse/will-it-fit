@@ -242,7 +242,7 @@
     <string name="boot_diagonal_angle">en diagonale · %1$s°</string>
     <string name="boot_change_object">Changer d’objet ou de dimensions</string>
     <string name="boot_3d_help">Ouverture à l’intérieur des joints ; largeur entre les passages de roues ; longueur avec les sièges relevés ; hauteur utile jusqu’à la tablette ou au toit. Les sièges restent relevés si possible. En diagonale, l’angle reste fixe dans l’ouverture. Vérifiez le seuil, la pente du toit et les dénivelés des sièges rabattus.</string>
-    <string name="boot_catalogue_search">Rechercher une voiture ou un modèle</string>
+    <string name="boot_catalogue_search">Trouver ma voiture</string>
     <string name="boot_catalogue_empty">Aucune voiture ni modèle correspondant</string>
     <string name="boot_catalogue_close">Fermer</string>
     <string name="boot_source_ridc">Mesures de RiDC, institut britannique de recherche pour les consommateurs handicapés · hauteur intérieure estimée. Vérifiez votre voiture.</string>
@@ -357,4 +357,5 @@
     <string name="result_enter_yours">Saisissez vos mesures dans les champs ci-dessous.</string>
     <string name="onboarding_choose_option">Choisissez une option pour continuer.</string>
     <string name="ar_offline_detail">Votre téléphone est hors ligne. Vous pouvez saisir les dimensions à la main.</string>
+    <string name="boot_estimated">estimé</string>
 </resources>

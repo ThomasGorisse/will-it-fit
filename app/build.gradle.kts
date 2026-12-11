@@ -4,7 +4,15 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Copy the shared catalogue verbatim; changes invalidate the asset task automatically.
+val carAssets = tasks.register<Sync>("generateCarAssets") {
+    from(rootProject.layout.projectDirectory.file("catalogue/cars.json"))
+    into(layout.buildDirectory.dir("generated/carAssets"))
+}
+
 android {
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/carAssets").get().asFile)
+    sourceSets.getByName("test").resources.srcDir(rootProject.file("catalogue"))
     namespace = "com.gorisse.thomas.willitfit"
     // SceneView 4.69 AARs declare minCompileSdk 37.
     compileSdk = 37
@@ -74,6 +82,7 @@ dependencies {
     implementation(libs.androidx.work.runtime)
 
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
@@ -84,6 +93,7 @@ dependencies {
 // SharedVectorsTest reads the cross-platform vectors in ../testdata: with the build cache on, a
 // change there must run the unit tests again.
 tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.layout.projectDirectory.file("catalogue/cars.json"))
     inputs.dir(rootProject.layout.projectDirectory.dir("testdata"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("sharedTestVectors")
@@ -99,3 +109,6 @@ tasks.withType<Test>().configureEach {
         }
     })
 }
+
+// Asset merging must wait for the catalogue copy, for debug and release alike.
+tasks.named("preBuild").configure { dependsOn(carAssets) }
