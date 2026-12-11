@@ -27,11 +27,11 @@ class FindCarTest {
             SharedCheck(Dimensions(40f, 40f, 40f), Space.BOOT, boot = BootPreset.CLIO.boot))
         val chosen = mutableStateOf(CarCatalogue.matching(prefs.boot))
         var picked: BootCar? = null
-        var opened: String? = null
+        val opened = mutableListOf<String>()
         compose.setContent {
             WillItFitTheme {
                 CompositionLocalProvider(LocalUriHandler provides object : UriHandler {
-                    override fun openUri(uri: String) { opened = uri }
+                    override fun openUri(uri: String) { opened += uri }
                 }) {
                     BootPresetPicker(chosen.value?.boot ?: prefs.boot, selected = chosen.value, onPick = {
                         prefs.chooseCar(it)
@@ -47,11 +47,17 @@ class FindCarTest {
         compose.onNodeWithText(car.title).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.boot_estimated)).assertExists()
         compose.onNodeWithText(CarCatalogue.byId("volkswagen-golf-2019")!!.title).assertDoesNotExist()
-        compose.onNodeWithText(car.sources.first().name).performScrollTo().performClick()
+        val source = car.sources.first()
+        val sourceTag = "car_source:${car.id}:${source.url}"
+        // Target the source button itself, independent of merged row/text semantics.
+        compose.onNodeWithTag(sourceTag).assertHasClickAction().performScrollTo().performClick()
         compose.runOnIdle {
-            assertEquals(car.sources.first().url, opened)
+            assertEquals(listOf(source.url), opened)
             assertNull(picked)
+            assertEquals(BootPreset.CLIO.boot, prefs.boot)
         }
+        // Opening a source must leave the search available without choosing the result.
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
         compose.onNodeWithText(car.title).performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(car, picked)
@@ -67,5 +73,8 @@ class FindCarTest {
         }
         compose.onNode(hasSetTextAction()).assertDoesNotExist()
         compose.onNodeWithText(car.title).assertIsDisplayed()
+        // The same source action also works after the car has been selected.
+        compose.onNodeWithTag(sourceTag).assertHasClickAction().performClick()
+        compose.runOnIdle { assertEquals(listOf(source.url, source.url), opened) }
     }
 }

@@ -84,6 +84,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -801,6 +802,10 @@ internal fun DoorScreen(
 /** The dialog owns its scroll; the measurement sheet keeps its existing height and scroll state. */
 @Composable
 internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matching(boot), onPick: (BootCar) -> Unit) {
+    // Dialog creates its own Compose owner and platform URI handler. Keep the caller's
+    // handler for both the search results and the selected car's source actions.
+    val uriHandler = LocalUriHandler.current
+    val onOpenSource: (String) -> Unit = { uriHandler.openUri(it) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val labels = BootPreset.entries.associate { it.id to stringResource(it.label()) }
@@ -816,7 +821,7 @@ internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matc
         )
         if (selected?.preset != null || selected == null) Text(stringResource(selected?.preset.provenanceLabel()),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        selected?.let { CarSources(it) }
+        selected?.let { CarSources(it, onOpenSource) }
     }
     if (expanded) AlertDialog(
         onDismissRequest = { expanded = false },
@@ -835,7 +840,7 @@ internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matc
                             Text(entry.displayName(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                             if (entry.estimated.isNotEmpty()) Text(stringResource(R.string.boot_estimated),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            CarSources(entry)
+                            CarSources(entry, onOpenSource)
                         }
                     }
                 }
@@ -846,11 +851,11 @@ internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matc
 }
 
 @Composable
-private fun CarSources(car: BootCar) {
-    val uri = LocalUriHandler.current
+private fun CarSources(car: BootCar, onOpenSource: (String) -> Unit) {
     car.sources.forEach { source ->
         TextAction(text = source.name, external = true,
-            onClick = { uri.openUri(source.url) }, modifier = Modifier.fillMaxWidth())
+            onClick = { onOpenSource(source.url) },
+            modifier = Modifier.fillMaxWidth().testTag("car_source:${car.id}:${source.url}"))
     }
 }
 
