@@ -46,6 +46,7 @@ class CarCatalogueTest {
         assertTrue(CarCatalogue.search("VW GOLF").first().name.startsWith("Volkswagen Golf"))
         assertEquals("volkswagen-golf-2012", CarCatalogue.search("golf 2015").first().id)
         assertFalse(CarCatalogue.search("golf 2015").any { it.id == "volkswagen-golf-2019" })
+        assertEquals("volkswagen-golf-estate-2013", CarCatalogue.search("golf estate 2015").first().id)
         assertEquals(CarCatalogue.search("citroen").map { it.id }, CarCatalogue.search("CITROËN").map { it.id })
         assertTrue(CarCatalogue.search("ŠKODA").isNotEmpty())
         assertTrue(CarCatalogue.search("no such car").isEmpty())

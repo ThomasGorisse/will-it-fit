@@ -4,8 +4,8 @@ import XCTest
 
 final class CarSearchTests: XCTestCase {
   func testSharedCatalogueIsBundledWithUniqueIDsAndValidBoots() {
-    XCTAssertEqual(CarCatalogue.cars.count, 300)
-    XCTAssertEqual(Set(CarCatalogue.cars.map(\.id)).count, 300)
+    XCTAssertGreaterThanOrEqual(CarCatalogue.cars.count, 400, "catalogue shrank")
+    XCTAssertEqual(Set(CarCatalogue.cars.map(\.id)).count, CarCatalogue.cars.count)
     XCTAssertTrue(CarCatalogue.cars.allSatisfy { $0.boot.isValid && !$0.sources.isEmpty })
   }
   func testAliasesAccentsCaseAndModelPunctuation() {
@@ -16,6 +16,7 @@ final class CarSearchTests: XCTestCase {
     XCTAssertEqual(CarCatalogue.search("ŠKODA").map(\.id), CarCatalogue.search("skoda").map(\.id))
     XCTAssertFalse(CarCatalogue.search("citroen").isEmpty)
     XCTAssertEqual(CarCatalogue.search("golf 2015").first?.id, "volkswagen-golf-2012")
+    XCTAssertEqual(CarCatalogue.search("golf estate 2015").first?.id, "volkswagen-golf-estate-2013")
     XCTAssertFalse(CarCatalogue.search("peugeot 2008").isEmpty)
     XCTAssertFalse(CarCatalogue.search("peugeot 3008").isEmpty)
     XCTAssertTrue(CarCatalogue.search("peugeot 2008 2021").allSatisfy { $0.model.contains("2008") })

@@ -37,7 +37,12 @@ public enum CarCatalogue {
         }
       }
       return (car, score)
-    }.sorted { $0.1 == $1.1 ? $0.0.id < $1.0.id : $0.1 > $1.1 }.map(\.0)
+    }.sorted {
+      // Equal matches: the model with the fewest extra words first ("golf" → Golf before Golf Estate).
+      if $0.1 != $1.1 { return $0.1 > $1.1 }
+      let words = (normalize($0.0.model).split(separator: " ").count, normalize($1.0.model).split(separator: " ").count)
+      return words.0 == words.1 ? $0.0.id < $1.0.id : words.0 < words.1
+    }.map(\.0)
   }
   private static func normalize(_ value: String) -> String {
     value.replacingOccurrences(of: "-", with: "").folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
