@@ -835,6 +835,7 @@ internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matc
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                     items(matches, key = { it.id }) { entry ->
                         Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp))
+                            .testTag("find_car_row_${entry.id}")
                             .clickable(role = Role.Button) { expanded = false; onPick(entry) }
                             .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center) {
                             Text(entry.displayName(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)

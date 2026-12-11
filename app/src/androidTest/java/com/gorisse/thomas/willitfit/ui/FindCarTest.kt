@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
@@ -58,7 +59,14 @@ class FindCarTest {
         }
         // Opening a source must leave the search available without choosing the result.
         compose.onNode(hasSetTextAction()).assertIsDisplayed()
-        compose.onNodeWithText(car.title).performScrollTo().performClick()
+        val rowTag = "find_car_row_${car.id}"
+        // The title is merged into the clickable row, whose centre can hit its nested
+        // source button. Invoke the row's own pick action instead of a centre touch.
+        compose.onNodeWithTag(rowTag).assertHasClickAction().assertIsEnabled()
+            .performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNode(hasSetTextAction()).assertDoesNotExist()
+        compose.onNodeWithTag(rowTag).assertDoesNotExist()
+        compose.onNodeWithText(car.title).assertIsDisplayed().assertHasClickAction()
         compose.runOnIdle {
             assertEquals(car, picked)
             assertEquals(car.boot, prefs.boot)
@@ -71,8 +79,6 @@ class FindCarTest {
             assertEquals(car.boot.openingWidthCm, store.getFloat("boot_ow", 0f))
             assertEquals(car.boot.heightCm, store.getFloat("boot_h", 0f))
         }
-        compose.onNode(hasSetTextAction()).assertDoesNotExist()
-        compose.onNodeWithText(car.title).assertIsDisplayed()
         // The same source action also works after the car has been selected.
         compose.onNodeWithTag(sourceTag).assertHasClickAction().performClick()
         compose.runOnIdle { assertEquals(listOf(source.url, source.url), opened) }
