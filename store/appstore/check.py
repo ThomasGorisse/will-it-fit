@@ -20,7 +20,7 @@ MULTILINE = {"description", "review_notes", "what_to_test"}
 
 def check():
     errors = []
-    for locale in ("en-US", "fr-FR"):
+    for locale in ("en-US", "en-GB", "fr-FR"):
         fields = {}
         for field, limit in LIMITS.items():
             path = ROOT / locale / (field + ".txt")

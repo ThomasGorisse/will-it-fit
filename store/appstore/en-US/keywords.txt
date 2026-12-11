@@ -1,1 +1,1 @@
-furniture,measure,ruler,moving,sofa,fridge,trunk,lift,hallway,AR,tape,size,3D
+sofa,measure,ruler,moving,elevator,hallway,fridge,mattress,tape,size,3d,dresser,tv,cargo,suv,bed
