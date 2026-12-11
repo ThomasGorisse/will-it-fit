@@ -257,7 +257,7 @@ extension Preset {
 }
 extension Space {
   public var title: String {
-    switch self { case .door: return "Door"; case .hall: return "Hallway"; case .lift: return "Lift"; case .boot: return "Car boot"; case .stairs: return "Stairs" }
+    switch self { case .door: return "Door"; case .hall: return "Hallway"; case .lift: return "Elevator"; case .boot: return "Car trunk"; case .stairs: return "Stairs" }
   }
 }
 extension BootPreset {

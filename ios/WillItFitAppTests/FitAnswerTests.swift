@@ -43,15 +43,15 @@ final class FitAnswerTests: XCTestCase {
   func testWardrobeIsTooLongForAnOctaviaBoot() throws {
     let answer = try XCTUnwrap(model(.wardrobe, .boot, car: .octavia).answer())
     XCTAssertEqual(answer.tone, .fails)
-    XCTAssertEqual(answer.headline, "No, it won’t fit in the car boot")
-    XCTAssertTrue(answer.detail.contains("too long for the car boot · "), answer.detail)
+    XCTAssertEqual(answer.headline, "No, it won’t fit in the car trunk")
+    XCTAssertTrue(answer.detail.contains("too long for the car trunk · "), answer.detail)
     guard case .boot = answer.stage else { return XCTFail("a boot stage") }
   }
 
   func testFridgeRidesTheDefaultLift() throws {
     let answer = try XCTUnwrap(model(.fridge, .lift).answer())
     XCTAssertEqual(answer.tone, .fits)
-    XCTAssertEqual(answer.headline, "Yes, it fits in the lift")
+    XCTAssertEqual(answer.headline, "Yes, it fits in the elevator")
     XCTAssertTrue(answer.detail.contains("to spare · "), answer.detail)
     guard case .lift = answer.stage else { return XCTFail("a lift stage") }
   }

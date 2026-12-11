@@ -92,7 +92,7 @@ struct MyHomeView: View {
     return VStack(alignment: .leading, spacing: 16) {
       Eyebrow(text: "Moving day")
       if rows.isEmpty {
-        Text("Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot.")
+        Text("Name your things once: on moving day, each one gets its answer for the door, the hallway, the elevator, the stairs and the car trunk.")
           .foregroundStyle(Ink.muted).accessibilityIdentifier("emptyHome")
       } else {
         Text("Into your home: \(rows.filter { $0.1.getsIn }.count) of \(rows.count)").font(.headline)
@@ -108,7 +108,7 @@ struct MyHomeView: View {
               Label { Text("Blocked at \(blocked.0 == .boot ? state.home.bootLabel : blocked.0.label)") } icon: { Image(systemName: "xmark.circle") }
                 .foregroundStyle(Ink.verdict(.fails))
             } else if verdict.needsEntryCheck {
-              Label("Check the lift entrance.", systemImage: "questionmark.circle")
+              Label("Check the elevator entrance.", systemImage: "questionmark.circle")
                 .foregroundStyle(Ink.verdict(.checkEntry))
             } else {
               Label(verdict.tight ? String(localized: "A tight fit.") : String(localized: "It fits."), systemImage: verdict.tight ? "exclamationmark.circle" : "checkmark.circle")
