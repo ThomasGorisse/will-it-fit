@@ -71,7 +71,7 @@ struct ListingSheet: View {
       ForEach(verdict.passes, id: \.0) { space, pass in
         let seats = pass.rearSeatsDown ? " · " + String(localized: "Fits with rear seats down") : ""
         Label {
-          Text(verbatim: pass.needsEntryCheck ? String(localized: "Check the lift entrance") :
+          Text(verbatim: pass.needsEntryCheck ? String(localized: "Check the elevator entrance") :
             space.label + " " + formatSignedMargin(pass.marginCm, home.unit, over: !pass.fits) + seats)
         } icon: {
           let tone: VerdictTone = pass.needsEntryCheck ? .checkEntry : !pass.fits ? .fails : pass.isTight ? .tight : .fits
@@ -101,12 +101,12 @@ struct ListingSheet: View {
     if let (space, pass) = verdict.blockedAt {
       return description(space, pass)
     }
-    if verdict.needsEntryCheck { return String(localized: "Check the lift entrance") }
+    if verdict.needsEntryCheck { return String(localized: "Check the elevator entrance") }
     return verdict.tight ? String(localized: "It gets in, but only just") : String(localized: "It gets in")
   }
 
   private func description(_ space: Space, _ pass: Pass) -> String {
-    if pass.needsEntryCheck { return String(localized: "Check the lift entrance") }
+    if pass.needsEntryCheck { return String(localized: "Check the elevator entrance") }
     let margin = formatMargin(pass.marginCm, home.unit)
     if !pass.fits { return String(localized: "\(space.label): blocked, \(margin) too big") }
     if pass.isTight { return String(localized: "\(space.label): just, \(margin) to spare") }

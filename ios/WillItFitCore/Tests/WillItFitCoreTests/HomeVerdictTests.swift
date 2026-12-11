@@ -18,9 +18,9 @@ final class HomeVerdictTests: XCTestCase {
     XCTAssertFalse(verdict.tight)
     XCTAssertEqual(verdict.worst, .lift)
     let things = [(Thing(name: "Box", dims: Dimensions(widthCm: 200, depthCm: 78, heightCm: 190)), row)]
-    let text = movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car boot", bootTyped: false)
-    XCTAssertTrue(text.contains("Lift ?"))
-    XCTAssertFalse(text.contains("Lift ✗"))
+    let text = movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car trunk", bootTyped: false)
+    XCTAssertTrue(text.contains("Elevator ?"))
+    XCTAssertFalse(text.contains("Elevator ✗"))
   }
   // Kotlin: aCertainBlockBeforeOrAfterTheUnverifiedEntranceWins
   func testACertainBlockBeforeOrAfterTheUnverifiedEntranceWins() {
@@ -104,7 +104,7 @@ final class HomeVerdictTests: XCTestCase {
     let text = movingDayChecklist(things, unit: .cm, door: "Porte", turn: "Couloir", car: "Coffre",
       bootTyped: true, seatsDown: " · sièges arrière rabattus")
     XCTAssertTrue(text.contains("Coffre ✓ +3 cm · sièges arrière rabattus"))
-    XCTAssertFalse(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car boot",
+    XCTAssertFalse(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car trunk",
       bootTyped: false).contains("rear seats"))
   }
   func testAHundredthOfMarginReadsUnderATenthInTheShare() {
@@ -130,8 +130,8 @@ final class HomeVerdictTests: XCTestCase {
   func testChecklistNamesSizesSignsLinkAndOptionalCar() {
     let row = MovingDayRow(door: Pass(fits: true, isTight: false, marginCm: 4), hall: Pass(fits: false, isTight: false, marginCm: -12), boot: Pass(fits: true, isTight: false, marginCm: 3))
     let things = [(Thing(name: "Grandma's sofa", dims: Dimensions(widthCm: 220, depthCm: 95, heightCm: 85)), row)]
-    XCTAssertEqual(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car boot", bootTyped: true), "Grandma's sofa — 220 × 95 × 85 cm · Door ✓ +4 cm · Hallway ✗ −12 cm · Car boot ✓ +3 cm\n\nhttps://thomasgorisse.github.io/willitfit/")
-    XCTAssertFalse(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car boot", bootTyped: false).contains("Car boot"))
+    XCTAssertEqual(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car trunk", bootTyped: true), "Grandma's sofa — 220 × 95 × 85 cm · Door ✓ +4 cm · Hallway ✗ −12 cm · Car trunk ✓ +3 cm\n\nhttps://thomasgorisse.github.io/willitfit/")
+    XCTAssertFalse(movingDayChecklist(things, unit: .cm, door: "Door", turn: "Hallway", car: "Car trunk", bootTyped: false).contains("Car trunk"))
   }
   // Kotlin: measuredStairsAppearInThePersonsUnitAndLocale
   func testMeasuredStairsAppearInThePersonsUnitAndLocale() {
