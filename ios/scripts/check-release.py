@@ -19,6 +19,10 @@ for key in ("CFBundleShortVersionString", "CFBundleVersion"):
     expected = info.get(key)
     if not expected or extension_info.get(key) != expected:
         sys.exit(f"ShareExtension {key} must match the app: app={expected!r}, extension={extension_info.get(key)!r}")
+attributes = extension_info["NSExtension"]["NSExtensionAttributes"]
+assert attributes["NSExtensionJavaScriptPreprocessingFile"] == "ExtensionPreprocessing"
+assert attributes["NSExtensionActivationRule"]["NSExtensionActivationSupportsWebPageWithMaxCount"] == 1
+assert (extension / "ExtensionPreprocessing.js").is_file(), "Missing Safari preprocessing resource"
 assert info["CFBundleIdentifier"] == "com.gorisse.thomas.willitfit"
 assert info["CFBundleShortVersionString"] == "3.4.0"
 assert info["ITSAppUsesNonExemptEncryption"] is False
