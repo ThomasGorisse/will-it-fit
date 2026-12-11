@@ -23,6 +23,8 @@ jobs:
         working-directory: ios
     steps:
       - uses: actions/checkout@v4
+      - name: Safari page preprocessing tests
+        run: node scripts/test-share-page.cjs
       - name: Xcode
         run: |
           sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -1)"

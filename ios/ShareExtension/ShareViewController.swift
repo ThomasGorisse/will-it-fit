@@ -80,10 +80,7 @@ private struct ShareView: View {
         contents = try? file?.read()
         guard let home = contents?.home else { return }
         writableFile = file
-        let parts = await ShareInput.parts(from: context.inputItems)
-        let parsed = await Task.detached {
-          SharedListing.read(parts, unit: home.unit)
-        }.value
+        let parsed = await ShareInput.listing(from: context.inputItems, unit: home.unit)
         guard !Task.isCancelled else { return }
         if case .manualEntry(_, let sizes) = parsed {
           draft = .listingDraft(unit: home.unit, sizes: sizes)
