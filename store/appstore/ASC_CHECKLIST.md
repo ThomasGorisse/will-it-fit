@@ -46,7 +46,7 @@ below remain the manual fallback if the key lacks the rights.
 | Field | Value |
 | --- | --- |
 | Platforms | **iOS** (the same app supports iPhone and iPad) |
-| Name | Copy `en-US/name.txt`: **Will It Fit: Door & Car Boot** |
+| Name | Copy `en-US/name.txt`: **Will It Fit: Furniture & Trunk** (American English); `en-GB/name.txt` keeps **Will It Fit: Door & Car Boot** |
 | Primary language | **English (U.S.)** |
 | Bundle ID | **com.gorisse.thomas.willitfit** |
 | SKU | **willitfit-ios** |
