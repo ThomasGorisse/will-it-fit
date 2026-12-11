@@ -115,6 +115,10 @@ import WillItFitAppModel
     check.car = profile
     if beforeShared == nil { home.selectCar(profile); home.publish(check) }
   }
+  func selectCar(_ profile: CatalogueCar) {
+    check.selectCar(profile)
+    if beforeShared == nil { home.selectCar(profile); home.publish(check) }
+  }
   func open(_ thing: Thing, in space: Space) {
     check.importCheck(SharedCheck(dims: thing.dims))
     check.name = thing.name

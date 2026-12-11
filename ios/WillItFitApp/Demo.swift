@@ -18,6 +18,7 @@ enum Demo {
     let parts = spec.split(separator: ":").map(String.init)
     if parts.count > 1, let preset = Preset.byId(parts[1]) { state.check.select(preset); state.check.name = preset.label }
     if parts.count > 2, let car = BootPreset(rawValue: parts[2]) { state.check.car = car }
+    if parts.count > 2, let car = CarCatalogue.car(parts[2]) { state.check.selectCar(car) }
     switch parts.first {
     case "myhome", "myhome-empty":
       // Isolated capture data; never writes the person's standard defaults.
