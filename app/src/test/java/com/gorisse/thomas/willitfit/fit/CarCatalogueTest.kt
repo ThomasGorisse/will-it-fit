@@ -7,9 +7,11 @@ import org.junit.Test
 class CarCatalogueTest {
     private val objectSize = Dimensions(40f, 50f, 60f)
 
-    @Test fun bundledCatalogueContains300DistinctValidCarsWithPerFigureSources() {
-        assertEquals(300, CarCatalogue.cars.size)
-        assertEquals(300, CarCatalogue.cars.map { it.id }.toSet().size)
+    @Test fun bundledCatalogueKeepsEveryPublishedCarDistinctValidAndSourced() {
+        val published = JSONObject(CarCatalogue.readJson()).getJSONArray("cars").length()
+        assertTrue("catalogue shrank to $published cars", published >= 400)
+        assertEquals(published, CarCatalogue.cars.size)
+        assertEquals(published, CarCatalogue.cars.map { it.id }.toSet().size)
         CarCatalogue.cars.forEach {
             assertTrue(it.id, it.boot.isValid)
             assertTrue(it.id, it.sources.isNotEmpty())
