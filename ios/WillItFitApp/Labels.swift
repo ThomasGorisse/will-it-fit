@@ -24,3 +24,16 @@ extension BootPreset {
     }
   }
 }
+
+extension BootMeasure {
+  var label: String {
+    switch self {
+    case .openingWidth: return String(localized: "Opening width")
+    case .openingHeight: return String(localized: "Opening height")
+    case .length: return String(localized: "Inside length")
+    case .width: return String(localized: "Inside width")
+    case .height: return String(localized: "Inside height")
+    case .seatsDownLength: return String(localized: "Length with seats down")
+    }
+  }
+}

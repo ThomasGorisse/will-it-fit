@@ -74,7 +74,7 @@ struct MyHomeView: View {
             VStack(alignment: .leading, spacing: 4) {
               Text(space.label).font(.headline)
               Text(sizes(space)).font(.subheadline).monospacedDigit()
-              if space == .boot, state.home.car != nil {
+              if space == .boot, state.home.hasCar {
                 Text(state.home.bootLabel).font(.caption).foregroundStyle(Ink.muted)
               } else if space == .stairs ? !state.check.restoredStairs.measured : !state.home.measured.contains(space) {
                 Text("Typical, not measured").font(.caption).foregroundStyle(Ink.muted)

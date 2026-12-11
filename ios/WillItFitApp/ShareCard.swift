@@ -162,12 +162,12 @@ struct ShareImage: Identifiable {
   let image: UIImage
   var activityItems: [Any] { [image] + (url.map { [$0 as Any] } ?? []) }
 
-  static func card(image: UIImage, answer: FitAnswer, unit: LengthUnit, isExample: Bool = false, bootPreset: BootPreset? = nil) -> Self {
+  static func card(image: UIImage, answer: FitAnswer, unit: LengthUnit, isExample: Bool = false, bootPreset: BootPreset? = nil, catalogueCarID: String? = nil) -> Self {
     let check: SharedCheck
     switch answer.stage {
     case let .door(object, door, _, _): check = SharedCheck(dims: object, space: .door, door: door, unit: unit)
     case let .lift(object, lift, _, _): check = SharedCheck(dims: object, space: .lift, lift: lift, unit: unit)
-    case let .boot(object, boot, _): check = SharedCheck(dims: object, space: .boot, boot: boot, unit: unit, bootPreset: bootPreset)
+    case let .boot(object, boot, _): check = SharedCheck(dims: object, space: .boot, boot: boot, unit: unit, bootPreset: bootPreset, catalogueCarID: catalogueCarID)
     case nil:
       if let stairs = answer.stairsCheck { check = stairs }
       else if let (object, hall, _) = answer.hall { check = SharedCheck(dims: object, space: .hall, hall: hall, unit: unit) }

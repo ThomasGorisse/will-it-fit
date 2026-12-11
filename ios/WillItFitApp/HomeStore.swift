@@ -14,6 +14,9 @@ import WillItFitAppModel
   }
   private(set) var measured: Set<Space> = []
   private var sizes: [String: Float] = [:]
+  private(set) var catalogueCarID: String?
+  var catalogueCar: CatalogueCar? { CarCatalogue.car(catalogueCarID) }
+  var hasCar: Bool { car != nil || catalogueCar != nil }
   private(set) var car: BootPreset?
   init(defaults: UserDefaults = .standard, sharedFile: SharedHomeFile? = nil) {
     self.sharedFile = sharedFile
@@ -22,6 +25,7 @@ import WillItFitAppModel
     if let data = defaults.data(forKey: "homeSizes"), let saved = try? JSONDecoder().decode([String: Float].self, from: data) { sizes = saved }
     measured = Set((defaults.stringArray(forKey: "homeMeasured") ?? []).compactMap(Space.init(rawValue:)))
     car = defaults.string(forKey: "homeCar").flatMap(BootPreset.init(rawValue:))
+    catalogueCarID = defaults.string(forKey: "homeCatalogueCar")
   }
   func restore(_ check: inout CheckViewModel) {
     for (key, cm) in sizes { if let field = MeasureField(rawValue: key) { check.setCm(field, cm) } }
@@ -35,6 +39,7 @@ import WillItFitAppModel
       riseCm: length("rise"), goingCm: length("going"), turn: raw["turn"] as? Bool ?? false))
     if defaults.bool(forKey: "stairsSelected") { check.space = .stairs }
     if let car { check.car = car }
+    if let catalogueCar { check.selectCar(catalogueCar) }
   }
   static func editedSpaces(old: CheckViewModel, new: CheckViewModel) -> [Space] {
     [Space.door, .hall, .lift].filter { space in
@@ -72,25 +77,33 @@ import WillItFitAppModel
   }
   func selectCar(_ profile: BootPreset) {
     car = profile
+    catalogueCarID = nil
+    defaults.removeObject(forKey: "homeCatalogueCar")
     defaults.set(profile.rawValue, forKey: "homeCar")
   }
+  func selectCar(_ profile: CatalogueCar) {
+    car = nil; catalogueCarID = profile.id
+    defaults.removeObject(forKey: "homeCar")
+    defaults.set(profile.id, forKey: "homeCatalogueCar")
+  }
   var bootLabel: String {
+    if let catalogueCar { return catalogueCar.title + " · " + String(localized: "Profile estimate") }
     guard let car else { return Space.boot.label }
     return "\(car.title) · " + String(localized: "Profile estimate")
   }
-  func verdict(_ row: MovingDayRow) -> HomeVerdict { homeVerdict(row, bootTyped: car != nil) }
+  func verdict(_ row: MovingDayRow) -> HomeVerdict { homeVerdict(row, bootTyped: hasCar) }
   func rows(for check: CheckViewModel) -> [(Thing, MovingDayRow)] {
     let saved = home(for: check)
-    return orderMovingDay(things.map { ($0, movingDay($0.dims, saved)) }, bootTyped: car != nil)
+    return orderMovingDay(things.map { ($0, movingDay($0.dims, saved)) }, bootTyped: hasCar)
   }
   func checklist(for check: CheckViewModel) -> String {
     movingDayChecklist(rows(for: check), unit: check.unit, door: Space.door.label, turn: Space.hall.label,
-      car: bootLabel, bootTyped: car != nil, lift: Space.lift.label, stairs: Space.stairs.label,
+      car: bootLabel, bootTyped: hasCar, lift: Space.lift.label, stairs: Space.stairs.label,
       seatsDown: String(localized: " · rear seats down"))
   }
   func listingHome(for check: CheckViewModel) -> ListingHome {
     ListingHome(home: home(for: check), unit: check.unit,
-      current: check.object ?? Preset.sofa3.dimensionsIn(check.unit), includesCar: car != nil,
+      current: check.object ?? Preset.sofa3.dimensionsIn(check.unit), includesCar: hasCar,
       measured: measured)
   }
 
@@ -141,7 +154,7 @@ import WillItFitAppModel
     func n(_ f: MeasureField) -> Float { saved.inputs[f]!.cm! }
     return Home(door: Door(widthCm: n(.doorWidth), heightCm: n(.doorHeight)),
       hall: Hall(widthCm: n(.hallWidth), turnWidthCm: n(.hallTurn), ceilingCm: n(.hallHeight)),
-      boot: (car ?? .estate).boot,
+      boot: catalogueCar?.boot ?? (car ?? .estate).boot,
       lift: measured.contains(.lift) ? Lift(doorWidthCm: n(.liftDoorWidth), doorHeightCm: n(.liftDoorHeight),
         cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)) : nil,
       stairs: flight.measured ? flight.stairs : nil)

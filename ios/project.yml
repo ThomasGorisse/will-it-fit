@@ -25,6 +25,8 @@ targets:
     sources:
       - path: WillItFitApp
         excludes: ['Info.plist', '*.entitlements']
+      - path: ../catalogue/cars.json
+        buildPhase: resources
     info:
       path: WillItFitApp/Info.plist
       properties:
