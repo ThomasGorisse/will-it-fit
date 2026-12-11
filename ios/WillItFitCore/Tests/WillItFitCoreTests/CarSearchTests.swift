@@ -36,6 +36,19 @@ final class CarSearchTests: XCTestCase {
     XCTAssertEqual(car.estimated, Set(BootMeasure.allCases).subtracting([.openingWidth]))
     XCTAssertEqual(car.sources.count, 1)
   }
+  func testEmptySearchAndMissingFiguresAreSafe() throws {
+    for query in ["", "   \n", "---"] {
+      XCTAssertEqual(CarCatalogue.search(query), CarCatalogue.cars)
+    }
+    XCTAssertTrue(CarCatalogue.search("no matching vehicle anywhere").isEmpty)
+    let car = try JSONDecoder().decode(CatalogueCar.self, from: Data("""
+      {"id":"empty","make":"Test","model":"Car","years":"","dims":{}}
+      """.utf8))
+    XCTAssertEqual(car.boot, BootPreset.compact.boot)
+    XCTAssertTrue(car.boot.isValid)
+    XCTAssertEqual(car.estimated, Set(BootMeasure.allCases))
+    XCTAssertTrue(car.sources.isEmpty)
+  }
   func testCatalogueAndLegacyShareIDsRoundTrip() throws {
     let object = Dimensions(widthCm: 40, depthCm: 50, heightCm: 60)
     for car in CarCatalogue.cars {

@@ -60,15 +60,19 @@ final class VocabularyTests: XCTestCase {
 
   func testEstimateAppearsOnceOnlyForAGenericSelectionAndRowsCanWrap() throws {
     let screen = try source("Screens")
-    let picker = try XCTUnwrap(screen.components(separatedBy: "struct CarPicker: View").last)
-      .components(separatedBy: "struct SettingsView: View")[0]
+    let start = try XCTUnwrap(screen.range(of: "struct CarPicker: View"))
+    let end = try XCTUnwrap(screen.range(of: "struct SettingsView: View", range: start.upperBound..<screen.endIndex))
+    let picker = String(screen[start.upperBound..<end.lowerBound])
     let note = "Estimated planning values. Measure your own car to confirm."
     XCTAssertEqual(picker.components(separatedBy: note).count - 1, 1)
-    XCTAssertTrue(picker.contains("if state.check.car.generic {\n        Text(\"\(note)\")"))
-    let rows = picker.components(separatedBy: "ForEach(BootPreset.vehicles")[1].components(separatedBy: "}.accessibilityIdentifier")[0]
+    XCTAssertTrue(picker.contains("else if state.check.car.generic {\n        Text(\"\(note)\")"))
+    XCTAssertTrue(picker.contains("if state.check.importedBoot == nil { estimate }"))
+    let rowStart = try XCTUnwrap(picker.range(of: "private func catalogueRow("))
+    let rowEnd = try XCTUnwrap(picker.range(of: "private var estimate:", range: rowStart.upperBound..<picker.endIndex))
+    let rows = String(picker[rowStart.lowerBound..<rowEnd.lowerBound])
     XCTAssertFalse(rows.contains(note))
     XCTAssertTrue(rows.contains(".multilineTextAlignment(.leading)"))
-    XCTAssertTrue(rows.contains(".fixedSize(horizontal: false, vertical: true)"))
+    XCTAssertFalse(rows.contains(".lineLimit(1)"))
     let strings = try catalogue()
     for language in ["en", "fr", "de", "es", "it", "pt-BR"] {
       let translated = try value(strings, note, language)

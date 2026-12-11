@@ -58,23 +58,31 @@ public struct CatalogueCar: Decodable, Equatable, Identifiable, Sendable {
   public let years: String
   public let dims: [String: Figure]
   public var title: String { "\(make) \(model) · \(years)" }
-  private static let keys: [BootMeasure: String] = [
-    .openingWidth: "openingWidth", .openingHeight: "openingHeight", .length: "floorLengthSeatsUp",
-    .width: "floorWidth", .height: "height", .seatsDownLength: "floorLengthSeatsDown",
-  ]
+  private func figure(_ measure: BootMeasure) -> Figure? {
+    let key: String
+    switch measure {
+    case .openingWidth: key = "openingWidth"
+    case .openingHeight: key = "openingHeight"
+    case .length: key = "floorLengthSeatsUp"
+    case .width: key = "floorWidth"
+    case .height: key = "height"
+    case .seatsDownLength: key = "floorLengthSeatsDown"
+    }
+    return dims[key]
+  }
   public var estimated: Set<BootMeasure> {
-    Set(BootMeasure.allCases.filter { dims[Self.keys[$0]!] == nil || dims[Self.keys[$0]!]!.estimated })
+    Set(BootMeasure.allCases.filter { figure($0)?.estimated ?? true })
   }
   public var boot: Boot {
     let fallback = BootPreset.compact.boot
-    func n(_ measure: BootMeasure, _ typical: Float) -> Float { dims[Self.keys[measure]!]?.cm ?? typical }
+    func n(_ measure: BootMeasure, _ typical: Float) -> Float { figure(measure)?.cm ?? typical }
     return Boot(openingWidthCm: n(.openingWidth, fallback.openingWidthCm),
       openingHeightCm: n(.openingHeight, fallback.openingHeightCm), lengthCm: n(.length, fallback.lengthCm),
       widthCm: n(.width, fallback.widthCm), heightCm: n(.height, fallback.heightCm),
-      seatsDownLengthCm: n(.seatsDownLength, fallback.seatsDownLengthCm!))
+      seatsDownLengthCm: figure(.seatsDownLength)?.cm ?? fallback.seatsDownLengthCm)
   }
   public var sources: [Figure] {
     var seen = Set<String>()
-    return BootMeasure.allCases.compactMap { dims[Self.keys[$0]!] }.filter { seen.insert($0.url).inserted }
+    return BootMeasure.allCases.compactMap { figure($0) }.filter { seen.insert($0.url).inserted }
   }
 }
