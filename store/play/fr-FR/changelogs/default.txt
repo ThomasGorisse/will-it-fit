@@ -1,3 +1,1 @@
-Au premier lancement, les cotes non saisies sont clairement signalées comme un exemple, avec une invitation à saisir les vôtres ; une voiture choisie dans la liste compte comme la vôtre.
-La vue 3D ne redessine plus l'écran en continu quand rien ne bouge, ce qui économise la batterie, et elle ne passe jamais au noir pendant le chargement.
-Toucher le choix déjà coché le conserve, et quand la réalité augmentée n'est pas disponible sur le téléphone, l'app le dit au lieu d'accuser la connexion.
+Trouver ma voiture : tapez son nom ou son année et choisissez-la parmi plus de 400 voitures, citadines, SUV, breaks, monospaces et utilitaires. Les vraies cotes de son coffre servent au calcul, et chaque chiffre indique sa source ; les valeurs estimées sont signalées.

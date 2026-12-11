@@ -1,3 +1,1 @@
-Al primo avvio, le misure che non hai inserito sono indicate chiaramente come esempio, con l'invito a inserire le tue; un'auto scelta dall'elenco conta come tua.
-La vista 3D non ridisegna più lo schermo di continuo quando nulla si muove, risparmiando batteria, e non lampeggia mai in nero durante il caricamento.
-Toccare la scelta già selezionata la mantiene, e quando l'AR non è disponibile sul telefono l'app lo dice invece di dare la colpa alla connessione.
+Trova la mia auto: digita il nome o l’anno e scegli tra oltre 400 auto, berline, SUV, station wagon, monovolume e furgoni. La verifica usa le misure reali del bagagliaio. Ogni dato indica la fonte e i valori stimati sono segnalati.

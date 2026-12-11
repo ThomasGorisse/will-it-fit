@@ -1,3 +1,1 @@
-On first launch, sizes you haven't entered are clearly marked as an example, with a prompt to enter yours; a car picked from the list counts as yours.
-The 3D view no longer redraws the screen non-stop while nothing moves, which saves battery, and it never flashes black while loading.
-Tapping the choice that is already ticked keeps it, and when AR isn't available on the phone the app says so instead of blaming the connection.
+Find your car: type its name or year and pick it from more than 400 cars, hatchbacks, SUVs, estates, MPVs and vans. Its real boot sizes are used for the check, and every figure shows where it comes from; estimated ones are marked.

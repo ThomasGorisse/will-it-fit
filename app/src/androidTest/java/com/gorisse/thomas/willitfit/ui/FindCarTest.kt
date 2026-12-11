@@ -46,7 +46,9 @@ class FindCarTest {
         compose.onNode(hasSetTextAction()).performTextInput("golf 2015")
         val car = CarCatalogue.byId("volkswagen-golf-2012")!!
         compose.onNodeWithText(car.title).assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.boot_estimated)).assertExists()
+        // Several generations can match (Golf, Golf Estate): check the mark on the Golf's own row.
+        compose.onNode(hasTestTag("find_car_row_${car.id}") and
+            hasText(context.getString(R.string.boot_estimated))).assertExists()
         compose.onNodeWithText(CarCatalogue.byId("volkswagen-golf-2019")!!.title).assertDoesNotExist()
         val source = car.sources.first()
         val sourceTag = "car_source:${car.id}:${source.url}"

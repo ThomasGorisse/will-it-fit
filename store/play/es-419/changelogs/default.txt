@@ -1,3 +1,1 @@
-En el primer inicio, las medidas que no ingresaste aparecen claramente marcadas como ejemplo, con una invitación a ingresar las tuyas; un auto elegido de la lista cuenta como tuyo.
-La vista 3D ya no redibuja la pantalla sin parar cuando nada se mueve, lo que ahorra batería, y nunca parpadea en negro durante la carga.
-Tocar la opción que ya está marcada la mantiene, y cuando la RA no está disponible en el teléfono, la app lo dice en vez de culpar a la conexión.
+Encontrar mi coche: escribe el nombre o el año y elige entre más de 400 autos, sedanes, SUV, familiares, minivanes y furgonetas. La comprobación usa las medidas reales de la cajuela. Cada cifra indica su fuente y los valores estimados están señalados.

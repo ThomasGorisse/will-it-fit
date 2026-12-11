@@ -1,3 +1,1 @@
-Ved første oppstart er mål du ikke har lagt inn, tydelig merket som et eksempel, med en oppfordring om å legge inn dine egne; en bil valgt fra listen teller som din.
-3D-visningen tegner ikke lenger skjermen på nytt uavbrutt når ingenting beveger seg, noe som sparer batteri, og den blinker aldri svart under innlasting.
-Et trykk på valget som allerede er krysset av, beholder det, og når AR ikke er tilgjengelig på telefonen, sier appen det i stedet for å skylde på tilkoblingen.
+Finn bilen min: skriv inn navn eller årsmodell og velg blant over 400 biler, sedaner, SUV-er, stasjonsvogner, flerbruksbiler og varebiler. Sjekken bruker de faktiske målene på bagasjerommet. Hvert tall viser kilden sin, og anslåtte mål er merket.

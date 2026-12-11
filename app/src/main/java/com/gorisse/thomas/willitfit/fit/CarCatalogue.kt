@@ -103,7 +103,10 @@ object CarCatalogue {
         }
         return (cars + presets).mapNotNull { car -> score(car)?.let { car to it } }
             .sortedWith(compareByDescending<Pair<BootCar, Int>> { it.second }
-                .thenBy { if (it.first.preset == null) 0 else 1 }.thenBy { it.first.title })
+                .thenBy { if (it.first.preset == null) 0 else 1 }
+                // Equal matches: the name with the fewest extra words first ("golf" → Golf before Golf Estate).
+                .thenBy { normalize(presetNames[it.first.id] ?: it.first.name).split(' ').size }
+                .thenBy { it.first.title })
             .map { it.first }
     }
 

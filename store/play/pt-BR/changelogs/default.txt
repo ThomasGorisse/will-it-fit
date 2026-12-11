@@ -1,3 +1,1 @@
-Na primeira abertura, as medidas que você não informou aparecem claramente marcadas como exemplo, com um convite para informar as suas; um carro escolhido na lista conta como seu.
-A vista 3D não redesenha mais a tela sem parar quando nada se move, o que economiza bateria, e nunca pisca em preto durante o carregamento.
-Tocar na opção que já está marcada a mantém, e quando a RA não está disponível no celular, o app avisa em vez de culpar a conexão.
+Encontrar meu carro: digite o nome ou o ano e escolha entre mais de 400 carros, sedãs, SUVs, peruas, minivans e furgões. A verificação usa as medidas reais do porta-malas. Cada valor indica sua fonte, e as medidas estimadas são sinalizadas.

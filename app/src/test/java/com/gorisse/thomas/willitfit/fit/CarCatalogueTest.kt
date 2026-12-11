@@ -7,9 +7,11 @@ import org.junit.Test
 class CarCatalogueTest {
     private val objectSize = Dimensions(40f, 50f, 60f)
 
-    @Test fun bundledCatalogueContains300DistinctValidCarsWithPerFigureSources() {
-        assertEquals(300, CarCatalogue.cars.size)
-        assertEquals(300, CarCatalogue.cars.map { it.id }.toSet().size)
+    @Test fun bundledCatalogueKeepsEveryPublishedCarDistinctValidAndSourced() {
+        val published = JSONObject(CarCatalogue.readJson()).getJSONArray("cars").length()
+        assertTrue("catalogue shrank to $published cars", published >= 400)
+        assertEquals(published, CarCatalogue.cars.size)
+        assertEquals(published, CarCatalogue.cars.map { it.id }.toSet().size)
         CarCatalogue.cars.forEach {
             assertTrue(it.id, it.boot.isValid)
             assertTrue(it.id, it.sources.isNotEmpty())
@@ -44,6 +46,7 @@ class CarCatalogueTest {
         assertTrue(CarCatalogue.search("VW GOLF").first().name.startsWith("Volkswagen Golf"))
         assertEquals("volkswagen-golf-2012", CarCatalogue.search("golf 2015").first().id)
         assertFalse(CarCatalogue.search("golf 2015").any { it.id == "volkswagen-golf-2019" })
+        assertEquals("volkswagen-golf-estate-2013", CarCatalogue.search("golf estate 2015").first().id)
         assertEquals(CarCatalogue.search("citroen").map { it.id }, CarCatalogue.search("CITROËN").map { it.id })
         assertTrue(CarCatalogue.search("ŠKODA").isNotEmpty())
         assertTrue(CarCatalogue.search("no such car").isEmpty())

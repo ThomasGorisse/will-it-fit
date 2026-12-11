@@ -1,3 +1,1 @@
-En el primer inicio, las medidas que no has introducido aparecen claramente marcadas como ejemplo, con una invitación a introducir las tuyas; un coche elegido de la lista cuenta como tuyo.
-La vista 3D ya no redibuja la pantalla sin parar cuando nada se mueve, lo que ahorra batería, y nunca parpadea en negro durante la carga.
-Tocar la opción que ya está marcada la mantiene, y cuando la RA no está disponible en el móvil, la app lo dice en vez de culpar a la conexión.
+Encontrar mi coche: escribe el nombre o el año y elige entre más de 400 coches, berlinas, SUV, familiares, monovolúmenes y furgonetas. La comprobación usa las medidas reales del maletero. Cada cifra indica su fuente y los valores estimados están señalados.

@@ -1,3 +1,1 @@
-Saat pertama dibuka, ukuran yang belum Anda masukkan ditandai jelas sebagai contoh, dengan ajakan memasukkan ukuran Anda; mobil yang dipilih dari daftar dihitung sebagai milik Anda.
-Tampilan 3D tidak lagi menggambar ulang layar terus-menerus saat tidak ada yang bergerak, sehingga menghemat baterai, dan tidak pernah berkedip hitam saat memuat.
-Mengetuk pilihan yang sudah dicentang mempertahankannya, dan saat AR tidak tersedia di ponsel, aplikasi mengatakannya, bukan menyalahkan koneksi.
+Temukan mobil saya: ketik nama atau tahun mobil, lalu pilih dari lebih dari 400 mobil, sedan, SUV, station wagon, MPV, dan van. Pemeriksaan menggunakan ukuran bagasi yang sebenarnya. Setiap angka mencantumkan sumbernya, dan nilai perkiraan ditandai.
