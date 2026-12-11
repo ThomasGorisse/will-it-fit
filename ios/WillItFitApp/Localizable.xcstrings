@@ -2009,13 +2009,13 @@
         }
       }
     },
-    "Car boot": {
+    "Car trunk": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Car boot"
+            "value": "Car trunk"
           }
         },
         "fr": {
@@ -2046,6 +2046,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Porta-malas"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Car boot"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Car boot"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Car boot"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Car boot"
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Car boot"
           }
         }
       }
@@ -2091,7 +2121,7 @@
         }
       }
     },
-    "Centimetres": {
+    "Centimeters": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -2125,6 +2155,36 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centimeters"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centimetres"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centimetres"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centimetres"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centimetres"
+          }
+        },
+        "en-IN": {
           "stringUnit": {
             "state": "translated",
             "value": "Centimetres"
@@ -2214,7 +2274,7 @@
         }
       }
     },
-    "Check the lift entrance": {
+    "Check the elevator entrance": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -2248,6 +2308,36 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the elevator entrance"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance"
+          }
+        },
+        "en-IN": {
           "stringUnit": {
             "state": "translated",
             "value": "Check the lift entrance"
@@ -2706,7 +2796,7 @@
         }
       }
     },
-    "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway.": {
+    "Door and cabin, inside the rails. Elevator checks assume an open lobby and a level carry: the object is not tilted in the doorway.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -2740,6 +2830,36 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door and cabin, inside the rails. Elevator checks assume an open lobby and a level carry: the object is not tilted in the doorway."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway."
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway."
+          }
+        },
+        "en-IN": {
           "stringUnit": {
             "state": "translated",
             "value": "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway."
@@ -2829,13 +2949,13 @@
         }
       }
     },
-    "Door, Hallway, Stairs, Lift, Car boot. Pick the object.": {
+    "Door, Hallway, Stairs, Elevator, Car trunk. Pick the object.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Door, Hallway, Stairs, Lift, Car boot. Pick the object."
+            "value": "Door, Hallway, Stairs, Elevator, Car trunk. Pick the object."
           }
         },
         "fr": {
@@ -2867,16 +2987,46 @@
             "state": "translated",
             "value": "Porta, Corredor, Escada, Elevador, Porta-malas. Escolha o objeto."
           }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot. Pick the object."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot. Pick the object."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot. Pick the object."
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot. Pick the object."
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot. Pick the object."
+          }
         }
       }
     },
-    "Door, Hallway, Stairs, Lift, Car boot?": {
+    "Door, Hallway, Stairs, Elevator, Car trunk?": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Door, Hallway, Stairs, Lift, Car boot?"
+            "value": "Door, Hallway, Stairs, Elevator, Car trunk?"
           }
         },
         "fr": {
@@ -2907,6 +3057,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Porta, Corredor, Escada, Elevador, Porta-malas?"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot?"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot?"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot?"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot?"
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Door, Hallway, Stairs, Lift, Car boot?"
           }
         }
       }
@@ -3444,7 +3624,7 @@
         }
       }
     },
-    "It fits inside the cabin. Check the space to manoeuvre through the door.": {
+    "It fits inside the cabin. Check the space to maneuver through the door.": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -3478,6 +3658,36 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It fits inside the cabin. Check the space to maneuver through the door."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It fits inside the cabin. Check the space to manoeuvre through the door."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It fits inside the cabin. Check the space to manoeuvre through the door."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It fits inside the cabin. Check the space to manoeuvre through the door."
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It fits inside the cabin. Check the space to manoeuvre through the door."
+          }
+        },
+        "en-IN": {
           "stringUnit": {
             "state": "translated",
             "value": "It fits inside the cabin. Check the space to manoeuvre through the door."
@@ -3526,13 +3736,13 @@
         }
       }
     },
-    "Lift": {
+    "Elevator": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lift"
+            "value": "Elevator"
           }
         },
         "fr": {
@@ -3563,6 +3773,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elevador"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lift"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lift"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lift"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lift"
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lift"
           }
         }
       }
@@ -3772,7 +4012,7 @@
         }
       }
     },
-    "Measure the lift with AR": {
+    "Measure the elevator with AR": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -3806,6 +4046,36 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the elevator with AR"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the lift with AR"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the lift with AR"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the lift with AR"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure the lift with AR"
+          }
+        },
+        "en-IN": {
           "stringUnit": {
             "state": "translated",
             "value": "Measure the lift with AR"
@@ -4141,7 +4411,7 @@
         }
       }
     },
-    "No, it will not fit in the lift": {
+    "No, it will not fit in the elevator": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -4175,6 +4445,36 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it will not fit in the elevator"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it will not fit in the lift"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it will not fit in the lift"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it will not fit in the lift"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it will not fit in the lift"
+          }
+        },
+        "en-IN": {
           "stringUnit": {
             "state": "translated",
             "value": "No, it will not fit in the lift"
@@ -6436,7 +6736,7 @@
         }
       }
     },
-    "Yes, it fits in the lift": {
+    "Yes, it fits in the elevator": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -6470,6 +6770,36 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the elevator"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the lift"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the lift"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the lift"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the lift"
+          }
+        },
+        "en-IN": {
           "stringUnit": {
             "state": "translated",
             "value": "Yes, it fits in the lift"
@@ -7625,7 +7955,7 @@
         }
       }
     },
-    "%@ too long for the car boot · %@": {
+    "%@ too long for the car trunk · %@": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -7661,12 +7991,42 @@
         "en": {
           "stringUnit": {
             "state": "translated",
+            "value": "%@ too long for the car trunk · %@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too long for the car boot · %@"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too long for the car boot · %@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too long for the car boot · %@"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too long for the car boot · %@"
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
             "value": "%@ too long for the car boot · %@"
           }
         }
       }
     },
-    "%@ too tall for the car boot · %@": {
+    "%@ too tall for the car trunk · %@": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -7702,12 +8062,42 @@
         "en": {
           "stringUnit": {
             "state": "translated",
+            "value": "%@ too tall for the car trunk · %@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too tall for the car boot · %@"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too tall for the car boot · %@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too tall for the car boot · %@"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too tall for the car boot · %@"
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
             "value": "%@ too tall for the car boot · %@"
           }
         }
       }
     },
-    "%@ too wide for the car boot · %@": {
+    "%@ too wide for the car trunk · %@": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -7743,12 +8133,42 @@
         "en": {
           "stringUnit": {
             "state": "translated",
+            "value": "%@ too wide for the car trunk · %@"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too wide for the car boot · %@"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too wide for the car boot · %@"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too wide for the car boot · %@"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ too wide for the car boot · %@"
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
             "value": "%@ too wide for the car boot · %@"
           }
         }
       }
     },
-    "No, it won’t fit in the car boot": {
+    "No, it won’t fit in the car trunk": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -7784,12 +8204,42 @@
         "en": {
           "stringUnit": {
             "state": "translated",
+            "value": "No, it won’t fit in the car trunk"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it won’t fit in the car boot"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it won’t fit in the car boot"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it won’t fit in the car boot"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, it won’t fit in the car boot"
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
             "value": "No, it won’t fit in the car boot"
           }
         }
       }
     },
-    "Yes, but it’s tight in the car boot": {
+    "Yes, but it’s tight in the car trunk": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -7825,12 +8275,42 @@
         "en": {
           "stringUnit": {
             "state": "translated",
+            "value": "Yes, but it’s tight in the car trunk"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, but it’s tight in the car boot"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, but it’s tight in the car boot"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, but it’s tight in the car boot"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, but it’s tight in the car boot"
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
             "value": "Yes, but it’s tight in the car boot"
           }
         }
       }
     },
-    "Yes, it fits in the car boot": {
+    "Yes, it fits in the car trunk": {
       "extractionState": "manual",
       "localizations": {
         "fr": {
@@ -7864,6 +8344,36 @@
           }
         },
         "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the car trunk"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the car boot"
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the car boot"
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the car boot"
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it fits in the car boot"
+          }
+        },
+        "en-IN": {
           "stringUnit": {
             "state": "translated",
             "value": "Yes, it fits in the car boot"
@@ -8072,12 +8582,12 @@
         }
       }
     },
-    "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot.": {
+    "Name your things once: on moving day, each one gets its answer for the door, the hallway, the elevator, the stairs and the car trunk.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot."
+            "value": "Name your things once: on moving day, each one gets its answer for the door, the hallway, the elevator, the stairs and the car trunk."
           }
         },
         "fr": {
@@ -8108,6 +8618,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dê nome às suas coisas uma vez: no dia da mudança, cada uma tem a resposta para a porta, o corredor, o elevador, a escada e o porta-malas."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot."
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot."
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot."
           }
         }
       }
@@ -8794,13 +9334,13 @@
         }
       }
     },
-    "Check the lift entrance.": {
+    "Check the elevator entrance.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check the lift entrance."
+            "value": "Check the elevator entrance."
           }
         },
         "fr": {
@@ -8831,6 +9371,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confira a entrada do elevador."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance."
+          }
+        },
+        "en-AU": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance."
+          }
+        },
+        "en-NZ": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance."
+          }
+        },
+        "en-IE": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance."
+          }
+        },
+        "en-IN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the lift entrance."
           }
         }
       }

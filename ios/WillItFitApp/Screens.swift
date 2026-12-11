@@ -13,7 +13,7 @@ struct HomeView: View {
       Eyebrow(text: "Before you lift")
       VStack(alignment: .leading, spacing: 10) {
         Text("Will it fit?").font(.system(size: 40, weight: .bold)).accessibilityAddTraits(.isHeader)
-        Text("Door, Hallway, Stairs, Lift, Car boot. Pick the object.")
+        Text("Door, Hallway, Stairs, Elevator, Car trunk. Pick the object.")
           .font(.title3).foregroundStyle(Ink.muted)
       }
       NavigationLink(value: Route.myHome) { TextAction(title: "My home") }
@@ -38,7 +38,7 @@ struct HomeView: View {
           UnitPicker()
           ForEach(MeasureField.object, id: \.self) { LengthRow(field: $0, check: $state.check) }
           Button { state.path.append(.check) } label: {
-            HStack { Text("Door, Hallway, Stairs, Lift, Car boot?"); Spacer(); Image(systemName: "arrow.right") }
+            HStack { Text("Door, Hallway, Stairs, Elevator, Car trunk?"); Spacer(); Image(systemName: "arrow.right") }
           }.buttonStyle(PrimaryAction()).disabled(state.check.object == nil).accessibilityIdentifier("checkFit")
           Text("A rectangular estimate. Measure the narrowest point, packaging included.")
             .font(.footnote).foregroundStyle(Ink.muted)
@@ -77,7 +77,7 @@ struct UnitPicker: View {
   @Environment(AppState.self) private var state
   var body: some View {
     Picker("Units", selection: Binding(get: { state.check.unit }, set: { state.setUnit($0) })) {
-      Text("Centimetres").tag(LengthUnit.cm)
+      Text("Centimeters").tag(LengthUnit.cm)
       Text("Inches").tag(LengthUnit.inch)
     }.pickerStyle(.segmented).accessibilityIdentifier("units")
   }
@@ -231,7 +231,7 @@ struct CheckView: View {
     switch state.check.space {
     case .door: return String(localized: "Measure the opening at its narrowest, frame to frame. Allow room for hands and handles.")
     case .hall: return String(localized: "Wall to wall at the narrowest point. Turning through a door? Enter its width as Width after turn. Carried level, without tilting.")
-    case .lift: return String(localized: "Door and cabin, inside the rails. Lift checks assume an open lobby and a level carry: the object is not tilted in the doorway.")
+    case .lift: return String(localized: "Door and cabin, inside the rails. Elevator checks assume an open lobby and a level carry: the object is not tilted in the doorway.")
     case .stairs: return String(localized: "Straight flights and quarter landings. Spiral stairs aren't covered.")
     case .boot: return String(localized: "Check your model year, trim and the narrowest point of the opening.")
     }
@@ -240,7 +240,7 @@ struct CheckView: View {
   private var measureLabel: String {
     switch state.check.space {
     case .door: return String(localized: "Measure the door with AR")
-    case .lift: return String(localized: "Measure the lift with AR")
+    case .lift: return String(localized: "Measure the elevator with AR")
     case .stairs: return String(localized: "Measure the stairs")
     case .hall, .boot: return String(localized: "Measure the hallway with AR")
     }
@@ -404,7 +404,7 @@ struct CarPicker: View {
 }
 
 extension CheckViewModel {
-  var carLabel: String { importedBoot == nil ? (catalogueCar?.title ?? car.title) : String(localized: "Car boot") }
+  var carLabel: String { importedBoot == nil ? (catalogueCar?.title ?? car.title) : String(localized: "Car trunk") }
 }
 
 struct SettingsView: View {
