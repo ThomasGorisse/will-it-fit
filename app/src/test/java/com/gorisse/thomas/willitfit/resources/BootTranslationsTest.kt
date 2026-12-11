@@ -17,7 +17,12 @@ class BootTranslationsTest {
                 key.startsWith("photo_failed") || key in setOf("door_share", "preset_custom", "action_back")
         }
         assertTrue("Feature resource selection must not be empty", feature.size > 80)
-        val locales = resources.listFiles()!!.filter { it.isDirectory && it.name.startsWith("values-") && File(it, "strings.xml").isFile }
+        // values-en-rUS and the like only override a few English words: Android takes every other
+        // string from values/, so a regional English folder is an overlay, not a translation.
+        val locales = resources.listFiles()!!.filter {
+            it.isDirectory && it.name.startsWith("values-") && !it.name.startsWith("values-en-r") &&
+                File(it, "strings.xml").isFile
+        }
         assertTrue("No shipped locales found", locales.isNotEmpty())
         for (locale in locales) {
             val translated = readStrings(locale)

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unit_cm">Centimeters</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="boot_measure">Measure the car trunk with AR</string>
+    <string name="lift_measure">Measure the elevator with AR</string>
+    <string name="tape_accuracy">AR can be a few centimeters off. For a tight fit, check with a tape measure.</string>
+    <string name="tape_side_boot_length">car trunk length</string>
+    <string name="tape_side_boot_width">car trunk width</string>
+    <string name="tape_side_boot_height">car trunk height</string>
+    <string name="space_boot">Car trunk</string>
+    <string name="boot_enter">Enter the car trunk\'s size</string>
+    <string name="boot_preset_choose">Choose a car trunk preset</string>
+    <string name="boot_preset_estate">Station wagon</string>
+    <string name="boot_preset_custom">Your car trunk measurements. Choose a preset to start again.</string>
+    <string name="boot_yes">Yes, it fits in the car trunk</string>
+    <string name="boot_tight">Yes, but it\'s tight in the car trunk</string>
+    <string name="boot_no">No, it won\'t fit in the car trunk</string>
+    <string name="boot_opening">Car trunk opening</string>
+    <string name="boot_inside">Inside the car trunk</string>
+    <string name="boot_example">Station wagon</string>
+    <string name="boot_example_help">Using the station wagon example until you enter your own measurements.</string>
+    <string name="boot_limit_length">car trunk length</string>
+    <string name="boot_limit_width">car trunk width</string>
+    <string name="boot_limit_height">car trunk height</string>
+    <string name="boot_over_opening_width">%1$s too wide for the car trunk opening</string>
+    <string name="boot_over_opening_height">%1$s too tall for the car trunk opening</string>
+    <string name="boot_over_length">%1$s too long for the car trunk</string>
+    <string name="boot_over_width">%1$s too wide for the car trunk</string>
+    <string name="boot_over_height">%1$s too tall for the car trunk</string>
+    <string name="whats_new_body">Share a furniture listing to Will It Fit: it says at once if it gets through your door, hallway, stairs and elevator, and into your car trunk.</string>
+    <string name="home_my_empty">Name your things once: on moving day, each one gets its answer for the door, the hallway, the elevator, the stairs and the car trunk.</string>
+    <string name="space_lift">Elevator</string>
+    <string name="lift_enter">Will it fit in the elevator?</string>
+    <string name="lift_yes">Yes, it fits in the elevator</string>
+    <string name="lift_no">No, it won\'t fit in the elevator</string>
+    <string name="lift_example_help">Using a typical elevator until you enter yours</string>
+    <string name="lift_check_entry">Check the elevator entrance</string>
+    <string name="lift_inside_only">It fits inside the cabin. Check the space to maneuver through the door.</string>
+    <string name="lift_limit_entry">space to maneuver</string>
+    <string name="photo_lift">Elevator %1$s · cabin %2$s</string>
+    <string name="boot_share_chooser">Share the car trunk check</string>
+    <string name="boot_share_custom">Your car trunk</string>
+    <string name="lift_over_door_width">%1$s too wide for the elevator door</string>
+    <string name="lift_over_door_height">%1$s too tall for the elevator door</string>
+    <string name="lift_over_entry">%1$s short of room to enter the elevator</string>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">%1$d won\'t pass the elevator</item>
+        <item quantity="other">%1$d won\'t pass the elevator</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">%1$d won\'t fit in the car trunk</item>
+        <item quantity="other">%1$d won\'t fit in the car trunk</item>
+    </plurals>
+</resources>
