@@ -198,8 +198,8 @@ class MainActivity : ComponentActivity() {
                             message?.let { Toast.makeText(this@MainActivity, it, Toast.LENGTH_LONG).show() }
                         }
                         // An answer is an AR photo taken or a door verdict seen. Back home after the
-                        // second one is a pause after something that worked: Play's rating sheet is
-                        // asked for then, and once more much later (ReviewPolicy).
+                        // first one is a pause after a completed answer, whatever the verdict:
+                        // Play's rating sheet is asked for then, and once more much later (ReviewPolicy).
                         var lastRoute by rememberSaveable { mutableStateOf(route) }
                         var doorVerdictSeen by rememberSaveable { mutableStateOf(false) }
                         LaunchedEffect(route) {

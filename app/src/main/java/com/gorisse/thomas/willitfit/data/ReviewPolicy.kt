@@ -18,12 +18,12 @@ data class ReviewState(
 )
 
 /**
- * When to ask Play for its rating sheet: back home, after the second answer, then once more for
+ * When to ask Play for its rating sheet: back home, after the first answer, then once more for
  * someone who keeps using the app — five answers and two months later. Never more than twice: Play
  * keeps its own quota too, and a third ask would only be noise.
  */
 object ReviewPolicy {
-    const val FIRST_AFTER_ANSWERS = 2
+    const val FIRST_AFTER_ANSWERS = 1
     const val AGAIN_AFTER_ANSWERS = 5
     val AGAIN_AFTER_MS: Long = TimeUnit.DAYS.toMillis(60)
     const val MAX_REQUESTS = 2
