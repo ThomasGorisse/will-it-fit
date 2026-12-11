@@ -67,7 +67,7 @@ jobs:
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: >-
             ./gradlew :app:connectedDebugAndroidTest -PqaAbi=x86_64
-            -Pandroid.testInstrumentationRunnerArguments.class=com.gorisse.thomas.willitfit.ui.FirstLaunchTest,com.gorisse.thomas.willitfit.scene.SceneCoverTest,com.gorisse.thomas.willitfit.scene.SceneIdleTest,com.gorisse.thomas.willitfit.ui.CheckEditorTest#firstDoorIsAnExampleUntilEditedAndStaysPersonalAcrossRecreation,com.gorisse.thomas.willitfit.ui.CheckEditorTest#aLinkedAndAPickedCarArePersonalWhileTheExampleIsLabelled,com.gorisse.thomas.willitfit.ui.CheckEditorTest#anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit
+            -Pandroid.testInstrumentationRunnerArguments.class=com.gorisse.thomas.willitfit.ui.FindCarTest,com.gorisse.thomas.willitfit.ui.FirstLaunchTest,com.gorisse.thomas.willitfit.scene.SceneCoverTest,com.gorisse.thomas.willitfit.scene.SceneIdleTest,com.gorisse.thomas.willitfit.ui.CheckEditorTest#firstDoorIsAnExampleUntilEditedAndStaysPersonalAcrossRecreation,com.gorisse.thomas.willitfit.ui.CheckEditorTest#aLinkedAndAPickedCarArePersonalWhileTheExampleIsLabelled,com.gorisse.thomas.willitfit.ui.CheckEditorTest#anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit
             --console=plain
       - uses: actions/upload-artifact@v4
         if: always()

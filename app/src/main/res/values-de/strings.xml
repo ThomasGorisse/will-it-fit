@@ -242,7 +242,7 @@
     <string name="boot_diagonal_angle">diagonal · %1$s°</string>
     <string name="boot_change_object">Objekt oder Maße ändern</string>
     <string name="boot_3d_help">Öffnung innerhalb der Dichtungen; Bodenbreite zwischen den Radkästen; Länge bei aufgestellten Sitzen; nutzbare Höhe bis Ablage oder Dach. Rücksitze bleiben möglichst aufgestellt. Diagonal bleibt der Winkel in der Öffnung gleich. Prüfen Sie Ladekante, Dachschräge und Stufen der umgeklappten Sitze.</string>
-    <string name="boot_catalogue_search">Autos oder Vorlagen suchen</string>
+    <string name="boot_catalogue_search">Mein Auto finden</string>
     <string name="boot_catalogue_empty">Keine passenden Autos oder Vorlagen</string>
     <string name="boot_catalogue_close">Schließen</string>
     <string name="boot_source_ridc">Gemessen von RiDC, dem britischen Forschungsinstitut für Verbraucher mit Behinderungen · Innenhöhe geschätzt. Prüfen Sie Ihr Auto.</string>
@@ -357,4 +357,5 @@
     <string name="result_enter_yours">Gib deine eigenen Maße in die Felder unten ein.</string>
     <string name="onboarding_choose_option">Wähle eine Option, um fortzufahren.</string>
     <string name="ar_offline_detail">Dein Smartphone ist offline. Du kannst die Maße von Hand eingeben.</string>
+    <string name="boot_estimated">geschätzt</string>
 </resources>

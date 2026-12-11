@@ -242,7 +242,7 @@
     <string name="boot_diagonal_angle">en diagonal · %1$s°</string>
     <string name="boot_change_object">Cambiar objeto o medidas</string>
     <string name="boot_3d_help">Abertura por dentro de las juntas; anchura entre pasos de rueda; longitud con asientos levantados; altura útil hasta la bandeja o el techo. Los asientos quedan levantados si es posible. En diagonal se mantiene un ángulo fijo al pasar por la abertura. Compruebe el umbral, la inclinación del techo y los desniveles de los asientos abatidos.</string>
-    <string name="boot_catalogue_search">Buscar coches o modelos</string>
+    <string name="boot_catalogue_search">Encontrar mi coche</string>
     <string name="boot_catalogue_empty">No hay coches ni modelos coincidentes</string>
     <string name="boot_catalogue_close">Cerrar</string>
     <string name="boot_source_ridc">Medidas de RiDC, instituto británico de investigación para consumidores con discapacidad · altura interior estimada. Compruebe su coche.</string>
@@ -364,4 +364,5 @@
     <string name="result_enter_yours">Introduce tus medidas en los campos de abajo.</string>
     <string name="onboarding_choose_option">Elige una opción para continuar.</string>
     <string name="ar_offline_detail">El teléfono está sin conexión. Puedes introducir las medidas a mano.</string>
+    <string name="boot_estimated">estimado</string>
 </resources>

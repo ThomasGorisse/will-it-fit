@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
 import com.gorisse.thomas.willitfit.fit.Boot
+import com.gorisse.thomas.willitfit.fit.BootCar
 import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.DimensionSource
@@ -44,6 +45,7 @@ class Prefs internal constructor(
                 when (value) {
                     is Float -> putFloat(key, value)
                     is Boolean -> putBoolean(key, value)
+                    is String -> putString(key, value)
                 }
             }
             putString(KEY_UNIT, unit.name)
@@ -51,7 +53,7 @@ class Prefs internal constructor(
         return Prefs(file, moving).also { draft ->
             draft.takeCheck(check)
             check.lift?.let { draft.lift = it }
-            check.boot?.let { draft.boot = it }
+            check.boot?.let { draft.boot = it; draft.bootCarId = check.bootPresetId }
         }
     }
 
@@ -214,6 +216,16 @@ class Prefs internal constructor(
         return value
     }
 
+    /** Identity is separate from dimensions: two generations may share the same figures. */
+    var bootCarId: String?
+        get() = p.getString("boot_car_id", null)
+        set(value) { p.edit { putString("boot_car_id", value) } }
+
+    fun chooseCar(car: BootCar) {
+        boot = car.boot
+        bootCarId = car.id.takeUnless { it == "saved" }
+    }
+
     override var boot: Boot
         get() = readBoot()
         set(value) = saveBoot(value, example = false)
@@ -221,6 +233,7 @@ class Prefs internal constructor(
     private fun saveBoot(value: Boot, example: Boolean) {
         if (!value.isValid) return
         p.edit {
+            remove("boot_car_id")
             putBoolean("boot_example", example)
             putFloat("boot_ow", value.openingWidthCm); putFloat("boot_oh", value.openingHeightCm)
             putFloat("boot_l", value.lengthCm); putFloat("boot_w", value.widthCm)
@@ -240,6 +253,7 @@ class Prefs internal constructor(
         val key = bootKeys[target] ?: return
         if (cm !in Dimensions.MIN_CM..Dimensions.MAX_CM) return
         p.edit {
+            remove("boot_car_id")
             // Resolve legacy provenance against the record as it was before this edit.
             putBoolean("boot_example", false)
             putBoolean(FOLDED_CONFIRMED, foldedConfirmed)
@@ -252,6 +266,7 @@ class Prefs internal constructor(
         if (cm !in foldedLengthRange) return
         p.edit {
             putBoolean("boot_example", false)
+            remove("boot_car_id")
             putFloat("boot_down_l", cm)
             putBoolean(FOLDED_CONFIRMED, true)
         }

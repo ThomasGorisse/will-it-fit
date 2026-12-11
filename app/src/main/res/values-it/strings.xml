@@ -242,7 +242,7 @@
     <string name="boot_diagonal_angle">in diagonale · %1$s°</string>
     <string name="boot_change_object">Cambia oggetto o misure</string>
     <string name="boot_3d_help">Apertura all’interno delle guarnizioni; larghezza tra i passaruota; lunghezza con sedili alzati; altezza utile fino alla cappelliera o al tetto. I sedili restano alzati quando possibile. In diagonale l’angolo nell’apertura rimane fisso. Controlla soglia, inclinazione del tetto e dislivelli dei sedili abbattuti.</string>
-    <string name="boot_catalogue_search">Cerca auto o modelli</string>
+    <string name="boot_catalogue_search">Trova la mia auto</string>
     <string name="boot_catalogue_empty">Nessuna auto o modello corrispondente</string>
     <string name="boot_catalogue_close">Chiudi</string>
     <string name="boot_source_ridc">Misure di RiDC, istituto britannico di ricerca per consumatori con disabilità · altezza interna stimata. Controlla la tua auto.</string>
@@ -364,4 +364,5 @@
     <string name="result_enter_yours">Inserisci le tue misure nei campi qui sotto.</string>
     <string name="onboarding_choose_option">Scegli un’opzione per continuare.</string>
     <string name="ar_offline_detail">Il telefono è offline. Puoi inserire le misure a mano.</string>
+    <string name="boot_estimated">stimato</string>
 </resources>

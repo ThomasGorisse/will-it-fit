@@ -1,0 +1,101 @@
+package com.gorisse.thomas.willitfit.fit
+
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+
+class CarCatalogueTest {
+    private val objectSize = Dimensions(40f, 50f, 60f)
+
+    @Test fun bundledCatalogueContains300DistinctValidCarsWithPerFigureSources() {
+        assertEquals(300, CarCatalogue.cars.size)
+        assertEquals(300, CarCatalogue.cars.map { it.id }.toSet().size)
+        CarCatalogue.cars.forEach {
+            assertTrue(it.id, it.boot.isValid)
+            assertTrue(it.id, it.sources.isNotEmpty())
+            assertTrue(it.id, it.sources.all { source -> source.name.isNotBlank() && source.url.startsWith("http") })
+        }
+    }
+
+    @Test fun everyPublishedFigureIsUsedWithoutChangingItsEstimateFlag() {
+        val json = JSONObject(CarCatalogue.readJson()).getJSONArray("cars")
+        for (i in 0 until json.length()) {
+            val source = json.getJSONObject(i)
+            val car = CarCatalogue.byId(source.getString("id"))!!
+            val dims = source.getJSONObject("dims")
+            val fields = listOf(
+                Triple("openingWidth", BootMeasure.OPENING_WIDTH, car.boot.openingWidthCm),
+                Triple("openingHeight", BootMeasure.OPENING_HEIGHT, car.boot.openingHeightCm),
+                Triple("floorLengthSeatsUp", BootMeasure.LENGTH, car.boot.lengthCm),
+                Triple("floorWidth", BootMeasure.WIDTH, car.boot.widthCm),
+                Triple("height", BootMeasure.HEIGHT, car.boot.heightCm),
+                Triple("floorLengthSeatsDown", BootMeasure.SEATS_DOWN_LENGTH, car.boot.seatsDownLengthCm),
+            )
+            fields.forEach { (key, field, cm) ->
+                val figure = dims.optJSONObject(key)
+                if (figure != null) assertEquals(figure.getDouble("cm").toFloat(), cm)
+                assertEquals(figure == null || figure.optBoolean("estimated"), field in car.estimated)
+            }
+        }
+    }
+
+    @Test fun searchHandlesAliasesAccentsCaseAndGenerationYears() {
+        assertTrue(CarCatalogue.search("crv").first().name.contains("CR-V"))
+        assertTrue(CarCatalogue.search("VW GOLF").first().name.startsWith("Volkswagen Golf"))
+        assertEquals("volkswagen-golf-2012", CarCatalogue.search("golf 2015").first().id)
+        assertFalse(CarCatalogue.search("golf 2015").any { it.id == "volkswagen-golf-2019" })
+        assertEquals(CarCatalogue.search("citroen").map { it.id }, CarCatalogue.search("CITROËN").map { it.id })
+        assertTrue(CarCatalogue.search("ŠKODA").isNotEmpty())
+        assertTrue(CarCatalogue.search("no such car").isEmpty())
+    }
+
+    @Test fun emptySearchKeepsSavedCarAndAllOriginalPresetsFirst() {
+        val saved = CarCatalogue.cars.last()
+        val results = CarCatalogue.search("", saved = saved)
+        assertEquals(saved, results.first())
+        assertEquals(BootPreset.entries.map { it.id }, results.drop(1).take(25).map { it.id })
+        assertEquals(results.size, results.distinctBy { it.id }.size)
+    }
+
+    @Test fun everyCatalogueSelectionFillsExactFiguresAndKeepsItsShareKey() {
+        CarCatalogue.cars.forEach { car ->
+            val check = SharedCheck(objectSize, Space.BOOT, boot = car.boot, bootPresetId = car.id)
+            assertTrue(car.id, check.query().contains("bootId=${car.id}"))
+            val restored = SharedCheck.parse(check.query())!!
+            assertEquals(car.id, restored.bootPresetId)
+            assertEquals(car.boot, restored.boot)
+        }
+    }
+
+    @Test fun missingFiguresUseTypicalFallbackWhilePublishedEstimatesKeepTheirValues() {
+        val car = JSONObject().put("id", "test").put("make", "Test").put("model", "Car")
+            .put("years", "2010–2020").put("dims", JSONObject()
+                .put("openingWidth", JSONObject().put("cm", 123.4).put("estimated", true)
+                    .put("source", "Maker").put("url", "https://example.com/spec"))
+                .put("floorWidth", JSONObject().put("cm", 98).put("estimated", false)
+                    .put("source", "Maker").put("url", "https://example.com/spec")))
+        val parsed = CarCatalogue.parse(JSONObject().put("cars", org.json.JSONArray().put(car)).toString()).single()
+        assertEquals(123.4f, parsed.boot.openingWidthCm)
+        assertEquals(98f, parsed.boot.widthCm)
+        assertEquals(BootPreset.ESTATE.boot.heightCm, parsed.boot.heightCm)
+        assertEquals(BootPreset.ESTATE.boot.lengthCm, parsed.boot.lengthCm)
+        assertEquals(BootMeasure.entries.toSet() - BootMeasure.WIDTH, parsed.estimated)
+        assertEquals(listOf(CarSource("Maker", "https://example.com/spec")), parsed.sources)
+    }
+
+    @Test fun allLegacyKeysAndLinksStillResolveAndEditedFiguresLoseTheirCatalogueClaim() {
+        val keys = listOf("city", "compact", "generic_estate", "suv", "van", "estate", "peugeot_2008",
+            "peugeot_3008", "clio", "captur", "kangoo", "golf", "tiguan", "model_y", "model_3",
+            "duster", "yaris", "rav4", "berlingo", "x1", "octavia", "crv", "tucson", "f150", "van_6m3")
+        assertEquals(keys, BootPreset.entries.map { it.id })
+        keys.forEach { id ->
+            val car = CarCatalogue.byId(id)!!
+            assertEquals(BootPreset.byId(id)!!.boot, car.boot)
+            val check = SharedCheck(objectSize, Space.BOOT, boot = car.boot)
+            assertEquals(id, SharedCheck.parse(check.query())!!.bootPresetId)
+        }
+        val car = CarCatalogue.cars.first()
+        val edited = SharedCheck(objectSize, Space.BOOT, boot = car.boot.copy(widthCm = 42f), bootPresetId = car.id)
+        assertFalse(edited.query().contains("bootId="))
+    }
+}

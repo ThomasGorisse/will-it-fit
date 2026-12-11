@@ -242,7 +242,7 @@
     <string name="boot_diagonal_angle">na diagonal · %1$s°</string>
     <string name="boot_change_object">Alterar objeto ou medidas</string>
     <string name="boot_3d_help">Abertura por dentro das vedações; largura entre as caixas de roda; comprimento com os bancos levantados; altura útil até o tampão ou teto. Os bancos ficam levantados quando possível. Na diagonal, o ângulo na abertura permanece fixo. Verifique a soleira, a inclinação do teto e os desníveis dos bancos rebatidos.</string>
-    <string name="boot_catalogue_search">Buscar carros ou modelos</string>
+    <string name="boot_catalogue_search">Encontrar meu carro</string>
     <string name="boot_catalogue_empty">Nenhum carro ou modelo encontrado</string>
     <string name="boot_catalogue_close">Fechar</string>
     <string name="boot_source_ridc">Medidas da RiDC, instituto britânico de pesquisa para consumidores com deficiência · altura interna estimada. Confira seu carro.</string>
@@ -364,4 +364,5 @@
     <string name="result_enter_yours">Insira suas medidas nos campos abaixo.</string>
     <string name="onboarding_choose_option">Escolha uma opção para continuar.</string>
     <string name="ar_offline_detail">Seu celular está sem conexão. Você pode inserir as medidas à mão.</string>
+    <string name="boot_estimated">estimado</string>
 </resources>
