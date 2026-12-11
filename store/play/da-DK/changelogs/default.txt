@@ -1,3 +1,1 @@
-Ved første start er mål, du ikke har indtastet, tydeligt markeret som et eksempel, med en opfordring til at indtaste dine egne; en bil valgt fra listen tæller som din.
-3D-visningen gentegner ikke længere skærmen uafbrudt, når intet bevæger sig, hvilket sparer batteri, og den blinker aldrig sort under indlæsning.
-Et tryk på det valg, der allerede er markeret, beholder det, og når AR ikke er tilgængelig på telefonen, siger appen det i stedet for at give forbindelsen skylden.
+Find min bil: skriv navn eller årgang, og vælg blandt over 400 biler, sedaner, SUV’er, stationcars, MPV’er og varevogne. Tjekket bruger bagagerummets faktiske mål. Hvert tal viser sin kilde, og anslåede mål er markeret.

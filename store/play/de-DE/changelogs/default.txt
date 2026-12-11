@@ -1,3 +1,1 @@
-Beim ersten Start sind Maße, die du nicht eingegeben hast, klar als Beispiel markiert, mit dem Hinweis, deine eigenen einzugeben; ein Auto aus der Liste zählt als deins.
-Die 3D-Ansicht zeichnet den Bildschirm nicht mehr pausenlos neu, wenn sich nichts bewegt, was Akku spart, und sie blitzt beim Laden nie mehr schwarz auf.
-Tippst du auf die bereits markierte Auswahl, bleibt sie erhalten, und wenn AR auf dem Handy nicht verfügbar ist, sagt die App das, statt der Verbindung die Schuld zu geben.
+Mein Auto finden: Gib den Namen oder das Baujahr ein und wähle aus über 400 Autos, Limousinen, SUVs, Kombis, Vans und Transportern. Die Prüfung nutzt die tatsächlichen Kofferraummaße. Jeder Wert zeigt seine Quelle; geschätzte Werte sind gekennzeichnet.

@@ -1,3 +1,1 @@
-Při prvním spuštění jsou rozměry, které jste nezadali, jasně označené jako ukázka, s výzvou k zadání vlastních; auto vybrané ze seznamu se počítá jako vaše.
-3D zobrazení už nepřekresluje obrazovku bez přestání, když se nic nehýbe, což šetří baterii, a při načítání nikdy neproblikne černě.
-Klepnutí na už zaškrtnutou volbu ji ponechá, a když AR v telefonu není dostupná, aplikace to řekne, místo aby vinila připojení.
+Najít moje auto: zadejte název nebo rok a vyberte si z více než 400 aut, sedanů, SUV, kombi, MPV a dodávek. Při kontrole se použijí skutečné rozměry kufru. Každý údaj uvádí zdroj a odhadované hodnoty jsou označené.

@@ -1,3 +1,1 @@
-Vid första starten är mått som du inte har angett tydligt markerade som ett exempel, med en uppmaning att ange dina egna; en bil som väljs i listan räknas som din.
-3D-vyn ritar inte längre om skärmen oavbrutet när inget rör sig, vilket sparar batteri, och den blinkar aldrig svart under inläsningen.
-Ett tryck på det val som redan är förbockat behåller det, och när AR inte är tillgängligt på telefonen säger appen det i stället för att skylla på anslutningen.
+Hitta min bil: skriv in namn eller årsmodell och välj bland över 400 bilar, sedaner, SUV:ar, kombibilar, minibussar och skåpbilar. Kontrollen använder bagageutrymmets verkliga mått. Varje siffra visar sin källa, och uppskattade mått är markerade.

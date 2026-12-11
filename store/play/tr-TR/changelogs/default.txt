@@ -1,3 +1,1 @@
-İlk açılışta, girmediğiniz ölçüler açıkça örnek olarak işaretleniyor ve kendi ölçülerinizi girmeniz isteniyor; listeden seçilen bir araba sizinki sayılıyor.
-3D görünüm artık hiçbir şey hareket etmezken ekranı durmadan yeniden çizmiyor, bu da pilden tasarruf sağlıyor; yüklenirken de asla siyah yanıp sönmüyor.
-Zaten işaretli olan seçeneğe dokunmak onu koruyor; telefonda AR kullanılamadığında da uygulama bağlantıyı suçlamak yerine bunu söylüyor.
+Arabamı bul: adını veya model yılını yazın; 400’den fazla otomobil, sedan, SUV, station wagon, minivan ve panelvan arasından seçin. Kontrolde bagajın gerçek ölçüleri kullanılır. Her değerin kaynağı gösterilir, tahmini değerler ayrıca işaretlenir.

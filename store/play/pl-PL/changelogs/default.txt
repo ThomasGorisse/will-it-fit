@@ -1,3 +1,1 @@
-Przy pierwszym uruchomieniu wymiary, których nie podano, są wyraźnie oznaczone jako przykład, z zachętą do wpisania własnych; samochód wybrany z listy liczy się jako Twój.
-Widok 3D nie odrysowuje już ekranu bez przerwy, gdy nic się nie rusza, co oszczędza baterię, i nigdy nie miga na czarno podczas wczytywania.
-Stuknięcie już zaznaczonej opcji ją zachowuje, a gdy AR nie jest dostępne na telefonie, aplikacja mówi o tym, zamiast obwiniać połączenie.
+Znajdź mój samochód: wpisz nazwę lub rocznik i wybierz spośród ponad 400 aut, sedanów, SUV-ów, kombi, minivanów i aut dostawczych. Sprawdzenie wykorzystuje rzeczywiste wymiary bagażnika. Każda wartość ma podane źródło, a szacunkowe dane są oznaczone.

@@ -1,3 +1,1 @@
-Bij de eerste start zijn maten die je niet hebt ingevuld duidelijk gemarkeerd als voorbeeld, met de vraag je eigen maten in te vullen; een auto uit de lijst telt als de jouwe.
-De 3D-weergave tekent het scherm niet meer onafgebroken opnieuw als er niets beweegt, wat de batterij spaart, en flitst nooit zwart tijdens het laden.
-Tik je op de keuze die al is aangevinkt, dan blijft die staan, en als AR niet beschikbaar is op de telefoon, zegt de app dat in plaats van de verbinding de schuld te geven.
+Vind mijn auto: typ de naam of het bouwjaar en kies uit meer dan 400 auto’s, sedans, SUV’s, stationwagens, MPV’s en bestelwagens. De controle gebruikt de werkelijke maten van de kofferbak. Bij elk getal staat de bron; geschatte waarden zijn gemarkeerd.
