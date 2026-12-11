@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
                             // Text from anywhere: a text it cannot read finds nothing, never closes the app.
                             val found = runCatching { sizesFromText(incoming, unit) }.getOrNull()
                             val message = if (found == null) {
-                                getString(R.string.text_sizes_none)
+                                getString(if (containsWebLink(incoming)) R.string.text_sizes_none_link else R.string.text_sizes_none)
                             } else {
                                 dims = found.applyTo(dims)
                                 if (dims.isValid) prefs.dimensions = dims
