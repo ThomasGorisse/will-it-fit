@@ -23,6 +23,25 @@ final class CarSearchTests: XCTestCase {
     XCTAssertTrue(CarCatalogue.search("golf 1901").isEmpty)
     XCTAssertTrue(CarCatalogue.search("unknown car").isEmpty)
   }
+  func testSearchStaysFastWhileTypingOverTheWholeCatalogue() {
+    // One search per keystroke, as Find your car does. Android froze up to 1.35 s per key with
+    // 1,121 cars when every keystroke re-normalised every car; iOS had the same shape.
+    let typed = ["subaru outback 2012", "golf estate 2015", "peugeot 308 sw", "vw caddy maxi"]
+    _ = CarCatalogue.search("warm up")
+    let start = Date()
+    var slowest = 0.0
+    for text in typed {
+      for end in 1...text.count {
+        let keyStart = Date()
+        _ = CarCatalogue.search(String(text.prefix(end)))
+        slowest = max(slowest, Date().timeIntervalSince(keyStart))
+      }
+    }
+    let total = Date().timeIntervalSince(start)
+    print("CarSearch typing: \(typed.map(\.count).reduce(0, +)) searches, total \(Int(total * 1000)) ms, slowest key \(Int(slowest * 1000)) ms")
+    XCTAssertLessThan(total, 1.5)
+    XCTAssertLessThan(slowest, 0.1)
+  }
   func testMissingAndEstimatedFiguresKeepTheirStatus() throws {
     let car = try JSONDecoder().decode(CatalogueCar.self, from: Data("""
       {"id":"test","make":"Test","model":"Car","years":"2010–2020","dims":{
