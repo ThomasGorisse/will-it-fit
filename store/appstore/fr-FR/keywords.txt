@@ -1,1 +1,1 @@
-voiture,mesure,mètre,déménagement,canapé,frigo,ascenseur,couloir,escalier,matelas,armoire,volume,ar
+voiture,mesure,mètre,déménagement,canapé,frigo,ascenseur,couloir,escalier,matelas,armoire,ar
