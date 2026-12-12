@@ -1,1 +1,1 @@
-Encontrar meu carro: digite o nome ou o ano e escolha entre mais de 400 carros, sedãs, SUVs, peruas, minivans e furgões. A verificação usa as medidas reais do porta-malas. Cada valor indica sua fonte, e as medidas estimadas são sinalizadas.
+Encontrar meu carro: digite o nome ou o ano e escolha entre mais de 1.100 carros, sedãs, SUVs, peruas, minivans e furgões. A verificação usa as medidas reais do porta-malas. Cada valor indica sua fonte, e as medidas estimadas são sinalizadas.

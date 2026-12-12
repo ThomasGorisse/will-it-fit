@@ -1,1 +1,1 @@
-Arabamı bul: adını veya model yılını yazın; 400’den fazla otomobil, sedan, SUV, station wagon, minivan ve panelvan arasından seçin. Kontrolde bagajın gerçek ölçüleri kullanılır. Her değerin kaynağı gösterilir, tahmini değerler ayrıca işaretlenir.
+Arabamı bul: adını veya model yılını yazın; 1.100’den fazla otomobil, sedan, SUV, station wagon, minivan ve panelvan arasından seçin. Kontrolde bagajın gerçek ölçüleri kullanılır. Her değerin kaynağı gösterilir, tahmini değerler ayrıca işaretlenir.
