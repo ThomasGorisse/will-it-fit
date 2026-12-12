@@ -15,6 +15,8 @@ name: Release bundle
 # Release bundle → Run workflow):
 #   track=internal                     new build on the internal track (test get_apk.py's APK)
 #   track=production version_code=N    promotes build N, already on internal, with listing + screenshots
+#     Production is only SUBMITTED by this run: it is served once Play Console's Submission activity
+#     says Published (Google's review). store/play/served.py reads the version the public listing serves.
 #   track=production, no version_code  new build straight to production (skips the internal test)
 #   commit unticked = dry run: Play validates the edit, nothing ships.
 on:

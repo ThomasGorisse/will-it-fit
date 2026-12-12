@@ -106,6 +106,11 @@ try:
     if commit:
         api.call("POST", f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}:commit"); ok = True
         print(f"COMMITTED vc{vc}: " + ("internal only" if internal_only else f"production {fraction:.0%}, internal 100%, screenshots"))
+        if not internal_only:
+            # The track says inProgress from this commit on, but nobody gets the build until Google's
+            # review publishes the submission (12/12: 3.7.1 was called "in production" while in review).
+            print("SUBMITTED to Google review, NOT served yet: production starts when Play Console >"
+                  " Publishing overview > Submission activity shows it Published (python3 store/play/served.py).")
     else:
         api.call("POST", f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}:validate")
         print(f"VALIDATED vc{vc} (dry run, nothing committed)")
