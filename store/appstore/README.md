@@ -21,7 +21,11 @@ in PR #76 (`537fd5e`), not reset to 1.0. `CURRENT_PROJECT_VERSION` defaults to 3
 | Support URL | `support_url.txt` | 1000 |
 | Privacy policy URL | `privacy_url.txt` | 1000 |
 
-Run `python3 store/appstore/check.py` from the repository root. It checks every field,
+Each locale directory uses its App Store Connect code (`de-DE`, `ja`, `zh-Hant`...). Review notes
+and What to Test exist only in `en-US`, `en-GB` and `fr-FR`.
+
+Run `python3 store/appstore/check.py` from the repository root. It checks every locale and field
+(keywords in UTF-8 bytes, as Connect counts them),
 Unicode normalization, comma-separated keywords without spaces or name-word repeats,
 and source bundle compliance (camera en/fr, encryption, privacy, iPad, optional AR,
 unchanged opaque 1024 icon). A single terminal LF is excluded from pasted text.
