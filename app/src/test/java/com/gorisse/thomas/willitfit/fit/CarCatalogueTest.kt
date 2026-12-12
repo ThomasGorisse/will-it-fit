@@ -101,4 +101,16 @@ class CarCatalogueTest {
         val edited = SharedCheck(objectSize, Space.BOOT, boot = car.boot.copy(widthCm = 42f), bootPresetId = car.id)
         assertFalse(edited.query().contains("bootId="))
     }
+
+    @Test fun searchStaysFastWhileTypingOverTheWholeCatalogue() {
+        // One search per keystroke, as the Find your car dialog does. The Pixel 4a froze for up to
+        // 1.35 s per key with 1,121 cars when every keystroke recompiled patterns for every car.
+        val typed = listOf("subaru outback 2012", "golf estate 2015", "peugeot 308 sw", "vw caddy maxi")
+        CarCatalogue.search("warm up")
+        val start = System.nanoTime()
+        for (text in typed) for (end in 1..text.length) CarCatalogue.search(text.substring(0, end))
+        val ms = (System.nanoTime() - start) / 1_000_000
+        assertTrue("${typed.sumOf { it.length }} searches took $ms ms", ms < 1_500)
+        assertEquals("volkswagen-golf-estate-2013", CarCatalogue.search("golf estate 2015").first().id)
+    }
 }

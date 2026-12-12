@@ -82,11 +82,11 @@ object CarCatalogue {
         } }
         if (tokens.isEmpty()) return (listOfNotNull(saved) + presets + cars).distinctBy { it.id }
         fun score(car: BootCar): Int? {
-            val text = normalize(presetNames[car.id] ?: car.name).replace(Regex("\\bvw\\b"), "volkswagen")
-            val words = text.split(' ')
-            val compact = text.replace(" ", "")
-            val alias = car.aliases.map(::normalize)
-            val years = Regex("\\d{4}").findAll(car.years).map { it.value.toInt() }.toList()
+            val key = searchKey(car, presetNames[car.id] ?: car.name)
+            val words = key.words
+            val compact = key.compact
+            val alias = key.aliases
+            val years = key.years
             var score = 0
             for (token in tokens) {
                 score += when {
@@ -105,12 +105,29 @@ object CarCatalogue {
             .sortedWith(compareByDescending<Pair<BootCar, Int>> { it.second }
                 .thenBy { if (it.first.preset == null) 0 else 1 }
                 // Equal matches: the name with the fewest extra words first ("golf" → Golf before Golf Estate).
-                .thenBy { normalize(presetNames[it.first.id] ?: it.first.name).split(' ').size }
+                .thenBy { searchKey(it.first, presetNames[it.first.id] ?: it.first.name).words.size }
                 .thenBy { it.first.title })
             .map { it.first }
     }
 
     internal fun normalize(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT)
-        .replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+        .replace(MARKS, "").lowercase(Locale.ROOT)
+        .replace(NON_WORD, " ").trim()
+
+    // Search runs on every keystroke over more than 1,000 cars: compile the patterns once and keep
+    // each car's normalised words, aliases and years, keyed by id and displayed name.
+    private val MARKS = Regex("\\p{M}+")
+    private val NON_WORD = Regex("[^\\p{L}\\p{N}]+")
+    private val VW = Regex("\\bvw\\b")
+    private val YEAR = Regex("\\d{4}")
+
+    private class SearchKey(val words: List<String>, val compact: String, val aliases: List<String>, val years: List<Int>)
+
+    private val searchKeys = java.util.concurrent.ConcurrentHashMap<String, SearchKey>()
+
+    private fun searchKey(car: BootCar, name: String): SearchKey = searchKeys.getOrPut(car.id + "\u0000" + name) {
+        val text = normalize(name).replace(VW, "volkswagen")
+        SearchKey(text.split(' '), text.replace(" ", ""), car.aliases.map(::normalize),
+            YEAR.findAll(car.years).map { it.value.toInt() }.toList())
+    }
 }

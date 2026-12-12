@@ -17,32 +17,42 @@ public enum CarCatalogue {
     guard let id else { return nil }
     return cars.first { $0.id == id }
   }
+  /// Normalised words of every car, built once: search runs on every keystroke over more than 1,000 cars.
+  private struct SearchKey {
+    let car: CatalogueCar
+    let words: [Substring]
+    let compact: String
+    let modelWords: [Substring]
+    let years: [Int]
+  }
+  private static let searchKeys: [SearchKey] = cars.map { car in
+    let text = normalize(car.make + " " + car.model + " " + car.id)
+    return SearchKey(car: car, words: text.split(separator: " "), compact: text.replacingOccurrences(of: " ", with: ""),
+      modelWords: normalize(car.model).split(separator: " "),
+      years: car.years.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) })
+  }
   public static func search(_ query: String) -> [CatalogueCar] {
     let tokens = normalize(query).split(separator: " ").map(String.init)
     guard !tokens.isEmpty else { return cars }
-    return cars.compactMap { car -> (CatalogueCar, Int)? in
-      let text = normalize(car.make + " " + car.model + " " + car.id)
-      let compact = text.replacingOccurrences(of: " ", with: "")
-      let years = car.years.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
+    return searchKeys.compactMap { key -> (SearchKey, Int)? in
       var score = 0
       for token in tokens {
-        if token.count == 4, let year = Int(token), year >= 1900,
-          !normalize(car.model).split(separator: " ").contains(Substring(token)) {
-          guard let first = years.first, let last = years.last, (first...last).contains(year) else { return nil }
+        if token.count == 4, let year = Int(token), year >= 1900, !key.modelWords.contains(Substring(token)) {
+          guard let first = key.years.first, let last = key.years.last, (first...last).contains(year) else { return nil }
           score += 10
         } else {
           let alias = ["vw": "volkswagen", "chevy": "chevrolet", "merc": "mercedes", "beemer": "bmw"][token] ?? token
-          guard compact.contains(alias) else { return nil }
-          score += text.split(separator: " ").contains(Substring(alias)) ? 5 : 1
+          guard key.compact.contains(alias) else { return nil }
+          score += key.words.contains(Substring(alias)) ? 5 : 1
         }
       }
-      return (car, score)
+      return (key, score)
     }.sorted {
       // Equal matches: the model with the fewest extra words first ("golf" → Golf before Golf Estate).
       if $0.1 != $1.1 { return $0.1 > $1.1 }
-      let words = (normalize($0.0.model).split(separator: " ").count, normalize($1.0.model).split(separator: " ").count)
-      return words.0 == words.1 ? $0.0.id < $1.0.id : words.0 < words.1
-    }.map(\.0)
+      let words = ($0.0.modelWords.count, $1.0.modelWords.count)
+      return words.0 == words.1 ? $0.0.car.id < $1.0.car.id : words.0 < words.1
+    }.map(\.0.car)
   }
   private static func normalize(_ value: String) -> String {
     value.replacingOccurrences(of: "-", with: "").folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
