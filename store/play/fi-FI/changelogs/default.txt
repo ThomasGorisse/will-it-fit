@@ -1,1 +1,1 @@
-Etsi autosi: kirjoita nimi tai vuosimalli ja valitse yli 400 autosta, sedanista, katumaasturista, farmarista, tila-autosta ja pakettiautosta. Tarkistus käyttää tavaratilan todellisia mittoja. Jokaisen luvun lähde näytetään, ja arvioidut mitat on merkitty.
+Etsi autosi: kirjoita nimi tai vuosimalli ja valitse yli 1 100 autosta, sedanista, katumaasturista, farmarista, tila-autosta ja pakettiautosta. Tarkistus käyttää tavaratilan todellisia mittoja. Jokaisen luvun lähde näytetään, ja arvioidut mitat on merkitty.

@@ -1,1 +1,1 @@
-Encontrar mi coche: escribe el nombre o el año y elige entre más de 400 autos, sedanes, SUV, familiares, minivanes y furgonetas. La comprobación usa las medidas reales de la cajuela. Cada cifra indica su fuente y los valores estimados están señalados.
+Encontrar mi coche: escribe el nombre o el año y elige entre más de 1100 autos, sedanes, SUV, familiares, minivanes y furgonetas. La comprobación usa las medidas reales de la cajuela. Cada cifra indica su fuente y los valores estimados están señalados.
