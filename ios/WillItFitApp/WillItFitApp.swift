@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import Observation
 import WillItFitCore
 import WillItFitAppModel
@@ -39,13 +40,32 @@ import WillItFitAppModel
   var home: HomeStore
   private let defaults: UserDefaults
   var path: [Route] = [] {
-    didSet { if path.isEmpty { endSharedCheck() } }
+    didSet {
+      if path.isEmpty { endSharedCheck() }
+      noteAnswerOrReturn(from: oldValue)
+    }
+  }
+  /// Set back home once `ReviewPolicy` says it is time; `RootView` asks StoreKit and calls `reviewRequested()`.
+  private(set) var reviewDue = false
+  private var review: ReviewState
+  private func noteAnswerOrReturn(from old: [Route]) {
+    if path.last == .check && old.last != .check {
+      review.answers += 1
+      ReviewPolicy.save(review, defaults)
+    }
+    if path.isEmpty && !old.isEmpty && ReviewPolicy.shouldAsk(review, now: .now) { reviewDue = true }
+  }
+  func reviewRequested() {
+    reviewDue = false
+    review = ReviewPolicy.requested(review, now: .now)
+    ReviewPolicy.save(review, defaults)
   }
   var listing: SellerItem?
   var linkError: String?
   convenience init() { self.init(defaults: .standard, sharedFile: .appGroup) }
   init(defaults: UserDefaults, sharedFile: SharedHomeFile? = nil) {
     self.defaults = defaults
+    review = ReviewPolicy.load(defaults)
     let home = HomeStore(defaults: defaults, sharedFile: sharedFile)
     self.home = home
     let unit = defaults.string(forKey: "lengthUnit").flatMap(LengthUnit.init(rawValue:))
@@ -156,6 +176,15 @@ enum Route: Hashable { case check, measure, place, settings, myHome }
 
 struct RootView: View {
   @Environment(AppState.self) private var state
+  @Environment(\.requestReview) private var requestReview
+  /// No prompt in debug builds, UI tests or the App Store screenshot runs: it would cover the screen.
+  private var mayPromptForReview: Bool {
+    #if DEBUG
+    return false
+    #else
+    return ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
+    #endif
+  }
   var body: some View {
     @Bindable var state = state
     NavigationStack(path: $state.path) {
@@ -181,6 +210,11 @@ struct RootView: View {
           .toolbar { Button("Done") { state.listing = nil } }
         }
       }
+    }
+    .onChange(of: state.reviewDue) { _, due in
+      guard due else { return }
+      if mayPromptForReview { requestReview() }
+      state.reviewRequested()
     }
     .alert("Couldn’t open item", isPresented: Binding(get: { state.linkError != nil }, set: { if !$0 { state.linkError = nil } })) {
       Button("OK") { state.linkError = nil }
