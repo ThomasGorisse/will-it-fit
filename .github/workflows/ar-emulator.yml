@@ -50,10 +50,11 @@ jobs:
       - name: Debug APK (x86_64)
         run: ./gradlew :app:assembleDebug -PqaAbi=x86_64 --console=plain
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # storage, never a test result
         with:
           name: will-it-fit-debug-ar
           path: app/build/outputs/apk/debug/*.apk
-          retention-days: 3
+          retention-days: 2
 
   ar:
     needs: build
