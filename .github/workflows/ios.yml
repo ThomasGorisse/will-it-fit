@@ -139,13 +139,22 @@ jobs:
             done
           done
           ls -la "$OUT"
+      - name: Compress the captures
+        if: always()
+        run: |
+          # QA captures, read by eye: JPEG at 80 is a fifth of the simulator's PNG.
+          find "$RUNNER_TEMP/captures" -name '*.png' -print0 2>/dev/null | while IFS= read -r -d '' f; do
+            sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" > /dev/null && rm "$f"
+          done
+          du -sh "$RUNNER_TEMP/captures" || true
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # storage, never a test result
         if: always()
         with:
           name: ios-captures
           path: ${{ runner.temp }}/captures/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 2
 
   release:
     name: Unsigned Release archive
@@ -172,12 +181,13 @@ jobs:
             CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/release-archive.log" | tail -n 120
           python3 scripts/check-release.py "$RUNNER_TEMP/WillItFit.xcarchive/Products/Applications/WillItFit.app"
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # storage, never a test result
         if: always()
         with:
           name: ios-release-validation
           path: ${{ runner.temp }}/release-archive.log
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 2
 
   appstore:
     name: App Store screenshots
@@ -205,9 +215,13 @@ jobs:
           python3 scripts/appstore-screenshots.py \
             "$RUNNER_TEMP/screenshots-dd/Build/Products/Debug-iphonesimulator/WillItFit.app" \
             "$RUNNER_TEMP/appstore-screenshots"
+      # The listing upload set stays unscaled PNG (App Store rule), so it is not compressed: it is
+      # validated on every run and kept only from main or a manual run, for a week.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # storage, never a test result
+        if: github.event_name != 'pull_request'
         with:
           name: appstore-screenshots
           path: ${{ runner.temp }}/appstore-screenshots/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
