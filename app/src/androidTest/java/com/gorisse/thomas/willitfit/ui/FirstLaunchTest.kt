@@ -2,6 +2,7 @@ package com.gorisse.thomas.willitfit.ui
 
 import android.content.Context
 import android.content.Intent
+import android.os.ParcelFileDescriptor
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -22,6 +23,15 @@ import org.junit.Test
 class FirstLaunchTest {
     @get:Rule val compose = createEmptyComposeRule()
 
+    private fun dumpLines(service: String, vararg keys: String): String = runCatching {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val output = automation.executeShellCommand("dumpsys $service")
+        ParcelFileDescriptor.AutoCloseInputStream(output).bufferedReader().useLines { lines ->
+            lines.map { it.trim() }.filter { line -> keys.any { line.startsWith(it) } }
+                .joinToString().ifEmpty { "$service: no matching lines" }
+        }
+    }.getOrElse { "$service unavailable ($it)" }
+
     @Test @SdkSuppress(minSdkVersion = 33)
     fun welcomeToPersonalVerdictAndNewsOnNextOpening() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -39,20 +49,34 @@ class FirstLaunchTest {
             }
             return compose.onNodeWithText(text)
         }
-        fun advancePastNewsDelay(activity: ActivityScenario<MainActivity>) {
-            // The verdict can appear before Android delivers window focus and clears the IME insets.
-            // The news effect starts its 1.2 s delay only once those conditions are met.
-            // On the software-GPU emulator, advancing one frame per poll can exhaust the wall-clock
-            // budget before that delay has elapsed. Wait for Android, then advance Compose time.
-            compose.waitUntil("a focused window with no IME inset", 30_000) {
-                var ready = false
-                activity.onActivity {
-                    val decor = it.window.decorView
-                    val ime = ViewCompat.getRootWindowInsets(decor)?.getInsets(WindowInsetsCompat.Type.ime())
-                    ready = decor.hasWindowFocus() && ime?.bottom == 0
+        fun advancePastNewsDelay(activity: ActivityScenario<MainActivity>, phase: String) {
+            // A system dialog can leave the verdict in the semantics tree but take window focus.
+            // DoorScreen won't start its 1.2 s delay until focus returns and editing has ended.
+            val ime = WindowInsetsCompat.Type.ime()
+            var focused = false
+            var insets: WindowInsetsCompat? = null
+            var lifecycle = "unknown"
+            try {
+                compose.waitUntil("a focused window with no IME inset", 30_000) {
+                    activity.onActivity {
+                        val decor = it.window.decorView
+                        focused = decor.hasWindowFocus()
+                        insets = ViewCompat.getRootWindowInsets(decor)
+                        lifecycle = it.lifecycle.currentState.name
+                    }
+                    focused && insets?.getInsets(ime)?.bottom == 0
                 }
-                ready
+            } catch (timeout: ComposeTimeoutException) {
+                // Preserve the last failed sample even if focus changes during the shell dumps.
+                throw AssertionError(
+                    "$phase: ${timeout.message}. lifecycle=$lifecycle, hasWindowFocus=$focused, " +
+                        "imeBottom=${insets?.getInsets(ime)?.bottom}, imeVisible=${insets?.isVisible(ime)}, " +
+                        dumpLines("window displays", "mCurrentFocus=", "mFocusedApp=") + ", " +
+                        dumpLines("input_method", "mInputShown="),
+                    timeout,
+                )
             }
+            compose.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
             compose.mainClock.advanceTimeBy(2_000)
         }
         fun open() = ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)
@@ -85,13 +109,13 @@ class FirstLaunchTest {
             }
             awaitText(exampleText, present = false).assertDoesNotExist()
             node(R.string.door_yes).assertExists()
-            advancePastNewsDelay(activity)
+            advancePastNewsDelay(activity, "first width edit")
             news.assertDoesNotExist()
             activity.recreate()
             awaitText(yesText).assertExists()
             width.assertTextContains(personalWidth)
             node(R.string.result_enter_yours).assertDoesNotExist()
-            advancePastNewsDelay(activity)
+            advancePastNewsDelay(activity, "after recreation")
             news.assertDoesNotExist()
             org.junit.Assert.assertFalse(prefs.newsOffered)
         }
@@ -101,7 +125,7 @@ class FirstLaunchTest {
                 context.getString(R.string.space_lift), context.getString(R.string.space_boot))
             awaitText(check).performScrollTo().performClick()
             awaitText(yesText).assertExists()
-            advancePastNewsDelay(activity)
+            advancePastNewsDelay(activity, "second opening")
             news.performScrollTo().assertIsDisplayed()
             compose.runOnIdle { org.junit.Assert.assertTrue(prefs.newsOffered) }
             width.performScrollTo().performClick()

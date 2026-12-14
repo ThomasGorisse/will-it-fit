@@ -72,7 +72,15 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          # A launcher or System UI ANR can own window focus while Compose still sees the
+          # verdict (#207). As in the QA tour, prevent new error dialogs on this disposable
+          # AVD. Close any already shown at boot and drain queued broadcasts before testing.
           script: >-
+            adb shell settings put global hide_error_dialogs 1 &&
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS --receiver-registered-only &&
+            adb shell am wait-for-broadcast-barrier &&
+            adb shell svc power stayon true &&
+            adb shell wm dismiss-keyguard &&
             ./gradlew :app:connectedDebugAndroidTest -PqaAbi=x86_64
             -Pandroid.testInstrumentationRunnerArguments.class=com.gorisse.thomas.willitfit.ui.FindCarTest,com.gorisse.thomas.willitfit.ui.FirstLaunchTest,com.gorisse.thomas.willitfit.scene.SceneCoverTest,com.gorisse.thomas.willitfit.scene.SceneIdleTest,com.gorisse.thomas.willitfit.ui.CheckEditorTest#firstDoorIsAnExampleUntilEditedAndStaysPersonalAcrossRecreation,com.gorisse.thomas.willitfit.ui.CheckEditorTest#aLinkedAndAPickedCarArePersonalWhileTheExampleIsLabelled,com.gorisse.thomas.willitfit.ui.CheckEditorTest#anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit
             --console=plain
