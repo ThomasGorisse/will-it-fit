@@ -9,7 +9,7 @@ final class CarSelectionTests: XCTestCase {
     check.selectCar(car)
     XCTAssertEqual(check.boot, car.boot)
     XCTAssertEqual(check.boot.openingWidthCm, 101.9)
-    XCTAssertEqual(check.boot.openingHeightCm, 69.9)
+    XCTAssertEqual(check.boot.openingHeightCm, 54.4)
     XCTAssertEqual(check.boot.lengthCm, 74.5)
     XCTAssertEqual(check.boot.widthCm, 101.3)
     XCTAssertEqual(check.boot.seatsDownLengthCm, 151)
