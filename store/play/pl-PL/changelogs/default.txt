@@ -1,1 +1,1 @@
-Znajdź mój samochód: wpisz nazwę lub rocznik i wybierz spośród ponad 1100 aut, sedanów, SUV-ów, kombi, minivanów i aut dostawczych. Sprawdzenie wykorzystuje rzeczywiste wymiary bagażnika. Każda wartość ma podane źródło, a szacunkowe dane są oznaczone.
+Dokładniejsze otwory bagażnika: wysokość otworu jest teraz mierzona od górnej krawędzi progu, tam gdzie przedmiot naprawdę wchodzi, a kolejne 140 aut ma zmierzoną wysokość otworu. Każda wartość nadal podaje źródło; szacunkowe są oznaczone.

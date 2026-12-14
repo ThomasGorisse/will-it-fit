@@ -1,1 +1,1 @@
-Encontrar mi coche: escribe el nombre o el año y elige entre más de 1100 autos, sedanes, SUV, familiares, minivanes y furgonetas. La comprobación usa las medidas reales de la cajuela. Cada cifra indica su fuente y los valores estimados están señalados.
+Aperturas de cajuela más precisas: la altura de apertura ahora se mide desde la parte alta del umbral, por donde realmente entra un objeto, y 140 autos más tienen una altura medida. Cada cifra sigue mostrando su fuente; las estimadas están marcadas.

@@ -1,1 +1,1 @@
-Vind mijn auto: typ de naam of het bouwjaar en kies uit meer dan 1100 auto’s, sedans, SUV’s, stationwagens, MPV’s en bestelwagens. De controle gebruikt de werkelijke maten van de kofferbak. Bij elk getal staat de bron; geschatte waarden zijn gemarkeerd.
+Nauwkeurigere kofferbakopeningen: de openingshoogte wordt nu gemeten vanaf de bovenkant van de tildrempel, waar een voorwerp echt naar binnen gaat, en 140 extra auto's hebben een gemeten openingshoogte. Elk getal toont nog steeds de bron; geschatte waarden zijn gemarkeerd.

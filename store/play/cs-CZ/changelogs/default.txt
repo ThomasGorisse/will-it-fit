@@ -1,1 +1,1 @@
-Najít moje auto: zadejte název nebo rok a vyberte si z více než 1 100 aut, sedanů, SUV, kombi, MPV a dodávek. Při kontrole se použijí skutečné rozměry kufru. Každý údaj uvádí zdroj a odhadované hodnoty jsou označené.
+Přesnější otvory zavazadlového prostoru: výška otvoru se nyní měří od horní hrany nakládací hrany, kudy předmět skutečně projde, a dalších 140 aut má změřenou výšku otvoru. Každý údaj dál uvádí svůj zdroj; odhadované hodnoty jsou označené.

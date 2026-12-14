@@ -1,1 +1,1 @@
-Encontrar mi coche: escribe el nombre o el año y elige entre más de 1100 coches, berlinas, SUV, familiares, monovolúmenes y furgonetas. La comprobación usa las medidas reales del maletero. Cada cifra indica su fuente y los valores estimados están señalados.
+Aperturas de maletero más precisas: la altura de la boca de carga se mide ahora desde lo alto del umbral, por donde entra de verdad un objeto, y 140 coches más tienen una altura medida. Cada cifra sigue indicando su fuente; las estimadas están marcadas.

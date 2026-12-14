@@ -1,1 +1,1 @@
-Hitta min bil: skriv in namn eller årsmodell och välj bland över 1 100 bilar, sedaner, SUV:ar, kombibilar, minibussar och skåpbilar. Kontrollen använder bagageutrymmets verkliga mått. Varje siffra visar sin källa, och uppskattade mått är markerade.
+Mer exakta bagageluckeöppningar: öppningshöjden mäts nu från lastkantens överkant, där ett föremål faktiskt går in, och 140 fler bilar har en uppmätt öppningshöjd. Varje värde visar fortfarande sin källa; uppskattade värden är markerade.
