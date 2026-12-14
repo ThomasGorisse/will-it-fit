@@ -1,1 +1,1 @@
-Encontrar meu carro: digite o nome ou o ano e escolha entre mais de 1.100 carros, sedãs, SUVs, peruas, minivans e furgões. A verificação usa as medidas reais do porta-malas. Cada valor indica sua fonte, e as medidas estimadas são sinalizadas.
+Aberturas de porta-malas mais precisas: a altura da abertura agora é medida a partir do topo da soleira, por onde o objeto realmente entra, e mais 140 carros ganharam altura medida. Cada número continua mostrando sua fonte; os estimados são indicados.

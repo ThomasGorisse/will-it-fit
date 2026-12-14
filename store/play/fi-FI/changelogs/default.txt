@@ -1,1 +1,1 @@
-Etsi autosi: kirjoita nimi tai vuosimalli ja valitse yli 1 100 autosta, sedanista, katumaasturista, farmarista, tila-autosta ja pakettiautosta. Tarkistus käyttää tavaratilan todellisia mittoja. Jokaisen luvun lähde näytetään, ja arvioidut mitat on merkitty.
+Tarkemmat tavaratilan aukot: aukon korkeus mitataan nyt kynnyksen yläreunasta, josta esine oikeasti menee sisään, ja 140 autolle lisää on saatu mitattu aukon korkeus. Jokainen luku näyttää edelleen lähteensä; arviot on merkitty.

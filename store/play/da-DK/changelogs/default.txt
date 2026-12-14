@@ -1,1 +1,1 @@
-Find min bil: skriv navn eller årgang, og vælg blandt over 1.100 biler, sedaner, SUV’er, stationcars, MPV’er og varevogne. Tjekket bruger bagagerummets faktiske mål. Hvert tal viser sin kilde, og anslåede mål er markeret.
+Mere præcise bagagerumsåbninger: åbningshøjden måles nu fra toppen af læssekanten, hvor en genstand faktisk kommer ind, og 140 flere biler har fået en målt åbningshøjde. Hvert tal viser stadig sin kilde; anslåede værdier er markeret.

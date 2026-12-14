@@ -1,1 +1,1 @@
-Arabamı bul: adını veya model yılını yazın; 1.100’den fazla otomobil, sedan, SUV, station wagon, minivan ve panelvan arasından seçin. Kontrolde bagajın gerçek ölçüleri kullanılır. Her değerin kaynağı gösterilir, tahmini değerler ayrıca işaretlenir.
+Daha doğru bagaj açıklıkları: açıklık yüksekliği artık bir eşyanın gerçekten girdiği yerden, yükleme eşiğinin üstünden ölçülüyor ve 140 araca daha ölçülmüş açıklık yüksekliği eklendi. Her değer kaynağını göstermeye devam ediyor; tahmini olanlar işaretli.

@@ -1,1 +1,1 @@
-Mein Auto finden: Gib den Namen oder das Baujahr ein und wähle aus über 1.100 Autos, Limousinen, SUVs, Kombis, Vans und Transportern. Die Prüfung nutzt die tatsächlichen Kofferraummaße. Jeder Wert zeigt seine Quelle; geschätzte Werte sind gekennzeichnet.
+Genauere Kofferraumöffnungen: Die Öffnungshöhe wird jetzt ab der Oberkante der Ladekante gemessen, also dort, wo ein Gegenstand wirklich hineingeht, und 140 weitere Autos haben eine gemessene Öffnungshöhe. Jeder Wert zeigt weiterhin seine Quelle; geschätzte Werte sind gekennzeichnet.
