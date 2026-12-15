@@ -104,7 +104,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -574,15 +573,13 @@ internal fun DoorScreen(
         }
 
         StudioSheet(
-            // Never over the back and share buttons: with very large text the sheet stops below
-            // them and scrolls.
+            // Even when the IME lifts the capped sheet, keep the scene buttons clear.
             modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp)
                 .formWidth().fillMaxWidth(),
         ) {
             val sheetScroll = rememberScrollState()
             val form = sheet.formModifier(
                 scroll = sheetScroll,
-                maxHeight = if (carBoot) sceneSheetMaxHeight() else Dp.Infinity,
                 ime = if (dialogIme && !(windowFocused && fieldFocus)) WindowInsets(0, 0, 0, 0) else ime,
             )
             val verdictTarget = remember { BringIntoViewRequester() }
