@@ -7,6 +7,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalContext
 import android.view.ViewConfiguration
 import androidx.compose.runtime.remember
+import com.gorisse.thomas.willitfit.ui.rememberFinishEditing
 import dev.romainguy.kotlin.math.length
 import dev.romainguy.kotlin.math.lookAt
 import io.github.sceneview.Aabb
@@ -15,6 +16,7 @@ import io.github.sceneview.verticalFovDegreesForFocalLength
 import io.github.sceneview.collision.HitResult
 import io.github.sceneview.createDefaultCameraManipulator
 import io.github.sceneview.gesture.CameraGestureDetector.CameraManipulator
+import io.github.sceneview.gesture.GestureDetector
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Transform
 import io.github.sceneview.rememberOnGestureListener
@@ -212,6 +214,10 @@ internal fun rememberStageCamera(
 }
 
 @Composable
-internal fun stageGestures(camera: StageCamera) = rememberOnGestureListener(
-    onDoubleTap = { _, _ -> camera.doubleTap() },
-)
+internal fun stageGestures(camera: StageCamera): GestureDetector.OnGestureListener {
+    val finishEditing = rememberFinishEditing()
+    return rememberOnGestureListener(
+        onSingleTapConfirmed = { _, _ -> finishEditing() },
+        onDoubleTap = { _, _ -> camera.doubleTap() },
+    )
+}

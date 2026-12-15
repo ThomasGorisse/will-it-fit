@@ -3,16 +3,23 @@ package com.gorisse.thomas.willitfit.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imeAnimationSource
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -24,8 +31,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -63,7 +72,7 @@ fun LengthFields(
     val valid = remember { mutableStateMapOf<Int, Boolean>() }
     val allValid = labels.indices.all { valid[it] != false }
     LaunchedEffect(allValid) { onValidChange(allValid) }
-    val focus = LocalFocusManager.current
+    val finishEditing = rememberFinishEditing()
     // Keep each draft at the same composition position when a resize moves it to another row.
     val drafts = labels.indices.map { rememberSaveable { mutableStateOf<FieldDraft?>(null) } }
     FieldGrid(labels, alternateLabels, modifier) { i, wrapLabel ->
@@ -77,6 +86,7 @@ fun LengthFields(
         val error = !validField(draft, external, unit, range)
         LaunchedEffect(i, error) { valid[i] = !error }
         OutlinedTextField(
+            colors = lengthFieldColors(),
             value = text,
             onValueChange = { t ->
                 val parsed = fieldLength(t, unit, range)
@@ -101,7 +111,7 @@ fun LengthFields(
                 keyboardType = KeyboardType.Decimal,
                 imeAction = if (i == labels.lastIndex) ImeAction.Done else ImeAction.Next,
             ),
-            keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+            keyboardActions = KeyboardActions(onDone = { finishEditing() }),
             modifier = Modifier.weight(1f),
         )
     }
@@ -148,6 +158,33 @@ private fun FieldGrid(
 internal fun fieldColumns(widthDp: Float, fontScale: Float, labelWidthDp: Float = 0f): Int {
     val minimum = maxOf(104f * fontScale, labelWidthDp + LABEL_PADDING_DP)
     return ((widthDp + 8f) / (minimum + 8f)).toInt().coerceIn(1, 3)
+}
+
+/** End the input session as well as hiding the keyboard, so window focus cannot reopen it. */
+@Composable
+internal fun rememberFinishEditing(): () -> Unit {
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    return remember(focus, keyboard) {
+        {
+            focus.clearFocus()
+            keyboard?.hide()
+        }
+    }
+}
+
+// The selection handle lives in a separate popup, which can trail the moving field by a
+// few frames. Hide only that handle until placement settles, preserving selection and Next.
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun lengthFieldColors(): TextFieldColors {
+    val density = LocalDensity.current
+    val colors = OutlinedTextFieldDefaults.colors()
+    val from = WindowInsets.imeAnimationSource.getBottom(density)
+    val to = WindowInsets.imeAnimationTarget.getBottom(density)
+    return if (from == to) colors else colors.copy(
+        textSelectionColors = TextSelectionColors(Color.Transparent, colors.textSelectionColors.backgroundColor),
+    )
 }
 
 /** A draft belongs to one canonical value, in one unit, since the last tape application. */
