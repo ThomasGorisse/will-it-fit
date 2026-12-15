@@ -229,7 +229,9 @@ class Prefs internal constructor(
     internal val selectedCar: BootCar? get() {
         val car = CarCatalogue.byId(bootCarId) ?: return null
         val yours = editedMeasures
-        return car.copy(boot = boot, estimated = car.estimated - yours, yours = yours)
+        val space = boot
+        val unverified = BootMeasure.entries.filter { it.target in space.fallback }
+        return car.copy(boot = space, estimated = (car.estimated + unverified) - yours, yours = yours)
     }
 
     fun chooseCar(car: BootCar) {
@@ -270,9 +272,7 @@ class Prefs internal constructor(
         if (cm !in Dimensions.MIN_CM..Dimensions.MAX_CM) return
         p.edit {
             putBoolean("boot_own_${target.name}", true)
-            // Resolve legacy provenance against the record as it was before this edit.
             putBoolean("boot_example", false)
-            putBoolean(FOLDED_CONFIRMED, foldedConfirmed)
             putFloat(key, cm)
             putBoolean("boot_typed", true)
         }
@@ -297,34 +297,40 @@ class Prefs internal constructor(
     }
 
     private val bootFallback: Set<TapeTarget> get() {
-        // Old selections stored the estate values as confirmed, even the optional folded length.
         val saved = p.getString("boot_fallback", null)
         if (saved == "") return emptySet()
-        val fields = if (saved == null) CarCatalogue.byId(bootCarId)?.boot?.fallback.orEmpty()
+        val fields = if (saved == null) legacyBootFallback()
             else saved.split(',').mapNotNull { name -> TapeTarget.entries.find { it.name == name } }.toSet()
         return fields.filterNotTo(mutableSetOf()) { p.getBoolean("boot_own_${it.name}", false) }
+    }
+
+    // Older selections predate field provenance. A current source only covers the same figure.
+    private fun legacyBootFallback(): Set<TapeTarget> = buildSet {
+        val current = CarCatalogue.byId(bootCarId)?.boot
+        val folded = storedLength("boot_down_l")
+        if (current == null) {
+            // A manual edit used to clear the ID but keep the example marked as confirmed.
+            if (folded == 183.6f) add(TapeTarget.BOOT_SEATS_DOWN_LENGTH)
+            return@buildSet
+        }
+        addAll(current.fallback)
+        if (storedLength("boot_ow") != current.openingWidthCm) add(TapeTarget.BOOT_OPENING_WIDTH)
+        if (storedLength("boot_oh") != current.openingHeightCm) add(TapeTarget.BOOT_OPENING_HEIGHT)
+        if (storedLength("boot_l") != current.lengthCm) add(TapeTarget.BOOT_LENGTH)
+        if (storedLength("boot_w") != current.widthCm) add(TapeTarget.BOOT_WIDTH)
+        if (storedLength("boot_h") != current.heightCm) add(TapeTarget.BOOT_HEIGHT)
+        if (folded != current.seatsDownLengthCm) add(TapeTarget.BOOT_SEATS_DOWN_LENGTH)
     }
 
     /** Keep a confirmed measurement editable even when a longer normal length invalidates it. */
     internal val foldedLengthForEditor: Float? get() = foldedLength(bootFallback)
 
     private fun foldedLength(fallback: Set<TapeTarget>): Float? {
-        // Only pre-migration catalogue selections can contain an invented folded length.
+        // Keep the original value on disk until the user confirms or replaces it.
         if (!p.contains("boot_fallback") && TapeTarget.BOOT_SEATS_DOWN_LENGTH in fallback &&
-            BootPreset.byId(bootCarId) == null) return null
-        return storedLength("boot_down_l")?.takeIf { foldedConfirmed }
+            BootPreset.byId(bootCarId)?.generic != true) return null
+        return storedLength("boot_down_l")?.takeIf { p.getBoolean(FOLDED_CONFIRMED, true) }
     }
-
-    private val foldedConfirmed: Boolean
-        get() {
-            if (p.contains(FOLDED_CONFIRMED)) return p.getBoolean(FOLDED_CONFIRMED, false)
-            // 3.6.1 copied every example dimension on the first edit. Keep the raw value
-            // recoverable when a personal record still carries the exact example length.
-            val copiedExample = p.getBoolean("boot_typed", false) && storedLength("boot_down_l") == 183.6f &&
-                legacyEstateFields.keys.all(p::contains) &&
-                legacyEstateFields.any { (key, cm) -> p.getFloat(key, 0f) != cm }
-            return !copiedExample
-        }
 
     private fun readBoot(): Boot {
         val example = BootPreset.ESTATE.boot
@@ -427,9 +433,6 @@ class Prefs internal constructor(
 
     private companion object {
         const val FOLDED_CONFIRMED = "boot_down_confirmed"
-        // Frozen to the example shipped in 3.6.1, independent of future catalogue changes.
-        val legacyEstateFields = mapOf("boot_ow" to 107.4f, "boot_oh" to 72.9f, "boot_l" to 105.5f,
-            "boot_w" to 104.3f, "boot_h" to 68f)
         val bootKeys = mapOf(
             TapeTarget.BOOT_OPENING_WIDTH to "boot_ow", TapeTarget.BOOT_OPENING_HEIGHT to "boot_oh",
             TapeTarget.BOOT_LENGTH to "boot_l", TapeTarget.BOOT_WIDTH to "boot_w", TapeTarget.BOOT_HEIGHT to "boot_h",

@@ -71,6 +71,11 @@ class CarCatalogueTest {
         assertEquals("volkswagen-golf-2008", CarCatalogue.search("golf 2008").first().id)
     }
 
+    @Test fun fourDigitModelsOutrankYearMatchesAndTiesUseTheTitle() {
+        assertEquals("peugeot-2008-2013", CarCatalogue.search("2008 2").first().id)
+        assertEquals("audi-a3-sedan-2013", CarCatalogue.search("audi a3 2015").first().id)
+    }
+
     @Test fun golfStaysInResultsWhileTypingAndOneTypoIsAllowedOnlyAsAFallback() {
         val query = "golf 2015"
         for (end in 1..query.length) {
@@ -89,6 +94,15 @@ class CarCatalogueTest {
         val results = CarCatalogue.search("", saved = saved)
         assertEquals(saved, results.first())
         assertEquals(BootPreset.entries.map { it.id }, results.drop(1).take(25).map { it.id })
+        assertEquals(results.size, results.distinctBy { it.id }.size)
+    }
+
+    @Test fun emptySearchKeepsTheOriginalAlongsideAnEditedSelection() {
+        val car = CarCatalogue.byId("audi-a4-sedan-2009")!!
+        val edited = car.copy(boot = car.boot.copy(widthCm = 90f), yours = setOf(BootMeasure.WIDTH))
+        val results = CarCatalogue.search("", saved = edited)
+        assertEquals(edited.copy(id = "saved"), results.first())
+        assertEquals(car, results.single { it.id == car.id })
         assertEquals(results.size, results.distinctBy { it.id }.size)
     }
 

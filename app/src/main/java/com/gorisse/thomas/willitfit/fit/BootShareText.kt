@@ -19,6 +19,13 @@ data class BootShareText(val title: String, val clearance: String, val signature
     val caption: String get() = "$title · $clearance · $signature"
 }
 
+internal fun BootCar.shareProvenance(estimatedLabel: String, yoursLabel: String): String =
+    buildList {
+        addAll(sources.map { it.name })
+        if (estimated.isNotEmpty()) add(estimatedLabel)
+        if (yours.isNotEmpty()) add(yoursLabel)
+    }.joinToString(" · ")
+
 fun bootShareText(
     car: String, verdict: BootVerdict, unit: LengthUnit, labels: BootShareLabels, locale: Locale,
 ): BootShareText {

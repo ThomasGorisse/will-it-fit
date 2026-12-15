@@ -101,12 +101,21 @@ class CarBootCheckTest {
             checkCarBoot(Dimensions(20f, 20f, 20f), BootPreset.CITY.boot).missing)
     }
 
-    @Test fun knownFoldedFloorCanEstablishAFitWithoutTheSeatsUpLength() {
+    @Test fun missingCatalogueFloorNeedsConfirmationButTheFoldedFloorCanProveAMiss() {
         val boot = corridor.copy(seatsDownLengthCm = 150f, fallback = setOf(TapeTarget.BOOT_LENGTH))
-        val verdict = checkCarBoot(Dimensions(100f, 40f, 40f), boot)
-        assertTrue(verdict.fits)
-        assertTrue(verdict.rearSeatsDown)
-        assertEquals(null, verdict.missing)
+        val pending = checkCarBoot(Dimensions(100f, 40f, 40f), boot)
+        assertFalse(pending.fits)
+        assertEquals(TapeTarget.BOOT_LENGTH, pending.missing)
+
+        val obj = Dimensions(170f, 40f, 40f)
+        val blocked = checkCarBoot(obj, boot)
+        assertFalse(blocked.fits)
+        assertEquals(null, blocked.missing)
+        assertTrue(blocked.rearSeatsDown)
+        assertEquals(150f, boot.forVerdict(blocked).lengthCm, 0f)
+        assertEquals(-20f, blocked.marginCm, 0f)
+        val pass = movingDay(obj, Home(Door(90f, 200f), Hall(100f, 100f, 220f), boot)).boot
+        assertFalse(pass.rearSeatsDown)
     }
 
     @Test fun `invalid input never fits and never produces a nonfinite margin`() {

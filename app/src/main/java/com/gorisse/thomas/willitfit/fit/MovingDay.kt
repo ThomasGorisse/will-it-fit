@@ -23,7 +23,10 @@ fun movingDay(obj: Dimensions, home: Home): MovingDayRow = MovingDayRow(
     hall = checkHall(obj, home.hall).let { Pass(it.fits, it.isTight, it.marginCm) },
     lift = home.lift?.let { checkLift(obj, it, home.missingLift) }?.let { Pass(it.fits, it.isTight, it.marginCm, it.limit, missing = it.missing) },
     stairs = home.stairs?.let { checkStairs(obj, it) }?.let { Pass(it.fits, it.isTight, it.marginCm) },
-    boot = checkCarBoot(obj, home.boot, home.missingBoot).let { Pass(it.fits, it.isTight, it.marginCm, rearSeatsDown = it.rearSeatsDown, missing = it.missing) },
+    boot = checkCarBoot(obj, home.boot, home.missingBoot).let {
+        // The checklist only uses this flag to recommend folding the seats.
+        Pass(it.fits, it.isTight, it.marginCm, rearSeatsDown = it.fits && it.rearSeatsDown, missing = it.missing)
+    },
 )
 
 /** Stable groups keep the person's insertion order while bringing problems to the top. */

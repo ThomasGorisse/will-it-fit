@@ -22,18 +22,18 @@ public enum CarCatalogue {
     let car: CatalogueCar
     let words: [Substring]
     let compact: String
-    let modelWords: [Substring]
     let years: [Int]
   }
   private static let searchKeys: [SearchKey] = cars.map { car in
     let text = normalize(car.make + " " + car.model)
     return SearchKey(car: car, words: text.split(separator: " "), compact: text.replacingOccurrences(of: " ", with: ""),
-      modelWords: normalize(car.model).split(separator: " "),
       years: car.years.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) })
   }
   public static func search(_ query: String) -> [CatalogueCar] {
     let aliases = ["vw": "volkswagen", "chevy": "chevrolet", "merc": "mercedes", "beemer": "bmw", "bimmer": "bmw"]
-    let tokens = normalize(query).split(separator: " ").map { raw -> (String, ClosedRange<Int>?) in
+    // Keep compact queries like CR-V equivalent to CRV, but count all make and model words in ties.
+    let text = normalize(query.replacingOccurrences(of: "-", with: ""))
+    let tokens = text.split(separator: " ").map { raw -> (String, ClosedRange<Int>?) in
       let token = aliases[String(raw)] ?? String(raw)
       guard token.count <= 4, let n = Int(token) else { return (token, nil) }
       let scale = [1000, 100, 10, 1][token.count - 1]
@@ -47,7 +47,7 @@ public enum CarCatalogue {
         var usedTypo = false
         for (token, range) in tokens {
           if key.words.contains(Substring(token)) {
-            score += 10
+            score += range != nil && token.count == 4 ? 32 : 10
           } else if key.words.contains(where: { $0.hasPrefix(token) }) {
             score += 6
           } else if key.compact.contains(token) {
@@ -67,10 +67,10 @@ public enum CarCatalogue {
     }
     let strict = matches(allowTypo: false)
     return (strict.isEmpty ? matches(allowTypo: true) : strict).sorted {
-      // Equal matches: the model with the fewest extra words first ("golf" → Golf before Golf Estate).
+      // Match Android: fewer extra words first, then the displayed title including years.
       if $0.1 != $1.1 { return $0.1 > $1.1 }
-      let words = ($0.0.modelWords.count, $1.0.modelWords.count)
-      return words.0 == words.1 ? $0.0.car.id < $1.0.car.id : words.0 < words.1
+      let words = ($0.0.words.count, $1.0.words.count)
+      return words.0 == words.1 ? $0.0.car.title < $1.0.car.title : words.0 < words.1
     }.map(\.0.car)
   }
   private static func oneEditAway(_ token: String, _ word: Substring) -> Bool {
@@ -83,7 +83,7 @@ public enum CarCatalogue {
   }
 
   private static func normalize(_ value: String) -> String {
-    value.replacingOccurrences(of: "-", with: "").folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+    value.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
       .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: " ")
   }
 }

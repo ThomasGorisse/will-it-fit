@@ -16,9 +16,9 @@ data class BootCar(
     val aliases: List<String> = emptyList(),
     val yours: Set<BootMeasure> = emptySet(),
 ) {
-    // Keep every original link on the car, but never attribute a personal measurement to it.
+    // Keep every original link, but cite only the figures it still describes.
     val sources: List<CarSource> = catalogueSources.values.distinct()
-    val sourceByMeasure = if (yours.isEmpty()) catalogueSources else catalogueSources - yours
+    val sourceByMeasure = catalogueSources.filterKeys { it !in yours && it.target !in boot.fallback }
     val title: String get() = listOf(name, years).filter { it.isNotBlank() }.joinToString(" · ")
 }
 
@@ -101,7 +101,11 @@ object CarCatalogue {
             "beemer", "bimmer" -> "bmw"
             else -> it
         } }
-        if (tokens.isEmpty()) return (listOfNotNull(saved) + presets + cars).distinctBy { it.id }
+        if (tokens.isEmpty()) {
+            // An edited or outdated selection must leave the original available for re-selection.
+            val first = saved?.let { if (it.id == "saved" || it == byId(it.id)) it else it.copy(id = "saved") }
+            return (listOfNotNull(first) + presets + cars).distinctBy { it.id }
+        }
         // A partial year denotes a range, e.g. 201 → 2010..2019. Parse once per keystroke.
         val yearRanges = tokens.associateWith { token ->
             if (token.length <= 4 && token.all(Char::isDigit))

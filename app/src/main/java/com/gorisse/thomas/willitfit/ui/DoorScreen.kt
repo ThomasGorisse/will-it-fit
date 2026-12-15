@@ -64,6 +64,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import com.gorisse.thomas.willitfit.fit.BootShareLabels
 import com.gorisse.thomas.willitfit.fit.bootShareText
+import com.gorisse.thomas.willitfit.fit.shareProvenance
 import com.gorisse.thomas.willitfit.capture.saveBootShareCard
 import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
@@ -285,8 +286,8 @@ internal fun DoorScreen(
     val answerId = when {
         missingField != null -> missingField.label()
         checkEntry -> R.string.lift_check_entry
-        carBoot && bootVerdict.rearSeatsDown -> R.string.boot_yes_seats_down
-        carBoot && bootVerdict.diagonal -> R.string.boot_yes_diagonal
+        carBoot && bootVerdict.fits && bootVerdict.rearSeatsDown -> R.string.boot_yes_seats_down
+        carBoot && bootVerdict.fits && bootVerdict.diagonal -> R.string.boot_yes_diagonal
         // Stopped by the ceiling or the straight width, not the turn: say so in the headline, which
         // said "won't make the turn" over a reason about the ceiling.
         hallway && !hallVerdict.fits && hallVerdict.limit == HallLimit.CEILING -> R.string.hall_no_ceiling
@@ -370,8 +371,7 @@ internal fun DoorScreen(
     val chooser = stringResource(if (carBoot) R.string.boot_share_chooser else R.string.share_chooser)
     val selectedBootPreset = BootPreset.byId(shareCheck.bootPresetId)
     val bootProvenance = selectedCar?.takeIf { it.preset == null || it.yours.isNotEmpty() }?.let { car ->
-        car.sources.joinToString(" · ") { it.name } + if (car.estimated.isNotEmpty())
-            " · " + stringResource(R.string.boot_estimated) else ""
+        car.shareProvenance(stringResource(R.string.boot_estimated), stringResource(R.string.boot_yours))
     }
         ?: stringResource(selectedBootPreset.provenanceLabel())
     val cardText = bootShareText(
@@ -839,7 +839,12 @@ internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matc
                             .testTag("find_car_row_${entry.id}")
                             .clickable(role = Role.Button) { expanded = false; onPick(entry) }
                             .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center) {
-                            Text(entry.displayName(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                            val mark = when {
+                                entry.yours.isNotEmpty() -> " · " + stringResource(R.string.boot_yours)
+                                entry.id == "saved" && entry.boot.fallback.isNotEmpty() -> " · " + stringResource(R.string.boot_unverified)
+                                else -> ""
+                            }
+                            Text(entry.displayName() + mark, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                             if (entry.estimated.isNotEmpty()) Text(stringResource(R.string.boot_estimated),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             CarSources(entry, onOpenSource)

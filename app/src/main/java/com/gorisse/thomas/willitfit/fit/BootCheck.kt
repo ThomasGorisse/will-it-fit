@@ -68,7 +68,7 @@ fun checkBoot(obj: Dimensions, boot: Boot): BootVerdict {
     return if (diagonal.fits) diagonal else straight
 }
 
-/** Prefer a proven seats-up fit. Only ask for a missing measurement if it could change the answer. */
+/** Prefer a proven seats-up fit. A known obstruction can settle a miss even with gaps elsewhere. */
 fun checkCarBoot(obj: Dimensions, boot: Boot, missing: Set<TapeTarget> = emptySet()): BootVerdict {
     val unknown = missing + boot.fallback
     val down = TapeTarget.BOOT_SEATS_DOWN_LENGTH
@@ -77,9 +77,11 @@ fun checkCarBoot(obj: Dimensions, boot: Boot, missing: Set<TapeTarget> = emptySe
     if (!obj.isValid || !boot.isValid) return upright
     if (upright.fits && unknown.all { it == down }) return upright
 
-    // A published folded floor can establish a fit even if the normal length is unknown.
-    val folded = boot.seatsDownLengthCm
-    if (folded != null && unknown.all { it == length } && (length in unknown || folded > boot.lengthCm)) {
+    // A catalogue stand-in for the normal floor still needs confirmation before a yes.
+    val folded = boot.seatsDownLengthCm?.takeIf {
+        down !in unknown && (length in unknown || it > boot.lengthCm)
+    }
+    if (folded != null && length !in boot.fallback && unknown.all { it == length }) {
         val verdict = checkBoot(obj, boot.copy(lengthCm = folded))
         if (verdict.fits) return verdict.copy(rearSeatsDown = true)
     }
@@ -87,13 +89,9 @@ fun checkCarBoot(obj: Dimensions, boot: Boot, missing: Set<TapeTarget> = emptySe
 
     // Widen only unknown sides. A blockage that remains even then is independent of the gaps.
     val largest = unknown.fold(boot) { space, field -> space.withTape(field, Dimensions.MAX_CM) }
-    val maxLength = when {
-        down in unknown -> Dimensions.MAX_CM
-        folded != null && length in unknown -> folded
-        else -> maxOf(largest.lengthCm, folded ?: 0f)
-    }
+    val maxLength = if (down in unknown) Dimensions.MAX_CM else folded ?: largest.lengthCm
     val possible = checkBoot(obj, largest.copy(lengthCm = maxLength))
-    if (!possible.fits) return possible
+    if (!possible.fits) return possible.copy(rearSeatsDown = folded != null)
     // Check clearances shared by both configurations before asking for the optional floor.
     val needed = unknown.firstOrNull { it != down && (it != length || folded == null) } ?: unknown.first()
     return possible.copy(fits = false, marginCm = 0f, missing = needed)
