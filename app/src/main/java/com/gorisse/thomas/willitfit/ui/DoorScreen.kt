@@ -41,6 +41,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.text.TextAutoSize
@@ -50,11 +52,14 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -80,6 +85,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -93,6 +99,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -567,10 +578,34 @@ internal fun DoorScreen(
             modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp)
                 .formWidth().fillMaxWidth(),
         ) {
+            val sheetScroll = rememberScrollState()
             val form = sheet.formModifier(
+                scroll = sheetScroll,
                 maxHeight = if (carBoot) bootSheetMaxHeight else Dp.Infinity,
                 ime = if (dialogIme && !(windowFocused && fieldFocus)) WindowInsets(0, 0, 0, 0) else ime,
             )
+            val verdictTarget = remember { BringIntoViewRequester() }
+            val openingTarget = remember { BringIntoViewRequester() }
+            var pickedCar by remember(space) { mutableStateOf<BootCar?>(null) }
+            var announcedCar by remember(space, bootFieldsRevision, boot, fieldsValid) { mutableStateOf<String?>(null) }
+            val pickedName = pickedCar?.displayName()
+            // Wait for the dialog to give focus back. Only a pick should move the sheet or
+            // announce a result, even if the answer is the same as for the previous car.
+            LaunchedEffect(pickedName, windowFocused) {
+                if (pickedName == null || !windowFocused) return@LaunchedEffect
+                sheetScroll.scrollTo(0)
+                withFrameNanos { } // Let the new scroll position reach layout before checking visibility.
+                verdictTarget.bringIntoView()
+                announcedCar = pickedName
+                pickedCar = null
+            }
+            val verdictMargin = if (missingField == null) margin + liftMargin else null
+            val verdictModifier = if (carBoot) Modifier.bringIntoViewRequester(verdictTarget).semantics(mergeDescendants = true) {
+                announcedCar?.let { name ->
+                    liveRegion = LiveRegionMode.Polite
+                    contentDescription = listOfNotNull(name, answer, verdictMargin).joinToString(". ")
+                }
+            } else Modifier
             Column(form.padding(bottom = 16.dp)) {
                 SheetHandle()
                 Spacer(Modifier.height(10.dp))
@@ -626,9 +661,9 @@ internal fun DoorScreen(
                         Spacer(Modifier.height(4.dp))
                     } else if (exampleTitle != null) {
                         Text(exampleTitle, style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
-                        Text(answer, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+                        Text(answer, modifier = verdictModifier, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
-                        Text(margin + liftMargin, style = MaterialTheme.typography.bodyLarge)
+                        verdictMargin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                         Text(stringResource(R.string.result_enter_yours), style = MaterialTheme.typography.bodyMedium)
                     } else {
                         val needsCheck = checkEntry || missingField != null
@@ -637,11 +672,12 @@ internal fun DoorScreen(
                                 title = answer,
                                 icon = if (needsCheck) Icons.Outlined.Straighten else fitVerdictIcon(verdict.fits, verdict.isTight),
                                 tint = if (needsCheck) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, verdict.isTight),
-                                margin = if (missingField == null) margin + liftMargin else null,
+                                margin = verdictMargin,
                                 hint = if (space == 0 && !verdict.fits && dims.shape == Shape.SOFA) {
                                     stringResource(R.string.door_sofa_hint)
                                 } else null,
                             ),
+                            modifier = verdictModifier,
                         )
                     }
                     if (offerAllowed && newsOffer) {
@@ -654,6 +690,16 @@ internal fun DoorScreen(
                 }
                 Spacer(Modifier.height(16.dp))
                 Column(Modifier.onFocusChanged { fieldFocus = it.hasFocus }.focusGroup()) {
+                    // Keep the search query when a pick replaces the keyed measurement drafts.
+                    if (carBoot) BootPresetPicker(boot, selectedCar, onEnterMeasurements = {
+                        scope.launch { openingTarget.bringIntoView() }
+                    }, onPick = { preset ->
+                        spacePrefs.chooseCar(preset)
+                        refreshBoot()
+                        bootFieldsRevision++
+                        openingValid = true; insideValid = true; foldedLengthValid = true
+                        pickedCar = preset
+                    })
                     if (staircase) key(space) {
                         LengthFields(
                             tapeRevisions = TapeTarget.STAIRS.map { tapeRevision(TapeSet.STAIRS, it) },
@@ -735,12 +781,6 @@ internal fun DoorScreen(
                             spacePrefs.setBootField(target, cm)
                             refreshBoot()
                         }
-                        BootPresetPicker(boot, selectedCar, onPick = { preset ->
-                            spacePrefs.chooseCar(preset)
-                            refreshBoot()
-                            bootFieldsRevision++
-                            openingValid = true; insideValid = true; foldedLengthValid = true
-                        })
                         // Reserve the edited labels before typing so a field keeps its row and focus.
                         val editedLabels = if (selectedCar == null) emptyList() else {
                             val yours = stringResource(R.string.boot_yours)
@@ -756,7 +796,8 @@ internal fun DoorScreen(
                             labels = listOf(selectedCar.measureLabel(BootMeasure.OPENING_WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.OPENING_HEIGHT, R.string.boot_height)),
                             values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
                             onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i], cm) },
-                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
+                            modifier = Modifier.bringIntoViewRequester(openingTarget).padding(horizontal = 16.dp),
+                            onValidChange = { openingValid = it },
                         )
                         Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
@@ -836,9 +877,13 @@ internal fun DoorScreen(
     }
 }
 
-/** The dialog owns its scroll; the measurement sheet keeps its existing height and scroll state. */
 @Composable
-internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matching(boot), onPick: (BootCar) -> Unit) {
+internal fun BootPresetPicker(
+    boot: Boot,
+    selected: BootCar? = CarCatalogue.matching(boot),
+    onEnterMeasurements: () -> Unit,
+    onPick: (BootCar) -> Unit,
+) {
     // Dialog creates its own Compose owner and platform URI handler. Keep the caller's
     // handler for both the search results and the selected car's source actions.
     val uriHandler = LocalUriHandler.current
@@ -853,7 +898,7 @@ internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matc
     Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp)) {
         StudioSecondaryButton(
             text = selected?.displayName() ?: stringResource(R.string.boot_preset_choose),
-            onClick = { query = ""; expanded = true },
+            onClick = { expanded = true },
             icon = Icons.Outlined.ArrowDropDown, compact = true,
         )
         if (selected == null || (selected.preset != null && selected.yours.isEmpty())) Text(stringResource(selected?.preset.provenanceLabel()),
@@ -868,22 +913,41 @@ internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matc
                 OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
                     label = { Text(stringResource(R.string.boot_catalogue_search)) }, modifier = Modifier.fillMaxWidth())
                 val matches = remember(query, labels, saved) { CarCatalogue.search(query, labels, saved) }
-                if (matches.isEmpty()) Text(stringResource(R.string.boot_catalogue_empty), Modifier.padding(vertical = 16.dp))
-                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
-                    items(matches, key = { it.id }) { entry ->
-                        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp))
-                            .testTag("find_car_row_${entry.id}")
-                            .clickable(role = Role.Button) { expanded = false; onPick(entry) }
-                            .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center) {
-                            val mark = when {
-                                entry.yours.isNotEmpty() -> " · " + stringResource(R.string.boot_yours)
-                                entry.id == "saved" && entry.boot.fallback.isNotEmpty() -> " · " + stringResource(R.string.boot_unverified)
-                                else -> ""
+                // Reset both the list offset and the disclosure when the results change.
+                key(query) {
+                    var sourcesFor by remember { mutableStateOf<String?>(null) }
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+                        if (matches.isEmpty()) item {
+                            Text(stringResource(R.string.boot_catalogue_empty), Modifier.padding(vertical = 12.dp))
+                            CarCatalogue.withoutYear(query)?.let { retry ->
+                                TextAction(text = stringResource(R.string.boot_catalogue_without_year), inset = true, onClick = { query = retry })
                             }
-                            Text(entry.displayName() + mark, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                            if (entry.estimated.isNotEmpty()) Text(stringResource(R.string.boot_estimated),
-                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            CarSources(entry, onOpenSource)
+                            TextAction(text = stringResource(R.string.boot_catalogue_clear), inset = true, onClick = { query = "" })
+                            TextAction(text = stringResource(R.string.boot_catalogue_manual), inset = true, onClick = {
+                                expanded = false
+                                onEnterMeasurements()
+                            })
+                        }
+                        items(matches, key = { it.id }) { entry ->
+                            val showSources = sourcesFor == entry.id
+                            Box(Modifier.fillMaxWidth()) {
+                                CarResult(entry, Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp))
+                                    .testTag("find_car_row_${entry.id}")
+                                    .clickable(role = Role.Button) { expanded = false; onPick(entry) })
+                                if (entry.sources.isNotEmpty()) IconButton(
+                                    onClick = { sourcesFor = if (showSources) null else entry.id },
+                                    modifier = Modifier.align(Alignment.CenterEnd).size(48.dp),
+                                ) {
+                                    Icon(
+                                        if (showSources) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                                        contentDescription = stringResource(
+                                            if (showSources) R.string.boot_catalogue_hide_sources else R.string.boot_catalogue_show_sources,
+                                            entry.displayName(),
+                                        ),
+                                    )
+                                }
+                            }
+                            if (showSources) CarSources(entry, onOpenSource)
                         }
                     }
                 }
@@ -894,11 +958,32 @@ internal fun BootPresetPicker(boot: Boot, selected: BootCar? = CarCatalogue.matc
 }
 
 @Composable
+private fun CarResult(entry: BootCar, modifier: Modifier) {
+    val end = if (entry.sources.isEmpty()) 12.dp else 48.dp
+    Column(modifier.padding(start = 12.dp, end = end, top = 8.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.Center) {
+        val mark = when {
+            entry.yours.isNotEmpty() -> " · " + stringResource(R.string.boot_yours)
+            entry.id == "saved" && entry.boot.fallback.isNotEmpty() -> " · " + stringResource(R.string.boot_unverified)
+            else -> ""
+        }
+        Text(entry.displayName() + mark, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+        if (entry.estimated.isNotEmpty()) Text(stringResource(R.string.boot_estimated),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (entry.sources.isNotEmpty()) Text(
+            entry.sources.map { it.name.substringBefore(" – ") }.distinct().joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
 private fun CarSources(car: BootCar, onOpenSource: (String) -> Unit, numbered: Boolean = false) {
     car.sources.forEachIndexed { index, source ->
-        TextAction(text = if (numbered) "[${index + 1}] ${source.name}" else source.name, external = true,
+        TextAction(text = if (numbered) "[${index + 1}] ${source.name}" else source.name, external = true, inset = true,
             onClick = { onOpenSource(source.url) },
-            modifier = Modifier.fillMaxWidth().testTag("car_source:${car.id}:${source.url}"))
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("car_source:${car.id}:${source.url}"))
     }
 }
 
@@ -919,10 +1004,11 @@ private data class VerdictContent(
 )
 
 @Composable
-private fun AnimatedVerdict(content: VerdictContent) {
+private fun AnimatedVerdict(content: VerdictContent, modifier: Modifier = Modifier) {
     // An outgoing answer keeps its own mark and advice. Margin-only edits update in place.
     AnimatedContent(
         targetState = content,
+        modifier = modifier,
         contentKey = { it.title },
         transitionSpec = { fadeIn(tween(160, delayMillis = 90)) togetherWith fadeOut(tween(90)) },
         label = "verdict",

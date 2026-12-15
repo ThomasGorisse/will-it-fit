@@ -2,6 +2,7 @@ package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
@@ -46,12 +47,15 @@ fun TextAction(
     external: Boolean = false,
     overMedia: Boolean = false,
     shape: Shape = ButtonDefaults.textShape,
+    inset: Boolean = false,
 ) {
     val ink = if (overMedia) WifPalette.Dark.text else StudioTheme.colors.text
-    // No start padding: the words line up with the text column above them, as plain text did.
+    // Inset wrapping references so a tall pill cannot clip their first and last lines.
+    // Other actions stay flush with the text column above them.
     TextButton(
-        onClick = onClick, modifier = modifier, shape = shape, colors = ButtonDefaults.textButtonColors(contentColor = ink),
-        contentPadding = PaddingValues(start = 0.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+        onClick = onClick, modifier = modifier, colors = ButtonDefaults.textButtonColors(contentColor = ink),
+        shape = if (inset) RoundedCornerShape(12.dp) else shape,
+        contentPadding = PaddingValues(start = if (inset) 12.dp else 0.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
     ) {
         Text(text, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(StudioTokens.Space.Xs))

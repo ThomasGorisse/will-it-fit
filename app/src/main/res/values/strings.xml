@@ -259,6 +259,11 @@
     <!-- Car catalogue and boot sharing. -->
     <string name="boot_catalogue_search">Find your car</string>
     <string name="boot_catalogue_empty">No matching cars or presets</string>
+    <string name="boot_catalogue_without_year">Try without the year</string>
+    <string name="boot_catalogue_clear">Clear</string>
+    <string name="boot_catalogue_manual">Enter my measurements</string>
+    <string name="boot_catalogue_show_sources">Show sources for %1$s</string>
+    <string name="boot_catalogue_hide_sources">Hide sources for %1$s</string>
     <string name="boot_catalogue_close">Close</string>
     <string name="boot_source_ridc">Measured by the Research Institute for Disabled Consumers (RiDC) · interior height estimated. Check your own car.</string>
     <string name="boot_source_bed">Published Ford bed dimensions · opening estimated. Below bed rails, tailgate closed; check load restraint and weight limits.</string>

@@ -247,6 +247,11 @@
     <string name="boot_3d_help">Abertura por dentro das vedações; largura entre as caixas de roda; comprimento com os bancos levantados; altura útil até o tampão ou teto. Os bancos ficam levantados quando possível. Na diagonal, o ângulo na abertura permanece fixo. Verifique a soleira, a inclinação do teto e os desníveis dos bancos rebatidos.</string>
     <string name="boot_catalogue_search">Encontrar meu carro</string>
     <string name="boot_catalogue_empty">Nenhum carro ou modelo encontrado</string>
+    <string name="boot_catalogue_without_year">Tentar sem o ano</string>
+    <string name="boot_catalogue_clear">Limpar</string>
+    <string name="boot_catalogue_manual">Inserir minhas medidas</string>
+    <string name="boot_catalogue_show_sources">Mostrar fontes de %1$s</string>
+    <string name="boot_catalogue_hide_sources">Ocultar fontes de %1$s</string>
     <string name="boot_catalogue_close">Fechar</string>
     <string name="boot_source_ridc">Medidas da RiDC, instituto britânico de pesquisa para consumidores com deficiência · altura interna estimada. Confira seu carro.</string>
     <string name="boot_source_bed">Dimensões da caçamba publicadas pela Ford · abertura estimada. Abaixo das bordas, tampa fechada; confira a amarração e os limites de peso.</string>

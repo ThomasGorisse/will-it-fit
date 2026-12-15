@@ -247,6 +247,11 @@
     <string name="boot_3d_help">Ouverture à l’intérieur des joints ; largeur entre les passages de roues ; longueur avec les sièges relevés ; hauteur utile jusqu’à la tablette ou au toit. Les sièges restent relevés si possible. En diagonale, l’angle reste fixe dans l’ouverture. Vérifiez le seuil, la pente du toit et les dénivelés des sièges rabattus.</string>
     <string name="boot_catalogue_search">Trouver ma voiture</string>
     <string name="boot_catalogue_empty">Aucune voiture ni modèle correspondant</string>
+    <string name="boot_catalogue_without_year">Essayer sans l’année</string>
+    <string name="boot_catalogue_clear">Effacer</string>
+    <string name="boot_catalogue_manual">Saisir mes mesures</string>
+    <string name="boot_catalogue_show_sources">Afficher les sources pour %1$s</string>
+    <string name="boot_catalogue_hide_sources">Masquer les sources pour %1$s</string>
     <string name="boot_catalogue_close">Fermer</string>
     <string name="boot_source_ridc">Mesures de RiDC, institut britannique de recherche pour les consommateurs handicapés · hauteur intérieure estimée. Vérifiez votre voiture.</string>
     <string name="boot_source_bed">Dimensions de benne publiées par Ford · ouverture estimée. Sous les rebords, hayon fermé ; vérifiez l’arrimage et les limites de poids.</string>

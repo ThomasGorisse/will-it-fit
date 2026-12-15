@@ -92,6 +92,21 @@ object CarCatalogue {
         }
     }
 
+    /** A retry suggestion only. Leave model numbers and partial dates alone while typing. */
+    fun withoutYear(query: String): String? {
+        val year = QUERY_YEAR.findAll(query).lastOrNull { candidate ->
+            // Preserve a named model ("Peugeot 2008") even when the year comes first.
+            val prefix = normalize(query.take(candidate.range.last + 1))
+            val suffix = " " + candidate.value
+            cars.none { it.name.endsWith(suffix) && prefix.endsWith(normalize(it.name)) }
+        } ?: return null
+        val before = query.take(year.range.first).trimEnd()
+        val after = query.drop(year.range.last + 1).trimStart()
+        return if (before.endsWith('(') && after.startsWith(')')) {
+            (before.dropLast(1) + after.drop(1)).trim()
+        } else "$before $after".trim()
+    }
+
     /** All tokens must match. A year matches the generation's inclusive range. */
     fun search(query: String, presetNames: Map<String, String> = emptyMap(), saved: BootCar? = null): List<BootCar> {
         val tokens = normalize(query).split(' ').filter { it.isNotBlank() }.map { when (it) {
@@ -173,6 +188,7 @@ object CarCatalogue {
     private val NON_WORD = Regex("[^\\p{L}\\p{N}]+")
     private val VW = Regex("\\bvw\\b")
     private val YEAR = Regex("\\d{4}")
+    private val QUERY_YEAR = Regex("""(?<![\p{L}\p{N}])(?:19|20)[0-9]{2}(?![\p{L}\p{N}])""")
 
     private class SearchKey(val words: List<String>, val compact: String, val aliases: List<String>, val years: List<Int>)
 
