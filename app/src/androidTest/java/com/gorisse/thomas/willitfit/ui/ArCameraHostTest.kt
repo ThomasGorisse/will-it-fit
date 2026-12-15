@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.google.ar.core.exceptions.CameraNotAvailableException
+import com.google.ar.core.exceptions.FatalException
 import com.gorisse.thomas.willitfit.instrumentedTestRule
 import io.github.sceneview.ar.ARCoreAvailabilityOverlayTags
 import org.junit.Assert.assertEquals
@@ -18,7 +19,7 @@ class ArCameraHostTest {
     private val compose = createComposeRule()
     @get:Rule val rules = instrumentedTestRule(compose)
 
-    @Test fun failureDisposesTheSceneAndOnlyRetryStartsAnother() {
+    @Test fun busyResumeKeepsTheSceneAndFatalFailureRequiresRetry() {
         val visible = mutableStateOf(true)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         var starts = 0
@@ -35,6 +36,13 @@ class ArCameraHostTest {
         }
         compose.runOnIdle { fail(CameraNotAvailableException()) }
         val retry = compose.onNodeWithTag(ARCoreAvailabilityOverlayTags.ACTION)
+        retry.assertDoesNotExist()
+        compose.runOnIdle {
+            assertSame(previous, Thread.getDefaultUncaughtExceptionHandler())
+            assertEquals(1, starts)
+            assertEquals(0, closes)
+            fail(FatalException())
+        }
         retry.assertIsDisplayed()
         compose.runOnIdle {
             assertEquals(1, starts)

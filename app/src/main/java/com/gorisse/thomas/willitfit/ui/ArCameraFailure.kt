@@ -1,46 +1,73 @@
 package com.gorisse.thomas.willitfit.ui
 
 import com.google.ar.core.exceptions.CameraNotAvailableException
+import com.google.ar.core.exceptions.FatalException
 import java.lang.Thread.UncaughtExceptionHandler
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** One failure per session, even when both the native session and its camera worker report it. */
-internal class ArCameraFailure(private val report: (Exception) -> Unit) {
-    private val reported = AtomicBoolean()
+// On the Pixel 4a the ARCore worker can fail about five seconds after the session reports
+// camera loss, even if the user has already left AR. Keep only a deadline after disposal.
+private const val CAMERA_LOSS_WINDOW_MS = 15_000L
 
-    // Another handler may have kept ours as its delegate. Once detached it must only forward.
-    @Volatile private var attached = true
+internal class ArCameraInterceptor(private val elapsedMillis: () -> Long) {
+    // Hosts can overlap during navigation and leave in either order. The newest gets the camera.
+    private val hosts = linkedSetOf<Host>()
+    private var lostUntil = 0L
 
-    fun detach() {
-        attached = false
-    }
+    inner class Host(private val report: (Exception) -> Unit) {
+        private val reported = AtomicBoolean()
 
-    // SceneView catches exceptions from creation/configuration and native resume. Leave
-    // installation, permission prompts and other ARCore recovery cards to SceneView.
-    fun onSessionFailed(error: Exception) {
-        if (error is CameraNotAvailableException || error is SecurityException ||
-            error is IllegalArgumentException
-        ) {
+        fun attach() {
+            synchronized(hosts) { hosts.add(this) }
+        }
+
+        fun detach() {
+            synchronized(hosts) { hosts.remove(this) }
+        }
+
+        fun onSessionFailed(error: Exception) {
+            if (error !is CameraNotAvailableException && error !is FatalException &&
+                error !is SecurityException && error !is IllegalArgumentException
+            ) return
+
+            synchronized(hosts) {
+                if (this !in hosts) return
+                lostUntil = elapsedMillis() + CAMERA_LOSS_WINDOW_MS
+            }
+            // SceneView can resume the same session after a busy camera. Only a fatal
+            // native failure makes the session unusable and requires a fresh scene.
+            if (error is FatalException) reportOnce(error)
+        }
+
+        fun reportOnce(error: Exception) {
             if (reported.compareAndSet(false, true)) report(error)
         }
     }
 
-    // Play Services for AR runs its own IO coroutine. A handler on a Compose scope cannot
-    // see it. Only intercept the observed Camera2 lookup of a removed device, never main
-    // thread failures, arbitrary argument errors, or obfuscated class names as a signal.
+    // Play Services for AR runs its own IO coroutine. Match only the observed Camera2
+    // lookup of a removed device, without relying on obfuscated ARCore class names.
     fun workerHandler(previous: UncaughtExceptionHandler) = UncaughtExceptionHandler { thread, error ->
-        val lookup = error.cause
-        if (attached && thread.name.startsWith("DefaultDispatcher-worker-") &&
-            error is IllegalArgumentException && lookup is IllegalArgumentException &&
-            lookup.message?.contains("unknown device") == true &&
+        val handled = thread.name.startsWith("DefaultDispatcher-worker-") &&
+            error is IllegalArgumentException && error.isRemovedCameraLookup() && handleCameraLoss(error)
+        if (!handled) previous.uncaughtException(thread, error)
+    }
+
+    private fun IllegalArgumentException.isRemovedCameraLookup(): Boolean {
+        val lookup = cause as? IllegalArgumentException ?: return false
+        return lookup.message?.contains("unknown device") == true &&
             lookup.stackTrace.any {
                 it.className == "android.hardware.camera2.CameraManager" &&
                     it.methodName == "getCameraCharacteristics"
             }
-        ) {
-            onSessionFailed(error)
-        } else {
-            previous.uncaughtException(thread, error)
+    }
+
+    private fun handleCameraLoss(error: IllegalArgumentException): Boolean {
+        val host = synchronized(hosts) {
+            val current = hosts.lastOrNull() ?: return elapsedMillis() < lostUntil
+            lostUntil = elapsedMillis() + CAMERA_LOSS_WINDOW_MS
+            current
         }
+        host.reportOnce(error)
+        return true
     }
 }

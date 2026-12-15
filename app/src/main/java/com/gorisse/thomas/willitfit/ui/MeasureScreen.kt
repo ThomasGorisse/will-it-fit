@@ -110,8 +110,9 @@ fun MeasureScreen(
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
     val tape = remember { TapeSession() }
-    // SceneView closes the session and releases its anchors on disposal. A camera
-    // retry starts with a new tape, so never detach points from the closing session.
+    // A busy camera on resume leaves the session and its tape points alive. Hide the
+    // overlay until resume and let bind forget points only when the session changes.
+    // SceneView releases anchors on close, so never detach them from a closed session.
 
     var unavailable by remember { mutableStateOf<ARCoreAvailability?>(null) }
     var cameraDenied by remember { mutableStateOf(false) }
