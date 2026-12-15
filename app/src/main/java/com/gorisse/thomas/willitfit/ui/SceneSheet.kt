@@ -37,7 +37,7 @@ internal class SceneSheet {
 
     @Composable
     fun formModifier(
-        maxHeight: Dp = Dp.Infinity,
+        maxHeight: Dp = sceneSheetMaxHeight(),
         ime: WindowInsets = WindowInsets.ime,
         navigation: WindowInsets = WindowInsets.navigationBars,
         scroll: ScrollState = rememberScrollState(),
@@ -59,12 +59,12 @@ internal class SceneSheet {
     }
 }
 
-// Home and boot forms can grow by several rows at large font scales. Scroll that
-// content while keeping at least 38% of the window for the scene at rest.
+// Every bottom sheet scrolls long forms (large type, extra rows or a news offer)
+// while keeping at least 38% of the window for the scene at rest.
 internal const val SCENE_SHEET_MAX_FRACTION = 0.62f
 
 @Composable
-internal fun sceneSheetMaxHeight(): Dp = with(LocalDensity.current) {
+private fun sceneSheetMaxHeight(): Dp = with(LocalDensity.current) {
     LocalWindowInfo.current.containerSize.height.toDp() * SCENE_SHEET_MAX_FRACTION
 }
 

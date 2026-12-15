@@ -98,13 +98,13 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -429,7 +429,9 @@ internal fun DoorScreen(
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
             bottom = (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
         )
-        if (staircase) StairsScene(
+        // Keep the stage bounds in previews and layout tests without starting a Filament surface.
+        if (LocalInspectionMode.current) Spacer(sceneModifier)
+        else if (staircase) StairsScene(
             dims = dims, stairs = stairs, verdict = stairsVerdict, unit = unit,
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
@@ -574,15 +576,13 @@ internal fun DoorScreen(
         }
 
         StudioSheet(
-            // Never over the back and share buttons: with very large text the sheet stops below
-            // them and scrolls.
+            // Even when the IME lifts the capped sheet, keep the scene buttons clear.
             modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp)
                 .formWidth().fillMaxWidth(),
         ) {
             val sheetScroll = rememberScrollState()
             val form = sheet.formModifier(
                 scroll = sheetScroll,
-                maxHeight = if (carBoot) sceneSheetMaxHeight() else Dp.Infinity,
                 ime = if (dialogIme && !(windowFocused && fieldFocus)) WindowInsets(0, 0, 0, 0) else ime,
             )
             val verdictTarget = remember { BringIntoViewRequester() }
