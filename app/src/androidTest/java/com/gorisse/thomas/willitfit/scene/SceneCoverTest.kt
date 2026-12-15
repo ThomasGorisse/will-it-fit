@@ -6,12 +6,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 class SceneCoverTest {
-    @get:Rule val compose = createComposeRule()
+    private val compose = createComposeRule()
+    @get:Rule val rules = instrumentedTestRule(compose)
 
     @Test fun anEarlyEmptyFrameCannotRevealTheSurfaceWhileTheModelLoads() {
         val geometry = mutableStateOf<FurnitureGeometry?>(null)

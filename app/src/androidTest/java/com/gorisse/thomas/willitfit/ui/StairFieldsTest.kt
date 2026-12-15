@@ -10,11 +10,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.*
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import org.junit.Rule
 import org.junit.Test
 
 class StairFieldsTest {
-    @get:Rule val compose = createComposeRule()
+    private val compose = createComposeRule()
+    @get:Rule val rules = instrumentedTestRule(compose)
 
     @Test fun changingUnitAndRecreatingTheStairScreenKeepsBothLimitsValid() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

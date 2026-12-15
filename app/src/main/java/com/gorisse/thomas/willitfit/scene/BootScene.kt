@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -228,8 +229,8 @@ fun BootScene(
                     }
                 }
             }
-            // Direct Filament material writes do not wake a settled SceneView.
-            SideEffect { invalidator.requestRender() }
+            // Direct material writes need a frame, but unrelated recompositions must let the scene settle.
+            LaunchedEffect(fabricColor) { invalidator.requestRender() }
         }
     }
 }

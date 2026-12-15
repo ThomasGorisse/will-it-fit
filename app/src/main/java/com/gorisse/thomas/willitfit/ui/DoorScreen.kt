@@ -98,6 +98,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -428,7 +429,9 @@ internal fun DoorScreen(
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
             bottom = (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
         )
-        if (staircase) StairsScene(
+        // Keep the stage bounds in previews and layout tests without starting a Filament surface.
+        if (LocalInspectionMode.current) Spacer(sceneModifier)
+        else if (staircase) StairsScene(
             dims = dims, stairs = stairs, verdict = stairsVerdict, unit = unit,
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,

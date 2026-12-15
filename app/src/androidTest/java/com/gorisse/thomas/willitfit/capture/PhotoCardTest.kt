@@ -14,9 +14,11 @@ import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.formatDimensions
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -29,6 +31,7 @@ import java.util.Locale
  */
 @RunWith(AndroidJUnit4::class)
 class PhotoCardTest {
+    @get:Rule val rules = instrumentedTestRule()
     private val app: Context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test

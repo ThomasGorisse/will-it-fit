@@ -18,19 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -41,13 +36,15 @@ import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Preset
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
 class SceneSheetLayoutTest {
-    @get:Rule val compose = createComposeRule()
+    private val compose = createComposeRule()
+    @get:Rule val rules = instrumentedTestRule(compose)
 
     @Test fun everyPassageReservesTheSceneAndScrollsToTheLastActionAtLargeType() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -61,19 +58,17 @@ class SceneSheetLayoutTest {
         }
         val scale = mutableFloatStateOf(1.3f)
         var windowHeight = 0
-        // Check the actual scroll viewport without waiting for Filament to load a model.
-        compose.mainClock.autoAdvance = false
+        // Both overrides end with this composition. No system font change or activity recreation.
         compose.setContent {
             windowHeight = LocalWindowInfo.current.containerSize.height
             val density = Density(LocalDensity.current.density, fontScale = scale.floatValue)
-            CompositionLocalProvider(LocalDensity provides density) {
+            CompositionLocalProvider(LocalDensity provides density, LocalInspectionMode provides true) {
                 WillItFitTheme {
                     DoorScreen(Preset.SOFA_3.dimensions, prefs.door, prefs.unit, prefs,
                         onDoor = {}, onBack = {}, arAvailable = true)
                 }
             }
         }
-        val verticalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
         for ((tab, action) in listOf(
             R.string.space_lift to R.string.lift_measure,
             R.string.space_door to R.string.door_measure,
@@ -81,19 +76,16 @@ class SceneSheetLayoutTest {
             R.string.space_stairs to R.string.stairs_measure,
             R.string.space_boot to R.string.boot_measure,
         )) {
-            compose.onNodeWithText(context.getString(tab)).performSemanticsAction(SemanticsActions.OnClick)
-            val label = context.getString(action)
-            val sheet = compose.onNode(verticalScroll and hasAnyDescendant(hasText(label)))
-            val last = compose.onNodeWithText(label)
+            val passage = context.getString(tab)
+            compose.onNodeWithText(passage).performSemanticsAction(SemanticsActions.OnClick)
+            val last = compose.onNodeWithText(context.getString(action))
             for (fontScale in listOf(1.3f, 2f)) {
                 compose.runOnIdle { scale.floatValue = fontScale }
-                compose.mainClock.advanceTimeByFrame()
-                val height = sheet.fetchSemanticsNode().size.height
-                assertTrue("${context.getString(tab)} at $fontScale covers $height of $windowHeight",
+                val case = "$passage at font scale $fontScale"
+                val height = last.sheetViewport().fetchSemanticsNode("Missing sheet for $case").size.height
+                assertTrue("$case covers $height of $windowHeight",
                     height > 0 && height <= windowHeight * SCENE_SHEET_MAX_FRACTION + 1)
-                last.performScrollTo()
-                compose.mainClock.advanceTimeByFrame()
-                last.assertIsDisplayed()
+                compose.scrollSheetTo(last, "the last action for $case")
             }
         }
     }
@@ -148,13 +140,15 @@ class SceneSheetLayoutTest {
                 }
             }
         }
-        compose.waitForIdle()
+        compose.waitUntil("the stage and sheet to be measured", 5_000) {
+            compose.runOnUiThread { stageHeight > 0 && sheet.restingHeight > 0 }
+        }
         val initialHeight = stageHeight
         val initialTop = stageTop
         for (height in listOf(0, 40, 120, 40, 0)) {
             val inset = with(compose.density) { height.dp.roundToPx() }
             compose.runOnIdle { keyboard.intValue = inset }
-            compose.onNodeWithTag("last").performScrollTo()
+            compose.scrollSheetTo(compose.onNodeWithTag("last"), "the last row with a $height dp IME")
             compose.runOnIdle {
                 assertEquals(cap, sheet.restingHeight)
                 assertEquals(initialHeight, stageHeight)
