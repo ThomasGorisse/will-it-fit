@@ -175,10 +175,17 @@ val SidePaneShape = RoundedCornerShape(topStart = StudioTokens.Radius.Lg, bottom
  * hairline and the floating elevation, so it stands off a beige or a dark wall alike.
  */
 @Composable
-fun SceneIconButton(onClick: () -> Unit, icon: ImageVector, label: String, modifier: Modifier = Modifier) {
+fun SceneIconButton(
+    onClick: () -> Unit,
+    icon: ImageVector,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     val c = StudioTheme.colors
     Surface(
         onClick = onClick,
+        enabled = enabled,
         shape = androidx.compose.foundation.shape.CircleShape,
         color = c.surface,
         contentColor = c.text,

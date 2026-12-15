@@ -10,10 +10,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
+import com.google.android.filament.Engine
+import com.google.android.filament.Fence
 import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.BootVerdict
 import com.gorisse.thomas.willitfit.fit.Carry
@@ -34,6 +37,40 @@ import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
+import kotlinx.coroutines.CompletableDeferred
+
+// SceneView runs onFrame after endFrame, but Filament's driver can still be processing
+// the swap. Queue a fence behind it and poll without blocking the input thread.
+private suspend fun Engine.awaitBootFrame() {
+    val fence = createFence()
+    try {
+        flush()
+        while (fence.wait(Fence.Mode.DONT_FLUSH, 0L) == Fence.FenceStatus.TIMEOUT_EXPIRED) {
+            withFrameNanos { }
+        }
+    } finally {
+        destroyFence(fence)
+    }
+}
+
+@Composable
+internal fun rememberBootFrameListener(
+    hasVerdict: Boolean,
+    awaitRender: suspend () -> Unit,
+    onVerdictFrame: (Boolean) -> Unit,
+): () -> Unit {
+    if (hasVerdict) return { onVerdictFrame(true) }
+
+    // One submission per neutral interval. Correcting a draft or leaving the scene
+    // cancels this wait, so its completion cannot clear a later verdict.
+    val submitted = remember { CompletableDeferred<Unit>() }
+    LaunchedEffect(submitted) {
+        submitted.await()
+        awaitRender()
+        onVerdictFrame(false)
+    }
+    return { if (!submitted.isCompleted) submitted.complete(Unit) }
+}
 
 /** Rear opening faces the viewer; the seats close the far end. */
 @Composable
@@ -45,6 +82,7 @@ fun BootScene(
     palette: RoomPalette,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    onVerdictFrame: (Boolean) -> Unit = {},
 ) {
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
@@ -108,12 +146,17 @@ fun BootScene(
     val sun = rememberCheckSceneSun(engine, environment, palette)
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
+    val frameListener = rememberBootFrameListener(verdict != null, engine::awaitBootFrame, onVerdictFrame)
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
             environmentLoader = environmentLoader, environment = environment,
-            onFrame = onFrame,
+            onFrame = { time ->
+                onFrame(time)
+                // A loading frame without furniture has no verdict pose or tint to retain.
+                if (geometry != null) frameListener()
+            },
             renderInvalidator = invalidator,
             engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
             autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
@@ -230,7 +273,7 @@ fun BootScene(
                 }
             }
             // Direct material writes need a frame, but unrelated recompositions must let the scene settle.
-            LaunchedEffect(fabricColor) { invalidator.requestRender() }
+            LaunchedEffect(fabricColor, verdict == null) { invalidator.requestRender() }
         }
     }
 }

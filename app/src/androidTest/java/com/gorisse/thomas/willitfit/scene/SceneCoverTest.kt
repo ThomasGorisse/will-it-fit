@@ -6,7 +6,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
+import com.gorisse.thomas.willitfit.fit.BootPreset
+import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.Preset
+import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.instrumentedTestRule
+import com.gorisse.thomas.willitfit.ui.fieldLength
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -14,6 +20,54 @@ import org.junit.Test
 class SceneCoverTest {
     private val compose = createComposeRule()
     @get:Rule val rules = instrumentedTestRule(compose)
+
+    @Test fun bootVerdictWaitsForTheNeutralFrameWhenWidthIsClearedOrZeroed() {
+        val result = checkCarBoot(Preset.SOFA_3.dimensions, BootPreset.PEUGEOT_3008.boot)
+        val width = mutableStateOf("105")
+        val fences = mutableListOf<CompletableDeferred<Unit>>()
+        var showingVerdict = false
+        lateinit var frame: () -> Unit
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val valid = fieldLength(width.value, LengthUnit.CM, null) != null
+            val listener = rememberBootFrameListener(
+                hasVerdict = result.forScene(valid) != null,
+                awaitRender = { CompletableDeferred<Unit>().also { fences.add(it) }.await() },
+                onVerdictFrame = { showingVerdict = it },
+            )
+            SideEffect { frame = listener }
+        }
+        fun step(action: () -> Unit) {
+            compose.runOnIdle(action)
+            compose.mainClock.advanceTimeByFrame()
+        }
+        for (invalid in listOf("", "0")) {
+            step { frame(); width.value = invalid }
+            step {
+                // Recomposition alone cannot retire the old frame.
+                assertEquals(true, showingVerdict)
+                assertEquals(0, fences.size)
+                frame()
+                frame()
+            }
+            step {
+                assertEquals(true, showingVerdict)
+                fences.single().complete(Unit)
+                width.value = "0"
+            }
+            step {
+                assertEquals(false, showingVerdict)
+                width.value = "105"
+                fences.clear()
+            }
+        }
+        // A correction overtakes the swap. Its completion cannot clear the new verdict.
+        step { frame(); width.value = "" }
+        step { frame() }
+        step { width.value = "105" }
+        step { frame(); fences.single().complete(Unit) }
+        compose.runOnIdle { assertEquals(true, showingVerdict) }
+    }
 
     @Test fun anEarlyEmptyFrameCannotRevealTheSurfaceWhileTheModelLoads() {
         val geometry = mutableStateOf<FurnitureGeometry?>(null)
