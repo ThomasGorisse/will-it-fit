@@ -253,6 +253,12 @@
     <string name="boot_source_van">Dimensions publiées par Renault · hauteur d’ouverture estimée. Vérifiez votre fourgon.</string>
     <string name="boot_share_chooser">Partager la vérification du coffre</string>
     <string name="boot_share_custom">Votre coffre</string>
+    <string name="boot_share_custom_inline">votre coffre</string>
+    <string name="boot_share_measurements">Les mesures de votre coffre</string>
+    <string name="boot_just">Rentre de justesse</string>
+    <string name="boot_just_seats_down">Rentre de justesse, sièges rabattus</string>
+    <string name="boot_just_diagonal">Rentre de justesse en diagonale</string>
+    <string name="boot_just_seats_down_diagonal">Rentre de justesse en diagonale, sièges rabattus</string>
     <string name="boot_share_fits">Rentre dans %1$s</string>
     <string name="boot_share_misses">Ne rentre pas dans %1$s</string>
     <string name="boot_share_diagonal">Rentre en diagonale dans %1$s</string>

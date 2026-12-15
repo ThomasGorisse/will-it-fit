@@ -265,6 +265,12 @@
     <string name="boot_source_van">Published Renault dimensions · opening height estimated. Check your own van.</string>
     <string name="boot_share_chooser">Share the car boot check</string>
     <string name="boot_share_custom">Your car boot</string>
+    <string name="boot_share_custom_inline">your car boot</string>
+    <string name="boot_share_measurements">Your car boot measurements</string>
+    <string name="boot_just">Fits, just</string>
+    <string name="boot_just_seats_down">Fits, just — seats down</string>
+    <string name="boot_just_diagonal">Fits, just — diagonally</string>
+    <string name="boot_just_seats_down_diagonal">Fits, just — diagonally with seats down</string>
     <string name="boot_share_fits">Fits in %1$s</string>
     <string name="boot_share_misses">Does not fit in %1$s</string>
     <string name="boot_share_diagonal">Fits diagonally in %1$s</string>

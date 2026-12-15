@@ -253,6 +253,12 @@
     <string name="boot_source_van">Dimensioni pubblicate da Renault · altezza dell’apertura stimata. Controlla il tuo furgone.</string>
     <string name="boot_share_chooser">Condividi la verifica del bagagliaio</string>
     <string name="boot_share_custom">Il tuo bagagliaio</string>
+    <string name="boot_share_custom_inline">questo bagagliaio</string>
+    <string name="boot_share_measurements">Le misure del tuo bagagliaio</string>
+    <string name="boot_just">Entra appena</string>
+    <string name="boot_just_seats_down">Entra appena con i sedili abbattuti</string>
+    <string name="boot_just_diagonal">Entra appena in diagonale</string>
+    <string name="boot_just_seats_down_diagonal">Entra appena in diagonale con i sedili abbattuti</string>
     <string name="boot_share_fits">Entra in %1$s</string>
     <string name="boot_share_misses">Non entra in %1$s</string>
     <string name="boot_share_diagonal">Entra in diagonale in %1$s</string>

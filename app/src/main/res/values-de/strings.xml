@@ -253,6 +253,12 @@
     <string name="boot_source_van">Von Renault veröffentlichte Maße · Öffnungshöhe geschätzt. Prüfen Sie Ihren Transporter.</string>
     <string name="boot_share_chooser">Kofferraumprüfung teilen</string>
     <string name="boot_share_custom">Ihr Kofferraum</string>
+    <string name="boot_share_custom_inline">Ihren Kofferraum</string>
+    <string name="boot_share_measurements">Ihre Kofferraummaße</string>
+    <string name="boot_just">Passt gerade so</string>
+    <string name="boot_just_seats_down">Passt gerade so mit umgeklappten Rücksitzen</string>
+    <string name="boot_just_diagonal">Passt diagonal gerade so</string>
+    <string name="boot_just_seats_down_diagonal">Passt diagonal gerade so mit umgeklappten Rücksitzen</string>
     <string name="boot_share_fits">Passt in %1$s</string>
     <string name="boot_share_misses">Passt nicht in %1$s</string>
     <string name="boot_share_diagonal">Passt diagonal in %1$s</string>

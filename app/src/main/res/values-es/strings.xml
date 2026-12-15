@@ -253,6 +253,12 @@
     <string name="boot_source_van">Medidas publicadas por Renault · altura de abertura estimada. Compruebe su furgón.</string>
     <string name="boot_share_chooser">Compartir la comprobación del maletero</string>
     <string name="boot_share_custom">Su maletero</string>
+    <string name="boot_share_custom_inline">su maletero</string>
+    <string name="boot_share_measurements">Las medidas de su maletero</string>
+    <string name="boot_just">Cabe justo</string>
+    <string name="boot_just_seats_down">Cabe justo con los asientos abatidos</string>
+    <string name="boot_just_diagonal">Cabe justo en diagonal</string>
+    <string name="boot_just_seats_down_diagonal">Cabe justo en diagonal con los asientos abatidos</string>
     <string name="boot_share_fits">Cabe en %1$s</string>
     <string name="boot_share_misses">No cabe en %1$s</string>
     <string name="boot_share_diagonal">Cabe en diagonal en %1$s</string>

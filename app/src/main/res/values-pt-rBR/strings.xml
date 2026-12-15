@@ -253,6 +253,12 @@
     <string name="boot_source_van">Dimensões publicadas pela Renault · altura da abertura estimada. Confira seu furgão.</string>
     <string name="boot_share_chooser">Compartilhar a verificação do porta-malas</string>
     <string name="boot_share_custom">Seu porta-malas</string>
+    <string name="boot_share_custom_inline">seu porta-malas</string>
+    <string name="boot_share_measurements">As medidas do seu porta-malas</string>
+    <string name="boot_just">Cabe por pouco</string>
+    <string name="boot_just_seats_down">Cabe por pouco com os bancos rebatidos</string>
+    <string name="boot_just_diagonal">Cabe por pouco na diagonal</string>
+    <string name="boot_just_seats_down_diagonal">Cabe por pouco na diagonal com os bancos rebatidos</string>
     <string name="boot_share_fits">Cabe em %1$s</string>
     <string name="boot_share_misses">Não cabe em %1$s</string>
     <string name="boot_share_diagonal">Cabe na diagonal em %1$s</string>

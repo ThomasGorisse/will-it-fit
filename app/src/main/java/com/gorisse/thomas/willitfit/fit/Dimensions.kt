@@ -92,6 +92,10 @@ fun formatFieldNumber(cm: Float, unit: LengthUnit): String = when (unit) {
     }
 }
 
+/** Catalogue dimensions are checked in centimetres, down to thousandths on the F-150. */
+fun formatBootNumber(cm: Float, unit: LengthUnit): String =
+    if (unit == LengthUnit.CM) cm.toString().removeSuffix(".0") else formatFieldNumber(cm, unit)
+
 /**
  * A length a field can take: [parseLength], within [Dimensions.MIN_CM]..[Dimensions.MAX_CM].
  * "0.1" or "5000" parse, but no object or door has that size: the field shows them as errors.

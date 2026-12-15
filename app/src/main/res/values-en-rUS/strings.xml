@@ -41,6 +41,8 @@
     <string name="photo_lift">Elevator %1$s · cabin %2$s</string>
     <string name="boot_share_chooser">Share the car trunk check</string>
     <string name="boot_share_custom">Your car trunk</string>
+    <string name="boot_share_custom_inline">your car trunk</string>
+    <string name="boot_share_measurements">Your car trunk measurements</string>
     <string name="lift_over_door_width">%1$s too wide for the elevator door</string>
     <string name="lift_over_door_height">%1$s too tall for the elevator door</string>
     <string name="lift_over_entry">%1$s short of room to enter the elevator</string>

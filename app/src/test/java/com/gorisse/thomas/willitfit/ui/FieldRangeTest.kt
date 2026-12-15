@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.ui
 
+import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Stairs
 import org.junit.Assert.assertEquals
@@ -11,10 +12,56 @@ import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.withTape
+import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.checkDoor
+import com.gorisse.thomas.willitfit.resources.readStrings
+import com.gorisse.thomas.willitfit.resources.resourceRoot
 import org.junit.Test
 
 class FieldRangeTest {
+    @Test fun columnsFollowAvailableWidthAndFontScale() {
+        // Pixel 4a with the sheet gutters removed.
+        assertEquals(3, fieldColumns(361f, 1f))
+        assertEquals(2, fieldColumns(361f, 1.3f))
+        assertEquals(1, fieldColumns(361f, 2f))
+        assertEquals(2, fieldColumns(288f, 1f))
+        assertEquals(3, fieldColumns(520f, 1.3f))
+    }
+
+    @Test fun longestFrenchAndGermanBootLabelsNeedTwoColumnsAtNormalScale() {
+        // java.awt is not on the Android unit-test classpath: estimate an average sans-serif
+        // glyph at 0.55 em, at the same floor as the Compose label (1 sp = 1 dp at scale 1).
+        fun width(label: String) = label.length * MIN_FIELD_LABEL_SP * 0.55f
+        for (locale in listOf("fr", "de")) {
+            val strings = readStrings(resourceRoot().resolve("values-$locale"))
+            val names = listOf("boot_length", "boot_width", "boot_height").map(strings::getValue)
+            val labels = names.flatMap { name ->
+                listOf(
+                    "$name [2] · ${strings.getValue("boot_estimated")}",
+                    "$name · ${strings.getValue("boot_unverified")}",
+                    "$name · ${strings.getValue("boot_yours")}",
+                )
+            }
+            val widest = labels.maxBy(::width)
+            assertEquals(widest, 2, fieldColumns(361f, 1f, width(widest)))
+            assertEquals(locale, 3, fieldColumns(361f, 1f, names.maxOf(::width)))
+        }
+    }
+
+    @Test fun catalogueFieldsShowTheFiguresUsedToCheckTheBoot() {
+        fun display(cm: Float) = fieldDisplay(cm, LengthUnit.CM, 0, preserveCm = true)
+        val boot = BootPreset.PEUGEOT_3008.boot
+        assertEquals("82.8", display(boot.openingHeightCm))
+        assertEquals("92.5", display(boot.lengthCm))
+        assertEquals("105", display(boot.widthCm))
+        assertEquals("128.524", display(BootPreset.F150.boot.widthCm))
+        // A 92.6 cm square needs the seats down. Rounding the floor to 93 would say otherwise.
+        val item = Dimensions(92.6f, 92.6f, 60f)
+        assertTrue(checkCarBoot(item, boot).rearSeatsDown)
+        assertFalse(checkCarBoot(item, boot.copy(lengthCm = 93f)).rearSeatsDown)
+        assertEquals(boot.lengthCm, fieldLength(display(boot.lengthCm), LengthUnit.CM, null))
+    }
+
     @Test fun aStepOutsideItsRangeIsNotHandedOn() {
         assertNull(fieldLength("9", LengthUnit.CM, Stairs.RISE_CM))
         assertNull(fieldLength("31", LengthUnit.CM, Stairs.RISE_CM))
