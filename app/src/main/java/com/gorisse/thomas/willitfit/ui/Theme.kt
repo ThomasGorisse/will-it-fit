@@ -27,6 +27,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.Placeholder
@@ -44,11 +45,12 @@ fun TextAction(
     modifier: Modifier = Modifier,
     external: Boolean = false,
     overMedia: Boolean = false,
+    shape: Shape = ButtonDefaults.textShape,
 ) {
     val ink = if (overMedia) WifPalette.Dark.text else StudioTheme.colors.text
     // No start padding: the words line up with the text column above them, as plain text did.
     TextButton(
-        onClick = onClick, modifier = modifier, colors = ButtonDefaults.textButtonColors(contentColor = ink),
+        onClick = onClick, modifier = modifier, shape = shape, colors = ButtonDefaults.textButtonColors(contentColor = ink),
         contentPadding = PaddingValues(start = 0.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
     ) {
         Text(text, modifier = Modifier.weight(1f, fill = false))

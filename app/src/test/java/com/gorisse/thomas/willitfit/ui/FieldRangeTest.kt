@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.ui
 
+import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Stairs
 import org.junit.Assert.assertEquals
@@ -11,10 +12,34 @@ import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.withTape
+import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.checkDoor
 import org.junit.Test
 
 class FieldRangeTest {
+    @Test fun columnsFollowAvailableWidthAndFontScale() {
+        // Pixel 4a with the sheet gutters removed.
+        assertEquals(3, fieldColumns(361f, 1f))
+        assertEquals(2, fieldColumns(361f, 1.3f))
+        assertEquals(1, fieldColumns(361f, 2f))
+        assertEquals(2, fieldColumns(288f, 1f))
+        assertEquals(3, fieldColumns(520f, 1.3f))
+    }
+
+    @Test fun catalogueFieldsShowTheFiguresUsedToCheckTheBoot() {
+        fun display(cm: Float) = fieldDisplay(cm, LengthUnit.CM, 0, preserveCm = true)
+        val boot = BootPreset.PEUGEOT_3008.boot
+        assertEquals("82.8", display(boot.openingHeightCm))
+        assertEquals("92.5", display(boot.lengthCm))
+        assertEquals("105", display(boot.widthCm))
+        assertEquals("128.524", display(BootPreset.F150.boot.widthCm))
+        // A 92.6 cm square needs the seats down. Rounding the floor to 93 would say otherwise.
+        val item = Dimensions(92.6f, 92.6f, 60f)
+        assertTrue(checkCarBoot(item, boot).rearSeatsDown)
+        assertFalse(checkCarBoot(item, boot.copy(lengthCm = 93f)).rearSeatsDown)
+        assertEquals(boot.lengthCm, fieldLength(display(boot.lengthCm), LengthUnit.CM, null))
+    }
+
     @Test fun aStepOutsideItsRangeIsNotHandedOn() {
         assertNull(fieldLength("9", LengthUnit.CM, Stairs.RISE_CM))
         assertNull(fieldLength("31", LengthUnit.CM, Stairs.RISE_CM))

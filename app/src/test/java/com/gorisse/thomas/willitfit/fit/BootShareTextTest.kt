@@ -19,6 +19,8 @@ class BootShareTextTest {
             strings.getValue("boot_share_diagonal"), strings.getValue("boot_share_seats_down"),
             strings.getValue("boot_share_seats_down_diagonal"), strings.getValue("boot_share_spare"),
             strings.getValue("boot_share_over"), strings.getValue("boot_share_signature"),
+            strings.getValue("boot_just"), strings.getValue("boot_just_seats_down"),
+            strings.getValue("boot_just_diagonal"), strings.getValue("boot_just_seats_down_diagonal"),
         )
     }
     private fun text(verdict: BootVerdict, unit: LengthUnit = LengthUnit.CM) =
@@ -45,23 +47,45 @@ class BootShareTextTest {
         assertEquals("Fits in Peugeot 308 SW with rear seats down", text(straight.copy(rearSeatsDown = true)).title)
         assertEquals("Fits diagonally in Peugeot 308 SW with rear seats down", text(straight.copy(angleDeg = 25f, rearSeatsDown = true)).title)
     }
+    @Test fun tightHeadlineKeepsTheClearanceAndBothLoadingConditions() {
+        val tight = straight.copy(marginCm = 1f)
+        assertEquals("Fits, just · 1 cm", text(tight).title)
+        assertEquals("Fits, just — diagonally · 1 cm", text(tight.copy(angleDeg = 25f)).title)
+        val folded = tight.copy(rearSeatsDown = true)
+        assertEquals("Fits, just — seats down · 1 cm · Peugeot 308 SW · Checked with Will It Fit", text(folded).caption)
+        assertEquals("Fits, just — diagonally with seats down · 1 cm", text(folded.copy(angleDeg = 25f)).title)
+        assertEquals("Fits, just — seats down · 0.4 in", text(folded, LengthUnit.INCH).title)
+        assertEquals("Fits, just — seats down · 1.8 cm", text(folded.copy(marginCm = 1.8f)).title)
+        assertEquals("Fits, just — seats down · < 2 cm", text(folded.copy(marginCm = 1.99f)).title)
+        assertEquals("Fits in Peugeot 308 SW with rear seats down", text(folded.copy(marginCm = 2f)).title)
+    }
+
+    @Test fun frenchCustomShareUsesSentenceCaseAndNoPickerInstructions() {
+        val strings = readStrings(File(resourceRoot(), "values-fr"))
+        val result = bootShareText(strings.getValue("boot_share_custom_inline"), straight,
+            LengthUnit.CM, labels("values-fr"), Locale.FRENCH)
+        assertEquals("Rentre dans votre coffre", result.title)
+        assertEquals("Les mesures de votre coffre", strings.getValue("boot_share_measurements"))
+    }
+
     @Test fun zeroClearanceAndInchesUseTheExistingMarginPrecision() {
-        assertEquals("0 cm to spare", text(straight.copy(marginCm = 0f)).clearance)
-        assertEquals("2 in to spare", text(straight.copy(marginCm = 5.08f), LengthUnit.INCH).clearance)
-        assertEquals("0.4 cm too big", text(straight.copy(fits = false, marginCm = -0.4f)).clearance)
+        assertEquals("Fits, just · 0 cm", text(straight.copy(marginCm = 0f)).title)
+        assertEquals("2 in to spare", text(straight.copy(marginCm = 5.08f), LengthUnit.INCH).subtitle)
+        assertEquals("0.4 cm too big", text(straight.copy(fits = false, marginCm = -0.4f)).subtitle)
     }
     @Test fun localizedDecimalAndNonEnglishTemplatesAreUsed() {
         val result = bootShareText(car, straight.copy(marginCm = 0.4f), LengthUnit.CM, labels("values-fr"), Locale.FRENCH)
-        assertEquals("Rentre dans Peugeot 308 SW · 0,4 cm de marge · Vérifié avec Will It Fit", result.caption)
+        assertEquals("Rentre de justesse · 0,4 cm · Peugeot 308 SW · Vérifié avec Will It Fit", result.caption)
     }
     @Test fun everyShippedLocaleFormatsEveryOutcomeWithoutUnresolvedArguments() {
         val locales = mapOf("values" to "en", "values-de" to "de", "values-es" to "es", "values-fr" to "fr", "values-it" to "it", "values-pt-rBR" to "pt-BR")
         val outcomes = listOf(straight, straight.copy(fits = false, marginCm = -7f), straight.copy(angleDeg = 25f),
             straight.copy(rearSeatsDown = true), straight.copy(rearSeatsDown = true, angleDeg = 25f))
+        val tight = outcomes.filter { it.fits }.map { it.copy(marginCm = 1f) }
         locales.forEach { (folder, tag) ->
-            outcomes.forEach { verdict ->
+            (outcomes + tight).forEach { verdict ->
                 val result = bootShareText(car, verdict, LengthUnit.CM, labels(folder), Locale.forLanguageTag(tag))
-                assertTrue(result.title.contains(car))
+                assertTrue(result.caption.contains(car))
                 assertFalse(result.caption.contains("%1\$s"))
                 if (folder != "values") assertFalse(result.caption.contains("Checked with"))
             }

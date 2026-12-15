@@ -15,6 +15,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import android.os.Build
 import android.Manifest
 import android.app.Activity
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -80,6 +82,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -145,6 +149,7 @@ import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Shape
 import com.gorisse.thomas.willitfit.fit.checkDoor
+import com.gorisse.thomas.willitfit.fit.formatBootNumber
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
@@ -283,6 +288,27 @@ internal fun DoorScreen(
         }
     }
     val checkEntry = elevator && !liftVerdict.fits && liftVerdict.limit == LiftLimit.ENTRY
+    val cardText = bootShareText(
+        selectedCar?.displayName() ?: stringResource(
+            if (bootVerdict.isTight) R.string.boot_share_custom else R.string.boot_share_custom_inline,
+        ),
+        bootVerdict, unit,
+        BootShareLabels(
+            fits = stringResource(R.string.boot_share_fits),
+            misses = stringResource(R.string.boot_share_misses),
+            diagonal = stringResource(R.string.boot_share_diagonal),
+            seatsDown = stringResource(R.string.boot_share_seats_down),
+            seatsDownDiagonal = stringResource(R.string.boot_share_seats_down_diagonal),
+            spare = stringResource(R.string.boot_share_spare),
+            over = stringResource(R.string.boot_share_over),
+            signature = stringResource(R.string.boot_share_signature),
+            just = stringResource(R.string.boot_just),
+            justSeatsDown = stringResource(R.string.boot_just_seats_down),
+            justDiagonal = stringResource(R.string.boot_just_diagonal),
+            justSeatsDownDiagonal = stringResource(R.string.boot_just_seats_down_diagonal),
+        ),
+        context.resources.configuration.locales[0],
+    )
     val answerId = when {
         missingField != null -> missingField.label()
         checkEntry -> R.string.lift_check_entry
@@ -297,6 +323,7 @@ internal fun DoorScreen(
     val answer = when {
         carBoot && missingField != null -> stringResource(R.string.boot_to_check, stringResource(answerId))
         missingField != null -> stringResource(answerId) + " ?"
+        carBoot && bootVerdict.isTight -> cardText.title
         else -> stringResource(answerId)
     }
     val marginCore = if (staircase) {
@@ -311,9 +338,12 @@ internal fun DoorScreen(
             R.string.hall_margin_spare, formatMargin(verdict.marginCm, unit), stringResource(hallVerdict.limit.label()),
         ) else stringResource(hallVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
     } else if (carBoot) {
-        if (verdict.fits) stringResource(
-            R.string.boot_margin_spare, formatMargin(verdict.marginCm, unit), stringResource(bootVerdict.limit.label()),
-        ) else stringResource(bootVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
+        val limit = stringResource(bootVerdict.limit.label())
+        when {
+            bootVerdict.isTight -> limit // The headline already gives the clearance.
+            verdict.fits -> stringResource(R.string.boot_margin_spare, formatMargin(verdict.marginCm, unit), limit)
+            else -> stringResource(bootVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
+        }
     } else stringResource(
         if (verdict.fits) R.string.door_margin_spare else verdict.limit.overLabel(),
         formatMargin(verdict.marginCm, unit),
@@ -344,9 +374,9 @@ internal fun DoorScreen(
         "${formatNumber(hall.ceilingCm, unit)} ${unit.symbol}",
     ) else if (carBoot) stringResource(
         R.string.photo_boot,
-        // One unit for the line, at its end: the photo's caption has room for one line only.
-        "${formatNumber(boot.openingWidthCm, unit)} × ${formatNumber(boot.openingHeightCm, unit)}",
-        "${formatNumber(shownBoot.lengthCm, unit)} × ${formatNumber(shownBoot.widthCm, unit)} × ${formatNumber(shownBoot.heightCm, unit)} ${unit.symbol}",
+        // Show the same figures as the fields, including the recommended floor length.
+        "${formatBootNumber(boot.openingWidthCm, unit)} × ${formatBootNumber(boot.openingHeightCm, unit)}",
+        "${formatBootNumber(shownBoot.lengthCm, unit)} × ${formatBootNumber(shownBoot.widthCm, unit)} × ${formatBootNumber(shownBoot.heightCm, unit)} ${unit.symbol}",
     ) else stringResource(
         R.string.photo_door, "${formatNumber(door.widthCm, unit)} × ${formatNumber(door.heightCm, unit)} ${unit.symbol}",
     )
@@ -373,16 +403,7 @@ internal fun DoorScreen(
     val bootProvenance = selectedCar?.takeIf { it.preset == null || it.yours.isNotEmpty() }?.let { car ->
         car.shareProvenance(stringResource(R.string.boot_estimated), stringResource(R.string.boot_yours))
     }
-        ?: stringResource(selectedBootPreset.provenanceLabel())
-    val cardText = bootShareText(
-        selectedCar?.displayName() ?: stringResource(R.string.boot_share_custom), bootVerdict, unit,
-        BootShareLabels(
-            stringResource(R.string.boot_share_fits), stringResource(R.string.boot_share_misses),
-            stringResource(R.string.boot_share_diagonal), stringResource(R.string.boot_share_seats_down),
-            stringResource(R.string.boot_share_seats_down_diagonal), stringResource(R.string.boot_share_spare),
-            stringResource(R.string.boot_share_over), stringResource(R.string.boot_share_signature),
-        ), context.resources.configuration.locales[0],
-    )
+        ?: stringResource(selectedBootPreset?.provenanceLabel() ?: R.string.boot_share_measurements)
     val cardCaveat = stringResource(R.string.boot_share_caveat)
 
     Box(Modifier.fillMaxSize().imePadding()) {
@@ -576,48 +597,36 @@ internal fun DoorScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
-                    if (carBoot) TextAction(text = stringResource(R.string.boot_change_object), onClick = onEditObject)
+                    if (carBoot) TextAction(
+                        text = stringResource(R.string.boot_change_object), onClick = onEditObject,
+                        // Keep the curve inside the vertical padding, clear of every line of text.
+                        shape = RoundedCornerShape(8.dp),
+                    )
                     Spacer(Modifier.height(8.dp))
                     if (!fieldsValid) {
                         Text(
                             stringResource(when (space) { 4 -> R.string.stairs_enter; 3 -> R.string.lift_enter; 1 -> R.string.boot_enter; 2 -> R.string.hall_enter; else -> R.string.door_enter }),
                             style = MaterialTheme.typography.headlineSmall,
                         )
+                        Spacer(Modifier.height(4.dp))
                     } else if (exampleTitle != null) {
                         Text(exampleTitle, style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
                         Text(answer, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
-                    } else AnimatedContent(answer, label = "verdict") { shownAnswer ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                when {
-                                    checkEntry || missingField != null -> Icons.Outlined.Straighten
-                                    else -> fitVerdictIcon(verdict.fits, verdict.isTight)
-                                },
-                                contentDescription = null,
-                                tint = if (checkEntry || missingField != null) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, verdict.isTight),
-                                modifier = Modifier.size(32.dp),
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Text(
-                                shownAnswer,
-                                style = MaterialTheme.typography.headlineSmall,
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    if (fieldsValid && missingField == null) Text(
-                        text = margin + liftMargin,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    if (fieldsValid && exampleTitle != null) Text(
-                        stringResource(R.string.result_enter_yours), style = MaterialTheme.typography.bodyMedium,
-                    )
-                    if (exampleTitle == null && space == 0 && fieldsValid && !verdict.fits && dims.shape == Shape.SOFA) {
                         Spacer(Modifier.height(4.dp))
-                        Text(
-                            stringResource(R.string.door_sofa_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
+                        Text(margin + liftMargin, style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.result_enter_yours), style = MaterialTheme.typography.bodyMedium)
+                    } else {
+                        val needsCheck = checkEntry || missingField != null
+                        AnimatedVerdict(
+                            VerdictContent(
+                                title = answer,
+                                icon = if (needsCheck) Icons.Outlined.Straighten else fitVerdictIcon(verdict.fits, verdict.isTight),
+                                tint = if (needsCheck) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, verdict.isTight),
+                                margin = if (missingField == null) margin + liftMargin else null,
+                                hint = if (space == 0 && !verdict.fits && dims.shape == Shape.SOFA) {
+                                    stringResource(R.string.door_sofa_hint)
+                                } else null,
+                            ),
                         )
                     }
                     if (offerAllowed && newsOffer) {
@@ -719,6 +728,7 @@ internal fun DoorScreen(
                         })
                         Text(stringResource(R.string.boot_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
+                            preserveCm = true,
                             tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.OPENING_WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.OPENING_HEIGHT, R.string.boot_height)),
                             values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
@@ -727,6 +737,7 @@ internal fun DoorScreen(
                         )
                         Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
+                            preserveCm = true,
                             tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.LENGTH, R.string.boot_length), selectedCar.measureLabel(BootMeasure.WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.HEIGHT, R.string.boot_height)),
                             values = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i + 2] in missingBoot } }, unit = unit,
@@ -734,6 +745,7 @@ internal fun DoorScreen(
                             modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
                         )
                         LengthFields(
+                            preserveCm = true,
                             labels = listOf(selectedCar.measureLabel(BootMeasure.SEATS_DOWN_LENGTH, R.string.boot_length_seats_down)),
                             values = listOf(foldedLength), unit = unit,
                             ranges = listOf(foldedRange),
@@ -872,6 +884,39 @@ private fun BootPreset?.provenanceLabel(): Int = when {
     this == BootPreset.F150 -> R.string.boot_source_bed
     this == BootPreset.VAN_6M3 -> R.string.boot_source_van
     else -> R.string.boot_source_ridc
+}
+
+private data class VerdictContent(
+    val title: String,
+    val icon: ImageVector,
+    val tint: Color,
+    val margin: String?,
+    val hint: String?,
+)
+
+@Composable
+private fun AnimatedVerdict(content: VerdictContent) {
+    // An outgoing answer keeps its own mark and advice. Margin-only edits update in place.
+    AnimatedContent(
+        targetState = content,
+        contentKey = { it.title },
+        transitionSpec = { fadeIn(tween(160, delayMillis = 90)) togetherWith fadeOut(tween(90)) },
+        label = "verdict",
+    ) { shown ->
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(shown.icon, contentDescription = null, tint = shown.tint, modifier = Modifier.size(32.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(shown.title, style = MaterialTheme.typography.headlineSmall)
+            }
+            Spacer(Modifier.height(4.dp))
+            shown.margin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            shown.hint?.let {
+                Spacer(Modifier.height(4.dp))
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
 }
 
 private fun answerFor(space: Int, fits: Boolean, tight: Boolean): Int = when (space) {
