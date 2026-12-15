@@ -271,6 +271,11 @@
     <string name="boot_share_chooser">Share the car boot check</string>
     <string name="boot_share_custom">Your car boot</string>
     <string name="boot_share_custom_inline">your car boot</string>
+    <string name="boot_share_city_inline">a city car</string>
+    <string name="boot_share_compact_inline">a compact hatchback</string>
+    <string name="boot_share_estate_inline">an estate car</string>
+    <string name="boot_share_suv_inline">an SUV</string>
+    <string name="boot_share_van_inline">a cargo van</string>
     <string name="boot_share_measurements">Your car boot measurements</string>
     <string name="boot_just">Fits, just</string>
     <string name="boot_just_seats_down">Fits, just — seats down</string>

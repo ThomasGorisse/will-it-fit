@@ -259,6 +259,11 @@
     <string name="boot_share_chooser">Partager la vérification du coffre</string>
     <string name="boot_share_custom">Votre coffre</string>
     <string name="boot_share_custom_inline">votre coffre</string>
+    <string name="boot_share_city_inline">une citadine</string>
+    <string name="boot_share_compact_inline">une berline compacte</string>
+    <string name="boot_share_estate_inline">un break</string>
+    <string name="boot_share_suv_inline">un SUV</string>
+    <string name="boot_share_van_inline">un fourgon</string>
     <string name="boot_share_measurements">Les mesures de votre coffre</string>
     <string name="boot_just">Rentre de justesse</string>
     <string name="boot_just_seats_down">Rentre de justesse, sièges rabattus</string>

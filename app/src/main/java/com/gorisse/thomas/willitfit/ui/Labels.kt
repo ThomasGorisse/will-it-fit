@@ -5,6 +5,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.gorisse.thomas.willitfit.R
+import com.gorisse.thomas.willitfit.fit.BootCar
+import com.gorisse.thomas.willitfit.fit.BootMeasure
 import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.Dimensions
@@ -37,6 +39,16 @@ fun BootPreset.label(): Int = when (this) {
     BootPreset.TUCSON -> R.string.boot_car_tucson
     BootPreset.F150 -> R.string.boot_car_f150
     BootPreset.VAN_6M3 -> R.string.boot_car_van_6m3
+}
+
+@StringRes
+internal fun BootPreset.shareLabel(standalone: Boolean): Int = if (standalone) label() else when (this) {
+    BootPreset.CITY -> R.string.boot_share_city_inline
+    BootPreset.COMPACT -> R.string.boot_share_compact_inline
+    BootPreset.GENERIC_ESTATE -> R.string.boot_share_estate_inline
+    BootPreset.SUV -> R.string.boot_share_suv_inline
+    BootPreset.VAN -> R.string.boot_share_van_inline
+    else -> label()
 }
 
 @StringRes
@@ -86,12 +98,21 @@ fun Carry.label(): Int = when (this) {
 
 /** Catalogue labels include the generation; legacy names stay translated. */
 @Composable
-fun com.gorisse.thomas.willitfit.fit.BootCar.displayName(): String =
+fun BootCar.displayName(): String =
     preset?.let { stringResource(it.label()) } ?: title
 
+/** A tight result puts the car on a line of its own. Other titles name it in a sentence. */
 @Composable
-fun com.gorisse.thomas.willitfit.fit.BootCar?.measureLabel(
-    field: com.gorisse.thomas.willitfit.fit.BootMeasure, @StringRes label: Int,
+internal fun BootCar?.shareName(standalone: Boolean): String =
+    when {
+        this == null -> stringResource(if (standalone) R.string.boot_share_custom else R.string.boot_share_custom_inline)
+        preset != null -> stringResource(preset.shareLabel(standalone))
+        else -> title
+    }
+
+@Composable
+fun BootCar?.measureLabel(
+    field: BootMeasure, @StringRes label: Int,
 ): String {
     val name = stringResource(label)
     if (this == null) return name

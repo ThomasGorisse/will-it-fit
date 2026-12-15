@@ -259,6 +259,11 @@
     <string name="boot_share_chooser">Kofferraumprüfung teilen</string>
     <string name="boot_share_custom">Ihr Kofferraum</string>
     <string name="boot_share_custom_inline">Ihren Kofferraum</string>
+    <string name="boot_share_city_inline">einen Kleinwagen</string>
+    <string name="boot_share_compact_inline">einen Kompaktwagen</string>
+    <string name="boot_share_estate_inline">einen Kombi</string>
+    <string name="boot_share_suv_inline">einen SUV</string>
+    <string name="boot_share_van_inline">einen Kastenwagen</string>
     <string name="boot_share_measurements">Ihre Kofferraummaße</string>
     <string name="boot_just">Passt gerade so</string>
     <string name="boot_just_seats_down">Passt gerade so mit umgeklappten Rücksitzen</string>

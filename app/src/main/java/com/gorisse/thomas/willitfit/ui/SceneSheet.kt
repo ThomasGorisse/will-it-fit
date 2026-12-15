@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -55,6 +57,15 @@ internal class SceneSheet {
             layout(form.width, form.height) { form.place(0, 0) }
         }.windowInsetsPadding(navigation).windowInsetsPadding(ime).verticalScroll(scroll)
     }
+}
+
+// Home and boot forms can grow by several rows at large font scales. Scroll that
+// content while keeping at least 38% of the window for the scene at rest.
+internal const val SCENE_SHEET_MAX_FRACTION = 0.62f
+
+@Composable
+internal fun sceneSheetMaxHeight(): Dp = with(LocalDensity.current) {
+    LocalWindowInfo.current.containerSize.height.toDp() * SCENE_SHEET_MAX_FRACTION
 }
 
 internal fun restingSheetHeight(viewport: Int, scrollRange: Int, navigation: Int, limit: Int): Int =

@@ -259,6 +259,11 @@
     <string name="boot_share_chooser">Compartilhar a verificação do porta-malas</string>
     <string name="boot_share_custom">Seu porta-malas</string>
     <string name="boot_share_custom_inline">seu porta-malas</string>
+    <string name="boot_share_city_inline">um carro urbano</string>
+    <string name="boot_share_compact_inline">um compacto</string>
+    <string name="boot_share_estate_inline">uma perua</string>
+    <string name="boot_share_suv_inline">um SUV</string>
+    <string name="boot_share_van_inline">um furgão</string>
     <string name="boot_share_measurements">As medidas do seu porta-malas</string>
     <string name="boot_just">Cabe por pouco</string>
     <string name="boot_just_seats_down">Cabe por pouco com os bancos rebatidos</string>

@@ -63,7 +63,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gorisse.thomas.willitfit.data.RecentSizes
 import com.gorisse.thomas.willitfit.R
@@ -104,7 +103,7 @@ fun HomeScreen(
     val dark = isSystemInDarkTheme()
     val scheme = MaterialTheme.colorScheme
     val studio = StudioTheme.colors
-    // Short phones (5", 16:9, or a big font) keep at least half the screen for the room.
+    // Keep the controls compact on short phones.
     val compact = configuration.screenHeightDp < 760
     val buttonHeight = if (compact) 48.dp else 52.dp
     Box(Modifier.fillMaxSize()) {
@@ -136,7 +135,7 @@ fun HomeScreen(
         ) {
             val form = if (sidePane) {
                 Modifier.statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())
-            } else sheet.formModifier()
+            } else sheet.formModifier(maxHeight = sceneSheetMaxHeight())
             Column(form.padding(bottom = 12.dp)) {
                 if (!sidePane) SheetHandle()
                 Spacer(Modifier.height(if (sidePane) 16.dp else if (compact) 4.dp else 8.dp))
@@ -158,9 +157,6 @@ fun HomeScreen(
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = scheme.onSurfaceVariant,
-                            // A long name with "check yours" runs past one line on a phone in most
-                            // languages: two lines keep the advice, the ellipsis stays for extremes.
-                            maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                     }
                     // The AR tape: measure the object (or the space) and its sides fill in.

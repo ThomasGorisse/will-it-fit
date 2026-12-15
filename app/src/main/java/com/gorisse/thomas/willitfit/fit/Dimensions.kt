@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.fit
 
+import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -69,12 +70,18 @@ fun parseLength(text: String, unit: LengthUnit): Float? {
     }
     val cleaned = input.removeSuffix(suffix.orEmpty())
         .replace(" ", "").replace(' '.toString(), "")
-        .replace(',', '.')
+        .replace(',', '.').replace('\u066B', '.')
     if (cleaned.isEmpty() || cleaned.count { it == '.' } > 1) return null
     if (!cleaned.all { it.isDigit() || it == '.' }) return null
     val value = cleaned.toFloatOrNull() ?: return null
     if (value <= 0f || !value.isFinite()) return null
     return writtenUnit.toCm(value)
+}
+
+/** Ungrouped measurement text only. Keep every digit and the original cursor offsets. */
+internal fun String.withDecimalSeparator(locale: Locale): String {
+    val separator = DecimalFormatSymbols.getInstance(locale).decimalSeparator
+    return replace('.', separator).replace(',', separator).replace('\u066B', separator)
 }
 
 /** Display whole units only; the stored centimetres and verdict calculations stay unchanged. */

@@ -1,6 +1,5 @@
 package com.gorisse.thomas.willitfit.fit
 
-import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -23,9 +22,6 @@ data class BootShareLabels(
 data class BootShareText(val title: String, val subtitle: String, val signature: String) {
     val caption: String get() = "$title · $subtitle · $signature"
 }
-
-private fun String.withDecimalSeparator(locale: Locale) =
-    replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
 
 internal fun bootPhotoDimensions(unit: LengthUnit, locale: Locale, vararg cm: Float): String =
     cm.joinToString(" × ") { formatBootNumber(it, unit) }.withDecimalSeparator(locale)
