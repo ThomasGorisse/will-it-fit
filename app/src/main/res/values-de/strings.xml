@@ -247,6 +247,11 @@
     <string name="boot_3d_help">Öffnung innerhalb der Dichtungen; Bodenbreite zwischen den Radkästen; Länge bei aufgestellten Sitzen; nutzbare Höhe bis Ablage oder Dach. Rücksitze bleiben möglichst aufgestellt. Diagonal bleibt der Winkel in der Öffnung gleich. Prüfen Sie Ladekante, Dachschräge und Stufen der umgeklappten Sitze.</string>
     <string name="boot_catalogue_search">Mein Auto finden</string>
     <string name="boot_catalogue_empty">Keine passenden Autos oder Vorlagen</string>
+    <string name="boot_catalogue_without_year">Ohne Baujahr suchen</string>
+    <string name="boot_catalogue_clear">Löschen</string>
+    <string name="boot_catalogue_manual">Eigene Maße eingeben</string>
+    <string name="boot_catalogue_show_sources">Quellen für %1$s anzeigen</string>
+    <string name="boot_catalogue_hide_sources">Quellen für %1$s ausblenden</string>
     <string name="boot_catalogue_close">Schließen</string>
     <string name="boot_source_ridc">Gemessen von RiDC, dem britischen Forschungsinstitut für Verbraucher mit Behinderungen · Innenhöhe geschätzt. Prüfen Sie Ihr Auto.</string>
     <string name="boot_source_bed">Von Ford veröffentlichte Ladeflächenmaße · Öffnung geschätzt. Unterhalb der Bordwände, Heckklappe geschlossen; Ladungssicherung und Gewichtsgrenzen prüfen.</string>

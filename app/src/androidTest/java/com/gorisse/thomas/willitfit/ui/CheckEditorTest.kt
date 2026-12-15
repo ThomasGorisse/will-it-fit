@@ -14,6 +14,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
@@ -186,10 +187,17 @@ class CheckEditorTest {
                 DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
             }
         }
+        compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo()
         compose.onNodeWithText(context.getString(BootPreset.ESTATE.label())).performScrollTo().performClick()
         compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
-            .performTextReplacement("Clio")
-        compose.onNodeWithText(context.getString(BootPreset.CLIO.label())).performClick()
+            .performTextReplacement("Clio TCe")
+        val name = context.getString(BootPreset.CLIO.label())
+        compose.onNodeWithText(name).performClick()
+        val live = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        val margin = formatMargin(checkCarBoot(link.dims, BootPreset.CLIO.boot).marginCm, LengthUnit.CM)
+        compose.onNode(live and hasContentDescription(name, substring = true) and
+            hasContentDescription(context.getString(R.string.boot_yes), substring = true) and
+            hasContentDescription(margin, substring = true)).assertIsDisplayed()
         val field = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length)))
         field.performScrollTo().performTextReplacement("0")
         fun assertInvalid() {

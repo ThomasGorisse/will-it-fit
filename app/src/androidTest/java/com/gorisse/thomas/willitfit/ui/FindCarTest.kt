@@ -5,9 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -34,11 +34,14 @@ class FindCarTest {
                 CompositionLocalProvider(LocalUriHandler provides object : UriHandler {
                     override fun openUri(uri: String) { opened += uri }
                 }) {
-                    BootPresetPicker(chosen.value?.boot ?: prefs.boot, selected = chosen.value, onPick = {
+                    BootPresetPicker(
+                        chosen.value?.boot ?: prefs.boot, selected = chosen.value,
+                        onEnterMeasurements = { fail("Unexpected manual entry") },
+                    ) {
                         prefs.chooseCar(it)
                         picked = it
                         chosen.value = it
-                    })
+                    }
                 }
             }
         }
@@ -52,7 +55,10 @@ class FindCarTest {
         compose.onNodeWithText(CarCatalogue.byId("volkswagen-golf-2019")!!.title).assertDoesNotExist()
         val source = car.sources.first()
         val sourceTag = "car_source:${car.id}:${source.url}"
-        // Target the source button itself, independent of merged row/text semantics.
+        compose.onNodeWithTag(sourceTag).assertDoesNotExist()
+        compose.onNodeWithContentDescription(context.getString(R.string.boot_catalogue_show_sources, car.title))
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performTouchInput { click() }
+        compose.onNodeWithTag(sourceTag).assertTextContains(source.name)
         compose.onNodeWithTag(sourceTag).assertHasClickAction().performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(listOf(source.url), opened)
@@ -62,14 +68,14 @@ class FindCarTest {
         // Opening a source must leave the search available without choosing the result.
         compose.onNode(hasSetTextAction()).assertIsDisplayed()
         val rowTag = "find_car_row_${car.id}"
-        // The title is merged into the clickable row, whose centre can hit its nested
-        // source button. Invoke the row's own pick action instead of a centre touch.
+        // A real centre touch must still pick the car with the references expanded.
         compose.onNodeWithTag(rowTag).assertHasClickAction().assertIsEnabled()
-            .performScrollTo().performSemanticsAction(SemanticsActions.OnClick) { it() }
+            .performScrollTo().performTouchInput { click(center) }
         compose.onNode(hasSetTextAction()).assertDoesNotExist()
         compose.onNodeWithTag(rowTag).assertDoesNotExist()
         compose.onNodeWithText(car.title).assertIsDisplayed().assertHasClickAction()
         compose.runOnIdle {
+            assertEquals(listOf(source.url), opened)
             assertEquals(car, picked)
             assertEquals(car.boot, prefs.boot)
             assertEquals(car.id, prefs.bootCarId)
@@ -84,5 +90,48 @@ class FindCarTest {
         // The same source action also works after the car has been selected.
         compose.onNodeWithTag(sourceTag).assertHasClickAction().performClick()
         compose.runOnIdle { assertEquals(listOf(source.url, source.url), opened) }
+
+        // The short reference on the 3008 is part of the selection target too.
+        compose.onNodeWithText(car.title).performClick()
+        compose.onNode(hasSetTextAction()).assertTextContains("golf 2015").performTextReplacement("Peugeot 3008 2025")
+        val peugeot = CarCatalogue.byId("peugeot-3008-2024")!!
+        compose.onNode(hasText("RiDC") and hasAnyAncestor(hasTestTag("find_car_row_${peugeot.id}")),
+            useUnmergedTree = true).performTouchInput { click() }
+        compose.runOnIdle {
+            assertEquals(peugeot, picked)
+            assertEquals(listOf(source.url, source.url), opened)
+        }
+    }
+
+    @Test fun noResultsKeepTheQueryAndOfferRetryClearAndManualEntry() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var manual = false
+        compose.setContent {
+            WillItFitTheme {
+                BootPresetPicker(BootPreset.CLIO.boot, onEnterMeasurements = { manual = true },
+                    onPick = { fail("Unexpected selection") })
+            }
+        }
+        val picker = compose.onNodeWithText(context.getString(BootPreset.CLIO.label()))
+        val search = compose.onNode(hasSetTextAction())
+        val retry = compose.onNodeWithText(context.getString(R.string.boot_catalogue_without_year))
+        picker.performClick()
+        search.performTextReplacement("Golf 1901")
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_empty)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_close)).performClick()
+        picker.performClick()
+        search.assertTextContains("Golf 1901")
+        retry.performScrollTo().performClick()
+        search.assertTextContains("Golf")
+        compose.onNodeWithTag("find_car_row_${CarCatalogue.search("Golf").first().id}").assertIsDisplayed()
+        search.performTextReplacement("no such car")
+        retry.assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_clear)).performScrollTo().performClick()
+        search.assertTextContains("")
+        compose.onNodeWithTag("find_car_row_${BootPreset.CLIO.id}").assertExists()
+        search.performTextReplacement("no such car")
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_manual)).performScrollTo().performClick()
+        search.assertDoesNotExist()
+        compose.runOnIdle { assertTrue(manual) }
     }
 }

@@ -89,6 +89,18 @@ class CarCatalogueTest {
         assertTrue(CarCatalogue.search("golf 1901").isEmpty())
     }
 
+    @Test fun retryDropsOnlyTheYearAndPreservesTheModelAndSpelling() {
+        assertEquals("Golf", CarCatalogue.withoutYear("Golf 1901"))
+        assertEquals("Golf", CarCatalogue.withoutYear("Golf (1901)"))
+        assertEquals("Peugeot 3008", CarCatalogue.withoutYear("Peugeot 3008  2035 "))
+        assertEquals("Peugeot 2008", CarCatalogue.withoutYear("2035 Peugeot 2008"))
+        assertEquals("Citroën C4", CarCatalogue.withoutYear("Citroën 1990 C4"))
+        assertEquals("Golf", CarCatalogue.withoutYear("Golf 2008"))
+        for (query in listOf("Peugeot 2008", "5008", "Golf 201", "X2020", "Glof")) {
+            assertNull(query, CarCatalogue.withoutYear(query))
+        }
+    }
+
     @Test fun emptySearchKeepsSavedCarAndAllOriginalPresetsFirst() {
         val saved = CarCatalogue.cars.last()
         val results = CarCatalogue.search("", saved = saved)
