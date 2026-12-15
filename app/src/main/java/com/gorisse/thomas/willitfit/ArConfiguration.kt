@@ -1,6 +1,11 @@
 package com.gorisse.thomas.willitfit
 
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+
+// Both camera routes put a dark veil under the clock, even in the light theme.
+internal fun useLightStatusBarIcons(uiMode: Int, arCameraOpen: Boolean): Boolean =
+    arCameraOpen || (uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
 // configChanges applies to the whole activity. Only the two live camera screens need to
 // keep their SurfaceView and ARCore session across these changes. Leaving AR does not

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.content.res.Configuration
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import android.widget.Toast
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -55,7 +57,6 @@ import com.gorisse.thomas.willitfit.data.RecentSizes
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.data.ReviewPolicy
 import com.gorisse.thomas.willitfit.fit.DimensionSource
-import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.TapeSet
@@ -103,6 +104,16 @@ class MainActivity : ComponentActivity() {
     private val previousConfiguration = Configuration()
     private var arCameraOpen = false
 
+    private fun applySystemBars() {
+        // AndroidX also reruns this detector on decor view configuration changes.
+        // Read the current route each time. Navigation keeps its automatic theme.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) {
+                useLightStatusBarIcons(it.configuration.uiMode, arCameraOpen)
+            },
+        )
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         val changes = previousConfiguration.diff(newConfig)
@@ -115,12 +126,11 @@ class MainActivity : ComponentActivity() {
         if (changes and ActivityInfo.CONFIG_LOCALE != 0) {
             publishSizeShortcuts(this, prefs)
         }
-        // Compose updates the controls around the live camera. Refresh the system bar icons too.
-        enableEdgeToEdge()
+        if (changes and ActivityInfo.CONFIG_UI_MODE != 0) applySystemBars()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        applySystemBars()
         super.onCreate(savedInstanceState)
         previousConfiguration.setTo(resources.configuration)
         val previouslyOpened = prefs.lastOpenAt > 0L // Read before onStart records this opening.
@@ -169,7 +179,13 @@ class MainActivity : ComponentActivity() {
                         }
                         // Restoring the route alone would close SceneView's session and replace
                         // its camera textures. Keep the host while either AR scene is mounted.
-                        SideEffect { arCameraOpen = route == Route.MEASURE || route == Route.AR }
+                        val cameraOpen = route == Route.MEASURE || route == Route.AR
+                        SideEffect {
+                            if (arCameraOpen != cameraOpen) {
+                                arCameraOpen = cameraOpen
+                                applySystemBars()
+                            }
+                        }
                         var doorRevision by rememberSaveable { mutableStateOf(0) }
                         var selectedPreset by rememberSaveable { mutableStateOf(prefs.dimensions.presetId) }
                         var chosenSpaces by rememberSaveable { mutableStateOf(prefs.onboardingSpaces.ifEmpty { setOf("DOOR") }.toList()) }
@@ -181,7 +197,10 @@ class MainActivity : ComponentActivity() {
                         }
                         var photoPath by rememberSaveable { mutableStateOf<String?>(null) }
                         var recentSizes by remember { mutableStateOf(prefs.recentSizes) }
-                        var dims by remember { mutableStateOf(prefs.dimensions) }
+                        // A locale change in AR can switch the default unit. Prefs rounds only
+                        // untouched presets to that unit and keeps typed and taped sides exact.
+                        var unit by remember(LocalConfiguration.current.locales) { mutableStateOf(prefs.unit) }
+                        var dims by remember(unit) { mutableStateOf(prefs.dimensions) }
                         // My home and the listing verdict share the saved list, reloaded on recreation.
                         var things by remember { mutableStateOf(prefs.myThings) }
                         val shared = editor.shared
@@ -193,8 +212,6 @@ class MainActivity : ComponentActivity() {
                                 !spacePrefs.liftSelected && !spacePrefs.stairsSelected)
                         val doorModel = if (preparingDoor) rememberDoorModel(dims) else null
                         val doorFields = rememberSaveableStateHolder()
-                        // A language change in AR can change the default unit without a new activity.
-                        var unit by remember(LocalConfiguration.current.locales) { mutableStateOf(prefs.unit) }
                         // A listing with its three sides is answered for the whole home at once.
                         var listingOpen by rememberSaveable { mutableStateOf(false) }
                         var listingTitle by rememberSaveable { mutableStateOf<String?>(null) }
@@ -493,14 +510,8 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 onUnit = { new ->
-                                    // A typical size and the typical door follow the unit, to the
-                                    // whole inch or centimetre; what the person typed stays theirs.
-                                    val preset = Preset.byId(dims.presetId)
-                                    if (dims.source == DimensionSource.PRESET && preset != null) {
-                                        dims = preset.dimensionsIn(new); prefs.dimensions = dims
-                                    }
-                                    // A door never typed in is the default, not a measure: it follows too.
-                                    unit = new; prefs.unit = new
+                                    prefs.unit = new
+                                    unit = new
                                     editor.close()
                                     publishSizeShortcuts(this@MainActivity, prefs)
                                 },

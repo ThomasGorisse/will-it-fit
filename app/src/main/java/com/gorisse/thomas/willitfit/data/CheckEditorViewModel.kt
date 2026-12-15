@@ -29,20 +29,21 @@ internal class CheckEditorViewModel(
     })
         private set
     val spacePrefs get() = if (shared == null) home else working
-    var door by mutableStateOf(shared?.door ?: spacePrefs.door)
-        private set
+    // The example door follows the current unit, even if the editor survives a locale change.
+    private var editedDoor by mutableStateOf<Door?>(null)
+    val door get() = editedDoor ?: shared?.door ?: spacePrefs.door
 
     fun open(check: SharedCheck) {
         home.dimensions = check.dims
         val space = check.takeIf { it.space != null }
         if (space != null) home.openWorkingCopy(workingFile, space)
         updateShared(space)
-        door = space?.door ?: spacePrefs.door
+        editedDoor = null
     }
 
     fun close() {
         updateShared(null)
-        door = home.door
+        editedDoor = null
     }
 
     fun updateShared(check: SharedCheck?) {
@@ -51,7 +52,7 @@ internal class CheckEditorViewModel(
     }
 
     fun editDoor(value: Door) {
-        door = value
+        editedDoor = value
         updateShared(spacePrefs.editDoor(shared, value))
     }
 
