@@ -15,7 +15,9 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -134,9 +136,9 @@ class CheckEditorTest {
         compose.runOnIdle { assertEquals(140f, prefs.boot.seatsDownLengthCm) }
     }
 
-    @Test fun aPersonalBootWithoutAFoldedMeasurementCanAddOne() {
+    private fun showPersonalBoot(seatsDownLengthCm: Float? = null): Prefs {
         val link = SharedCheck(Dimensions(160f, 40f, 50f), Space.BOOT,
-            boot = Boot(108f, 80f, 150f, 100f, 68f))
+            boot = Boot(108f, 80f, 150f, 100f, 68f, seatsDownLengthCm))
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -145,18 +147,29 @@ class CheckEditorTest {
             }
         }
         compose.mainClock.advanceTimeByFrame()
+        return prefs
+    }
+
+    @Test fun aPersonalBootWithoutAFoldedMeasurementCanAddOne() {
+        val prefs = showPersonalBoot()
         val folded = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length_seats_down)))
         compose.scrollSheetTo(folded, "the folded boot length").performTextReplacement("175")
         compose.mainClock.advanceTimeByFrame()
         compose.onNodeWithText(context.getString(R.string.boot_yes_seats_down)).assertExists()
         compose.runOnIdle { assertEquals(175f, prefs.boot.seatsDownLengthCm) }
+    }
 
+    @Test fun clearingInteriorBootWidthImmediatelyDisablesSharing() {
+        val prefs = showPersonalBoot(seatsDownLengthCm = 175f)
         val share = hasContentDescription(context.getString(R.string.door_share))
         compose.onNode(share).assertIsEnabled()
-        val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_width)) and
-            hasText(formatBootNumber(prefs.boot.widthCm, LengthUnit.CM)))
-        compose.scrollSheetTo(width, "the interior boot width").performTextClearance()
+        val width = hasSetTextAction() and hasText(context.getString(R.string.boot_width))
+        // The opening also has a Width field. Clear the interior value through its edit
+        // callback without moving focus or waiting for the keyboard and sheet to settle.
+        compose.onNode(width and hasText(formatBootNumber(prefs.boot.widthCm, LengthUnit.CM)))
+            .performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("")) }
         compose.mainClock.advanceTimeByFrame()
+        compose.onNode(width and SemanticsMatcher.keyIsDefined(SemanticsProperties.Error)).assertExists()
         // Share may already be gone if no verdict frame reached the surface.
         compose.onNode(share and isEnabled()).assertDoesNotExist()
     }
