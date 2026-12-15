@@ -9,6 +9,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +35,32 @@ import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
+import kotlinx.coroutines.delay
+
+@Composable
+internal fun rememberBootFrameListener(
+    hasVerdict: Boolean,
+    onVerdictFrame: (Boolean) -> Unit,
+): () -> Unit {
+    val report by rememberUpdatedState(onVerdictFrame)
+    // SceneView invokes onFrame inside withFrameNanos for accepted frames. Write
+    // directly there so Compose can consume the change in this frame's recomposition.
+    val publish: () -> Unit = remember(hasVerdict) {
+        var pending = true
+        {
+            if (pending) {
+                pending = false
+                report(hasVerdict)
+            }
+        }
+    }
+    // A lost surface may never submit. A correction or disposal cancels this fallback.
+    if (!hasVerdict) LaunchedEffect(Unit) {
+        delay(500L)
+        publish()
+    }
+    return publish
+}
 
 /** Rear opening faces the viewer; the seats close the far end. */
 @Composable
@@ -45,6 +72,7 @@ fun BootScene(
     palette: RoomPalette,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    onVerdictFrame: (Boolean) -> Unit = {},
 ) {
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
@@ -108,12 +136,17 @@ fun BootScene(
     val sun = rememberCheckSceneSun(engine, environment, palette)
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
+    val frameListener = rememberBootFrameListener(verdict != null, onVerdictFrame)
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
             environmentLoader = environmentLoader, environment = environment,
-            onFrame = onFrame,
+            onFrame = { time ->
+                onFrame(time)
+                // A loading frame without furniture has no verdict pose or tint to retain.
+                if (geometry != null) frameListener()
+            },
             renderInvalidator = invalidator,
             engine = engine, modelLoader = modelLoader, materialLoader = materialLoader,
             autoCenterContent = false, contentPadding = contentPadding, cameraManipulator = manipulator,
@@ -230,7 +263,7 @@ fun BootScene(
                 }
             }
             // Direct material writes need a frame, but unrelated recompositions must let the scene settle.
-            LaunchedEffect(fabricColor) { invalidator.requestRender() }
+            LaunchedEffect(fabricColor, verdict == null) { invalidator.requestRender() }
         }
     }
 }
