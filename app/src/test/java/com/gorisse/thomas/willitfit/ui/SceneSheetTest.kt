@@ -1,9 +1,18 @@
 package com.gorisse.thomas.willitfit.ui
 
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SceneSheetTest {
+    @Test fun enlargedHomeFormScrollsWithoutConsumingTheRoom() {
+        val window = 2340 // Pixel 4a, keyboard closed
+        val limit = (window * SCENE_SHEET_MAX_FRACTION).roundToInt()
+        val nav = 66
+        assertEquals(1451, restingSheetHeight(limit - nav, scrollRange = 800, navigation = nav, limit = limit))
+        assertEquals(1066, restingSheetHeight(1000, scrollRange = 0, navigation = nav, limit = limit))
+    }
+
     @Test fun cameraPaddingIsIndependentOfTheKeyboardOnTheWayUpAndDown() {
         val content = 400
         val nav = 24

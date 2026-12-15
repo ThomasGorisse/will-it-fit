@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imeAnimationSource
 import androidx.compose.foundation.layout.imeAnimationTarget
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
@@ -21,23 +22,27 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.fit.Dimensions
@@ -45,6 +50,7 @@ import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.formatBootNumber
 import com.gorisse.thomas.willitfit.fit.formatFieldNumber
 import com.gorisse.thomas.willitfit.fit.parseUsableLength
+import com.gorisse.thomas.willitfit.fit.withDecimalSeparator
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -69,28 +75,40 @@ fun LengthFields(
     preserveCm: Boolean = false,
     alternateLabels: List<String> = emptyList(),
 ) {
-    val valid = remember { mutableStateMapOf<Int, Boolean>() }
-    val allValid = labels.indices.all { valid[it] != false }
-    LaunchedEffect(allValid) { onValidChange(allValid) }
+    val locale = LocalConfiguration.current.locales[0]
+    // Keep the keyboard's draft and cursor intact, even for "12." or "12,00".
+    val localNumbers = remember(locale) {
+        VisualTransformation { input ->
+            TransformedText(AnnotatedString(input.text.withDecimalSeparator(locale)), OffsetMapping.Identity)
+        }
+    }
     val finishEditing = rememberFinishEditing()
     // Keep each draft at the same composition position when a resize moves it to another row.
     val drafts = labels.indices.map { rememberSaveable { mutableStateOf<FieldDraft?>(null) } }
+    val active = drafts.mapIndexed { i, saved ->
+        saved.value?.forField(values[i], unit, tapeRevisions.getOrElse(i) { 0 })
+    }
+    val valid = labels.indices.map { i -> validField(active[i], values[i], unit, ranges.getOrNull(i)) }
+    // Restored drafts, new measurements and changes to a neighbouring field's range.
+    SideEffect { onValidChange(valid.all { it }) }
     FieldGrid(labels, alternateLabels, modifier) { i, wrapLabel ->
         val external = values[i]
         val revision = tapeRevisions.getOrElse(i) { 0 }
         var saved by drafts[i]
-        val draft = saved?.forField(external, unit, revision)
+        val draft = active[i]
         if (saved != null && draft == null) SideEffect { saved = null }
         val text = draft ?: fieldDisplay(external, unit, revision, preserveCm)
         val range = ranges.getOrNull(i)
-        val error = !validField(draft, external, unit, range)
-        LaunchedEffect(i, error) { valid[i] = !error }
+        val error = !valid[i]
         OutlinedTextField(
             colors = lengthFieldColors(),
             value = text,
+            visualTransformation = localNumbers,
             onValueChange = { t ->
                 val parsed = fieldLength(t, unit, range)
                 saved = FieldDraft(t, parsed ?: external, unit, revision)
+                // Invalidate the scene in the same edit, even when no new length is saved.
+                onValidChange(parsed != null && valid.indices.all { it == i || valid[it] })
                 if (parsed != null) onChange(i, parsed)
             },
             label = {
@@ -105,7 +123,7 @@ fun LengthFields(
             singleLine = true,
             isError = error,
             supportingText = if (error && range != null) {
-                { Text(rangeText(range, unit)) }
+                { Text(rangeText(range, unit).withDecimalSeparator(locale)) }
             } else null,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Decimal,
@@ -126,7 +144,8 @@ private fun FieldGrid(
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.bodySmall.copy(fontSize = MIN_FIELD_LABEL_SP.sp)
+    val floatingStyle = MaterialTheme.typography.bodySmall
+    val style = floatingStyle.copy(fontSize = MIN_FIELD_LABEL_SP.sp)
     // Keep room for the original label too when editing replaces it with a shorter one.
     val reserved = remember(alternateLabels) {
         if (alternateLabels.isEmpty()) emptyList() else labels + alternateLabels
@@ -139,14 +158,20 @@ private fun FieldGrid(
     }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val widthDp = maxWidth.value
+        val labelWidthPx = with(density) { (maxWidth - LABEL_PADDING_DP.dp).roundToPx().coerceAtLeast(1) }
         val columns = fieldColumns(widthDp, density.fontScale, widths.values.maxOrNull() ?: 0f)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             labels.indices.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The outline centres a floating label on its top edge. Material reserves
+                // one line, so a wrapped label needs half the extra height above the row.
+                val wrapped = row.filter { widths.getValue(labels[it]) + LABEL_PADDING_DP > widthDp }
+                val extra = wrapped.maxOfOrNull { index ->
+                    val label = measurer.measure(labels[index], floatingStyle, constraints = Constraints(maxWidth = labelWidthPx))
+                    with(density) { (label.size.height.toDp() - floatingStyle.lineHeight.toDp()).coerceAtLeast(0.dp) / 2 }
+                } ?: 0.dp
+                Row(Modifier.fillMaxWidth().padding(top = extra), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { index ->
-                        // Only wrap if even a full-width field cannot fit the label at the floor.
-                        val wrap = widths.getValue(labels[index]) + LABEL_PADDING_DP > widthDp
-                        key(index) { field(index, wrap) }
+                        key(index) { field(index, index in wrapped) }
                     }
                 }
             }

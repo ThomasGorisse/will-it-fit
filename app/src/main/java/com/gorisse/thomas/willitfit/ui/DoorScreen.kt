@@ -139,6 +139,7 @@ import com.gorisse.thomas.willitfit.scene.hallPicture
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.gorisse.thomas.willitfit.scene.BootScene
+import com.gorisse.thomas.willitfit.scene.forScene
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.capture.PhotoFailure
 import com.gorisse.thomas.willitfit.capture.PhotoResult
@@ -229,8 +230,6 @@ internal fun DoorScreen(
     val foldedLength = spacePrefs.foldedLengthForEditor
     val foldedRange = spacePrefs.foldedLengthRange
     val bootVerdict = remember(dims, boot, missingBoot) { checkCarBoot(dims, boot, missingBoot) }
-    val shownBoot = boot.forVerdict(bootVerdict)
-    val bootSheetMaxHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() * 0.62f }
     val hallVerdict = checkHall(dims, hall)
     val verdict = when {
         staircase -> DoorVerdict(stairsVerdict.fits, stairsVerdict.carry, stairsVerdict.marginCm)
@@ -252,6 +251,8 @@ internal fun DoorScreen(
         hallway -> hallValid
         else -> doorValid
     }
+    val bootSceneVerdict = bootVerdict.forScene(fieldsValid)
+    val shownBoot = bootSceneVerdict?.let { boot.forVerdict(it) } ?: boot
     // A verdict on screen for a second counts as seen: an answer, for Play's rating sheet.
     LaunchedEffect(fieldsValid, space) {
         if (fieldsValid) { delay(1_000); onVerdictShown() }
@@ -306,9 +307,7 @@ internal fun DoorScreen(
     val checkEntry = elevator && !liftVerdict.fits && liftVerdict.limit == LiftLimit.ENTRY
     val locale = context.resources.configuration.locales[0]
     val cardText = bootShareText(
-        selectedCar?.displayName() ?: stringResource(
-            if (bootVerdict.isTight) R.string.boot_share_custom else R.string.boot_share_custom_inline,
-        ),
+        selectedCar.shareName(standalone = bootVerdict.isTight),
         bootVerdict, unit,
         BootShareLabels(
             fits = stringResource(R.string.boot_share_fits),
@@ -343,6 +342,7 @@ internal fun DoorScreen(
         carBoot && bootVerdict.isTight -> cardText.title
         else -> stringResource(answerId)
     }
+    val bootLimit = stringResource(bootVerdict.limit.label())
     val marginCore = if (staircase) {
         if (verdict.fits) stringResource(R.string.stairs_margin_spare, formatMargin(verdict.marginCm, unit))
         else stringResource(stairsVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
@@ -355,17 +355,16 @@ internal fun DoorScreen(
             R.string.hall_margin_spare, formatMargin(verdict.marginCm, unit), stringResource(hallVerdict.limit.label()),
         ) else stringResource(hallVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
     } else if (carBoot) {
-        val limit = stringResource(bootVerdict.limit.label())
         when {
-            bootVerdict.isTight -> limit // The headline already gives the clearance.
-            verdict.fits -> stringResource(R.string.boot_margin_spare, formatMargin(verdict.marginCm, unit), limit)
+            bootVerdict.isTight -> bootLimit // The headline already gives the clearance.
+            verdict.fits -> stringResource(R.string.boot_margin_spare, formatMargin(verdict.marginCm, unit), bootLimit)
             else -> stringResource(bootVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
         }
     } else stringResource(
         if (verdict.fits) R.string.door_margin_spare else verdict.limit.overLabel(),
         formatMargin(verdict.marginCm, unit),
     )
-    val margin = if (checkEntry) marginCore else marginCore + " · " + stringResource(
+    val carryDetail = stringResource(
         // In a boot the object faces the opening, in a hallway the way you walk, not a door.
         when {
             verdict.carry != Carry.UPRIGHT || space == 0 || elevator -> verdict.carry.label()
@@ -373,6 +372,7 @@ internal fun DoorScreen(
             else -> R.string.carry_upright_hall
         },
     ) + if (carBoot && bootVerdict.diagonal) " · " + stringResource(R.string.boot_diagonal_angle, formatNumber(bootVerdict.angleDeg, LengthUnit.CM)) else ""
+    val margin = if (checkEntry) marginCore else "$marginCore · $carryDetail"
     val liftMargin = if (elevator && !checkEntry && liftVerdict.diagonal) " · " + stringResource(R.string.lift_diagonally) else ""
     val objectLine = stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit))
     val hallLabels = HallLabels(
@@ -434,7 +434,7 @@ internal fun DoorScreen(
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else if (elevator) LiftScene(
-            dims = dims, lift = lift, verdict = liftVerdict,
+            dims = dims, lift = lift, verdict = liftVerdict.forScene(fieldsValid),
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else if (hallway) HallScene(
@@ -444,7 +444,7 @@ internal fun DoorScreen(
             modifier = sceneModifier.pointerInput(finishEditing) { detectTapGestures { finishEditing() } },
             contentPadding = scenePadding,
         ) else if (carBoot) BootScene(
-            dims = dims, boot = shownBoot, verdict = bootVerdict,
+            dims = dims, boot = shownBoot, verdict = bootSceneVerdict,
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else DoorScene(
@@ -493,7 +493,8 @@ internal fun DoorScreen(
                     capture = { PhotoResult.Success(Unit) },
                     save = {
                         saveBootShareCard(context, cardText, verdict.fits, verdict.isTight,
-                            listOf(objectLine, doorLine, margin, bootProvenance, cardCaveat))
+                            // The card already gives the clearance in its title or subtitle.
+                            listOf(objectLine, doorLine, "$bootLimit · $carryDetail", bootProvenance, cardCaveat))
                     },
                 ) else takePhoto(
                     setBusy = { holding = it },
@@ -581,7 +582,7 @@ internal fun DoorScreen(
             val sheetScroll = rememberScrollState()
             val form = sheet.formModifier(
                 scroll = sheetScroll,
-                maxHeight = if (carBoot) bootSheetMaxHeight else Dp.Infinity,
+                maxHeight = if (carBoot) sceneSheetMaxHeight() else Dp.Infinity,
                 ime = if (dialogIme && !(windowFocused && fieldFocus)) WindowInsets(0, 0, 0, 0) else ime,
             )
             val verdictTarget = remember { BringIntoViewRequester() }

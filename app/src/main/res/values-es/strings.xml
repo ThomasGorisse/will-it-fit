@@ -259,6 +259,11 @@
     <string name="boot_share_chooser">Compartir la comprobación del maletero</string>
     <string name="boot_share_custom">Su maletero</string>
     <string name="boot_share_custom_inline">su maletero</string>
+    <string name="boot_share_city_inline">un coche urbano</string>
+    <string name="boot_share_compact_inline">un compacto</string>
+    <string name="boot_share_estate_inline">un familiar</string>
+    <string name="boot_share_suv_inline">un SUV</string>
+    <string name="boot_share_van_inline">un furgón</string>
     <string name="boot_share_measurements">Las medidas de su maletero</string>
     <string name="boot_just">Cabe justo</string>
     <string name="boot_just_seats_down">Cabe justo con los asientos abatidos</string>

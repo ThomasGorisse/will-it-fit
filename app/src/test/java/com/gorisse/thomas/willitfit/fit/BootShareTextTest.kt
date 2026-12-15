@@ -68,6 +68,16 @@ class BootShareTextTest {
         assertEquals("Les mesures de votre coffre", strings.getValue("boot_share_measurements"))
     }
 
+    @Test fun frenchGenericShareUsesAnArticleButKeepsTheStandaloneName() {
+        val strings = readStrings(File(resourceRoot(), "values-fr"))
+        val van = strings.getValue("boot_share_van_inline")
+        val french = labels("values-fr")
+        assertEquals("Rentre dans un fourgon", bootShareText(van, straight, LengthUnit.CM, french, Locale.FRENCH).title)
+        assertEquals("Ne rentre pas dans un fourgon", bootShareText(van, straight.copy(fits = false, marginCm = -7f),
+            LengthUnit.CM, french, Locale.FRENCH).title)
+        assertEquals("Fourgon", strings.getValue("boot_preset_van"))
+    }
+
     @Test fun zeroClearanceAndInchesUseTheExistingMarginPrecision() {
         assertEquals("Fits, just · 0 cm", text(straight.copy(marginCm = 0f)).title)
         assertEquals("2 in to spare", text(straight.copy(marginCm = 5.08f), LengthUnit.INCH).subtitle)

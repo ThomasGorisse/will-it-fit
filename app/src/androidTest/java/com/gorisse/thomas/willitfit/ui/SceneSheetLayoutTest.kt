@@ -7,22 +7,51 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.gorisse.thomas.willitfit.fit.LengthUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
 class SceneSheetLayoutTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun wrappedFloorLabelClearsThePreviousOutlineAtDoubleFontScale() {
+        val floor = "Longueur au sol · sièges arrière rabattus"
+        compose.setContent {
+            val density = Density(LocalDensity.current.density, fontScale = 2f)
+            CompositionLocalProvider(LocalDensity provides density) {
+                WillItFitTheme {
+                    Column(Modifier.width(361.dp)) {
+                        LengthFields(listOf("Hauteur · estimé"), listOf(70f), LengthUnit.CM,
+                            onChange = { _, _ -> }, modifier = Modifier.testTag("height"))
+                        LengthFields(listOf(floor), listOf(168f), LengthUnit.CM,
+                            onChange = { _, _ -> }, modifier = Modifier.padding(vertical = 8.dp))
+                    }
+                }
+            }
+        }
+        val height = compose.onNodeWithTag("height").getUnclippedBoundsInRoot()
+        val label = compose.onNodeWithText(floor, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("Label at $label overlaps field at $height", label.top > height.bottom)
+    }
 
     @Test fun stageKeepsItsSizeAndTheLastRowClearsTheLargerInset() {
         val sheet = SceneSheet()
