@@ -33,7 +33,7 @@ class ArConfigurationTest {
         val required = setOf(
             "fontScale", "fontWeightAdjustment", "uiMode", "locale", "layoutDirection",
             "keyboard", "keyboardHidden",
-            "density", "screenSize", "smallestScreenSize", "screenLayout",
+            "density", "screenSize", "smallestScreenSize", "screenLayout", "orientation",
         )
         assertTrue("Camera host would restart for ${required - handled}", handled.containsAll(required))
     }
@@ -56,6 +56,19 @@ class ArConfigurationTest {
         for (change in changes) {
             assertFalse(shouldRecreateHost(change, arCameraOpen = true))
             assertTrue(shouldRecreateHost(change, arCameraOpen = false))
+        }
+    }
+
+    @Test fun resizingStaysInPlaceOnEveryScreen() {
+        val resize = listOf(
+            ActivityInfo.CONFIG_SCREEN_SIZE,
+            ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE,
+            ActivityInfo.CONFIG_SCREEN_LAYOUT,
+            ActivityInfo.CONFIG_ORIENTATION,
+        )
+        for (change in resize + resize.reduce(Int::or)) {
+            assertFalse(shouldRecreateHost(change, arCameraOpen = false))
+            assertFalse(shouldRecreateHost(change, arCameraOpen = true))
         }
     }
 

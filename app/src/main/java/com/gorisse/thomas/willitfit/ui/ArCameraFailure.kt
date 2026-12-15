@@ -10,9 +10,15 @@ import java.util.concurrent.atomic.AtomicBoolean
 private const val CAMERA_LOSS_WINDOW_MS = 15_000L
 
 internal class ArCameraInterceptor(private val elapsedMillis: () -> Long) {
-    // Hosts can overlap during navigation and leave in either order. The newest gets the camera.
+    // Hosts can overlap during navigation and leave in either order.
     private val hosts = linkedSetOf<Host>()
+    private var lossOwner: Host? = null
     private var lostUntil = 0L
+
+    private fun recordLoss(host: Host, now: Long) {
+        lossOwner = host
+        lostUntil = now + CAMERA_LOSS_WINDOW_MS
+    }
 
     inner class Host(private val report: (Exception) -> Unit) {
         private val reported = AtomicBoolean()
@@ -22,7 +28,10 @@ internal class ArCameraInterceptor(private val elapsedMillis: () -> Long) {
         }
 
         fun detach() {
-            synchronized(hosts) { hosts.remove(this) }
+            synchronized(hosts) {
+                hosts.remove(this)
+                if (lossOwner === this) lossOwner = null
+            }
         }
 
         fun onSessionFailed(error: Exception) {
@@ -32,7 +41,7 @@ internal class ArCameraInterceptor(private val elapsedMillis: () -> Long) {
 
             synchronized(hosts) {
                 if (this !in hosts) return
-                lostUntil = elapsedMillis() + CAMERA_LOSS_WINDOW_MS
+                recordLoss(this, elapsedMillis())
             }
             // SceneView can resume the same session after a busy camera. Only a fatal
             // native failure makes the session unusable and requires a fresh scene.
@@ -63,9 +72,17 @@ internal class ArCameraInterceptor(private val elapsedMillis: () -> Long) {
 
     private fun handleCameraLoss(error: IllegalArgumentException): Boolean {
         val host = synchronized(hosts) {
-            val current = hosts.lastOrNull() ?: return elapsedMillis() < lostUntil
-            lostUntil = elapsedMillis() + CAMERA_LOSS_WINDOW_MS
-            current
+            val now = elapsedMillis()
+            if (now < lostUntil) {
+                // A disposed attempt leaves only its deadline. Absorb its delayed
+                // worker without closing a newly opened scene or extending the window.
+                lossOwner ?: return true
+            } else {
+                // A worker can be the first indication of a loss.
+                val current = hosts.lastOrNull() ?: return false
+                recordLoss(current, now)
+                current
+            }
         }
         host.reportOnce(error)
         return true

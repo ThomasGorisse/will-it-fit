@@ -236,7 +236,7 @@ class MainActivity : ComponentActivity() {
                         var lastRoute by rememberSaveable { mutableStateOf(route) }
                         var doorVerdictSeen by rememberSaveable { mutableStateOf(false) }
                         LaunchedEffect(route) {
-                            // Same route again: the activity was recreated (rotation), nothing happened.
+                            // Restoring the same route after recreation isn't a navigation event.
                             if (route == lastRoute) return@LaunchedEffect
                             // A verdict seen counts on the way back, whether to home or to My home that opened it.
                             val backFromVerdict = (route == Route.HOME || route == Route.MY_HOME) && lastRoute == Route.DOOR && doorVerdictSeen

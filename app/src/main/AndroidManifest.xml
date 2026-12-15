@@ -27,7 +27,7 @@
             android:name=".MainActivity"
             android:launchMode="singleTask"
             android:exported="true"
-            android:configChanges="uiMode|fontScale|fontWeightAdjustment|density|screenSize|smallestScreenSize|screenLayout|locale|layoutDirection|keyboard|keyboardHidden"
+            android:configChanges="uiMode|fontScale|fontWeightAdjustment|density|screenSize|smallestScreenSize|screenLayout|orientation|locale|layoutDirection|keyboard|keyboardHidden"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

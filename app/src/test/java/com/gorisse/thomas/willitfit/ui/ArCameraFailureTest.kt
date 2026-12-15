@@ -41,6 +41,53 @@ class ArCameraFailureTest {
         assertSame(late, delegated.single().second)
     }
 
+    private fun reopenAfterCameraLoss() {
+        val previous = interceptor.Host { error("Disposed host was notified") }
+        previous.attach()
+        previous.onSessionFailed(CameraNotAvailableException())
+        previous.detach()
+        now = 1_000
+        host.attach()
+    }
+
+    @Test fun delayedWorkerAfterReopeningArDoesNotCloseTheReplacement() {
+        reopenAfterCameraLoss()
+        now = 5_000
+        handler.uncaughtException(worker, removedCamera())
+        assertTrue(reports.isEmpty())
+        assertTrue(delegated.isEmpty())
+
+        // Absorbing the old error must not extend the original window.
+        now = 15_000
+        val fresh = removedCamera()
+        handler.uncaughtException(worker, fresh)
+        assertSame(fresh, reports.single())
+        assertTrue(delegated.isEmpty())
+    }
+
+    @Test fun replacementCanReportItsOwnLossInsideThePreviousWindow() {
+        reopenAfterCameraLoss()
+        host.onSessionFailed(CameraNotAvailableException())
+
+        now = 5_000
+        val error = removedCamera()
+        handler.uncaughtException(worker, error)
+        assertSame(error, reports.single())
+        assertTrue(delegated.isEmpty())
+    }
+
+    @Test fun pendingLossStaysWithItsOwnerWhileScenesOverlap() {
+        host.attach()
+        host.onSessionFailed(CameraNotAvailableException())
+        val newer = interceptor.Host { error("Healthy scene was closed") }
+        newer.attach()
+
+        val error = removedCamera()
+        handler.uncaughtException(worker, error)
+        assertSame(error, reports.single())
+        assertTrue(delegated.isEmpty())
+    }
+
     @Test fun noGracePeriodBeforeArOrAfterAnOrdinaryExit() {
         val error = removedCamera()
         handler.uncaughtException(worker, error)
