@@ -185,6 +185,7 @@ fun SceneIconButton(
     val c = StudioTheme.colors
     Surface(
         onClick = onClick,
+        // Keep disabled Share looking unchanged for the 80–150 ms until the 3D frame lands.
         enabled = enabled,
         shape = androidx.compose.foundation.shape.CircleShape,
         color = c.surface,

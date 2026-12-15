@@ -38,6 +38,7 @@ import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
 
 // SceneView runs onFrame after endFrame, but Filament's driver can still be processing
 // the swap. Queue a fence behind it and poll without blocking the input thread.
@@ -65,8 +66,11 @@ internal fun rememberBootFrameListener(
     // cancels this wait, so its completion cannot clear a later verdict.
     val submitted = remember { CompletableDeferred<Unit>() }
     LaunchedEffect(submitted) {
-        submitted.await()
-        awaitRender()
+        // A lost surface can stall either submission or the GPU fence.
+        withTimeoutOrNull(500L) {
+            submitted.await()
+            awaitRender()
+        }
         onVerdictFrame(false)
     }
     return { if (!submitted.isCompleted) submitted.complete(Unit) }

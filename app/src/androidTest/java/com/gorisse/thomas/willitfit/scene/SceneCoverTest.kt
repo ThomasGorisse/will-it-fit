@@ -13,6 +13,7 @@ import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.instrumentedTestRule
 import com.gorisse.thomas.willitfit.ui.fieldLength
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -67,6 +68,39 @@ class SceneCoverTest {
         step { width.value = "105" }
         step { frame(); fences.single().complete(Unit) }
         compose.runOnIdle { assertEquals(true, showingVerdict) }
+    }
+
+    @Test fun bootVerdictExpiresAfter500MsEvenIfSubmissionOrRenderingStalls() {
+        var waitingForSubmission = true
+        var waitingForRender = true
+        lateinit var submit: () -> Unit
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            rememberBootFrameListener(
+                hasVerdict = false,
+                awaitRender = { error("No frame submitted") },
+                onVerdictFrame = { waitingForSubmission = it },
+            )
+            val listener = rememberBootFrameListener(
+                hasVerdict = false,
+                awaitRender = { awaitCancellation() },
+                onVerdictFrame = { waitingForRender = it },
+            )
+            SideEffect { submit = listener }
+        }
+        // A late submission must not restart the timeout.
+        compose.mainClock.advanceTimeBy(240)
+        compose.runOnIdle { submit() }
+        compose.mainClock.advanceTimeBy(240)
+        compose.runOnIdle {
+            assertEquals(true, waitingForSubmission)
+            assertEquals(true, waitingForRender)
+        }
+        compose.mainClock.advanceTimeBy(48)
+        compose.runOnIdle {
+            assertEquals(false, waitingForSubmission)
+            assertEquals(false, waitingForRender)
+        }
     }
 
     @Test fun anEarlyEmptyFrameCannotRevealTheSurfaceWhileTheModelLoads() {

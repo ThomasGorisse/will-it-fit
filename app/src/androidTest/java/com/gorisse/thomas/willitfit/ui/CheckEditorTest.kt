@@ -138,15 +138,27 @@ class CheckEditorTest {
         val link = SharedCheck(Dimensions(160f, 40f, 50f), Space.BOOT,
             boot = Boot(108f, 80f, 150f, 100f, 68f))
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             WillItFitTheme {
                 DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
             }
         }
-        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length_seats_down)))
-            .performScrollTo().performTextReplacement("175")
+        compose.mainClock.advanceTimeByFrame()
+        val folded = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length_seats_down)))
+        compose.scrollSheetTo(folded, "the folded boot length").performTextReplacement("175")
+        compose.mainClock.advanceTimeByFrame()
         compose.onNodeWithText(context.getString(R.string.boot_yes_seats_down)).assertExists()
         compose.runOnIdle { assertEquals(175f, prefs.boot.seatsDownLengthCm) }
+
+        val share = hasContentDescription(context.getString(R.string.door_share))
+        compose.onNode(share).assertIsEnabled()
+        val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_width)) and
+            hasText(formatBootNumber(prefs.boot.widthCm, LengthUnit.CM)))
+        compose.scrollSheetTo(width, "the interior boot width").performTextClearance()
+        compose.mainClock.advanceTimeByFrame()
+        // Share may already be gone if no verdict frame reached the surface.
+        compose.onNode(share and isEnabled()).assertDoesNotExist()
     }
 
     @Ignore("Software-GPU CI emulator never finishes loading the model; passes on a Pixel 4a. See will-it-fit#150")
