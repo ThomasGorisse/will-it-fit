@@ -9,9 +9,6 @@
     <string name="tape_side_boot_width">car trunk width</string>
     <string name="tape_side_boot_height">car trunk height</string>
     <string name="space_boot">Car trunk</string>
-    <string name="boot_to_check">To check · %1$s</string>
-    <string name="boot_yours">yours</string>
-    <string name="boot_unverified">unverified</string>
     <string name="boot_enter">Enter the car trunk\'s size</string>
     <string name="boot_preset_choose">Choose a car trunk preset</string>
     <string name="boot_preset_estate">Station wagon</string>
