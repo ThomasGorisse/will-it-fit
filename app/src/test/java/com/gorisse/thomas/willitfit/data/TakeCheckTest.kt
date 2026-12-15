@@ -1,6 +1,8 @@
 package com.gorisse.thomas.willitfit.data
 
 import com.gorisse.thomas.willitfit.fit.Boot
+import com.gorisse.thomas.willitfit.fit.BootMeasure
+import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.Hall
@@ -68,6 +70,28 @@ class TakeCheckTest {
             assertEquals(Door(70f, 200f), saved.door)
             assertEquals(-10f, checkDoor(cube, saved.door).marginCm, 0f)
         }
+    }
+
+    @Test fun tapingOneFigureKeepsTheLinkedCarAndItsOtherSourcesAcrossRecreation() {
+        val home = Prefs(MemoryPreferences(), MemoryPreferences())
+        val scratch = MemoryPreferences()
+        val state = SavedStateHandle()
+        val car = CarCatalogue.byId("audi-a4-sedan-2009")!!
+        val editor = CheckEditorViewModel(home, scratch, state)
+        editor.open(SharedCheck(fridge, Space.BOOT, boot = car.boot, bootPresetId = car.id))
+        editor.tapeSpace(TapeSet.BOOT, TapeTarget.BOOT_WIDTH, 97.2f)
+        val edited = editor.spacePrefs.selectedCar!!
+        assertEquals(car.id, edited.id)
+        assertEquals(setOf(BootMeasure.WIDTH), edited.yours)
+        assertEquals(car.estimated - BootMeasure.WIDTH, edited.estimated)
+        assertEquals(car.sources, edited.sources)
+        assertEquals(car.sourceByMeasure - BootMeasure.WIDTH, edited.sourceByMeasure)
+        assertEquals(car.boot.copy(widthCm = 97.2f), edited.boot)
+        val reopened = CheckEditorViewModel(home, scratch, state)
+        assertEquals(edited, reopened.spacePrefs.selectedCar)
+        assertEquals(edited.boot, reopened.shared?.boot)
+        assertEquals(car.id, reopened.shared?.bootPresetId)
+        assertEquals(null, home.bootCarId)
     }
 
     @Test fun anObjectOnlyOpeningUsesTheHomeDoorImmediately() {

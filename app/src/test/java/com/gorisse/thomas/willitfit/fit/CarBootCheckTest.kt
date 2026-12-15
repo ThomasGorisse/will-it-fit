@@ -72,6 +72,43 @@ class CarBootCheckTest {
         assertFalse(checkCarBoot(longBox, corridor.copy(seatsDownLengthCm = 100f)).rearSeatsDown)
     }
 
+    @Test fun onlyAskForAnUnknownFoldedLengthIfItCouldChangeTheAnswer() {
+        val clio = CarCatalogue.byId("renault-clio-2026")!!.boot
+        assertEquals(null, clio.seatsDownLengthCm)
+        val pending = checkCarBoot(Dimensions(170f, 40f, 40f), clio)
+        assertFalse(pending.fits)
+        assertFalse(pending.rearSeatsDown)
+        assertEquals(TapeTarget.BOOT_SEATS_DOWN_LENGTH, pending.missing)
+        assertTrue(checkCarBoot(Dimensions(40f, 40f, 40f), clio).fits)
+        val blocked = checkCarBoot(Dimensions(60f, 60f, 60f), clio)
+        assertFalse(blocked.fits)
+        assertEquals(null, blocked.missing)
+        assertEquals(BootLimit.OPENING_HEIGHT, blocked.limit)
+    }
+
+    @Test fun genericHeightCannotConfirmOrDenyAFitButAMeasuredOpeningCanBlockIt() {
+        val boot = corridor.copy(heightCm = 68f, fallback = setOf(TapeTarget.BOOT_HEIGHT))
+        for (size in listOf(40f, 69f)) {
+            val verdict = checkCarBoot(Dimensions(size, size, size), boot)
+            assertFalse(verdict.fits)
+            assertEquals(TapeTarget.BOOT_HEIGHT, verdict.missing)
+        }
+        val blocked = checkCarBoot(Dimensions(80f, 80f, 80f), boot)
+        assertFalse(blocked.fits)
+        assertEquals(null, blocked.missing)
+        assertEquals(BootLimit.OPENING_HEIGHT, blocked.limit)
+        assertEquals(TapeTarget.BOOT_OPENING_WIDTH,
+            checkCarBoot(Dimensions(20f, 20f, 20f), BootPreset.CITY.boot).missing)
+    }
+
+    @Test fun knownFoldedFloorCanEstablishAFitWithoutTheSeatsUpLength() {
+        val boot = corridor.copy(seatsDownLengthCm = 150f, fallback = setOf(TapeTarget.BOOT_LENGTH))
+        val verdict = checkCarBoot(Dimensions(100f, 40f, 40f), boot)
+        assertTrue(verdict.fits)
+        assertTrue(verdict.rearSeatsDown)
+        assertEquals(null, verdict.missing)
+    }
+
     @Test fun `invalid input never fits and never produces a nonfinite margin`() {
         for (bad in listOf(0f, -1f, 0.9f, 1001f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
             val boots = listOf(corridor.copy(openingWidthCm = bad), corridor.copy(openingHeightCm = bad),

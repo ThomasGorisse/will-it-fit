@@ -124,6 +124,9 @@
     <string name="link_opened">Die Prüfung, die dir geschickt wurde, ist geöffnet – mit ihren Maßen.</string>
     <string name="space_door">Tür</string>
     <string name="space_boot">Kofferraum</string>
+    <string name="boot_to_check">Zu prüfen · %1$s</string>
+    <string name="boot_yours">eigene Messung</string>
+    <string name="boot_unverified">ungeprüft</string>
     <string name="boot_enter">Gib die Kofferraummaße ein</string>
     <string name="boot_yes">Ja, es passt in den Kofferraum</string>
     <string name="boot_tight">Ja, aber es wird eng</string>

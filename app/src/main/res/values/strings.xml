@@ -133,6 +133,9 @@
     <string name="link_opened">The check you were sent is open, with its sizes.</string>
     <string name="space_door">Door</string>
     <string name="space_boot">Car boot</string>
+    <string name="boot_to_check">To check · %1$s</string>
+    <string name="boot_yours">yours</string>
+    <string name="boot_unverified">unverified</string>
     <string name="boot_enter">Enter the car boot\'s size</string>
     <string name="boot_preset_choose">Choose a car boot preset</string>
     <string name="boot_preset_city">City car</string>
