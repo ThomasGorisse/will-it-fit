@@ -1,6 +1,7 @@
 package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.focus.onFocusChanged
 import com.gorisse.thomas.willitfit.data.NewsPolicy
@@ -34,8 +35,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -43,7 +42,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.SegmentedButton
@@ -73,6 +71,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,14 +85,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -231,7 +231,8 @@ internal fun DoorScreen(
     val scheme = MaterialTheme.colorScheme
     val dark = isSystemInDarkTheme()
     val density = LocalDensity.current
-    var sheetPx by remember { mutableIntStateOf(0) }
+    val sheet = remember { SceneSheet() }
+    val finishEditing = rememberFinishEditing()
     var doorValid by remember(space) { mutableStateOf(true) }
     val fieldsValid = when {
         carBoot -> openingValid && insideValid && foldedLengthValid && (foldedLength == null || foldedLength in foldedRange) && boot.isValid && dims.isValid
@@ -276,7 +277,11 @@ internal fun DoorScreen(
     }
     var fieldFocus by remember { mutableStateOf(false) }
     val windowFocused = LocalWindowInfo.current.isWindowFocused
-    val imeOpen = WindowInsets.ime.getBottom(density) > 0
+    val ime = WindowInsets.ime
+    val imeOpen by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    // A dialog has its own focused window but its keyboard also reaches this window.
+    // Ignore that inset through dismissal, even if window focus returns before it reaches zero.
+    val dialogIme = remember(imeOpen) { imeOpen && !windowFocused }
     val offerAllowed = windowFocused && NewsPolicy.canOfferAfterVerdict(
         returningSession, personalFit = fieldsValid && !incomplete && !example && verdict.fits,
         editing = fieldFocus || imeOpen,
@@ -407,32 +412,35 @@ internal fun DoorScreen(
         ?: stringResource(selectedBootPreset?.provenanceLabel() ?: R.string.boot_share_measurements)
     val cardCaveat = stringResource(R.string.boot_share_caveat)
 
-    Box(Modifier.fillMaxSize().imePadding()) {
+    Box(Modifier.fillMaxSize()) {
+        val sceneModifier = sheet.sceneModifier.fillMaxSize()
         val scenePadding = PaddingValues(
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
-            bottom = (with(density) { sheetPx.toDp() } - 28.dp).coerceAtLeast(0.dp),
+            bottom = (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
         )
         if (staircase) StairsScene(
             dims = dims, stairs = stairs, verdict = stairsVerdict, unit = unit,
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
-            modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
+            modifier = sceneModifier, contentPadding = scenePadding,
         ) else if (elevator) LiftScene(
             dims = dims, lift = lift, verdict = liftVerdict,
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
-            modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
+            modifier = sceneModifier, contentPadding = scenePadding,
         ) else if (hallway) HallScene(
             dims = dims, hall = hall, verdict = hallVerdict, labels = hallLabels,
             accent = planObject, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
-            modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
+            // The plan is a Canvas, so it has no SceneView gesture listener.
+            modifier = sceneModifier.pointerInput(finishEditing) { detectTapGestures { finishEditing() } },
+            contentPadding = scenePadding,
         ) else if (carBoot) BootScene(
             dims = dims, boot = shownBoot, verdict = bootVerdict,
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
-            modifier = Modifier.fillMaxSize(), contentPadding = scenePadding,
+            modifier = sceneModifier, contentPadding = scenePadding,
         ) else DoorScene(
             dims = dims, door = door, verdict = verdict,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
-            modifier = Modifier.fillMaxSize(),
+            modifier = sceneModifier,
             contentPadding = scenePadding,
             hold = holding, prepared = preparedDoor,
         )
@@ -445,9 +453,12 @@ internal fun DoorScreen(
         val share: () -> Unit = share@{
             val activity = context as? Activity ?: return@share
             if (shot?.isActive == true) return@share // one picture at a time, saving included
+            // Back can hide the IME without ending the text input session. End it before
+            // capture so the chooser cannot restore that session when our window returns.
+            finishEditing()
             photoFailure = null
             val clickedCheck = shareCheck
-            val clickedSheetPx = sheetPx
+            val clickedSheetPx = sheet.restingHeight
             val clickedExample = usesExample()
             val link = clickedCheck.link(exampleSpace = clickedExample)
             // Read mutable fields again at suspension boundaries, even before recomposition.
@@ -540,7 +551,7 @@ internal fun DoorScreen(
             enter = fadeIn() + slideInVertically { it / 3 },
             exit = fadeOut(),
             // Just above the sheet, over the scene.
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = with(density) { sheetPx.toDp() }),
+            modifier = sheet.aboveSheet.align(Alignment.BottomCenter).padding(bottom = with(density) { sheet.restingHeight.toDp() }),
         ) {
             PhotoFailedCard(
                 reason = shownFailure,
@@ -554,10 +565,13 @@ internal fun DoorScreen(
             // Never over the back and share buttons: with very large text the sheet stops below
             // them and scrolls.
             modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp)
-                .then(if (carBoot) Modifier.heightIn(max = bootSheetMaxHeight) else Modifier)
-                .formWidth().fillMaxWidth().onSizeChanged { sheetPx = it.height },
+                .formWidth().fillMaxWidth(),
         ) {
-            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
+            val form = sheet.formModifier(
+                maxHeight = if (carBoot) bootSheetMaxHeight else Dp.Infinity,
+                ime = if (dialogIme && !(windowFocused && fieldFocus)) WindowInsets(0, 0, 0, 0) else ime,
+            )
+            Column(form.padding(bottom = 16.dp)) {
                 SheetHandle()
                 Spacer(Modifier.height(10.dp))
                 // Five passages share the width, each label shrinking to fit its segment (Kofferraum,

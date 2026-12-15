@@ -77,10 +77,8 @@ internal fun DoorScene(
     // StageCamera samples this centre on double tap. Only the moving node updates it.
     val carryFocus = remember(up, along) { Position(0f, up / 2f, startZ) }
 
-    // Framed on the part of the view the sheet below and the buttons above leave, and on what it
-    // leaves once the keyboard pushes the sheet up: the door and the whole object, never cut at an
-    // edge. Read once the keyboard has settled, not on every frame of its slide: a new framing
-    // glides the camera.
+    // Frame between the buttons and the resting sheet. Keyboard movement translates the
+    // surface without changing this aspect or starting a new camera glide.
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
     val aspect = visibleViewAspect(viewSize, contentPadding)
     val view = doorView(dw = dw, dh = dh, across = across, up = up, along = along, aspect = aspect)

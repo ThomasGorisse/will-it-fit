@@ -46,7 +46,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -54,7 +53,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -101,7 +99,7 @@ fun HomeScreen(
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
     val sidePane = configuration.screenWidthDp >= 840
-    var sheetPx by remember(sidePane) { mutableIntStateOf(0) }
+    val sheet = remember(sidePane) { SceneSheet() }
     var fieldsValid by remember { mutableStateOf(true) }
     val dark = isSystemInDarkTheme()
     val scheme = MaterialTheme.colorScheme
@@ -109,7 +107,7 @@ fun HomeScreen(
     // Short phones (5", 16:9, or a big font) keep at least half the screen for the room.
     val compact = configuration.screenHeightDp < 760
     val buttonHeight = if (compact) 48.dp else 52.dp
-    Box(Modifier.fillMaxSize().imePadding()) {
+    Box(Modifier.fillMaxSize()) {
         RoomScene(
             dims = dims,
             unit = unit,
@@ -118,11 +116,11 @@ fun HomeScreen(
             // The tags read like the studio's cards: the theme's surface and text, light or dark.
             labelText = studio.text,
             labelBackground = studio.surface.copy(alpha = 0.95f),
-            modifier = Modifier.fillMaxSize(),
+            modifier = sheet.sceneModifier.fillMaxSize(),
             // SceneView resolves end padding with the layout direction and centres the camera
             // in the space beside the pane. Bottom sheets keep the phone's existing framing.
             contentPadding = if (sidePane) PaddingValues(end = 400.dp) else PaddingValues(
-                bottom = (with(density) { sheetPx.toDp() } - 28.dp).coerceAtLeast(0.dp),
+                bottom = (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
             ),
         )
         StudioSheet(
@@ -132,15 +130,14 @@ fun HomeScreen(
                 Modifier.align(Alignment.CenterEnd).width(400.dp).fillMaxHeight()
             } else {
                 Modifier.align(Alignment.BottomCenter).statusBarsPadding().formWidth()
-                    .fillMaxWidth().onSizeChanged { sheetPx = it.height }
+                    .fillMaxWidth()
             },
             shape = if (sidePane) SidePaneShape else StudioTokens.Shape.top(),
         ) {
-            Column(
-                Modifier.then(if (sidePane) Modifier.statusBarsPadding() else Modifier)
-                    .verticalScroll(rememberScrollState()).navigationBarsPadding()
-                    .padding(bottom = 12.dp),
-            ) {
+            val form = if (sidePane) {
+                Modifier.statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())
+            } else sheet.formModifier()
+            Column(form.padding(bottom = 12.dp)) {
                 if (!sidePane) SheetHandle()
                 Spacer(Modifier.height(if (sidePane) 16.dp else if (compact) 4.dp else 8.dp))
                 Row(
