@@ -111,14 +111,22 @@ data class SharedCheck(
                 val down = numbers(params["bootDown"], 1)?.firstOrNull()
                     ?.takeIf { cm -> cm in Dimensions.MIN_CM..Dimensions.MAX_CM }
                 Boot(it[0], it[1], it[2], it[3], it[4], down)
-            }?.takeIf { it.isValid }?.let {
+            }?.takeIf { it.isValid }?.let { received ->
                 // Restore catalog Float precision only when its sizes serialize to this same link.
                 // A revised vehicle or an old tenth-rounded link keeps its own dimensions.
                 val preset = CarCatalogue.byId(params["bootId"])?.takeIf { candidate ->
-                    if ("boot" in exactKeys || "bootDown" in exactKeys) candidate.boot == it
-                    else candidate.boot.linkSizes() == it.linkSizes()
-                } ?: CarCatalogue.matching(it)
-                return SharedCheck(dims, Space.BOOT, boot = preset?.boot ?: it, unit = unit, bootPresetId = preset?.id)
+                    fun sameSizes(boot: Boot) = if ("boot" in exactKeys || "bootDown" in exactKeys)
+                        boot.copy(fallback = emptySet()) == received else boot.linkSizes() == received.linkSizes()
+                    val original = candidate.boot
+                    if (sameSizes(original)) return@takeIf true
+                    // Older Android links carried the estate lengths for missing catalogue values.
+                    // Only recognise that exact record, never discard an unrelated personal edit.
+                    candidate.preset == null && original.fallback.isNotEmpty() && sameSizes(original.copy(
+                        lengthCm = if (TapeTarget.BOOT_LENGTH in original.fallback) 105.5f else original.lengthCm,
+                        seatsDownLengthCm = original.seatsDownLengthCm ?: 183.6f,
+                    ))
+                } ?: CarCatalogue.matching(received)
+                return SharedCheck(dims, Space.BOOT, boot = preset?.boot ?: received, unit = unit, bootPresetId = preset?.id)
             }
             numbers(params["hall"], 3)?.let { Hall(it[0], it[1], it[2]) }?.takeIf { it.isValid }?.let {
                 return SharedCheck(dims, Space.HALL, hall = it, unit = unit)

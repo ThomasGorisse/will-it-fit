@@ -70,7 +70,13 @@ fun BootScene(
     // A miss waits on the ground behind the car, in the way it would go in: inside, the solid
     // body would hide whatever is too big. The frame takes it in.
     val outsideZ = 0.4f + along / 2f
-    val front = maxOf(hatchLength, if (verdict.fits) 0.24f else outsideZ + along / 2f)
+    // Pending checks stage the object at sill height, ready to load.
+    val position = when {
+        verdict.missing != null -> Position(0f, up / 2f, 0.24f + along / 2f)
+        verdict.fits -> Position(0f, up / 2f, -l / 2f)
+        else -> Position(0f, bottom + up / 2f, outsideZ)
+    }
+    val front = maxOf(hatchLength, 0.24f, position.z + along / 2f)
     val rear = l + seatH * (if (verdict.rearSeatsDown) 1f else 0.18f) + 0.12f
     val bounds = Aabb(
         center = Position(0f, (top + bottom) / 2f, (front - rear) / 2f),
@@ -88,7 +94,7 @@ fun BootScene(
         target = view?.target ?: bounds.center,
         radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
         bounds = bounds, aspect = aspect,
-        focus = if (verdict.fits) Position(0f, up / 2f, -l / 2f) else Position(0f, bottom + up / 2f, outsideZ),
+        focus = position,
     )
     val environmentLoader = rememberEnvironmentLoader(engine)
     // Opaque like the door's scene: a transparent SceneView is drawn above the Compose sheet, and
@@ -203,9 +209,8 @@ fun BootScene(
             }
             CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l * 0.12f), materialInstance = trim)
             CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l + 0.0125f), materialInstance = trim)
-            val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
-            Node(position = if (verdict.fits) Position(0f, up / 2f, -l / 2f) else Position(0f, bottom + up / 2f, outsideZ),
-                rotation = Rotation(y = verdict.angleDeg)) {
+            val look = rememberFurnitureLook(if (verdict.fits || verdict.missing != null) accent else FurnitureMiss, roomLit = true)
+            Node(position = position, rotation = Rotation(y = verdict.angleDeg)) {
                 Node(rotation = outerRotation(verdict.carry)) {
                     Node(rotation = innerRotation(verdict.carry)) {
                         Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {

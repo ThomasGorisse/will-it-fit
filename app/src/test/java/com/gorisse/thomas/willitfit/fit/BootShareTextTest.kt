@@ -24,6 +24,15 @@ class BootShareTextTest {
     private fun text(verdict: BootVerdict, unit: LengthUnit = LengthUnit.CM) =
         bootShareText(car, verdict, unit, labels(), Locale.ENGLISH)
 
+    @Test fun editedFiguresAddALocalizedMarkEvenWithNoSources() {
+        val edited = setOf(BootMeasure.WIDTH)
+        val sourced = CarCatalogue.byId("estate")!!.copy(yours = edited)
+        assertEquals("RiDC · estimé · vous", sourced.shareProvenance("estimé", "vous"))
+        val generic = CarCatalogue.byId("city")!!.copy(yours = edited)
+        assertEquals("estimated · yours", generic.shareProvenance("estimated", "yours"))
+        assertEquals("yours", generic.copy(estimated = emptySet()).shareProvenance("estimated", "yours"))
+    }
+
     @Test fun straightFitCaptionNamesTheCarAndClearance() {
         assertEquals("Fits in Peugeot 308 SW · 14 cm to spare · Checked with Will It Fit", text(straight).caption)
     }

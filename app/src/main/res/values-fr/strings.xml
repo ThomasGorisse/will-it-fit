@@ -124,6 +124,9 @@
     <string name="link_opened">La vérification qu\'on vous a envoyée est ouverte, avec ses mesures.</string>
     <string name="space_door">Porte</string>
     <string name="space_boot">Coffre</string>
+    <string name="boot_to_check">À vérifier · %1$s</string>
+    <string name="boot_yours">votre mesure</string>
+    <string name="boot_unverified">à vérifier</string>
     <string name="boot_enter">Entrez les cotes du coffre</string>
     <string name="boot_yes">Ça rentre dans le coffre</string>
     <string name="boot_tight">Ça rentre, mais c\'est juste</string>

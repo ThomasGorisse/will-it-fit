@@ -19,7 +19,14 @@ internal class CheckEditorViewModel(
     private val state: SavedStateHandle,
 ) : ViewModel() {
     private val working = Prefs(workingFile, workingFile)
-    var shared by mutableStateOf(state.get<ArrayList<String>>("shared")?.let(::restoreEditorState))
+    var shared by mutableStateOf(state.get<ArrayList<String>>("shared")?.let(::restoreEditorState)?.let { check ->
+        // Public links omit the catalogue ID for modified dimensions. Restore the private draft
+        // (including its unresolved fields) when it still describes this check.
+        val draft = if (check.boot != null) working.boot else null
+        if (draft != null && draft.copy(fallback = emptySet()) == check.boot?.copy(fallback = emptySet()))
+            check.copy(boot = draft, bootPresetId = working.bootCarId)
+        else check
+    })
         private set
     val spacePrefs get() = if (shared == null) home else working
     var door by mutableStateOf(shared?.door ?: spacePrefs.door)

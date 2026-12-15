@@ -92,5 +92,16 @@ fun com.gorisse.thomas.willitfit.fit.BootCar.displayName(): String =
 @Composable
 fun com.gorisse.thomas.willitfit.fit.BootCar?.measureLabel(
     field: com.gorisse.thomas.willitfit.fit.BootMeasure, @StringRes label: Int,
-): String = stringResource(label) + if (this != null && field in estimated)
-    " · " + stringResource(R.string.boot_estimated) else ""
+): String {
+    val name = stringResource(label)
+    if (this == null) return name
+    if (field in yours) return "$name · " + stringResource(R.string.boot_yours)
+    val source = sourceByMeasure[field]
+    val reference = if (source != null && sources.size > 1) " [${sources.indexOf(source) + 1}]" else ""
+    val status = when {
+        field.target in boot.fallback -> stringResource(R.string.boot_unverified)
+        field in estimated -> stringResource(R.string.boot_estimated)
+        else -> null
+    }
+    return name + reference + if (status != null) " · $status" else ""
+}

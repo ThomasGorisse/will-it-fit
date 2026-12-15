@@ -556,6 +556,7 @@ fun TapeTarget.label(): Int = when (this) {
     TapeTarget.DOOR_HEIGHT -> R.string.tape_side_door_height
     TapeTarget.BOOT_OPENING_WIDTH -> R.string.tape_side_boot_opening_width
     TapeTarget.BOOT_OPENING_HEIGHT -> R.string.tape_side_boot_opening_height
+    TapeTarget.BOOT_SEATS_DOWN_LENGTH -> R.string.boot_length_seats_down
     TapeTarget.BOOT_LENGTH -> R.string.tape_side_boot_length
     TapeTarget.BOOT_WIDTH -> R.string.tape_side_boot_width
     TapeTarget.BOOT_HEIGHT -> R.string.tape_side_boot_height

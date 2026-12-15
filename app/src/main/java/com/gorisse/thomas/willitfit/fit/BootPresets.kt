@@ -1,13 +1,20 @@
 package com.gorisse.thomas.willitfit.fit
 
 /** Each numeric field has explicit provenance; missing published dimensions stay estimates. */
-enum class BootMeasure { OPENING_WIDTH, OPENING_HEIGHT, LENGTH, WIDTH, HEIGHT, SEATS_DOWN_LENGTH }
+enum class BootMeasure(val target: TapeTarget) {
+    OPENING_WIDTH(TapeTarget.BOOT_OPENING_WIDTH),
+    OPENING_HEIGHT(TapeTarget.BOOT_OPENING_HEIGHT),
+    LENGTH(TapeTarget.BOOT_LENGTH),
+    WIDTH(TapeTarget.BOOT_WIDTH),
+    HEIGHT(TapeTarget.BOOT_HEIGHT),
+    SEATS_DOWN_LENGTH(TapeTarget.BOOT_SEATS_DOWN_LENGTH),
+}
 
 /** Centimetres; exact tested variants and source notes are in CAR_TRUNK_MODE.md. */
 enum class BootPreset(
     /** Public link key: keep it unchanged when labels or enum names change. */
     val id: String,
-    val boot: Boot,
+    dimensions: Boot,
     val sourceUrl: String? = null,
     val estimated: Set<BootMeasure> = BootMeasure.entries.toSet(),
 ) {
@@ -79,6 +86,7 @@ enum class BootPreset(
     ;
 
     val generic: Boolean get() = sourceUrl == null
+    val boot = if (generic) dimensions.copy(fallback = BootMeasure.entries.map { it.target }.toSet()) else dimensions
 
     companion object {
         fun byId(id: String?): BootPreset? = entries.firstOrNull { it.id == id }

@@ -23,6 +23,27 @@ final class CarSearchTests: XCTestCase {
     XCTAssertTrue(CarCatalogue.search("golf 1901").isEmpty)
     XCTAssertTrue(CarCatalogue.search("unknown car").isEmpty)
   }
+  func testModelNumbersYearPrefixesAndTypos() {
+    for (model, generation) in [("2008", 2019), ("3008", 2024), ("5008", 2024)] {
+      for query in [model, "peugeot \(model)"] {
+        XCTAssertEqual(CarCatalogue.search(query).first?.model, model)
+        XCTAssertEqual(CarCatalogue.search(query + " 2025").first?.id, "peugeot-\(model)-\(generation)")
+      }
+    }
+    let query = "golf 2015"
+    for end in 1...query.count {
+      XCTAssertTrue(CarCatalogue.search(String(query.prefix(end))).contains { $0.id == "volkswagen-golf-2012" })
+    }
+    XCTAssertEqual(CarCatalogue.search("glof").first?.model, "Golf")
+    XCTAssertEqual(CarCatalogue.search("glof 2015").first?.id, "volkswagen-golf-2012")
+  }
+
+  func testFourDigitModelsOutrankYearMatchesAndTiesUseTheTitle() {
+    // While typing a year after 2008, a Mazda 2 from 2008 also matches both tokens.
+    XCTAssertEqual(CarCatalogue.search("2008 2").first?.id, "peugeot-2008-2013")
+    XCTAssertEqual(CarCatalogue.search("audi a3 2015").first?.id, "audi-a3-sedan-2013")
+  }
+
   func testSearchStaysFastWhileTypingOverTheWholeCatalogue() {
     // One search per keystroke, as Find your car does. Android froze up to 1.35 s per key with
     // 1,121 cars when every keystroke re-normalised every car; iOS had the same shape.

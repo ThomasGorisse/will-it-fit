@@ -37,6 +37,10 @@ class CarCatalogueTest {
                 val figure = dims.optJSONObject(key)
                 if (figure != null) assertEquals(figure.getDouble("cm").toFloat(), cm)
                 assertEquals(figure == null || figure.optBoolean("estimated"), field in car.estimated)
+                assertEquals(car.id, figure == null, field.target in car.boot.fallback)
+                assertEquals(car.id, figure?.let { CarSource(it.getString("source"), it.getString("url")) },
+                    car.sourceByMeasure[field])
+                if (field == BootMeasure.SEATS_DOWN_LENGTH && figure == null) assertNull(car.id, cm)
             }
         }
     }
@@ -52,11 +56,53 @@ class CarCatalogueTest {
         assertTrue(CarCatalogue.search("no such car").isEmpty())
     }
 
+    @Test fun modelNumbersRankAheadOfYearsAndStillAcceptAGenerationYear() {
+        for ((model, generation) in mapOf("2008" to 2019, "3008" to 2024, "5008" to 2024)) {
+            for (query in listOf(model, "peugeot $model")) {
+                val matches = CarCatalogue.search(query)
+                assertEquals(query, "Peugeot $model", matches.first().name)
+                assertEquals(query, "peugeot-$model-$generation", CarCatalogue.search("$query 2025").first().id)
+            }
+        }
+        val both = CarCatalogue.search("peugeot 2008")
+        assertEquals(listOf("peugeot-2008-2013", "peugeot-2008-2019"), both.take(2).map { it.id })
+        assertTrue(both.any { it.name != "Peugeot 2008" && it.preset == null })
+        assertTrue(CarCatalogue.search("peugeot 2008 2015").all { it.name == "Peugeot 2008" })
+        assertEquals("volkswagen-golf-2008", CarCatalogue.search("golf 2008").first().id)
+    }
+
+    @Test fun fourDigitModelsOutrankYearMatchesAndTiesUseTheTitle() {
+        assertEquals("peugeot-2008-2013", CarCatalogue.search("2008 2").first().id)
+        assertEquals("audi-a3-sedan-2013", CarCatalogue.search("audi a3 2015").first().id)
+    }
+
+    @Test fun golfStaysInResultsWhileTypingAndOneTypoIsAllowedOnlyAsAFallback() {
+        val query = "golf 2015"
+        for (end in 1..query.length) {
+            val prefix = query.take(end)
+            assertTrue(prefix, CarCatalogue.search(prefix).any { it.id == "volkswagen-golf-2012" })
+        }
+        for (typo in listOf("glof", "gollf", "golx")) {
+            assertEquals(typo, "Volkswagen Golf", CarCatalogue.search(typo).first().name)
+        }
+        assertEquals("volkswagen-golf-2012", CarCatalogue.search("glof 2015").first().id)
+        assertTrue(CarCatalogue.search("golf 1901").isEmpty())
+    }
+
     @Test fun emptySearchKeepsSavedCarAndAllOriginalPresetsFirst() {
         val saved = CarCatalogue.cars.last()
         val results = CarCatalogue.search("", saved = saved)
         assertEquals(saved, results.first())
         assertEquals(BootPreset.entries.map { it.id }, results.drop(1).take(25).map { it.id })
+        assertEquals(results.size, results.distinctBy { it.id }.size)
+    }
+
+    @Test fun emptySearchKeepsTheOriginalAlongsideAnEditedSelection() {
+        val car = CarCatalogue.byId("audi-a4-sedan-2009")!!
+        val edited = car.copy(boot = car.boot.copy(widthCm = 90f), yours = setOf(BootMeasure.WIDTH))
+        val results = CarCatalogue.search("", saved = edited)
+        assertEquals(edited.copy(id = "saved"), results.first())
+        assertEquals(car, results.single { it.id == car.id })
         assertEquals(results.size, results.distinctBy { it.id }.size)
     }
 
@@ -68,6 +114,18 @@ class CarCatalogueTest {
             assertEquals(car.id, restored.bootPresetId)
             assertEquals(car.boot, restored.boot)
         }
+    }
+
+    @Test fun oldLinksWithTheExactEstateFallbackCannotConfirmAFoldedFit() {
+        val link = "o=170x40x40&boot=88x48x65x103x53&bootDown=183.6&bootId=renault-clio-2026"
+        val restored = SharedCheck.parse(link)!!
+        assertEquals("renault-clio-2026", restored.bootPresetId)
+        val boot = restored.boot!!
+        assertNull(boot.seatsDownLengthCm)
+        assertEquals(TapeTarget.BOOT_SEATS_DOWN_LENGTH, checkCarBoot(restored.dims, boot).missing)
+        val custom = SharedCheck.parse(link.replace("183.6", "175"))!!
+        assertNull(custom.bootPresetId)
+        assertEquals(175f, custom.boot!!.seatsDownLengthCm)
     }
 
     @Test fun missingFiguresUseTypicalFallbackWhilePublishedEstimatesKeepTheirValues() {
