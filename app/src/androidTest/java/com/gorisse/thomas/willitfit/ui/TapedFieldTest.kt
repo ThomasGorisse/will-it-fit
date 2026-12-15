@@ -10,13 +10,15 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.AnnotatedString
 import com.gorisse.thomas.willitfit.fit.*
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 class TapedFieldTest {
-    @get:Rule val compose = createComposeRule()
+    private val compose = createComposeRule()
+    @get:Rule val rules = instrumentedTestRule(compose)
 
     @Test fun returningFromTheTapeUpdatesOnlyTheTargetedDoorField() {
         val door = mutableStateOf(Door(80f, 200f))

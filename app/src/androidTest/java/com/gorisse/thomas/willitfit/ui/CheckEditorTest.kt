@@ -21,6 +21,7 @@ import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.*
 import com.gorisse.thomas.willitfit.data.takeTape
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import com.gorisse.thomas.willitfit.scene.setSceneContentAndAwaitModel
 import org.junit.Assert.assertEquals
 import org.junit.Ignore
@@ -28,7 +29,8 @@ import org.junit.Rule
 import org.junit.Test
 
 class CheckEditorTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val rules = instrumentedTestRule(compose)
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test fun anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit() {
@@ -82,8 +84,8 @@ class CheckEditorTest {
         restoration.emulateSavedInstanceStateRestore()
         assertEquals(2, editorEntries)
         example.assertExists()
-        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
-            .performScrollTo().performTextReplacement("36")
+        val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
+        compose.scrollSheetTo(width, "the restored door width").performTextReplacement("36")
         compose.mainClock.advanceTimeByFrame()
         example.assertDoesNotExist()
         val yes = compose.onNodeWithText(context.getString(R.string.door_yes))

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -213,16 +214,23 @@ fun BootScene(
             }
             CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l * 0.12f), materialInstance = trim)
             CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l + 0.0125f), materialInstance = trim)
-            val look = rememberFurnitureLook(if (verdict?.fits == false) FurnitureMiss else accent, roomLit = true)
+            // The GLB and the silhouette must take the same verdict as the pose on this frame.
+            val fabricColor = verdict.fabricColor(accent)
+            val look = rememberFurnitureLook(fabricColor, roomLit = true)
             Node(position = position, rotation = Rotation(y = angleDeg)) {
                 Node(rotation = outerRotation(carry)) {
                     Node(rotation = innerRotation(carry)) {
                         Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { geometry = it })
+                            Furniture(
+                                dims, look, fabricColor = fabricColor, contactShadow = false,
+                                onShown = { geometry = it },
+                            )
                         }
                     }
                 }
             }
+            // Direct material writes need a frame, but unrelated recompositions must let the scene settle.
+            LaunchedEffect(fabricColor) { invalidator.requestRender() }
         }
     }
 }

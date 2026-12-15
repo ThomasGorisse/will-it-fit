@@ -12,12 +12,14 @@ import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.*
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 class IncomingCheckTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    private val compose = createEmptyComposeRule()
+    @get:Rule val rules = instrumentedTestRule(compose)
 
     @Test fun objectLinkReceivedOnHomeKeepsTheNextDoorEditInMyHome() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -46,7 +48,7 @@ class IncomingCheckTest {
                 it.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SharedCheck.LINK_BASE + "#o=80x80x80"),
                     context, MainActivity::class.java))
             }
-            compose.waitUntil(5_000) { prefs.dimensions == cube }
+            compose.waitUntil("the incoming object to replace the home dimensions", 5_000) { prefs.dimensions == cube }
             checkSpaces.performScrollTo().performClick()
             compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
                 .performScrollTo().performTextReplacement("90")
@@ -54,7 +56,7 @@ class IncomingCheckTest {
             compose.onNodeWithContentDescription(context.getString(R.string.home_my_title)).performClick()
             val pass = context.getString(R.string.home_my_pass_yes, context.getString(R.string.space_door),
                 formatMargin(10f, LengthUnit.CM))
-            compose.waitUntil(10_000) {
+            compose.waitUntil("My home to show '$pass'", 10_000) {
                 compose.onAllNodesWithContentDescription(pass, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
             assertEquals(Door(90f, 200f), Prefs(context).door)
@@ -99,7 +101,9 @@ class IncomingCheckTest {
                 }
                 activity.onActivity { it.startActivity(opening()) }
                 val blocked = context.getString(R.string.lift_no)
-                compose.waitUntil(5_000) { compose.onAllNodesWithText(blocked).fetchSemanticsNodes().isNotEmpty() }
+                compose.waitUntil("the new lift intent to show '$blocked' (rotate=$rotate)", 5_000) {
+                    compose.onAllNodesWithText(blocked).fetchSemanticsNodes().isNotEmpty()
+                }
                 if (rotate) {
                     activity.recreate()
                     compose.onNodeWithText(blocked).assertExists()

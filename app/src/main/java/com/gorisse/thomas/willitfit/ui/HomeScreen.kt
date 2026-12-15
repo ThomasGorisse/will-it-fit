@@ -135,7 +135,7 @@ fun HomeScreen(
         ) {
             val form = if (sidePane) {
                 Modifier.statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())
-            } else sheet.formModifier(maxHeight = sceneSheetMaxHeight())
+            } else sheet.formModifier()
             Column(form.padding(bottom = 12.dp)) {
                 if (!sidePane) SheetHandle()
                 Spacer(Modifier.height(if (sidePane) 16.dp else if (compact) 4.dp else 8.dp))

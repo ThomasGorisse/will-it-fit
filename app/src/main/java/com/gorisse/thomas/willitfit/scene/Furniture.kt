@@ -63,8 +63,6 @@ class FurnitureLook internal constructor(
     /** The colours the modelled furniture's fabrics take, and how present it is (AR fade). */
     var accent: Color by mutableStateOf(FurnitureFabric)
         internal set
-    var accentSoft: Color by mutableStateOf(FurnitureFabric)
-        internal set
     var opacity: Float by mutableFloatStateOf(1f)
         internal set
     /** Under the app's own warm sun (room, door), not the real light of AR. */
@@ -98,6 +96,9 @@ val FurnitureFabric = Color(0xFFA93C14)
  * vermilion cloth, where the old brick red was a near neighbour of it.
  */
 val FurnitureMiss = Color(0xFF8E1B34)
+
+// Cushions use the same cloth, a little lighter than the frame.
+private fun softFabric(color: Color) = lerp(color, Color.White, 0.04f)
 
 private val Oak = Color(0xFFB98B5E)
 
@@ -161,8 +162,7 @@ private fun createFurnitureMaterials(
     transparent: Boolean,
     selectable: Boolean,
 ): FurnitureLook {
-    // Cushions a breath lighter than the frame, as on the target: same cloth, more light.
-    val soft = lerp(accent, Color.White, 0.04f)
+    val soft = softFabric(accent)
     val start = if (transparent) 0f else 1f
     fun mat(c: Color, metallic: Float = 0f, roughness: Float = 0.75f) =
         materialLoader.createColorInstance(c.copy(alpha = start), metallic = metallic, roughness = roughness)
@@ -187,10 +187,9 @@ fun UpdateFurnitureLook(
     transparent: Boolean = false,
     roomLit: Boolean = false,
 ) {
-    val soft = lerp(fabricColor, Color.White, 0.04f)
+    val soft = softFabric(fabricColor)
     SideEffect {
         look.accent = fabricColor
-        look.accentSoft = soft
         look.opacity = opacity
         look.roomLit = roomLit
         val a = if (transparent) opacity else 1f
@@ -221,6 +220,9 @@ internal fun SceneScope.Furniture(
     contactShadow: Boolean = true,
     onShown: (FurnitureGeometry) -> Unit = {},
     prepared: DoorModel? = null,
+    // Verdict-driven scenes can supply the current colour directly. The reusable look
+    // is updated in a SideEffect, too late for a model composed during the same edit.
+    fabricColor: Color = look.accent,
 ) {
     val file = modelFile(shape, dims.presetId)
     val context = LocalContext.current
@@ -231,7 +233,7 @@ internal fun SceneScope.Furniture(
         // seconds before the sofa came. A file that never comes (seen with the bike on a Pixel
         // 9: its lines on an empty floor) gives way to the silhouette after MODEL_FALLBACK_MS.
         key(file) {
-            ModelFurniture(file, dims, look, contactShadow, onShown, prepared) {
+            ModelFurniture(file, dims, look, fabricColor, contactShadow, onShown, prepared) {
                 SilhouetteFurniture(dims, look, shape, contactShadow, onShown)
             }
         }
@@ -354,6 +356,7 @@ private fun SceneScope.ModelFurniture(
     file: String,
     dims: Dimensions,
     look: FurnitureLook,
+    fabricColor: Color,
     contactShadow: Boolean,
     onShown: (FurnitureGeometry) -> Unit,
     prepared: DoorModel?,
@@ -390,17 +393,14 @@ private fun SceneScope.ModelFurniture(
     val bw = (he[0] * 2f).coerceAtLeast(0.01f)
     val bh = (he[1] * 2f).coerceAtLeast(0.01f)
     val bd = (he[2] * 2f).coerceAtLeast(0.01f)
-    // Read here, not inside the SideEffect: a read there subscribes to nothing, so a colour change
-    // alone (the door's answer turning from no to yes) left the object red.
-    val accent = look.accent
-    val accentSoft = look.accentSoft
+    val soft = softFabric(fabricColor)
     val oak = if (look.roomLit) RoomOak else SourceOak
     val wood = if (look.roomLit) RoomWood else SourceWood
     SideEffect {
         instance.materialInstances.forEach { mi ->
             when (mi.name) {
-                "fabric" -> mi.setColor("baseColorFactor", accent)
-                "fabric_soft" -> mi.setColor("baseColorFactor", accentSoft)
+                "fabric" -> mi.setColor("baseColorFactor", fabricColor)
+                "fabric_soft" -> mi.setColor("baseColorFactor", soft)
                 "oak" -> mi.setColor("baseColorFactor", oak)
                 "wood" -> mi.setColor("baseColorFactor", wood)
             }

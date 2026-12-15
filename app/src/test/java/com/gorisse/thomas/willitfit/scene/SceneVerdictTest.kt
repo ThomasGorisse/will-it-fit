@@ -6,6 +6,7 @@ import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.checkLift
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -14,6 +15,15 @@ import org.junit.Test
 
 class SceneVerdictTest {
     private val sofa = Dimensions(220f, 95f, 85f)
+
+    @Test fun clearingThe3008HeightRemovesTheMissTintUntilTheDraftIsValid() {
+        val result = checkCarBoot(sofa, BootPreset.PEUGEOT_3008.boot)
+        // The saved result stays a miss during both the empty and zero drafts.
+        val colors = listOf(true, false, false, true).map { valid ->
+            result.forScene(valid).fabricColor(FurnitureFabric)
+        }
+        assertEquals(listOf(FurnitureMiss, FurnitureFabric, FurnitureFabric, FurnitureMiss), colors)
+    }
 
     @Test fun invalidBootDraftClearsBothPlacementsUntilCorrected() {
         val miss = checkCarBoot(sofa, BootPreset.PEUGEOT_3008.boot)
