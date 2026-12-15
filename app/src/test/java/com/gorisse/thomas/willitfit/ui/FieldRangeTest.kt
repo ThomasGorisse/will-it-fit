@@ -16,8 +16,6 @@ import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.checkDoor
 import com.gorisse.thomas.willitfit.resources.readStrings
 import com.gorisse.thomas.willitfit.resources.resourceRoot
-import java.awt.Font
-import java.awt.font.FontRenderContext
 import org.junit.Test
 
 class FieldRangeTest {
@@ -31,10 +29,9 @@ class FieldRangeTest {
     }
 
     @Test fun longestFrenchAndGermanBootLabelsNeedTwoColumnsAtNormalScale() {
-        // Use the JVM sans-serif font at the same floor as the Compose label, at 1 px/dp.
-        val font = Font(Font.SANS_SERIF, Font.PLAIN, MIN_FIELD_LABEL_SP)
-        val context = FontRenderContext(null, true, true)
-        fun width(label: String) = font.getStringBounds(label, context).width.toFloat()
+        // java.awt is not on the Android unit-test classpath: estimate an average sans-serif
+        // glyph at 0.55 em, at the same floor as the Compose label (1 sp = 1 dp at scale 1).
+        fun width(label: String) = label.length * MIN_FIELD_LABEL_SP * 0.55f
         for (locale in listOf("fr", "de")) {
             val strings = readStrings(resourceRoot().resolve("values-$locale"))
             val names = listOf("boot_length", "boot_width", "boot_height").map(strings::getValue)
