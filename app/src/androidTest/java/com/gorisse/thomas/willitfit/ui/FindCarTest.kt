@@ -12,13 +12,15 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.*
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
 /** Runs in first-launch CI without loading a 3D scene or requiring AR. */
 class FindCarTest {
-    @get:Rule val compose = createComposeRule()
+    private val compose = createComposeRule()
+    @get:Rule val rules = instrumentedTestRule(compose)
 
     @Test fun searchPickSaveAndOpenSource() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

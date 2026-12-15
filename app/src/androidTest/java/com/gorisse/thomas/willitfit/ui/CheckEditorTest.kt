@@ -15,12 +15,15 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.*
 import com.gorisse.thomas.willitfit.data.takeTape
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import com.gorisse.thomas.willitfit.scene.setSceneContentAndAwaitModel
 import org.junit.Assert.assertEquals
 import org.junit.Ignore
@@ -28,7 +31,8 @@ import org.junit.Rule
 import org.junit.Test
 
 class CheckEditorTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val rules = instrumentedTestRule(compose)
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test fun anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit() {
@@ -82,8 +86,8 @@ class CheckEditorTest {
         restoration.emulateSavedInstanceStateRestore()
         assertEquals(2, editorEntries)
         example.assertExists()
-        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
-            .performScrollTo().performTextReplacement("36")
+        val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
+        compose.scrollSheetTo(width, "the restored door width").performTextReplacement("36")
         compose.mainClock.advanceTimeByFrame()
         example.assertDoesNotExist()
         val yes = compose.onNodeWithText(context.getString(R.string.door_yes))
@@ -132,19 +136,42 @@ class CheckEditorTest {
         compose.runOnIdle { assertEquals(140f, prefs.boot.seatsDownLengthCm) }
     }
 
-    @Test fun aPersonalBootWithoutAFoldedMeasurementCanAddOne() {
+    private fun showPersonalBoot(seatsDownLengthCm: Float? = null): Prefs {
         val link = SharedCheck(Dimensions(160f, 40f, 50f), Space.BOOT,
-            boot = Boot(108f, 80f, 150f, 100f, 68f))
+            boot = Boot(108f, 80f, 150f, 100f, 68f, seatsDownLengthCm))
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             WillItFitTheme {
                 DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
             }
         }
-        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length_seats_down)))
-            .performScrollTo().performTextReplacement("175")
+        compose.mainClock.advanceTimeByFrame()
+        return prefs
+    }
+
+    @Test fun aPersonalBootWithoutAFoldedMeasurementCanAddOne() {
+        val prefs = showPersonalBoot()
+        val folded = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length_seats_down)))
+        compose.scrollSheetTo(folded, "the folded boot length").performTextReplacement("175")
+        compose.mainClock.advanceTimeByFrame()
         compose.onNodeWithText(context.getString(R.string.boot_yes_seats_down)).assertExists()
         compose.runOnIdle { assertEquals(175f, prefs.boot.seatsDownLengthCm) }
+    }
+
+    @Test fun clearingInteriorBootWidthImmediatelyDisablesSharing() {
+        val prefs = showPersonalBoot(seatsDownLengthCm = 175f)
+        val share = hasContentDescription(context.getString(R.string.door_share))
+        compose.onNode(share).assertIsEnabled()
+        val width = hasSetTextAction() and hasText(context.getString(R.string.boot_width))
+        // The opening also has a Width field. Clear the interior value through its edit
+        // callback without moving focus or waiting for the keyboard and sheet to settle.
+        compose.onNode(width and hasText(formatBootNumber(prefs.boot.widthCm, LengthUnit.CM)))
+            .performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("")) }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNode(width and SemanticsMatcher.keyIsDefined(SemanticsProperties.Error)).assertExists()
+        // Share may already be gone if no verdict frame reached the surface.
+        compose.onNode(share and isEnabled()).assertDoesNotExist()
     }
 
     @Ignore("Software-GPU CI emulator never finishes loading the model; passes on a Pixel 4a. See will-it-fit#150")

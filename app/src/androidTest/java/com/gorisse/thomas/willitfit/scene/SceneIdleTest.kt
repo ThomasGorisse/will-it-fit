@@ -20,6 +20,7 @@ import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.checkDoor
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import com.gorisse.thomas.willitfit.ui.HomeScreen
 import com.gorisse.thomas.willitfit.ui.WillItFitTheme
 import kotlinx.coroutines.delay
@@ -32,7 +33,8 @@ import org.junit.Test
 
 @OptIn(ExperimentalComposeRuntimeApi::class, InternalComposeApi::class, ExperimentalTestApi::class)
 class SceneIdleTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val rules = instrumentedTestRule(compose)
 
     private val sofa = Preset.SOFA_3.dimensions
 

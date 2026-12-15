@@ -17,11 +17,13 @@ import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Preset
+import com.gorisse.thomas.willitfit.instrumentedTestRule
 import org.junit.Rule
 import org.junit.Test
 
 class FirstLaunchTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    private val compose = createEmptyComposeRule()
+    @get:Rule val rules = instrumentedTestRule(compose)
 
     private fun dumpLines(service: String, vararg keys: String): String = runCatching {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -104,7 +106,7 @@ class FirstLaunchTest {
             next.performClick()
             awaitText(exampleText).assertExists()
             // SetText updates the field through its normal edit callback without opening the keyboard.
-            width.performScrollTo().performSemanticsAction(SemanticsActions.SetText) {
+            compose.scrollSheetTo(width, "the initial door width").performSemanticsAction(SemanticsActions.SetText) {
                 it(AnnotatedString(personalWidth))
             }
             awaitText(exampleText, present = false).assertDoesNotExist()
@@ -123,12 +125,12 @@ class FirstLaunchTest {
             val check = context.getString(R.string.action_door, context.getString(R.string.space_door),
                 context.getString(R.string.space_hall), context.getString(R.string.space_stairs),
                 context.getString(R.string.space_lift), context.getString(R.string.space_boot))
-            awaitText(check).performScrollTo().performClick()
+            compose.scrollSheetTo(awaitText(check), "the check action on Home").performClick()
             awaitText(yesText).assertExists()
             advancePastNewsDelay(activity, "second opening")
-            news.performScrollTo().assertIsDisplayed()
+            compose.scrollSheetTo(news, "the news offer")
             compose.runOnIdle { org.junit.Assert.assertTrue(prefs.newsOffered) }
-            width.performScrollTo().performClick()
+            compose.scrollSheetTo(width, "the door width after the offer").performClick()
             awaitText(newsText, present = false).assertDoesNotExist()
         }
     }

@@ -105,16 +105,13 @@ fun MeasureScreen(
     targets: List<TapeTarget>,
     onUse: (TapeTarget, Float) -> Unit,
     onBack: () -> Unit,
-) {
+) = ArCameraHost(onBack) { onCameraFailure ->
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
     val tape = remember { TapeSession() }
-    // No detach on leaving, nor after a session failed: the AR scene is already closing its session
-    // by then, and ARCore forbids touching its anchors once it closes. Closing the session releases
-    // them; the tape only forgets them, as soon as another session takes over. A failure alone
-    // forgets nothing: a camera busy on the way back from another app leaves the session, and
-    // the points in it, alive.
+    // SceneView closes the session and releases its anchors on disposal. A camera
+    // retry starts with a new tape, so never detach points from the closing session.
 
     var unavailable by remember { mutableStateOf<ARCoreAvailability?>(null) }
     var cameraDenied by remember { mutableStateOf(false) }
@@ -129,7 +126,10 @@ fun MeasureScreen(
             planeRenderer = unavailable == null && !cameraDenied && !sessionFailed,
             onARCoreAvailability = { unavailable = it },
             onCameraPermissionStateChanged = { cameraDenied = it != null },
-            onSessionFailed = { sessionFailed = true },
+            onSessionFailed = {
+                sessionFailed = true
+                onCameraFailure(it)
+            },
             // Bound before the overlay comes back: it reads the points as soon as it is composed.
             onSessionCreated = { tape.bind(it) },
             onSessionResumed = { tape.bind(it); sessionFailed = false },
