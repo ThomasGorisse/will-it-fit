@@ -9,14 +9,12 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
-import com.google.android.filament.Engine
-import com.google.android.filament.Fence
 import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.BootVerdict
 import com.gorisse.thomas.willitfit.fit.Carry
@@ -37,43 +35,31 @@ import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.withTimeoutOrNull
-
-// SceneView runs onFrame after endFrame, but Filament's driver can still be processing
-// the swap. Queue a fence behind it and poll without blocking the input thread.
-private suspend fun Engine.awaitBootFrame() {
-    val fence = createFence()
-    try {
-        flush()
-        while (fence.wait(Fence.Mode.DONT_FLUSH, 0L) == Fence.FenceStatus.TIMEOUT_EXPIRED) {
-            withFrameNanos { }
-        }
-    } finally {
-        destroyFence(fence)
-    }
-}
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun rememberBootFrameListener(
     hasVerdict: Boolean,
-    awaitRender: suspend () -> Unit,
     onVerdictFrame: (Boolean) -> Unit,
 ): () -> Unit {
-    if (hasVerdict) return { onVerdictFrame(true) }
-
-    // One submission per neutral interval. Correcting a draft or leaving the scene
-    // cancels this wait, so its completion cannot clear a later verdict.
-    val submitted = remember { CompletableDeferred<Unit>() }
-    LaunchedEffect(submitted) {
-        // A lost surface can stall either submission or the GPU fence.
-        withTimeoutOrNull(500L) {
-            submitted.await()
-            awaitRender()
+    val report by rememberUpdatedState(onVerdictFrame)
+    // SceneView invokes onFrame inside withFrameNanos for accepted frames. Write
+    // directly there so Compose can consume the change in this frame's recomposition.
+    val publish: () -> Unit = remember(hasVerdict) {
+        var pending = true
+        {
+            if (pending) {
+                pending = false
+                report(hasVerdict)
+            }
         }
-        onVerdictFrame(false)
     }
-    return { if (!submitted.isCompleted) submitted.complete(Unit) }
+    // A lost surface may never submit. A correction or disposal cancels this fallback.
+    if (!hasVerdict) LaunchedEffect(Unit) {
+        delay(500L)
+        publish()
+    }
+    return publish
 }
 
 /** Rear opening faces the viewer; the seats close the far end. */
@@ -150,7 +136,7 @@ fun BootScene(
     val sun = rememberCheckSceneSun(engine, environment, palette)
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
-    val frameListener = rememberBootFrameListener(verdict != null, engine::awaitBootFrame, onVerdictFrame)
+    val frameListener = rememberBootFrameListener(verdict != null, onVerdictFrame)
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(

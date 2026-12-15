@@ -254,7 +254,7 @@ internal fun DoorScreen(
     val bootSceneVerdict = bootVerdict.forScene(fieldsValid)
     val shownBoot = bootSceneVerdict?.let { boot.forVerdict(it) } ?: boot
     // The SurfaceView can still show the last answer after the edit. Keep its two
-    // visual cues together until the neutral frame lands. Actions use live validity.
+    // visual cues together until SceneView submits the neutral frame. Actions use live validity.
     var bootVerdictRendered by remember(space) { mutableStateOf(false) }
     val showVerdict = fieldsValid || (carBoot && bootVerdictRendered)
     // A verdict on screen for a second counts as seen: an answer, for Play's rating sheet.

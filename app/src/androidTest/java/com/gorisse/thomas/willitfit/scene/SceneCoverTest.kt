@@ -1,7 +1,10 @@
 package com.gorisse.thomas.willitfit.scene
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,8 +15,6 @@ import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.instrumentedTestRule
 import com.gorisse.thomas.willitfit.ui.fieldLength
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -22,85 +23,81 @@ class SceneCoverTest {
     private val compose = createComposeRule()
     @get:Rule val rules = instrumentedTestRule(compose)
 
-    @Test fun bootVerdictWaitsForTheNeutralFrameWhenWidthIsClearedOrZeroed() {
+    @Test fun bootVerdictClearsInTheNeutralFrameWhenWidthIsClearedOrZeroed() {
         val result = checkCarBoot(Preset.SOFA_3.dimensions, BootPreset.PEUGEOT_3008.boot)
         val width = mutableStateOf("105")
-        val fences = mutableListOf<CompletableDeferred<Unit>>()
+        val rendered = mutableStateOf(false)
         var showingVerdict = false
-        lateinit var frame: () -> Unit
+        val reports = mutableListOf<Boolean>()
         compose.mainClock.autoAdvance = false
         compose.setContent {
             val valid = fieldLength(width.value, LengthUnit.CM, null) != null
-            val listener = rememberBootFrameListener(
-                hasVerdict = result.forScene(valid) != null,
-                awaitRender = { CompletableDeferred<Unit>().also { fences.add(it) }.await() },
-                onVerdictFrame = { showingVerdict = it },
-            )
-            SideEffect { frame = listener }
+            val listener = rememberBootFrameListener(result.forScene(valid) != null) {
+                reports.add(it)
+                rendered.value = it
+            }
+            // SceneView reads the latest callback inside the frame clock, before recomposition.
+            val currentFrame = rememberUpdatedState(listener)
+            LaunchedEffect(valid) {
+                withFrameNanos {
+                    currentFrame.value()
+                    assertEquals(valid, rendered.value)
+                    currentFrame.value() // A second submission must not publish twice.
+                }
+            }
+            val visible = valid || rendered.value
+            SideEffect { showingVerdict = visible }
         }
-        fun step(action: () -> Unit) {
-            compose.runOnIdle(action)
-            compose.mainClock.advanceTimeByFrame()
-        }
+        compose.mainClock.advanceTimeByFrame()
         for (invalid in listOf("", "0")) {
-            step { frame(); width.value = invalid }
-            step {
-                // Recomposition alone cannot retire the old frame.
-                assertEquals(true, showingVerdict)
-                assertEquals(0, fences.size)
-                frame()
-                frame()
+            compose.runOnIdle {
+                assertEquals(listOf(true), reports)
+                width.value = invalid
             }
-            step {
-                assertEquals(true, showingVerdict)
-                fences.single().complete(Unit)
-                width.value = "0"
-            }
-            step {
+            compose.mainClock.advanceTimeByFrame()
+            compose.runOnIdle { assertEquals(true, showingVerdict) }
+            compose.mainClock.advanceTimeByFrame()
+            compose.runOnIdle {
+                assertEquals(listOf(true, false), reports)
                 assertEquals(false, showingVerdict)
+                reports.clear()
                 width.value = "105"
-                fences.clear()
             }
+            compose.mainClock.advanceTimeByFrame()
+            compose.mainClock.advanceTimeByFrame()
+            compose.runOnIdle { assertEquals(true, showingVerdict) }
         }
-        // A correction overtakes the swap. Its completion cannot clear the new verdict.
-        step { frame(); width.value = "" }
-        step { frame() }
-        step { width.value = "105" }
-        step { frame(); fences.single().complete(Unit) }
-        compose.runOnIdle { assertEquals(true, showingVerdict) }
     }
 
-    @Test fun bootVerdictExpiresAfter500MsEvenIfSubmissionOrRenderingStalls() {
-        var waitingForSubmission = true
-        var waitingForRender = true
-        lateinit var submit: () -> Unit
+    @Test fun bootVerdictExpiresAfter500MsWithoutSubmissionUnlessCorrected() {
+        val width = mutableStateOf("")
+        val reports = mutableListOf<Boolean>()
+        lateinit var frame: () -> Unit
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            rememberBootFrameListener(
-                hasVerdict = false,
-                awaitRender = { error("No frame submitted") },
-                onVerdictFrame = { waitingForSubmission = it },
-            )
-            val listener = rememberBootFrameListener(
-                hasVerdict = false,
-                awaitRender = { awaitCancellation() },
-                onVerdictFrame = { waitingForRender = it },
-            )
-            SideEffect { submit = listener }
+            val listener = rememberBootFrameListener(width.value == "105") { reports.add(it) }
+            SideEffect { frame = listener }
         }
-        // A late submission must not restart the timeout.
+        // Another invalid edit must not restart the deadline.
         compose.mainClock.advanceTimeBy(240)
-        compose.runOnIdle { submit() }
+        compose.runOnIdle { width.value = "0" }
         compose.mainClock.advanceTimeBy(240)
-        compose.runOnIdle {
-            assertEquals(true, waitingForSubmission)
-            assertEquals(true, waitingForRender)
-        }
+        compose.runOnIdle { assertEquals(emptyList<Boolean>(), reports) }
         compose.mainClock.advanceTimeBy(48)
         compose.runOnIdle {
-            assertEquals(false, waitingForSubmission)
-            assertEquals(false, waitingForRender)
+            assertEquals(listOf(false), reports)
+            frame()
+            assertEquals(listOf(false), reports)
+            width.value = "105"
         }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { frame(); width.value = "" }
+        compose.mainClock.advanceTimeBy(240)
+        compose.runOnIdle { width.value = "105" }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { frame() }
+        compose.mainClock.advanceTimeBy(528)
+        compose.runOnIdle { assertEquals(listOf(false, true, true), reports) }
     }
 
     @Test fun anEarlyEmptyFrameCannotRevealTheSurfaceWhileTheModelLoads() {
