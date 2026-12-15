@@ -1,0 +1,51 @@
+package com.gorisse.thomas.willitfit
+
+import android.content.pm.ActivityInfo
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.w3c.dom.Element
+
+class ArConfigurationTest {
+    // Android decides whether to tear down the camera host before any app callback runs.
+    @Test fun mainActivityReceivesCameraConfigurationChangesInPlace() {
+        val main = listOf(File("src/main"), File("app/src/main")).first { it.isDirectory }
+        val manifest = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(File(main, "AndroidManifest.xml"))
+        val activities = manifest.getElementsByTagName("activity")
+        val host = (0 until activities.length).map { activities.item(it) as Element }
+            .single { it.getAttribute("android:name") == ".MainActivity" }
+        val handled = host.getAttribute("android:configChanges").split('|')
+        val required = setOf(
+            "fontScale", "uiMode", "locale", "layoutDirection",
+            "density", "screenSize", "smallestScreenSize", "screenLayout",
+        )
+        assertTrue("Camera host would restart for ${required - handled}", handled.containsAll(required))
+    }
+
+    @Test fun onlyTheCameraKeepsItsHostForFontDisplayAndLanguageChanges() {
+        val changes = listOf(
+            ActivityInfo.CONFIG_FONT_SCALE,
+            ActivityInfo.CONFIG_DENSITY,
+            ActivityInfo.CONFIG_LOCALE,
+            ActivityInfo.CONFIG_LAYOUT_DIRECTION,
+            ActivityInfo.CONFIG_DENSITY or ActivityInfo.CONFIG_SCREEN_SIZE or
+                ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE or ActivityInfo.CONFIG_SCREEN_LAYOUT,
+            ActivityInfo.CONFIG_LOCALE or ActivityInfo.CONFIG_LAYOUT_DIRECTION,
+            ActivityInfo.CONFIG_LOCALE or ActivityInfo.CONFIG_UI_MODE,
+        )
+        for (change in changes) {
+            assertFalse(shouldRecreateHost(change, arCameraOpen = true))
+            assertTrue(shouldRecreateHost(change, arCameraOpen = false))
+        }
+    }
+
+    @Test fun themeAndUnchangedConfigurationStayInPlaceOnEveryScreen() {
+        for (camera in listOf(true, false)) {
+            assertFalse(shouldRecreateHost(ActivityInfo.CONFIG_UI_MODE, camera))
+            assertFalse(shouldRecreateHost(0, camera))
+        }
+    }
+}

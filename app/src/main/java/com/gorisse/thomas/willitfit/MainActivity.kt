@@ -26,6 +26,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
@@ -37,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.android.installreferrer.api.InstallReferrerClient
@@ -96,20 +98,25 @@ class MainActivity : ComponentActivity() {
     /** A check from Play's install referrer: it arrives a moment after the first launch. */
     private var referredCheck by mutableStateOf<SharedCheck?>(null)
 
-    /**
-     * Light or dark changes while the app is open (by hand, or at sunset): Compose recolours
-     * the screens and the room in place. Recreating the activity instead would tear down the 3D
-     * engine and leave the room black until a new one has loaded the object again. The bars'
-     * icons are chosen once by enableEdgeToEdge, so they are chosen again here.
-     */
+    private val previousConfiguration = Configuration()
+    private var arCameraOpen = false
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        val changes = previousConfiguration.diff(newConfig)
+        previousConfiguration.setTo(newConfig)
+        if (shouldRecreateHost(changes, arCameraOpen)) {
+            recreate()
+            return
+        }
+        // Compose updates the controls around the live camera. Refresh the system bar icons too.
         enableEdgeToEdge()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        previousConfiguration.setTo(resources.configuration)
         val prefs = Prefs(applicationContext)
         val previouslyOpened = prefs.lastOpenAt > 0L // Read before onStart records this opening.
         val workingFile = getSharedPreferences("check_editor", MODE_PRIVATE)
@@ -155,6 +162,9 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                         }
+                        // Restoring the route alone would close SceneView's session and replace
+                        // its camera textures. Keep the host while either AR scene is mounted.
+                        SideEffect { arCameraOpen = route == Route.MEASURE || route == Route.AR }
                         var doorRevision by rememberSaveable { mutableStateOf(0) }
                         var selectedPreset by rememberSaveable { mutableStateOf(prefs.dimensions.presetId) }
                         var chosenSpaces by rememberSaveable { mutableStateOf(prefs.onboardingSpaces.ifEmpty { setOf("DOOR") }.toList()) }
@@ -178,7 +188,8 @@ class MainActivity : ComponentActivity() {
                                 !spacePrefs.liftSelected && !spacePrefs.stairsSelected)
                         val doorModel = if (preparingDoor) rememberDoorModel(dims) else null
                         val doorFields = rememberSaveableStateHolder()
-                        var unit by remember { mutableStateOf(prefs.unit) }
+                        // A language change in AR can change the default unit without a new activity.
+                        var unit by remember(LocalConfiguration.current.locales) { mutableStateOf(prefs.unit) }
                         // A listing with its three sides is answered for the whole home at once.
                         var listingOpen by rememberSaveable { mutableStateOf(false) }
                         var listingTitle by rememberSaveable { mutableStateOf<String?>(null) }
