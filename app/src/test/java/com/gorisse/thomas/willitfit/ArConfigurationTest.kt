@@ -19,15 +19,20 @@ class ArConfigurationTest {
             .single { it.getAttribute("android:name") == ".MainActivity" }
         val handled = host.getAttribute("android:configChanges").split('|')
         val required = setOf(
-            "fontScale", "uiMode", "locale", "layoutDirection",
+            "fontScale", "fontWeightAdjustment", "uiMode", "locale", "layoutDirection",
+            "keyboard", "keyboardHidden",
             "density", "screenSize", "smallestScreenSize", "screenLayout",
         )
         assertTrue("Camera host would restart for ${required - handled}", handled.containsAll(required))
     }
 
-    @Test fun onlyTheCameraKeepsItsHostForFontDisplayAndLanguageChanges() {
+    @Test fun onlyTheCameraKeepsItsHostForFontDisplayLanguageAndKeyboardChanges() {
         val changes = listOf(
             ActivityInfo.CONFIG_FONT_SCALE,
+            ActivityInfo.CONFIG_FONT_WEIGHT_ADJUSTMENT,
+            ActivityInfo.CONFIG_KEYBOARD,
+            ActivityInfo.CONFIG_KEYBOARD_HIDDEN,
+            ActivityInfo.CONFIG_KEYBOARD or ActivityInfo.CONFIG_KEYBOARD_HIDDEN,
             ActivityInfo.CONFIG_DENSITY,
             ActivityInfo.CONFIG_LOCALE,
             ActivityInfo.CONFIG_LAYOUT_DIRECTION,

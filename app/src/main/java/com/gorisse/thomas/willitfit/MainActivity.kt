@@ -3,6 +3,7 @@ package com.gorisse.thomas.willitfit
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Handler
 import android.os.Looper
 import android.content.res.Configuration
@@ -82,6 +83,7 @@ import java.io.File
 private enum class Route { HOME, AR, RESULT, DOOR, SETTINGS, MEASURE, MY_HOME, START, ONBOARD_OBJECT, ONBOARD_SPACES }
 
 class MainActivity : ComponentActivity() {
+    private val prefs by lazy { Prefs(applicationContext) }
     private val homeVerdicts by lazy { ViewModelProvider(this)[MyHomeVerdicts::class.java] }
     private var referrerPending by mutableStateOf(false)
     private var incomingIntents by mutableStateOf<List<IncomingIntent>>(emptyList())
@@ -109,6 +111,10 @@ class MainActivity : ComponentActivity() {
             recreate()
             return
         }
+        // Outside AR, onCreate republishes the localized shortcuts after recreation.
+        if (changes and ActivityInfo.CONFIG_LOCALE != 0) {
+            publishSizeShortcuts(this, prefs)
+        }
         // Compose updates the controls around the live camera. Refresh the system bar icons too.
         enableEdgeToEdge()
     }
@@ -117,7 +123,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         previousConfiguration.setTo(resources.configuration)
-        val prefs = Prefs(applicationContext)
         val previouslyOpened = prefs.lastOpenAt > 0L // Read before onStart records this opening.
         val workingFile = getSharedPreferences("check_editor", MODE_PRIVATE)
         val editor = ViewModelProvider(this, viewModelFactory {
