@@ -14,6 +14,10 @@ import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.withTape
 import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.checkDoor
+import com.gorisse.thomas.willitfit.resources.readStrings
+import com.gorisse.thomas.willitfit.resources.resourceRoot
+import java.awt.Font
+import java.awt.font.FontRenderContext
 import org.junit.Test
 
 class FieldRangeTest {
@@ -24,6 +28,27 @@ class FieldRangeTest {
         assertEquals(1, fieldColumns(361f, 2f))
         assertEquals(2, fieldColumns(288f, 1f))
         assertEquals(3, fieldColumns(520f, 1.3f))
+    }
+
+    @Test fun longestFrenchAndGermanBootLabelsNeedTwoColumnsAtNormalScale() {
+        // Use the JVM sans-serif font at the same floor as the Compose label, at 1 px/dp.
+        val font = Font(Font.SANS_SERIF, Font.PLAIN, MIN_FIELD_LABEL_SP)
+        val context = FontRenderContext(null, true, true)
+        fun width(label: String) = font.getStringBounds(label, context).width.toFloat()
+        for (locale in listOf("fr", "de")) {
+            val strings = readStrings(resourceRoot().resolve("values-$locale"))
+            val names = listOf("boot_length", "boot_width", "boot_height").map(strings::getValue)
+            val labels = names.flatMap { name ->
+                listOf(
+                    "$name [2] · ${strings.getValue("boot_estimated")}",
+                    "$name · ${strings.getValue("boot_unverified")}",
+                    "$name · ${strings.getValue("boot_yours")}",
+                )
+            }
+            val widest = labels.maxBy(::width)
+            assertEquals(widest, 2, fieldColumns(361f, 1f, width(widest)))
+            assertEquals(locale, 3, fieldColumns(361f, 1f, names.maxOf(::width)))
+        }
     }
 
     @Test fun catalogueFieldsShowTheFiguresUsedToCheckTheBoot() {

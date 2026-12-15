@@ -65,6 +65,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import com.gorisse.thomas.willitfit.fit.BootShareLabels
+import com.gorisse.thomas.willitfit.fit.bootPhotoDimensions
 import com.gorisse.thomas.willitfit.fit.bootShareText
 import com.gorisse.thomas.willitfit.fit.shareProvenance
 import com.gorisse.thomas.willitfit.capture.saveBootShareCard
@@ -149,7 +150,6 @@ import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Shape
 import com.gorisse.thomas.willitfit.fit.checkDoor
-import com.gorisse.thomas.willitfit.fit.formatBootNumber
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
@@ -288,6 +288,7 @@ internal fun DoorScreen(
         }
     }
     val checkEntry = elevator && !liftVerdict.fits && liftVerdict.limit == LiftLimit.ENTRY
+    val locale = context.resources.configuration.locales[0]
     val cardText = bootShareText(
         selectedCar?.displayName() ?: stringResource(
             if (bootVerdict.isTight) R.string.boot_share_custom else R.string.boot_share_custom_inline,
@@ -307,7 +308,7 @@ internal fun DoorScreen(
             justDiagonal = stringResource(R.string.boot_just_diagonal),
             justSeatsDownDiagonal = stringResource(R.string.boot_just_seats_down_diagonal),
         ),
-        context.resources.configuration.locales[0],
+        locale,
     )
     val answerId = when {
         missingField != null -> missingField.label()
@@ -375,8 +376,8 @@ internal fun DoorScreen(
     ) else if (carBoot) stringResource(
         R.string.photo_boot,
         // Show the same figures as the fields, including the recommended floor length.
-        "${formatBootNumber(boot.openingWidthCm, unit)} × ${formatBootNumber(boot.openingHeightCm, unit)}",
-        "${formatBootNumber(shownBoot.lengthCm, unit)} × ${formatBootNumber(shownBoot.widthCm, unit)} × ${formatBootNumber(shownBoot.heightCm, unit)} ${unit.symbol}",
+        bootPhotoDimensions(unit, locale, boot.openingWidthCm, boot.openingHeightCm),
+        bootPhotoDimensions(unit, locale, shownBoot.lengthCm, shownBoot.widthCm, shownBoot.heightCm) + " ${unit.symbol}",
     ) else stringResource(
         R.string.photo_door, "${formatNumber(door.widthCm, unit)} × ${formatNumber(door.heightCm, unit)} ${unit.symbol}",
     )
@@ -726,9 +727,17 @@ internal fun DoorScreen(
                             bootFieldsRevision++
                             openingValid = true; insideValid = true; foldedLengthValid = true
                         })
+                        // Reserve the edited labels before typing so a field keeps its row and focus.
+                        val editedLabels = if (selectedCar == null) emptyList() else {
+                            val yours = stringResource(R.string.boot_yours)
+                            listOf(R.string.boot_width, R.string.boot_height, R.string.boot_length).map {
+                                "${stringResource(it)} · $yours"
+                            }
+                        }
                         Text(stringResource(R.string.boot_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
                             preserveCm = true,
+                            alternateLabels = editedLabels.take(2),
                             tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.OPENING_WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.OPENING_HEIGHT, R.string.boot_height)),
                             values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
@@ -738,6 +747,7 @@ internal fun DoorScreen(
                         Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
                             preserveCm = true,
+                            alternateLabels = editedLabels,
                             tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.LENGTH, R.string.boot_length), selectedCar.measureLabel(BootMeasure.WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.HEIGHT, R.string.boot_height)),
                             values = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i + 2] in missingBoot } }, unit = unit,

@@ -24,6 +24,12 @@ data class BootShareText(val title: String, val subtitle: String, val signature:
     val caption: String get() = "$title · $subtitle · $signature"
 }
 
+private fun String.withDecimalSeparator(locale: Locale) =
+    replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
+
+internal fun bootPhotoDimensions(unit: LengthUnit, locale: Locale, vararg cm: Float): String =
+    cm.joinToString(" × ") { formatBootNumber(it, unit) }.withDecimalSeparator(locale)
+
 internal fun BootCar.shareProvenance(estimatedLabel: String, yoursLabel: String): String =
     buildList {
         addAll(sources.map { it.name })
@@ -40,7 +46,7 @@ fun bootShareText(
         if (rounded >= DoorVerdict.TIGHT_CM) "< ${formatLength(DoorVerdict.TIGHT_CM, unit)}"
         else "${formatBootNumber(rounded, unit)} ${unit.symbol}"
     } else formatMargin(verdict.marginCm, unit)
-    val margin = gap.replace('.', DecimalFormatSymbols.getInstance(locale).decimalSeparator)
+    val margin = gap.withDecimalSeparator(locale)
     // On a tight fit the clearance belongs in the headline, even for long model names.
     // The car takes the second line in its place.
     if (verdict.isTight) {

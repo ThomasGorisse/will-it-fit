@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +28,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.formatBootNumber
@@ -33,6 +38,9 @@ import com.gorisse.thomas.willitfit.fit.formatFieldNumber
 import com.gorisse.thomas.willitfit.fit.parseUsableLength
 import kotlin.math.ceil
 import kotlin.math.floor
+
+internal const val MIN_FIELD_LABEL_SP = 10
+private const val LABEL_PADDING_DP = 32f // 16 dp on each side of the outline
 
 /**
  * One length field per side. [values] in centimetres; [onChange] gets a parsed value or nothing.
@@ -50,6 +58,7 @@ fun LengthFields(
     tapeRevisions: List<Int> = emptyList(),
     ranges: List<ClosedFloatingPointRange<Float>?> = emptyList(),
     preserveCm: Boolean = false,
+    alternateLabels: List<String> = emptyList(),
 ) {
     val valid = remember { mutableStateMapOf<Int, Boolean>() }
     val allValid = labels.indices.all { valid[it] != false }
@@ -57,7 +66,7 @@ fun LengthFields(
     val focus = LocalFocusManager.current
     // Keep each draft at the same composition position when a resize moves it to another row.
     val drafts = labels.indices.map { rememberSaveable { mutableStateOf<FieldDraft?>(null) } }
-    FieldGrid(labels.indices, modifier) { i ->
+    FieldGrid(labels, alternateLabels, modifier) { i, wrapLabel ->
         val external = values[i]
         val revision = tapeRevisions.getOrElse(i) { 0 }
         var saved by drafts[i]
@@ -74,7 +83,14 @@ fun LengthFields(
                 saved = FieldDraft(t, parsed ?: external, unit, revision)
                 if (parsed != null) onChange(i, parsed)
             },
-            label = { Text(labels[i]) },
+            label = {
+                if (wrapLabel) Text(labels[i]) else Text(
+                    labels[i], maxLines = 1, softWrap = false,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = MIN_FIELD_LABEL_SP.sp, maxFontSize = LocalTextStyle.current.fontSize,
+                    ),
+                )
+            },
             suffix = { Text(unit.symbol) },
             singleLine = true,
             isError = error,
@@ -92,22 +108,47 @@ fun LengthFields(
 }
 
 @Composable
-private fun FieldGrid(indices: IntRange, modifier: Modifier, field: @Composable RowScope.(Int) -> Unit) {
+private fun FieldGrid(
+    labels: List<String>,
+    alternateLabels: List<String>,
+    modifier: Modifier,
+    field: @Composable RowScope.(Int, Boolean) -> Unit,
+) {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodySmall.copy(fontSize = MIN_FIELD_LABEL_SP.sp)
+    // Keep room for the original label too when editing replaces it with a shorter one.
+    val reserved = remember(alternateLabels) {
+        if (alternateLabels.isEmpty()) emptyList() else labels + alternateLabels
+    }
+    val widths = remember(labels, reserved, measurer, style, density) {
+        (labels + reserved).distinct().associateWith {
+            val widthPx = measurer.measure(it, style, softWrap = false).size.width
+            with(density) { widthPx.toDp().value }
+        }
+    }
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val columns = fieldColumns(maxWidth.value, LocalDensity.current.fontScale)
+        val widthDp = maxWidth.value
+        val columns = fieldColumns(widthDp, density.fontScale, widths.values.maxOrNull() ?: 0f)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            indices.chunked(columns).forEach { row ->
+            labels.indices.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { index -> key(index) { field(index) } }
+                    row.forEach { index ->
+                        // Only wrap if even a full-width field cannot fit the label at the floor.
+                        val wrap = widths.getValue(labels[index]) + LABEL_PADDING_DP > widthDp
+                        key(index) { field(index, wrap) }
+                    }
                 }
             }
         }
     }
 }
 
-// Allow for the number, unit and outline padding. Width excludes the sheet gutters.
-internal fun fieldColumns(widthDp: Float, fontScale: Float): Int =
-    ((widthDp + 8f) / (104f * fontScale + 8f)).toInt().coerceIn(1, 3)
+// The measured label already includes font scaling.
+internal fun fieldColumns(widthDp: Float, fontScale: Float, labelWidthDp: Float = 0f): Int {
+    val minimum = maxOf(104f * fontScale, labelWidthDp + LABEL_PADDING_DP)
+    return ((widthDp + 8f) / (minimum + 8f)).toInt().coerceIn(1, 3)
+}
 
 /** A draft belongs to one canonical value, in one unit, since the last tape application. */
 internal data class FieldDraft(val text: String, val cm: Float?, val unit: LengthUnit, val revision: Int) : java.io.Serializable {
