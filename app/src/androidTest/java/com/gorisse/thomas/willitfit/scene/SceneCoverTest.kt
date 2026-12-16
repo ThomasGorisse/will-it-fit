@@ -16,10 +16,18 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Density
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
@@ -36,6 +44,7 @@ import com.gorisse.thomas.willitfit.ui.StudioTheme
 import com.gorisse.thomas.willitfit.ui.WifPalette
 import com.gorisse.thomas.willitfit.ui.WillItFitTheme
 import com.gorisse.thomas.willitfit.ui.fieldLength
+import com.gorisse.thomas.willitfit.ui.label
 import com.gorisse.thomas.willitfit.useLightStatusBarIcons
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -159,6 +168,7 @@ class SceneCoverTest {
         var sheet = Color.Transparent
         var icons = false
         var submit = true
+        var requests = 0
         val fence = CompletableDeferred<Unit>()
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -169,7 +179,7 @@ class SceneCoverTest {
                 WillItFitTheme(onStageNight = { icons = useLightStatusBarIcons(mode, false, it) }) {
                     val surface = StudioTheme.colors.surface
                     SideEffect { sheet = surface }
-                    SceneCover(surface, FurnitureGeometry.Model, requestRender = {}, night = target,
+                    SceneCover(surface, FurnitureGeometry.Model, requestRender = { requests++ }, night = target,
                         awaitPresentation = { if (target) fence.await() }) { callback ->
                         val frame = rememberUpdatedState(callback)
                         LaunchedEffect(target) {
@@ -196,11 +206,130 @@ class SceneCoverTest {
             checkPalette(target)
         }
         // Even a surface that never submits must not pin the palette.
-        compose.runOnIdle { submit = false; night.value = true }
+        compose.runOnIdle { submit = false; requests = 0; night.value = true }
         compose.mainClock.advanceTimeBy(960)
         checkPalette(false)
+        compose.runOnIdle { assertTrue(requests > 1) }
         compose.mainClock.advanceTimeBy(96)
         checkPalette(true)
+        val afterTimeout = compose.runOnIdle { requests }
+        compose.mainClock.advanceTimeBy(64)
+        compose.runOnIdle { assertEquals(afterTimeout, requests) }
+    }
+
+    @Test fun typingBeforeThePickedSofaRendersEditsThatSofa() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val dims = mutableStateOf(Preset.SOFA_3.dimensions)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            WillItFitTheme {
+                HomeScreen(dims = dims.value, unit = LengthUnit.CM, arAvailable = false,
+                    onDims = { dims.value = it }, onAr = {}, onDoor = {}, onSettings = {})
+            }
+        }
+        compose.mainClock.advanceTimeBy(64)
+        val sofa = compose.onNodeWithText(context.getString(Preset.SOFA_2.label()))
+        val fields = compose.onAllNodes(hasSetTextAction())
+        sofa.performSemanticsAction(SemanticsActions.OnClick)
+        // Compose has the request, but the stage cannot submit it until the next tick.
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertEquals(Preset.SOFA_2.dimensions, dims.value) }
+        sofa.assertIsNotSelected()
+        fields[0].assertTextContains("220")
+            .performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("181")) }
+        compose.mainClock.advanceTimeByFrame()
+        sofa.assertIsSelected()
+        fields[0].assertTextContains("181")
+        fields[1].assertTextContains("90")
+        compose.runOnIdle { assertEquals(Preset.SOFA_2.dimensions.withWidth(181f), dims.value) }
+
+        // Even earlier, the pick and edit can reach the same composition.
+        compose.onNodeWithText(context.getString(Preset.SOFA_3.label()))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        fields[2].performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("88")) }
+        compose.mainClock.advanceTimeByFrame()
+        fields[0].assertTextContains("220")
+        fields[2].assertTextContains("88")
+        compose.runOnIdle { assertEquals(Preset.SOFA_3.dimensions.withHeight(88f), dims.value) }
+    }
+
+    @Test fun homeActionsPublishThePickedObjectWithoutWaitingForTheStage() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val dims = mutableStateOf(Preset.SOFA_3.dimensions)
+        val actions = mutableListOf<String>()
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            WillItFitTheme {
+                HomeScreen(dims = dims.value, unit = LengthUnit.CM, arAvailable = true,
+                    onDims = { dims.value = it }, onSettings = {},
+                    onAr = { actions.add("AR ${dims.value.presetId}") },
+                    onDoor = { actions.add("Door ${dims.value.presetId}") })
+            }
+        }
+        compose.mainClock.advanceTimeBy(64)
+        val door = context.getString(R.string.action_door,
+            context.getString(R.string.space_door), context.getString(R.string.space_hall),
+            context.getString(R.string.space_stairs), context.getString(R.string.space_lift),
+            context.getString(R.string.space_boot))
+        fun pickAndAct(preset: Preset, action: String) {
+            val card = compose.onNodeWithText(context.getString(preset.label()))
+            card.performSemanticsAction(SemanticsActions.OnClick)
+            compose.mainClock.advanceTimeByFrame()
+            card.assertIsNotSelected()
+            val before = compose.runOnIdle { actions.size }
+            compose.onNodeWithText(action).performSemanticsAction(SemanticsActions.OnClick)
+            compose.runOnIdle { assertEquals(before, actions.size) }
+            compose.mainClock.advanceTimeByFrame()
+            card.assertIsSelected()
+            compose.runOnIdle { assertEquals(before + 1, actions.size) }
+        }
+        pickAndAct(Preset.SOFA_2, context.getString(R.string.action_ar))
+        pickAndAct(Preset.SOFA_3, door)
+        compose.runOnIdle { assertEquals(listOf("AR sofa2", "Door sofa3"), actions) }
+    }
+
+    @Test fun typingBeforeThePickedCarRendersKeepsTheDraftAndUsesItsFoldedRange() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = context.getSharedPreferences("scene_cover_car_edit", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply { carBoot = true; useExampleBoot() }
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            WillItFitTheme {
+                DoorScreen(Preset.SOFA_3.dimensions, prefs.door, LengthUnit.CM, prefs,
+                    onDoor = {}, onBack = {})
+            }
+        }
+        compose.mainClock.advanceTimeBy(64)
+        val estate = compose.onNodeWithText(context.getString(BootPreset.ESTATE.label()))
+        estate.performSemanticsAction(SemanticsActions.OnClick)
+        compose.mainClock.advanceTimeBy(64)
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
+            .performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("Clio TCe")) }
+        compose.mainClock.advanceTimeBy(64)
+        compose.onNodeWithTag("find_car_row_${BootPreset.CLIO.id}").performSemanticsAction(SemanticsActions.OnClick)
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertEquals(BootPreset.CLIO.id, prefs.bootCarId) }
+        estate.assertExists()
+        val fields = compose.onAllNodes(hasSetTextAction())
+        // Deliver all three edits to the outgoing fields before allowing another frame.
+        fields[0].performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("0112")) }
+        fields[1].performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("0")) }
+        // Long enough for the Clio, too short for the estate.
+        fields[5].performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("90")) }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithText(context.getString(BootPreset.CLIO.label())).assertExists()
+        fields[0].assertTextContains("0112")
+        fields[1].assertTextContains("0")
+        fields[5].assertTextContains("90")
+        compose.onNode(hasContentDescription(context.getString(R.string.door_share)) and isEnabled())
+            .assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(BootPreset.CLIO.id, prefs.bootCarId)
+            assertEquals(112f, prefs.boot.openingWidthCm)
+            assertEquals(BootPreset.CLIO.boot.openingHeightCm, prefs.boot.openingHeightCm)
+            assertEquals(90f, prefs.boot.seatsDownLengthCm)
+        }
     }
 
     @Test fun onlyTheRequestedFurnitureFrameCanPublishTheNewSheet() {
@@ -209,6 +338,7 @@ class SceneCoverTest {
         val requested = mutableStateOf(first)
         val mounted = mutableStateOf(first)
         var shown = first
+        var requests = 0
         lateinit var frame: (Long) -> Unit
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -217,10 +347,13 @@ class SceneCoverTest {
                 timeoutMs = MODEL_FALLBACK_MS + PRESENTATION_TIMEOUT_MS)
             SideEffect { shown = pick.shown }
             val furniture = StageFurniture(mounted.value, null)
-            SceneCover(Color.White, FurnitureGeometry.Silhouette, requestRender = {},
+            SceneCover(Color.White, FurnitureGeometry.Silhouette, requestRender = { requests++ },
                 onSelectionFrame = furniture.selectionFrame(dims, pick.onFrame)) { callback ->
                 SideEffect { frame = callback }
-                LaunchedEffect(furniture) { withFrameNanos { callback(it) } }
+                LaunchedEffect(furniture) {
+                    if (furniture.dims == second) withFrameNanos { } // First request rejected.
+                    withFrameNanos { callback(it) }
+                }
             }
         }
         compose.mainClock.advanceTimeBy(320)
@@ -228,11 +361,15 @@ class SceneCoverTest {
         compose.mainClock.advanceTimeBy(640)
         compose.runOnIdle { frame(1L) } // The old sofa can still be animating.
         compose.mainClock.advanceTimeByFrame()
-        compose.runOnIdle { assertEquals(first, shown); mounted.value = second }
+        compose.runOnIdle { assertEquals(first, shown); requests = 0; mounted.value = second }
         compose.mainClock.advanceTimeByFrame()
         compose.runOnIdle { assertEquals(first, shown) }
         compose.mainClock.advanceTimeByFrame()
-        compose.runOnIdle { assertEquals(second, shown); requested.value = first }
+        compose.runOnIdle { assertEquals(first, shown); assertTrue(requests > 1) }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertEquals(second, shown); requests = 0 }
+        compose.mainClock.advanceTimeBy(64)
+        compose.runOnIdle { assertEquals(0, requests); requested.value = first }
         compose.mainClock.advanceTimeBy(MODEL_FALLBACK_MS + PRESENTATION_TIMEOUT_MS + 64)
         compose.runOnIdle { assertEquals(first, shown) }
     }

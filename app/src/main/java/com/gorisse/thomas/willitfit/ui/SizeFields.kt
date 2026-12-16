@@ -57,6 +57,13 @@ import kotlin.math.floor
 internal const val MIN_FIELD_LABEL_SP = 10
 private const val LABEL_PADDING_DP = 32f // 16 dp on each side of the outline
 
+/** The selection receiving keyboard input may be ahead of the displayed measurements. */
+data class LengthEdit(
+    val cm: Float?,
+    val range: ClosedFloatingPointRange<Float>? = null,
+    val selectionRevision: Int = 0,
+)
+
 /**
  * One length field per side. [values] in centimetres; [onChange] gets a parsed value or nothing.
  * A side with its own [ranges] entry takes only a length within it: anything else stays in the
@@ -74,6 +81,8 @@ fun LengthFields(
     ranges: List<ClosedFloatingPointRange<Float>?> = emptyList(),
     preserveCm: Boolean = false,
     alternateLabels: List<String> = emptyList(),
+    selectionRevision: Int = 0,
+    onEdit: ((Int) -> LengthEdit)? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     // Keep the keyboard's draft and cursor intact, even for "12." or "12,00".
@@ -86,12 +95,12 @@ fun LengthFields(
     // Keep each draft at the same composition position when a resize moves it to another row.
     val drafts = labels.indices.map { rememberSaveable { mutableStateOf<FieldDraft?>(null) } }
     val active = drafts.mapIndexed { i, saved ->
-        saved.value?.forField(values[i], unit, tapeRevisions.getOrElse(i) { 0 })
+        saved.value?.forField(values[i], unit, tapeRevisions.getOrElse(i) { 0 }, selectionRevision)
     }
     val valid = labels.indices.map { i -> validField(active[i], values[i], unit, ranges.getOrNull(i)) }
     // Restored drafts, new measurements and changes to a neighbouring field's range.
     SideEffect { onValidChange(valid.all { it }) }
-    FieldGrid(labels, alternateLabels, modifier) { i, wrapLabel ->
+    FieldGrid(labels, alternateLabels, selectionRevision, modifier) { i, wrapLabel ->
         val external = values[i]
         val revision = tapeRevisions.getOrElse(i) { 0 }
         var saved by drafts[i]
@@ -105,8 +114,10 @@ fun LengthFields(
             value = text,
             visualTransformation = localNumbers,
             onValueChange = { t ->
-                val parsed = fieldLength(t, unit, range)
-                saved = FieldDraft(t, parsed ?: external, unit, revision)
+                // Publish even an empty or partial edit and validate against the chosen car.
+                val target = onEdit?.invoke(i) ?: LengthEdit(external, range, selectionRevision)
+                val parsed = fieldLength(t, unit, target.range)
+                saved = FieldDraft(t, parsed ?: target.cm, unit, revision, target.selectionRevision)
                 // Invalidate the scene in the same edit, even when no new length is saved.
                 onValidChange(parsed != null && valid.indices.all { it == i || valid[it] })
                 if (parsed != null) onChange(i, parsed)
@@ -139,6 +150,7 @@ fun LengthFields(
 private fun FieldGrid(
     labels: List<String>,
     alternateLabels: List<String>,
+    selectionRevision: Int,
     modifier: Modifier,
     field: @Composable RowScope.(Int, Boolean) -> Unit,
 ) {
@@ -147,7 +159,7 @@ private fun FieldGrid(
     val floatingStyle = MaterialTheme.typography.bodySmall
     val style = floatingStyle.copy(fontSize = MIN_FIELD_LABEL_SP.sp)
     // Keep room for the original label too when editing replaces it with a shorter one.
-    val reserved = remember(alternateLabels) {
+    val reserved = remember(alternateLabels, selectionRevision) {
         if (alternateLabels.isEmpty()) emptyList() else labels + alternateLabels
     }
     val widths = remember(labels, reserved, measurer, style, density) {
@@ -213,9 +225,11 @@ private fun lengthFieldColors(): TextFieldColors {
 }
 
 /** A draft belongs to one canonical value, in one unit, since the last tape application. */
-internal data class FieldDraft(val text: String, val cm: Float?, val unit: LengthUnit, val revision: Int) : java.io.Serializable {
-    fun forField(value: Float?, displayUnit: LengthUnit, tapeRevision: Int): String? =
-        text.takeIf { cm == value && unit == displayUnit && revision == tapeRevision }
+internal data class FieldDraft(
+    val text: String, val cm: Float?, val unit: LengthUnit, val revision: Int, val selectionRevision: Int = 0,
+) : java.io.Serializable {
+    fun forField(value: Float?, displayUnit: LengthUnit, tapeRevision: Int, selection: Int = 0): String? =
+        text.takeIf { cm == value && unit == displayUnit && revision == tapeRevision && selectionRevision == selection }
 }
 
 internal fun fieldDisplay(cm: Float?, unit: LengthUnit, tapeRevision: Int, preserveCm: Boolean = false): String {

@@ -110,15 +110,32 @@ fun HomeScreen(
     val sidePane = configuration.screenWidthDp >= 840
     val sheet = remember(sidePane) { SceneSheet() }
     var edit by remember { mutableStateOf<SizeEdit?>(null) }
+    // Two input events can arrive before the parent recomposes with the new dimensions.
+    var latest by remember(dims) { mutableStateOf(dims) }
+    fun changeSize(value: Dimensions) {
+        latest = value
+        onDims(value)
+    }
+    var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val selection = edit.selectionFor(dims)
     // The previous mesh can keep submitting frames while its replacement loads.
     // Allow time for the silhouette fallback, then bound the wait for its first frame.
     val pick = rememberFrameSelection(
         requested = dims, selectionKey = dims,
-        waitForScene = edit?.current != dims && !LocalInspectionMode.current,
+        waitForScene = pendingAction == null && edit?.current != dims && !LocalInspectionMode.current,
         timeoutMs = MODEL_FALLBACK_MS + PRESENTATION_TIMEOUT_MS,
     )
     val shown = pick.shown
+    fun actOnSelection(action: () -> Unit) {
+        if (shown == latest) action() else pendingAction = action
+    }
+    // Commit the picked sheet before navigation removes this screen.
+    pendingAction?.let { action ->
+        LaunchedEffect(action) {
+            pendingAction = null
+            action()
+        }
+    }
     var fieldsValid by remember { mutableStateOf(true) }
     val dark = isSystemInDarkTheme()
     val scheme = MaterialTheme.colorScheme
@@ -200,20 +217,29 @@ fun HomeScreen(
                     ),
                     values = listOf(shown.widthCm, shown.depthCm, shown.heightCm),
                     unit = unit,
+                    onEdit = { i ->
+                        val current = latest
+                        edit = SizeEdit(edit.selectionFor(current), current)
+                        LengthEdit(when (i) {
+                            0 -> current.widthCm
+                            1 -> current.depthCm
+                            else -> current.heightCm
+                        })
+                    },
                     onChange = { i, cm ->
                         val changed = when (i) {
-                            0 -> shown.withWidth(cm)
-                            1 -> shown.withDepth(cm)
-                            else -> shown.withHeight(cm)
+                            0 -> latest.withWidth(cm)
+                            1 -> latest.withDepth(cm)
+                            else -> latest.withHeight(cm)
                         }
-                        edit = SizeEdit(edit.selectionFor(shown), changed)
-                        onDims(changed)
+                        edit = SizeEdit(edit.selectionFor(latest), changed)
+                        changeSize(changed)
                     },
                     modifier = Modifier.padding(horizontal = 16.dp),
                     onValidChange = { fieldsValid = it },
                 )
                 Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
-                PresetRow(shown, unit, compact, recentSizes, onPick = { edit = null; onDims(it) })
+                PresetRow(shown, unit, compact, recentSizes, onPick = { edit = null; changeSize(it) })
                 Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
                 // The two answers, stacked at the bottom where the thumb rests.
                 Column(
@@ -223,8 +249,8 @@ fun HomeScreen(
                     // One primary answer; the door is the secondary one (stone, hairline).
                     StudioPrimaryButton(
                         text = stringResource(R.string.action_ar),
-                        onClick = onAr,
-                        enabled = arAvailable && shown.isValid && fieldsValid,
+                        onClick = { actOnSelection(onAr) },
+                        enabled = arAvailable && dims.isValid && fieldsValid,
                         icon = Icons.Outlined.ViewInAr,
                         minHeight = buttonHeight,
                         modifier = Modifier.fillMaxWidth(),
@@ -234,8 +260,8 @@ fun HomeScreen(
                             stringResource(R.string.space_door), stringResource(R.string.space_hall),
                             stringResource(R.string.space_stairs), stringResource(R.string.space_lift),
                             stringResource(R.string.space_boot)),
-                        onClick = onDoor,
-                        enabled = shown.isValid && fieldsValid,
+                        onClick = { actOnSelection(onDoor) },
+                        enabled = dims.isValid && fieldsValid,
                         icon = Icons.Outlined.DoorFront,
                         minHeight = buttonHeight,
                         modifier = Modifier.fillMaxWidth(),

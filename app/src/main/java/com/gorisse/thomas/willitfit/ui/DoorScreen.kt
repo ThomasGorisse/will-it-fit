@@ -188,7 +188,14 @@ private data class BootFields(
     val foldedRange: ClosedFloatingPointRange<Float>,
     val revision: Int,
     val example: Boolean,
-)
+) {
+    val opening = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm ->
+        cm.takeUnless { TapeTarget.BOOT[i] in missing }
+    }
+    val inside = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm ->
+        cm.takeUnless { TapeTarget.BOOT[i + 2] in missing }
+    }
+}
 
 private fun Prefs.bootFields(revision: Int) = BootFields(
     boot, selectedCar, missingBootFields, foldedLengthForEditor, foldedLengthRange, revision, !hasBootMeasurements,
@@ -235,6 +242,7 @@ internal fun DoorScreen(
     var hall by remember { mutableStateOf(shared?.hall ?: spacePrefs.hall) }
     var hallValid by remember(space) { mutableStateOf(true) }
     var requestedRevision by rememberSaveable { mutableIntStateOf(0) }
+    var editedRevision by remember { mutableIntStateOf(-1) }
     var requestedBoot by remember(spacePrefs) { mutableStateOf(spacePrefs.bootFields(requestedRevision)) }
     fun refreshBoot() {
         requestedBoot = spacePrefs.bootFields(requestedRevision)
@@ -242,13 +250,23 @@ internal fun DoorScreen(
     }
     val pick = rememberFrameSelection(
         requested = requestedBoot, selectionKey = requestedRevision,
-        waitForScene = carBoot && !LocalInspectionMode.current, timeoutMs = PRESENTATION_TIMEOUT_MS,
+        waitForScene = carBoot && editedRevision != requestedRevision && !LocalInspectionMode.current,
+        timeoutMs = PRESENTATION_TIMEOUT_MS,
     )
     val (boot, selectedCar, missingBoot, foldedLength, foldedRange, bootFieldsRevision) = pick.shown
     val picking = pick.onFrame != null
     var openingValid by remember(space, bootFieldsRevision) { mutableStateOf(true) }
     var insideValid by remember(space, bootFieldsRevision) { mutableStateOf(true) }
-    var foldedLengthValid by remember(space, bootFieldsRevision) { mutableStateOf(true) }
+    // A partial edit can invalidate the incoming sheet before its first composition.
+    // Until that edit, validity reports still describe the outgoing car.
+    fun invalidRevision(valid: Boolean): Int? = when {
+        valid -> null
+        editedRevision == requestedRevision -> requestedRevision
+        else -> bootFieldsRevision
+    }
+    var invalidOpening by remember(space) { mutableStateOf<Int?>(null) }
+    var invalidInside by remember(space) { mutableStateOf<Int?>(null) }
+    var invalidFoldedLength by remember(space) { mutableStateOf<Int?>(null) }
     val bootVerdict = remember(dims, boot, missingBoot) { checkCarBoot(dims, boot, missingBoot) }
     val hallVerdict = checkHall(dims, hall)
     val verdict = when {
@@ -265,7 +283,9 @@ internal fun DoorScreen(
     val finishEditing = rememberFinishEditing()
     var doorValid by remember(space) { mutableStateOf(true) }
     val fieldsValid = when {
-        carBoot -> openingValid && insideValid && foldedLengthValid && (foldedLength == null || foldedLength in foldedRange) && boot.isValid && dims.isValid
+        carBoot -> invalidOpening != bootFieldsRevision && invalidInside != bootFieldsRevision &&
+            invalidFoldedLength != bootFieldsRevision && (foldedLength == null || foldedLength in foldedRange) &&
+            boot.isValid && dims.isValid
         staircase -> stairsFlightValid && stairsStepValid && stairs.isValid && dims.isValid
         elevator -> openingValid && insideValid
         hallway -> hallValid
@@ -810,12 +830,16 @@ internal fun DoorScreen(
                             color = scheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
                         )
-                    } else if (carBoot) key(space, bootFieldsRevision) {
+                    } else if (carBoot) key(space) {
+                        // Keep the focused editor mounted. Only drafts from the new revision survive.
+                        fun editBoot(): BootFields {
+                            editedRevision = requestedRevision
+                            pickedCar = null
+                            return requestedBoot
+                        }
                         val updateBoot: (TapeTarget, Float) -> Unit = { target, cm ->
-                            if (bootFieldsRevision == requestedRevision) {
-                                spacePrefs.setBootField(target, cm)
-                                refreshBoot()
-                            }
+                            spacePrefs.setBootField(target, cm)
+                            refreshBoot()
                         }
                         // Reserve the edited labels before typing so a field keeps its row and focus.
                         val editedLabels = if (selectedCar == null) emptyList() else {
@@ -830,10 +854,11 @@ internal fun DoorScreen(
                             alternateLabels = editedLabels.take(2),
                             tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.OPENING_WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.OPENING_HEIGHT, R.string.boot_height)),
-                            values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
+                            values = pick.shown.opening, unit = unit, selectionRevision = bootFieldsRevision,
+                            onEdit = { i -> editBoot().let { LengthEdit(it.opening[i], selectionRevision = it.revision) } },
                             onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i], cm) },
                             modifier = Modifier.bringIntoViewRequester(openingTarget).padding(horizontal = 16.dp),
-                            onValidChange = { openingValid = it },
+                            onValidChange = { invalidOpening = invalidRevision(it) },
                         )
                         Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
@@ -841,23 +866,24 @@ internal fun DoorScreen(
                             alternateLabels = editedLabels,
                             tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.LENGTH, R.string.boot_length), selectedCar.measureLabel(BootMeasure.WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.HEIGHT, R.string.boot_height)),
-                            values = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i + 2] in missingBoot } }, unit = unit,
+                            values = pick.shown.inside, unit = unit, selectionRevision = bootFieldsRevision,
+                            onEdit = { i -> editBoot().let { LengthEdit(it.inside[i], selectionRevision = it.revision) } },
                             onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i + 2], cm) },
-                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
+                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { invalidInside = invalidRevision(it) },
                         )
                         LengthFields(
                             preserveCm = true,
                             labels = listOf(selectedCar.measureLabel(BootMeasure.SEATS_DOWN_LENGTH, R.string.boot_length_seats_down)),
                             values = listOf(foldedLength), unit = unit,
                             ranges = listOf(foldedRange),
+                            selectionRevision = bootFieldsRevision,
+                            onEdit = { editBoot().let { LengthEdit(it.foldedLength, it.foldedRange, it.revision) } },
                             onChange = { _, cm ->
-                                if (bootFieldsRevision == requestedRevision) {
-                                    spacePrefs.setFoldedLength(cm)
-                                    refreshBoot()
-                                }
+                                spacePrefs.setFoldedLength(cm)
+                                refreshBoot()
                             },
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            onValidChange = { foldedLengthValid = it },
+                            onValidChange = { invalidFoldedLength = invalidRevision(it) },
                         )
                         Text(
                             stringResource(R.string.boot_3d_help) + if (missingBoot.isNotEmpty()) " " + stringResource(R.string.boot_example_help) else "",

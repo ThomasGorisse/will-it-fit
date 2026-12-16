@@ -28,6 +28,7 @@ import com.google.android.filament.Engine
 import com.google.android.filament.Fence
 import com.gorisse.thomas.willitfit.ui.LocalStageNight
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -114,7 +115,18 @@ internal fun SceneCover(
         rememberFrameCommit(night, PRESENTATION_TIMEOUT_MS) { stageNight.show(night) }
     } else null
     if (relit != null || onSelectionFrame != null) {
-        LaunchedEffect(relit, onSelectionFrame) { requestRender() }
+        // A busy renderer can reject a submission. Publishing (including on timeout)
+        // removes the callback and cancels these retries on the next recomposition.
+        LaunchedEffect(relit, onSelectionFrame) {
+            val budget = if (onSelectionFrame == null) PRESENTATION_TIMEOUT_MS
+                else MODEL_FALLBACK_MS + PRESENTATION_TIMEOUT_MS
+            withTimeoutOrNull(budget) {
+                while (isActive) {
+                    requestRender()
+                    withFrameNanos { }
+                }
+            }
+        }
     }
 
     if (reveal == null) {
