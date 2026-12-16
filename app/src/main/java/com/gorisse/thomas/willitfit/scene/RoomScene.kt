@@ -194,11 +194,10 @@ fun RoomScene(
         val n = sqrt(x * x + y * y + z * z); Triple(x / n, y / n, z / n)
     }
     val eye = Position(target.x + dir.first * dist, target.y + dir.second * dist, target.z + dir.third * dist)
-    val selectionKey = selection.stageKey()
     val manipulator = rememberStageCamera(
         eye, target, dev.romainguy.kotlin.math.length(Position(ow, oh, od)) / 2f,
         focus = Position(0f, oh / 2f, objZ),
-        contentKey = dims.stageKey(), selectionKey = selectionKey,
+        contentKey = dims.stageKey(), selectionKey = selection.stageKey(),
     )
     val cameraNode = rememberCameraNode(engine)
 
@@ -232,10 +231,10 @@ fun RoomScene(
     // The sway runs on SceneView's animation tick and writes the pivot node directly: no Compose
     // state changes per frame. 3.6.2 kept it in a mutableFloatStateOf read by the composition, which
     // recomposed the home 60 times a second at rest (Pixel 4a Perfetto trace, 2026-12-09).
-    val sway = remember(selectionKey) { RoomSway() }
+    val sway = remember { RoomSway() }
     // The room itself turns under the camera. Restore the angle at which the
     // first touch stopped it, otherwise even a restored camera sees a moving room.
-    var stoppedAt by rememberSaveable(selectionKey) { mutableStateOf<Float?>(null) }
+    var stoppedAt by rememberSaveable { mutableStateOf<Float?>(null) }
     SceneCover(palette.wall, geometry, modifier, contentPadding,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
@@ -266,7 +265,7 @@ fun RoomScene(
             },
         ) {
             // The room turns about the object's centre, so the object stays put in the frame.
-            Node(position = Position(0f, 0f, objZ), rotation = Rotation(y = stoppedAt ?: 0f)) {
+            Node(position = Position(0f, 0f, objZ), rotation = Rotation(y = stoppedAt ?: sway.angle)) {
                 val pivot = parentNode
                 SideEffect { sway.pivot = pivot }
                 Node(position = Position(0f, 0f, -objZ)) {

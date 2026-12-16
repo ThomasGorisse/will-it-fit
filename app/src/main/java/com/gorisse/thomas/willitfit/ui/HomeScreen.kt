@@ -76,7 +76,11 @@ import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.scene.RoomPalette
 import com.gorisse.thomas.willitfit.scene.RoomScene
 
-private data class SizeEdit(val selection: Dimensions, val current: Dimensions)
+internal data class SizeEdit(val selection: Dimensions, val current: Dimensions)
+
+// Keep the orbit while typing. A new pick or an external size starts a new view.
+internal fun SizeEdit?.selectionFor(dims: Dimensions): Dimensions =
+    this?.takeIf { it.current == dims }?.selection ?: dims
 
 /**
  * Screen 1, "Size". The room and the object fill the screen from the first frame; the sheet
@@ -101,10 +105,8 @@ fun HomeScreen(
     val configuration = LocalConfiguration.current
     val sidePane = configuration.screenWidthDp >= 840
     val sheet = remember(sidePane) { SceneSheet() }
-    // Keep the orbit while typing. Picking another recent size (even of the same
-    // model) or receiving an object from outside this screen starts a new view.
     var edit by remember { mutableStateOf<SizeEdit?>(null) }
-    val selection = edit?.takeIf { it.current == dims }?.selection ?: dims
+    val selection = edit.selectionFor(dims)
     var fieldsValid by remember { mutableStateOf(true) }
     val dark = isSystemInDarkTheme()
     val scheme = MaterialTheme.colorScheme

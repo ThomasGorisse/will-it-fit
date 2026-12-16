@@ -102,7 +102,7 @@ internal fun interpolateStagePose(start: StagePose, end: StagePose, progress: Fl
 /** Keeps a stable identity in SceneView; owns the 450 ms ease and defers changes during touches. */
 internal class StageCamera(
     private var home: StagePose, private var radius: Float, touchSlop: Float, private var focus: Position,
-    restored: StagePose? = null, private var closeUp: Boolean = false,
+    private var selectionKey: String, restored: StagePose? = null, private var closeUp: Boolean = false,
 ) : CameraManipulator {
     private var userView = restored != null
     private val initial = restored ?: home
@@ -140,13 +140,25 @@ internal class StageCamera(
         minZoomDistanceFactor *= ratio
         maxZoomDistanceFactor *= ratio
     }
-    fun frame(pose: StagePose, radius: Float, focus: Position, bounds: Aabb?, refit: (StagePose) -> StagePose) {
+    fun frame(
+        selectionKey: String, pose: StagePose, radius: Float, focus: Position, bounds: Aabb?,
+        refit: (StagePose) -> StagePose,
+    ) {
         val resizedSubject = this.bounds != bounds || this.radius != radius
         this.bounds = bounds
         this.refit = refit
         this.focus = focus
         this.radius = radius
-        if (pose == home) return
+        // Even identical fits can belong to different cars. Ease from the visible pose
+        // on the next free frame, discarding any close-up or tap on the previous object.
+        if (selectionKey != this.selectionKey) {
+            this.selectionKey = selectionKey
+            userView = false
+            closeUp = false
+            tapped = false
+            lastHit = null
+            doubleTap = null
+        } else if (pose == home) return
         // The unmeasured surface, measured surface and resting sheet can all give
         // different fits. Update the reset pose and pinch limits without moving a
         // user-controlled camera. Edits to the subject still need an angle-preserving fit.
@@ -200,10 +212,10 @@ internal class StageCamera(
                 tapped = false
                 pending = null
                 move(next)
-            } else pending?.let {
+            } else pending?.let { fit ->
                 pending = null
                 closeUp = false
-                move(refit(shown))
+                move(if (userView) refit(shown) else fit)
             }
         }
         elapsed += deltaTime
@@ -250,9 +262,10 @@ internal fun rememberStageCamera(
     val saver = listSaver<StageCamera, Any>(
         save = { it.save(contentKey) },
         restore = {
-            // rememberSaveable inputs reset a live camera but aren't checked on restore.
+            // After typing, the live selection can differ from the saved dimensions.
+            // Validate the actual content and start tracking the new screen's selection.
             if (it.firstOrNull() != contentKey) null else StageCamera(
-                home, radius, slop, focus,
+                home, radius, slop, focus, selectionKey,
                 restored = StagePose(
                     Position(it[1] as Float, it[2] as Float, it[3] as Float),
                     Position(it[4] as Float, it[5] as Float, it[6] as Float),
@@ -261,9 +274,9 @@ internal fun rememberStageCamera(
             )
         },
     )
-    val camera = rememberSaveable(selectionKey, saver = saver) { StageCamera(home, radius, slop, focus) }
+    val camera = rememberSaveable(saver = saver) { StageCamera(home, radius, slop, focus, selectionKey) }
     SideEffect {
-        camera.frame(home, radius, focus, bounds) {
+        camera.frame(selectionKey, home, radius, focus, bounds) {
             reframeKeepingAngle(it.eye, it.target, home, bounds, aspect, widthFill, heightFill)
         }
     }
