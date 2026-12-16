@@ -219,21 +219,17 @@ internal fun SceneScope.Furniture(
     shape: Shape = dims.shape,
     contactShadow: Boolean = true,
     onShown: (FurnitureGeometry) -> Unit = {},
-    prepared: DoorModel? = null,
-    // Verdict-driven scenes can supply the current colour directly. The reusable look
-    // is updated in a SideEffect, too late for a model composed during the same edit.
-    fabricColor: Color = look.accent,
 ) {
     val file = modelFile(shape, dims.presetId)
     val context = LocalContext.current
-    val bundled = remember(file) { file != null && context.hasAsset(file) }
-    if (file != null && bundled) {
+    val bundled = remember(file) { context.hasAsset(file) }
+    if (bundled) {
         // A new file gets its own load; nothing is drawn for the few frames it takes, not even
         // its shadow: on a first launch the pool and the marks stood alone on the floor for
         // seconds before the sofa came. A file that never comes (seen with the bike on a Pixel
         // 9: its lines on an empty floor) gives way to the silhouette after MODEL_FALLBACK_MS.
         key(file) {
-            ModelFurniture(file, dims, look, fabricColor, contactShadow, onShown, prepared) {
+            ModelFurniture(file, dims, look, look.accent, contactShadow, onShown) {
                 SilhouetteFurniture(dims, look, shape, contactShadow, onShown)
             }
         }
@@ -243,7 +239,7 @@ internal fun SceneScope.Furniture(
 }
 
 /** How long a bundled model may take before the built silhouette stands in for it. */
-private const val MODEL_FALLBACK_MS = 4_000L
+internal const val MODEL_FALLBACK_MS = 4_000L
 
 /** The name of the object's node: StageCamera looks for it to know a tap landed on the object. */
 internal const val STAGE_OBJECT_NODE = "stage-object"
@@ -318,19 +314,20 @@ private fun SceneScope.Pool(look: FurnitureLook, intensity: Float, position: Pos
 }
 
 /** Owned above navigation so the choice of passage and the door can use the same GLB load. */
-internal class DoorModel(val engine: Engine, val loader: ModelLoader, val file: String, val instance: ModelInstance?)
+internal class DoorModel(val engine: Engine, val loader: ModelLoader, val furniture: StageFurniture?) {
+    val instance get() = furniture?.instance
+}
 
 @Composable
-internal fun rememberDoorModel(dims: Dimensions): DoorModel? {
-    val file = modelFile(dims.shape, dims.presetId) ?: return null
+internal fun rememberDoorModel(dims: Dimensions): DoorModel {
     val engine = rememberEngine()
     val loader = rememberModelLoader(engine)
-    val instance = key(file) { rememberModelInstance(loader, file) }
-    return remember(engine, loader, file, instance) { DoorModel(engine, loader, file, instance) }
+    val furniture = rememberStageFurniture(loader, dims)
+    return remember(engine, loader, furniture) { DoorModel(engine, loader, furniture) }
 }
 
 /** The modelled object for a shape, as an asset path. */
-internal fun modelFile(shape: Shape, presetId: String?): String? = when (shape) {
+internal fun modelFile(shape: Shape, presetId: String?): String = when (shape) {
     Shape.SOFA -> if (presetId == Preset.SOFA_2.id) "models/sofa2.glb" else "models/sofa3.glb"
     Shape.BED -> "models/bed.glb"
     Shape.WARDROBE -> "models/wardrobe.glb"
@@ -359,15 +356,13 @@ private fun SceneScope.ModelFurniture(
     fabricColor: Color,
     contactShadow: Boolean,
     onShown: (FurnitureGeometry) -> Unit,
-    prepared: DoorModel?,
     fallback: @Composable SceneScope.() -> Unit,
 ) {
     val asked = remember(file) { SystemClock.uptimeMillis() }
     // Each placement loads its own instance. One shared across a reset was not safe: SceneView
     // can build the new placement's ModelNode before the old one leaves, both wrapping the same
     // entities, and on the 4a a body of the old object stayed on the floor without its lines.
-    val instance = if (prepared != null && prepared.file == file && prepared.loader === modelLoader)
-        prepared.instance else rememberModelInstance(modelLoader, file)
+    val instance = rememberModelInstance(modelLoader, file)
     LaunchedEffect(instance) {
         // Load time on real phones, read from logcat: the emulator is far slower.
         if (instance != null) {
@@ -387,6 +382,37 @@ private fun SceneScope.ModelFurniture(
         }
         return
     }
+    DrawModel(instance, dims, look, fabricColor, contactShadow)
+}
+
+/** The load is owned outside this node. Replace the node only when its successor is ready. */
+@Composable
+internal fun SceneScope.StageObject(
+    furniture: StageFurniture?,
+    dims: Dimensions,
+    look: FurnitureLook,
+    onShown: (FurnitureGeometry) -> Unit,
+    contactShadow: Boolean = false,
+    fabricColor: Color = look.accent,
+) {
+    if (furniture == null) return
+    val instance = furniture.instance
+    if (instance == null) {
+        SilhouetteFurniture(dims, look, dims.shape, contactShadow, onShown)
+    } else {
+        LaunchedEffect(instance) { onShown(FurnitureGeometry.Model) }
+        DrawModel(instance, dims, look, fabricColor, contactShadow)
+    }
+}
+
+@Composable
+private fun SceneScope.DrawModel(
+    instance: ModelInstance,
+    dims: Dimensions,
+    look: FurnitureLook,
+    fabricColor: Color,
+    contactShadow: Boolean,
+) {
     if (contactShadow) ContactShadows(dims, look)
     val box = remember(instance) { instance.asset.boundingBox }
     val he = box.halfExtent

@@ -79,17 +79,20 @@ fun BootScene(
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
+    val furniture = rememberStageFurniture(modelLoader, dims)
+    val shown = furniture?.dims ?: dims
+    val pose = furniture.displayedVerdict(dims, verdict)
     // Without a decision, leave the object upright at the entrance.
-    val carry = verdict?.carry ?: Carry.UPRIGHT
-    val angleDeg = verdict?.angleDeg ?: 0f
+    val carry = pose?.carry ?: Carry.UPRIGHT
+    val angleDeg = pose?.angleDeg ?: 0f
     val w = boot.widthCm / 100f
     val h = boot.heightCm / 100f
     val l = boot.lengthCm / 100f
     val ow = boot.openingWidthCm / 100f
     val oh = boot.openingHeightCm / 100f
-    val footprint = bootFootprint(dims, carry, angleDeg)
+    val footprint = bootFootprint(shown, carry, angleDeg)
     val across = footprint.first / 100f
-    val up = dims.side(carry.up) / 100f
+    val up = shown.side(carry.up) / 100f
     val along = footprint.second / 100f
     // Width is clear between the arches; the trim above them sits further out.
     val interiorW = maxOf(w + 0.24f, ow)
@@ -107,12 +110,12 @@ fun BootScene(
     val outsideZ = 0.4f + along / 2f
     // Pending checks stage the object at sill height, ready to load.
     val position = when {
-        verdict == null -> Position(0f, up / 2f, 0.24f + along / 2f)
-        verdict.fits -> Position(0f, up / 2f, -l / 2f)
+        pose == null -> Position(0f, up / 2f, 0.24f + along / 2f)
+        pose.fits -> Position(0f, up / 2f, -l / 2f)
         else -> Position(0f, bottom + up / 2f, outsideZ)
     }
     val front = maxOf(hatchLength, 0.24f, position.z + along / 2f)
-    val rear = l + seatH * (if (verdict?.rearSeatsDown == true) 1f else 0.18f) + 0.12f
+    val rear = l + seatH * (if (pose?.rearSeatsDown == true) 1f else 0.18f) + 0.12f
     val bounds = Aabb(
         center = Position(0f, (top + bottom) / 2f, (front - rear) / 2f),
         halfExtent = Position(halfW, (top - bottom) / 2f, (front + rear) / 2f + 0.06f),
@@ -125,10 +128,10 @@ fun BootScene(
         aspect = aspect.toDouble(), widthFill = 0.88f, heightFill = 0.78f,
     )
     val manipulator = rememberStageCamera(
-        contentKey = dims.stageKey(Space.BOOT, carId),
+        contentKey = shown.stageKey(Space.BOOT, carId),
         eye = view?.eye ?: Position(2f, 2f, 3f),
         target = view?.target ?: bounds.center,
-        radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
+        radius = dev.romainguy.kotlin.math.length(Position(shown.widthCm, shown.heightCm, shown.depthCm)) / 200f,
         bounds = bounds, aspect = aspect,
         focus = position,
     )
@@ -139,7 +142,7 @@ fun BootScene(
     val sun = rememberCheckSceneSun(engine, environment, palette)
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
-    val frameListener = rememberBootFrameListener(verdict != null, onVerdictFrame)
+    val frameListener = rememberBootFrameListener(pose != null, onVerdictFrame)
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
@@ -238,7 +241,7 @@ fun BootScene(
                 CubeNode(size = Size(ow, 0.012f, hatchLength * 0.75f), position = Position(0f, 0f, hatchLength * 0.48f), materialInstance = glass)
             }
             // Reclined split seat backs and headrests identify the far end as a car interior.
-            Node(position = Position(0f, 0f, -l - 0.05f), rotation = Rotation(x = if (verdict?.rearSeatsDown == true) -85f else -10f)) {
+            Node(position = Position(0f, 0f, -l - 0.05f), rotation = Rotation(x = if (pose?.rearSeatsDown == true) -85f else -10f)) {
                 for (side in listOf(-1f, 1f)) {
                     CubeNode(size = Size(interiorW / 2f - 0.012f, seatH, 0.08f), position = Position(side * interiorW / 4f, seatH / 2f, 0f), materialInstance = seats)
                     CubeNode(size = Size(interiorW * 0.22f, 0.14f, 0.09f), position = Position(side * interiorW / 4f, seatH + 0.06f, -0.015f), materialInstance = seats)
@@ -251,14 +254,14 @@ fun BootScene(
             CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l * 0.12f), materialInstance = trim)
             CubeNode(size = Size(interiorW, 0.018f, 0.025f), position = Position(0f, h + 0.009f, -l + 0.0125f), materialInstance = trim)
             // The GLB and the silhouette must take the same verdict as the pose on this frame.
-            val fabricColor = verdict.fabricColor(accent)
+            val fabricColor = pose.fabricColor(accent)
             val look = rememberFurnitureLook(fabricColor, roomLit = true)
             Node(position = position, rotation = Rotation(y = angleDeg)) {
                 Node(rotation = outerRotation(carry)) {
                     Node(rotation = innerRotation(carry)) {
-                        Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(
-                                dims, look, fabricColor = fabricColor, contactShadow = false,
+                        Node(position = Position(0f, -shown.heightCm / 200f, 0f)) {
+                            StageObject(
+                                furniture, shown, look, fabricColor = fabricColor,
                                 onShown = { geometry = it },
                             )
                         }
@@ -266,7 +269,7 @@ fun BootScene(
                 }
             }
             // Direct material writes need a frame, but unrelated recompositions must let the scene settle.
-            LaunchedEffect(fabricColor, verdict == null) { invalidator.requestRender() }
+            LaunchedEffect(fabricColor, pose == null) { invalidator.requestRender() }
         }
     }
 }
