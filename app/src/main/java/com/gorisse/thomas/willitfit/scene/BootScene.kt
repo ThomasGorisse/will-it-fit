@@ -144,6 +144,8 @@ fun BootScene(
     val invalidator = rememberRenderInvalidator()
     val frameListener = rememberBootFrameListener(pose != null, onVerdictFrame)
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
+        readyToDraw = furniture != null, night = palette.isNight,
+        awaitPresentation = engine::awaitStageFrame,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },

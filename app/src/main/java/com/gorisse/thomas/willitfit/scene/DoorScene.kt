@@ -100,13 +100,27 @@ internal fun DoorScene(
     )
     val environmentLoader = rememberEnvironmentLoader(engine)
     val environment = rememberEnvironment(environmentLoader)
-    val sun = rememberCheckSceneSun(engine, environment, palette)
+    val centres = remember(aspect > 1f) {
+        buildList {
+            add(Position(0f, 0.001f, 1.2f))
+            // A wide window can see past the main 6.5 × 6 m tile, left and in front.
+            if (aspect > 1f) for (i in -3..1) for (j in 0..1) {
+                if (i != 0 || j != 0) add(Position(i * PARQUET_W, 0.001f, 1.2f + j * PARQUET_D))
+            }
+        }
+    }
+    val decorFade = remember(modelLoader) { DecorFade() }
+    val parquet = rememberStageDecor(modelLoader, palette, decorFade, centres.size)
+    val lighting = parquet?.palette ?: palette
+    val sun = rememberCheckSceneSun(engine, environment, lighting)
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
-    SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
+    SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier.onSizeChanged { viewSize = it }, contentPadding,
+        readyToDraw = furniture != null && parquet != null, night = lighting.isNight, decorFade = decorFade,
+        awaitPresentation = engine::awaitStageFrame,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
-            modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
+            modifier = Modifier.fillMaxSize(),
             onFrame = onFrame,
             renderInvalidator = invalidator,
             engine = engine,
@@ -120,30 +134,22 @@ internal fun DoorScene(
             environmentLoader = environmentLoader,
             environment = environment,
             mainLightNode = sun,
-            fillLightNode = rememberCheckSceneFill(engine, palette),
+            fillLightNode = rememberCheckSceneFill(engine, lighting),
         ) {
-            val wall = remember(materialLoader) { materialLoader.createColorInstance(palette.wall, roughness = 0.95f) }
-            val floor = remember(materialLoader) { materialLoader.createColorInstance(palette.floor, roughness = 0.5f) }
+            val wall = remember(materialLoader) { materialLoader.createColorInstance(lighting.wall, roughness = 0.95f) }
+            val floor = remember(materialLoader) { materialLoader.createColorInstance(lighting.floor, roughness = 0.5f) }
             val frame = remember(materialLoader) { materialLoader.createColorInstance(Color(0xFFF4F1EC), roughness = 0.45f) }
-            val skirting = remember(materialLoader) { materialLoader.createColorInstance(palette.skirting, roughness = 0.6f) }
+            val skirting = remember(materialLoader) { materialLoader.createColorInstance(lighting.skirting, roughness = 0.6f) }
             val leaf = remember(materialLoader) { materialLoader.createColorInstance(Color(0xFFEDE8E0), roughness = 0.5f) }
             val brass = remember(materialLoader) { materialLoader.createColorInstance(Color(0xFFB89A62), metallic = 0.8f, roughness = 0.35f) }
             val oak = remember(materialLoader) { materialLoader.createColorInstance(RoomOak, roughness = 0.55f) }
-            SideEffect { wall.setColor(palette.wall); floor.setColor(palette.floor); skirting.setColor(palette.skirting) }
+            SideEffect { wall.setColor(lighting.wall); floor.setColor(lighting.floor); skirting.setColor(lighting.skirting) }
             CubeNode(
                 size = Size(OUTER_W, 0.04f, OUTER_W), position = Position(0f, -0.02f, 0f), materialInstance = floor,
                 apply = { isShadowReceiver = true },
             )
-            Parquet(palette.isNight, Position(0f, 0.001f, 1.2f))
-            // A wide view (a tablet or an unfolded phone in landscape) saw the 6.5 × 6 m parquet end
-            // on a plain floor, at the sides and in front: copies around it, only then. Phones never
-            // see past it.
-            if (aspect > 1f) {
-                // Three to the left: the view looks left, down the wall, and sees furthest there.
-                for (i in -3..1) for (j in 0..1) {
-                    if (i == 0 && j == 0) continue
-                    Parquet(palette.isNight, Position(i * PARQUET_W, 0.001f, 1.2f + j * PARQUET_D))
-                }
+            parquet?.models?.forEachIndexed { index, tile ->
+                centres.getOrNull(index)?.let { Parquet(tile, it) }
             }
             // Tall and wide enough that the camera never sees past it, and a far wall in the next
             // room, so neither the top of the frame nor the doorway opens onto the void. Framed

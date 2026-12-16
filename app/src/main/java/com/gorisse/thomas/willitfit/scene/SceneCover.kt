@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,14 +24,63 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.google.android.filament.Engine
+import com.google.android.filament.Fence
+import com.gorisse.thomas.willitfit.ui.LocalStageNight
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val MODEL_GRACE_MS = 10_000L
 private const val MAX_COVER_MS = 12_000L
+private const val PRESENTATION_TIMEOUT_MS = 1_000L
 
 internal enum class SceneReveal { ModelFrame, SilhouetteFrame, NoFrame, TimeoutAfterFrame }
 internal val SceneRevealKey = SemanticsPropertyKey<SceneReveal>("SceneReveal")
+
+/**
+ * SceneView accepted the frame, but the driver can still be compiling its first shaders
+ * while the previous buffer is on screen. Poll behind that submission without blocking UI.
+ */
+internal suspend fun Engine.awaitStageFrame() {
+    val fence = createFence()
+    try {
+        while (fence.wait(Fence.Mode.FLUSH, 0L) == Fence.FenceStatus.TIMEOUT_EXPIRED) {
+            withFrameNanos { }
+        }
+    } finally {
+        destroyFence(fence)
+    }
+}
+
+/** The floor and rug may both arrive late. Only swap under an opaque whole-scene cover. */
+internal class DecorFade {
+    private val lock = Mutex()
+    val opacity = Animatable(0f)
+    var visible by mutableStateOf(false)
+        private set
+    var submitted by mutableStateOf<CompletableDeferred<Unit>?>(null)
+        private set
+
+    suspend fun replace(engine: Engine, publish: () -> Unit) = lock.withLock {
+        opacity.snapTo(0f)
+        visible = true
+        try {
+            opacity.animateTo(1f, tween(100))
+            val frame = CompletableDeferred<Unit>()
+            publish()
+            submitted = frame
+            // A paused surface may submit its first tiled frame only on resume.
+            frame.await()
+            withTimeoutOrNull(PRESENTATION_TIMEOUT_MS) { engine.awaitStageFrame() }
+            opacity.animateTo(0f, tween(150))
+        } finally {
+            submitted = null
+            visible = false
+        }
+    }
+}
 
 /** Reveal on a model frame, allowing at most 12 seconds including the fade. */
 @Composable
@@ -41,12 +91,36 @@ internal fun SceneCover(
     contentPadding: PaddingValues = PaddingValues(),
     requestRender: () -> Unit,
     resourcesReady: () -> Boolean = { true },
+    readyToDraw: Boolean = true,
+    night: Boolean = false,
+    decorFade: DecorFade? = null,
+    awaitPresentation: suspend () -> Unit = {},
     content: @Composable (onFrame: (Long) -> Unit) -> Unit,
 ) {
     val firstFrame = remember { CompletableDeferred<Unit>() }
     val objectFrame = remember { CompletableDeferred<FurnitureGeometry>() }
     val opacity = remember { Animatable(1f) }
     var reveal by remember { mutableStateOf<SceneReveal?>(null) }
+
+    // Stage lighting follows the requested palette. Keep the sheet and system icons
+    // on the displayed one until the matching frame has passed the driver queue.
+    val stageNight = LocalStageNight.current
+    DisposableEffect(stageNight) {
+        stageNight?.value = night
+        onDispose { stageNight?.value = null }
+    }
+    val relit = if (stageNight?.value != null && stageNight.value != night) {
+        val submitted = remember(night) { CompletableDeferred<Unit>() }
+        LaunchedEffect(submitted) {
+            // Wait for a relit frame, but a stalled driver must not pin the old theme.
+            requestRender()
+            submitted.await()
+            withTimeoutOrNull(PRESENTATION_TIMEOUT_MS) { awaitPresentation() }
+            stageNight.value = night
+        }
+        submitted
+    } else null
+
     if (reveal == null) {
         LaunchedEffect(geometry) {
             if (geometry != null) {
@@ -59,7 +133,11 @@ internal fun SceneCover(
         LaunchedEffect(Unit) {
             val revealedGeometry = withTimeoutOrNull(MAX_COVER_MS) {
                 firstFrame.await()
-                val presented = withTimeoutOrNull(MODEL_GRACE_MS) { objectFrame.await() }
+                val presented = withTimeoutOrNull(MODEL_GRACE_MS) {
+                    val submitted = objectFrame.await()
+                    awaitPresentation()
+                    submitted
+                }
                 opacity.animateTo(0f, tween(200))
                 presented
             }
@@ -70,16 +148,22 @@ internal fun SceneCover(
             }
         }
     }
+    val decorFrame = decorFade?.submitted
+    if (decorFrame != null) LaunchedEffect(decorFrame) { requestRender() }
     Box(modifier.semantics { reveal?.let { this[SceneRevealKey] = it } }) {
-        content {
-            // onFrame fires only for a frame that reached the surface (SceneView #3444).
-            // The instance exists before gltfio has finished uploading it. Read progress
-            // on a rendered frame, after SceneView pumps the model loader.
+        // Never queue a decor-only buffer. StageFurniture retains the mounted model
+        // during later picks, so this gate only delays the first mount.
+        if (readyToDraw) content {
+            relit?.complete(Unit)
+            decorFrame?.complete(Unit)
             if (reveal == null && !objectFrame.isCompleted) {
                 if (!firstFrame.isCompleted) firstFrame.complete(Unit)
                 if (geometry != null && resourcesReady()) objectFrame.complete(geometry)
             }
         }
+        if (decorFade?.visible == true) Box(
+            Modifier.matchParentSize().graphicsLayer { alpha = decorFade.opacity.value }.background(color)
+        )
         if (reveal == null) Box(
             Modifier.matchParentSize().graphicsLayer { alpha = opacity.value }
                 .background(color).padding(contentPadding),

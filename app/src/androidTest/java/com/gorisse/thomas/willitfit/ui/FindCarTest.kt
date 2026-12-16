@@ -1,13 +1,18 @@
 package com.gorisse.thomas.willitfit.ui
 
 import android.content.Context
-import androidx.compose.runtime.mutableStateOf
+import android.view.ViewGroup
+import android.view.inspector.WindowInspector
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.descendants
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -21,6 +26,32 @@ import org.junit.Test
 class FindCarTest {
     private val compose = createComposeRule()
     @get:Rule val rules = instrumentedTestRule(compose)
+
+    @SdkSuppress(minSdkVersion = 29)
+    @Test fun pickingAPeugeotRemovesTheResultsWindowWithoutAnExitFade() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var picked: BootCar? = null
+        compose.setContent {
+            WillItFitTheme {
+                BootPresetPicker(BootPreset.CLIO.boot, onEnterMeasurements = {}, onPick = { picked = it })
+            }
+        }
+        compose.onNodeWithText(context.getString(BootPreset.CLIO.label())).performClick()
+        compose.onNode(hasSetTextAction()).performTextReplacement("Peugeot 3008 2025")
+        val row = compose.onNodeWithTag("find_car_row_peugeot-3008-2024")
+        row.assertExists()
+        // The semantics disappear at dismissal even when WindowManager still draws
+        // the outgoing rows. Inspect the actual dialog window before choosing.
+        compose.runOnIdle {
+            val dialog = WindowInspector.getGlobalWindowViews().asSequence()
+                .filterIsInstance<ViewGroup>().flatMap { it.descendants }
+                .filterIsInstance<DialogWindowProvider>().single()
+            assertEquals(0, dialog.window.attributes.windowAnimations)
+        }
+        row.performClick()
+        compose.onNode(isDialog()).assertDoesNotExist()
+        compose.runOnIdle { assertEquals("peugeot-3008-2024", picked?.id) }
+    }
 
     @Test fun searchPickSaveAndOpenSource() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

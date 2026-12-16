@@ -103,13 +103,14 @@ class MainActivity : ComponentActivity() {
 
     private val previousConfiguration = Configuration()
     private var arCameraOpen = false
+    private var stageNight: Boolean? = null
 
     private fun applySystemBars() {
         // AndroidX also reruns this detector on decor view configuration changes.
         // Read the current route each time. Navigation keeps its automatic theme.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) {
-                useLightStatusBarIcons(it.configuration.uiMode, arCameraOpen)
+                useLightStatusBarIcons(it.configuration.uiMode, arCameraOpen, stageNight)
             },
         )
     }
@@ -157,7 +158,12 @@ class MainActivity : ComponentActivity() {
             val returningSession = rememberSaveable { previouslyOpened }
             replay?.let { ReplayVerdictLog(it) }
             CompositionLocalProvider(LocalARSessionProbe provides replay) {
-                WillItFitTheme {
+                WillItFitTheme(onStageNight = { night ->
+                    if (stageNight != night) {
+                        stageNight = night
+                        applySystemBars()
+                    }
+                }) {
                     Surface(color = MaterialTheme.colorScheme.surface) {
                         val context = LocalContext.current
                         val arAvailable = remember {

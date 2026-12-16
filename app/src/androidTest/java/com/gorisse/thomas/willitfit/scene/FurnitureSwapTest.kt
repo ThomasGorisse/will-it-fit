@@ -26,6 +26,49 @@ class FurnitureSwapTest {
     private val compose = createComposeRule()
     @get:Rule val rules = instrumentedTestRule(compose)
 
+    @Test fun wideDoorLoadsTenTilesFromOneParquetFileEvenAfterFallback() {
+        val visible = mutableStateOf(true)
+        val release = CompletableDeferred<Unit>()
+        val reads = mutableListOf<String>()
+        val decor = mutableStateOf<StageDecor?>(null)
+        val fade = DecorFade()
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val engine = rememberEngine()
+            val loader = rememberModelLoader(engine)
+            if (visible.value) {
+                val floor = rememberStageDecor(loader, RoomPalette.FitDay, fade, copies = 10) { file, count ->
+                    release.await()
+                    reads += file
+                    loader.loadInstancedModel(file, count)
+                }
+                SideEffect { decor.value = floor }
+            }
+        }
+        compose.mainClock.advanceTimeBy(MODEL_FALLBACK_MS + 64)
+        compose.runOnIdle {
+            assertTrue(checkNotNull(decor.value).models.isEmpty())
+            release.complete(Unit)
+        }
+        compose.waitUntil(20_000) {
+            compose.mainClock.advanceTimeByFrame()
+            !decor.value?.models.isNullOrEmpty()
+        }
+        val tiles = compose.runOnIdle {
+            assertEquals(listOf("models/floor.glb"), reads)
+            // Until the first frame with the tiles, the whole stage must be covered.
+            assertTrue(fade.visible && fade.opacity.value == 1f)
+            val models = checkNotNull(decor.value).models
+            assertEquals(10, models.size)
+            assertEquals(10, models.map { it.root }.distinct().size)
+            assertTrue(models.all { it.asset === models.first().asset })
+            visible.value = false
+            models
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertTrue(tiles.all { it.isDestroyed }) }
+    }
+
     @Test fun oldFurnitureStaysInFilamentUntilItsReplacementIsReady() {
         val pick = mutableStateOf(Preset.SOFA_3)
         val visible = mutableStateOf(true)

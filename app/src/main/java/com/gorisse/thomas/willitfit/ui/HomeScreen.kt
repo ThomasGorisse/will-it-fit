@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -110,20 +111,17 @@ fun HomeScreen(
     var fieldsValid by remember { mutableStateOf(true) }
     val dark = isSystemInDarkTheme()
     val scheme = MaterialTheme.colorScheme
-    val studio = StudioTheme.colors
     // Keep the controls compact on short phones.
     val compact = configuration.screenHeightDp < 760
     val buttonHeight = if (compact) 48.dp else 52.dp
     Box(Modifier.fillMaxSize()) {
-        RoomScene(
+        if (LocalInspectionMode.current) Spacer(sheet.sceneModifier.fillMaxSize())
+        else RoomScene(
             dims = dims,
             selection = selection,
             unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.Night else RoomPalette.Day,
-            // The tags read like the studio's cards: the theme's surface and text, light or dark.
-            labelText = studio.text,
-            labelBackground = studio.surface.copy(alpha = 0.95f),
             modifier = sheet.sceneModifier.fillMaxSize(),
             // SceneView resolves end padding with the layout direction and centres the camera
             // in the space beside the pane. Bottom sheets keep the phone's existing framing.
