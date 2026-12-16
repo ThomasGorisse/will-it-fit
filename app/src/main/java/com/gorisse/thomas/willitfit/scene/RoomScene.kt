@@ -204,8 +204,9 @@ fun RoomScene(
     )
     val cameraNode = rememberCameraNode(engine)
 
-    val floor = rememberStageDecor(modelLoader, palette)
-    val rug = rememberStageDecor(modelLoader, palette, file = "models/rug.glb")
+    val decorFade = remember(modelLoader) { DecorFade() }
+    val floor = rememberStageDecor(modelLoader, palette, decorFade)
+    val rug = rememberStageDecor(modelLoader, palette, decorFade, file = "models/rug.glb")
     val lighting = floor?.palette ?: palette
     // The tags are part of the 3D frame, so follow its lighting while the sheet waits.
     val tags = WifPalette.forTheme(lighting.isNight)
@@ -246,7 +247,7 @@ fun RoomScene(
     var stoppedAt by rememberSaveable { mutableStateOf<Float?>(null) }
     val ready = furniture != null && floor != null && rug != null
     SceneCover(lighting.wall, geometry, modifier, contentPadding,
-        readyToDraw = ready, night = lighting.isNight,
+        readyToDraw = ready, night = lighting.isNight, decorFade = decorFade,
         awaitPresentation = engine::awaitStageFrame,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(

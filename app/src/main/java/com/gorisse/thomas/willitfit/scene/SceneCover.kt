@@ -28,10 +28,13 @@ import com.google.android.filament.Engine
 import com.google.android.filament.Fence
 import com.gorisse.thomas.willitfit.ui.LocalStageNight
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val MODEL_GRACE_MS = 10_000L
 private const val MAX_COVER_MS = 12_000L
+private const val PRESENTATION_TIMEOUT_MS = 1_000L
 
 internal enum class SceneReveal { ModelFrame, SilhouetteFrame, NoFrame, TimeoutAfterFrame }
 internal val SceneRevealKey = SemanticsPropertyKey<SceneReveal>("SceneReveal")
@@ -51,6 +54,34 @@ internal suspend fun Engine.awaitStageFrame() {
     }
 }
 
+/** The floor and rug may both arrive late. Only swap under an opaque whole-scene cover. */
+internal class DecorFade {
+    private val lock = Mutex()
+    val opacity = Animatable(0f)
+    var visible by mutableStateOf(false)
+        private set
+    var submitted by mutableStateOf<CompletableDeferred<Unit>?>(null)
+        private set
+
+    suspend fun replace(engine: Engine, publish: () -> Unit) = lock.withLock {
+        opacity.snapTo(0f)
+        visible = true
+        try {
+            opacity.animateTo(1f, tween(100))
+            val frame = CompletableDeferred<Unit>()
+            publish()
+            submitted = frame
+            // A paused surface may submit its first tiled frame only on resume.
+            frame.await()
+            withTimeoutOrNull(PRESENTATION_TIMEOUT_MS) { engine.awaitStageFrame() }
+            opacity.animateTo(0f, tween(150))
+        } finally {
+            submitted = null
+            visible = false
+        }
+    }
+}
+
 /** Reveal on a model frame, allowing at most 12 seconds including the fade. */
 @Composable
 internal fun SceneCover(
@@ -62,6 +93,7 @@ internal fun SceneCover(
     resourcesReady: () -> Boolean = { true },
     readyToDraw: Boolean = true,
     night: Boolean = false,
+    decorFade: DecorFade? = null,
     awaitPresentation: suspend () -> Unit = {},
     content: @Composable (onFrame: (Long) -> Unit) -> Unit,
 ) {
@@ -80,11 +112,10 @@ internal fun SceneCover(
     val relit = if (stageNight?.value != null && stageNight.value != night) {
         val submitted = remember(night) { CompletableDeferred<Unit>() }
         LaunchedEffect(submitted) {
-            // A reversal or navigation cancels this wait. A stalled surface keeps its
-            // matching sheet until it resumes, even on a slow first shader compile.
+            // Wait for a relit frame, but a stalled driver must not pin the old theme.
             requestRender()
             submitted.await()
-            awaitPresentation()
+            withTimeoutOrNull(PRESENTATION_TIMEOUT_MS) { awaitPresentation() }
             stageNight.value = night
         }
         submitted
@@ -117,16 +148,22 @@ internal fun SceneCover(
             }
         }
     }
+    val decorFrame = decorFade?.submitted
+    if (decorFrame != null) LaunchedEffect(decorFrame) { requestRender() }
     Box(modifier.semantics { reveal?.let { this[SceneRevealKey] = it } }) {
         // Never queue a decor-only buffer. StageFurniture retains the mounted model
         // during later picks, so this gate only delays the first mount.
         if (readyToDraw) content {
             relit?.complete(Unit)
+            decorFrame?.complete(Unit)
             if (reveal == null && !objectFrame.isCompleted) {
                 if (!firstFrame.isCompleted) firstFrame.complete(Unit)
                 if (geometry != null && resourcesReady()) objectFrame.complete(geometry)
             }
         }
+        if (decorFade?.visible == true) Box(
+            Modifier.matchParentSize().graphicsLayer { alpha = decorFade.opacity.value }.background(color)
+        )
         if (reveal == null) Box(
             Modifier.matchParentSize().graphicsLayer { alpha = opacity.value }
                 .background(color).padding(contentPadding),

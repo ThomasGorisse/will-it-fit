@@ -109,13 +109,14 @@ internal fun DoorScene(
             }
         }
     }
-    val parquet = rememberStageDecor(modelLoader, palette, centres.size)
+    val decorFade = remember(modelLoader) { DecorFade() }
+    val parquet = rememberStageDecor(modelLoader, palette, decorFade, centres.size)
     val lighting = parquet?.palette ?: palette
     val sun = rememberCheckSceneSun(engine, environment, lighting)
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier.onSizeChanged { viewSize = it }, contentPadding,
-        readyToDraw = furniture != null && parquet != null, night = lighting.isNight,
+        readyToDraw = furniture != null && parquet != null, night = lighting.isNight, decorFade = decorFade,
         awaitPresentation = engine::awaitStageFrame,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
