@@ -138,6 +138,7 @@ fun RoomScene(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     selection: Dimensions = dims,
+    onSelectionFrame: (() -> Unit)? = null,
 ) {
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
@@ -248,6 +249,7 @@ fun RoomScene(
     val ready = furniture != null && floor != null && rug != null
     SceneCover(lighting.wall, geometry, modifier, contentPadding,
         readyToDraw = ready, night = lighting.isNight, decorFade = decorFade,
+        onSelectionFrame = furniture.selectionFrame(dims, onSelectionFrame),
         awaitPresentation = engine::awaitStageFrame,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(

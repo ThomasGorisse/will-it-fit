@@ -142,6 +142,8 @@ import com.gorisse.thomas.willitfit.scene.hallPicture
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.gorisse.thomas.willitfit.scene.BootScene
+import com.gorisse.thomas.willitfit.scene.PRESENTATION_TIMEOUT_MS
+import com.gorisse.thomas.willitfit.scene.rememberFrameSelection
 import com.gorisse.thomas.willitfit.scene.forScene
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.capture.PhotoFailure
@@ -176,6 +178,21 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+// Read all the editor values together. The saved car can already be the next one.
+private data class BootFields(
+    val boot: Boot,
+    val car: BootCar?,
+    val missing: Set<TapeTarget>,
+    val foldedLength: Float?,
+    val foldedRange: ClosedFloatingPointRange<Float>,
+    val revision: Int,
+    val example: Boolean,
+)
+
+private fun Prefs.bootFields(revision: Int) = BootFields(
+    boot, selectedCar, missingBootFields, foldedLengthForEditor, foldedLengthRange, revision, !hasBootMeasurements,
+)
 
 /** Door and boot checks, with the chosen orientation shown above the measurement sheet. */
 @Composable
@@ -217,21 +234,21 @@ internal fun DoorScreen(
     val hallway = space == 2
     var hall by remember { mutableStateOf(shared?.hall ?: spacePrefs.hall) }
     var hallValid by remember(space) { mutableStateOf(true) }
-    var boot by remember(spacePrefs) { mutableStateOf(spacePrefs.boot) }
-    var selectedCar by remember(spacePrefs) { mutableStateOf(spacePrefs.selectedCar) }
-    var missingBoot by remember(spacePrefs) { mutableStateOf(spacePrefs.missingBootFields) }
+    var requestedRevision by rememberSaveable { mutableIntStateOf(0) }
+    var requestedBoot by remember(spacePrefs) { mutableStateOf(spacePrefs.bootFields(requestedRevision)) }
     fun refreshBoot() {
-        boot = spacePrefs.boot
-        selectedCar = spacePrefs.selectedCar
-        missingBoot = spacePrefs.missingBootFields
-        shared?.edited(boot = boot)?.copy(bootPresetId = spacePrefs.bootCarId)?.let(onSharedEdit)
+        requestedBoot = spacePrefs.bootFields(requestedRevision)
+        shared?.edited(boot = requestedBoot.boot)?.copy(bootPresetId = spacePrefs.bootCarId)?.let(onSharedEdit)
     }
-    var bootFieldsRevision by rememberSaveable { mutableIntStateOf(0) }
-    var openingValid by remember(space) { mutableStateOf(true) }
-    var insideValid by remember(space) { mutableStateOf(true) }
-    var foldedLengthValid by remember(space) { mutableStateOf(true) }
-    val foldedLength = spacePrefs.foldedLengthForEditor
-    val foldedRange = spacePrefs.foldedLengthRange
+    val pick = rememberFrameSelection(
+        requested = requestedBoot, selectionKey = requestedRevision,
+        waitForScene = carBoot && !LocalInspectionMode.current, timeoutMs = PRESENTATION_TIMEOUT_MS,
+    )
+    val (boot, selectedCar, missingBoot, foldedLength, foldedRange, bootFieldsRevision) = pick.shown
+    val picking = pick.onFrame != null
+    var openingValid by remember(space, bootFieldsRevision) { mutableStateOf(true) }
+    var insideValid by remember(space, bootFieldsRevision) { mutableStateOf(true) }
+    var foldedLengthValid by remember(space, bootFieldsRevision) { mutableStateOf(true) }
     val bootVerdict = remember(dims, boot, missingBoot) { checkCarBoot(dims, boot, missingBoot) }
     val hallVerdict = checkHall(dims, hall)
     val verdict = when {
@@ -254,8 +271,12 @@ internal fun DoorScreen(
         hallway -> hallValid
         else -> doorValid
     }
-    val bootSceneVerdict = bootVerdict.forScene(fieldsValid)
-    val shownBoot = bootSceneVerdict?.let { boot.forVerdict(it) } ?: boot
+    val shownBoot = bootVerdict.forScene(fieldsValid)?.let { boot.forVerdict(it) } ?: boot
+    // A pick replaces the old drafts. Their validity must not affect the new pose.
+    val bootSceneVerdict = if (picking) remember(dims, requestedBoot) {
+        checkCarBoot(dims, requestedBoot.boot, requestedBoot.missing).forScene(dims.isValid && requestedBoot.boot.isValid)
+    } else bootVerdict.forScene(fieldsValid)
+    val sceneBoot = bootSceneVerdict?.let { requestedBoot.boot.forVerdict(it) } ?: requestedBoot.boot
     // The SurfaceView can still show the last answer after the edit. Keep its two
     // visual cues together until SceneView submits the neutral frame. Actions use live validity.
     var bootVerdictRendered by remember(space) { mutableStateOf(false) }
@@ -289,11 +310,12 @@ internal fun DoorScreen(
         4 -> shared?.stairs == null && !spacePrefs.stairsTyped
         else -> shared?.door == null && !spacePrefs.doorTyped
     }
-    var example by remember(spacePrefs, space, shared?.space) { mutableStateOf(usesExample()) }
+    var liveExample by remember(spacePrefs, space, shared?.space) { mutableStateOf(usesExample()) }
     DisposableEffect(spacePrefs, space, shared?.space) {
-        val unsubscribe = spacePrefs.observeEdits { example = usesExample() }
+        val unsubscribe = spacePrefs.observeEdits { liveExample = usesExample() }
         onDispose(unsubscribe)
     }
+    val example = if (picking) pick.shown.example else liveExample
     var fieldFocus by remember { mutableStateOf(false) }
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     val ime = WindowInsets.ime
@@ -418,10 +440,10 @@ internal fun DoorScreen(
         else -> SharedCheck(dims, Space.DOOR, door = door, unit = unit)
     }
     val currentShareCheck by rememberUpdatedState(shareCheck)
-    val currentFieldsValid by rememberUpdatedState(fieldsValid && !incomplete)
+    val currentFieldsValid by rememberUpdatedState(fieldsValid && !incomplete && !picking)
     // The picture must still show the check whose answer and link were frozen at the click.
     // takePhoto rethrows cancellation and releases its busy state in finally.
-    LaunchedEffect(shareCheck, fieldsValid, example) { shot?.cancel() }
+    LaunchedEffect(shareCheck, fieldsValid, example, requestedRevision) { shot?.cancel() }
     val chooser = stringResource(if (carBoot) R.string.boot_share_chooser else R.string.share_chooser)
     val selectedBootPreset = BootPreset.byId(shareCheck.bootPresetId)
     val bootProvenance = selectedCar?.takeIf { it.preset == null || it.yours.isNotEmpty() }?.let { car ->
@@ -453,7 +475,8 @@ internal fun DoorScreen(
             modifier = sceneModifier.pointerInput(finishEditing) { detectTapGestures { finishEditing() } },
             contentPadding = scenePadding,
         ) else if (carBoot) BootScene(
-            dims = dims, boot = shownBoot, verdict = bootSceneVerdict, carId = selectedCar?.id,
+            dims = dims, boot = sceneBoot, verdict = bootSceneVerdict, carId = requestedBoot.car?.id,
+            onSelectionFrame = pick.onFrame,
             onVerdictFrame = { bootVerdictRendered = it },
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
@@ -488,7 +511,7 @@ internal fun DoorScreen(
                 // Space editors are mutable state and may change before recomposition updates
                 // currentShareCheck. Freeze neither their live fields nor the selected space.
                 val live = when (space) {
-                    1 -> currentShareCheck.copy(space = Space.BOOT, boot = boot)
+                    1 -> currentShareCheck.copy(space = Space.BOOT, boot = requestedBoot.boot, bootPresetId = requestedBoot.car?.id)
                     2 -> currentShareCheck.copy(space = Space.HALL, hall = hall)
                     3 -> currentShareCheck.copy(space = Space.LIFT, lift = lift)
                     4 -> currentShareCheck.copy(space = Space.STAIRS, stairs = stairs)
@@ -599,7 +622,7 @@ internal fun DoorScreen(
             val openingTarget = remember { BringIntoViewRequester() }
             var pickedCar by remember(space) { mutableStateOf<BootCar?>(null) }
             var announcedCar by remember(space, bootFieldsRevision, boot, fieldsValid) { mutableStateOf<String?>(null) }
-            val pickedName = pickedCar?.displayName()
+            val pickedName = if (picking) null else pickedCar?.displayName()
             // Wait for the dialog to give focus back. Only a pick should move the sheet or
             // announce a result, even if the answer is the same as for the previous car.
             LaunchedEffect(pickedName, windowFocused) {
@@ -676,7 +699,8 @@ internal fun DoorScreen(
                         Spacer(Modifier.height(4.dp))
                         verdictMargin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                         Text(stringResource(R.string.result_enter_yours), style = MaterialTheme.typography.bodyMedium)
-                    } else {
+                    } else key(space, bootFieldsRevision, dims) {
+                        // Animate edits only. A different tab or selection has no outgoing verdict.
                         val needsCheck = checkEntry || missingField != null
                         AnimatedVerdict(
                             VerdictContent(
@@ -706,9 +730,8 @@ internal fun DoorScreen(
                         scope.launch { openingTarget.bringIntoView() }
                     }, onPick = { preset ->
                         spacePrefs.chooseCar(preset)
+                        requestedRevision++
                         refreshBoot()
-                        bootFieldsRevision++
-                        openingValid = true; insideValid = true; foldedLengthValid = true
                         pickedCar = preset
                     })
                     if (staircase) key(space) {
@@ -789,8 +812,10 @@ internal fun DoorScreen(
                         )
                     } else if (carBoot) key(space, bootFieldsRevision) {
                         val updateBoot: (TapeTarget, Float) -> Unit = { target, cm ->
-                            spacePrefs.setBootField(target, cm)
-                            refreshBoot()
+                            if (bootFieldsRevision == requestedRevision) {
+                                spacePrefs.setBootField(target, cm)
+                                refreshBoot()
+                            }
                         }
                         // Reserve the edited labels before typing so a field keeps its row and focus.
                         val editedLabels = if (selectedCar == null) emptyList() else {
@@ -826,8 +851,10 @@ internal fun DoorScreen(
                             values = listOf(foldedLength), unit = unit,
                             ranges = listOf(foldedRange),
                             onChange = { _, cm ->
-                                spacePrefs.setFoldedLength(cm)
-                                refreshBoot()
+                                if (bootFieldsRevision == requestedRevision) {
+                                    spacePrefs.setFoldedLength(cm)
+                                    refreshBoot()
+                                }
                             },
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             onValidChange = { foldedLengthValid = it },
@@ -839,11 +866,9 @@ internal fun DoorScreen(
                         )
                         StudioSecondaryButton(text = stringResource(R.string.boot_example), compact = true, onClick = {
                             spacePrefs.useExampleBoot()
+                            requestedRevision++
                             refreshBoot()
-                            bootFieldsRevision++
-                            openingValid = true
-                            insideValid = true
-                            foldedLengthValid = true
+                            pickedCar = null
                         }, modifier = Modifier.padding(start = 24.dp))
                     } else key(space) {
                         LengthFields(

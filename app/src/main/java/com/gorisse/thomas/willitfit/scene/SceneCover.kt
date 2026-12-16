@@ -34,7 +34,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val MODEL_GRACE_MS = 10_000L
 private const val MAX_COVER_MS = 12_000L
-private const val PRESENTATION_TIMEOUT_MS = 1_000L
+internal const val PRESENTATION_TIMEOUT_MS = 1_000L
 
 internal enum class SceneReveal { ModelFrame, SilhouetteFrame, NoFrame, TimeoutAfterFrame }
 internal val SceneRevealKey = SemanticsPropertyKey<SceneReveal>("SceneReveal")
@@ -94,6 +94,7 @@ internal fun SceneCover(
     readyToDraw: Boolean = true,
     night: Boolean = false,
     decorFade: DecorFade? = null,
+    onSelectionFrame: (() -> Unit)? = null,
     awaitPresentation: suspend () -> Unit = {},
     content: @Composable (onFrame: (Long) -> Unit) -> Unit,
 ) {
@@ -102,24 +103,19 @@ internal fun SceneCover(
     val opacity = remember { Animatable(1f) }
     var reveal by remember { mutableStateOf<SceneReveal?>(null) }
 
-    // Stage lighting follows the requested palette. Keep the sheet and system icons
-    // on the displayed one until the matching frame has passed the driver queue.
+    // First reveal and decor replacement still need a driver fence under their cover.
+    // On an exposed stage, waiting for that fence would leave the old sheet over new light.
     val stageNight = LocalStageNight.current
     DisposableEffect(stageNight) {
-        stageNight?.value = night
-        onDispose { stageNight?.value = null }
+        stageNight?.show(night)
+        onDispose { stageNight?.show(null) }
     }
-    val relit = if (stageNight?.value != null && stageNight.value != night) {
-        val submitted = remember(night) { CompletableDeferred<Unit>() }
-        LaunchedEffect(submitted) {
-            // Wait for a relit frame, but a stalled driver must not pin the old theme.
-            requestRender()
-            submitted.await()
-            withTimeoutOrNull(PRESENTATION_TIMEOUT_MS) { awaitPresentation() }
-            stageNight.value = night
-        }
-        submitted
+    val relit = if (stageNight?.shown != null && stageNight.shown != night) {
+        rememberFrameCommit(night, PRESENTATION_TIMEOUT_MS) { stageNight.show(night) }
     } else null
+    if (relit != null || onSelectionFrame != null) {
+        LaunchedEffect(relit, onSelectionFrame) { requestRender() }
+    }
 
     if (reveal == null) {
         LaunchedEffect(geometry) {
@@ -154,7 +150,8 @@ internal fun SceneCover(
         // Never queue a decor-only buffer. StageFurniture retains the mounted model
         // during later picks, so this gate only delays the first mount.
         if (readyToDraw) content {
-            relit?.complete(Unit)
+            relit?.invoke()
+            onSelectionFrame?.invoke()
             decorFrame?.complete(Unit)
             if (reveal == null && !objectFrame.isCompleted) {
                 if (!firstFrame.isCompleted) firstFrame.complete(Unit)

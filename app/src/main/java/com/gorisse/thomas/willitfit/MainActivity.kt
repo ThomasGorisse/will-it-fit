@@ -25,6 +25,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -161,7 +162,8 @@ class MainActivity : ComponentActivity() {
                 WillItFitTheme(onStageNight = { night ->
                     if (stageNight != night) {
                         stageNight = night
-                        applySystemBars()
+                        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
+                            !useLightStatusBarIcons(resources.configuration.uiMode, arCameraOpen, night)
                     }
                 }) {
                     Surface(color = MaterialTheme.colorScheme.surface) {

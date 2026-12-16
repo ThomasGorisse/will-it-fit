@@ -75,6 +75,7 @@ fun BootScene(
     contentPadding: PaddingValues = PaddingValues(),
     carId: String? = null,
     onVerdictFrame: (Boolean) -> Unit = {},
+    onSelectionFrame: (() -> Unit)? = null,
 ) {
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
@@ -145,6 +146,7 @@ fun BootScene(
     val frameListener = rememberBootFrameListener(pose != null, onVerdictFrame)
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
         readyToDraw = furniture != null, night = palette.isNight,
+        onSelectionFrame = furniture.selectionFrame(dims, onSelectionFrame),
         awaitPresentation = engine::awaitStageFrame,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(

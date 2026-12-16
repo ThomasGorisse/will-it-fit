@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.scene
 
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,20 +13,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
+import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.instrumentedTestRule
 import com.gorisse.thomas.willitfit.shouldRecreateHost
+import com.gorisse.thomas.willitfit.ui.DoorScreen
 import com.gorisse.thomas.willitfit.ui.HomeScreen
 import com.gorisse.thomas.willitfit.ui.StudioTheme
 import com.gorisse.thomas.willitfit.ui.WifPalette
@@ -149,23 +154,31 @@ class SceneCoverTest {
         assertEquals(1, widths.distinct().size)
     }
 
-    @Test fun sheetAndStatusIconsWaitForTheRelitFrameInBothDirections() {
-        val night = mutableStateOf(true)
+    @Test fun sheetAndStatusIconsSwitchInTheRelitFrameInBothDirections() {
+        val night = mutableStateOf(false)
         var sheet = Color.Transparent
         var icons = false
-        lateinit var frame: (Long) -> Unit
-        var presented = CompletableDeferred(Unit)
+        var submit = true
+        val fence = CompletableDeferred<Unit>()
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            val mode = if (night.value) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+            val target = night.value
+            val mode = if (target) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
             val config = Configuration(LocalConfiguration.current).apply { uiMode = mode }
             CompositionLocalProvider(LocalConfiguration provides config) {
                 WillItFitTheme(onStageNight = { icons = useLightStatusBarIcons(mode, false, it) }) {
                     val surface = StudioTheme.colors.surface
                     SideEffect { sheet = surface }
-                    SceneCover(surface, FurnitureGeometry.Model, requestRender = {}, night = night.value,
-                        awaitPresentation = { presented.await() }) { callback ->
-                        SideEffect { frame = callback }
+                    SceneCover(surface, FurnitureGeometry.Model, requestRender = {}, night = target,
+                        awaitPresentation = { if (target) fence.await() }) { callback ->
+                        val frame = rememberUpdatedState(callback)
+                        LaunchedEffect(target) {
+                            if (submit) withFrameNanos {
+                                frame.value(it)
+                                // The window request must already be sent before recomposition.
+                                assertEquals(target, icons)
+                            }
+                        }
                     }
                 }
             }
@@ -174,22 +187,120 @@ class SceneCoverTest {
             assertEquals(WifPalette.forTheme(dark).surface, sheet)
             assertEquals(dark, icons)
         }
-        compose.runOnIdle { frame(1L) }
         compose.mainClock.advanceTimeBy(320)
-        for (target in listOf(false, true)) {
-            compose.runOnIdle {
-                presented = CompletableDeferred()
-                night.value = target
-            }
-            compose.mainClock.advanceTimeBy(64)
+        for (target in listOf(true, false)) {
+            compose.runOnIdle { night.value = target }
+            compose.mainClock.advanceTimeByFrame()
             checkPalette(!target)
-            compose.runOnIdle { frame(2L) }
-            compose.mainClock.advanceTimeBy(640)
-            checkPalette(!target)
-            compose.runOnIdle { presented.complete(Unit) }
             compose.mainClock.advanceTimeByFrame()
             checkPalette(target)
         }
+        // Even a surface that never submits must not pin the palette.
+        compose.runOnIdle { submit = false; night.value = true }
+        compose.mainClock.advanceTimeBy(960)
+        checkPalette(false)
+        compose.mainClock.advanceTimeBy(96)
+        checkPalette(true)
+    }
+
+    @Test fun onlyTheRequestedFurnitureFrameCanPublishTheNewSheet() {
+        val first = Preset.SOFA_3.dimensions
+        val second = Preset.SOFA_2.dimensions
+        val requested = mutableStateOf(first)
+        val mounted = mutableStateOf(first)
+        var shown = first
+        lateinit var frame: (Long) -> Unit
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val dims = requested.value
+            val pick = rememberFrameSelection(dims, dims, waitForScene = true,
+                timeoutMs = MODEL_FALLBACK_MS + PRESENTATION_TIMEOUT_MS)
+            SideEffect { shown = pick.shown }
+            val furniture = StageFurniture(mounted.value, null)
+            SceneCover(Color.White, FurnitureGeometry.Silhouette, requestRender = {},
+                onSelectionFrame = furniture.selectionFrame(dims, pick.onFrame)) { callback ->
+                SideEffect { frame = callback }
+                LaunchedEffect(furniture) { withFrameNanos { callback(it) } }
+            }
+        }
+        compose.mainClock.advanceTimeBy(320)
+        compose.runOnIdle { requested.value = second }
+        compose.mainClock.advanceTimeBy(640)
+        compose.runOnIdle { frame(1L) } // The old sofa can still be animating.
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertEquals(first, shown); mounted.value = second }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertEquals(first, shown) }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { assertEquals(second, shown); requested.value = first }
+        compose.mainClock.advanceTimeBy(MODEL_FALLBACK_MS + PRESENTATION_TIMEOUT_MS + 64)
+        compose.runOnIdle { assertEquals(first, shown) }
+    }
+
+    @Test fun aSupersededCarFrameCannotPublishItsReferenceMeasurementsOrVerdict() {
+        val dims = Preset.SOFA_3.dimensions
+        val car = mutableStateOf(BootPreset.VAN_6M3)
+        var shown = car.value
+        var verdict = checkCarBoot(dims, shown.boot)
+        var submit: (() -> Unit)? = null
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val pick = rememberFrameSelection(car.value, car.value.id, true, PRESENTATION_TIMEOUT_MS)
+            SideEffect {
+                shown = pick.shown
+                verdict = checkCarBoot(dims, pick.shown.boot)
+                submit = pick.onFrame
+            }
+        }
+        compose.runOnIdle { car.value = BootPreset.ESTATE }
+        compose.mainClock.advanceTimeByFrame()
+        val stale = compose.runOnIdle { checkNotNull(submit) }
+        compose.runOnIdle { car.value = BootPreset.PEUGEOT_3008 }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { stale() }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle {
+            assertEquals(BootPreset.VAN_6M3, shown)
+            assertEquals(checkCarBoot(dims, BootPreset.VAN_6M3.boot), verdict)
+            checkNotNull(submit)()
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle {
+            assertEquals(BootPreset.PEUGEOT_3008, shown)
+            assertEquals(checkCarBoot(dims, BootPreset.PEUGEOT_3008.boot), verdict)
+        }
+    }
+
+    @Test fun theFirstLiftSheetHasNoOutgoingBootVerdictAndViceVersa() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = context.getSharedPreferences("scene_cover_tabs", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply {
+            carBoot = true
+            boot = BootPreset.PEUGEOT_3008.boot
+        }
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                WillItFitTheme {
+                    DoorScreen(Preset.SOFA_3.dimensions, prefs.door, LengthUnit.CM, prefs,
+                        onDoor = {}, onBack = {})
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(320)
+        val answer = compose.onNodeWithText(context.getString(R.string.boot_no))
+        val liftQuestion = compose.onNodeWithText(context.getString(R.string.tape_side_door_width) + " ?")
+        answer.assertExists()
+        compose.onNodeWithText(context.getString(R.string.space_lift)).performSemanticsAction(SemanticsActions.OnClick)
+        compose.mainClock.advanceTimeByFrame()
+        answer.assertDoesNotExist()
+        liftQuestion.assertExists()
+        compose.mainClock.advanceTimeBy(320)
+        compose.onNodeWithText(context.getString(R.string.space_boot)).performSemanticsAction(SemanticsActions.OnClick)
+        compose.mainClock.advanceTimeByFrame()
+        answer.assertExists()
+        liftQuestion.assertDoesNotExist()
     }
 
     @Test fun firstLoadNeverMountsAnEmptyStageOrFadesBeforeTheDriverCatchesUp() {

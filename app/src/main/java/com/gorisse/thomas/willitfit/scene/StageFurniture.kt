@@ -22,6 +22,10 @@ import kotlinx.coroutines.delay
 /** A null instance here means a ready silhouette. A null StageFurniture means first load. */
 internal data class StageFurniture(val dims: Dimensions, val instance: ModelInstance?)
 
+/** Frames from the retained mesh belong to the previous sheet, even during a new load. */
+internal fun StageFurniture?.selectionFrame(requested: Dimensions, commit: (() -> Unit)?): (() -> Unit)? =
+    if (this?.dims == requested) commit else null
+
 /** Keep the old carry and tint with the old mesh. Edits to the same object apply immediately. */
 @Composable
 internal fun <T> StageFurniture?.displayedVerdict(requested: Dimensions, verdict: T): T {

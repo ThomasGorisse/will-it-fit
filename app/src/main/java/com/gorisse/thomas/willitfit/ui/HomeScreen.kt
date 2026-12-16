@@ -76,6 +76,9 @@ import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.scene.RoomPalette
 import com.gorisse.thomas.willitfit.scene.RoomScene
+import com.gorisse.thomas.willitfit.scene.MODEL_FALLBACK_MS
+import com.gorisse.thomas.willitfit.scene.PRESENTATION_TIMEOUT_MS
+import com.gorisse.thomas.willitfit.scene.rememberFrameSelection
 
 internal data class SizeEdit(val selection: Dimensions, val current: Dimensions)
 
@@ -108,6 +111,14 @@ fun HomeScreen(
     val sheet = remember(sidePane) { SceneSheet() }
     var edit by remember { mutableStateOf<SizeEdit?>(null) }
     val selection = edit.selectionFor(dims)
+    // The previous mesh can keep submitting frames while its replacement loads.
+    // Allow time for the silhouette fallback, then bound the wait for its first frame.
+    val pick = rememberFrameSelection(
+        requested = dims, selectionKey = dims,
+        waitForScene = edit?.current != dims && !LocalInspectionMode.current,
+        timeoutMs = MODEL_FALLBACK_MS + PRESENTATION_TIMEOUT_MS,
+    )
+    val shown = pick.shown
     var fieldsValid by remember { mutableStateOf(true) }
     val dark = isSystemInDarkTheme()
     val scheme = MaterialTheme.colorScheme
@@ -119,6 +130,7 @@ fun HomeScreen(
         else RoomScene(
             dims = dims,
             selection = selection,
+            onSelectionFrame = pick.onFrame,
             unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.Night else RoomPalette.Day,
@@ -156,11 +168,11 @@ fun HomeScreen(
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(
-                            text = when (dims.source) {
-                                DimensionSource.PRESET -> stringResource(R.string.home_subtitle_preset, objectName(dims))
+                            text = when (shown.source) {
+                                DimensionSource.PRESET -> stringResource(R.string.home_subtitle_preset, objectName(shown))
                                 // "Your size · your size" for a size typed from scratch: the name says it.
-                                DimensionSource.TYPED -> if (dims.presetId == null) objectName(dims)
-                                else stringResource(R.string.home_subtitle_typed, objectName(dims))
+                                DimensionSource.TYPED -> if (shown.presetId == null) objectName(shown)
+                                else stringResource(R.string.home_subtitle_typed, objectName(shown))
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = scheme.onSurfaceVariant,
@@ -186,22 +198,22 @@ fun HomeScreen(
                         stringResource(R.string.field_depth),
                         stringResource(R.string.field_height),
                     ),
-                    values = listOf(dims.widthCm, dims.depthCm, dims.heightCm),
+                    values = listOf(shown.widthCm, shown.depthCm, shown.heightCm),
                     unit = unit,
                     onChange = { i, cm ->
                         val changed = when (i) {
-                            0 -> dims.withWidth(cm)
-                            1 -> dims.withDepth(cm)
-                            else -> dims.withHeight(cm)
+                            0 -> shown.withWidth(cm)
+                            1 -> shown.withDepth(cm)
+                            else -> shown.withHeight(cm)
                         }
-                        edit = SizeEdit(selection, changed)
+                        edit = SizeEdit(edit.selectionFor(shown), changed)
                         onDims(changed)
                     },
                     modifier = Modifier.padding(horizontal = 16.dp),
                     onValidChange = { fieldsValid = it },
                 )
                 Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
-                PresetRow(dims, unit, compact, recentSizes, onPick = { edit = null; onDims(it) })
+                PresetRow(shown, unit, compact, recentSizes, onPick = { edit = null; onDims(it) })
                 Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
                 // The two answers, stacked at the bottom where the thumb rests.
                 Column(
@@ -212,7 +224,7 @@ fun HomeScreen(
                     StudioPrimaryButton(
                         text = stringResource(R.string.action_ar),
                         onClick = onAr,
-                        enabled = arAvailable && dims.isValid && fieldsValid,
+                        enabled = arAvailable && shown.isValid && fieldsValid,
                         icon = Icons.Outlined.ViewInAr,
                         minHeight = buttonHeight,
                         modifier = Modifier.fillMaxWidth(),
@@ -223,7 +235,7 @@ fun HomeScreen(
                             stringResource(R.string.space_stairs), stringResource(R.string.space_lift),
                             stringResource(R.string.space_boot)),
                         onClick = onDoor,
-                        enabled = dims.isValid && fieldsValid,
+                        enabled = shown.isValid && fieldsValid,
                         icon = Icons.Outlined.DoorFront,
                         minHeight = buttonHeight,
                         modifier = Modifier.fillMaxWidth(),
