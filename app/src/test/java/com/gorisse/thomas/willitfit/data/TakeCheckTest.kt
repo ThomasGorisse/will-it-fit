@@ -6,6 +6,7 @@ import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.Hall
+import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Preset
@@ -17,6 +18,7 @@ import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.TapeTarget
 import androidx.lifecycle.SavedStateHandle
 import com.gorisse.thomas.willitfit.fit.checkDoor
+import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import org.junit.Test
 
 class TakeCheckTest {
@@ -34,6 +36,25 @@ class TakeCheckTest {
     }
 
     private val fridge = Dimensions(60f, 65f, 185f)
+
+    @Test fun changingUnitsWithTheTapeOpenRefreshesOnlyExamples() {
+        val home = Prefs(MemoryPreferences(), MemoryPreferences())
+        home.unit = LengthUnit.INCH
+        home.dimensions = Preset.SOFA_3.dimensionsIn(home.unit)
+        val editor = CheckEditorViewModel(home, MemoryPreferences(), SavedStateHandle())
+        assertEquals(Door.TYPICAL_INCH, editor.door)
+
+        home.unit = LengthUnit.CM
+        assertEquals(Preset.SOFA_3.dimensions, home.dimensions)
+        assertEquals(Door.TYPICAL, editor.door)
+
+        val custom = home.dimensions.withWidth(167f)
+        home.dimensions = custom
+        editor.tapeSpace(TapeSet.DOOR, TapeTarget.DOOR_WIDTH, 92.5f)
+        home.unit = LengthUnit.INCH
+        assertEquals(custom, home.dimensions)
+        assertEquals(Door(92.5f, 200f), editor.door)
+    }
 
     @Test fun aSharedCheckNeverOverwritesTheSavedSpaces() {
         val sender = mapOf(

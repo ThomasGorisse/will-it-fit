@@ -1,6 +1,5 @@
 package com.gorisse.thomas.willitfit.ui
 
-import android.app.Activity
 import android.net.ConnectivityManager
 import android.net.Network
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -39,16 +38,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.core.view.WindowCompat
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -115,15 +111,6 @@ fun OverMediaSurface(
  */
 @Composable
 fun BoxScope.StatusBarScrim() {
-    // White clock and battery on the veil, light theme included: dark icons on it were unreadable.
-    val view = LocalView.current
-    DisposableEffect(view) {
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        val wasLight = controller?.isAppearanceLightStatusBars
-        controller?.isAppearanceLightStatusBars = false
-        onDispose { if (wasLight != null) controller.isAppearanceLightStatusBars = wasLight }
-    }
     Box(
         Modifier.align(Alignment.TopCenter).fillMaxWidth()
             .windowInsetsTopHeight(WindowInsets.statusBars)
