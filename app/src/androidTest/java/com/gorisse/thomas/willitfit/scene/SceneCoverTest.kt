@@ -163,32 +163,24 @@ class SceneCoverTest {
         assertEquals(1, widths.distinct().size)
     }
 
-    @Test fun sheetAndStatusIconsSwitchInTheRelitFrameInBothDirections() {
-        val night = mutableStateOf(false)
+    @Test fun sheetAndStatusIconsWaitForTheRelitFrameInBothDirections() {
+        val night = mutableStateOf(true)
         var sheet = Color.Transparent
         var icons = false
-        var submit = true
+        lateinit var frame: (Long) -> Unit
         var requests = 0
-        val fence = CompletableDeferred<Unit>()
+        var presented = CompletableDeferred(Unit)
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            val target = night.value
-            val mode = if (target) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+            val mode = if (night.value) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
             val config = Configuration(LocalConfiguration.current).apply { uiMode = mode }
             CompositionLocalProvider(LocalConfiguration provides config) {
                 WillItFitTheme(onStageNight = { icons = useLightStatusBarIcons(mode, false, it) }) {
                     val surface = StudioTheme.colors.surface
                     SideEffect { sheet = surface }
-                    SceneCover(surface, FurnitureGeometry.Model, requestRender = { requests++ }, night = target,
-                        awaitPresentation = { if (target) fence.await() }) { callback ->
-                        val frame = rememberUpdatedState(callback)
-                        LaunchedEffect(target) {
-                            if (submit) withFrameNanos {
-                                frame.value(it)
-                                // The window request must already be sent before recomposition.
-                                assertEquals(target, icons)
-                            }
-                        }
+                    SceneCover(surface, FurnitureGeometry.Model, requestRender = { requests++ }, night = night.value,
+                        awaitPresentation = { presented.await() }) { callback ->
+                        SideEffect { frame = callback }
                     }
                 }
             }
@@ -197,24 +189,38 @@ class SceneCoverTest {
             assertEquals(WifPalette.forTheme(dark).surface, sheet)
             assertEquals(dark, icons)
         }
+        compose.runOnIdle { frame(1L) }
         compose.mainClock.advanceTimeBy(320)
-        for (target in listOf(true, false)) {
-            compose.runOnIdle { night.value = target }
-            compose.mainClock.advanceTimeByFrame()
+        for (target in listOf(false, true)) {
+            compose.runOnIdle {
+                requests = 0
+                presented = CompletableDeferred()
+                night.value = target
+            }
+            // A slow submission must not consume the fence budget or release the sheet.
+            compose.mainClock.advanceTimeBy(PRESENTATION_TIMEOUT_MS + 64)
             checkPalette(!target)
+            compose.runOnIdle { frame(2L) }
+            compose.mainClock.advanceTimeBy(640)
+            checkPalette(!target)
+            compose.runOnIdle {
+                assertEquals(1, requests)
+                presented.complete(Unit)
+            }
             compose.mainClock.advanceTimeByFrame()
             checkPalette(target)
         }
-        // Even a surface that never submits must not pin the palette.
-        compose.runOnIdle { submit = false; requests = 0; night.value = true }
-        compose.mainClock.advanceTimeBy(960)
-        checkPalette(false)
-        compose.runOnIdle { assertTrue(requests > 1) }
-        compose.mainClock.advanceTimeBy(96)
+        // A driver that never signals must not pin the palette after submission.
+        compose.runOnIdle {
+            presented = CompletableDeferred()
+            night.value = false
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { frame(3L) }
+        compose.mainClock.advanceTimeBy(PRESENTATION_TIMEOUT_MS - 64)
         checkPalette(true)
-        val afterTimeout = compose.runOnIdle { requests }
-        compose.mainClock.advanceTimeBy(64)
-        compose.runOnIdle { assertEquals(afterTimeout, requests) }
+        compose.mainClock.advanceTimeBy(128)
+        checkPalette(false)
     }
 
     @Test fun typingBeforeThePickedSofaRendersEditsThatSofa() {
@@ -332,13 +338,15 @@ class SceneCoverTest {
         }
     }
 
-    @Test fun onlyTheRequestedFurnitureFrameCanPublishTheNewSheet() {
+    @Test fun onlyThePresentedFurnitureFrameCanPublishTheNewSheet() {
         val first = Preset.SOFA_3.dimensions
         val second = Preset.SOFA_2.dimensions
         val requested = mutableStateOf(first)
         val mounted = mutableStateOf(first)
         var shown = first
         var requests = 0
+        var fences = 0
+        val presented = CompletableDeferred<Unit>()
         lateinit var frame: (Long) -> Unit
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -348,24 +356,37 @@ class SceneCoverTest {
             SideEffect { shown = pick.shown }
             val furniture = StageFurniture(mounted.value, null)
             SceneCover(Color.White, FurnitureGeometry.Silhouette, requestRender = { requests++ },
+                awaitPresentation = {
+                    if (furniture.dims == second) {
+                        fences++
+                        presented.await()
+                    }
+                },
                 onSelectionFrame = furniture.selectionFrame(dims, pick.onFrame)) { callback ->
                 SideEffect { frame = callback }
-                LaunchedEffect(furniture) {
-                    if (furniture.dims == second) withFrameNanos { } // First request rejected.
-                    withFrameNanos { callback(it) }
-                }
             }
         }
+        compose.runOnIdle { frame(0L) }
         compose.mainClock.advanceTimeBy(320)
         compose.runOnIdle { requested.value = second }
         compose.mainClock.advanceTimeBy(640)
         compose.runOnIdle { frame(1L) } // The old sofa can still be animating.
         compose.mainClock.advanceTimeByFrame()
-        compose.runOnIdle { assertEquals(first, shown); requests = 0; mounted.value = second }
+        compose.runOnIdle {
+            assertEquals(first, shown)
+            assertEquals(0, fences)
+            requests = 0
+            mounted.value = second
+        }
         compose.mainClock.advanceTimeByFrame()
-        compose.runOnIdle { assertEquals(first, shown) }
-        compose.mainClock.advanceTimeByFrame()
-        compose.runOnIdle { assertEquals(first, shown); assertTrue(requests > 1) }
+        compose.runOnIdle { frame(2L); frame(3L) }
+        compose.mainClock.advanceTimeBy(640)
+        compose.runOnIdle {
+            assertEquals(first, shown)
+            assertEquals(1, requests)
+            assertEquals(1, fences)
+            presented.complete(Unit)
+        }
         compose.mainClock.advanceTimeByFrame()
         compose.runOnIdle { assertEquals(second, shown); requests = 0 }
         compose.mainClock.advanceTimeBy(64)
@@ -374,32 +395,44 @@ class SceneCoverTest {
         compose.runOnIdle { assertEquals(first, shown) }
     }
 
-    @Test fun aSupersededCarFrameCannotPublishItsReferenceMeasurementsOrVerdict() {
+    @Test fun aSupersededCarFenceCannotPublishItsReferenceMeasurementsOrVerdict() {
         val dims = Preset.SOFA_3.dimensions
         val car = mutableStateOf(BootPreset.VAN_6M3)
         var shown = car.value
         var verdict = checkCarBoot(dims, shown.boot)
-        var submit: (() -> Unit)? = null
+        lateinit var frame: (Long) -> Unit
+        val stale = CompletableDeferred<Unit>()
+        val current = CompletableDeferred<Unit>()
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            val pick = rememberFrameSelection(car.value, car.value.id, true, PRESENTATION_TIMEOUT_MS)
+            val target = car.value
+            val pick = rememberFrameSelection(target, target.id, true, PRESENTATION_TIMEOUT_MS)
             SideEffect {
                 shown = pick.shown
                 verdict = checkCarBoot(dims, pick.shown.boot)
-                submit = pick.onFrame
+            }
+            SceneCover(Color.White, FurnitureGeometry.Model, requestRender = {},
+                onSelectionFrame = pick.onFrame, awaitPresentation = {
+                    if (target == BootPreset.ESTATE) stale.await()
+                    if (target == BootPreset.PEUGEOT_3008) current.await()
+                }) { callback ->
+                SideEffect { frame = callback }
             }
         }
+        compose.runOnIdle { frame(0L) }
+        compose.mainClock.advanceTimeBy(320)
         compose.runOnIdle { car.value = BootPreset.ESTATE }
         compose.mainClock.advanceTimeByFrame()
-        val stale = compose.runOnIdle { checkNotNull(submit) }
+        compose.runOnIdle { frame(1L) }
+        compose.mainClock.advanceTimeByFrame()
         compose.runOnIdle { car.value = BootPreset.PEUGEOT_3008 }
         compose.mainClock.advanceTimeByFrame()
-        compose.runOnIdle { stale() }
-        compose.mainClock.advanceTimeByFrame()
+        compose.runOnIdle { frame(2L); stale.complete(Unit) }
+        compose.mainClock.advanceTimeBy(320)
         compose.runOnIdle {
             assertEquals(BootPreset.VAN_6M3, shown)
             assertEquals(checkCarBoot(dims, BootPreset.VAN_6M3.boot), verdict)
-            checkNotNull(submit)()
+            current.complete(Unit)
         }
         compose.mainClock.advanceTimeByFrame()
         compose.runOnIdle {

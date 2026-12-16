@@ -11,11 +11,12 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 
 /**
- * SceneView calls this inside the frame clock, before Compose recomposes the sheet.
- * A superseded request, a late frame after timeout or a disposed surface cannot publish.
+ * SceneCover commits after the matching frame's fence. Keep an overall deadline as
+ * well, including model loading, in case the surface never submits a frame.
+ * A superseded request or a late fence after timeout must not publish again.
  */
 @Composable
-internal fun rememberFrameCommit(request: Any, timeoutMs: Long, publish: () -> Unit): () -> Unit {
+private fun rememberFrameCommit(request: Any, timeoutMs: Long, publish: () -> Unit): () -> Unit {
     val commit = remember(request) { FrameCommit(publish) }
     DisposableEffect(commit) { onDispose { commit.cancel() } }
     LaunchedEffect(commit) {

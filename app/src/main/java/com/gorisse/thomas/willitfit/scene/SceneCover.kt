@@ -28,7 +28,6 @@ import com.google.android.filament.Engine
 import com.google.android.filament.Fence
 import com.gorisse.thomas.willitfit.ui.LocalStageNight
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -53,6 +52,27 @@ internal suspend fun Engine.awaitStageFrame() {
     } finally {
         destroyFence(fence)
     }
+}
+
+// SceneView calls onFrame after endFrame, while the SurfaceView may still show the old
+// buffer. Put the fence behind that submission before releasing the Compose sheet.
+// Start the fence timeout here so a slow relight cannot exhaust it before submission.
+// A newer request cancels the wait, including a fence already in flight.
+@Composable
+private fun rememberPresentedFrame(
+    request: Any,
+    requestRender: () -> Unit,
+    awaitPresentation: suspend () -> Unit,
+    publish: () -> Unit,
+): CompletableDeferred<Unit> {
+    val submitted = remember(request) { CompletableDeferred<Unit>() }
+    LaunchedEffect(submitted) {
+        requestRender()
+        submitted.await()
+        withTimeoutOrNull(PRESENTATION_TIMEOUT_MS) { awaitPresentation() }
+        publish()
+    }
+    return submitted
 }
 
 /** The floor and rug may both arrive late. Only swap under an opaque whole-scene cover. */
@@ -104,30 +124,20 @@ internal fun SceneCover(
     val opacity = remember { Animatable(1f) }
     var reveal by remember { mutableStateOf<SceneReveal?>(null) }
 
-    // First reveal and decor replacement still need a driver fence under their cover.
-    // On an exposed stage, waiting for that fence would leave the old sheet over new light.
+    // Keep the sheet and system icons on the displayed palette until the relit frame.
     val stageNight = LocalStageNight.current
     DisposableEffect(stageNight) {
-        stageNight?.show(night)
-        onDispose { stageNight?.show(null) }
+        stageNight?.value = night
+        onDispose { stageNight?.value = null }
     }
-    val relit = if (stageNight?.shown != null && stageNight.shown != night) {
-        rememberFrameCommit(night, PRESENTATION_TIMEOUT_MS) { stageNight.show(night) }
+    val relit = if (stageNight?.value != null && stageNight.value != night) {
+        rememberPresentedFrame(night, requestRender, awaitPresentation) { stageNight.value = night }
     } else null
-    if (relit != null || onSelectionFrame != null) {
-        // A busy renderer can reject a submission. Publishing (including on timeout)
-        // removes the callback and cancels these retries on the next recomposition.
-        LaunchedEffect(relit, onSelectionFrame) {
-            val budget = if (onSelectionFrame == null) PRESENTATION_TIMEOUT_MS
-                else MODEL_FALLBACK_MS + PRESENTATION_TIMEOUT_MS
-            withTimeoutOrNull(budget) {
-                while (isActive) {
-                    requestRender()
-                    withFrameNanos { }
-                }
-            }
-        }
-    }
+    // The scene supplies this callback only once the requested furniture is mounted.
+    // A concurrent pick must not restart the theme's presentation deadline (or vice versa).
+    val selected = if (onSelectionFrame != null) {
+        rememberPresentedFrame(onSelectionFrame, requestRender, awaitPresentation, onSelectionFrame)
+    } else null
 
     if (reveal == null) {
         LaunchedEffect(geometry) {
@@ -162,8 +172,8 @@ internal fun SceneCover(
         // Never queue a decor-only buffer. StageFurniture retains the mounted model
         // during later picks, so this gate only delays the first mount.
         if (readyToDraw) content {
-            relit?.invoke()
-            onSelectionFrame?.invoke()
+            relit?.complete(Unit)
+            selected?.complete(Unit)
             decorFrame?.complete(Unit)
             if (reveal == null && !objectFrame.isCompleted) {
                 if (!firstFrame.isCompleted) firstFrame.complete(Unit)
