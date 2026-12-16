@@ -25,7 +25,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -155,13 +159,22 @@ private val WifTypography = StudioTokens.Type.materialTypography().let { t ->
     )
 }
 
+// Only a mounted 3D stage can hold back the sheet. Other routes follow the system directly.
+internal val LocalStageNight = staticCompositionLocalOf<MutableState<Boolean?>?> { null }
+
 @Composable
-fun WillItFitTheme(content: @Composable () -> Unit) {
+fun WillItFitTheme(
+    onStageNight: (Boolean?) -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     // Light unless the phone is in dark mode; never the wallpaper's colours: the buttons, the AR
     // overlay and the store captures all speak the same vermilion.
-    val dark = isSystemInDarkTheme()
+    val stage = remember { mutableStateOf<Boolean?>(null) }
+    val shown = stage.value
+    SideEffect { onStageNight(shown) }
+    val dark = shown ?: isSystemInDarkTheme()
     val studio = WifPalette.forTheme(dark)
-    CompositionLocalProvider(LocalStudioColors provides studio) {
+    CompositionLocalProvider(LocalStageNight provides stage, LocalStudioColors provides studio) {
         MaterialTheme(
             colorScheme = studio.toMaterialColorScheme(dark),
             typography = WifTypography,

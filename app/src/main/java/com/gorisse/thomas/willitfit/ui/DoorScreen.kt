@@ -74,6 +74,7 @@ import com.gorisse.thomas.willitfit.fit.shareProvenance
 import com.gorisse.thomas.willitfit.capture.saveBootShareCard
 import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -98,6 +99,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -915,7 +918,13 @@ internal fun BootPresetPicker(
     }
     if (expanded) AlertDialog(
         onDismissRequest = { expanded = false },
-        title = { Text(stringResource(R.string.boot_catalogue_search)) },
+        title = {
+            // The dialog has its own window. Its exit fade would keep the results over
+            // the newly selected car, even after this composition has been disposed.
+            val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+            SideEffect { window?.setWindowAnimations(0) }
+            Text(stringResource(R.string.boot_catalogue_search))
+        },
         text = {
             Column {
                 OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,

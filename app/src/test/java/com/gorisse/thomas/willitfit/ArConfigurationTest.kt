@@ -38,9 +38,8 @@ class ArConfigurationTest {
         assertTrue("Camera host would restart for ${required - handled}", handled.containsAll(required))
     }
 
-    @Test fun onlyTheCameraKeepsItsHostForFontDisplayLanguageAndKeyboardChanges() {
+    @Test fun onlyTheCameraKeepsItsHostForWeightDisplayLanguageAndKeyboardChanges() {
         val changes = listOf(
-            ActivityInfo.CONFIG_FONT_SCALE,
             ActivityInfo.CONFIG_FONT_WEIGHT_ADJUSTMENT,
             ActivityInfo.CONFIG_KEYBOARD,
             ActivityInfo.CONFIG_KEYBOARD_HIDDEN,
@@ -61,6 +60,7 @@ class ArConfigurationTest {
 
     @Test fun resizingStaysInPlaceOnEveryScreen() {
         val resize = listOf(
+            ActivityInfo.CONFIG_FONT_SCALE,
             ActivityInfo.CONFIG_SCREEN_SIZE,
             ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE,
             ActivityInfo.CONFIG_SCREEN_LAYOUT,

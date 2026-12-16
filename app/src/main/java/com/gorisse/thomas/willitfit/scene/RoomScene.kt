@@ -1,12 +1,12 @@
 package com.gorisse.thomas.willitfit.scene
 
 import com.gorisse.thomas.willitfit.ui.Palette2026
+import com.gorisse.thomas.willitfit.ui.WifPalette
 
 import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.platform.LocalContext
 import io.github.sceneview.rememberRenderInvalidator
-import io.github.sceneview.rememberModelInstance
+import io.github.sceneview.model.ModelInstance
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -135,8 +135,6 @@ fun RoomScene(
     unit: LengthUnit,
     accent: Color,
     palette: RoomPalette,
-    labelText: Color,
-    labelBackground: Color,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     selection: Dimensions = dims,
@@ -145,29 +143,34 @@ fun RoomScene(
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
 
-    // Animated size: a typed value or a new preset morphs the object rather than swapping it.
-    val spec = spring<Float>(dampingRatio = 0.72f, stiffness = Spring.StiffnessLow)
-    val w by animateFloatAsState(dims.widthCm, spec, label = "w")
-    val d by animateFloatAsState(dims.depthCm, spec, label = "d")
-    val h by animateFloatAsState(dims.heightCm, spec, label = "h")
-    val shown = dims.copy(widthCm = w, depthCm = d, heightCm = h)
+    val furniture = rememberStageFurniture(modelLoader, dims, warmUp = true)
+    // Keep the old footprint, shadow and labels together until the next object is drawable.
+    // The camera still starts its glide as soon as the user picks a preset.
+    val visible = furniture?.dims ?: dims
+    val file = modelFile(visible.shape, visible.presetId)
+    // Resize edits smoothly, but never squash a new bed into the previous sofa's bounds.
+    val shown = key(file) {
+        val spec = spring<Float>(dampingRatio = 0.72f, stiffness = Spring.StiffnessLow)
+        val w by animateFloatAsState(visible.widthCm, spec, label = "w")
+        val d by animateFloatAsState(visible.depthCm, spec, label = "d")
+        val h by animateFloatAsState(visible.heightCm, spec, label = "h")
+        visible.copy(widthCm = w, depthCm = d, heightCm = h)
+    }
 
-    // The object's marks wait for the object: on a first launch its model takes seconds to load,
-    // and the marks stood alone on an empty floor until then. Per model: kept across a switch,
-    // the bike's lines stood on an empty floor while its file loaded (Pixel 9, 2026-11-29).
-    var geometry by remember(modelFile(dims.shape, dims.presetId)) { mutableStateOf<FurnitureGeometry?>(null) }
+    var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val objectShown = geometry != null
 
-    // A short pop each time the silhouette changes (sofa -> bed), and when it first appears.
     val pop = remember { Animatable(1f) }
-    LaunchedEffect(dims.shape, objectShown) {
+    LaunchedEffect(file, objectShown) {
         if (!objectShown) return@LaunchedEffect
         pop.snapTo(0.82f)
         pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow))
     }
 
     // Object pushed against the back wall, centred left-right.
-    val objZ = BACK_WALL_Z + WALL_T / 2f + 0.04f + dims.depthCm / 200f
+    val wallZ = BACK_WALL_Z + WALL_T / 2f + 0.04f
+    val objZ = wallZ + dims.depthCm / 200f
+    val visibleZ = wallZ + visible.depthCm / 200f
     val size = max(dims.widthCm, max(dims.depthCm, dims.heightCm)) / 100f
     // The tags grow with the object, to stay readable from the step back the camera takes.
     val labelScale = (size / 1.4f).coerceIn(1f, 1.8f)
@@ -201,19 +204,25 @@ fun RoomScene(
     )
     val cameraNode = rememberCameraNode(engine)
 
+    val floor = rememberStageDecor(modelLoader, palette)
+    val rug = rememberStageDecor(modelLoader, palette, file = "models/rug.glb")
+    val lighting = floor?.palette ?: palette
+    // The tags are part of the 3D frame, so follow its lighting while the sheet waits.
+    val tags = WifPalette.forTheme(lighting.isNight)
+
     // Evening: the lamp is the light. The sky's ambient (IBL) and the fill light drop low, so the
     // room falls dark towards its edges around the lamp's warm pool, as in the target.
     val view = rememberView(engine)
     val environmentLoader = rememberEnvironmentLoader(engine)
     val environment = rememberEnvironment(environmentLoader)
     val dayIbl = remember(environment) { environment.indirectLight?.intensity ?: 30_000f }
-    SideEffect { environment.indirectLight?.intensity = if (palette.isNight) dayIbl * 0.45f else dayIbl }
+    SideEffect { environment.indirectLight?.intensity = if (lighting.isNight) dayIbl * 0.45f else dayIbl }
 
     val sun = rememberMainLightNode(engine) {
-        intensity = if (palette.isNight) 12_000f else 80_000f
+        intensity = if (lighting.isNight) 12_000f else 80_000f
         // Evening light is the lamp's: warm, like the target's dark picture.
         // Set in both branches: a theme change keeps this light, so day must undo night's.
-        color = if (palette.isNight) io.github.sceneview.math.Color(1f, 0.85f, 0.68f, 1f) else io.github.sceneview.DEFAULT_MAIN_LIGHT_COLOR
+        color = if (lighting.isNight) io.github.sceneview.math.Color(1f, 0.85f, 0.68f, 1f) else io.github.sceneview.DEFAULT_MAIN_LIGHT_COLOR
         // Low afternoon sun from the window side: the object throws a real shadow sideways
         // onto the floor, as in the target picture, instead of straight down under itself.
         // It comes partly from the front too: grazing the fronts edge-on (z -0.18), it left
@@ -235,7 +244,10 @@ fun RoomScene(
     // The room itself turns under the camera. Restore the angle at which the
     // first touch stopped it, otherwise even a restored camera sees a moving room.
     var stoppedAt by rememberSaveable { mutableStateOf<Float?>(null) }
-    SceneCover(palette.wall, geometry, modifier, contentPadding,
+    val ready = furniture != null && floor != null && rug != null
+    SceneCover(lighting.wall, geometry, modifier, contentPadding,
+        readyToDraw = ready, night = lighting.isNight,
+        awaitPresentation = engine::awaitStageFrame,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize(),
@@ -250,7 +262,7 @@ fun RoomScene(
             view = view,
             environment = environment,
             fillLightNode = rememberFillLightNode(engine) {
-                intensity = if (palette.isNight) 600f else DEFAULT_FILL_LIGHT_INTENSITY
+                intensity = if (lighting.isNight) 600f else DEFAULT_FILL_LIGHT_INTENSITY
             },
             autoCenterContent = false,
             contentPadding = contentPadding,
@@ -265,25 +277,26 @@ fun RoomScene(
             },
         ) {
             // The room turns about the object's centre, so the object stays put in the frame.
-            Node(position = Position(0f, 0f, objZ), rotation = Rotation(y = stoppedAt ?: sway.angle)) {
+            Node(position = Position(0f, 0f, visibleZ), rotation = Rotation(y = stoppedAt ?: sway.angle)) {
                 val pivot = parentNode
                 SideEffect { sway.pivot = pivot }
-                Node(position = Position(0f, 0f, -objZ)) {
+                Node(position = Position(0f, 0f, -visibleZ)) {
                     // Keep the lamp beyond the width line and the depth tag, including for the bike.
-                    Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
+                    Room(lighting, lampX(shown.widthCm / 100f, labelScale),
+                        floor?.models?.firstOrNull(), rug?.models?.firstOrNull())
                 }
                 val look = rememberFurnitureLook(accent, roomLit = true)
                 Node(scale = Scale(pop.value)) {
-                    Furniture(shown, look, onShown = { geometry = it })
+                    StageObject(furniture, shown, look, onShown = { geometry = it }, contactShadow = true)
                 }
                 // Over the rug (1.4 cm at its top), which hid the width line where it crossed it: the
                 // marks stand 1.6 cm up. SceneView's DimensionMarks draws its floor lines on the floor.
                 if (objectShown) Node(position = Position(y = 0.016f)) {
                     DimensionMarks(
-                        size = shown.toSize(), labels = dims.toSize(),
+                        size = shown.toSize(), labels = visible.toSize(),
                         format = { formatLength(it * 100f, unit) },
                         lineColor = Color.White,
-                        labelText = labelText, labelBackground = labelBackground,
+                        labelText = tags.text, labelBackground = tags.surface.copy(alpha = 0.95f),
                         labelScale = labelScale,
                         facing = { cameraNode.worldPosition },
                         heightOffset = 0.2f,
@@ -299,13 +312,18 @@ fun RoomScene(
     // After SceneView, so its render-quality preset (applied once) does not undo it: a little
     // more bloom in the evening, for the lamp's halo. No vignette: the view's centre sits under
     // the sheet, so a screen vignette darkens the whole visible room, not its edges.
-    LaunchedEffect(view, palette.isNight) {
-        view.bloomOptions = view.bloomOptions.apply { strength = if (palette.isNight) 0.2f else 0.1f }
+    if (ready) LaunchedEffect(view, lighting.isNight) {
+        view.bloomOptions = view.bloomOptions.apply { strength = if (lighting.isNight) 0.2f else 0.1f }
     }
 }
 
 @Composable
-private fun SceneScope.Room(p: RoomPalette, lampX: Float) {
+private fun SceneScope.Room(
+    p: RoomPalette,
+    lampX: Float,
+    planks: ModelInstance?,
+    rugModel: ModelInstance?,
+) {
     val wall = remember(materialLoader) { materialLoader.createColorInstance(p.wall, roughness = 0.95f) }
     val floor = remember(materialLoader) { materialLoader.createColorInstance(p.floor, roughness = 0.5f) }
     val skirting = remember(materialLoader) { materialLoader.createColorInstance(p.skirting, roughness = 0.6f) }
@@ -332,7 +350,7 @@ private fun SceneScope.Room(p: RoomPalette, lampX: Float) {
         size = Size(ROOM_WIDTH, 0.04f, ROOM_DEPTH), position = Position(cx, -0.02f, cz), materialInstance = floor,
         apply = { isShadowReceiver = true },
     )
-    if (!Parquet(p.isNight, Position(cx, 0.001f, cz))) {
+    if (planks != null) Parquet(planks, Position(cx, 0.001f, cz)) else {
         var x = LEFT_WALL_X + 0.18f
         while (x < LEFT_WALL_X + ROOM_WIDTH) {
             CubeNode(size = Size(0.004f, 0.001f, ROOM_DEPTH), position = Position(x, 0.0005f, cz), materialInstance = skirting)
@@ -372,7 +390,7 @@ private fun SceneScope.Room(p: RoomPalette, lampX: Float) {
     CubeNode(size = Size(ROOM_WIDTH, 0.08f, 0.015f), position = Position(cx, 0.04f, backZ + WALL_T / 2f + 0.0075f), materialInstance = skirting)
     CubeNode(size = Size(0.015f, 0.08f, doorZ0 - BACK_WALL_Z), position = Position(lx + WALL_T / 2f + 0.0075f, 0.04f, (BACK_WALL_Z + doorZ0) / 2f), materialInstance = skirting)
     // Rug in front, picture above where the object stands, a plant by the window.
-    if (!KnitRug(p, Position(-0.9f, 0.002f, 1.25f), Rotation(y = 8f))) {
+    if (rugModel != null) KnitRug(rugModel, p, Position(-0.9f, 0.002f, 1.25f), Rotation(y = 8f)) else {
         val rug = remember(materialLoader) { materialLoader.createColorInstance(p.rug, roughness = 1f) }
         SideEffect { rug.setColor(p.rug) }
         CubeNode(size = Size(2.2f, 0.012f, 1.5f), position = Position(-0.9f, 0.006f, 1.25f), rotation = Rotation(y = 8f), materialInstance = rug)
@@ -452,53 +470,33 @@ private fun SceneScope.sideWallPiece(mat: com.google.android.filament.MaterialIn
 
 /**
  * The knit rug (models/rug.glb, the one textured asset) in the foreground: its stitches give the
- * room depth. Dimmed in the evening through its base colour factor. False when not bundled.
+ * room depth. Dimmed in the evening through its base colour factor.
  */
 @Composable
-private fun SceneScope.KnitRug(p: RoomPalette, position: Position, rotation: Rotation): Boolean {
-    val file = "models/rug.glb"
-    val context = LocalContext.current
-    val bundled = remember { runCatching { context.assets.open(file).close() }.isSuccess }
-    if (!bundled) return false
-    rememberModelInstance(modelLoader, file)?.let { rug ->
-        SideEffect {
-            val tint = if (p.isNight) Color(0xFF6E655C) else Color(0xFFB5AB9F)
-            rug.materialInstances.forEach { it.setColor("baseColorFactor", tint) }
-        }
-        ModelNode(
-            modelInstance = rug,
-            autoAnimate = false,
-            position = position,
-            rotation = rotation,
-            apply = { isShadowReceiver = true; isShadowCaster = false },
-        )
+private fun SceneScope.KnitRug(rug: ModelInstance, p: RoomPalette, position: Position, rotation: Rotation) {
+    SideEffect {
+        val tint = if (p.isNight) Color(0xFF6E655C) else Color(0xFFB5AB9F)
+        rug.materialInstances.forEach { it.setColor("baseColorFactor", tint) }
     }
-    return true
+    ModelNode(
+        modelInstance = rug,
+        autoAnimate = false,
+        position = position,
+        rotation = rotation,
+        apply = { isShadowReceiver = true; isShadowCaster = false },
+    )
 }
 
-/**
- * Modelled oak planks (tools/furniture, `--floor`), their top face on the floor plane, centred
- * on [centre]. Returns false when the files do not ship with the app, so the caller can draw
- * its plain floor instead.
- */
+/** Modelled oak planks with their top face on the floor plane at [centre]. */
 @Composable
-internal fun SceneScope.Parquet(night: Boolean, centre: Position): Boolean {
-    val file = if (night) "models/floor_night.glb" else "models/floor.glb"
-    val context = LocalContext.current
-    val bundled = remember(file) { runCatching { context.assets.open(file).close() }.isSuccess }
-    if (!bundled) return false
-    key(file) {
-        rememberModelInstance(modelLoader, file)?.let { planks ->
-            ModelNode(
-                modelInstance = planks,
-                autoAnimate = false,
-                centerOrigin = Position(0f, 1f, 0f),
-                position = centre,
-                apply = { isShadowReceiver = true; isShadowCaster = false },
-            )
-        }
-    }
-    return true
+internal fun SceneScope.Parquet(planks: ModelInstance, centre: Position) {
+    ModelNode(
+        modelInstance = planks,
+        autoAnimate = false,
+        centerOrigin = Position(0f, 1f, 0f),
+        position = centre,
+        apply = { isShadowReceiver = true; isShadowCaster = false },
+    )
 }
 
 /** The home's idle sway, written straight onto [pivot] from SceneView's animation tick. */
