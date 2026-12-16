@@ -17,6 +17,7 @@ import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.LiftVerdict
 import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.side
 import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
@@ -76,6 +77,7 @@ fun LiftScene(
         aspect = aspect.toDouble(), widthFill = 0.88f, heightFill = 0.78f,
     )
     val manipulator = rememberStageCamera(
+        contentKey = dims.stageKey(Space.LIFT),
         eye = view?.eye ?: Position(2f, 2f, 3f),
         target = view?.target ?: bounds.center,
         radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,

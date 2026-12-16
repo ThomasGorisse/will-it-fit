@@ -76,6 +76,12 @@ import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.scene.RoomPalette
 import com.gorisse.thomas.willitfit.scene.RoomScene
 
+internal data class SizeEdit(val selection: Dimensions, val current: Dimensions)
+
+// Keep the orbit while typing. A new pick or an external size starts a new view.
+internal fun SizeEdit?.selectionFor(dims: Dimensions): Dimensions =
+    this?.takeIf { it.current == dims }?.selection ?: dims
+
 /**
  * Screen 1, "Size". The room and the object fill the screen from the first frame; the sheet
  * holds everything the thumb needs: the three sides, the typical objects, and the two ways to
@@ -99,6 +105,8 @@ fun HomeScreen(
     val configuration = LocalConfiguration.current
     val sidePane = configuration.screenWidthDp >= 840
     val sheet = remember(sidePane) { SceneSheet() }
+    var edit by remember { mutableStateOf<SizeEdit?>(null) }
+    val selection = edit.selectionFor(dims)
     var fieldsValid by remember { mutableStateOf(true) }
     val dark = isSystemInDarkTheme()
     val scheme = MaterialTheme.colorScheme
@@ -109,6 +117,7 @@ fun HomeScreen(
     Box(Modifier.fillMaxSize()) {
         RoomScene(
             dims = dims,
+            selection = selection,
             unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.Night else RoomPalette.Day,
@@ -182,19 +191,19 @@ fun HomeScreen(
                     values = listOf(dims.widthCm, dims.depthCm, dims.heightCm),
                     unit = unit,
                     onChange = { i, cm ->
-                        onDims(
-                            when (i) {
-                                0 -> dims.withWidth(cm)
-                                1 -> dims.withDepth(cm)
-                                else -> dims.withHeight(cm)
-                            },
-                        )
+                        val changed = when (i) {
+                            0 -> dims.withWidth(cm)
+                            1 -> dims.withDepth(cm)
+                            else -> dims.withHeight(cm)
+                        }
+                        edit = SizeEdit(selection, changed)
+                        onDims(changed)
                     },
                     modifier = Modifier.padding(horizontal = 16.dp),
                     onValidChange = { fieldsValid = it },
                 )
                 Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
-                PresetRow(dims, unit, compact, recentSizes, onPick = { onDims(it) })
+                PresetRow(dims, unit, compact, recentSizes, onPick = { edit = null; onDims(it) })
                 Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
                 // The two answers, stacked at the bottom where the thumb rests.
                 Column(

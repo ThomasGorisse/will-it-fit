@@ -450,7 +450,7 @@ internal fun DoorScreen(
             modifier = sceneModifier.pointerInput(finishEditing) { detectTapGestures { finishEditing() } },
             contentPadding = scenePadding,
         ) else if (carBoot) BootScene(
-            dims = dims, boot = shownBoot, verdict = bootSceneVerdict,
+            dims = dims, boot = shownBoot, verdict = bootSceneVerdict, carId = selectedCar?.id,
             onVerdictFrame = { bootVerdictRendered = it },
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,

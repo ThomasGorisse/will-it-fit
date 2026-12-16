@@ -19,6 +19,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -138,6 +139,7 @@ fun RoomScene(
     labelBackground: Color,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    selection: Dimensions = dims,
 ) {
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
@@ -192,7 +194,11 @@ fun RoomScene(
         val n = sqrt(x * x + y * y + z * z); Triple(x / n, y / n, z / n)
     }
     val eye = Position(target.x + dir.first * dist, target.y + dir.second * dist, target.z + dir.third * dist)
-    val manipulator = rememberStageCamera(eye, target, dev.romainguy.kotlin.math.length(Position(ow, oh, od)) / 2f, Position(0f, oh / 2f, objZ))
+    val manipulator = rememberStageCamera(
+        eye, target, dev.romainguy.kotlin.math.length(Position(ow, oh, od)) / 2f,
+        focus = Position(0f, oh / 2f, objZ),
+        contentKey = dims.stageKey(), selectionKey = selection.stageKey(),
+    )
     val cameraNode = rememberCameraNode(engine)
 
     // Evening: the lamp is the light. The sky's ambient (IBL) and the fill light drop low, so the
@@ -226,14 +232,16 @@ fun RoomScene(
     // state changes per frame. 3.6.2 kept it in a mutableFloatStateOf read by the composition, which
     // recomposed the home 60 times a second at rest (Pixel 4a Perfetto trace, 2026-12-09).
     val sway = remember { RoomSway() }
-    var touched by remember { mutableStateOf(false) }
+    // The room itself turns under the camera. Restore the angle at which the
+    // first touch stopped it, otherwise even a restored camera sees a moving room.
+    var stoppedAt by rememberSaveable { mutableStateOf<Float?>(null) }
     SceneCover(palette.wall, geometry, modifier, contentPadding,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize(),
             onFrame = onFrame,
             // Stops after the first touch: the room stays where it was and rendering can settle.
-            onAnimationFrame = if (touched) null else sway::tick,
+            onAnimationFrame = if (stoppedAt != null) null else sway::tick,
             renderInvalidator = invalidator,
             engine = engine,
             modelLoader = modelLoader,
@@ -251,13 +259,13 @@ fun RoomScene(
             onGestureListener = stageGestures(manipulator),
             mainLightNode = sun,
             onTouchEvent = { e, hit ->
-                if (!touched) touched = true
+                if (stoppedAt == null) stoppedAt = sway.angle
                 manipulator.touch(e, hit)
                 false
             },
         ) {
             // The room turns about the object's centre, so the object stays put in the frame.
-            Node(position = Position(0f, 0f, objZ)) {
+            Node(position = Position(0f, 0f, objZ), rotation = Rotation(y = stoppedAt ?: sway.angle)) {
                 val pivot = parentNode
                 SideEffect { sway.pivot = pivot }
                 Node(position = Position(0f, 0f, -objZ)) {
@@ -497,7 +505,8 @@ internal fun SceneScope.Parquet(night: Boolean, centre: Position): Boolean {
 private class RoomSway {
     var pivot: io.github.sceneview.node.Node? = null
     private var start = -1L
-    private var angle = 0f
+    var angle = 0f
+        private set
 
     fun tick(frameTimeNanos: Long) {
         if (start < 0L) start = frameTimeNanos

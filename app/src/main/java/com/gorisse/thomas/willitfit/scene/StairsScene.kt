@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.fit.StairsVerdict
 import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.side
 import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
@@ -108,6 +109,7 @@ fun StairsScene(
     // The tags turn to face this camera.
     val cameraNode = rememberCameraNode(engine)
     val manipulator = rememberStageCamera(
+        contentKey = dims.stageKey(Space.STAIRS),
         eye = view?.eye ?: Position(2f, 2f, 3f),
         target = view?.target ?: bounds.center,
         radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,

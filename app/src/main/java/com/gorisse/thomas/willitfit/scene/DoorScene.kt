@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.DoorVerdict
 import com.gorisse.thomas.willitfit.fit.side
@@ -88,6 +89,7 @@ internal fun DoorScene(
     val front = along + START_GAP
     val manipulator = rememberStageCamera(
         view.eye, view.target,
+        contentKey = dims.stageKey(Space.DOOR),
         radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
         focus = carryFocus,
         bounds = Aabb(Position(0f, top / 2f, (front + back) / 2f), Position(halfW, top / 2f, (front - back) / 2f)),
