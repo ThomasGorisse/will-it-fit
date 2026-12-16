@@ -19,6 +19,7 @@ import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.BootVerdict
 import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.side
 import com.gorisse.thomas.willitfit.fit.bootFootprint
 import io.github.sceneview.rememberRenderInvalidator
@@ -72,6 +73,7 @@ fun BootScene(
     palette: RoomPalette,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    carId: String? = null,
     onVerdictFrame: (Boolean) -> Unit = {},
 ) {
     val engine = rememberEngine()
@@ -123,6 +125,7 @@ fun BootScene(
         aspect = aspect.toDouble(), widthFill = 0.88f, heightFill = 0.78f,
     )
     val manipulator = rememberStageCamera(
+        contentKey = dims.stageKey(Space.BOOT, carId),
         eye = view?.eye ?: Position(2f, 2f, 3f),
         target = view?.target ?: bounds.center,
         radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,

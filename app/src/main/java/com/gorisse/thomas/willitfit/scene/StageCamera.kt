@@ -2,11 +2,15 @@ package com.gorisse.thomas.willitfit.scene
 
 import android.animation.ValueAnimator
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
-import android.view.ViewConfiguration
-import androidx.compose.runtime.remember
+import com.gorisse.thomas.willitfit.fit.DimensionSource
+import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.ui.rememberFinishEditing
 import dev.romainguy.kotlin.math.length
 import dev.romainguy.kotlin.math.lookAt
@@ -22,6 +26,14 @@ import io.github.sceneview.math.Transform
 import io.github.sceneview.rememberOnGestureListener
 
 internal data class StagePose(val eye: Position, val target: Position)
+
+// Untouched presets can be rounded to whole inches on a locale change. Typed sizes
+// keep their exact centimetres, even when two of them share the same silhouette.
+internal fun Dimensions.stageKey(space: Space? = null, carId: String? = null): String {
+    val size = if (source == DimensionSource.PRESET && presetId != null) "preset"
+        else "$widthCm/$depthCm/$heightCm"
+    return "${space?.key ?: "room"}/$carId/$presetId/$size"
+}
 
 /** Movement is relative to the latest DOWN, not the first tap reported by onDoubleTap. */
 internal class StageTapMotion(private val touchSlop: Float) {
@@ -88,12 +100,17 @@ internal fun interpolateStagePose(start: StagePose, end: StagePose, progress: Fl
 }
 
 /** Keeps a stable identity in SceneView; owns the 450 ms ease and defers changes during touches. */
-internal class StageCamera(initial: StagePose, radius: Float, touchSlop: Float, private var focus: Position) : CameraManipulator {
-    private var home = initial
+internal class StageCamera(
+    private var home: StagePose, private var radius: Float, touchSlop: Float, private var focus: Position,
+    restored: StagePose? = null, private var closeUp: Boolean = false,
+) : CameraManipulator {
+    private var userView = restored != null
+    private val initial = restored ?: home
     private var inner = stock(initial)
-    private var radius = radius
+    private var bounds: Aabb? = null
     private var pivot = initial.target
-    private var shown = initial
+    var shown = initial
+        private set
     private var start = initial
     private var end: StagePose? = null
     private var elapsed = 0f
@@ -106,8 +123,15 @@ internal class StageCamera(initial: StagePose, radius: Float, touchSlop: Float, 
     private var doubleTap: Position? = null
     private var lastHit: Position? = null
     private var tapped = false
-    private var closeUp = false
     private val tapMotion = StageTapMotion(touchSlop)
+
+    // Sample only at save time. Filament's look-at target is one unit from the eye
+    // after an orbit, whereas shown tracks the actual pivot, including pan and easing.
+    fun save(contentKey: String): List<Any> {
+        if (!userView) return emptyList()
+        val (eye, target) = shown
+        return listOf(contentKey, eye.x, eye.y, eye.z, target.x, target.y, target.z, closeUp)
+    }
 
     private fun stock(pose: StagePose) = createDefaultCameraManipulator(eyePosition = pose.eye, targetPosition = pose.target).apply {
         isDoubleTapZoomEnabled = false
@@ -116,13 +140,24 @@ internal class StageCamera(initial: StagePose, radius: Float, touchSlop: Float, 
         minZoomDistanceFactor *= ratio
         maxZoomDistanceFactor *= ratio
     }
-    fun frame(pose: StagePose, radius: Float, focus: Position, refit: (StagePose) -> StagePose) {
+    fun frame(pose: StagePose, radius: Float, focus: Position, bounds: Aabb?, refit: (StagePose) -> StagePose) {
+        val resizedSubject = this.bounds != bounds || this.radius != radius
+        this.bounds = bounds
         this.refit = refit
         this.focus = focus
         this.radius = radius
         if (pose == home) return
+        // The unmeasured surface, measured surface and resting sheet can all give
+        // different fits. Update the reset pose and pinch limits without moving a
+        // user-controlled camera. Edits to the subject still need an angle-preserving fit.
+        if (userView && !resizedSubject && pending == null) {
+            val ratio = length(pose.eye - pose.target) / length(home.eye - home.target).coerceAtLeast(0.001f)
+            inner.minZoomDistanceFactor *= ratio
+            inner.maxZoomDistanceFactor *= ratio
+        } else {
+            pending = pose
+        }
         home = pose
-        pending = pose
     }
     fun touch(event: MotionEvent, hit: HitResult?) {
         lastHit = hit?.takeIf {
@@ -161,6 +196,7 @@ internal class StageCamera(initial: StagePose, radius: Float, touchSlop: Float, 
             if (tapped) {
                 val next = if (closeUp) home else doubleTapFraming(shown.eye, home, pivot, doubleTap, radius, focus)
                 closeUp = next != home
+                userView = closeUp
                 tapped = false
                 pending = null
                 move(next)
@@ -189,10 +225,16 @@ internal class StageCamera(initial: StagePose, radius: Float, touchSlop: Float, 
     override val isFrameActive: Boolean get() = end != null || pending != null || tapped || inner.isFrameActive
     override fun setViewport(width: Int, height: Int) { this.width = width; this.height = height; inner.setViewport(width, height) }
     override fun grabBegin(x: Int, y: Int, strafe: Boolean) { interrupt(); panning = strafe; inner.grabBegin(x, y, strafe) }
-    override fun grabUpdate(x: Int, y: Int) = inner.grabUpdate(x, y)
+    override fun grabUpdate(x: Int, y: Int) {
+        userView = true
+        inner.grabUpdate(x, y)
+    }
     override fun grabEnd() = inner.grabEnd()
     override fun scrollBegin(x: Int, y: Int, separation: Float) { interrupt(); panning = false; inner.scrollBegin(x, y, separation) }
-    override fun scrollUpdate(x: Int, y: Int, prevSeparation: Float, currSeparation: Float) = inner.scrollUpdate(x, y, prevSeparation, currSeparation)
+    override fun scrollUpdate(x: Int, y: Int, prevSeparation: Float, currSeparation: Float) {
+        userView = true
+        inner.scrollUpdate(x, y, prevSeparation, currSeparation)
+    }
     override fun scrollEnd() = inner.scrollEnd()
     override fun stopInertia() = interrupt()
 }
@@ -200,13 +242,28 @@ internal class StageCamera(initial: StagePose, radius: Float, touchSlop: Float, 
 @Composable
 internal fun rememberStageCamera(
     eye: Position, target: Position, radius: Float, focus: Position = target,
+    contentKey: String, selectionKey: String = contentKey,
     bounds: Aabb? = null, aspect: Float = 1f, widthFill: Float = 0.88f, heightFill: Float = 0.78f,
 ): StageCamera {
     val slop = ViewConfiguration.get(LocalContext.current).scaledTouchSlop.toFloat()
-    val camera = remember { StageCamera(StagePose(eye, target), radius, slop, focus) }
+    val home = StagePose(eye, target)
+    val saver = listSaver<StageCamera, Any>(
+        save = { it.save(contentKey) },
+        restore = {
+            // rememberSaveable inputs reset a live camera but aren't checked on restore.
+            if (it.firstOrNull() != contentKey) null else StageCamera(
+                home, radius, slop, focus,
+                restored = StagePose(
+                    Position(it[1] as Float, it[2] as Float, it[3] as Float),
+                    Position(it[4] as Float, it[5] as Float, it[6] as Float),
+                ),
+                closeUp = it[7] as Boolean,
+            )
+        },
+    )
+    val camera = rememberSaveable(selectionKey, saver = saver) { StageCamera(home, radius, slop, focus) }
     SideEffect {
-        val home = StagePose(eye, target)
-        camera.frame(home, radius, focus) {
+        camera.frame(home, radius, focus, bounds) {
             reframeKeepingAngle(it.eye, it.target, home, bounds, aspect, widthFill, heightFill)
         }
     }

@@ -1,5 +1,9 @@
 package com.gorisse.thomas.willitfit.scene
 
+import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.Preset
+import com.gorisse.thomas.willitfit.fit.Space
+import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import dev.romainguy.kotlin.math.cross
 import dev.romainguy.kotlin.math.dot
 import dev.romainguy.kotlin.math.length
@@ -10,6 +14,18 @@ import org.junit.Test
 
 class StageCameraTest {
     private val home = StagePose(Position(2f, 3f, 8f), Position(0f, 1f, 0f))
+
+    @Test fun `a locale can round the same preset but another object or mode has its own camera`() {
+        val sofa = Preset.SOFA_3.dimensions
+        val inches = Preset.SOFA_3.dimensionsIn(LengthUnit.INCH)
+        assertNotEquals(sofa.widthCm, inches.widthCm)
+        assertEquals(sofa.stageKey(), inches.stageKey())
+        assertNotEquals(sofa.stageKey(), Preset.SOFA_2.dimensions.stageKey())
+        assertNotEquals(sofa.withWidth(202f).stageKey(), sofa.withWidth(203f).stageKey())
+        assertNotEquals(sofa.stageKey(), sofa.stageKey(Space.DOOR))
+        assertNotEquals(sofa.stageKey(Space.LIFT), sofa.stageKey(Space.STAIRS))
+    }
+
     @Test fun `double tap movement starts at the second down even when taps are separated`() {
         val motion = StageTapMotion(8f)
         motion.down(100f, 100f)
