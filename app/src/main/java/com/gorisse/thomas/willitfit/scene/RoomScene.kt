@@ -145,29 +145,34 @@ fun RoomScene(
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
 
-    // Animated size: a typed value or a new preset morphs the object rather than swapping it.
-    val spec = spring<Float>(dampingRatio = 0.72f, stiffness = Spring.StiffnessLow)
-    val w by animateFloatAsState(dims.widthCm, spec, label = "w")
-    val d by animateFloatAsState(dims.depthCm, spec, label = "d")
-    val h by animateFloatAsState(dims.heightCm, spec, label = "h")
-    val shown = dims.copy(widthCm = w, depthCm = d, heightCm = h)
+    val furniture = rememberStageFurniture(modelLoader, dims, warmUp = true)
+    // Keep the old footprint, shadow and labels together until the next object is drawable.
+    // The camera still starts its glide as soon as the user picks a preset.
+    val visible = furniture?.dims ?: dims
+    val file = modelFile(visible.shape, visible.presetId)
+    // Resize edits smoothly, but never squash a new bed into the previous sofa's bounds.
+    val shown = key(file) {
+        val spec = spring<Float>(dampingRatio = 0.72f, stiffness = Spring.StiffnessLow)
+        val w by animateFloatAsState(visible.widthCm, spec, label = "w")
+        val d by animateFloatAsState(visible.depthCm, spec, label = "d")
+        val h by animateFloatAsState(visible.heightCm, spec, label = "h")
+        visible.copy(widthCm = w, depthCm = d, heightCm = h)
+    }
 
-    // The object's marks wait for the object: on a first launch its model takes seconds to load,
-    // and the marks stood alone on an empty floor until then. Per model: kept across a switch,
-    // the bike's lines stood on an empty floor while its file loaded (Pixel 9, 2026-11-29).
-    var geometry by remember(modelFile(dims.shape, dims.presetId)) { mutableStateOf<FurnitureGeometry?>(null) }
+    var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val objectShown = geometry != null
 
-    // A short pop each time the silhouette changes (sofa -> bed), and when it first appears.
     val pop = remember { Animatable(1f) }
-    LaunchedEffect(dims.shape, objectShown) {
+    LaunchedEffect(file, objectShown) {
         if (!objectShown) return@LaunchedEffect
         pop.snapTo(0.82f)
         pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow))
     }
 
     // Object pushed against the back wall, centred left-right.
-    val objZ = BACK_WALL_Z + WALL_T / 2f + 0.04f + dims.depthCm / 200f
+    val wallZ = BACK_WALL_Z + WALL_T / 2f + 0.04f
+    val objZ = wallZ + dims.depthCm / 200f
+    val visibleZ = wallZ + visible.depthCm / 200f
     val size = max(dims.widthCm, max(dims.depthCm, dims.heightCm)) / 100f
     // The tags grow with the object, to stay readable from the step back the camera takes.
     val labelScale = (size / 1.4f).coerceIn(1f, 1.8f)
@@ -265,22 +270,22 @@ fun RoomScene(
             },
         ) {
             // The room turns about the object's centre, so the object stays put in the frame.
-            Node(position = Position(0f, 0f, objZ), rotation = Rotation(y = stoppedAt ?: sway.angle)) {
+            Node(position = Position(0f, 0f, visibleZ), rotation = Rotation(y = stoppedAt ?: sway.angle)) {
                 val pivot = parentNode
                 SideEffect { sway.pivot = pivot }
-                Node(position = Position(0f, 0f, -objZ)) {
+                Node(position = Position(0f, 0f, -visibleZ)) {
                     // Keep the lamp beyond the width line and the depth tag, including for the bike.
                     Room(palette, lampX = lampX(shown.widthCm / 100f, labelScale))
                 }
                 val look = rememberFurnitureLook(accent, roomLit = true)
                 Node(scale = Scale(pop.value)) {
-                    Furniture(shown, look, onShown = { geometry = it })
+                    StageObject(furniture, shown, look, onShown = { geometry = it }, contactShadow = true)
                 }
                 // Over the rug (1.4 cm at its top), which hid the width line where it crossed it: the
                 // marks stand 1.6 cm up. SceneView's DimensionMarks draws its floor lines on the floor.
                 if (objectShown) Node(position = Position(y = 0.016f)) {
                     DimensionMarks(
-                        size = shown.toSize(), labels = dims.toSize(),
+                        size = shown.toSize(), labels = visible.toSize(),
                         format = { formatLength(it * 100f, unit) },
                         lineColor = Color.White,
                         labelText = labelText, labelBackground = labelBackground,

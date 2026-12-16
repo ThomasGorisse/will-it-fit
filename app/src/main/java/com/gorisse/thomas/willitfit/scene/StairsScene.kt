@@ -56,22 +56,25 @@ fun StairsScene(
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
+    val furniture = rememberStageFurniture(modelLoader, dims)
+    val shown = furniture?.dims ?: dims
+    val pose = furniture.displayedVerdict(dims, verdict)
     val w = stairs.widthCm / 100f
     val h = stairs.headroomCm / 100f
     val rise = stairs.riseCm / 100f
     val going = stairs.goingCm / 100f
     val d = going * 9
     val top = rise * 9
-    val up = dims.side(verdict.carry.up) / 100f
-    val across = dims.side(verdict.carry.across) / 100f
-    val along = dims.side(verdict.carry.along) / 100f
-    val pitch = Math.toRadians(verdict.pitchDeg.toDouble())
+    val up = shown.side(pose.carry.up) / 100f
+    val across = shown.side(pose.carry.across) / 100f
+    val along = shown.side(pose.carry.along) / 100f
+    val pitch = Math.toRadians(pose.pitchDeg.toDouble())
     val tiltedH = (up * kotlin.math.cos(pitch) + along * kotlin.math.sin(pitch)).toFloat()
     val tiltedD = (along * kotlin.math.cos(pitch) + up * kotlin.math.sin(pitch)).toFloat()
     val landingZ = -d - w / 2f
     val objectY = if (stairs.turn) top + up / 2f else top / 2f + rise + up / (2f * kotlin.math.cos(pitch).toFloat())
     val objectZ = if (stairs.turn) landingZ else -d / 2f
-    val turn = Math.toRadians(verdict.turnAngleDeg.toDouble())
+    val turn = Math.toRadians(pose.turnAngleDeg.toDouble())
     val objectReach = if (stairs.turn) (across * kotlin.math.abs(kotlin.math.cos(turn)) +
         along * kotlin.math.abs(kotlin.math.sin(turn))).toFloat() / 2f else across / 2f
     val depthReach = if (stairs.turn) (across * kotlin.math.abs(kotlin.math.sin(turn)) +
@@ -82,7 +85,7 @@ fun StairsScene(
     val right = maxOf(w / 2f + 0.95f, if (stairs.turn) w / 2f + going * 3 else 0f, objectReach + 0.12f)
     val back = minOf(if (stairs.turn) -d - w else -d, objectZ - depthReach) - 0.2f
     val front = maxOf(0.9f, objectZ + depthReach + 0.1f)
-    val marginPosition = when (verdict.limit) {
+    val marginPosition = when (pose.limit) {
         StairsLimit.WIDTH -> Position(-w / 2f - 0.35f, rise + 0.35f, 0.5f)
         StairsLimit.HEADROOM -> Position(w / 2f + 0.35f, rise + h / 2f, 0.5f)
         StairsLimit.TURN -> Position(w / 2f + 0.35f, top + up + 0.25f, landingZ)
@@ -94,7 +97,7 @@ fun StairsScene(
         center = Position((left + right) / 2f, subjectTop / 2f, (front + back) / 2f),
         halfExtent = Position((right - left) / 2f, subjectTop / 2f + 0.1f, (front - back) / 2f),
     )
-    val limitLabel = stringResource(when (verdict.limit) {
+    val limitLabel = stringResource(when (pose.limit) {
         StairsLimit.WIDTH -> R.string.hall_width
         StairsLimit.HEADROOM -> R.string.stairs_headroom
         StairsLimit.TURN -> R.string.stairs_limit_turn
@@ -109,10 +112,10 @@ fun StairsScene(
     // The tags turn to face this camera.
     val cameraNode = rememberCameraNode(engine)
     val manipulator = rememberStageCamera(
-        contentKey = dims.stageKey(Space.STAIRS),
+        contentKey = shown.stageKey(Space.STAIRS),
         eye = view?.eye ?: Position(2f, 2f, 3f),
         target = view?.target ?: bounds.center,
-        radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
+        radius = dev.romainguy.kotlin.math.length(Position(shown.widthCm, shown.heightCm, shown.depthCm)) / 200f,
         bounds = bounds, aspect = aspect,
         widthFill = 0.94f, heightFill = 0.9f,
         focus = Position(0f, objectY, objectZ),
@@ -169,7 +172,7 @@ fun StairsScene(
             for (side in listOf(-1f, 1f)) {
                 CubeNode(size = Size(0.035f, 0.035f, slopeLength),
                     position = Position(side * (w / 2f + 0.02f), top / 2f + h + rise, -d / 2f),
-                    rotation = Rotation(x = verdict.pitchDeg), materialInstance = wall)
+                    rotation = Rotation(x = pose.pitchDeg), materialInstance = wall)
             }
             if (stairs.turn) {
                 CubeNode(size = Size(w, 0.08f, w), position = Position(0f, top - 0.04f, landingZ), materialInstance = floor)
@@ -186,18 +189,19 @@ fun StairsScene(
                 position = Position(0f, rise + 0.1f, 0.5f), cameraPositionProvider = { cameraNode.worldPosition })
             TextNode(text = formatLength(stairs.headroomCm, unit), widthMeters = 0.85f, heightMeters = 0.22f,
                 position = Position(w / 2f + 0.35f, rise + h + 0.12f, 0.35f), cameraPositionProvider = { cameraNode.worldPosition })
-            TextNode(text = "$limitLabel ${formatSignedMargin(verdict.marginCm, unit)}",
+            TextNode(text = "$limitLabel ${formatSignedMargin(pose.marginCm, unit)}",
                 widthMeters = 1.15f, heightMeters = 0.28f,
                 position = marginPosition,
-                textColor = (if (verdict.fits) Color.White else FurnitureMiss).toArgb(),
+                textColor = (if (pose.fits) Color.White else FurnitureMiss).toArgb(),
                 cameraPositionProvider = { cameraNode.worldPosition })
-            val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
+            val fabricColor = if (pose.fits) accent else FurnitureMiss
+            val look = rememberFurnitureLook(fabricColor, roomLit = true)
             Node(position = Position(0f, objectY, objectZ),
-                rotation = if (stairs.turn) Rotation(y = verdict.turnAngleDeg) else Rotation(x = verdict.pitchDeg)) {
-                Node(rotation = outerRotation(verdict.carry)) {
-                    Node(rotation = innerRotation(verdict.carry)) {
-                        Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { geometry = it })
+                rotation = if (stairs.turn) Rotation(y = pose.turnAngleDeg) else Rotation(x = pose.pitchDeg)) {
+                Node(rotation = outerRotation(pose.carry)) {
+                    Node(rotation = innerRotation(pose.carry)) {
+                        Node(position = Position(0f, -shown.heightCm / 200f, 0f)) {
+                            StageObject(furniture, shown, look, onShown = { geometry = it }, fabricColor = fabricColor)
                         }
                     }
                 }

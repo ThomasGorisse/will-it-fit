@@ -64,14 +64,17 @@ internal fun DoorScene(
     val engine = prepared?.engine ?: rememberEngine()
     val modelLoader = prepared?.loader ?: rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
+    val furniture = if (prepared != null) prepared.furniture else rememberStageFurniture(modelLoader, dims)
+    val shown = furniture?.dims ?: dims
+    val pose = furniture.displayedVerdict(dims, verdict)
 
-    val across = dims.side(verdict.carry.across) / 100f
-    val up = dims.side(verdict.carry.up) / 100f
-    val along = dims.side(verdict.carry.along) / 100f
+    val across = shown.side(pose.carry.across) / 100f
+    val up = shown.side(pose.carry.up) / 100f
+    val along = shown.side(pose.carry.along) / 100f
     val dw = door.widthCm / 100f
     val dh = door.heightCm / 100f
 
-    val fits = verdict.fits
+    val fits = pose.fits
     val progress = if (hold) null else key(fits) { doorCarryProgress(fits) }
     val startZ = along / 2f + START_GAP
     val endZ = if (fits) -(along / 2f + 0.5f) else WALL_THICKNESS / 2f + along / 2f + 0.005f
@@ -89,8 +92,8 @@ internal fun DoorScene(
     val front = along + START_GAP
     val manipulator = rememberStageCamera(
         view.eye, view.target,
-        contentKey = dims.stageKey(Space.DOOR),
-        radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
+        contentKey = shown.stageKey(Space.DOOR),
+        radius = dev.romainguy.kotlin.math.length(Position(shown.widthCm, shown.heightCm, shown.depthCm)) / 200f,
         focus = carryFocus,
         bounds = Aabb(Position(0f, top / 2f, (front + back) / 2f), Position(halfW, top / 2f, (front - back) / 2f)),
         aspect = aspect,
@@ -214,10 +217,10 @@ internal fun DoorScene(
                         if (carrier.position != carryFocus) carrier.position = carryFocus.copy()
                     }
                 }
-                Node(rotation = outerRotation(verdict.carry)) {
-                    Node(rotation = innerRotation(verdict.carry)) {
-                        Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { geometry = it }, prepared = prepared)
+                Node(rotation = outerRotation(pose.carry)) {
+                    Node(rotation = innerRotation(pose.carry)) {
+                        Node(position = Position(0f, -shown.heightCm / 200f, 0f)) {
+                            StageObject(furniture, shown, look, onShown = { geometry = it })
                         }
                     }
                 }

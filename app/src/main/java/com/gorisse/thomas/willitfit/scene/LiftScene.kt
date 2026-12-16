@@ -48,23 +48,26 @@ fun LiftScene(
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
+    val furniture = rememberStageFurniture(modelLoader, dims)
+    val shown = furniture?.dims ?: dims
+    val pose = furniture.displayedVerdict(dims, verdict)
     // Without a decision, leave the object upright at the entrance.
-    val carry = verdict?.carry ?: Carry.UPRIGHT
-    val angleDeg = verdict?.angleDeg ?: 0f
+    val carry = pose?.carry ?: Carry.UPRIGHT
+    val angleDeg = pose?.angleDeg ?: 0f
     val w = lift.cabinWidthCm / 100f
     val d = lift.cabinDepthCm / 100f
     val h = lift.cabinHeightCm / 100f
     val ow = lift.doorWidthCm / 100f
     val oh = lift.doorHeightCm / 100f
-    val up = dims.side(carry.up) / 100f
-    val across = dims.side(carry.across) / 100f
-    val along = dims.side(carry.along) / 100f
+    val up = shown.side(carry.up) / 100f
+    val across = shown.side(carry.across) / 100f
+    val along = shown.side(carry.along) / 100f
     val angle = angleDeg * kotlin.math.PI / 180
     val footprintW = (across * kotlin.math.cos(angle) + along * kotlin.math.sin(angle)).toFloat()
     val footprintD = (across * kotlin.math.sin(angle) + along * kotlin.math.cos(angle)).toFloat()
     val outsideZ = footprintD / 2f + 0.08f
-    val position = Position(0f, up / 2f, if (verdict?.fits == true) -d / 2f else outsideZ)
-    val front = if (verdict?.fits == true) 0.1f else footprintD + 0.08f
+    val position = Position(0f, up / 2f, if (pose?.fits == true) -d / 2f else outsideZ)
+    val front = if (pose?.fits == true) 0.1f else footprintD + 0.08f
     val bounds = Aabb(
         center = Position(0f, maxOf(h, up) / 2f, (front - d) / 2f),
         halfExtent = Position(maxOf(w, ow * 2f, footprintW) / 2f + 0.15f, maxOf(h, up) / 2f + 0.1f, (front + d) / 2f + 0.1f),
@@ -77,10 +80,10 @@ fun LiftScene(
         aspect = aspect.toDouble(), widthFill = 0.88f, heightFill = 0.78f,
     )
     val manipulator = rememberStageCamera(
-        contentKey = dims.stageKey(Space.LIFT),
+        contentKey = shown.stageKey(Space.LIFT),
         eye = view?.eye ?: Position(2f, 2f, 3f),
         target = view?.target ?: bounds.center,
-        radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
+        radius = dev.romainguy.kotlin.math.length(Position(shown.widthCm, shown.heightCm, shown.depthCm)) / 200f,
         bounds = bounds, aspect = aspect,
         focus = position,
     )
@@ -121,12 +124,13 @@ fun LiftScene(
             }
             CubeNode(size = Size(ow + 0.12f, 0.08f, 0.1f), position = Position(0f, oh + 0.04f, 0f), materialInstance = wall)
             CylinderNode(radius = 0.018f, height = w * 0.8f, position = Position(0f, minOf(1f, h * 0.5f), -d + 0.09f), rotation = Rotation(z = 90f), materialInstance = wall)
-            val look = rememberFurnitureLook(if (verdict?.fits == false) FurnitureMiss else accent, roomLit = true)
+            val fabricColor = if (pose?.fits == false) FurnitureMiss else accent
+            val look = rememberFurnitureLook(fabricColor, roomLit = true)
             Node(position = position, rotation = Rotation(y = angleDeg)) {
                 Node(rotation = outerRotation(carry)) {
                     Node(rotation = innerRotation(carry)) {
-                        Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { geometry = it })
+                        Node(position = Position(0f, -shown.heightCm / 200f, 0f)) {
+                            StageObject(furniture, shown, look, onShown = { geometry = it }, fabricColor = fabricColor)
                         }
                     }
                 }
