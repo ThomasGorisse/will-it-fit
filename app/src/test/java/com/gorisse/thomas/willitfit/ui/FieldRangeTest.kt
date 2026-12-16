@@ -14,6 +14,7 @@ import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.withTape
 import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.checkDoor
+import com.gorisse.thomas.willitfit.fit.formatFieldNumber
 import com.gorisse.thomas.willitfit.resources.readStrings
 import com.gorisse.thomas.willitfit.resources.resourceRoot
 import org.junit.Test
@@ -49,7 +50,7 @@ class FieldRangeTest {
     }
 
     @Test fun catalogueFieldsShowTheFiguresUsedToCheckTheBoot() {
-        fun display(cm: Float) = fieldDisplay(cm, LengthUnit.CM, 0, preserveCm = true)
+        fun display(cm: Float) = formatFieldNumber(cm, LengthUnit.CM)
         val boot = BootPreset.PEUGEOT_3008.boot
         assertEquals("82.8", display(boot.openingHeightCm))
         assertEquals("92.5", display(boot.lengthCm))
@@ -87,13 +88,12 @@ class FieldRangeTest {
         val width = FieldDraft("80,4", 80.4f, unit, 0)
         val height = FieldDraft("0", 200f, unit, 0)
         val door = Door(80.4f, 200f).withTape(TapeTarget.DOOR_WIDTH, 79.6f)
-        assertEquals("80", fieldDisplay(width.cm, unit, 0))
-        assertEquals("80", fieldDisplay(door.widthCm, unit, 0))
+        assertEquals("80.4", formatFieldNumber(width.cm!!, unit))
+        assertEquals("79.6", formatFieldNumber(door.widthCm, unit))
         assertEquals("80,4", width.forField(80.4f, unit, 0))
         assertNull(width.forField(door.widthCm, unit, 0))
         assertNull(width.forField(80.4f, unit, 1))
         assertNull(width.forField(door.widthCm, unit, 1))
-        assertEquals("79.6", fieldDisplay(door.widthCm, unit, 1))
         assertEquals(-0.4f, checkDoor(Dimensions(80f, 80f, 80f), door).marginCm, 0.00001f)
         assertEquals("0", height.forField(door.heightCm, unit, 0))
         assertFalse(validField(height.text, door.heightCm, unit, null))

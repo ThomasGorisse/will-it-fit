@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.LengthUnit
-import com.gorisse.thomas.willitfit.fit.formatBootNumber
 import com.gorisse.thomas.willitfit.fit.formatFieldNumber
 import com.gorisse.thomas.willitfit.fit.parseUsableLength
 import com.gorisse.thomas.willitfit.fit.withDecimalSeparator
@@ -72,7 +71,6 @@ fun LengthFields(
     onValidChange: (Boolean) -> Unit = {},
     tapeRevisions: List<Int> = emptyList(),
     ranges: List<ClosedFloatingPointRange<Float>?> = emptyList(),
-    preserveCm: Boolean = false,
     alternateLabels: List<String> = emptyList(),
 ) {
     val locale = LocalConfiguration.current.locales[0]
@@ -97,7 +95,7 @@ fun LengthFields(
         var saved by drafts[i]
         val draft = active[i]
         if (saved != null && draft == null) SideEffect { saved = null }
-        val text = draft ?: fieldDisplay(external, unit, revision, preserveCm)
+        val text = draft ?: remember(external, unit) { external?.let { formatFieldNumber(it, unit) }.orEmpty() }
         val range = ranges.getOrNull(i)
         val error = !valid[i]
         OutlinedTextField(
@@ -218,14 +216,7 @@ internal data class FieldDraft(val text: String, val cm: Float?, val unit: Lengt
         text.takeIf { cm == value && unit == displayUnit && revision == tapeRevision }
 }
 
-internal fun fieldDisplay(cm: Float?, unit: LengthUnit, tapeRevision: Int, preserveCm: Boolean = false): String {
-    if (cm == null) return ""
-    if (tapeRevision == 0) return if (preserveCm) formatBootNumber(cm, unit) else formatFieldNumber(cm, unit)
-    return java.math.BigDecimal(unit.fromCm(cm).toString()).setScale(3, java.math.RoundingMode.HALF_UP)
-        .stripTrailingZeros().toPlainString()
-}
-
-/** Display formatting is lossy. Only parse the text when it came from the keyboard. */
+/** Validate an untouched measurement directly, even when the keyboard draft is absent. */
 internal fun validField(draft: String?, cm: Float?, unit: LengthUnit, range: ClosedFloatingPointRange<Float>?): Boolean =
     if (draft != null) fieldLength(draft, unit, range) != null
     else cm == null || (cm in Dimensions.MIN_CM..Dimensions.MAX_CM && (range == null || cm in range))

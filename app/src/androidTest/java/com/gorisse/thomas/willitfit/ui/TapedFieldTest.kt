@@ -39,8 +39,8 @@ class TapedFieldTest {
         height.performTextReplacement("0")
         width.assert(SemanticsMatcher.expectValue(SemanticsProperties.InputText, AnnotatedString("80,4")))
         compose.runOnIdle {
-            assertEquals("80", formatFieldNumber(door.value.widthCm, LengthUnit.CM))
-            assertEquals("80", formatFieldNumber(79.6f, LengthUnit.CM))
+            assertEquals("80.4", formatFieldNumber(door.value.widthCm, LengthUnit.CM))
+            assertEquals("79.6", formatFieldNumber(79.6f, LengthUnit.CM))
             tapeOpen.value = true
         }
         compose.runOnIdle {
@@ -62,7 +62,7 @@ class TapedFieldTest {
             val french = Configuration(LocalConfiguration.current).apply { setLocale(Locale.FRANCE) }
             CompositionLocalProvider(LocalConfiguration provides french) {
                 LengthFields(
-                    listOf("Width", "Height"), opening.value, LengthUnit.CM, preserveCm = true,
+                    listOf("Width", "Height"), opening.value, LengthUnit.CM,
                     onChange = { i, cm -> opening.value = opening.value.toMutableList().apply { set(i, cm) } },
                     onValidChange = { valid = it },
                 )

@@ -166,7 +166,7 @@ class CheckEditorTest {
         val width = hasSetTextAction() and hasText(context.getString(R.string.boot_width))
         // The opening also has a Width field. Clear the interior value through its edit
         // callback without moving focus or waiting for the keyboard and sheet to settle.
-        compose.onNode(width and hasText(formatBootNumber(prefs.boot.widthCm, LengthUnit.CM)))
+        compose.onNode(width and hasText(formatFieldNumber(prefs.boot.widthCm, LengthUnit.CM)))
             .performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("")) }
         compose.mainClock.advanceTimeByFrame()
         compose.onNode(width and SemanticsMatcher.keyIsDefined(SemanticsProperties.Error)).assertExists()

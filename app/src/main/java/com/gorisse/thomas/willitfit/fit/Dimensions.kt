@@ -1,5 +1,7 @@
 package com.gorisse.thomas.willitfit.fit
 
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.abs
@@ -43,11 +45,13 @@ enum class LengthUnit(val symbol: String) {
     CM("cm"),
     INCH("in");
 
-    fun toCm(value: Float): Float = if (this == CM) value else value * CM_PER_INCH
+    fun toCm(value: Float): Float = toCm(value.toDouble())
+    internal fun toCm(value: Double): Float = (if (this == CM) value else value * CM_PER_INCH_EXACT).toFloat()
     fun fromCm(cm: Float): Float = if (this == CM) cm else cm / CM_PER_INCH
 
     companion object {
-        const val CM_PER_INCH = 2.54f
+        internal const val CM_PER_INCH_EXACT = 2.54
+        const val CM_PER_INCH = CM_PER_INCH_EXACT.toFloat()
 
         /** Inches where the locale lives with them (US, Liberia, Myanmar), centimetres elsewhere. */
         fun defaultFor(locale: Locale): LengthUnit =
@@ -73,9 +77,9 @@ fun parseLength(text: String, unit: LengthUnit): Float? {
         .replace(',', '.').replace('\u066B', '.')
     if (cleaned.isEmpty() || cleaned.count { it == '.' } > 1) return null
     if (!cleaned.all { it.isDigit() || it == '.' }) return null
-    val value = cleaned.toFloatOrNull() ?: return null
-    if (value <= 0f || !value.isFinite()) return null
-    return writtenUnit.toCm(value)
+    // Round only once, in centimetres. A Float in inches cannot represent every stored clearance.
+    val value = cleaned.toDoubleOrNull() ?: return null
+    return writtenUnit.toCm(value).takeIf { it > 0f && it.isFinite() }
 }
 
 /** Ungrouped measurement text only. Keep every digit and the original cursor offsets. */
@@ -87,21 +91,16 @@ internal fun String.withDecimalSeparator(locale: Locale): String {
 /** Display whole units only; the stored centimetres and verdict calculations stay unchanged. */
 fun formatNumber(cm: Float, unit: LengthUnit): String = unit.fromCm(cm).roundToInt().toString()
 
-/**
- * The number alone, as it goes back into a text field: whole centimetres, inches to one
- * decimal ("34.5", "35"). Editing a field must never round the user's own measurement.
- */
-fun formatFieldNumber(cm: Float, unit: LengthUnit): String = when (unit) {
-    LengthUnit.CM -> cm.roundToInt().toString()
-    LengthUnit.INCH -> {
-        val tenths = (unit.fromCm(cm) * 10f).roundToInt()
-        if (tenths % 10 == 0) (tenths / 10).toString() else "${tenths / 10}.${abs(tenths % 10)}"
+/** Keep the fewest decimal places that read back as the very same measurement. */
+fun formatFieldNumber(cm: Float, unit: LengthUnit): String {
+    if (unit == LengthUnit.CM) return cm.toString().removeSuffix(".0")
+    val inches = BigDecimal.valueOf(cm.toDouble() / LengthUnit.CM_PER_INCH_EXACT)
+    for (scale in 0 until inches.scale()) {
+        val candidate = inches.setScale(scale, RoundingMode.HALF_UP)
+        if (unit.toCm(candidate.toDouble()) == cm) return candidate.toPlainString()
     }
+    return inches.toPlainString()
 }
-
-/** Catalogue dimensions are checked in centimetres, down to thousandths on the F-150. */
-fun formatBootNumber(cm: Float, unit: LengthUnit): String =
-    if (unit == LengthUnit.CM) cm.toString().removeSuffix(".0") else formatFieldNumber(cm, unit)
 
 /**
  * A length a field can take: [parseLength], within [Dimensions.MIN_CM]..[Dimensions.MAX_CM].

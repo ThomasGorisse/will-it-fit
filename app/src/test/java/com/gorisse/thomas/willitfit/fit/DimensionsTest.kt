@@ -8,15 +8,32 @@ import org.junit.Test
 import java.util.Locale
 
 class DimensionsTest {
+    @Test fun readingBackBothFieldsPreservesAMissAnExactFitAndATightFit() {
+        val boot = Boot(100f, 77.5f, 110f, 100f, 100f)
+        for (unit in LengthUnit.entries) {
+            fun read(cm: Float) = parseUsableLength(formatFieldNumber(cm, unit), unit)!!
+            fun cube(side: Float) = Dimensions(side, side, side)
+            val displayed = boot.copy(openingHeightCm = read(boot.openingHeightCm))
+            for (side in listOf(77.51f, 77.5f, 77.49f, 75.5f)) {
+                val expected = checkCarBoot(cube(side), boot)
+                assertEquals("$side in $unit", expected, checkCarBoot(cube(read(side)), displayed))
+            }
+            for (cm in listOf(Dimensions.MIN_CM, 79.61234f, Dimensions.MAX_CM)) {
+                assertEquals(cm, read(cm), 0f)
+            }
+        }
+        assertEquals("50.6", formatFieldNumber(128.524f, LengthUnit.INCH))
+    }
+
     @Test fun localizedFieldsKeepPrecisionAndAcceptEitherSeparator() {
         for (cm in listOf(139.7f, 124.46f, 128.524f)) {
-            val number = formatBootNumber(cm, LengthUnit.CM)
+            val number = formatFieldNumber(cm, LengthUnit.CM)
             val french = number.withDecimalSeparator(Locale.FRANCE)
             assertEquals(number.replace('.', ','), french)
             assertEquals(number, french.withDecimalSeparator(Locale.US))
             for (input in listOf(number, french)) assertEquals(cm, parseUsableLength(input, LengthUnit.CM))
         }
-        assertEquals("32,6", formatFieldNumber(82.8f, LengthUnit.INCH).withDecimalSeparator(Locale.FRENCH))
+        assertEquals("32,598426", formatFieldNumber(82.8f, LengthUnit.INCH).withDecimalSeparator(Locale.FRENCH))
         assertEquals("12,00", "12.00".withDecimalSeparator(Locale.FRENCH))
         assertEquals("12.", "12,".withDecimalSeparator(Locale.US))
         assertNull(parseLength("12,3.4", LengthUnit.CM))
@@ -188,7 +205,7 @@ class DimensionsTest {
         Preset.entries.forEach { preset ->
             val d = preset.dimensionsIn(LengthUnit.INCH)
             listOf(d.widthCm, d.depthCm, d.heightCm).forEach {
-                assertFalse("${preset.id}: $it cm is not whole inches", formatNumber(it, LengthUnit.INCH).contains('.'))
+                assertFalse("${preset.id}: $it cm is not whole inches", formatFieldNumber(it, LengthUnit.INCH).contains('.'))
             }
         }
         // Centimetres are the source and stay as they are.

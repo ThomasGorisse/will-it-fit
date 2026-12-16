@@ -3,12 +3,21 @@ package com.gorisse.thomas.willitfit.ui
 import android.content.Context
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.descendants
@@ -27,9 +36,94 @@ class FindCarTest {
     private val compose = createComposeRule()
     @get:Rule val rules = instrumentedTestRule(compose)
 
+    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    private fun bootEditorPrefs(): Prefs {
+        val file = context.getSharedPreferences("find_car_editor_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        return Prefs(file, file).apply {
+            unit = LengthUnit.CM
+            carBoot = true
+            chooseCar(CarCatalogue.byId(BootPreset.ESTATE.id)!!)
+            lift = Lift.TYPICAL
+        }
+    }
+
+    @Composable
+    private fun Editor(prefs: Prefs, item: Dimensions) {
+        CompositionLocalProvider(LocalInspectionMode provides true) {
+            WillItFitTheme {
+                DoorScreen(item, prefs.door, prefs.unit, prefs, onDoor = {}, onBack = {})
+            }
+        }
+    }
+
+    @Test fun pickingByTouchReturnsToTheVerdictAndAnnouncesEvenAnUnchangedYes() {
+        val prefs = bootEditorPrefs()
+        val item = Dimensions(40f, 40f, 40f)
+        compose.setContent {
+            Box(Modifier.height(390.dp)) { Editor(prefs, item) }
+        }
+        val yes = context.getString(R.string.boot_yes)
+        val live = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        compose.onNode(live and hasText(yes)).assertDoesNotExist()
+        // Approach the picker from below so the old answer is outside the viewport.
+        compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo()
+        val picker = compose.onNodeWithText(context.getString(BootPreset.ESTATE.label()))
+        picker.performScrollTo()
+        compose.onNodeWithText(yes).assertIsNotDisplayed()
+        picker.performClick()
+        val search = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
+        search.performTextReplacement("Clio TCe")
+        compose.onNodeWithTag("find_car_row_clio").performTouchInput { click(center) }
+        val name = context.getString(BootPreset.CLIO.label())
+        val margin = formatMargin(checkCarBoot(item, BootPreset.CLIO.boot).marginCm, prefs.unit)
+        val announcement = live and hasContentDescription(name, substring = true) and
+            hasContentDescription(yes, substring = true) and hasContentDescription(margin, substring = true)
+        compose.waitUntil("the dialog to return focus and the verdict to be announced", 5_000) {
+            compose.onAllNodes(announcement).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNode(announcement).assertIsDisplayed()
+        compose.onNodeWithText(yes, useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(name).performScrollTo().performClick()
+        search.assertTextContains("Clio TCe")
+    }
+
+    @Test fun tightDiagonalWithSeatsDownKeepsItsWarningAcrossWindowSizes() {
+        val prefs = bootEditorPrefs().apply { boot = Boot(110f, 61f, 100f, 110f, 61f, 190f) }
+        val item = Dimensions(205f, 10f, 60f)
+        val portrait = DpSize(390.dp, 800.dp)
+        val landscape = DpSize(800.dp, 390.dp)
+        val split = DpSize(350.dp, 370.dp)
+        val window = mutableStateOf(portrait)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.WindowSize(window.value)) {
+                Editor(prefs, item)
+            }
+        }
+        val warning = context.getString(R.string.boot_just_seats_down_diagonal) + " · 1 cm"
+        for (size in listOf(portrait, landscape, split)) {
+            compose.runOnIdle { window.value = size }
+            compose.onNodeWithText(warning).performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test fun firstLiftFrameHasAlreadyDroppedTheBootVerdict() {
+        val prefs = bootEditorPrefs()
+        compose.setContent { Editor(prefs, Dimensions(70f, 70f, 70f)) }
+        val boot = compose.onNodeWithText(context.getString(R.string.boot_no), useUnmergedTree = true)
+        boot.assertIsDisplayed()
+        // Pausing before the tab click catches even one frame of the outgoing fade.
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText(context.getString(R.string.space_lift)).performSemanticsAction(SemanticsActions.OnClick)
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithText(context.getString(R.string.space_lift)).assertIsSelected()
+        boot.assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.lift_yes)).assertIsDisplayed()
+    }
+
     @SdkSuppress(minSdkVersion = 29)
     @Test fun pickingAPeugeotRemovesTheResultsWindowWithoutAnExitFade() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         var picked: BootCar? = null
         compose.setContent {
             WillItFitTheme {
@@ -54,7 +148,6 @@ class FindCarTest {
     }
 
     @Test fun searchPickSaveAndOpenSource() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         val store = context.getSharedPreferences("find_car_test", Context.MODE_PRIVATE)
         store.edit().clear().commit()
         val prefs = Prefs(context).openWorkingCopy(store,
@@ -137,7 +230,6 @@ class FindCarTest {
     }
 
     @Test fun noResultsKeepTheQueryAndOfferRetryClearAndManualEntry() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
         var manual = false
         compose.setContent {
             WillItFitTheme {
