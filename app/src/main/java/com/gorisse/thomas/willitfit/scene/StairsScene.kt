@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
+import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.StairsLimit
@@ -47,7 +48,7 @@ fun StairsScene(
     dims: Dimensions,
     stairs: Stairs,
     unit: LengthUnit,
-    verdict: StairsVerdict,
+    verdict: StairsVerdict?,
     accent: Color,
     palette: RoomPalette,
     modifier: Modifier = Modifier,
@@ -65,16 +66,26 @@ fun StairsScene(
     val going = stairs.goingCm / 100f
     val d = going * 9
     val top = rise * 9
-    val up = shown.side(pose.carry.up) / 100f
-    val across = shown.side(pose.carry.across) / 100f
-    val along = shown.side(pose.carry.along) / 100f
-    val pitch = Math.toRadians(pose.pitchDeg.toDouble())
+    val carry = pose?.carry ?: Carry.UPRIGHT
+    val up = shown.side(carry.up) / 100f
+    val across = shown.side(carry.across) / 100f
+    val along = shown.side(carry.along) / 100f
+    val pitch = Math.toRadians((pose?.pitchDeg ?: 0f).toDouble())
     val tiltedH = (up * kotlin.math.cos(pitch) + along * kotlin.math.sin(pitch)).toFloat()
     val tiltedD = (along * kotlin.math.cos(pitch) + up * kotlin.math.sin(pitch)).toFloat()
     val landingZ = -d - w / 2f
-    val objectY = if (stairs.turn) top + up / 2f else top / 2f + rise + up / (2f * kotlin.math.cos(pitch).toFloat())
-    val objectZ = if (stairs.turn) landingZ else -d / 2f
-    val turn = Math.toRadians(pose.turnAngleDeg.toDouble())
+    // An incomplete draft leaves the object upright at the foot of the stairs.
+    val objectY = when {
+        pose == null -> up / 2f
+        stairs.turn -> top + up / 2f
+        else -> top / 2f + rise + up / (2f * kotlin.math.cos(pitch).toFloat())
+    }
+    val objectZ = when {
+        pose == null -> along / 2f + 0.08f
+        stairs.turn -> landingZ
+        else -> -d / 2f
+    }
+    val turn = Math.toRadians((pose?.turnAngleDeg ?: 0f).toDouble())
     val objectReach = if (stairs.turn) (across * kotlin.math.abs(kotlin.math.cos(turn)) +
         along * kotlin.math.abs(kotlin.math.sin(turn))).toFloat() / 2f else across / 2f
     val depthReach = if (stairs.turn) (across * kotlin.math.abs(kotlin.math.sin(turn)) +
@@ -85,19 +96,20 @@ fun StairsScene(
     val right = maxOf(w / 2f + 0.95f, if (stairs.turn) w / 2f + going * 3 else 0f, objectReach + 0.12f)
     val back = minOf(if (stairs.turn) -d - w else -d, objectZ - depthReach) - 0.2f
     val front = maxOf(0.9f, objectZ + depthReach + 0.1f)
-    val marginPosition = when (pose.limit) {
+    val marginPosition = when (pose?.limit) {
+        null -> null
         StairsLimit.WIDTH -> Position(-w / 2f - 0.35f, rise + 0.35f, 0.5f)
         StairsLimit.HEADROOM -> Position(w / 2f + 0.35f, rise + h / 2f, 0.5f)
         StairsLimit.TURN -> Position(w / 2f + 0.35f, top + up + 0.25f, landingZ)
     }
     val subjectTop = maxOf(if (stairs.turn) top + rise * 3 else top,
         objectY + (if (stairs.turn) up else tiltedH) / 2f,
-        rise + h + 0.3f, marginPosition.y + 0.25f)
+        rise + h + 0.3f, (marginPosition?.y ?: 0f) + 0.25f)
     val bounds = Aabb(
         center = Position((left + right) / 2f, subjectTop / 2f, (front + back) / 2f),
         halfExtent = Position((right - left) / 2f, subjectTop / 2f + 0.1f, (front - back) / 2f),
     )
-    val limitLabel = stringResource(when (pose.limit) {
+    val limitLabel = if (pose == null) null else stringResource(when (pose.limit) {
         StairsLimit.WIDTH -> R.string.hall_width
         StairsLimit.HEADROOM -> R.string.stairs_headroom
         StairsLimit.TURN -> R.string.stairs_limit_turn
@@ -174,7 +186,7 @@ fun StairsScene(
             for (side in listOf(-1f, 1f)) {
                 CubeNode(size = Size(0.035f, 0.035f, slopeLength),
                     position = Position(side * (w / 2f + 0.02f), top / 2f + h + rise, -d / 2f),
-                    rotation = Rotation(x = pose.pitchDeg), materialInstance = wall)
+                    rotation = Rotation(x = stairs.pitchDeg), materialInstance = wall)
             }
             if (stairs.turn) {
                 CubeNode(size = Size(w, 0.08f, w), position = Position(0f, top - 0.04f, landingZ), materialInstance = floor)
@@ -184,24 +196,30 @@ fun StairsScene(
                         position = Position(w / 2f + going * (i + 0.5f), stepTop / 2f, landingZ), materialInstance = floor)
                 }
             }
-            // Marks live in front of the cutaway, never behind a wall or the furniture.
-            CubeNode(size = Size(w, 0.012f, 0.012f), position = Position(0f, rise, 0.12f), materialInstance = ink)
-            CubeNode(size = Size(0.012f, h, 0.012f), position = Position(w / 2f + 0.12f, rise + h / 2f, 0.12f), materialInstance = ink)
-            TextNode(text = formatLength(stairs.widthCm, unit), widthMeters = 0.85f, heightMeters = 0.22f,
-                position = Position(0f, rise + 0.1f, 0.5f), cameraPositionProvider = { cameraNode.worldPosition })
-            TextNode(text = formatLength(stairs.headroomCm, unit), widthMeters = 0.85f, heightMeters = 0.22f,
-                position = Position(w / 2f + 0.35f, rise + h + 0.12f, 0.35f), cameraPositionProvider = { cameraNode.worldPosition })
-            TextNode(text = "$limitLabel ${formatSignedMargin(pose.marginCm, unit)}",
-                widthMeters = 1.15f, heightMeters = 0.28f,
-                position = marginPosition,
-                textColor = (if (pose.fits) Color.White else FurnitureMiss).toArgb(),
-                cameraPositionProvider = { cameraNode.worldPosition })
-            val fabricColor = if (pose.fits) accent else FurnitureMiss
+            if (pose != null && marginPosition != null) {
+                // Marks live in front of the cutaway, never behind a wall or the furniture.
+                CubeNode(size = Size(w, 0.012f, 0.012f), position = Position(0f, rise, 0.12f), materialInstance = ink)
+                CubeNode(size = Size(0.012f, h, 0.012f), position = Position(w / 2f + 0.12f, rise + h / 2f, 0.12f), materialInstance = ink)
+                TextNode(text = formatLength(stairs.widthCm, unit), widthMeters = 0.85f, heightMeters = 0.22f,
+                    position = Position(0f, rise + 0.1f, 0.5f), cameraPositionProvider = { cameraNode.worldPosition })
+                TextNode(text = formatLength(stairs.headroomCm, unit), widthMeters = 0.85f, heightMeters = 0.22f,
+                    position = Position(w / 2f + 0.35f, rise + h + 0.12f, 0.35f), cameraPositionProvider = { cameraNode.worldPosition })
+                TextNode(text = "$limitLabel ${formatSignedMargin(pose.marginCm, unit)}",
+                    widthMeters = 1.15f, heightMeters = 0.28f,
+                    position = marginPosition,
+                    textColor = (if (pose.fits) Color.White else FurnitureMiss).toArgb(),
+                    cameraPositionProvider = { cameraNode.worldPosition })
+            }
+            val fabricColor = if (pose?.fits == false) FurnitureMiss else accent
             val look = rememberFurnitureLook(fabricColor, roomLit = true)
-            Node(position = Position(0f, objectY, objectZ),
-                rotation = if (stairs.turn) Rotation(y = pose.turnAngleDeg) else Rotation(x = pose.pitchDeg)) {
-                Node(rotation = outerRotation(pose.carry)) {
-                    Node(rotation = innerRotation(pose.carry)) {
+            val rotation = when {
+                pose == null -> Rotation()
+                stairs.turn -> Rotation(y = pose.turnAngleDeg)
+                else -> Rotation(x = pose.pitchDeg)
+            }
+            Node(position = Position(0f, objectY, objectZ), rotation = rotation) {
+                Node(rotation = outerRotation(carry)) {
+                    Node(rotation = innerRotation(carry)) {
                         Node(position = Position(0f, -shown.heightCm / 200f, 0f)) {
                             StageObject(furniture, shown, look, onShown = { geometry = it }, fabricColor = fabricColor)
                         }

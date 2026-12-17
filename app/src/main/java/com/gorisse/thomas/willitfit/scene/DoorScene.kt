@@ -53,7 +53,7 @@ import kotlin.math.max
 internal fun DoorScene(
     dims: Dimensions,
     door: Door,
-    verdict: DoorVerdict,
+    verdict: DoorVerdict?,
     accent: Color,
     palette: RoomPalette,
     modifier: Modifier = Modifier,
@@ -68,16 +68,17 @@ internal fun DoorScene(
     val shown = furniture?.dims ?: dims
     val pose = furniture.displayedVerdict(dims, verdict)
 
-    val across = shown.side(pose.carry.across) / 100f
-    val up = shown.side(pose.carry.up) / 100f
-    val along = shown.side(pose.carry.along) / 100f
+    val carry = pose?.carry ?: Carry.UPRIGHT
+    val across = shown.side(carry.across) / 100f
+    val up = shown.side(carry.up) / 100f
+    val along = shown.side(carry.along) / 100f
     val dw = door.widthCm / 100f
     val dh = door.heightCm / 100f
 
-    val fits = pose.fits
-    val progress = if (hold) null else key(fits) { doorCarryProgress(fits) }
+    val fits = pose?.fits
+    val progress = if (hold || fits == null) null else key(fits) { doorCarryProgress(fits) }
     val startZ = along / 2f + START_GAP
-    val endZ = if (fits) -(along / 2f + 0.5f) else WALL_THICKNESS / 2f + along / 2f + 0.005f
+    val endZ = if (fits == true) -(along / 2f + 0.5f) else WALL_THICKNESS / 2f + along / 2f + 0.005f
     // StageCamera samples this centre on double tap. Only the moving node updates it.
     val carryFocus = remember(up, along) { Position(0f, up / 2f, startZ) }
 
@@ -217,14 +218,18 @@ internal fun DoorScene(
                 LaunchedEffect(carrier, progress, up, along, fits) {
                     // Observe the animation outside composition. Only the carrier's transform
                     // and the double-tap focus move; the rest of the room has no frame input.
-                    val heldProgress = if (fits) 0.5f else 1f
+                    val heldProgress = when (fits) {
+                        null -> 0f // Wait at the start without demonstrating the previous result.
+                        true -> 0.5f
+                        false -> 1f
+                    }
                     snapshotFlow { progress?.value ?: heldProgress }.collect { at ->
                         carryFocus.z = startZ + (endZ - startZ) * at
                         if (carrier.position != carryFocus) carrier.position = carryFocus.copy()
                     }
                 }
-                Node(rotation = outerRotation(pose.carry)) {
-                    Node(rotation = innerRotation(pose.carry)) {
+                Node(rotation = outerRotation(carry)) {
+                    Node(rotation = innerRotation(carry)) {
                         Node(position = Position(0f, -shown.heightCm / 200f, 0f)) {
                             StageObject(furniture, shown, look, onShown = { geometry = it })
                         }

@@ -41,16 +41,16 @@ import kotlin.math.sin
  * The turn seen from above, in centimetres, y down: the first hallway comes up from the bottom
  * between x = 0 and x = width, the second one leaves to the right between y = 0 and
  * y = turn width. Their outer walls are x = 0 and y = 0.
- * [footprint] is the object, four corners, at the tightest point of the turn.
+ * [footprint] is the object, four corners, at the tightest point of the turn, or empty while editing.
  */
 data class HallPlan(val hall: Hall, val footprint: List<Offset>) {
     private val gap: Float get() = max(hall.widthCm, hall.turnWidthCm) * 0.25f
 
     /** Where the first hallway's width is written: across it, past the object. */
-    val widthLineY: Float get() = max(footprint.maxOf { it.y }, hall.turnWidthCm) + gap
+    val widthLineY: Float get() = max(footprint.maxOfOrNull { it.y } ?: 0f, hall.turnWidthCm) + gap
 
     /** Where the second hallway's width is written: across it, past the object. */
-    val turnLineX: Float get() = max(footprint.maxOf { it.x }, hall.widthCm) + gap
+    val turnLineX: Float get() = max(footprint.maxOfOrNull { it.x } ?: 0f, hall.widthCm) + gap
 
     /** What the drawing frames: the corner, some of both hallways, the object and both widths. */
     val bounds: Rect
@@ -72,7 +72,9 @@ data class HallPlan(val hall: Hall, val footprint: List<Offset>) {
  * inner side on the inner corner, centred on the length the turn leaves. Too wide for a hallway,
  * it waits straight in the first one, against the corner.
  */
-fun hallPlan(dims: Dimensions, hall: Hall, verdict: HallVerdict): HallPlan {
+fun hallPlan(dims: Dimensions, hall: Hall, verdict: HallVerdict?): HallPlan {
+    // A footprint across a wall would still suggest a blockage even without a miss tint.
+    if (verdict == null) return HallPlan(hall, emptyList())
     val across = dims.side(verdict.carry.across)
     val along = dims.side(verdict.carry.along)
     if (verdict.limit == HallLimit.WIDTH && !verdict.fits || across > minOf(hall.widthCm, hall.turnWidthCm)) {
@@ -105,7 +107,7 @@ fun hallPlan(dims: Dimensions, hall: Hall, verdict: HallVerdict): HallPlan {
 fun HallScene(
     dims: Dimensions,
     hall: Hall,
-    verdict: HallVerdict,
+    verdict: HallVerdict?,
     labels: HallLabels,
     accent: Color,
     palette: RoomPalette,
@@ -162,7 +164,7 @@ fun hallPicture(
 
 private fun DrawScope.drawHall(
     plan: HallPlan,
-    verdict: HallVerdict,
+    verdict: HallVerdict?,
     labels: HallLabels,
     accent: Color,
     palette: RoomPalette,
@@ -238,14 +240,16 @@ private fun DrawScope.drawHall(
         wayInk,
     )
 
-    // The object, at the tightest point.
-    val shape = Path().apply {
-        plan.footprint.forEachIndexed { i, p -> if (i == 0) moveTo(at(p).x, at(p).y) else lineTo(at(p).x, at(p).y) }
-        close()
+    if (verdict != null) {
+        // The object, at the tightest point.
+        val shape = Path().apply {
+            plan.footprint.forEachIndexed { i, p -> if (i == 0) moveTo(at(p).x, at(p).y) else lineTo(at(p).x, at(p).y) }
+            close()
+        }
+        val fill = if (verdict.fits) accent else miss
+        drawPath(shape, fill.copy(alpha = 0.88f))
+        drawPath(shape, Color.White.copy(alpha = 0.85f), style = Stroke(width = 2 * dp))
     }
-    val fill = if (verdict.fits) accent else miss
-    drawPath(shape, fill.copy(alpha = 0.88f))
-    drawPath(shape, Color.White.copy(alpha = 0.85f), style = Stroke(width = 2 * dp))
 
     // The two widths, across each hallway, away from the object.
     val dash = PathEffect.dashPathEffect(floatArrayOf(6 * dp, 4 * dp))
