@@ -340,5 +340,9 @@ class SizeTextTest {
         assertEquals(cm("60 x 40 x 40"), cm("60 x 40 x 40 смотрите фото"))
         // "см." also abbreviates "see": a reference keeps the configured unit.
         assertEquals(cm("60 x 40 x 40", LengthUnit.INCH), cm("60 × 40 × 40 (см. фото)", LengthUnit.INCH))
+        assertEquals(cm("60 x 40 x 40", LengthUnit.INCH), cm("60 × 40 × 40 см. фото", LengthUnit.INCH))
+        assertSides(120f, 60f, 75f, "120 x 60 x 75 см. Цвет: белый", LengthUnit.INCH)
+        assertEquals(cm("600mmx400mmx400mm"), cm("600ммx400ммx400мм"))
+        assertSides(60f, 40f, 40f, "600ммx400ммx400мм")
     }
 }

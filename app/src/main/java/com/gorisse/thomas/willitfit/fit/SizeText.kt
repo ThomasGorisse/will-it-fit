@@ -182,8 +182,11 @@ private fun plainForms(text: String): String {
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
 // Only right after a number: "см. фото" means "see photo".
-private val CYRILLIC_MM = Regex("(?<=\\d\\s{0,2})мм(?!\\p{L})")
-private val CYRILLIC_CM = Regex("(?<=\\d\\s{0,2})см(?!\\p{L})")
+// A unit ends the word, or a compact chain goes on ("600ммx400мм").
+private const val CYRILLIC_END = "(?=x\\d|[^\\p{L}]|$)"
+private val CYRILLIC_MM = Regex("(?<=\\d\\s{0,2})мм$CYRILLIC_END")
+// "см. фото" abbreviates "see the photo", even right after the dimensions.
+private val CYRILLIC_CM = Regex("(?<=\\d\\s{0,2})см(?!\\.\\s*(фото|рис|описани|ниже|выше))$CYRILLIC_END")
 
 private fun tokenize(text: String, visits: Visits): List<Token>? {
     val s = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
