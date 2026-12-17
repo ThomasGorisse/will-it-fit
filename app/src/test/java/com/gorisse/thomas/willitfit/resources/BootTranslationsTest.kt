@@ -74,15 +74,26 @@ class BootTranslationsTest {
         }
     }
 
-    // Every format specifier with its argument index: unnumbered ones take their position,
-    // so a translation cannot swap them; "%%" is a literal percent, not an argument.
+    // Every java.util.Formatter specifier with its argument index: unnumbered ones take their
+    // position and "%<" reuses the previous one, so a translation cannot swap arguments.
+    // "%%" and "%n" consume no argument.
     private fun arguments(text: String): List<String> {
         var position = 0
-        return Regex("""%(\d+[$])?([-#+ 0,(<]*\d*(?:\.\d+)?[tT]?[a-zA-Z%])""").findAll(text)
-            .filter { it.groupValues[2] != "%" }
+        var previous = 0
+        return Regex(
+            """%(\d+[$])?([-#+ 0,(<]*)\d*(?:\.\d+)?""" +
+                """([tT][HIklMSLNpzZsQBbhAaCYyjmdeRTrDFc]|[bBhHsScCdoxXeEfgGaAn%])""",
+        ).findAll(text)
+            .filter { it.groupValues[3] != "%" && it.groupValues[3] != "n" }
             .map { match ->
-                val index = match.groupValues[1].removeSuffix("$").ifEmpty { (++position).toString() }
-                "$index:${match.groupValues[2]}"
+                val (number, flags, conversion) = match.destructured
+                val index = when {
+                    number.isNotEmpty() -> number.removeSuffix("$").toInt()
+                    '<' in flags -> previous
+                    else -> ++position
+                }
+                previous = index
+                "$index:$conversion"
             }
             .sorted().toList()
     }

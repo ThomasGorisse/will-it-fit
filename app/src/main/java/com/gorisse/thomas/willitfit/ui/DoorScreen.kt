@@ -173,8 +173,6 @@ import com.gorisse.thomas.willitfit.fit.shape
 import com.gorisse.thomas.willitfit.scene.DoorModel
 import com.gorisse.thomas.willitfit.scene.DoorScene
 import com.gorisse.thomas.willitfit.scene.RoomPalette
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -617,17 +615,19 @@ internal fun DoorScreen(
             val pickedName = pickedCar?.displayName()
             // Only a pick moves the sheet. Include the car even if the answer is unchanged.
             LaunchedEffect(pickedName, windowFocused) {
-                if (pickedName == null || !windowFocused) return@LaunchedEffect
-                // Let the new answer reach layout. The scrollable animates only the
-                // distance needed to reveal it, leaving a visible verdict in place.
-                // Once started, a pick is consumed even if the window loses focus mid-scroll:
-                // otherwise regaining focus would scroll again and announce a stale car.
-                withContext(NonCancellable) {
+                val currentPick = pickedCar
+                if (pickedName == null || currentPick == null || !windowFocused) return@LaunchedEffect
+                // A pick is consumed once, even if focus is lost mid-scroll: regaining focus must not
+                // scroll again or announce a stale car. A newer pick is never cleared by an older one.
+                try {
+                    // Let the new answer reach layout. The scrollable animates only the
+                    // distance needed to reveal it, leaving a visible verdict in place.
                     withFrameNanos { }
                     // A user drag can cancel relocation. Still let the pick reach the announcer.
                     launch { verdictTarget.bringIntoView() }.join()
                     pendingCarName = pickedName
-                    pickedCar = null
+                } finally {
+                    if (pickedCar == currentPick) pickedCar = null
                 }
             }
             val verdictMargin = if (missingField == null) margin + liftMargin else null
