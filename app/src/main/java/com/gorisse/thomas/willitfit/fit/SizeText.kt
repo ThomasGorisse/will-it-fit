@@ -1,12 +1,11 @@
 package com.gorisse.thomas.willitfit.fit
 
-import java.lang.Character.UnicodeScript
 import java.text.Normalizer
 
 /**
  * The sides a piece of text gives, in centimetres; null where it gives none. Read from what a
  * person shares or selects in a listing ("Dimensions: 223 x 98 x 83 cm", "Largeur : 223 cm",
- * "87\"W x 37\"D x 33\"H"). Nothing is fetched: the text is all.
+ * "87\"W x 37\"D x 33\"H"), in the app's six languages. Nothing is fetched: the text is all.
  */
 data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Float?) {
     val count: Int get() = listOfNotNull(widthCm, depthCm, heightCm).size
@@ -24,7 +23,7 @@ data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Flo
 /**
  * Finds the object's sizes in [text]. A number without a unit is in [defaultUnit].
  *
- * - A run of three numbers joined by "x", "х", "×" or "by" is width × depth × height, unless letters
+ * - A run of three numbers joined by "x", "×" or "by" is width × depth × height, unless letters
  *   say otherwise, on the numbers ("98P x 223L x 83H") or as an order ("(W x D x H)").
  * - Otherwise named sides: "Hauteur : 83 cm", "H 83", "83 cm high", "83 cm de haut".
  * - A run of two numbers ("160 x 200", a bed) is width × depth, unless named.
@@ -127,64 +126,6 @@ private val UNITS: Map<String, Float> = buildMap {
     listOf("ft", "feet", "foot").forEach { put(it, 30.48f) }
 }
 
-// Apply the same decomposition to the unit names and the listing, including й and Hangul.
-private val MARKS = Regex("\\p{Mn}+")
-private fun unaccented(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD).replace(MARKS, "")
-
-private val LOCALIZED_UNITS: Map<String, Float> = buildMap {
-    fun units(scale: Float, vararg names: String) = names.forEach { put(unaccented(it), scale) }
-    units(
-        1f, "centimetr", "centimetry", "centimetru",
-        "centymetr", "centymetry", "centymetrow", "senttimetri", "senttimetria", "senttimetrit",
-        "santimetre", "sentimeter", "см", "сантиметр", "сантиметра", "сантиметры", "сантиметров",
-        "センチ", "センチメートル", "厘米", "公分", "센티", "센티미터",
-    )
-    units(
-        CM_PER_MM, "millimetro", "milimetro", "milimetr", "milimetry", "milimetru", "milimetrow",
-        "millimetria", "millimetrit", "milimetre", "milimeter", "мм", "миллиметр", "миллиметра", "миллиметры", "миллиметров",
-        "ミリ", "ミリメートル", "毫米", "公釐", "公厘", "밀리", "밀리미터",
-    )
-    units(
-        100f, "metr", "metry", "metru", "metrow", "metria", "metrit",
-        "м", "метр", "метра", "метры", "метров", "メートル", "米", "公尺", "미터",
-    )
-    units(
-        LengthUnit.CM_PER_INCH, "palec", "palce", "palcu", "cal", "cale", "cali",
-        "tuuma", "tuumaa", "tuumat", "inc", "inci", "tum", "tomme", "tommer", "дюйм", "дюйма", "дюймы",
-        "дюймов", "インチ", "英寸", "英吋", "吋", "인치",
-    )
-    units(30.48f, "фут", "фута", "футов", "フィート", "英尺", "피트")
-}
-
-// Full-width ｍｍ and ｃｍ are already plain letters by the time we read the units.
-private val UNIT_PREFIXES = (LOCALIZED_UNITS.keys + listOf("mm", "cm", "m", "in", "ft"))
-    .sortedByDescending { it.length }.groupBy { it.first() }
-private val CJK_SCRIPTS = setOf(UnicodeScript.HAN, UnicodeScript.HIRAGANA, UnicodeScript.KATAKANA, UnicodeScript.HANGUL)
-private val BRACKETED_UNIT = Regex("""\[(\p{L}+)]""")
-private val NEXT_SIDE = Regex("""[xх] *[0-9]""")
-
-/** Additional unit spellings after a number. Leave everything else to the usual word reader. */
-private fun localizedUnit(s: String, start: Int): Pair<Token.Per, Int>? {
-    if (s[start] == '[') {
-        val match = BRACKETED_UNIT.matchAt(s, start) ?: return null
-        val name = match.groupValues[1]
-        val scale = LOCALIZED_UNITS[name] ?: UNITS[name] ?: return null
-        return Token.Per(scale) to match.range.last + 1
-    }
-    for (name in UNIT_PREFIXES[s[start]].orEmpty()) {
-        if (!s.startsWith(name, start)) continue
-        val end = start + name.length
-        val next = s.getOrNull(end)
-        // Keep the entire word unless it continues with CJK prose or a separator ("600мм× 400мм").
-        if (next != null && next.isLetter() && UnicodeScript.of(next.code) !in CJK_SCRIPTS) {
-            if (name !in LOCALIZED_UNITS || !NEXT_SIDE.matchesAt(s, end)) continue
-        }
-        if (next == '²' || next == '³') continue
-        return Token.Per(LOCALIZED_UNITS[name] ?: UNITS.getValue(name)) to end
-    }
-    return null
-}
-
 /** Whole words naming a side, accents removed, in the six languages. */
 private val WORDS: Map<String, Role> = buildMap {
     listOf("width", "wide", "largeur", "large", "larg", "breite", "breit", "ancho", "anchura", "larghezza", "largh", "largura")
@@ -205,7 +146,7 @@ private val LETTERS: Map<String, Role> = mapOf(
     "l" to Role.LENGTH,
 )
 
-private val TIMES_WORDS = setOf("x", "х", "by") // Latin x and Cyrillic х
+private val TIMES_WORDS = setOf("x", "by")
 
 /** The most a number before lettered sizes can be and still be how many there are, not a size. */
 private const val MAX_COUNT = 10f
@@ -229,8 +170,6 @@ private fun plainForms(text: String): String {
             Character.isDigit(cp) -> out.append('0' + Character.digit(cp, 10))
             cp in 0xFF01..0xFF5E -> out.append((cp - 0xFEE0).toChar()) // full-width letters and signs
             cp == 0x3000 -> out.append(' ') // ideographic space
-            cp == '㎜'.code -> out.append("mm")
-            cp == '㎝'.code -> out.append("cm")
             cp == 0x066B -> out.append('.') // Arabic decimal mark
             cp == 0x066C -> out.append(',') // Arabic thousands mark
             else -> out.appendCodePoint(cp)
@@ -242,9 +181,16 @@ private fun plainForms(text: String): String {
 /** Only these are digits past [plainForms]: what [String.toFloat] reads. */
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
+private val CYRILLIC_MM = Regex("(?<!\\p{L})мм(?!\\p{L})")
+private val CYRILLIC_CM = Regex("(?<!\\p{L})см(?!\\p{L})")
+
 private fun tokenize(text: String, visits: Visits): List<Token>? {
-    val s = unaccented(plainForms(text))
+    val s = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
         .lowercase()
+        // Russian listings write millimetres and centimetres in Cyrillic. Only whole words,
+        // so prose around them keeps main's behaviour.
+        .replace(CYRILLIC_MM, "mm").replace(CYRILLIC_CM, "cm")
         .replace('×', 'x').replace('✕', 'x').replace('✖', 'x').replace('*', 'x')
         .replace('″', '"').replace('”', '"').replace('“', '"').replace("''", "\"")
         .replace(' ', ' ').replace(' ', ' ')
@@ -253,17 +199,6 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
     while (i < s.length) {
         visits.count++
         val c = s[i]
-        val last = out.lastOrNull()
-        val afterSize = last is Token.Num ||
-            (last is Token.Label && last.letter && out.getOrNull(out.lastIndex - 1) is Token.Num)
-        if (afterSize && (c.isLetter() || c == '[')) {
-            val unit = localizedUnit(s, i)
-            if (unit != null) {
-                out += unit.first
-                i = unit.second
-                continue
-            }
-        }
         when {
             c.isPlainDigit() -> {
                 val (num, end) = number(s, i)

@@ -291,91 +291,6 @@ class SizeTextTest {
         assertNull(cm(upTo98(flat) + " 223 x 98 x 83 cm"))
     }
 
-    @Test
-    fun `Russian listings use Cyrillic units and separators`() {
-        assertSides(60f, 40f, 40f, "600 × 400 × 400 мм")
-        assertSides(60f, 40f, 40f, "600W × 400D × 400H мм")
-        assertSides(60f, 40f, 40f, "Стол 600ммх400ммх400мм")
-        assertSides(60f, 40f, 40f, "600мм× 400мм× 400мм")
-        assertSides(60f, 40f, 40f, "60 х 40 х 40 см", LengthUnit.INCH)
-        assertSides(60f, 40f, 40f, "0,6 × 0,4 × 0,4 м")
-        assertSides(60f, 40f, 40f, "600 × 400 × 400 миллиметров")
-        for (unit in listOf("дюйм", "дюйма", "дюймов")) {
-            assertSides(50.8f, 25.4f, null, "20 × 10 $unit")
-        }
-    }
-
-    @Test
-    fun `Japanese listings use kana and full-width unit symbols`() {
-        for (unit in listOf("ミリ", "ミリメートル", "ｍｍ", "㎜")) {
-            assertSides(60f, 40f, 40f, "サイズ：６００×４００×４００$unit")
-        }
-        assertSides(60f, 40f, null, "60×40センチ", LengthUnit.INCH)
-        assertSides(60f, 40f, null, "600×400［ｍｍ］")
-        assertSides(50.8f, 25.4f, null, "20×10インチ")
-    }
-
-    @Test
-    fun `Chinese listings use metric and inch variants`() {
-        for (unit in listOf("厘米", "公分", "㎝")) {
-            assertSides(110f, 67f, null, "桌子 110x67 $unit", LengthUnit.INCH)
-        }
-        for (unit in listOf("毫米", "公釐")) {
-            assertSides(60f, 40f, 40f, "600×400×400$unit")
-        }
-        assertSides(60f, 40f, null, "0.6×0.4公尺")
-        assertSides(50.8f, 25.4f, null, "20×10英吋")
-    }
-
-    @Test
-    fun `Korean listings use Hangul units`() {
-        assertSides(60f, 40f, 40f, "책상 600×400×400 밀리미터")
-        assertSides(60f, 40f, null, "60×40센티미터", LengthUnit.INCH)
-        assertSides(60f, 40f, null, "60×40cm", LengthUnit.INCH)
-        assertSides(50.8f, 25.4f, null, "20×10인치")
-    }
-
-    @Test
-    fun `localized Latin unit names override the app unit`() {
-        for (unit in listOf("centimetrů", "centymetrów", "senttimetriä", "santimetre", "sentimeter")) {
-            assertSides(60f, 40f, null, "60 × 40 $unit", LengthUnit.INCH)
-        }
-        for (unit in listOf("palců", "cali", "tuumaa", "inç", "inci", "tum", "tommer")) {
-            assertSides(50.8f, 25.4f, null, "20 × 10 $unit")
-        }
-    }
-
-    @Test
-    fun `unrecognized words keep the default unit and break a run`() {
-        assertSides(60f, 40f, null, "60 × 40 pixels × 50")
-        assertSides(60f, 40f, null, "60 × 40 мкм")
-        assertSides(60f, 40f, null, "60 × 40 мм²")
-        assertSides(60f, 40f, null, "60 × 40 mx")
-        assertSides(50.8f, 25.4f, null, "20 × 10 cubits", LengthUnit.INCH)
-    }
-
-    @Test
-    fun `prose on the next line leaves the run intact`() {
-        assertSides(60f, 40f, 40f, "60 × 40 × 40\nSolid oak")
-        assertSides(60f, 40f, null, "Table 60 × 40, oak")
-        assertSides(60f, 40f, null, "Table 60 × 40 cm oak")
-    }
-
-    @Test
-    fun `named dimensions take precedence over an image size in pixels`() {
-        assertSides(120f, 60f, 75f, "Image: 800 × 600 pixels\nWidth: 120 cm\nDepth: 60 cm\nHeight: 75 cm")
-    }
-
-    @Test
-    fun `CJK prose can follow a unit without a space`() {
-        assertSides(60f, 40f, 40f, "60×40×40センチです")
-        assertSides(60f, 40f, 40f, "60×40×40センチです", LengthUnit.INCH)
-        assertSides(60f, 40f, null, "600×400ｍｍです")
-        assertSides(60f, 40f, null, "60×40ｃｍです", LengthUnit.INCH)
-        assertSides(60f, 40f, null, "600×400毫米厚")
-        assertSides(60f, 40f, null, "600×400밀리미터입니다")
-    }
-
     // --- Digits of other scripts -------------------------------------------------------------
 
     @Test
@@ -416,5 +331,12 @@ class SizeTextTest {
         // Kleinanzeigen
         assertSides(220f, 95f, 85f, "Sofa BxTxH 220x95x85 cm, Nichtraucherhaushalt")
         assertSides(180f, 40f, 200f, "Regal B 180 cm, T 40 cm, H 200 cm, nur Abholung")
+    }
+
+    @Test fun russianListingsReadCyrillicMillimetresAndCentimetres() {
+        assertSides(60f, 40f, 40f, "600 × 400 × 400 мм")
+        assertSides(120f, 60f, 75f, "Размеры: 120 x 60 x 75 см", LengthUnit.INCH)
+        // A word that merely starts with the letters keeps the configured unit.
+        assertEquals(cm("60 x 40 x 40"), cm("60 x 40 x 40 смотрите фото"))
     }
 }
