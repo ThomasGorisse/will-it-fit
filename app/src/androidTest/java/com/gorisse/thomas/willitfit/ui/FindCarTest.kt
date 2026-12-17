@@ -159,6 +159,25 @@ class FindCarTest {
         search.assertTextContains("Clio TCe")
     }
 
+    @Test fun pickingWithTheVerdictAlreadyVisibleKeepsTheSheetInPlace() {
+        val prefs = bootEditorPrefs()
+        startEstateCheck { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val picker = compose.onNodeWithText(context.getString(BootPreset.ESTATE.label()))
+        val sheet = picker.sheetViewport()
+        fun offset() = sheet.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        sheet.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 48f) }
+        picker.performScrollTo()
+        val before = offset()
+        assertTrue(before > 0f)
+        val yes = context.getString(R.string.boot_yes)
+        compose.onNodeWithText(yes).assertIsDisplayed()
+        picker.performClick()
+        compose.assertVerdictAnnouncement(yes, "28 cm") {
+            compose.onNodeWithTag("find_car_row_${BootPreset.ESTATE.id}").performClick()
+        }
+        assertEquals(before, offset(), 1f)
+    }
+
     @Test fun pickingTheSameCarSpeaksOnceAndEditingANonLimitingWidthStaysSilent() {
         val prefs = bootEditorPrefs()
         startEstateCheck { Editor(prefs, Dimensions(40f, 40f, 40f)) }
@@ -456,5 +475,7 @@ class FindCarTest {
         compose.onNodeWithText(context.getString(R.string.boot_catalogue_manual)).performScrollTo().performClick()
         search.assertDoesNotExist()
         compose.runOnIdle { assertTrue(manual) }
+        picker.performClick()
+        search.assertTextContains("no such car")
     }
 }

@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Zpět</string>
+    <string name="home_title">Vejde se to?</string>
+    <string name="home_subtitle_preset">%1$s · běžné rozměry, ověřte si vlastní</string>
+    <string name="home_subtitle_typed">%1$s · vaše rozměry</string>
+    <string name="field_width">Šířka</string>
+    <string name="field_depth">Hloubka</string>
+    <string name="field_height">Výška</string>
+    <string name="action_ar">Zobrazit u mě v pokoji</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
+    <string name="ar_unsupported">Tento telefon nepodporuje rozšířenou realitu. Průchod dveřmi můžete ověřit i tak.</string>
+
+    <string name="preset_custom">Vlastní rozměry</string>
+    <string name="recent_size">Poslední rozměry · %1$s</string>
+    <string name="preset_sofa2">Dvoumístná pohovka</string>
+    <string name="preset_sofa3">Třímístná pohovka</string>
+    <string name="preset_bed140">Manželská postel</string>
+    <string name="preset_bed160">Velká manželská postel</string>
+    <string name="preset_wardrobe">Šatní skříň</string>
+    <string name="preset_fridge">Lednice</string>
+    <string name="preset_washer">Pračka</string>
+    <string name="preset_tv55">Televize 55″</string>
+    <string name="preset_tv65">Televize 65″</string>
+    <string name="preset_bike">Kolo</string>
+    <string name="preset_stroller">Kočárek</string>
+
+    <string name="ar_real_size">Skutečná velikost · %1$s</string>
+    <string name="ar_hint_placed">Tažením posunete, dvěma prsty otočíte</string>
+    <string name="ar_photo">Vyfotit</string>
+    <string name="ar_turn">Otočit o 90°</string>
+    <string name="ar_reset">Umístit znovu</string>
+    <string name="ar_recenter">Znovu vycentrovat</string>
+    <string name="ar_no_floor_title">Podlaha zatím nenalezena</string>
+    <string name="ar_no_floor_detail">Namiřte telefon na podlahu a pomalu s ním pohybujte ze strany na stranu. Pomůže dobré osvětlení.</string>
+    <string name="ar_raised_title">Je to postel nebo stůl?</string>
+    <string name="ar_raised_detail">Nábytek patří na podlahu. Namiřte telefon na podlahu a zkuste jej umístit znovu.</string>
+    <string name="ar_keep_here">Nechat tady</string>
+    <string name="ar_keep_looking">Hledat dál</string>
+    <string name="ar_lost_title">Poloha se ztratila</string>
+    <string name="ar_lost_detail">Namiřte telefon na původní místo nebo nábytek umístěte znovu.</string>
+    <string name="ar_camera_title">Fotoaparát není dostupný</string>
+    <string name="ar_camera_detail">Možná ho používá jiná aplikace. Zavřete ji a vraťte se.</string>
+
+    <string name="photo_signature">Will It Fit · na Google Play</string>
+    <string name="result_title">Vaše fotka</string>
+    <string name="result_missing">Fotku nelze načíst. Vyfoťte ji znovu.</string>
+    <string name="result_share">Sdílet</string>
+    <string name="result_retake">Vyfotit znovu</string>
+    <string name="result_save">Uložit</string>
+    <string name="result_saved">Uloženo</string>
+    <string name="result_saved_where">Uloženo do alba %1$s v galerii</string>
+    <string name="result_save_failed">Fotku nelze uložit. Zkontrolujte volné místo v telefonu.</string>
+    <string name="share_chooser">Sdílet fotku</string>
+    <string name="photo_failed_title">Tentokrát bez fotky</string>
+    <string name="photo_failed_not_ready">Zobrazení ještě nebylo připravené. Chvíli počkejte a zkuste to znovu.</string>
+    <string name="photo_failed_copy">Obrázek z obrazovky nelze načíst. Zkuste to znovu.</string>
+    <string name="photo_failed_save">Obrázek nelze uložit. V telefonu možná dochází místo.</string>
+    <string name="action_try_again">Zkusit znovu</string>
+    <string name="action_dismiss">Zavřít</string>
+
+    <string name="door_enter">Zadejte rozměry dveří</string>
+    <string name="door_width">Šířka</string>
+    <string name="door_height">Výška</string>
+    <string name="door_help">Změřte otvor uvnitř zárubně. Počítáme s přímým průchodem bez naklánění.</string>
+    <string name="door_yes">Ano, projde</string>
+    <string name="door_tight">Ano, ale těsně</string>
+    <string name="door_no">Ne, neprojde</string>
+    <string name="door_margin_spare">Rezerva %1$s</string>
+    <string name="door_share">Sdílet výsledek</string>
+    <string name="photo_door">Dveře · %1$s</string>
+    <string name="door_sofa_hint">Počítáme s celými rozměry pohovky. Pokud sundáte nožičky, zadejte novou výšku a výsledek znovu ověřte.</string>
+
+    <string name="carry_upright">nastojato, čelem ke dveřím</string>
+    <string name="carry_upright_boot">nastojato, čelem k otvoru</string>
+    <string name="carry_upright_sideways">nastojato, bokem napřed</string>
+    <string name="carry_on_side">na boku</string>
+    <string name="carry_on_side_sideways">na boku, po otočení</string>
+    <string name="carry_on_back">na zádech</string>
+    <string name="carry_on_back_sideways">na zádech, po otočení</string>
+
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_units">Jednotky</string>
+    <string name="unit_cm">Centimetry</string>
+    <string name="unit_in">Palce</string>
+    <string name="settings_privacy_title">Soukromí</string>
+    <string name="settings_privacy">Funguje offline, bez účtu a reklam. Aplikace sama nic neodesílá. V telefonu ukládá jen vaše rozměry, prostory, pojmenované věci a jednotku. Fotku ke sdílení nebo uložení pořídí jen na vaše přání. Při použití AR shromažďují Služby Google Play pro AR identifikátor, údaje o výkonu, diagnostické údaje a informace o používaných funkcích AR. Viz oznámení Googlu níže.</string>
+    <string name="settings_privacy_policy">Zásady ochrany soukromí</string>
+    <string name="settings_licenses">Licence otevřeného softwaru</string>
+    <string name="settings_licenses_body">Vytvořeno pomocí technologií SceneView, Google Filament, Jetpack Compose a Material 3 (Apache 2.0) a ARCore (smluvní podmínky rozhraní Google API).</string>
+    <string name="settings_about">O aplikaci</string>
+    <string name="settings_version">Verze %1$s</string>
+
+    <string name="action_measure">Měřit pomocí AR</string>
+    <string name="door_measure">Změřit dveře pomocí AR</string>
+    <string name="boot_measure">Změřit kufr pomocí AR</string>
+    <string name="hall_measure">Změřit chodbu pomocí AR</string>
+    <string name="lift_measure">Změřit výtah pomocí AR</string>
+    <string name="tape_title">AR metr</string>
+
+    <string name="tape_searching">Pomalu pohybujte telefonem, aby rozpoznal povrchy</string>
+    <string name="tape_aim_first">Namiřte tečku na jeden konec a klepněte na + nebo na konec přímo na obrazovce</string>
+    <string name="tape_aim_second">Teď zamiřte na druhý konec a klepněte na + nebo přímo na něj</string>
+    <string name="tape_pick_side">K čemu patří tato délka?</string>
+    <string name="tape_add">Přidat bod</string>
+    <string name="tape_undo">Vrátit zpět</string>
+    <string name="tape_done">Hotovo</string>
+    <string name="tape_again">Změřit znovu</string>
+    <string name="tape_use_as">Použít jako %1$s</string>
+    <string name="tape_set">Nastavit rozměr %1$s na %2$s</string>
+    <string name="tape_accuracy">AR se může lišit o několik centimetrů. Pokud je místa málo, přeměřte vše metrem.</string>
+
+    <string name="tape_side_width">šířka</string>
+    <string name="tape_side_depth">hloubka</string>
+    <string name="tape_side_height">výška</string>
+    <string name="tape_side_hall_width">šířka chodby</string>
+    <string name="tape_side_hall_turn_width">šířka za rohem</string>
+    <string name="tape_side_hall_ceiling">výška stropu</string>
+
+    <string name="text_sizes_found">Rozměry z textu · %1$s</string>
+    <string name="text_sizes_none">V textu nejsou rozměry. Zadejte je ručně nebo vyberte jen řádek s rozměry.</string>
+    <string name="link_opened">Sdílený výsledek se otevřel včetně rozměrů.</string>
+
+    <string name="space_door">Dveře</string>
+    <string name="space_boot">Kufr</string>
+    <string name="boot_enter">Zadejte rozměry kufru</string>
+    <string name="boot_preset_choose">Vyberte vzorový kufr</string>
+    <string name="boot_preset_city">Městské auto</string>
+    <string name="boot_preset_compact">Kompaktní hatchback</string>
+    <string name="boot_preset_estate">Kombi</string>
+    <string name="boot_preset_suv">SUV</string>
+    <string name="boot_preset_van">Dodávka</string>
+    <string name="boot_preset_typical">Orientační hodnoty pro plánování. Přeměřte si vlastní auto.</string>
+    <string name="boot_preset_custom">Vaše rozměry kufru. Výběrem vzoru začnete znovu.</string>
+
+    <string name="boot_yes_seats_down">Vejde se se sklopenými zadními sedadly</string>
+    <string name="boot_yes_diagonal">Vejde se šikmo</string>
+    <string name="boot_diagonal_angle">šikmo · %1$s°</string>
+    <string name="boot_change_object">Změnit předmět nebo rozměry</string>
+    <string name="boot_3d_help">Otvor měřte mezi těsněními, šířku podlahy mezi podběhy, délku se vztyčenými sedadly a výšku k platu nebo střeše. Zadní sedadla pokud možno zůstanou vztyčená. Při šikmém vkládání se úhel průchodu nemění. Zkontrolujte práh, sklon střechy a schody po sklopení sedadel.</string>
+
+    <string name="boot_yes">Ano, do kufru se vejde</string>
+    <string name="boot_tight">Do kufru se vejde jen těsně</string>
+    <string name="boot_no">Ne, do kufru se nevejde</string>
+    <string name="boot_width">Šířka</string>
+    <string name="boot_height">Výška</string>
+    <string name="boot_length">Délka</string>
+    <string name="boot_example">Kombi</string>
+    <string name="boot_example_help">Dokud nezadáte vlastní rozměry, používáme jako příklad kombi.</string>
+    <string name="boot_margin_spare">Rezerva %1$s · %2$s</string>
+    <string name="boot_limit_opening_width">šířka otvoru</string>
+    <string name="boot_limit_opening_height">výška otvoru</string>
+    <string name="boot_limit_length">délka kufru</string>
+    <string name="boot_limit_width">šířka kufru</string>
+    <string name="boot_limit_height">výška kufru</string>
+
+    <string name="boot_over_opening_width">Otvor kufru je o %1$s užší</string>
+    <string name="boot_over_opening_height">Otvor kufru je o %1$s nižší</string>
+    <string name="boot_over_length">Kufr je o %1$s kratší</string>
+    <string name="boot_over_width">Kufr je o %1$s užší</string>
+    <string name="boot_over_height">Kufr je o %1$s nižší</string>
+    <string name="photo_boot">Otvor %1$s · vnitřek %2$s</string>
+
+    <string name="space_hall">Chodba</string>
+    <string name="hall_enter">Zadejte rozměry chodby</string>
+    <string name="hall_yes">Ano, projde za roh</string>
+    <string name="hall_tight">Za roh projde jen těsně</string>
+    <string name="hall_no">Ne, za roh neprojde</string>
+    <string name="hall_width">Šířka</string>
+    <string name="hall_turn">Za rohem</string>
+    <string name="hall_ceiling">Výška stropu</string>
+    <string name="hall_help">Měřte mezi stěnami v nejužším místě. Zatáčíte do dveří? Jejich šířku zadejte do pole Za rohem. Předmět nesete vodorovně bez naklánění.</string>
+    <string name="hall_margin_spare">Rezerva %1$s · %2$s</string>
+    <string name="hall_limit_width">šířka chodby</string>
+    <string name="hall_limit_turn">zatáčka</string>
+    <string name="hall_limit_ceiling">výška stropu</string>
+
+    <string name="hall_over_width">Chodba je o %1$s užší</string>
+    <string name="hall_over_turn">Na zatočení chybí %1$s místa</string>
+    <string name="hall_over_ceiling">Strop je o %1$s nižší</string>
+    <string name="photo_hall">Chodba %1$s · strop %2$s</string>
+    <string name="carry_upright_hall">nastojato, čelem vpřed</string>
+
+    <string name="news_channel">Novinky a tipy</string>
+    <string name="news_offer">Chcete upozornění na nové možnosti měření?</string>
+    <string name="news_offer_body">Nejvýše dvakrát měsíčně a nikdy ve dnech, kdy aplikaci používáte.</string>
+    <string name="news_yes">Ano</string>
+    <string name="news_no">Ne, děkuji</string>
+    <string name="news_turn_off">Vypnout</string>
+    <string name="settings_news_body">Nové možnosti měření a tipy nejvýše dvakrát měsíčně.</string>
+    <string name="reminder_title">Vybíráte novou pohovku?</string>
+    <string name="reminder_body">Před doručením si ověřte, že projde dveřmi.</string>
+    <string name="whats_new_title">Sdílejte inzerát a zjistěte výsledek</string>
+    <string name="whats_new_body">Sdílejte inzerát s nábytkem do Will It Fit a hned zjistíte, zda projde dveřmi, chodbou a po schodech a vejde se do výtahu a kufru.</string>
+
+    <string name="home_my_title">Můj domov</string>
+    <string name="home_my_spaces">Vaše prostory</string>
+    <string name="home_my_hall_sizes">Šířka %1$s, za rohem %2$s</string>
+    <string name="home_my_boot_sizes">Otvor %1$s</string>
+    <string name="home_my_moving_day">Den stěhování</string>
+    <string name="home_my_summary">Domů se dostane %1$d z %2$d</string>
+    <string name="home_my_empty">Pojmenujte věci jen jednou. V den stěhování u každé uvidíte výsledek pro dveře, chodbu, výtah, schody a kufr.</string>
+    <string name="home_my_not_measured">%1$s · běžné rozměry, nezměřeno</string>
+
+    <string name="home_my_edit">Upravit</string>
+    <string name="home_my_measure">Změřit</string>
+    <string name="home_my_remove">Odebrat %1$s</string>
+    <string name="home_my_pass_yes">%1$s · projde, rezerva %2$s</string>
+    <string name="home_my_pass_tight">%1$s · těsně projde, rezerva %2$s</string>
+    <string name="home_my_pass_no">%1$s · neprojde, přebývá %2$s</string>
+    <string name="home_my_add_title">Uložit předmět (%1$s) na den stěhování</string>
+    <string name="home_my_name">Název předmětu</string>
+    <string name="home_my_add">Ponechat</string>
+    <string name="home_my_manage">Přejmenovat nebo smazat</string>
+    <string name="home_my_rename">Přejmenovat</string>
+    <string name="home_my_delete">Smazat</string>
+    <string name="home_my_cancel">Zrušit</string>
+    <string name="home_my_name_taken">Předmět s tímto názvem už máte.</string>
+    <string name="home_my_share">Sdílet plán stěhování</string>
+
+    <string name="space_lift">Výtah</string>
+    <string name="lift_enter">Vejde se do výtahu?</string>
+    <string name="lift_yes">Ano, do výtahu se vejde</string>
+    <string name="lift_tight">Ano, ale jen tak tak</string>
+    <string name="lift_no">Ne, do výtahu se nevejde</string>
+    <string name="lift_opening">Dveřní otvor</string>
+    <string name="lift_inside">Vnitřek kabiny</string>
+    <string name="lift_depth">Hloubka</string>
+    <string name="lift_help">Změřte volný otvor a vnitřek kabiny. Počítáme s volným prostorem před výtahem a vodorovným přenášením.</string>
+    <string name="lift_example_help">Dokud nezadáte vlastní rozměry, používáme běžný výtah</string>
+    <string name="lift_limit_door_width">šířka dveří</string>
+    <string name="lift_limit_door_height">výška dveří</string>
+
+    <string name="lift_check_entry">Zkontrolujte vstup do výtahu</string>
+    <string name="lift_inside_only">Do kabiny se vejde. Ověřte, zda je dost místa k manipulaci při průchodu dveřmi.</string>
+    <string name="lift_limit_entry">prostor k manipulaci</string>
+    <string name="lift_limit_floor">podlaha kabiny</string>
+    <string name="lift_limit_height">výška kabiny</string>
+    <string name="lift_diagonally">šikmo</string>
+    <string name="photo_lift">Výtah %1$s · kabina %2$s</string>
+
+    <string name="onboarding_skip">Přeskočit</string>
+    <string name="onboarding_object">Co stěhujete?</string>
+    <string name="onboarding_spaces">Kudy to musí projít?</string>
+    <string name="onboarding_other">Něco jiného</string>
+    <string name="onboarding_next">Pokračovat</string>
+
+    <string name="boot_catalogue_search">Najděte své auto</string>
+    <string name="boot_catalogue_empty">Žádné auto ani vzor neodpovídá</string>
+    <string name="boot_catalogue_without_year">Zkusit bez roku</string>
+    <string name="boot_catalogue_clear">Vymazat</string>
+    <string name="boot_catalogue_manual">Zadat vlastní rozměry</string>
+    <string name="boot_catalogue_show_sources">Zobrazit zdroje pro %1$s</string>
+    <string name="boot_catalogue_hide_sources">Skrýt zdroje pro %1$s</string>
+    <string name="boot_catalogue_close">Zavřít</string>
+
+    <string name="boot_source_ridc">Měření provedl britský institut pro spotřebitele se zdravotním postižením (RiDC). Vnitřní výška je odhad. Ověřte ji ve svém voze.</string>
+    <string name="boot_source_bed">Rozměry korby zveřejnil Ford. Otvor je odhadnutý. Platí pod horní hranou bočnic se zavřeným čelem. Zkontrolujte upevnění nákladu a hmotnostní limity.</string>
+    <string name="boot_source_van">Rozměry zveřejnil Renault. Výška otvoru je odhad. Přeměřte si vlastní dodávku.</string>
+
+    <string name="boot_share_chooser">Sdílet výsledek pro kufr</string>
+    <string name="boot_share_custom">Váš kufr</string>
+    <string name="boot_share_custom_inline">Váš kufr</string>
+    <string name="boot_share_city_inline">Městské auto</string>
+    <string name="boot_share_compact_inline">Kompaktní hatchback</string>
+    <string name="boot_share_estate_inline">Kombi</string>
+    <string name="boot_share_suv_inline">SUV</string>
+    <string name="boot_share_van_inline">Dodávka</string>
+    <string name="boot_share_measurements">Vaše rozměry kufru</string>
+
+    <string name="boot_just">Vejde se těsně</string>
+    <string name="boot_just_seats_down">Těsně se sklopenými sedadly</string>
+    <string name="boot_just_diagonal">Těsně našikmo</string>
+    <string name="boot_just_seats_down_diagonal">Těsně našikmo se sklopenými sedadly</string>
+    <string name="boot_share_fits">%1$s · vejde se</string>
+    <string name="boot_share_misses">%1$s · nevejde se</string>
+    <string name="boot_share_diagonal">%1$s · vejde se šikmo</string>
+    <string name="boot_share_seats_down">%1$s · vejde se se sklopenými zadními sedadly</string>
+    <string name="boot_share_seats_down_diagonal">%1$s · vejde se šikmo se sklopenými zadními sedadly</string>
+    <string name="boot_share_spare">Rezerva %1$s</string>
+    <string name="boot_share_over">Přebývá %1$s</string>
+    <string name="boot_share_signature">Ověřeno pomocí Will It Fit</string>
+    <string name="boot_share_caveat">Orientační výsledek · před nakládáním vozidlo přeměřte.</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · Dlouhý dojezd AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · korba 5,5 stopy (2024)</string>
+    <string name="boot_car_van_6m3">Dodávka 6 m³ · Renault Trafic L1H1 (5,8 m³)</string>
+
+    <string name="space_stairs">Schody</string>
+    <string name="stairs_width">Šířka</string>
+    <string name="stairs_headroom">Podchodná výška</string>
+    <string name="stairs_rise">Výška stupně</string>
+    <string name="stairs_going">Hloubka stupně</string>
+    <string name="stairs_turn">Zatáčka na podestě</string>
+    <string name="stairs_help">Rovná schodišťová ramena a podesty s otočením o 90°. Neplatí pro točitá schodiště.</string>
+    <string name="stairs_enter">Zadejte rozměry schodů</string>
+
+    <string name="stairs_yes">Ano, po schodech projde</string>
+    <string name="stairs_tight">Po schodech projde jen těsně</string>
+    <string name="stairs_no">Ne, po schodech neprojde</string>
+    <string name="stairs_margin_spare">Rezerva %1$s</string>
+    <string name="stairs_over_width">Schodiště je o %1$s užší</string>
+    <string name="stairs_over_headroom">Strop nad schody je o %1$s nižší</string>
+    <string name="stairs_over_turn">Na otočení na podestě přebývá %1$s délky</string>
+    <string name="stairs_measure">Změřit schody</string>
+    <string name="photo_stairs">Schody %1$s</string>
+    <string name="stairs_limit_turn">Podesta</string>
+
+    <string name="ar_unsupported_title">Tento telefon nepodporuje rozšířenou realitu</string>
+    <string name="ar_unsupported_detail">Zadejte rozměry ručně a zjistěte, zda se věc vejde.</string>
+    <string name="ar_back_to_check">Zadat rozměry</string>
+    <string name="door_over_width">Dveře jsou o %1$s užší</string>
+    <string name="door_over_height">Dveře jsou o %1$s nižší</string>
+    <string name="lift_over_door_width">Dveře výtahu jsou o %1$s užší</string>
+    <string name="lift_over_door_height">Dveře výtahu jsou o %1$s nižší</string>
+    <string name="lift_over_floor">Na podlaze kabiny chybí %1$s</string>
+    <string name="lift_over_height">Kabina je o %1$s nižší</string>
+    <string name="lift_over_entry">Pro vstup do výtahu chybí %1$s</string>
+
+    <string name="listing_gets_in">Dostane se dovnitř</string>
+    <string name="listing_tight">Dostane se dovnitř jen těsně</string>
+    <string name="listing_typical">Dokud dveře a chodbu nezměříte v části Můj domov, používáme běžné rozměry.</string>
+    <string name="listing_see">Zobrazit ve 3D · %1$s</string>
+    <string name="listing_keep">Uložit na den stěhování</string>
+    <string name="listing_kept">Uloženo v části Můj domov</string>
+    <string name="listing_from">Ze sdíleného inzerátu</string>
+    <string name="hall_no_ceiling">Na chodbu je to příliš vysoké</string>
+    <string name="hall_no_width">Chodbou to neprojde</string>
+
+    <string name="moving_day_date">Den stěhování</string>
+    <string name="moving_day_date_value">Den stěhování · %1$s</string>
+    <string name="moving_day_choose">Vybrat datum</string>
+    <string name="moving_day_save">Uložit datum</string>
+    <string name="moving_day_remove">Odebrat den stěhování</string>
+    <string name="moving_day_reminder_off">Připomenutí vypnuto</string>
+    <string name="moving_day_channel">Připomenutí stěhování</string>
+    <string name="moving_day_tomorrow">Zítra se stěhujete</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="one">%d věc</item>
+        <item quantity="few">%d věci</item>
+        <item quantity="other">%d věcí</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d věc se vejde</item>
+        <item quantity="few">Vejdou se všechny %d věci</item>
+        <item quantity="other">Vejde se všech %d věcí</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">Dveřmi neprojde %1$d věc</item>
+        <item quantity="few">Dveřmi neprojdou %1$d věci</item>
+        <item quantity="other">Dveřmi neprojde %1$d věcí</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">Chodbou neprojde %1$d věc</item>
+        <item quantity="few">Chodbou neprojdou %1$d věci</item>
+        <item quantity="other">Chodbou neprojde %1$d věcí</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">Do výtahu se nevejde %1$d věc</item>
+        <item quantity="few">Do výtahu se nevejdou %1$d věci</item>
+        <item quantity="other">Do výtahu se nevejde %1$d věcí</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">Po schodech neprojde %1$d věc</item>
+        <item quantity="few">Po schodech neprojdou %1$d věci</item>
+        <item quantity="other">Po schodech neprojde %1$d věcí</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">Do kufru se nevejde %1$d věc</item>
+        <item quantity="few">Do kufru se nevejdou %1$d věci</item>
+        <item quantity="other">Do kufru se nevejde %1$d věcí</item>
+    </plurals>
+
+    <string name="result_example">Příklad · %1$s</string>
+    <string name="result_enter_yours">Do polí níže zadejte vlastní rozměry.</string>
+    <string name="onboarding_choose_option">Pokračujte výběrem možnosti.</string>
+    <string name="ar_offline_detail">Telefon je offline. Rozměry můžete zadat ručně.</string>
+</resources>

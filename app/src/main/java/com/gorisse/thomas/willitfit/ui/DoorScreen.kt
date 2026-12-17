@@ -616,9 +616,11 @@ internal fun DoorScreen(
             // Only a pick moves the sheet. Include the car even if the answer is unchanged.
             LaunchedEffect(pickedName, windowFocused) {
                 if (pickedName == null || !windowFocused) return@LaunchedEffect
-                sheetScroll.scrollTo(0)
-                withFrameNanos { } // Let the new scroll position reach layout before checking visibility.
-                verdictTarget.bringIntoView()
+                // Let the new answer reach layout. The scrollable animates only the
+                // distance needed to reveal it, leaving a visible verdict in place.
+                withFrameNanos { }
+                // A user drag can cancel relocation. Still let the pick reach the announcer.
+                launch { verdictTarget.bringIntoView() }.join()
                 pendingCarName = pickedName
                 pickedCar = null
             }

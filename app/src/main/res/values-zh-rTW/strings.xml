@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">返回</string>
+    <string name="home_title">放得下嗎？</string>
+    <string name="home_subtitle_preset">%1$s · 參考尺寸，請確認實際大小</string>
+    <string name="home_subtitle_typed">%1$s · 自訂尺寸</string>
+    <string name="field_width">寬度</string>
+    <string name="field_depth">深度</string>
+    <string name="field_height">高度</string>
+    <string name="action_ar">放到我的房間看看</string>
+    <string name="action_door">%1$s、%2$s、%3$s、%4$s、%5$s？</string>
+    <string name="ar_unsupported">這支手機不支援 AR，仍可檢查物品能否通過門口。</string>
+
+    <string name="preset_custom">自訂尺寸</string>
+    <string name="recent_size">最近使用的尺寸 · %1$s</string>
+    <string name="preset_sofa2">雙人沙發</string>
+    <string name="preset_sofa3">三人沙發</string>
+    <string name="preset_bed140">雙人床</string>
+    <string name="preset_bed160">加大雙人床</string>
+    <string name="preset_wardrobe">衣櫃</string>
+    <string name="preset_fridge">冰箱</string>
+    <string name="preset_washer">洗衣機</string>
+    <string name="preset_tv55">55 吋電視</string>
+    <string name="preset_tv65">65 吋電視</string>
+    <string name="preset_bike">自行車</string>
+    <string name="preset_stroller">嬰兒推車</string>
+
+    <string name="ar_real_size">實際大小 · %1$s</string>
+    <string name="ar_hint_placed">拖曳移動，雙指旋轉調整方向</string>
+    <string name="ar_photo">拍照</string>
+    <string name="ar_turn">旋轉 90°</string>
+    <string name="ar_reset">重新放置</string>
+    <string name="ar_recenter">重新置中</string>
+    <string name="ar_no_floor_title">尚未偵測到地板</string>
+    <string name="ar_no_floor_detail">將手機對準地板，緩慢左右移動。光線充足時效果較好。</string>
+    <string name="ar_raised_title">這是床還是桌子？</string>
+    <string name="ar_raised_detail">家具應放在地板上。請將手機對準地板，再重新放置家具。</string>
+    <string name="ar_keep_here">保留在這裡</string>
+    <string name="ar_keep_looking">繼續尋找</string>
+    <string name="ar_lost_title">找不到原本的位置</string>
+    <string name="ar_lost_detail">請將手機對準原本的位置，或重新放置家具。</string>
+    <string name="ar_camera_title">無法使用相機</string>
+    <string name="ar_camera_detail">其他應用程式可能正在使用相機。請關閉該應用程式後再回來。</string>
+
+    <string name="photo_signature">Will It Fit · Google Play 下載</string>
+    <string name="result_title">你的相片</string>
+    <string name="result_missing">無法讀取相片，請重新拍攝。</string>
+    <string name="result_share">分享</string>
+    <string name="result_retake">重拍</string>
+    <string name="result_save">儲存</string>
+    <string name="result_saved">已儲存</string>
+    <string name="result_saved_where">已儲存至圖庫中的「%1$s」相簿</string>
+    <string name="result_save_failed">無法儲存相片，請確認手機剩餘空間。</string>
+    <string name="share_chooser">分享相片</string>
+    <string name="photo_failed_title">這次沒拍成</string>
+    <string name="photo_failed_not_ready">畫面尚未就緒，請稍後再試。</string>
+    <string name="photo_failed_copy">無法擷取螢幕畫面，請再試一次。</string>
+    <string name="photo_failed_save">無法儲存圖片，手機空間可能不足。</string>
+    <string name="action_try_again">再試一次</string>
+    <string name="action_dismiss">關閉</string>
+
+    <string name="door_enter">輸入門口尺寸</string>
+    <string name="door_width">寬度</string>
+    <string name="door_height">高度</string>
+    <string name="door_help">測量門框內側的淨空。以直進、不傾斜的方式搬運。</string>
+    <string name="door_yes">可以通過</string>
+    <string name="door_tight">可以，但空間很小</string>
+    <string name="door_no">無法通過</string>
+    <string name="door_margin_spare">還有 %1$s 的空間</string>
+    <string name="door_share">分享結果</string>
+    <string name="photo_door">門口 · %1$s</string>
+    <string name="door_sofa_hint">計算時採用沙發的完整尺寸。如果拆下沙發腳，請輸入新的高度再確認一次。</string>
+
+    <string name="carry_upright">直立，正面朝門</string>
+    <string name="carry_upright_boot">直立，正面朝開口</string>
+    <string name="carry_upright_sideways">直立，側面朝前</string>
+    <string name="carry_on_side">側放</string>
+    <string name="carry_on_side_sideways">側放後轉向</string>
+    <string name="carry_on_back">背面朝下</string>
+    <string name="carry_on_back_sideways">背面朝下再轉向</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_units">單位</string>
+    <string name="unit_cm">公分</string>
+    <string name="unit_in">英吋</string>
+    <string name="settings_privacy_title">隱私權</string>
+    <string name="settings_privacy">可離線使用，免帳號、無廣告。本應用程式不會傳送任何資料，只在手機上儲存你的尺寸、空間、已命名的物品及所選單位。只有在你要求時才會拍照，供你分享或儲存。使用 AR 時，Google Play AR 服務會收集識別碼、效能與診斷資料，以及使用了哪些 AR 功能。詳情請參閱下方的 Google 聲明。</string>
+    <string name="settings_privacy_policy">隱私權政策</string>
+    <string name="settings_licenses">開放原始碼授權</string>
+    <string name="settings_licenses_body">採用 SceneView、Google Filament、Jetpack Compose、Material 3（Apache 2.0）及 ARCore（Google API 服務條款）開發。</string>
+    <string name="settings_about">關於</string>
+    <string name="settings_version">版本 %1$s</string>
+
+    <string name="action_measure">用 AR 測量</string>
+    <string name="door_measure">用 AR 測量門口</string>
+    <string name="boot_measure">用 AR 測量後車廂</string>
+    <string name="hall_measure">用 AR 測量走廊</string>
+    <string name="lift_measure">用 AR 測量電梯</string>
+    <string name="tape_title">AR 捲尺</string>
+
+    <string name="tape_searching">緩慢移動手機以偵測平面</string>
+    <string name="tape_aim_first">將圓點對準一端後點選「+」，或直接輕觸畫面中的該端</string>
+    <string name="tape_aim_second">再對準另一端並點選「+」，或直接輕觸該端</string>
+    <string name="tape_pick_side">這是哪一項尺寸？</string>
+    <string name="tape_add">新增測量點</string>
+    <string name="tape_undo">復原</string>
+    <string name="tape_done">完成</string>
+    <string name="tape_again">重新測量</string>
+    <string name="tape_use_as">用作%1$s</string>
+    <string name="tape_set">將%1$s設為 %2$s</string>
+    <string name="tape_accuracy">AR 測量可能有幾公分的誤差。空間不大時，請用捲尺確認。</string>
+
+    <string name="tape_side_width">寬度</string>
+    <string name="tape_side_depth">深度</string>
+    <string name="tape_side_height">高度</string>
+    <string name="tape_side_hall_width">走廊寬度</string>
+    <string name="tape_side_hall_turn_width">轉彎後寬度</string>
+    <string name="tape_side_hall_ceiling">天花板高度</string>
+
+    <string name="text_sizes_found">文字中的尺寸 · %1$s</string>
+    <string name="text_sizes_none">文字中找不到尺寸。請手動輸入，或只選取包含尺寸的那一行。</string>
+    <string name="link_opened">已開啟別人分享給你的檢查結果和尺寸。</string>
+
+    <string name="space_door">門口</string>
+    <string name="space_boot">後車廂</string>
+    <string name="boot_enter">輸入後車廂尺寸</string>
+    <string name="boot_preset_choose">選擇預設後車廂</string>
+    <string name="boot_preset_city">都會小車</string>
+    <string name="boot_preset_compact">小型掀背車</string>
+    <string name="boot_preset_estate">旅行車</string>
+    <string name="boot_preset_suv">休旅車</string>
+    <string name="boot_preset_van">廂型貨車</string>
+    <string name="boot_preset_typical">預估尺寸僅供規劃參考，請實際測量你的車輛。</string>
+    <string name="boot_preset_custom">這是你測量的後車廂尺寸。選擇預設車型即可重新開始。</string>
+
+    <string name="boot_yes_seats_down">放倒後座就放得下</string>
+    <string name="boot_yes_diagonal">斜放就放得下</string>
+    <string name="boot_diagonal_angle">斜放 · %1$s°</string>
+    <string name="boot_change_object">更換物品或修改尺寸</string>
+    <string name="boot_3d_help">請量密封條內側的開口、兩側輪拱間的底板寬度、座椅豎起時的長度，以及至隔板或車頂的可用高度。能不放倒後座就盡量保持直立。斜放時須以固定角度通過開口。請確認門檻、車頂斜度及座椅放倒後的高低差。</string>
+
+    <string name="boot_yes">後車廂放得下</string>
+    <string name="boot_tight">後車廂勉強放得下</string>
+    <string name="boot_no">後車廂放不下</string>
+    <string name="boot_width">寬度</string>
+    <string name="boot_height">高度</string>
+    <string name="boot_length">長度</string>
+    <string name="boot_example">旅行車</string>
+    <string name="boot_example_help">輸入實際尺寸前，會以旅行車為例。</string>
+    <string name="boot_margin_spare">剩餘 %1$s · %2$s</string>
+    <string name="boot_limit_opening_width">開口寬度</string>
+    <string name="boot_limit_opening_height">開口高度</string>
+    <string name="boot_limit_length">後車廂長度</string>
+    <string name="boot_limit_width">後車廂寬度</string>
+    <string name="boot_limit_height">後車廂高度</string>
+
+    <string name="boot_over_opening_width">比後車廂開口寬 %1$s</string>
+    <string name="boot_over_opening_height">比後車廂開口高 %1$s</string>
+    <string name="boot_over_length">比後車廂長 %1$s</string>
+    <string name="boot_over_width">比後車廂寬 %1$s</string>
+    <string name="boot_over_height">比後車廂高 %1$s</string>
+    <string name="photo_boot">開口 %1$s · 內部 %2$s</string>
+
+    <string name="space_hall">走廊</string>
+    <string name="hall_enter">輸入走廊尺寸</string>
+    <string name="hall_yes">可以轉過去</string>
+    <string name="hall_tight">可以，但轉彎空間很小</string>
+    <string name="hall_no">無法轉過去</string>
+    <string name="hall_width">寬度</string>
+    <string name="hall_turn">轉彎後</string>
+    <string name="hall_ceiling">天花板高度</string>
+    <string name="hall_help">測量最窄處兩面牆之間的距離。要轉彎進門嗎？請在「轉彎後」輸入門寬。搬運時保持水平，不傾斜。</string>
+    <string name="hall_margin_spare">剩餘 %1$s · %2$s</string>
+    <string name="hall_limit_width">走廊寬度</string>
+    <string name="hall_limit_turn">轉彎處</string>
+    <string name="hall_limit_ceiling">天花板高度</string>
+
+    <string name="hall_over_width">比走廊寬 %1$s</string>
+    <string name="hall_over_turn">轉彎時長度超出 %1$s</string>
+    <string name="hall_over_ceiling">超出天花板高度 %1$s</string>
+    <string name="photo_hall">走廊 %1$s · 天花板 %2$s</string>
+    <string name="carry_upright_hall">直立，正面朝前</string>
+
+    <string name="news_channel">新消息與小技巧</string>
+    <string name="news_offer">推出新的檢查功能時要通知你嗎？</string>
+    <string name="news_offer_body">每月最多兩次，使用應用程式當天不會通知。</string>
+    <string name="news_yes">好</string>
+    <string name="news_no">不用了，謝謝</string>
+    <string name="news_turn_off">關閉通知</string>
+    <string name="settings_news_body">每月最多兩次，提供新檢查功能和小技巧。</string>
+    <string name="reminder_title">看上新沙發了嗎？</string>
+    <string name="reminder_body">送貨前先確認沙發能不能搬進門。</string>
+    <string name="whats_new_title">分享商品資訊，立即查看結果</string>
+    <string name="whats_new_body">將家具商品資訊分享至 Will It Fit，立即查看能否通過門口、走廊、樓梯和電梯，以及後車廂是否放得下。</string>
+
+    <string name="home_my_title">我家</string>
+    <string name="home_my_spaces">你的空間</string>
+    <string name="home_my_hall_sizes">寬 %1$s，轉彎後寬 %2$s</string>
+    <string name="home_my_boot_sizes">開口 %1$s</string>
+    <string name="home_my_moving_day">搬家日</string>
+    <string name="home_my_summary">可搬進家中 %1$d 件，共 %2$d 件</string>
+    <string name="home_my_empty">只要為物品取一次名稱，搬家時就能逐一查看門口、走廊、電梯、樓梯和後車廂的檢查結果。</string>
+    <string name="home_my_not_measured">%1$s · 參考尺寸，尚未測量</string>
+
+    <string name="home_my_edit">編輯</string>
+    <string name="home_my_measure">測量</string>
+    <string name="home_my_remove">移除「%1$s」</string>
+    <string name="home_my_pass_yes">%1$s 可以通過，還剩 %2$s</string>
+    <string name="home_my_pass_tight">%1$s 勉強通過，只剩 %2$s</string>
+    <string name="home_my_pass_no">%1$s 無法通過，超出 %2$s</string>
+    <string name="home_my_add_title">將這件物品（%1$s）加入搬家清單</string>
+    <string name="home_my_name">物品名稱</string>
+    <string name="home_my_add">保留</string>
+    <string name="home_my_manage">重新命名或刪除</string>
+    <string name="home_my_rename">重新命名</string>
+    <string name="home_my_delete">刪除</string>
+    <string name="home_my_cancel">取消</string>
+    <string name="home_my_name_taken">已有同名物品。</string>
+    <string name="home_my_share">分享搬家清單</string>
+
+    <string name="space_lift">電梯</string>
+    <string name="lift_enter">電梯放得下嗎？</string>
+    <string name="lift_yes">電梯放得下</string>
+    <string name="lift_tight">可以，但很擠</string>
+    <string name="lift_no">電梯放不下</string>
+    <string name="lift_opening">電梯門開口</string>
+    <string name="lift_inside">電梯內部</string>
+    <string name="lift_depth">深度</string>
+    <string name="lift_help">測量門口淨空和電梯內部尺寸。計算時假設梯廳寬敞，且物品保持水平。</string>
+    <string name="lift_example_help">輸入實際尺寸前，會採用一般電梯的尺寸</string>
+    <string name="lift_limit_door_width">門寬</string>
+    <string name="lift_limit_door_height">門高</string>
+
+    <string name="lift_check_entry">確認電梯入口</string>
+    <string name="lift_inside_only">電梯內放得下。請確認進門時有足夠的轉向空間。</string>
+    <string name="lift_limit_entry">轉向空間</string>
+    <string name="lift_limit_floor">電梯地板</string>
+    <string name="lift_limit_height">電梯內部高度</string>
+    <string name="lift_diagonally">斜放</string>
+    <string name="photo_lift">電梯 %1$s · 內部 %2$s</string>
+
+    <string name="onboarding_skip">略過</string>
+    <string name="onboarding_object">你要搬什麼？</string>
+    <string name="onboarding_spaces">需要經過哪些地方？</string>
+    <string name="onboarding_other">其他物品</string>
+    <string name="onboarding_next">繼續</string>
+
+    <string name="boot_catalogue_search">尋找你的車</string>
+    <string name="boot_catalogue_empty">找不到符合的車輛或預設車型</string>
+    <string name="boot_catalogue_without_year">不含年份再試一次</string>
+    <string name="boot_catalogue_clear">清除</string>
+    <string name="boot_catalogue_manual">輸入自己的測量值</string>
+    <string name="boot_catalogue_show_sources">顯示「%1$s」的資料來源</string>
+    <string name="boot_catalogue_hide_sources">隱藏「%1$s」的資料來源</string>
+    <string name="boot_catalogue_close">關閉</string>
+
+    <string name="boot_source_ridc">由英國身障消費者研究所（RiDC）測量，內部高度為估計值。請實際確認你的車輛。</string>
+    <string name="boot_source_bed">採用福特公布的貨斗尺寸，開口為估計值。以斗緣以下、尾門關閉為準。請確認貨物固定方式和載重限制。</string>
+    <string name="boot_source_van">採用雷諾公布的尺寸，開口高度為估計值。請實際確認你的廂型車。</string>
+
+    <string name="boot_share_chooser">分享後車廂檢查結果</string>
+    <string name="boot_share_custom">你的後車廂</string>
+    <string name="boot_share_custom_inline">你的後車廂</string>
+    <string name="boot_share_city_inline">都會小車</string>
+    <string name="boot_share_compact_inline">小型掀背車</string>
+    <string name="boot_share_estate_inline">旅行車</string>
+    <string name="boot_share_suv_inline">休旅車</string>
+    <string name="boot_share_van_inline">廂型貨車</string>
+    <string name="boot_share_measurements">你的後車廂測量值</string>
+
+    <string name="boot_just">勉強放得下</string>
+    <string name="boot_just_seats_down">放倒座椅後勉強放得下</string>
+    <string name="boot_just_diagonal">斜放勉強放得下</string>
+    <string name="boot_just_seats_down_diagonal">放倒座椅後斜放才勉強放得下</string>
+    <string name="boot_share_fits">%1$s 放得下</string>
+    <string name="boot_share_misses">%1$s 放不下</string>
+    <string name="boot_share_diagonal">%1$s 斜放就放得下</string>
+    <string name="boot_share_seats_down">%1$s 放倒後座就放得下</string>
+    <string name="boot_share_seats_down_diagonal">%1$s 放倒後座後斜放就放得下</string>
+    <string name="boot_share_spare">還有 %1$s 的空間</string>
+    <string name="boot_share_over">超出 %1$s</string>
+    <string name="boot_share_signature">已用 Will It Fit 確認</string>
+    <string name="boot_share_caveat">結果僅供規劃參考，裝載前請實際測量車輛。</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · 長續航全輪驅動版 (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · 5.5 英尺貨斗 (2024)</string>
+    <string name="boot_car_van_6m3">6 m³ 廂型貨車 · Renault Trafic L1H1 (5.8 m³)</string>
+
+    <string name="space_stairs">樓梯</string>
+    <string name="stairs_width">寬度</string>
+    <string name="stairs_headroom">淨高</string>
+    <string name="stairs_rise">階高</string>
+    <string name="stairs_going">踏面深度</string>
+    <string name="stairs_turn">在平台轉彎</string>
+    <string name="stairs_help">適用於直梯及轉彎 90° 的平台，不適用於螺旋梯。</string>
+    <string name="stairs_enter">輸入樓梯尺寸</string>
+
+    <string name="stairs_yes">可以搬上樓</string>
+    <string name="stairs_tight">可以，但樓梯空間很小</string>
+    <string name="stairs_no">無法搬上樓</string>
+    <string name="stairs_margin_spare">還有 %1$s 的空間</string>
+    <string name="stairs_over_width">比樓梯寬 %1$s</string>
+    <string name="stairs_over_headroom">超出樓梯淨高 %1$s</string>
+    <string name="stairs_over_turn">在平台轉彎時長度超出 %1$s</string>
+    <string name="stairs_measure">測量樓梯</string>
+    <string name="photo_stairs">樓梯 %1$s</string>
+    <string name="stairs_limit_turn">樓梯平台</string>
+
+    <string name="ar_unsupported_title">這支手機不支援 AR</string>
+    <string name="ar_unsupported_detail">你可以自行輸入尺寸，確認是否放得下。</string>
+    <string name="ar_back_to_check">輸入尺寸</string>
+    <string name="door_over_width">比門口寬 %1$s</string>
+    <string name="door_over_height">比門口高 %1$s</string>
+    <string name="lift_over_door_width">比電梯門寬 %1$s</string>
+    <string name="lift_over_door_height">比電梯門高 %1$s</string>
+    <string name="lift_over_floor">超出電梯地板範圍 %1$s</string>
+    <string name="lift_over_height">比電梯內部高 %1$s</string>
+    <string name="lift_over_entry">進入電梯還差 %1$s 的空間</string>
+
+    <string name="listing_gets_in">搬得進去</string>
+    <string name="listing_tight">勉強搬得進去</string>
+    <string name="listing_typical">在「我家」測量前，門口和走廊會使用參考尺寸。</string>
+    <string name="listing_see">查看 3D 模型 · %1$s</string>
+    <string name="listing_keep">加入搬家清單</string>
+    <string name="listing_kept">已儲存至「我家」</string>
+    <string name="listing_from">來自你分享的商品資訊</string>
+    <string name="hall_no_ceiling">太高了，無法通過走廊</string>
+    <string name="hall_no_width">無法通過走廊</string>
+
+    <string name="moving_day_date">搬家日</string>
+    <string name="moving_day_date_value">搬家日 · %1$s</string>
+    <string name="moving_day_choose">選擇日期</string>
+    <string name="moving_day_save">儲存日期</string>
+    <string name="moving_day_remove">移除搬家日</string>
+    <string name="moving_day_reminder_off">已關閉提醒</string>
+    <string name="moving_day_channel">搬家日提醒</string>
+    <string name="moving_day_tomorrow">明天搬家</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="other">%d 件物品</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="other">全部 %d 件物品都放得下</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="other">%1$d 件無法通過門口</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="other">%1$d 件無法通過走廊</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="other">%1$d 件放不進電梯</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="other">%1$d 件無法搬上樓</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="other">%1$d 件放不進後車廂</item>
+    </plurals>
+
+    <string name="result_example">範例 · %1$s</string>
+    <string name="result_enter_yours">請在下方欄位輸入實際測量值。</string>
+    <string name="onboarding_choose_option">請選擇一個選項再繼續。</string>
+    <string name="ar_offline_detail">手機目前離線，你仍可自行輸入尺寸。</string>
+</resources>

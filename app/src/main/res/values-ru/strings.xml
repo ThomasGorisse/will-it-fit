@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Назад</string>
+    <string name="home_title">Поместится?</string>
+    <string name="home_subtitle_preset">%1$s · типовые размеры, сверьте со своими</string>
+    <string name="home_subtitle_typed">%1$s · ваши размеры</string>
+    <string name="field_width">Ширина</string>
+    <string name="field_depth">Глубина</string>
+    <string name="field_height">Высота</string>
+    <string name="action_ar">Посмотреть в моей комнате</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
+    <string name="ar_unsupported">На этом телефоне недоступна дополненная реальность. Проверить, пройдёт ли предмет в дверь, всё равно можно.</string>
+
+    <string name="preset_custom">Свои размеры</string>
+    <string name="recent_size">Последние размеры · %1$s</string>
+    <string name="preset_sofa2">Двухместный диван</string>
+    <string name="preset_sofa3">Трёхместный диван</string>
+    <string name="preset_bed140">Двуспальная кровать</string>
+    <string name="preset_bed160">Широкая двуспальная кровать</string>
+    <string name="preset_wardrobe">Шкаф</string>
+    <string name="preset_fridge">Холодильник</string>
+    <string name="preset_washer">Стиральная машина</string>
+    <string name="preset_tv55">Телевизор 55″</string>
+    <string name="preset_tv65">Телевизор 65″</string>
+    <string name="preset_bike">Велосипед</string>
+    <string name="preset_stroller">Детская коляска</string>
+
+    <string name="ar_real_size">В натуральную величину · %1$s</string>
+    <string name="ar_hint_placed">Перетащите для перемещения, поверните двумя пальцами для вращения</string>
+    <string name="ar_photo">Сделать фото</string>
+    <string name="ar_turn">Повернуть на 90°</string>
+    <string name="ar_reset">Разместить заново</string>
+    <string name="ar_recenter">Вернуть в центр</string>
+    <string name="ar_no_floor_title">Пол пока не найден</string>
+    <string name="ar_no_floor_detail">Направьте телефон на пол и медленно перемещайте из стороны в сторону. Хорошее освещение поможет.</string>
+    <string name="ar_raised_title">Это кровать или стол?</string>
+    <string name="ar_raised_detail">Мебель ставят на пол. Направьте телефон на пол и разместите предмет заново.</string>
+    <string name="ar_keep_here">Оставить здесь</string>
+    <string name="ar_keep_looking">Продолжить поиск</string>
+    <string name="ar_lost_title">Положение потеряно</string>
+    <string name="ar_lost_detail">Направьте телефон туда, где стоял предмет, или разместите его заново.</string>
+    <string name="ar_camera_title">Камера недоступна</string>
+    <string name="ar_camera_detail">Возможно, её использует другое приложение. Закройте его и вернитесь.</string>
+
+    <string name="photo_signature">Will It Fit · в Google Play</string>
+    <string name="result_title">Ваше фото</string>
+    <string name="result_missing">Не удалось прочитать фото. Сделайте его заново.</string>
+    <string name="result_share">Поделиться</string>
+    <string name="result_retake">Переснять</string>
+    <string name="result_save">Сохранить</string>
+    <string name="result_saved">Сохранено</string>
+    <string name="result_saved_where">Сохранено в галерее в альбоме «%1$s»</string>
+    <string name="result_save_failed">Не удалось сохранить фото. Проверьте свободное место на телефоне.</string>
+    <string name="share_chooser">Поделиться фото</string>
+    <string name="photo_failed_title">На этот раз без фото</string>
+    <string name="photo_failed_not_ready">Изображение ещё не готово. Подождите немного и повторите попытку.</string>
+    <string name="photo_failed_copy">Не удалось получить изображение с экрана. Повторите попытку.</string>
+    <string name="photo_failed_save">Не удалось сохранить изображение. Возможно, на телефоне мало места.</string>
+    <string name="action_try_again">Повторить</string>
+    <string name="action_dismiss">Закрыть</string>
+
+    <string name="door_enter">Введите размеры двери</string>
+    <string name="door_width">Ширина</string>
+    <string name="door_height">Высота</string>
+    <string name="door_help">Измерьте проём внутри дверной коробки. Предмет проносят прямо, без наклона.</string>
+    <string name="door_yes">Да, пройдёт</string>
+    <string name="door_tight">Да, но впритык</string>
+    <string name="door_no">Нет, не пройдёт</string>
+    <string name="door_margin_spare">Запас %1$s</string>
+    <string name="door_share">Поделиться результатом</string>
+    <string name="photo_door">Дверь · %1$s</string>
+    <string name="door_sofa_hint">В расчёте учтены полные размеры дивана. Если снимете ножки, введите новую высоту и проверьте ещё раз.</string>
+
+    <string name="carry_upright">вертикально, передней стороной к двери</string>
+    <string name="carry_upright_boot">вертикально, передней стороной к проёму</string>
+    <string name="carry_upright_sideways">вертикально, боком вперёд</string>
+    <string name="carry_on_side">на боку</string>
+    <string name="carry_on_side_sideways">на боку с поворотом</string>
+    <string name="carry_on_back">на спинке</string>
+    <string name="carry_on_back_sideways">на спинке с поворотом</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_units">Единицы измерения</string>
+    <string name="unit_cm">Сантиметры</string>
+    <string name="unit_in">Дюймы</string>
+    <string name="settings_privacy_title">Конфиденциальность</string>
+    <string name="settings_privacy">Работает без интернета, учётной записи и рекламы. Само приложение ничего не отправляет. На телефоне сохраняются только ваши размеры, помещения, предметы с названиями и единица измерения. Фото для отправки или сохранения делается только по вашему запросу. В режиме AR сервисы Google Play для AR собирают идентификатор, данные о производительности и диагностике, а также сведения об используемых функциях AR. См. уведомление Google ниже.</string>
+    <string name="settings_privacy_policy">Политика конфиденциальности</string>
+    <string name="settings_licenses">Лицензии открытого ПО</string>
+    <string name="settings_licenses_body">Используются SceneView, Google Filament, Jetpack Compose и Material 3 (Apache 2.0), а также ARCore (условия использования Google API).</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_version">Версия %1$s</string>
+
+    <string name="action_measure">Измерить в AR</string>
+    <string name="door_measure">Измерить дверь в AR</string>
+    <string name="boot_measure">Измерить багажник в AR</string>
+    <string name="hall_measure">Измерить коридор в AR</string>
+    <string name="lift_measure">Измерить лифт в AR</string>
+    <string name="tape_title">AR-рулетка</string>
+
+    <string name="tape_searching">Медленно перемещайте телефон для поиска поверхностей</string>
+    <string name="tape_aim_first">Наведите точку на один конец и нажмите + или коснитесь этого конца на экране</string>
+    <string name="tape_aim_second">Теперь наведите точку на другой конец и нажмите + или коснитесь его</string>
+    <string name="tape_pick_side">Что вы измерили?</string>
+    <string name="tape_add">Добавить точку</string>
+    <string name="tape_undo">Отменить действие</string>
+    <string name="tape_done">Готово</string>
+    <string name="tape_again">Измерить заново</string>
+    <string name="tape_use_as">Использовать как размер «%1$s»</string>
+    <string name="tape_set">Задать размер «%1$s» · %2$s</string>
+    <string name="tape_accuracy">Погрешность AR может составлять несколько сантиметров. Если места мало, проверьте рулеткой.</string>
+
+    <string name="tape_side_width">ширина</string>
+    <string name="tape_side_depth">глубина</string>
+    <string name="tape_side_height">высота</string>
+    <string name="tape_side_hall_width">ширина коридора</string>
+    <string name="tape_side_hall_turn_width">ширина после поворота</string>
+    <string name="tape_side_hall_ceiling">высота потолка</string>
+
+    <string name="text_sizes_found">Размеры из текста · %1$s</string>
+    <string name="text_sizes_none">В тексте не нашлось размеров. Введите их вручную или выделите только строку с размерами.</string>
+    <string name="link_opened">Полученный расчёт открыт вместе с размерами.</string>
+
+    <string name="space_door">Дверь</string>
+    <string name="space_boot">Багажник</string>
+    <string name="boot_enter">Введите размеры багажника</string>
+    <string name="boot_preset_choose">Выберите тип багажника</string>
+    <string name="boot_preset_city">Городской автомобиль</string>
+    <string name="boot_preset_compact">Компактный хэтчбек</string>
+    <string name="boot_preset_estate">Универсал</string>
+    <string name="boot_preset_suv">Внедорожник</string>
+    <string name="boot_preset_van">Грузовой фургон</string>
+    <string name="boot_preset_typical">Примерные размеры для планирования. Для точности измерьте свой автомобиль.</string>
+    <string name="boot_preset_custom">Ваши размеры багажника. Чтобы начать заново, выберите тип кузова.</string>
+
+    <string name="boot_yes_seats_down">Поместится со сложенными задними сиденьями</string>
+    <string name="boot_yes_diagonal">Поместится по диагонали</string>
+    <string name="boot_diagonal_angle">по диагонали · %1$s°</string>
+    <string name="boot_change_object">Изменить предмет или размеры</string>
+    <string name="boot_3d_help">Измерьте проём между уплотнителями, ширину пола между колёсными арками, длину с поднятыми сиденьями и высоту до полки или крыши. По возможности задние сиденья остаются поднятыми. При загрузке по диагонали угол в проёме не меняется. Проверьте порог, наклон крыши и перепады высоты при сложенных сиденьях.</string>
+
+    <string name="boot_yes">Да, в багажник поместится</string>
+    <string name="boot_tight">В багажник поместится впритык</string>
+    <string name="boot_no">Нет, в багажник не поместится</string>
+    <string name="boot_width">Ширина</string>
+    <string name="boot_height">Высота</string>
+    <string name="boot_length">Длина</string>
+    <string name="boot_example">Универсал</string>
+    <string name="boot_example_help">Пока вы не введёте свои размеры, для примера используется универсал.</string>
+    <string name="boot_margin_spare">Запас %1$s · %2$s</string>
+    <string name="boot_limit_opening_width">ширина проёма</string>
+    <string name="boot_limit_opening_height">высота проёма</string>
+    <string name="boot_limit_length">длина багажника</string>
+    <string name="boot_limit_width">ширина багажника</string>
+    <string name="boot_limit_height">высота багажника</string>
+
+    <string name="boot_over_opening_width">Шире проёма багажника на %1$s</string>
+    <string name="boot_over_opening_height">Выше проёма багажника на %1$s</string>
+    <string name="boot_over_length">Длиннее багажника на %1$s</string>
+    <string name="boot_over_width">Шире багажника на %1$s</string>
+    <string name="boot_over_height">Выше багажника на %1$s</string>
+    <string name="photo_boot">Проём %1$s · внутри %2$s</string>
+
+    <string name="space_hall">Коридор</string>
+    <string name="hall_enter">Введите размеры коридора</string>
+    <string name="hall_yes">Да, пройдёт поворот</string>
+    <string name="hall_tight">На повороте пройдёт впритык</string>
+    <string name="hall_no">Нет, не пройдёт поворот</string>
+    <string name="hall_width">Ширина</string>
+    <string name="hall_turn">За поворотом</string>
+    <string name="hall_ceiling">Высота потолка</string>
+    <string name="hall_help">Измерьте расстояние между стенами в самом узком месте. Поворачиваете в дверь? Укажите её ширину в поле «За поворотом». Предмет несут горизонтально, без наклона.</string>
+    <string name="hall_margin_spare">Запас %1$s · %2$s</string>
+    <string name="hall_limit_width">ширина коридора</string>
+    <string name="hall_limit_turn">поворот</string>
+    <string name="hall_limit_ceiling">высота потолка</string>
+
+    <string name="hall_over_width">Шире коридора на %1$s</string>
+    <string name="hall_over_turn">Для поворота не хватает %1$s</string>
+    <string name="hall_over_ceiling">Выше потолка на %1$s</string>
+    <string name="photo_hall">Коридор %1$s · потолок %2$s</string>
+    <string name="carry_upright_hall">вертикально, передней стороной вперёд</string>
+
+    <string name="news_channel">Новости и советы</string>
+    <string name="news_offer">Сообщать о новых видах проверок?</string>
+    <string name="news_offer_body">Не чаще двух раз в месяц и только в дни, когда вы не пользуетесь приложением.</string>
+    <string name="news_yes">Да</string>
+    <string name="news_no">Нет, спасибо</string>
+    <string name="news_turn_off">Отключить</string>
+    <string name="settings_news_body">Новые проверки и советы не чаще двух раз в месяц.</string>
+    <string name="reminder_title">Присмотрели новый диван?</string>
+    <string name="reminder_body">До доставки проверьте, пройдёт ли он в дверь.</string>
+    <string name="whats_new_title">Поделитесь объявлением и узнайте ответ</string>
+    <string name="whats_new_body">Отправьте объявление о мебели в Will It Fit и сразу узнайте, пройдёт ли она в дверь, по коридору и лестнице, поместится ли в лифт и багажник.</string>
+
+    <string name="home_my_title">Мой дом</string>
+    <string name="home_my_spaces">Ваши пространства</string>
+    <string name="home_my_hall_sizes">Ширина %1$s, за поворотом %2$s</string>
+    <string name="home_my_boot_sizes">Проём %1$s</string>
+    <string name="home_my_moving_day">День переезда</string>
+    <string name="home_my_summary">В дом пройдёт %1$d из %2$d</string>
+    <string name="home_my_empty">Один раз дайте вещам названия. В день переезда для каждой будут результаты проверки двери, коридора, лифта, лестницы и багажника.</string>
+    <string name="home_my_not_measured">%1$s · типовые размеры, без замера</string>
+
+    <string name="home_my_edit">Изменить</string>
+    <string name="home_my_measure">Измерить</string>
+    <string name="home_my_remove">Убрать «%1$s»</string>
+    <string name="home_my_pass_yes">%1$s — пройдёт, запас %2$s</string>
+    <string name="home_my_pass_tight">%1$s — впритык, запас %2$s</string>
+    <string name="home_my_pass_no">%1$s — не пройдёт, не хватает %2$s</string>
+    <string name="home_my_add_title">Сохранить предмет «%1$s» для переезда</string>
+    <string name="home_my_name">Название предмета</string>
+    <string name="home_my_add">Оставить</string>
+    <string name="home_my_manage">Переименовать или удалить</string>
+    <string name="home_my_rename">Переименовать</string>
+    <string name="home_my_delete">Удалить</string>
+    <string name="home_my_cancel">Отмена</string>
+    <string name="home_my_name_taken">Предмет с таким названием уже есть.</string>
+    <string name="home_my_share">Поделиться планом переезда</string>
+
+    <string name="space_lift">Лифт</string>
+    <string name="lift_enter">Поместится в лифт?</string>
+    <string name="lift_yes">Да, в лифт поместится</string>
+    <string name="lift_tight">Да, но места почти не останется</string>
+    <string name="lift_no">Нет, в лифт не поместится</string>
+    <string name="lift_opening">Дверной проём</string>
+    <string name="lift_inside">Внутри кабины</string>
+    <string name="lift_depth">Глубина</string>
+    <string name="lift_help">Измерьте свободный проём и кабину изнутри. Предполагается, что перед лифтом просторно, а предмет несут горизонтально.</string>
+    <string name="lift_example_help">Пока вы не введёте свои размеры, используется типовой лифт</string>
+    <string name="lift_limit_door_width">ширина двери</string>
+    <string name="lift_limit_door_height">высота двери</string>
+
+    <string name="lift_check_entry">Проверьте вход в лифт</string>
+    <string name="lift_inside_only">В кабине места хватит. Проверьте, есть ли место для манёвра при входе.</string>
+    <string name="lift_limit_entry">место для манёвра</string>
+    <string name="lift_limit_floor">пол кабины</string>
+    <string name="lift_limit_height">высота кабины</string>
+    <string name="lift_diagonally">по диагонали</string>
+    <string name="photo_lift">Лифт %1$s · кабина %2$s</string>
+
+    <string name="onboarding_skip">Пропустить</string>
+    <string name="onboarding_object">Что переносите?</string>
+    <string name="onboarding_spaces">Где нужно пронести предмет?</string>
+    <string name="onboarding_other">Другое</string>
+    <string name="onboarding_next">Продолжить</string>
+
+    <string name="boot_catalogue_search">Найдите свой автомобиль</string>
+    <string name="boot_catalogue_empty">Нет подходящих автомобилей или вариантов</string>
+    <string name="boot_catalogue_without_year">Попробовать без года</string>
+    <string name="boot_catalogue_clear">Очистить</string>
+    <string name="boot_catalogue_manual">Ввести свои размеры</string>
+    <string name="boot_catalogue_show_sources">Показать источники для %1$s</string>
+    <string name="boot_catalogue_hide_sources">Скрыть источники для %1$s</string>
+    <string name="boot_catalogue_close">Закрыть</string>
+
+    <string name="boot_source_ridc">Замеры британского института исследований для потребителей с инвалидностью (RiDC). Высота внутри указана примерно. Проверьте свой автомобиль.</string>
+    <string name="boot_source_bed">Размеры платформы по данным Ford. Проём указан примерно. До верхней кромки бортов при закрытом заднем борте. Проверьте крепление груза и ограничения по массе.</string>
+    <string name="boot_source_van">Размеры по данным Renault. Высота проёма указана примерно. Проверьте свой фургон.</string>
+
+    <string name="boot_share_chooser">Поделиться результатом для багажника</string>
+    <string name="boot_share_custom">Ваш багажник</string>
+    <string name="boot_share_custom_inline">Ваш багажник</string>
+    <string name="boot_share_city_inline">Городской автомобиль</string>
+    <string name="boot_share_compact_inline">Компактный хэтчбек</string>
+    <string name="boot_share_estate_inline">Универсал</string>
+    <string name="boot_share_suv_inline">Внедорожник</string>
+    <string name="boot_share_van_inline">Грузовой фургон</string>
+    <string name="boot_share_measurements">Ваши размеры багажника</string>
+
+    <string name="boot_just">Поместится впритык</string>
+    <string name="boot_just_seats_down">Впритык со сложенными сиденьями</string>
+    <string name="boot_just_diagonal">Впритык по диагонали</string>
+    <string name="boot_just_seats_down_diagonal">Впритык по диагонали со сложенными сиденьями</string>
+    <string name="boot_share_fits">%1$s — поместится</string>
+    <string name="boot_share_misses">%1$s — не поместится</string>
+    <string name="boot_share_diagonal">%1$s — поместится по диагонали</string>
+    <string name="boot_share_seats_down">%1$s — поместится со сложенными задними сиденьями</string>
+    <string name="boot_share_seats_down_diagonal">%1$s — поместится по диагонали со сложенными задними сиденьями</string>
+    <string name="boot_share_spare">Запас %1$s</string>
+    <string name="boot_share_over">Больше на %1$s</string>
+    <string name="boot_share_signature">Проверено в Will It Fit</string>
+    <string name="boot_share_caveat">Предварительный расчёт · измерьте автомобиль перед погрузкой.</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · Увеличенный запас хода AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · платформа 5,5 фута (2024)</string>
+    <string name="boot_car_van_6m3">Фургон 6 м³ · Renault Trafic L1H1 (5,8 m³)</string>
+
+    <string name="space_stairs">Лестница</string>
+    <string name="stairs_width">Ширина</string>
+    <string name="stairs_headroom">Просвет по высоте</string>
+    <string name="stairs_rise">Высота ступени</string>
+    <string name="stairs_going">Глубина ступени</string>
+    <string name="stairs_turn">Поворот на площадке</string>
+    <string name="stairs_help">Прямые марши и площадки с поворотом на 90°. Для винтовых лестниц расчёт не подходит.</string>
+    <string name="stairs_enter">Введите размеры лестницы</string>
+
+    <string name="stairs_yes">Да, по лестнице пройдёт</string>
+    <string name="stairs_tight">По лестнице пройдёт впритык</string>
+    <string name="stairs_no">Нет, по лестнице не пройдёт</string>
+    <string name="stairs_margin_spare">Запас %1$s</string>
+    <string name="stairs_over_width">Шире лестницы на %1$s</string>
+    <string name="stairs_over_headroom">Выше потолка над лестницей на %1$s</string>
+    <string name="stairs_over_turn">Для поворота на площадке не хватает %1$s</string>
+    <string name="stairs_measure">Измерить лестницу</string>
+    <string name="photo_stairs">Лестница %1$s</string>
+    <string name="stairs_limit_turn">Площадка</string>
+
+    <string name="ar_unsupported_title">Дополненная реальность недоступна на этом телефоне</string>
+    <string name="ar_unsupported_detail">Введите размеры вручную, чтобы проверить, поместится ли предмет.</string>
+    <string name="ar_back_to_check">Ввести размеры</string>
+    <string name="door_over_width">Шире двери на %1$s</string>
+    <string name="door_over_height">Выше двери на %1$s</string>
+    <string name="lift_over_door_width">Шире двери лифта на %1$s</string>
+    <string name="lift_over_door_height">Выше двери лифта на %1$s</string>
+    <string name="lift_over_floor">На полу кабины не хватает %1$s</string>
+    <string name="lift_over_height">Выше кабины на %1$s</string>
+    <string name="lift_over_entry">Для входа в лифт не хватает %1$s</string>
+
+    <string name="listing_gets_in">В дом пройдёт</string>
+    <string name="listing_tight">Пройдёт, но впритык</string>
+    <string name="listing_typical">Используются типовые размеры двери и коридора, пока вы не измерите их в разделе «Мой дом».</string>
+    <string name="listing_see">Посмотреть в 3D · %1$s</string>
+    <string name="listing_keep">Сохранить для переезда</string>
+    <string name="listing_kept">Сохранено в разделе «Мой дом»</string>
+    <string name="listing_from">Из отправленного вами объявления</string>
+    <string name="hall_no_ceiling">Предмет слишком высокий для коридора</string>
+    <string name="hall_no_width">По коридору не пройдёт</string>
+
+    <string name="moving_day_date">День переезда</string>
+    <string name="moving_day_date_value">День переезда · %1$s</string>
+    <string name="moving_day_choose">Выбрать дату</string>
+    <string name="moving_day_save">Сохранить дату</string>
+    <string name="moving_day_remove">Убрать дату переезда</string>
+    <string name="moving_day_reminder_off">Напоминание отключено</string>
+    <string name="moving_day_channel">Напоминание о переезде</string>
+    <string name="moving_day_tomorrow">Завтра переезд</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="one">%d предмет</item>
+        <item quantity="few">%d предмета</item>
+        <item quantity="many">%d предметов</item>
+        <item quantity="other">%d предмета</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d предмет поместится</item>
+        <item quantity="few">Все %d предмета поместятся</item>
+        <item quantity="many">Все %d предметов поместятся</item>
+        <item quantity="other">Поместится %d предмета</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">В дверь не пройдёт %1$d предмет</item>
+        <item quantity="few">В дверь не пройдут %1$d предмета</item>
+        <item quantity="many">В дверь не пройдут %1$d предметов</item>
+        <item quantity="other">В дверь не пройдёт %1$d предмета</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">По коридору не пройдёт %1$d предмет</item>
+        <item quantity="few">По коридору не пройдут %1$d предмета</item>
+        <item quantity="many">По коридору не пройдут %1$d предметов</item>
+        <item quantity="other">По коридору не пройдёт %1$d предмета</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">В лифт не поместится %1$d предмет</item>
+        <item quantity="few">В лифт не поместятся %1$d предмета</item>
+        <item quantity="many">В лифт не поместятся %1$d предметов</item>
+        <item quantity="other">В лифт не поместится %1$d предмета</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">По лестнице не пройдёт %1$d предмет</item>
+        <item quantity="few">По лестнице не пройдут %1$d предмета</item>
+        <item quantity="many">По лестнице не пройдут %1$d предметов</item>
+        <item quantity="other">По лестнице не пройдёт %1$d предмета</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">В багажник не поместится %1$d предмет</item>
+        <item quantity="few">В багажник не поместятся %1$d предмета</item>
+        <item quantity="many">В багажник не поместятся %1$d предметов</item>
+        <item quantity="other">В багажник не поместится %1$d предмета</item>
+    </plurals>
+
+    <string name="result_example">Пример · %1$s</string>
+    <string name="result_enter_yours">Введите свои размеры в поля ниже.</string>
+    <string name="onboarding_choose_option">Выберите вариант, чтобы продолжить.</string>
+    <string name="ar_offline_detail">Телефон не подключён к интернету. Вы по-прежнему можете ввести размеры вручную.</string>
+</resources>
