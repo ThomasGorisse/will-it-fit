@@ -344,5 +344,8 @@ class SizeTextTest {
         assertSides(120f, 60f, 75f, "120 x 60 x 75 см. Цвет: белый", LengthUnit.INCH)
         assertEquals(cm("600mmx400mmx400mm"), cm("600ммx400ммx400мм"))
         assertSides(60f, 40f, 40f, "600ммx400ммx400мм")
+        assertSides(60f, 40f, 40f, "600 × 400 × 400\u00A0мм")
+        assertSides(60f, 40f, 40f, "600 × 400 × 400\u202FММ")
+        assertEquals(cm("60 x 40 x 40", LengthUnit.INCH), cm("60 × 40 × 40 см. таблицу", LengthUnit.INCH))
     }
 }

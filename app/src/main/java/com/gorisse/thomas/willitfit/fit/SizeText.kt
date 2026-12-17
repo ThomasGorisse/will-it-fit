@@ -181,20 +181,22 @@ private fun plainForms(text: String): String {
 /** Only these are digits past [plainForms]: what [String.toFloat] reads. */
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
-// Only right after a number: "см. фото" means "see photo".
-// A unit ends the word, or a compact chain goes on ("600ммx400мм").
-private const val CYRILLIC_END = "(?=x\\d|[^\\p{L}]|$)"
-private val CYRILLIC_MM = Regex("(?<=\\d\\s{0,2})мм$CYRILLIC_END")
-// "см. фото" abbreviates "see the photo", even right after the dimensions.
-private val CYRILLIC_CM = Regex("(?<=\\d\\s{0,2})см(?!\\.\\s*(фото|рис|описани|ниже|выше))$CYRILLIC_END")
+// Russian listings write millimetres and centimetres in Cyrillic. Read them only right after a
+// number (any space, non-breaking included) and where the word ends, or where a compact chain goes
+// on ("600ммx400мм"). "см." followed by a lowercase word abbreviates "see" ("см. фото",
+// "см. таблицу"), so it keeps the configured unit; a new sentence ("см. Цвет") does not.
+private const val CYRILLIC_AFTER_NUMBER = "(?<=\\d[\\s\\u00A0\\u202F]{0,2})"
+private const val CYRILLIC_END = "(?=[xXхХ×*]\\d|[^\\p{L}]|$)"
+private val CYRILLIC_MM = Regex("$CYRILLIC_AFTER_NUMBER[мМ][мМ]$CYRILLIC_END")
+private val CYRILLIC_CM = Regex("$CYRILLIC_AFTER_NUMBER[сС][мМ](?!\\.[\\s\\u00A0\\u202F]*\\p{Ll})$CYRILLIC_END")
+
+private fun cyrillicUnits(text: String): String =
+    text.replace(CYRILLIC_MM, "mm").replace(CYRILLIC_CM, "cm")
 
 private fun tokenize(text: String, visits: Visits): List<Token>? {
-    val s = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
+    val s = Normalizer.normalize(cyrillicUnits(plainForms(text)), Normalizer.Form.NFD)
         .replace(Regex("\\p{Mn}+"), "")
         .lowercase()
-        // Russian listings write millimetres and centimetres in Cyrillic. Only a unit that
-        // follows a number, so prose around it keeps main's behaviour.
-        .replace(CYRILLIC_MM, "mm").replace(CYRILLIC_CM, "cm")
         .replace('×', 'x').replace('✕', 'x').replace('✖', 'x').replace('*', 'x')
         .replace('″', '"').replace('”', '"').replace('“', '"').replace("''", "\"")
         .replace(' ', ' ').replace(' ', ' ')
