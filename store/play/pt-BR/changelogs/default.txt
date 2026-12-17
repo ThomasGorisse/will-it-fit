@@ -1,1 +1,4 @@
-Encontre seu carro mais rápido, mesmo digitando só parte do ano ou com um errinho de digitação. Também dá para buscar por números de modelo como 2008, 3008 e 5008. Sem resultados? Veja o que tentar. Se faltar uma medida do porta-malas, mostramos qual conferir. Ao mudar uma medida, você mantém o carro e as fontes das outras. Quando sobra pouco espaço, o título diz “Cabe por pouco”. Os valores decimais aparecem como foram publicados, e a tela não pula ao abrir o teclado.
+RA: a câmera volta depois de girar o celular ou de um erro na câmera.
+3D: o enquadramento se mantém ao girar, os móveis ficam na tela até o próximo modelo estar pronto e as transições estão mais suaves.
+Se uma medida do porta-malas for estimada, o resultado mostra qual conferir, e o TalkBack lê tudo com mais clareza.
+O app agora está completo em mais 14 idiomas, e o resultado volta a aparecer depois que você escolhe o carro.

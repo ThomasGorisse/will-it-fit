@@ -1,1 +1,4 @@
-Finn bilen din raskere, selv med en liten skrivefeil eller bare deler av årstallet. Du kan også søke på modellnumre som 2008, 3008 og 5008. Ingen treff? Få forslag til hva du kan prøve. Mangler et mål i bagasjerommet, får du vite hvilket du bør sjekke. Når du endrer ett mål, beholder du bilen og kildene til de andre målene. Overskriften viser når det så vidt er plass. Desimaltall vises som i kilden, og skjermen hopper ikke når tastaturet åpnes.
+AR: kameraet kommer tilbake når du snur telefonen, eller etter en kamerafeil.
+3D: utsnittet beholdes når du snur, møblene blir værende på skjermen til neste modell er klar, og overgangene er jevnere.
+Er et mål i bagasjerommet anslått, får du vite hvilket du bør sjekke, og TalkBack leser det tydeligere opp.
+Appen er nå helt på norsk (og på 13 andre nye språk), og resultatet vises igjen når du har valgt bil.

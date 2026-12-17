@@ -1,1 +1,4 @@
-Löydät autosi nopeammin, vaikka kirjoittaisit vain osan vuosiluvusta tai tekisit pienen kirjoitusvirheen. Voit hakea myös mallinumeroilla, kuten 2008, 3008 ja 5008. Jos haku ei tuota tuloksia, saat vinkkejä. Jos tavaratilan mitta puuttuu, kerromme, mikä mitta kannattaa tarkistaa. Kun muutat yhtä mittaa, valittu auto ja muiden mittojen lähteet säilyvät. Otsikko kertoo, jos esine mahtuu juuri ja juuri. Desimaalit näkyvät kuten lähteessä, eikä näkymä hypähdä näppäimistön avautuessa.
+AR: kamerakuva palaa puhelimen kääntämisen tai kameravirheen jälkeen.
+3D: rajaus säilyy käännettäessä, huonekalut pysyvät näkyvissä, kunnes seuraava malli on valmis, ja siirtymät ovat sujuvampia.
+Jos tavaratilan mitta on arvio, tulos kertoo, mikä mitta kannattaa tarkistaa, ja TalkBack lukee sen selkeämmin.
+Sovellus on nyt kokonaan suomeksi (ja 13 muulla uudella kielellä), ja tulos näkyy taas, kun olet valinnut auton.

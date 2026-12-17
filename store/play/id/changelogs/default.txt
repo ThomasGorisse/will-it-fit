@@ -1,1 +1,4 @@
-Temukan mobil lebih cepat, meski hanya mengetik sebagian angka tahun atau sedikit salah ketik. Nomor model seperti 2008, 3008, dan 5008 juga bisa dicari. Jika tak ada hasil, ada saran untuk melanjutkan. Jika ukuran bagasi belum tersedia, kami beri tahu ukuran mana yang perlu dicek. Saat satu ukuran diubah, pilihan mobil dan sumber ukuran lain tetap tersimpan. Judul menunjukkan jika barang nyaris tak muat. Angka desimal tampil sesuai sumber, dan layar tidak meloncat saat keyboard terbuka.
+AR: kamera kembali muncul setelah ponsel diputar atau setelah terjadi error kamera.
+3D: bingkai tampilan tetap saat ponsel diputar, furnitur tetap terlihat sampai model berikutnya siap, dan transisi lebih mulus.
+Jika ukuran bagasi masih berupa perkiraan, hasil menyebutkan ukuran mana yang perlu dicek, dan TalkBack membacanya lebih jelas.
+Aplikasi kini sepenuhnya berbahasa Indonesia (bersama 13 bahasa baru lainnya), dan hasil muncul lagi setelah mobil dipilih.

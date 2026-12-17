@@ -1,1 +1,4 @@
-Encuentra tu auto más rápido, aunque escribas solo parte del año o te equivoques al teclear. También puedes buscar números de modelo como 2008, 3008 y 5008. ¿No aparece tu auto? Te damos ideas para seguir. Si falta una medida de la cajuela, te decimos cuál revisar. Al cambiar una medida, conservas tu auto y las fuentes de las demás. El título indica «Cabe justo» cuando sobra poco espacio. Los decimales se muestran tal como se publicaron y la pantalla no salta al abrir el teclado.
+RA: la cámara vuelve después de girar el celular o de un error de cámara.
+3D: el encuadre se mantiene al girar, los muebles siguen en pantalla hasta que el siguiente modelo está listo y las transiciones son más fluidas.
+Si una medida de la cajuela es estimada, el resultado te dice cuál revisar, y TalkBack la lee con más claridad.
+La app ahora está completa en 14 idiomas más y el resultado vuelve a aparecer al elegir un auto.

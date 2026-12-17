@@ -1,1 +1,4 @@
-Trova la tua auto più in fretta, anche con un piccolo errore di battitura o solo parte dell’anno. Puoi cercare anche numeri di modello come 2008, 3008 e 5008. Nessun risultato? Ti suggeriamo cosa provare. Se manca una misura del bagagliaio, ti diciamo quale verificare. Se modifichi una misura, l’auto e le fonti delle altre misure restano. Se lo spazio è al limite, il titolo dice «Entra appena». I decimali restano come pubblicati e la schermata non salta quando apri la tastiera.
+AR: la fotocamera torna dopo una rotazione del telefono o un errore della fotocamera.
+3D: l’inquadratura non cambia quando ruoti il telefono, i mobili restano sullo schermo fino al modello successivo e le transizioni sono più fluide.
+Se una misura del bagagliaio è stimata, il risultato ti dice quale verificare, e TalkBack la legge più chiaramente.
+L’app ora è completa in altre 14 lingue e il risultato ricompare dopo aver scelto un’auto.
