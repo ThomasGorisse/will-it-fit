@@ -245,7 +245,7 @@
     <string name="onboarding_next">続ける</string>
 
     <string name="boot_catalogue_search">車を探す</string>
-    <string name="boot_find_car_subtitle">%1$s車種 · メーカー・ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">開口部と荷室内の寸法・出典付き</string>
     <string name="boot_car_change">変更</string>
     <string name="boot_catalogue_empty">該当する車やタイプがありません</string>
     <string name="boot_catalogue_without_year">年式を外して再検索</string>

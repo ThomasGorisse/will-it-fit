@@ -262,7 +262,7 @@
     <string name="onboarding_next">Continue</string>
 
     <string name="boot_catalogue_search">Find your car</string>
-    <string name="boot_find_car_subtitle">%1$s models · manufacturer &amp; ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Opening and interior sizes, with their source</string>
     <string name="boot_car_change">Change</string>
     <string name="boot_catalogue_empty">No matching cars or presets</string>
     <string name="boot_catalogue_without_year">Try without the year</string>

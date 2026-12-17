@@ -245,7 +245,7 @@
     <string name="onboarding_next">Dalej</string>
 
     <string name="boot_catalogue_search">Znajdź swoje auto</string>
-    <string name="boot_find_car_subtitle">%1$s modeli · producent i ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Wymiary otworu i wnętrza, ze źródłem</string>
     <string name="boot_car_change">Zmień</string>
     <string name="boot_catalogue_empty">Brak pasujących aut i przykładów</string>
     <string name="boot_catalogue_without_year">Spróbuj bez rocznika</string>

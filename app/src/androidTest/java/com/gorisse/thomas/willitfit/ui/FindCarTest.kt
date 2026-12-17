@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
@@ -545,12 +546,11 @@ class FindCarTest {
                 )
             }
         }
-        val locale = context.resources.configuration.locales[0]
-        val formattedCount = java.text.NumberFormat.getIntegerInstance(locale).format(CarCatalogue.cars.size)
-        val subtitle = context.getString(R.string.boot_find_car_subtitle, formattedCount)
+        val subtitle = context.getString(R.string.boot_find_car_subtitle)
         val change = context.getString(R.string.boot_car_change)
+        val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
         val entry = compose.onNodeWithTag("find_car_entry")
-        entry.assertIsDisplayed().assertHasClickAction().assertHeightIsAtLeast(48.dp)
+        entry.assertIsDisplayed().assertHasClickAction().assert(isButton).assertHeightIsAtLeast(48.dp)
         compose.onNodeWithText(context.getString(R.string.boot_catalogue_search)).assertIsDisplayed()
         compose.onNodeWithText(subtitle).assertIsDisplayed()
         compose.onNodeWithText(change).assertDoesNotExist()
@@ -561,7 +561,7 @@ class FindCarTest {
         compose.onNodeWithTag("find_car_row_${car.id}").performClick()
 
         compose.onNodeWithText(subtitle).assertDoesNotExist()
-        entry.assertIsDisplayed().assertHasClickAction().assertHeightIsAtLeast(48.dp)
+        entry.assertIsDisplayed().assertHasClickAction().assert(isButton).assertHeightIsAtLeast(48.dp)
         compose.onNodeWithText(car.title).assertIsDisplayed().assertHasClickAction()
         compose.onNodeWithText(change).assertIsDisplayed().assertHasClickAction()
             .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)

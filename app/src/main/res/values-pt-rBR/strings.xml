@@ -246,7 +246,7 @@
     <string name="boot_change_object">Alterar objeto ou medidas</string>
     <string name="boot_3d_help">Abertura por dentro das vedações; largura entre as caixas de roda; comprimento com os bancos levantados; altura útil até o tampão ou teto. Os bancos ficam levantados quando possível. Na diagonal, o ângulo na abertura permanece fixo. Verifique a soleira, a inclinação do teto e os desníveis dos bancos rebatidos.</string>
     <string name="boot_catalogue_search">Encontrar meu carro</string>
-    <string name="boot_find_car_subtitle">%1$s modelos · fabricante e ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Medidas de abertura e interior, com a fonte</string>
     <string name="boot_car_change">Alterar</string>
     <string name="boot_catalogue_empty">Nenhum carro ou modelo encontrado</string>
     <string name="boot_catalogue_without_year">Tentar sem o ano</string>

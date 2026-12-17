@@ -245,7 +245,7 @@
     <string name="onboarding_next">Lanjutkan</string>
 
     <string name="boot_catalogue_search">Cari mobil Anda</string>
-    <string name="boot_find_car_subtitle">%1$s model · pabrikan &amp; ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Ukuran bukaan dan bagian dalam, beserta sumbernya</string>
     <string name="boot_car_change">Ubah</string>
     <string name="boot_catalogue_empty">Tidak ada mobil atau contoh yang cocok</string>
     <string name="boot_catalogue_without_year">Coba tanpa tahun</string>

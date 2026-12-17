@@ -51,7 +51,9 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -444,7 +446,10 @@ fun FindCarEntryCard(
             color = c.brandContainer,
             contentColor = c.onBrandContainer,
             border = BorderStroke(StudioTokens.Elevation.UsefulOutline, c.accent),
-            modifier = modifier.fillMaxWidth().heightIn(min = StudioTokens.Space.TouchMin),
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = StudioTokens.Space.TouchMin)
+                .semantics { role = Role.Button },
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
@@ -492,7 +497,10 @@ fun FindCarEntryCard(
             color = c.surfaceHigh,
             contentColor = c.textPrimary,
             border = c.outlineUseful,
-            modifier = modifier.fillMaxWidth().heightIn(min = StudioTokens.Space.TouchMin),
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = StudioTokens.Space.TouchMin)
+                .semantics { role = Role.Button },
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),

@@ -245,7 +245,7 @@
     <string name="onboarding_next">Fortsätt</string>
 
     <string name="boot_catalogue_search">Hitta din bil</string>
-    <string name="boot_find_car_subtitle">%1$s modeller · tillverkare &amp; ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Mått för öppning och insida, med källa</string>
     <string name="boot_car_change">Byt</string>
     <string name="boot_catalogue_empty">Inga bilar eller biltyper matchar</string>
     <string name="boot_catalogue_without_year">Försök utan årsmodell</string>

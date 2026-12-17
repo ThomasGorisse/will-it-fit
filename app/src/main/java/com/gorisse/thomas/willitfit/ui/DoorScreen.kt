@@ -979,14 +979,10 @@ internal fun BootPresetPicker(
     val saved = remember(boot, selected, savedName) {
         selected ?: BootCar("saved", savedName, "", boot, emptySet(), emptyMap())
     }
-    val locale = LocalContext.current.resources.configuration.locales[0]
-    val carCount = remember(locale) {
-        java.text.NumberFormat.getIntegerInstance(locale).format(CarCatalogue.cars.size)
-    }
     Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
         FindCarEntryCard(
             title = stringResource(R.string.boot_catalogue_search),
-            subtitle = stringResource(R.string.boot_find_car_subtitle, carCount),
+            subtitle = stringResource(R.string.boot_find_car_subtitle),
             changeLabel = stringResource(R.string.boot_car_change),
             selectedTitle = selected?.displayName(),
             onClick = { expanded = true },

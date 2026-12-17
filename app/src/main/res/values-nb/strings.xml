@@ -245,7 +245,7 @@
     <string name="onboarding_next">Fortsett</string>
 
     <string name="boot_catalogue_search">Finn bilen din</string>
-    <string name="boot_find_car_subtitle">%1$s modeller · produsent &amp; ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Mål for åpning og innvendig, med kilde</string>
     <string name="boot_car_change">Bytt</string>
     <string name="boot_catalogue_empty">Ingen biler eller biltyper passer</string>
     <string name="boot_catalogue_without_year">Prøv uten årsmodell</string>

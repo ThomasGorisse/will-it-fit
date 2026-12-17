@@ -245,7 +245,7 @@
     <string name="onboarding_next">Jatka</string>
 
     <string name="boot_catalogue_search">Etsi autosi</string>
-    <string name="boot_find_car_subtitle">%1$s mallia · valmistaja &amp; ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Aukon ja sisätilan mitat lähteineen</string>
     <string name="boot_car_change">Vaihda</string>
     <string name="boot_catalogue_empty">Vastaavaa autoa tai mallia ei löytynyt</string>
     <string name="boot_catalogue_without_year">Kokeile ilman vuosimallia</string>

@@ -245,7 +245,7 @@
     <string name="onboarding_next">Doorgaan</string>
 
     <string name="boot_catalogue_search">Zoek je auto</string>
-    <string name="boot_find_car_subtitle">%1$s modellen · fabrikant &amp; ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Maten van opening en binnenkant, met bron</string>
     <string name="boot_car_change">Wijzigen</string>
     <string name="boot_catalogue_empty">Geen passende auto’s of voorbeelden</string>
     <string name="boot_catalogue_without_year">Probeer zonder bouwjaar</string>

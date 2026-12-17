@@ -245,7 +245,7 @@
     <string name="onboarding_next">Devam et</string>
 
     <string name="boot_catalogue_search">Aracınızı bulun</string>
-    <string name="boot_find_car_subtitle">%1$s model · üretici ve ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Açıklık ve iç ölçüler, kaynağıyla birlikte</string>
     <string name="boot_car_change">Değiştir</string>
     <string name="boot_catalogue_empty">Eşleşen araç veya hazır model yok</string>
     <string name="boot_catalogue_without_year">Yıl olmadan dene</string>

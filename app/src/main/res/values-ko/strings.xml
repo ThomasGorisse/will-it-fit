@@ -245,7 +245,7 @@
     <string name="onboarding_next">계속</string>
 
     <string name="boot_catalogue_search">내 차 찾기</string>
-    <string name="boot_find_car_subtitle">%1$s개 모델 · 제조사 및 ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">입구 및 내부 치수, 출처 포함</string>
     <string name="boot_car_change">변경</string>
     <string name="boot_catalogue_empty">일치하는 차량이나 예시가 없습니다</string>
     <string name="boot_catalogue_without_year">연도 빼고 다시 검색</string>

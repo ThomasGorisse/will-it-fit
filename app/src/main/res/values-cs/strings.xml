@@ -245,7 +245,7 @@
     <string name="onboarding_next">Pokračovat</string>
 
     <string name="boot_catalogue_search">Najděte své auto</string>
-    <string name="boot_find_car_subtitle">%1$s modelů · výrobce a ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">Rozměry otvoru a vnitřku, s uvedeným zdrojem</string>
     <string name="boot_car_change">Změnit</string>
     <string name="boot_catalogue_empty">Žádné auto ani vzor neodpovídá</string>
     <string name="boot_catalogue_without_year">Zkusit bez roku</string>

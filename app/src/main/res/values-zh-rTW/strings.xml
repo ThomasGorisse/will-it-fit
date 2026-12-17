@@ -245,7 +245,7 @@
     <string name="onboarding_next">繼續</string>
 
     <string name="boot_catalogue_search">尋找你的車</string>
-    <string name="boot_find_car_subtitle">%1$s 款車型 · 原廠與 ADAC/RiDC</string>
+    <string name="boot_find_car_subtitle">開口與內部尺寸，附資料來源</string>
     <string name="boot_car_change">更換</string>
     <string name="boot_catalogue_empty">找不到符合的車輛或預設車型</string>
     <string name="boot_catalogue_without_year">不含年份再試一次</string>
