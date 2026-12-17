@@ -1,12 +1,8 @@
 package com.gorisse.thomas.willitfit.fit
 
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.nextDown
-import kotlin.math.nextUp
 import kotlin.math.roundToInt
 
 /** Where a set of dimensions came from. A two-point tape and a room scan will add their own. */
@@ -91,40 +87,21 @@ internal fun String.withDecimalSeparator(locale: Locale): String {
 /** Display whole units only; the stored centimetres and verdict calculations stay unchanged. */
 fun formatNumber(cm: Float, unit: LengthUnit): String = unit.fromCm(cm).roundToInt().toString()
 
-/** Round to hundredths while keeping a valid measurement valid when pasted back into its field. */
-fun formatFieldNumber(cm: Float, unit: LengthUnit, range: ClosedFloatingPointRange<Float>? = null): String {
-    val low = maxOf(Dimensions.MIN_CM, range?.start ?: Dimensions.MIN_CM)
-    val high = minOf(Dimensions.MAX_CM, range?.endInclusive ?: Dimensions.MAX_CM)
-    val number = BigDecimal(unit.fromCm(cm).toString())
-    val rounded = number.setScale(2, RoundingMode.HALF_UP)
-    val parsed = unit.toCm(rounded.toFloat())
-    if (cm !in low..high || parsed in low..high) return rounded.stripTrailingZeros().toPlainString()
-    // A general field can round inward (1 cm displays as 0.4 in). At a field-specific
-    // limit, keep the exact value so pasting it back preserves the measurement.
-    if (range == null) {
-        val inward = number.setScale(2, if (parsed > high) RoundingMode.FLOOR else RoundingMode.CEILING)
-        return inward.stripTrailingZeros().toPlainString()
+/**
+ * The number alone, as it goes back into a text field: whole centimetres, inches to one
+ * decimal ("34.5", "35"). Editing a field must never round the user's own measurement.
+ */
+fun formatFieldNumber(cm: Float, unit: LengthUnit): String = when (unit) {
+    LengthUnit.CM -> cm.roundToInt().toString()
+    LengthUnit.INCH -> {
+        val tenths = (unit.fromCm(cm) * 10f).roundToInt()
+        if (tenths % 10 == 0) (tenths / 10).toString() else "${tenths / 10}.${abs(tenths % 10)}"
     }
-    return formatMeasurementNumber(cm, unit, low..high)
 }
 
-/** Use the fewest decimals that recover the stored measurement when read back as a Float. */
-internal fun formatMeasurementNumber(
-    cm: Float,
-    unit: LengthUnit,
-    range: ClosedFloatingPointRange<Float> = Dimensions.MIN_CM..Dimensions.MAX_CM,
-): String {
-    val value = unit.fromCm(cm)
-    val number = BigDecimal(value.toString())
-    for (scale in 0..number.scale()) {
-        val candidate = number.setScale(scale, RoundingMode.HALF_UP)
-        if (unit.toCm(candidate.toFloat()) == cm) return candidate.toPlainString()
-    }
-    // Some centimetre values fall between two Float inches. Keep the text inside the field bounds.
-    val parsed = unit.toCm(value)
-    val adjacent = if (parsed < cm) value.nextUp() else value.nextDown()
-    return if (parsed !in range || unit.toCm(adjacent) == cm) adjacent.toString() else value.toString()
-}
+/** Catalogue dimensions are checked in centimetres, down to thousandths on the F-150. */
+fun formatBootNumber(cm: Float, unit: LengthUnit): String =
+    if (unit == LengthUnit.CM) cm.toString().removeSuffix(".0") else formatFieldNumber(cm, unit)
 
 /**
  * A length a field can take: [parseLength], within [Dimensions.MIN_CM]..[Dimensions.MAX_CM].

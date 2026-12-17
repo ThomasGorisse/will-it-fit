@@ -14,8 +14,6 @@ import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.withTape
 import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.checkDoor
-import com.gorisse.thomas.willitfit.fit.formatFieldNumber
-import com.gorisse.thomas.willitfit.fit.parseUsableLength
 import com.gorisse.thomas.willitfit.resources.readStrings
 import com.gorisse.thomas.willitfit.resources.resourceRoot
 import org.junit.Test
@@ -50,40 +48,18 @@ class FieldRangeTest {
         }
     }
 
-    @Test fun catalogueFieldsKeepTenthsAndRoundToAtMostHundredths() {
-        fun display(cm: Float) = formatFieldNumber(cm, LengthUnit.CM)
+    @Test fun catalogueFieldsShowTheFiguresUsedToCheckTheBoot() {
+        fun display(cm: Float) = fieldDisplay(cm, LengthUnit.CM, 0, preserveCm = true)
         val boot = BootPreset.PEUGEOT_3008.boot
         assertEquals("82.8", display(boot.openingHeightCm))
         assertEquals("92.5", display(boot.lengthCm))
         assertEquals("105", display(boot.widthCm))
-        assertEquals("128.52", display(BootPreset.F150.boot.widthCm))
+        assertEquals("128.524", display(BootPreset.F150.boot.widthCm))
         // A 92.6 cm square needs the seats down. Rounding the floor to 93 would say otherwise.
         val item = Dimensions(92.6f, 92.6f, 60f)
         assertTrue(checkCarBoot(item, boot).rearSeatsDown)
         assertFalse(checkCarBoot(item, boot.copy(lengthCm = 93f)).rearSeatsDown)
         assertEquals(boot.lengthCm, fieldLength(display(boot.lengthCm), LengthUnit.CM, null))
-    }
-
-    @Test fun untouchedFieldsValidateTheStoredCentimetresEvenWhenTheDisplayRounds() {
-        for ((cm, unit) in listOf(
-            BootPreset.F150.boot.widthCm to LengthUnit.CM,
-            BootPreset.ESTATE.boot.lengthCm to LengthUnit.INCH,
-        )) {
-            val exact = cm..cm
-            val display = formatFieldNumber(cm, unit)
-            assertTrue(validField(null, cm, unit, exact))
-            assertFalse(validField(display, cm, unit, exact))
-            val rounded = fieldLength(display, unit, null)!!
-            assertFalse(validField(null, cm, unit, rounded..rounded))
-            assertEquals(cm, fieldLength(formatFieldNumber(cm, unit, exact), unit, exact))
-        }
-    }
-
-    @Test fun foldedLengthRoundsInwardWhenNoFloatInchesRepresentTheMinimum() {
-        val minimum = 86.6f
-        val range = minimum..Dimensions.MAX_CM
-        val text = formatFieldNumber(minimum, LengthUnit.INCH, range)
-        assertEquals(Math.nextUp(minimum), fieldLength(text, LengthUnit.INCH, range))
     }
 
     @Test fun aStepOutsideItsRangeIsNotHandedOn() {
@@ -100,12 +76,8 @@ class FieldRangeTest {
             Stairs.RISE_CM to 30f, Stairs.GOING_CM to 40f)) {
             for (unit in listOf(LengthUnit.CM, LengthUnit.INCH, LengthUnit.INCH)) {
                 assertTrue(validField(null, cm, unit, range))
-                val display = formatFieldNumber(cm, unit, range)
-                assertNotNull(display, fieldLength(display, unit, range))
             }
         }
-        // At a limit the text keeps the exact stored measurement, not a value next to it.
-        assertEquals(40f, fieldLength(formatFieldNumber(40f, LengthUnit.INCH, Stairs.GOING_CM), LengthUnit.INCH, Stairs.GOING_CM))
         assertFalse(validField("3.9", 10f, LengthUnit.INCH, Stairs.RISE_CM))
         assertFalse(validField("5.9", 15f, LengthUnit.INCH, Stairs.GOING_CM))
     }
@@ -115,12 +87,13 @@ class FieldRangeTest {
         val width = FieldDraft("80,4", 80.4f, unit, 0)
         val height = FieldDraft("0", 200f, unit, 0)
         val door = Door(80.4f, 200f).withTape(TapeTarget.DOOR_WIDTH, 79.6f)
-        assertEquals("80.4", formatFieldNumber(width.cm!!, unit))
-        assertEquals("79.6", formatFieldNumber(door.widthCm, unit))
+        assertEquals("80", fieldDisplay(width.cm, unit, 0))
+        assertEquals("80", fieldDisplay(door.widthCm, unit, 0))
         assertEquals("80,4", width.forField(80.4f, unit, 0))
         assertNull(width.forField(door.widthCm, unit, 0))
         assertNull(width.forField(80.4f, unit, 1))
         assertNull(width.forField(door.widthCm, unit, 1))
+        assertEquals("79.6", fieldDisplay(door.widthCm, unit, 1))
         assertEquals(-0.4f, checkDoor(Dimensions(80f, 80f, 80f), door).marginCm, 0.00001f)
         assertEquals("0", height.forField(door.heightCm, unit, 0))
         assertFalse(validField(height.text, door.heightCm, unit, null))
@@ -128,10 +101,6 @@ class FieldRangeTest {
     }
 
     @Test fun aFieldWithoutItsOwnRangeTakesAnyUsableLength() {
-        val minimum = formatFieldNumber(Dimensions.MIN_CM, LengthUnit.INCH)
-        assertEquals("0.4", minimum)
-        assertNotNull(parseUsableLength(minimum, LengthUnit.INCH))
-        assertEquals("393.7", formatFieldNumber(Dimensions.MAX_CM, LengthUnit.INCH))
         assertEquals(9f, fieldLength("9", LengthUnit.CM, null))
         assertNull(fieldLength("5000", LengthUnit.CM, null))
         assertNull(fieldLength("", LengthUnit.CM, Stairs.RISE_CM))

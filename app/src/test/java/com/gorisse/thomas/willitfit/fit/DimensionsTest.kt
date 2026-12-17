@@ -8,47 +8,9 @@ import org.junit.Test
 import java.util.Locale
 
 class DimensionsTest {
-    @Test fun fieldsKeepShortTypedNumbersAndRoundLongerMeasurements() {
-        for ((text, unit) in listOf("13.5" to LengthUnit.INCH, "34.29" to LengthUnit.CM, "30.75" to LengthUnit.INCH)) {
-            assertEquals(text, formatFieldNumber(parseUsableLength(text, unit)!!, unit))
-        }
-        assertEquals("50.6", formatFieldNumber(128.524f, LengthUnit.INCH))
-        assertEquals("41.54", formatFieldNumber(BootPreset.ESTATE.boot.lengthCm, LengthUnit.INCH))
-        assertEquals("79.61", formatFieldNumber(79.61234f, LengthUnit.CM))
-    }
-
-    @Test fun bootCentimetreFieldsShowTheWholeStoredMeasurement() {
-        // Boot fields pass preserveCm: retyping what they show must keep an exact fit.
-        for (cm in listOf(77.504f, 128.524f, 79.61234f, 100f)) {
-            val shown = formatMeasurementNumber(cm, LengthUnit.CM)
-            assertEquals(cm, parseUsableLength(shown, LengthUnit.CM)!!, 0f)
-        }
-        assertEquals("77.504", formatMeasurementNumber(77.504f, LengthUnit.CM))
-        assertEquals("100", formatMeasurementNumber(100f, LengthUnit.CM))
-    }
-
-    @Test fun readingBackPhotoDimensionsPreservesAMissAnExactFitAndATightFit() {
-        val boot = Boot(100f, 77.5f, 110f, 100f, 100f)
-        for (unit in LengthUnit.entries) {
-            fun read(cm: Float) = parseUsableLength(bootPhotoDimensions(unit, Locale.US, cm), unit)!!
-            fun cube(side: Float) = Dimensions(side, side, side)
-            val displayed = boot.copy(openingHeightCm = read(boot.openingHeightCm))
-            for (side in listOf(77.51f, 77.5f, 77.49f, 75.5f)) {
-                val expected = checkCarBoot(cube(side), boot)
-                assertEquals("$side in $unit", expected, checkCarBoot(cube(read(side)), displayed))
-            }
-            for (cm in listOf(Dimensions.MIN_CM, 79.61234f)) {
-                assertEquals(cm, read(cm), 0f)
-            }
-            // No Float inch value maps to exactly 1000 cm. The closest usable value is one step below.
-            val maximum = if (unit == LengthUnit.INCH) Math.nextDown(Dimensions.MAX_CM) else Dimensions.MAX_CM
-            assertEquals(maximum, read(Dimensions.MAX_CM), 0f)
-        }
-    }
-
     @Test fun localizedFieldsKeepPrecisionAndAcceptEitherSeparator() {
-        for (cm in listOf(139.7f, 124.46f, 128.52f)) {
-            val number = formatFieldNumber(cm, LengthUnit.CM)
+        for (cm in listOf(139.7f, 124.46f, 128.524f)) {
+            val number = formatBootNumber(cm, LengthUnit.CM)
             val french = number.withDecimalSeparator(Locale.FRANCE)
             assertEquals(number.replace('.', ','), french)
             assertEquals(number, french.withDecimalSeparator(Locale.US))
@@ -226,7 +188,7 @@ class DimensionsTest {
         Preset.entries.forEach { preset ->
             val d = preset.dimensionsIn(LengthUnit.INCH)
             listOf(d.widthCm, d.depthCm, d.heightCm).forEach {
-                assertFalse("${preset.id}: $it cm is not whole inches", formatFieldNumber(it, LengthUnit.INCH).contains('.'))
+                assertFalse("${preset.id}: $it cm is not whole inches", formatNumber(it, LengthUnit.INCH).contains('.'))
             }
         }
         // Centimetres are the source and stay as they are.

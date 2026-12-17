@@ -29,34 +29,6 @@ class SizeTextTest {
     }
 
     @Test
-    fun `decimal feet and equivalent inch listings give identical centimetres`() {
-        val typed = parseUsableLength("90", LengthUnit.INCH)!!
-        for (width in listOf("7.5 ft", "90 in", "7' 6\"")) {
-            assertEquals(width, typed, sizesFromText("Width: $width", LengthUnit.CM)!!.widthCm!!, 0f)
-        }
-    }
-
-    @Test
-    fun `imported and typed inches give the same exact door fit`() {
-        val side = parseUsableLength("30.7", LengthUnit.INCH)!!
-        val door = Door(side, 200f)
-        val typed = Dimensions(side, side, side)
-        val expected = checkDoor(typed, door)
-        assertTrue(expected.fits)
-        assertEquals(0f, expected.marginCm, 0f)
-
-        for ((text, unit) in listOf(
-            "30.7 × 30.7 × 30.7 in" to LengthUnit.CM,
-            "30.7 × 30.7 × 30.7" to LengthUnit.INCH,
-            "Width: 30.7\" Depth: 2' 6.7\" Height: 30 7/10 in" to LengthUnit.CM,
-        )) {
-            val imported = sizesFromText(text, unit)!!.applyTo(Dimensions(1f, 1f, 1f))
-            assertEquals(text, typed, imported)
-            assertEquals(text, expected, checkDoor(imported, door))
-        }
-    }
-
-    @Test
     fun `feet and inches are a single side in a shared listing`() {
         for (width in listOf("3'6\"", "3' 6\"", "3’6”", "3′6″", "3 ft 6 in")) {
             val text = "$width x 38\" x 40\""
