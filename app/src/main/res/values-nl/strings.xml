@@ -387,4 +387,22 @@
     <string name="result_enter_yours">Vul hieronder je eigen maten in.</string>
     <string name="onboarding_choose_option">Kies een optie om door te gaan.</string>
     <string name="ar_offline_detail">Je telefoon is offline. Je kunt nog steeds zelf de maten invullen.</string>
+    <string name="car_body_hatchback">Hatchback</string>
+    <string name="car_body_estate">Stationwagen</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">MPV</string>
+    <string name="car_body_van">Bestelbus</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d gemeten</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d gesch.</string>
+    <string name="boot_catalogue_to_confirm">Te controleren</string>
+    <string name="boot_catalogue_generic_group">Algemene sjablonen</string>
+    <string name="boot_catalogue_reference">richtwaarde</string>
+    <string name="boot_catalogue_without_year_short">Zonder bouwjaar</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d versie</item>
+        <item quantity="other">%1$d versies</item>
+    </plurals>
 </resources>

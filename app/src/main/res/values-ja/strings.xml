@@ -380,4 +380,21 @@
     <string name="result_enter_yours">下の欄に実際の寸法を入力してください。</string>
     <string name="onboarding_choose_option">いずれかを選んで続けてください。</string>
     <string name="ar_offline_detail">端末はオフラインです。寸法は手入力できます。</string>
+    <string name="car_body_hatchback">ハッチバック</string>
+    <string name="car_body_estate">ワゴン</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">セダン</string>
+    <string name="car_body_mpv">ミニバン</string>
+    <string name="car_body_van">バン</string>
+    <string name="car_body_coupe">クーペ</string>
+    <string name="car_body_pickup">ピックアップ</string>
+    <string name="boot_coverage_published">%1$d/%2$d 公表値</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d 推定</string>
+    <string name="boot_catalogue_to_confirm">要確認</string>
+    <string name="boot_catalogue_generic_group">汎用テンプレート</string>
+    <string name="boot_catalogue_reference">目安</string>
+    <string name="boot_catalogue_without_year_short">年式なし</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
 </resources>

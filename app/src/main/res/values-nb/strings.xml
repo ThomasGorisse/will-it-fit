@@ -387,4 +387,22 @@
     <string name="result_enter_yours">Oppgi dine egne mål i feltene nedenfor.</string>
     <string name="onboarding_choose_option">Velg et alternativ for å fortsette.</string>
     <string name="ar_offline_detail">Telefonen er frakoblet. Du kan fortsatt oppgi målene selv.</string>
+    <string name="car_body_hatchback">Kombi</string>
+    <string name="car_body_estate">Stasjonsvogn</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">Flerbruksbil</string>
+    <string name="car_body_van">Varebil</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pickup</string>
+    <string name="boot_coverage_published">%1$d/%2$d målt</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d ansl.</string>
+    <string name="boot_catalogue_to_confirm">Må bekreftes</string>
+    <string name="boot_catalogue_generic_group">Generelle maler</string>
+    <string name="boot_catalogue_reference">veiledende</string>
+    <string name="boot_catalogue_without_year_short">Uten årsmodell</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d versjon</item>
+        <item quantity="other">%1$d versjoner</item>
+    </plurals>
 </resources>

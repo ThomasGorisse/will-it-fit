@@ -386,4 +386,22 @@
     <string name="onboarding_choose_option">Scegli un’opzione per continuare.</string>
     <string name="ar_offline_detail">Il telefono è offline. Puoi inserire le misure a mano.</string>
     <string name="boot_estimated">stima</string>
+    <string name="car_body_hatchback">2 volumi</string>
+    <string name="car_body_estate">Station wagon</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Berlina</string>
+    <string name="car_body_mpv">Monovolume</string>
+    <string name="car_body_van">Furgone</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d pubblicate</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d stim.</string>
+    <string name="boot_catalogue_to_confirm">Da verificare</string>
+    <string name="boot_catalogue_generic_group">Modelli generici</string>
+    <string name="boot_catalogue_reference">riferimento</string>
+    <string name="boot_catalogue_without_year_short">Senza l’anno</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d versione</item>
+        <item quantity="other">%1$d versioni</item>
+    </plurals>
 </resources>

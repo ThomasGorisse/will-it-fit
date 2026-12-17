@@ -380,4 +380,21 @@
     <string name="result_enter_yours">請在下方欄位輸入實際測量值。</string>
     <string name="onboarding_choose_option">請選擇一個選項再繼續。</string>
     <string name="ar_offline_detail">手機目前離線，你仍可自行輸入尺寸。</string>
+    <string name="car_body_hatchback">掀背車</string>
+    <string name="car_body_estate">旅行車</string>
+    <string name="car_body_suv">休旅車</string>
+    <string name="car_body_sedan">房車</string>
+    <string name="car_body_mpv">廂型休旅車</string>
+    <string name="car_body_van">貨車</string>
+    <string name="car_body_coupe">雙門跑車</string>
+    <string name="car_body_pickup">皮卡</string>
+    <string name="boot_coverage_published">%1$d/%2$d 已公開</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d 估計</string>
+    <string name="boot_catalogue_to_confirm">待確認</string>
+    <string name="boot_catalogue_generic_group">通用範本</string>
+    <string name="boot_catalogue_reference">參考</string>
+    <string name="boot_catalogue_without_year_short">不含年份</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="other">%1$d 個版本</item>
+    </plurals>
 </resources>

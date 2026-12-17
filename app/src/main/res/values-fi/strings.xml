@@ -387,4 +387,22 @@
     <string name="result_enter_yours">Anna omat mitat alla oleviin kenttiin.</string>
     <string name="onboarding_choose_option">Jatka valitsemalla vaihtoehto.</string>
     <string name="ar_offline_detail">Puhelin ei ole verkossa. Voit silti antaa mitat itse.</string>
+    <string name="car_body_hatchback">Viistoperä</string>
+    <string name="car_body_estate">Farmari</string>
+    <string name="car_body_suv">Katumaasturi</string>
+    <string name="car_body_sedan">Porrasperä</string>
+    <string name="car_body_mpv">Tila-auto</string>
+    <string name="car_body_van">Pakettiauto</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Lava-auto</string>
+    <string name="boot_coverage_published">%1$d/%2$d mitattu</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d arv.</string>
+    <string name="boot_catalogue_to_confirm">Tarkista</string>
+    <string name="boot_catalogue_generic_group">Yleiset mallit</string>
+    <string name="boot_catalogue_reference">ohjeellinen</string>
+    <string name="boot_catalogue_without_year_short">Ilman vuotta</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d versio</item>
+        <item quantity="other">%1$d versiota</item>
+    </plurals>
 </resources>
