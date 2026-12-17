@@ -633,12 +633,17 @@ internal fun DoorScreen(
             // The merged verdict is the only swipe stop. Announce from the host view so
             // editing below the fold still works when Compose clips the verdict's bounds.
             val view = LocalView.current
-            LaunchedEffect(view, space, announcement) {
-                if (announcement != null) {
-                    delay(450)
-                    @Suppress("DEPRECATION")
-                    view.announceForAccessibility(announcement)
-                }
+            // A transient edit or a returning window can restore the last spoken text.
+            // An explicit car pick starts a new verdict even when the words match.
+            var lastSpoken by remember(space, bootFieldsRevision) { mutableStateOf<String?>(null) }
+            LaunchedEffect(view, space, announcement, windowFocused) {
+                if (!windowFocused || announcement == null || announcement == lastSpoken) return@LaunchedEffect
+                delay(450)
+                // Window focus can change before Compose applies the next frame.
+                if (!view.hasWindowFocus()) return@LaunchedEffect
+                @Suppress("DEPRECATION")
+                view.announceForAccessibility(announcement)
+                lastSpoken = announcement
             }
             val verdictModifier = Modifier.bringIntoViewRequester(verdictTarget).semantics(mergeDescendants = true) {}
             Column(form.padding(bottom = 16.dp)) {

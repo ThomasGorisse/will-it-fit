@@ -1,6 +1,7 @@
 package com.gorisse.thomas.willitfit.ui
 
 import android.content.Context
+import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -13,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -57,7 +59,13 @@ internal fun ComposeContentTestRule.assertVerdictAnnouncement(
         waitUntil("the settled verdict announcement", 5_000) {
             announcements.any { text -> details.all { it in text } }
         }
-        assertEquals(1, announcements.size)
+        // Let another debounce expire, then drain Android's asynchronous event delivery
+        // while the listener can still catch a second verdict.
+        mainClock.advanceTimeBy(600)
+        waitForIdle()
+        automation.waitForIdle(250, 5_000)
+        instrumentation.waitForIdleSync()
+        assertEquals("Verdict announcements: $announcements", 1, announcements.size)
     } finally {
         automation.setOnAccessibilityEventListener(null)
     }
@@ -90,25 +98,45 @@ class FindCarTest {
         }
     }
 
+    // Verify delivery of the estate's initial 28 cm clearance before listening for edits.
+    private fun startEstateCheck(content: @Composable () -> Unit) {
+        compose.assertVerdictAnnouncement(context.getString(R.string.boot_yes), "28 cm") {
+            compose.setContent(content)
+        }
+    }
+
     @Test fun pickingByTouchReturnsToTheVerdictAndAnnouncesEvenAnUnchangedYes() {
         val prefs = bootEditorPrefs()
         val item = Dimensions(40f, 40f, 40f)
-        compose.setContent {
+        lateinit var editorView: View
+        startEstateCheck {
+            editorView = LocalView.current
             Box(Modifier.height(390.dp)) { Editor(prefs, item) }
         }
         val yes = context.getString(R.string.boot_yes)
-        compose.mainClock.advanceTimeBy(600)
         // Approach the picker from below so the old answer is outside the viewport.
         compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo()
         val picker = compose.onNodeWithText(context.getString(BootPreset.ESTATE.label()))
         picker.performScrollTo()
         compose.onNodeWithText(yes).assertIsNotDisplayed()
-        picker.performClick()
         val search = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
-        search.performTextReplacement("Clio TCe")
         val name = context.getString(BootPreset.CLIO.label())
         val margin = formatMargin(checkCarBoot(item, BootPreset.CLIO.boot).marginCm, prefs.unit)
         compose.assertVerdictAnnouncement(yes, name, margin) {
+            // Open the picker before the edit settles. Only the chosen car may speak.
+            compose.mainClock.autoAdvance = false
+            bootField(TapeTarget.BOOT_OPENING_HEIGHT).performSemanticsAction(SemanticsActions.SetText) {
+                it(AnnotatedString("45"))
+            }
+            compose.mainClock.advanceTimeBy(100)
+            picker.performClick()
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitUntil("the picker to take focus", 5_000) {
+                compose.runOnUiThread { !editorView.hasWindowFocus() }
+            }
+            compose.mainClock.autoAdvance = true
+            compose.mainClock.advanceTimeBy(600)
+            search.performTextReplacement("Clio TCe")
             compose.onNodeWithTag("find_car_row_clio").performTouchInput { click(center) }
         }
         compose.onNodeWithText(yes, useUnmergedTree = true).assertIsDisplayed()
@@ -171,7 +199,8 @@ class FindCarTest {
 
     @Test fun talkBackDistinguishesTheFieldsAndAnnouncesOnlyTheSettledMarginAndReserve() {
         val prefs = bootEditorPrefs()
-        compose.setContent { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val yes = context.getString(R.string.boot_yes)
+        startEstateCheck { Editor(prefs, Dimensions(40f, 40f, 40f)) }
         val heading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
         for (section in listOf(R.string.boot_opening, R.string.boot_inside)) {
             compose.onNode(heading and hasText(context.getString(section))).assertExists()
@@ -179,28 +208,31 @@ class FindCarTest {
         for (field in TapeTarget.BOOT + TapeTarget.BOOT_SEATS_DOWN_LENGTH) bootField(field).assertExists()
 
         compose.mainClock.autoAdvance = false
-        compose.mainClock.advanceTimeBy(600)
-        compose.assertVerdictAnnouncement(context.getString(R.string.boot_yes), "5 cm", heightWarning()) {
+        fun editOpeningHeight() {
             for (height in listOf("42", "45")) {
                 bootField(TapeTarget.BOOT_OPENING_HEIGHT).performSemanticsAction(SemanticsActions.SetText) {
                     it(AnnotatedString(height))
                 }
                 compose.mainClock.advanceTimeBy(250)
             }
+        }
+        compose.assertVerdictAnnouncement(yes, "5 cm", heightWarning()) {
+            editOpeningHeight()
             compose.mainClock.advanceTimeBy(350)
+            // A second burst returns to the spoken 5 cm before 2 cm can settle.
+            editOpeningHeight()
         }
     }
 
     @Test fun editingBootHeightAnnouncesOnceWhileTheVerdictIsScrolledOut() {
         val prefs = bootEditorPrefs()
-        compose.setContent {
+        startEstateCheck {
             DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
                 Box(Modifier.height(560.dp)) { Editor(prefs, Dimensions(40f, 40f, 40f)) }
             }
         }
         val yes = context.getString(R.string.boot_yes)
         val verdict = compose.onNodeWithText(yes, useUnmergedTree = true)
-        compose.mainClock.advanceTimeBy(600)
         val swipeStops = hasText(yes) or hasContentDescription(yes, substring = true)
         compose.onAllNodes(swipeStops).assertCountEquals(1)
 
