@@ -91,15 +91,21 @@ internal fun String.withDecimalSeparator(locale: Locale): String {
 /** Display whole units only; the stored centimetres and verdict calculations stay unchanged. */
 fun formatNumber(cm: Float, unit: LengthUnit): String = unit.fromCm(cm).roundToInt().toString()
 
-/** Keep the fewest decimal places that read back as the very same measurement. */
-fun formatFieldNumber(cm: Float, unit: LengthUnit): String {
-    if (unit == LengthUnit.CM) return cm.toString().removeSuffix(".0")
-    val inches = BigDecimal.valueOf(cm.toDouble() / LengthUnit.CM_PER_INCH_EXACT)
-    for (scale in 0 until inches.scale()) {
-        val candidate = inches.setScale(scale, RoundingMode.HALF_UP)
+/** Untouched fields validate the stored centimetres directly, so only the display is rounded. */
+fun formatFieldNumber(cm: Float, unit: LengthUnit): String = formatMeasurementNumber(cm, unit, maxDecimals = 2)
+
+/** Use the fewest decimals that recover the stored measurement, up to the display limit. */
+internal fun formatMeasurementNumber(cm: Float, unit: LengthUnit, maxDecimals: Int = Int.MAX_VALUE): String {
+    val number = when (unit) {
+        LengthUnit.CM -> BigDecimal(cm.toString())
+        LengthUnit.INCH -> BigDecimal.valueOf(cm.toDouble() / LengthUnit.CM_PER_INCH_EXACT)
+    }
+    val limit = minOf(number.scale(), maxDecimals)
+    for (scale in 0 until limit) {
+        val candidate = number.setScale(scale, RoundingMode.HALF_UP)
         if (unit.toCm(candidate.toDouble()) == cm) return candidate.toPlainString()
     }
-    return inches.toPlainString()
+    return number.setScale(limit, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
 }
 
 /**

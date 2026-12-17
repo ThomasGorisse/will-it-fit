@@ -8,10 +8,19 @@ import org.junit.Test
 import java.util.Locale
 
 class DimensionsTest {
-    @Test fun readingBackBothFieldsPreservesAMissAnExactFitAndATightFit() {
+    @Test fun fieldsKeepShortTypedNumbersAndRoundLongerMeasurements() {
+        for ((text, unit) in listOf("13.5" to LengthUnit.INCH, "34.29" to LengthUnit.CM, "30.75" to LengthUnit.INCH)) {
+            assertEquals(text, formatFieldNumber(parseUsableLength(text, unit)!!, unit))
+        }
+        assertEquals("50.6", formatFieldNumber(128.524f, LengthUnit.INCH))
+        assertEquals("41.54", formatFieldNumber(BootPreset.ESTATE.boot.lengthCm, LengthUnit.INCH))
+        assertEquals("79.61", formatFieldNumber(79.61234f, LengthUnit.CM))
+    }
+
+    @Test fun readingBackPhotoDimensionsPreservesAMissAnExactFitAndATightFit() {
         val boot = Boot(100f, 77.5f, 110f, 100f, 100f)
         for (unit in LengthUnit.entries) {
-            fun read(cm: Float) = parseUsableLength(formatFieldNumber(cm, unit), unit)!!
+            fun read(cm: Float) = parseUsableLength(bootPhotoDimensions(unit, Locale.US, cm), unit)!!
             fun cube(side: Float) = Dimensions(side, side, side)
             val displayed = boot.copy(openingHeightCm = read(boot.openingHeightCm))
             for (side in listOf(77.51f, 77.5f, 77.49f, 75.5f)) {
@@ -22,18 +31,17 @@ class DimensionsTest {
                 assertEquals(cm, read(cm), 0f)
             }
         }
-        assertEquals("50.6", formatFieldNumber(128.524f, LengthUnit.INCH))
     }
 
     @Test fun localizedFieldsKeepPrecisionAndAcceptEitherSeparator() {
-        for (cm in listOf(139.7f, 124.46f, 128.524f)) {
+        for (cm in listOf(139.7f, 124.46f, 128.52f)) {
             val number = formatFieldNumber(cm, LengthUnit.CM)
             val french = number.withDecimalSeparator(Locale.FRANCE)
             assertEquals(number.replace('.', ','), french)
             assertEquals(number, french.withDecimalSeparator(Locale.US))
             for (input in listOf(number, french)) assertEquals(cm, parseUsableLength(input, LengthUnit.CM))
         }
-        assertEquals("32,598426", formatFieldNumber(82.8f, LengthUnit.INCH).withDecimalSeparator(Locale.FRENCH))
+        assertEquals("32,6", formatFieldNumber(82.8f, LengthUnit.INCH).withDecimalSeparator(Locale.FRENCH))
         assertEquals("12,00", "12.00".withDecimalSeparator(Locale.FRENCH))
         assertEquals("12.", "12,".withDecimalSeparator(Locale.US))
         assertNull(parseLength("12,3.4", LengthUnit.CM))

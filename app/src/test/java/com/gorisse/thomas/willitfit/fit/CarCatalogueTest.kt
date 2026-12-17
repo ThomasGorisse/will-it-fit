@@ -19,14 +19,17 @@ class CarCatalogueTest {
         }
     }
 
-    @Test fun everyCatalogueMeasurementRoundTripsThroughTheEditorInEitherUnit() {
+    @Test fun everyCatalogueFieldShowsAtMostTwoDecimalsInEitherUnit() {
         for (car in CarCatalogue.cars + CarCatalogue.presets) {
             val dimensions = with(car.boot) {
                 listOfNotNull(openingWidthCm, openingHeightCm, lengthCm, widthCm, heightCm, seatsDownLengthCm)
             }
             for (cm in dimensions) for (unit in LengthUnit.entries) {
                 val text = formatFieldNumber(cm, unit)
-                assertEquals("${car.id} $text $unit", cm, parseUsableLength(text, unit))
+                val label = "${car.id} $text $unit"
+                assertTrue(label, text.substringAfter('.', "").length <= 2)
+                // Half the last displayed digit, plus one Float step for conversion back to cm.
+                assertEquals(label, cm, parseUsableLength(text, unit)!!, unit.toCm(0.005) + Math.ulp(cm))
             }
         }
     }

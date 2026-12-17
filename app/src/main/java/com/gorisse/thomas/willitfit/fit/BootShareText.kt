@@ -24,7 +24,7 @@ data class BootShareText(val title: String, val subtitle: String, val signature:
 }
 
 internal fun bootPhotoDimensions(unit: LengthUnit, locale: Locale, vararg cm: Float): String =
-    cm.joinToString(" × ") { formatFieldNumber(it, unit) }.withDecimalSeparator(locale)
+    cm.joinToString(" × ") { formatMeasurementNumber(it, unit) }.withDecimalSeparator(locale)
 
 internal fun BootCar.shareProvenance(estimatedLabel: String, yoursLabel: String): String =
     buildList {

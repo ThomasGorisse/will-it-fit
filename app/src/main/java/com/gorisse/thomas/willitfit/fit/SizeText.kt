@@ -99,7 +99,7 @@ private enum class Role(val index: Int) { WIDTH(0), DEPTH(1), HEIGHT(2), LENGTH(
 
 private sealed interface Token {
     /** [thousands]: what "1.200" or "1,200" is worth if its unit turns out to be millimetres. */
-    data class Num(val value: Float, val thousands: Float? = null) : Token
+    data class Num(val value: Double, val thousands: Double? = null) : Token
     data class Per(val cmPer: Float) : Token
     data class Label(val role: Role, val letter: Boolean) : Token
     data object Times : Token
@@ -113,8 +113,13 @@ private const val CM_PER_MM = 0.1f
  * millimetres, where nobody writes thousandths: the unit of a run often comes after its last
  * number ("1.200 x 600 x 750 mm"), so the mark is read here and not with the digits.
  */
-private fun inCm(value: Float, thousands: Float?, cmPer: Float): Float =
-    (if (cmPer == CM_PER_MM) thousands ?: value else value) * cmPer
+private fun Token.Num.inCm(cmPer: Float?, default: LengthUnit): Float = when (cmPer) {
+    null -> default.toCm(value)
+    // Keep inches in Double until the same final rounding as parseLength.
+    LengthUnit.CM_PER_INCH -> LengthUnit.INCH.toCm(value)
+    CM_PER_MM -> (thousands ?: value).toFloat() * cmPer
+    else -> value.toFloat() * cmPer
+}
 
 private val UNITS: Map<String, Float> = buildMap {
     listOf("cm", "cms", "centimetre", "centimetres", "centimeter", "centimeters", "zentimeter", "centimetri", "centimetro", "centimetros")
@@ -178,7 +183,7 @@ private fun plainForms(text: String): String {
     return out.toString()
 }
 
-/** Only these are digits past [plainForms]: what [String.toFloat] reads. */
+/** Only these are digits past [plainForms]: what [String.toDouble] reads. */
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
 private fun tokenize(text: String, visits: Visits): List<Token>? {
@@ -201,8 +206,8 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
                 // "1m80": metres and centimetres in one, the way French listings write them.
                 val metres = METRES_CM.matchAt(s, end)
                 if (metres != null && !s.startsWith("mm", end)) {
-                    val cmPart = metres.groupValues[1].let { if (it.length == 1) it.toFloat() * 10f else it.toFloat() }
-                    out[out.lastIndex] = Token.Num(value + cmPart / 100f)
+                    val cmPart = metres.groupValues[1].padEnd(2, '0').toDouble()
+                    out[out.lastIndex] = Token.Num(value + cmPart / 100)
                     out += Token.Per(100f)
                     i = metres.range.last + 1
                 } else {
@@ -235,7 +240,7 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
             if (inches != null) {
                 if (next != k + 2 || !inches.value.isFinite() ||
                     out.getOrNull(next + 1) != Token.Per(LengthUnit.CM_PER_INCH)) return null
-                folded += Token.Num(feet.value * 12f + inches.value)
+                folded += Token.Num(feet.value * 12 + inches.value)
                 k += 3 // the feet, their mark and the inches; the inch mark stays as the unit
                 continue
             }
@@ -262,11 +267,11 @@ private val GROUPED_DECIMAL =
 private fun number(s: String, start: Int): Pair<Token.Num, Int> {
     MIXED_FRACTION.matchAt(s, start)?.let { m ->
         val (whole, top, bottom) = m.destructured
-        return Token.Num(whole.toFloat() + top.toFloat() / bottom.toFloat()) to m.range.last + 1
+        return Token.Num(whole.toDouble() + top.toDouble() / bottom.toDouble()) to m.range.last + 1
     }
     FRACTION.matchAt(s, start)?.let { m ->
         val (top, bottom) = m.destructured
-        return Token.Num(top.toFloat() / bottom.toFloat()) to m.range.last + 1
+        return Token.Num(top.toDouble() / bottom.toDouble()) to m.range.last + 1
     }
     // "1.200,50" or "1,200.50": thousands and a decimal part, each with its own mark, are one
     // number. Read in two, the "50" would start a run of its own. Not "1 200,50": a space before
@@ -274,11 +279,11 @@ private fun number(s: String, start: Int): Pair<Token.Num, Int> {
     GROUPED_DECIMAL.matchAt(s, start)?.let { m ->
         val g = m.groupValues
         val whole = g[1] + (g[2] + g[3]).filter { it.isPlainDigit() }
-        return Token.Num("$whole.${g[4]}".toFloat()) to m.range.last + 1
+        return Token.Num("$whole.${g[4]}".toDouble()) to m.range.last + 1
     }
     // "1 200 x 600 x 750 mm": a space between thousands.
     SPACED_THOUSANDS.matchAt(s, start)?.let { m ->
-        return Token.Num((m.groupValues[1] + m.groupValues[2]).toFloat()) to m.range.last + 1
+        return Token.Num((m.groupValues[1] + m.groupValues[2]).toDouble()) to m.range.last + 1
     }
     var j = start
     while (j < s.length && s[j].isPlainDigit()) j++
@@ -288,10 +293,10 @@ private fun number(s: String, start: Int): Pair<Token.Num, Int> {
         j++
         while (j < s.length && s[j].isPlainDigit()) { j++; decimals++ }
     }
-    val value = s.substring(start, j).replace(',', '.').toFloat()
+    val value = s.substring(start, j).replace(',', '.').toDouble()
     // "1.200" or "1,200": one to three digits, a mark, three digits. Not "0.750".
     val thousands = if (whole in 1..3 && decimals == 3 && s[start] != '0') {
-        (s.substring(start, start + whole) + s.substring(j - 3, j)).toFloat()
+        (s.substring(start, start + whole) + s.substring(j - 3, j)).toDouble()
     } else null
     return Token.Num(value, thousands) to j
 }
@@ -325,11 +330,11 @@ private fun word(w: String, followedByDigit: Boolean, out: MutableList<Token>) {
 
 /** One number of a chain, with the unit and the side letters written on it. */
 private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
-    val value: Float get() = num.value
+    val value: Double get() = num.value
 
     /** In the unit written on it, else the one the run ends with, else the app's. */
     fun cm(chain: List<Item>, default: LengthUnit): Float =
-        inCm(num.value, num.thousands, cmPer ?: chain.lastOrNull { it.cmPer != null }?.cmPer ?: default.toCm(1f))
+        num.inCm(cmPer ?: chain.lastOrNull { it.cmPer != null }?.cmPer, default)
 }
 
 /**
@@ -368,7 +373,7 @@ private fun chains(tokens: List<Token>, visits: Visits): List<List<Item>> {
         val first = chain.firstOrNull()
         val counted = i != stripped && sided == 1 && chain.size >= 3 && first != null &&
             first.cmPer == null && first.num.thousands == null &&
-            first.value % 1f == 0f && first.value <= MAX_COUNT &&
+            first.value % 1.0 == 0.0 && first.value <= MAX_COUNT &&
             chain.subList(1, chain.size).all { it.role != null && it.value > first.value }
         val sizes = if (counted) chain.subList(sided, chain.size).toList() else chain
         // Bare numbers with nothing to say they are sizes ("2 x 3-seat") are not taken.
@@ -492,5 +497,5 @@ private fun named(tokens: List<Token>, visits: Visits): List<Pair<Role, Measure>
 }
 
 private class Measure(val num: Token.Num, val cmPer: Float?) {
-    fun cm(default: LengthUnit): Float = inCm(num.value, num.thousands, cmPer ?: default.toCm(1f))
+    fun cm(default: LengthUnit): Float = num.inCm(cmPer, default)
 }

@@ -49,18 +49,32 @@ class FieldRangeTest {
         }
     }
 
-    @Test fun catalogueFieldsShowTheFiguresUsedToCheckTheBoot() {
+    @Test fun catalogueFieldsKeepTenthsAndRoundToAtMostHundredths() {
         fun display(cm: Float) = formatFieldNumber(cm, LengthUnit.CM)
         val boot = BootPreset.PEUGEOT_3008.boot
         assertEquals("82.8", display(boot.openingHeightCm))
         assertEquals("92.5", display(boot.lengthCm))
         assertEquals("105", display(boot.widthCm))
-        assertEquals("128.524", display(BootPreset.F150.boot.widthCm))
+        assertEquals("128.52", display(BootPreset.F150.boot.widthCm))
         // A 92.6 cm square needs the seats down. Rounding the floor to 93 would say otherwise.
         val item = Dimensions(92.6f, 92.6f, 60f)
         assertTrue(checkCarBoot(item, boot).rearSeatsDown)
         assertFalse(checkCarBoot(item, boot.copy(lengthCm = 93f)).rearSeatsDown)
         assertEquals(boot.lengthCm, fieldLength(display(boot.lengthCm), LengthUnit.CM, null))
+    }
+
+    @Test fun untouchedFieldsValidateTheStoredCentimetresEvenWhenTheDisplayRounds() {
+        for ((cm, unit) in listOf(
+            BootPreset.F150.boot.widthCm to LengthUnit.CM,
+            BootPreset.ESTATE.boot.lengthCm to LengthUnit.INCH,
+        )) {
+            val exact = cm..cm
+            val display = formatFieldNumber(cm, unit)
+            assertTrue(validField(null, cm, unit, exact))
+            assertFalse(validField(display, cm, unit, exact))
+            val rounded = fieldLength(display, unit, null)!!
+            assertFalse(validField(null, cm, unit, rounded..rounded))
+        }
     }
 
     @Test fun aStepOutsideItsRangeIsNotHandedOn() {
