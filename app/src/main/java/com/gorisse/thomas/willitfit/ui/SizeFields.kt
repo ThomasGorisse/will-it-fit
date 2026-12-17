@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.formatFieldNumber
+import com.gorisse.thomas.willitfit.fit.formatMeasurementNumber
 import com.gorisse.thomas.willitfit.fit.parseUsableLength
 import com.gorisse.thomas.willitfit.fit.withDecimalSeparator
 import kotlin.math.ceil
@@ -72,6 +73,8 @@ fun LengthFields(
     tapeRevisions: List<Int> = emptyList(),
     ranges: List<ClosedFloatingPointRange<Float>?> = emptyList(),
     alternateLabels: List<String> = emptyList(),
+    /** Catalogue boot sizes go down to thousandths: show them whole so retyping keeps the fit. */
+    preserveCm: Boolean = false,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     // Keep the keyboard's draft and cursor intact, even for "12." or "12,00".
@@ -96,7 +99,7 @@ fun LengthFields(
         val draft = active[i]
         if (saved != null && draft == null) SideEffect { saved = null }
         val range = ranges.getOrNull(i)
-        val text = draft ?: remember(external, unit, range) { external?.let { formatFieldNumber(it, unit, range) }.orEmpty() }
+        val text = draft ?: remember(external, unit, range, preserveCm) { external?.let { if (preserveCm && unit == LengthUnit.CM) formatMeasurementNumber(it, unit) else formatFieldNumber(it, unit, range) }.orEmpty() }
         val error = !valid[i]
         OutlinedTextField(
             colors = lengthFieldColors(),

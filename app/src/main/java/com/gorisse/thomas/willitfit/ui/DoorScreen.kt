@@ -802,6 +802,7 @@ internal fun DoorScreen(
                         }
                         Text(stringResource(R.string.boot_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
+                            preserveCm = true,
                             alternateLabels = editedLabels.take(2),
                             tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.OPENING_WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.OPENING_HEIGHT, R.string.boot_height)),
@@ -812,6 +813,7 @@ internal fun DoorScreen(
                         )
                         Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
+                            preserveCm = true,
                             alternateLabels = editedLabels,
                             tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.LENGTH, R.string.boot_length), selectedCar.measureLabel(BootMeasure.WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.HEIGHT, R.string.boot_height)),
@@ -820,6 +822,7 @@ internal fun DoorScreen(
                             modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
                         )
                         LengthFields(
+                            preserveCm = true,
                             labels = listOf(selectedCar.measureLabel(BootMeasure.SEATS_DOWN_LENGTH, R.string.boot_length_seats_down)),
                             values = listOf(foldedLength), unit = unit,
                             ranges = listOf(foldedRange),

@@ -17,6 +17,16 @@ class DimensionsTest {
         assertEquals("79.61", formatFieldNumber(79.61234f, LengthUnit.CM))
     }
 
+    @Test fun bootCentimetreFieldsShowTheWholeStoredMeasurement() {
+        // Boot fields pass preserveCm: retyping what they show must keep an exact fit.
+        for (cm in listOf(77.504f, 128.524f, 79.61234f, 100f)) {
+            val shown = formatMeasurementNumber(cm, LengthUnit.CM)
+            assertEquals(cm, parseUsableLength(shown, LengthUnit.CM)!!, 0f)
+        }
+        assertEquals("77.504", formatMeasurementNumber(77.504f, LengthUnit.CM))
+        assertEquals("100", formatMeasurementNumber(100f, LengthUnit.CM))
+    }
+
     @Test fun readingBackPhotoDimensionsPreservesAMissAnExactFitAndATightFit() {
         val boot = Boot(100f, 77.5f, 110f, 100f, 100f)
         for (unit in LengthUnit.entries) {
