@@ -84,6 +84,7 @@ object StudioTokens {
         val Floating: Dp = 6.dp
         val Modal: Dp = 12.dp
         val Hairline: Dp = 1.dp
+        val UsefulOutline: Dp = 1.5.dp
         val SelectedBorder: Dp = 2.dp
     }
 
@@ -269,18 +270,29 @@ object StudioTokens {
  */
 @Immutable
 data class StudioColorScheme(
-    val background: Color,
+    val canvas: Color,
     val surface: Color,
     val surfaceHigh: Color,
-    val border: Color,
-    val text: Color,
+    val surfaceHighest: Color,
+    val textPrimary: Color,
     val textSecondary: Color,
+    val textMuted: Color,
+    val borderField: Color,
+    val borderStrong: Color,
+    val borderSubtle: Color,
     val accent: Color,
     val onAccent: Color,
     val accentOnBg: Color,
+    val brandContainer: Color,
+    val onBrandContainer: Color,
     val success: Color,
     val error: Color,
 ) {
+    /** Compatibility aliases for existing call sites. */
+    val background: Color get() = canvas
+    val text: Color get() = textPrimary
+    val border: Color get() = borderSubtle
+
     /** Attention uses the existing secondary ink, with a warning glyph, never the brand. */
     val warning: Color get() = textSecondary
 
@@ -291,14 +303,20 @@ data class StudioColorScheme(
         else -> success
     }
 
+    /** Useful control outline (1.5 dp, >= 3:1 WCAG 1.4.11) on inactive fields, segments and buttons. */
+    val outlineUseful: BorderStroke get() = BorderStroke(StudioTokens.Elevation.UsefulOutline, borderField)
+
+    /** Purely decorative 1 dp divider/hairline for cards and separators. */
+    val outlineDecorative: BorderStroke get() = BorderStroke(StudioTokens.Elevation.Hairline, borderSubtle)
+
     /** A control edge must remain visible against both its fill and its surrounding surface. */
-    val controlBorder: BorderStroke get() = BorderStroke(StudioTokens.Elevation.Hairline, textSecondary)
+    val controlBorder: BorderStroke get() = outlineUseful
 
     /** Bordure plate 1 dp pour les cartes en flux. */
-    val hairline: BorderStroke get() = BorderStroke(StudioTokens.Elevation.Hairline, border)
+    val hairline: BorderStroke get() = outlineDecorative
 
     /** Paire inverse neutre : un choix sélectionné ne prend jamais la couleur de marque. */
-    val inverseSurface: Color get() = text
+    val inverseSurface: Color get() = textPrimary
     val inverseOnSurface: Color get() = surface
 
     /** Bordure d'état sélectionné 2 dp, contrastée avec la surface non sélectionnée. */
@@ -313,66 +331,67 @@ data class StudioColorScheme(
 
     /**
      * Material defaults are neutral: text links, focused fields and progress are not brand actions.
-     * StudioPrimaryButton alone owns the brand fill/ink pair. Selection keeps its inverse pair.
+     * Shared brand components ([StudioPrimaryButton], [FindCarEntryCard]) alone own terracotta.
+     * Selection keeps its inverse pair.
      */
     fun toMaterialColorScheme(isDark: Boolean): ColorScheme = if (isDark) {
         darkColorScheme(
-            primary = text,
+            primary = textPrimary,
             onPrimary = surface,
             primaryContainer = surfaceHigh,
-            onPrimaryContainer = text,
+            onPrimaryContainer = textPrimary,
             secondary = textSecondary,
-            onSecondary = background,
+            onSecondary = canvas,
             secondaryContainer = surfaceHigh,
-            onSecondaryContainer = text,
+            onSecondaryContainer = textPrimary,
             tertiary = textSecondary,
-            onTertiary = background,
-            background = background,
-            onBackground = text,
-            surface = background,
-            onSurface = text,
+            onTertiary = canvas,
+            background = canvas,
+            onBackground = textPrimary,
+            surface = canvas,
+            onSurface = textPrimary,
             inverseSurface = inverseSurface,
             inverseOnSurface = inverseOnSurface,
             surfaceVariant = surfaceHigh,
             onSurfaceVariant = textSecondary,
-            surfaceContainerLowest = background,
+            surfaceContainerLowest = canvas,
             surfaceContainerLow = surface,
             surfaceContainer = surface,
             surfaceContainerHigh = surfaceHigh,
-            surfaceContainerHighest = surfaceHigh,
-            outline = border,
-            outlineVariant = border,
+            surfaceContainerHighest = surfaceHighest,
+            outline = borderField,
+            outlineVariant = borderSubtle,
             error = error,
-            onError = background,
+            onError = canvas,
             scrim = Color.Black,
         )
     } else {
         lightColorScheme(
-            primary = text,
+            primary = textPrimary,
             onPrimary = surface,
             primaryContainer = surfaceHigh,
-            onPrimaryContainer = text,
+            onPrimaryContainer = textPrimary,
             secondary = textSecondary,
             onSecondary = surface,
             secondaryContainer = surfaceHigh,
-            onSecondaryContainer = text,
+            onSecondaryContainer = textPrimary,
             tertiary = textSecondary,
             onTertiary = surface,
-            background = background,
-            onBackground = text,
-            surface = background,
-            onSurface = text,
+            background = canvas,
+            onBackground = textPrimary,
+            surface = canvas,
+            onSurface = textPrimary,
             inverseSurface = inverseSurface,
             inverseOnSurface = inverseOnSurface,
             surfaceVariant = surfaceHigh,
             onSurfaceVariant = textSecondary,
             surfaceContainerLowest = surface,
-            surfaceContainerLow = background,
+            surfaceContainerLow = canvas,
             surfaceContainer = surface,
             surfaceContainerHigh = surfaceHigh,
-            surfaceContainerHighest = surfaceHigh,
-            outline = border,
-            outlineVariant = border,
+            surfaceContainerHighest = surfaceHighest,
+            outline = borderField,
+            outlineVariant = borderSubtle,
             error = error,
             onError = Color.White,
             scrim = Color.Black,
@@ -381,39 +400,49 @@ data class StudioColorScheme(
 }
 
 /**
- * Palette Will It Fit — Matière : Warm Stone / Vermilion (polarité par défaut : Clair).
- * Correction QG du 29/11 : l'accent de Will It Fit est le vermillon de `Palette2026` (#71, fiche
- * Play 3.2.0), pas le teal de la DA d'origine. Depuis le 04/12, c'est le `brand-wif` du hub (design/DESIGN.md) : CTA `#C64220` (blanc dessus 5,0:1),
- * le même pour le graphisme et le grand texte. Sombre : basalte chaud, accent `#E5714F`.
- * Le succès reste en Emerald, et seulement pour « ça passe ».
+ * Palette Will It Fit — Matière : Papier studio chaud / Obsidienne chaude + Terracotta.
+ * Marque inchangée (`#C64220` en clair, `#E5714F` en sombre), contours utiles >= 3:1 (`borderField`)
+ * séparés des filets décoratifs (`borderSubtle`). Le succès reste en Émeraude.
  */
 @Immutable
 object WifPalette {
     val Dark: StudioColorScheme = StudioColorScheme(
-        background = Color(0xFF131210),
-        surface = Color(0xFF1E1C19),
-        surfaceHigh = Color(0xFF2B2824),
-        border = Color(0xFF3E3A34),
-        text = Color(0xFFF3F0EA),
-        textSecondary = Color(0xFFAEA89E),
-        accent = Color(0xFFE5714F), // brand-wif (hub), 6,2:1 avec onAccent
-        onAccent = Color(0xFF1C0A02),
-        accentOnBg = Color(0xFFE5714F), // brand-wif-text (hub), 4,75:1 sur surfaceHigh, 6,1:1 sur le fond
-        success = Color(0xFF34D399), // Emerald 400
+        canvas = Color(0xFF0A0808),
+        surface = Color(0xFF161212),
+        surfaceHigh = Color(0xFF201A19),
+        surfaceHighest = Color(0xFF2B2322),
+        textPrimary = Color(0xFFF5EFEA),
+        textSecondary = Color(0xFFBEB5AE),
+        textMuted = Color(0xFF9C928B),
+        borderField = Color(0xFF786E68), // 3.74:1 / surface, 3.46:1 / surfaceHigh (WCAG 1.4.11)
+        borderStrong = Color(0xFF968B83),
+        borderSubtle = Color(0xFF2E2625), // purely decorative
+        accent = Color(0xFFE5714F), // brand terracotta, 6.03:1 / surface
+        onAccent = Color(0xFF140907), // 6.35:1 / accent
+        accentOnBg = Color(0xFFE5714F), // 5.56:1 / surfaceHigh
+        brandContainer = Color(0xFF3A1B13),
+        onBrandContainer = Color(0xFFFFB59E), // 9.18:1 / brandContainer
+        success = Color(0xFF34D399), // Emerald DA
         error = Color(0xFFF87171),
     )
 
     val Light: StudioColorScheme = StudioColorScheme(
-        background = Color(0xFFF4F3EF), // Palette2026.WarmStone
-        surface = Color(0xFFFDFCFA),
-        surfaceHigh = Color(0xFFE7E2D8),
-        border = Color(0xFFD1CBC0),
-        text = Color(0xFF191816),
-        textSecondary = Color(0xFF55524B),
-        accent = Color(0xFFC64220), // brand-wif (hub), blanc dessus 5,0:1
-        onAccent = Color(0xFFFFFFFF),
-        accentOnBg = Color(0xFFA8361A), // brand-wif-text (hub), 5,1:1 sur surfaceHigh
-        success = Color(0xFF047857), // Emerald 700
+        canvas = Color(0xFFF7F3EE),
+        surface = Color(0xFFFFFFFF),
+        surfaceHigh = Color(0xFFF5F0EB),
+        surfaceHighest = Color(0xFFEAE2DA),
+        textPrimary = Color(0xFF1A1614),
+        textSecondary = Color(0xFF57504B),
+        textMuted = Color(0xFF6B635D),
+        borderField = Color(0xFF827973), // 4.26:1 / surface, 3.76:1 / surfaceHigh (WCAG 1.4.11)
+        borderStrong = Color(0xFF5E5752),
+        borderSubtle = Color(0xFFE4DCD4), // purely decorative
+        accent = Color(0xFFC64220), // brand terracotta, 5.00:1 / white
+        onAccent = Color(0xFFFFFFFF), // 5.00:1 / accent
+        accentOnBg = Color(0xFFB33716), // 5.34:1 / surfaceHigh
+        brandContainer = Color(0xFFFDECE6),
+        onBrandContainer = Color(0xFF8C2A10), // 7.47:1 / brandContainer
+        success = Color(0xFF0A7B55), // Emerald AA light (5.28:1 / white)
         error = Color(0xFFB91C1C),
     )
 
