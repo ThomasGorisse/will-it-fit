@@ -1,13 +1,25 @@
 package com.gorisse.thomas.willitfit.ui
 
+import android.graphics.drawable.ColorDrawable
+import android.view.WindowManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.core.view.WindowCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.ime
 import androidx.compose.ui.focus.onFocusChanged
 import com.gorisse.thomas.willitfit.data.NewsPolicy
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import com.gorisse.thomas.willitfit.data.News
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.foundation.layout.Arrangement
@@ -52,8 +64,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Share
@@ -65,7 +75,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import com.gorisse.thomas.willitfit.fit.BootShareLabels
 import com.gorisse.thomas.willitfit.fit.bootDetail
 import com.gorisse.thomas.willitfit.fit.bootPhotoDimensions
@@ -113,7 +122,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -224,7 +232,19 @@ internal fun DoorScreen(
     var hall by remember { mutableStateOf(shared?.hall ?: spacePrefs.hall) }
     var hallValid by remember(space) { mutableStateOf(true) }
     var boot by remember(spacePrefs) { mutableStateOf(spacePrefs.boot) }
-    var selectedCar by remember(spacePrefs) { mutableStateOf(spacePrefs.selectedCar) }
+    var selectedCar by remember(spacePrefs) {
+        mutableStateOf(
+            spacePrefs.bootCarId?.let { id ->
+                if (CarCatalogue.isLoaded || BootPreset.byId(id) != null) spacePrefs.selectedCar else null
+            },
+        )
+    }
+    LaunchedEffect(spacePrefs) {
+        if (!CarCatalogue.isLoaded && spacePrefs.bootCarId != null) {
+            withContext(Dispatchers.IO) { CarCatalogue.ensureLoaded() }
+            selectedCar = spacePrefs.selectedCar
+        }
+    }
     var missingBoot by remember(spacePrefs) { mutableStateOf(spacePrefs.missingBootFields) }
     fun refreshBoot() {
         boot = spacePrefs.boot
@@ -762,7 +782,7 @@ internal fun DoorScreen(
                 Spacer(Modifier.height(16.dp))
                 Column(Modifier.onFocusChanged { fieldFocus = it.hasFocus }.focusGroup()) {
                     // Keep the search query when a pick replaces the keyed measurement drafts.
-                    if (carBoot) BootPresetPicker(boot, selectedCar, onEnterMeasurements = {
+                    if (carBoot) BootPresetPicker(boot, selectedCar, unit = unit, onEnterMeasurements = {
                         scope.launch { openingTarget.bringIntoView() }
                     }, onPick = { preset ->
                         spacePrefs.chooseCar(preset)
@@ -964,12 +984,13 @@ internal fun DoorScreen(
 @Composable
 internal fun BootPresetPicker(
     boot: Boot,
-    selected: BootCar? = CarCatalogue.matching(boot),
+    selected: BootCar? = CarCatalogue.presets.firstOrNull { it.boot == boot }
+        ?: if (CarCatalogue.isLoaded) CarCatalogue.matching(boot) else null,
+    unit: LengthUnit = LengthUnit.CM,
     onEnterMeasurements: () -> Unit,
     onPick: (BootCar) -> Unit,
 ) {
-    // Dialog creates its own Compose owner and platform URI handler. Keep the caller's
-    // handler for both the search results and the selected car's source actions.
+    // Keep the caller's handler for the selected car's source actions in the boot sheet.
     val uriHandler = LocalUriHandler.current
     val onOpenSource: (String) -> Unit = { uriHandler.openUri(it) }
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -996,83 +1017,278 @@ internal fun BootPresetPicker(
         )
         selected?.let { CarSources(it, onOpenSource, numbered = it.sources.size > 1) }
     }
-    if (expanded) AlertDialog(
-        onDismissRequest = { expanded = false },
-        title = {
-            // The dialog has its own window. Its exit fade would keep the results over
-            // the newly selected car, even after this composition has been disposed.
-            val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-            SideEffect { window?.setWindowAnimations(0) }
-            Text(stringResource(R.string.boot_catalogue_search))
+    if (expanded) FullScreenCarSearchSheet(
+        query = query,
+        onQueryChange = { query = it },
+        labels = labels,
+        saved = saved,
+        selectedId = selected?.id,
+        unit = unit,
+        onDismiss = { expanded = false },
+        onEnterMeasurements = {
+            expanded = false
+            onEnterMeasurements()
         },
-        text = {
-            Column {
-                StudioOutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
-                    label = { Text(stringResource(R.string.boot_catalogue_search)) }, modifier = Modifier.fillMaxWidth())
-                val matches = remember(query, labels, saved) { CarCatalogue.search(query, labels, saved) }
-                // Reset both the list offset and the disclosure when the results change.
-                key(query) {
-                    var sourcesFor by remember { mutableStateOf<String?>(null) }
-                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
-                        if (matches.isEmpty()) item {
-                            Text(stringResource(R.string.boot_catalogue_empty), Modifier.padding(vertical = 12.dp))
-                            CarCatalogue.withoutYear(query)?.let { retry ->
-                                TextAction(text = stringResource(R.string.boot_catalogue_without_year), inset = true, onClick = { query = retry })
-                            }
-                            TextAction(text = stringResource(R.string.boot_catalogue_clear), inset = true, onClick = { query = "" })
-                            TextAction(text = stringResource(R.string.boot_catalogue_manual), inset = true, onClick = {
-                                expanded = false
-                                onEnterMeasurements()
-                            })
-                        }
-                        items(matches, key = { it.id }) { entry ->
-                            val showSources = sourcesFor == entry.id
-                            Box(Modifier.fillMaxWidth()) {
-                                CarResult(entry, Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(20.dp))
-                                    .testTag("find_car_row_${entry.id}")
-                                    .clickable(role = Role.Button) { expanded = false; onPick(entry) })
-                                if (entry.sources.isNotEmpty()) IconButton(
-                                    onClick = { sourcesFor = if (showSources) null else entry.id },
-                                    modifier = Modifier.align(Alignment.CenterEnd).size(48.dp),
-                                ) {
-                                    Icon(
-                                        if (showSources) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                                        contentDescription = stringResource(
-                                            if (showSources) R.string.boot_catalogue_hide_sources else R.string.boot_catalogue_show_sources,
-                                            entry.displayName(),
-                                        ),
-                                    )
-                                }
-                            }
-                            if (showSources) CarSources(entry, onOpenSource)
-                        }
-                    }
-                }
-            }
+        onPick = { entry ->
+            expanded = false
+            onPick(entry)
         },
-        confirmButton = { TextButton(onClick = { expanded = false }) { Text(stringResource(R.string.boot_catalogue_close)) } },
     )
 }
 
 @Composable
-private fun CarResult(entry: BootCar, modifier: Modifier) {
-    val end = if (entry.sources.isEmpty()) 12.dp else 48.dp
-    Column(modifier.padding(start = 12.dp, end = end, top = 8.dp, bottom = 8.dp),
-        verticalArrangement = Arrangement.Center) {
-        val mark = when {
-            entry.yours.isNotEmpty() -> " · " + stringResource(R.string.boot_yours)
-            entry.id == "saved" && entry.boot.fallback.isNotEmpty() -> " · " + stringResource(R.string.boot_unverified)
-            else -> ""
+private fun FullScreenCarSearchSheet(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    labels: Map<String, String>,
+    saved: BootCar,
+    selectedId: String?,
+    unit: LengthUnit,
+    onDismiss: () -> Unit,
+    onEnterMeasurements: () -> Unit,
+    onPick: (BootCar) -> Unit,
+) {
+    val context = LocalContext.current
+    val locale = context.resources.configuration.locales[0]
+    val dark = isSystemInDarkTheme()
+    val c = StudioTheme.colors
+    var catalogueReady by remember { mutableStateOf(CarCatalogue.isLoaded) }
+    LaunchedEffect(Unit) {
+        if (!catalogueReady) {
+            withContext(Dispatchers.IO) { CarCatalogue.ensureLoaded() }
+            catalogueReady = true
         }
-        Text(entry.displayName() + mark, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-        if (entry.estimated.isNotEmpty()) Text(stringResource(R.string.boot_estimated),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (entry.sources.isNotEmpty()) Text(
-            entry.sources.map { it.name.substringBefore(" – ") }.distinct().joinToString(" · "),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
     }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        val view = LocalView.current
+        val window = (view.parent as? DialogWindowProvider)?.window
+        // Disable window exit animations so choosing a car never leaves a fading results layer.
+        SideEffect {
+            window?.apply {
+                setWindowAnimations(0)
+                setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+                setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+                setDimAmount(0f)
+                WindowCompat.getInsetsController(this, view).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }
+        }
+        val genericTitle = stringResource(R.string.boot_catalogue_generic_group)
+        val matches = remember(catalogueReady, query, labels, saved) {
+            if (catalogueReady) CarCatalogue.search(query, labels, saved) else emptyList()
+        }
+        val groups = remember(matches, genericTitle, labels) {
+            CarCatalogue.groupResults(matches, genericGroupTitle = genericTitle, presetNames = labels)
+        }
+        val entryById = remember(matches) { matches.associateBy { it.id } }
+        val withoutYearQuery = remember(catalogueReady, query) {
+            if (catalogueReady) CarCatalogue.withoutYear(query) else null
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(c.canvas)
+                .imePadding(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 640.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(c.surface)
+                        .statusBarsPadding()
+                        .padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.size(StudioTokens.Space.TouchMin),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                                tint = c.textPrimary,
+                            )
+                        }
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.boot_catalogue_search),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = c.textPrimary,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    StudioCarSearchField(
+                        value = query,
+                        onValueChange = onQueryChange,
+                        label = stringResource(R.string.boot_catalogue_search),
+                        clearLabel = stringResource(R.string.boot_catalogue_clear),
+                        modifier = Modifier.padding(start = 12.dp),
+                    )
+                    if (catalogueReady && query.isNotBlank() && matches.isNotEmpty()) {
+                        CarSearchMetaBar(
+                            summary = pluralStringResource(
+                                R.plurals.boot_catalogue_results_count,
+                                matches.size,
+                                matches.size,
+                            ),
+                            withoutYearLabel = withoutYearQuery?.let {
+                                stringResource(R.string.boot_catalogue_without_year_short)
+                            },
+                            onWithoutYear = withoutYearQuery?.let { retry -> { onQueryChange(retry) } },
+                            modifier = Modifier.padding(start = 12.dp),
+                        )
+                    }
+                }
+                HorizontalDivider(thickness = StudioTokens.Elevation.Hairline, color = c.borderSubtle)
+                if (!catalogueReady) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = c.textSecondary)
+                    }
+                } else {
+                    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    // Reset scroll position whenever the query changes.
+                    key(query) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize().testTag("find_car_list"),
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 12.dp,
+                                bottom = 24.dp + navBottom,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            if (groups.isEmpty()) {
+                                item(key = "empty", contentType = "empty") {
+                                    EmptySearchActions(
+                                        message = stringResource(R.string.boot_catalogue_empty),
+                                        withoutYearLabel = withoutYearQuery?.let {
+                                            stringResource(R.string.boot_catalogue_without_year)
+                                        },
+                                        clearLabel = stringResource(R.string.boot_catalogue_clear),
+                                        manualLabel = stringResource(R.string.boot_catalogue_manual),
+                                        onWithoutYear = withoutYearQuery?.let { retry -> { onQueryChange(retry) } },
+                                        onClear = { onQueryChange("") },
+                                        onEnterMeasurements = onEnterMeasurements,
+                                    )
+                                }
+                            } else {
+                                items(
+                                    items = groups,
+                                    key = { it.id },
+                                    contentType = { if (it.generic) "generic_group" else "vehicle_group" },
+                                ) { group ->
+                                    val badgeLabel = when {
+                                        group.generic -> "~ " + stringResource(R.string.boot_estimated)
+                                        group.body != null -> stringResource(group.body.label())
+                                        else -> null
+                                    }
+                                    val rows = group.entries.map { entry ->
+                                        entry.toVehicleRowData(
+                                            unit = unit,
+                                            locale = locale,
+                                            isCurrent = entry.id == selectedId,
+                                            generic = group.generic,
+                                            presetLabels = labels,
+                                        )
+                                    }
+                                    VehicleGroupCard(
+                                        title = group.title,
+                                        badgeLabel = badgeLabel,
+                                        rows = rows,
+                                        onPick = { id -> entryById[id]?.let(onPick) },
+                                        generic = group.generic,
+                                        modifier = if (group.generic) Modifier.testTag("find_car_generic_group") else Modifier,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BootCar.toVehicleRowData(
+    unit: LengthUnit,
+    locale: Locale,
+    isCurrent: Boolean,
+    generic: Boolean,
+    presetLabels: Map<String, String>,
+): VehicleRowData {
+    val rowTitle: String
+    val rowSubtitle: String?
+    when {
+        generic -> {
+            rowTitle = presetLabels[id] ?: name
+            rowSubtitle = stringResource(R.string.boot_catalogue_reference)
+        }
+        preset != null -> {
+            val mark = if (yours.isNotEmpty()) stringResource(R.string.boot_yours) else null
+            rowTitle = presetLabels[id] ?: name
+            rowSubtitle = mark
+        }
+        id == "saved" && sources.isEmpty() && make.isBlank() -> {
+            rowTitle = name
+            rowSubtitle = when {
+                yours.isNotEmpty() -> stringResource(R.string.boot_yours)
+                boot.fallback.isNotEmpty() -> stringResource(R.string.boot_unverified)
+                else -> null
+            }
+        }
+        else -> {
+            rowTitle = model.ifBlank { name }
+            val extra = if (yours.isNotEmpty()) stringResource(R.string.boot_yours) else null
+            rowSubtitle = listOfNotNull(years.takeIf { it.isNotBlank() }, extra)
+                .joinToString(" · ")
+                .takeIf { it.isNotBlank() }
+        }
+    }
+    val openingPreview = openingPreviewDimensions(unit, locale)?.let { dimsText ->
+        stringResource(R.string.home_my_boot_sizes, dimsText)
+    }
+    val (reliabilityLabel, reliabilityTone) = when {
+        generic -> stringResource(R.string.boot_catalogue_to_confirm) to ReliabilityTone.NEUTRAL
+        id == "saved" && sources.isEmpty() && make.isBlank() -> null to ReliabilityTone.NEUTRAL
+        else -> {
+            val cov = coverage
+            if (cov.allPublished) {
+                stringResource(R.string.boot_coverage_published, cov.published, cov.total) to ReliabilityTone.PUBLISHED
+            } else {
+                "~ " + stringResource(R.string.boot_coverage_estimated, cov.published, cov.total, cov.nonPublished) to ReliabilityTone.ESTIMATED
+            }
+        }
+    }
+    return VehicleRowData(
+        id = id,
+        title = rowTitle,
+        subtitle = rowSubtitle,
+        openingPreview = openingPreview,
+        reliabilityLabel = reliabilityLabel,
+        reliabilityTone = reliabilityTone,
+        selected = isCurrent,
+    )
 }
 
 @Composable

@@ -5,6 +5,8 @@ import java.text.Normalizer
 import java.util.Locale
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 enum class BootOrigin { CATALOGUE, ESTIMATED, TYPED, MEASURED_AR, UNKNOWN }
 
@@ -103,6 +105,23 @@ data class BootCar(
             }
             return BootCoverage(published = published, estimated = est, unknown = unknown)
         }
+
+    /** Opening width × height formatted to 1 decimal in [unit]; uses "—" for unknown catalogue sides. */
+    fun openingPreviewDimensions(unit: LengthUnit, locale: Locale): String? {
+        val generic = preset?.generic == true
+        val widthKnown = generic || TapeTarget.BOOT_OPENING_WIDTH !in boot.fallback
+        val heightKnown = generic || TapeTarget.BOOT_OPENING_HEIGHT !in boot.fallback
+        if (!widthKnown && !heightKnown) return null
+        fun fmt(cm: Float): String {
+            val tenths = (unit.fromCm(cm) * 10f).roundToInt()
+            val raw = if (tenths % 10 == 0) (tenths / 10).toString()
+            else "${tenths / 10}.${abs(tenths % 10)}"
+            return raw.withDecimalSeparator(locale)
+        }
+        val w = if (widthKnown) fmt(boot.openingWidthCm) else "—"
+        val h = if (heightKnown) fmt(boot.openingHeightCm) else "—"
+        return "$w × $h ${unit.symbol}"
+    }
 }
 
 data class CarSource(val name: String, val url: String)
