@@ -183,4 +183,79 @@ class CarCatalogueTest {
         assertTrue("${typed.sumOf { it.length }} searches took $ms ms", ms < 1_500)
         assertEquals("volkswagen-golf-estate-2013", CarCatalogue.search("golf estate 2015").first().id)
     }
+
+    @Test fun catalogueExposesBodyStyleAndDimensionCoverageForEveryCar() {
+        CarCatalogue.cars.forEach { car ->
+            assertNotNull(car.id, car.body)
+            assertTrue(car.id, car.make.isNotBlank())
+            assertTrue(car.id, car.model.isNotBlank())
+            val cov = car.coverage
+            assertEquals(car.id, BootMeasure.entries.size, cov.total)
+            assertEquals(car.id, cov.total, cov.published + cov.estimated + cov.unknown)
+        }
+        val golf7 = CarCatalogue.byId("volkswagen-golf-2012")!!
+        assertEquals(CarBody.HATCHBACK, golf7.body)
+        assertEquals("Golf", golf7.model)
+        assertEquals(5, golf7.coverage.published)
+        assertEquals(1, golf7.coverage.nonPublished)
+        assertFalse(golf7.coverage.allPublished)
+
+        val golfEstate = CarCatalogue.byId("volkswagen-golf-estate-2013")!!
+        assertEquals(CarBody.ESTATE, golfEstate.body)
+        assertEquals(6, golfEstate.coverage.published)
+        assertEquals(0, golfEstate.coverage.nonPublished)
+        assertTrue(golfEstate.coverage.allPublished)
+    }
+
+    @Test fun groupingPreservesSearchOrderSplitsBodyStylesAndIsolatesGenericTemplatesAtBottom() {
+        val golfMatches = CarCatalogue.search("golf")
+        val golfGroups = CarCatalogue.groupResults(golfMatches)
+        assertTrue(golfGroups.isNotEmpty())
+        assertEquals("Volkswagen Golf", golfGroups.first().title)
+        assertEquals(CarBody.HATCHBACK, golfGroups.first().body)
+        // Order inside each group matches CarCatalogue.search verbatim.
+        val expectedHatchIds = golfMatches.filter {
+            (it.preset == null && it.name == "Volkswagen Golf" && it.body == CarBody.HATCHBACK) ||
+                it.preset == BootPreset.GOLF
+        }.map { it.id }
+        assertEquals(expectedHatchIds, golfGroups.first().entries.map { it.id })
+        assertTrue(golfGroups.any { it.title == "Volkswagen Golf Estate" && it.body == CarBody.ESTATE })
+
+        // Models that changed body style across generations split into separate groups.
+        val peugeot5008 = CarCatalogue.groupResults(CarCatalogue.search("peugeot 5008"))
+            .filter { it.title == "Peugeot 5008" }
+        assertEquals(setOf(CarBody.SUV, CarBody.MPV), peugeot5008.map { it.body }.toSet())
+
+        // Empty search puts all 5 generic templates together in one group at the bottom.
+        val emptyMatches = CarCatalogue.search("")
+        val emptyGroups = CarCatalogue.groupResults(emptyMatches, genericGroupTitle = "Generic templates")
+        assertEquals(emptyGroups.size, emptyGroups.map { it.id }.toSet().size)
+        assertEquals(emptyMatches.size, emptyGroups.sumOf { it.entries.size })
+        val last = emptyGroups.last()
+        assertTrue(last.generic)
+        assertEquals("Generic templates", last.title)
+        assertEquals(
+            setOf(BootPreset.CITY.id, BootPreset.COMPACT.id, BootPreset.GENERIC_ESTATE.id, BootPreset.SUV.id, BootPreset.VAN.id),
+            last.entries.map { it.id }.toSet(),
+        )
+        assertTrue(emptyGroups.dropLast(1).none { it.generic })
+    }
+
+    @Test fun preloadAsyncLoadsCatalogueOnBackgroundThread() {
+        CarCatalogue.resetForTest()
+        assertFalse(CarCatalogue.isLoaded)
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var loaderThreadName: String? = null
+        CarCatalogue.preloadAsync { task ->
+            Thread({
+                loaderThreadName = Thread.currentThread().name
+                task.run()
+                latch.countDown()
+            }, "test-catalogue-bg").start()
+        }
+        assertTrue("background preload timed out", latch.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        assertEquals("test-catalogue-bg", loaderThreadName)
+        assertTrue(CarCatalogue.isLoaded)
+        assertTrue(CarCatalogue.cars.size >= 400)
+    }
 }
