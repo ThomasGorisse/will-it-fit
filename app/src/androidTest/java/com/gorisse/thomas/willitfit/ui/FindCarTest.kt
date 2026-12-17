@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -176,6 +177,55 @@ class FindCarTest {
             compose.onNodeWithTag("find_car_row_${BootPreset.ESTATE.id}").performClick()
         }
         assertEquals(before, offset(), 1f)
+    }
+
+    @Test fun theEstateShortcutRevealsTheSettledExampleVerdictAtEitherTextSize() {
+        val prefs = bootEditorPrefs()
+        val item = Dimensions(40f, 40f, 40f)
+        // Short viewports leave the verdict above the shortcut, at normal and at the largest text.
+        val scale = mutableFloatStateOf(1f)
+        val height = mutableStateOf(390.dp)
+        startEstateCheck {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(scale.floatValue)) {
+                Box(Modifier.height(height.value)) { Editor(prefs, item) }
+            }
+        }
+        val yes = context.getString(R.string.boot_yes)
+        val name = context.getString(BootPreset.ESTATE.label())
+        val shortcut = compose.onNodeWithText(context.getString(R.string.boot_example))
+        // The example adds a title above the answer and a line below it once the sheet has moved.
+        val title = compose.onNodeWithText(
+            context.getString(R.string.result_example, context.getString(R.string.space_boot)), substring = true,
+        )
+        val enterYours = compose.onNodeWithText(context.getString(R.string.result_enter_yours))
+        for ((fontScale, viewport) in listOf(1f to 390.dp, 2f to 560.dp)) {
+            if (fontScale != 1f) {
+                compose.runOnIdle {
+                    scale.floatValue = fontScale
+                    height.value = viewport
+                }
+                // Back to the measured estate, so the shortcut grows the verdict again.
+                compose.onNodeWithText(name).performScrollTo().performClick()
+                compose.assertVerdictAnnouncement(yes, name, "28 cm") {
+                    compose.onNodeWithTag("find_car_row_${BootPreset.ESTATE.id}").performClick()
+                }
+                enterYours.assertDoesNotExist()
+            }
+            shortcut.performScrollTo()
+            compose.onNodeWithText(yes).assertIsNotDisplayed()
+            // One announcement, with the car the shortcut loaded.
+            compose.assertVerdictAnnouncement(yes, name, "28 cm") { shortcut.performClick() }
+            val sheet = enterYours.sheetViewport().getUnclippedBoundsInRoot()
+            val top = title.getUnclippedBoundsInRoot().top
+            val bottom = enterYours.getUnclippedBoundsInRoot().bottom
+            val where = "Verdict $top..$bottom, sheet ${sheet.top}..${sheet.bottom} at ${fontScale}x"
+            if (bottom - top <= sheet.bottom - sheet.top) {
+                assertTrue(where, top >= sheet.top - 1.dp && bottom <= sheet.bottom + 1.dp)
+            } else {
+                // Taller than the sheet: it starts at the top, the rest a scroll away.
+                assertEquals(where, sheet.top.value, top.value, 1f)
+            }
+        }
     }
 
     @Test fun pickingTheSameCarSpeaksOnceAndEditingANonLimitingWidthStaysSilent() {

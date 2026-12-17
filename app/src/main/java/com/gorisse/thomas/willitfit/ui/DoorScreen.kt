@@ -89,7 +89,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -608,7 +615,7 @@ internal fun DoorScreen(
                 scroll = sheetScroll,
                 ime = if (dialogIme && !(windowFocused && fieldFocus)) WindowInsets(0, 0, 0, 0) else ime,
             )
-            val verdictTarget = remember { BringIntoViewRequester() }
+            val verdictEdges = remember { VerdictEdges() }
             val openingTarget = remember { BringIntoViewRequester() }
             var pickedCar by remember(space) { mutableStateOf<BootCar?>(null) }
             var pendingCarName by remember(space, bootFieldsRevision) { mutableStateOf<String?>(null) }
@@ -620,16 +627,17 @@ internal fun DoorScreen(
                 // A pick is consumed once, even if focus is lost mid-scroll: regaining focus must not
                 // scroll again or announce a stale car. A newer pick is never cleared by an older one.
                 try {
-                    // Let the new answer reach layout. The scrollable animates only the
-                    // distance needed to reveal it, leaving a visible verdict in place.
-                    withFrameNanos { }
-                    // A user drag can cancel relocation. Still let the pick reach the announcer.
-                    launch { verdictTarget.bringIntoView() }.join()
                     // A preset loads its example and a reserve line can appear once the answer
-                    // settles: the sheet grows after the first move. Reveal the final verdict.
-                    withFrameNanos { }
-                    withFrameNanos { }
-                    launch { verdictTarget.bringIntoView() }.join()
+                    // settles: reveal the verdict where the settled sheet puts it.
+                    val reveal = launch { sheetScroll.revealSettledVerdict(verdictEdges) }
+                    // The person's drag or fling ends the reveal at once, even while it waits.
+                    // Still let the pick reach the announcer.
+                    val gesture = launch(start = CoroutineStart.UNDISPATCHED) {
+                        sheetScroll.interactionSource.interactions.first { it is DragInteraction.Start }
+                        reveal.cancel()
+                    }
+                    reveal.join()
+                    gesture.cancel()
                     pendingCarName = pickedName
                 } finally {
                     if (pickedCar == currentPick) pickedCar = null
@@ -665,8 +673,8 @@ internal fun DoorScreen(
                 lastSpokenVerdict = verdictText
                 pendingCarName = null
             }
-            val verdictModifier = Modifier.bringIntoViewRequester(verdictTarget).semantics(mergeDescendants = true) {}
-            Column(form.padding(bottom = 16.dp)) {
+            val verdictModifier = Modifier.semantics(mergeDescendants = true) {}
+            Column(form.padding(bottom = 16.dp).then(verdictEdges.content)) {
                 SheetHandle()
                 Spacer(Modifier.height(10.dp))
                 // Five passages share the width, each label shrinking to fit its segment (Kofferraum,
@@ -720,11 +728,11 @@ internal fun DoorScreen(
                         )
                         Spacer(Modifier.height(4.dp))
                     } else if (exampleTitle != null) {
-                        Text(exampleTitle, style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
+                        Text(exampleTitle, modifier = verdictEdges.top, style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
                         Text(answer, modifier = verdictModifier, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
                         verdictMargin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-                        Text(stringResource(R.string.result_enter_yours), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.result_enter_yours), modifier = verdictEdges.bottom, style = MaterialTheme.typography.bodyMedium)
                     } else key(space) {
                         // Only animate edits within a passage. The previous answer must leave with its tab.
                         val needsCheck = checkEntry || missingField != null
@@ -736,7 +744,7 @@ internal fun DoorScreen(
                                 margin = verdictMargin,
                                 hint = verdictHint,
                             ),
-                            modifier = verdictModifier,
+                            modifier = verdictModifier.then(verdictEdges.whole),
                         )
                     }
                     if (offerAllowed && newsOffer) {
@@ -903,6 +911,8 @@ internal fun DoorScreen(
                             openingValid = true
                             insideValid = true
                             foldedLengthValid = true
+                            // A shortcut is a pick too: back to its verdict, announced with the car it loaded.
+                            pickedCar = spacePrefs.selectedCar
                         }, modifier = Modifier.padding(start = 24.dp))
                     } else key(space) {
                         LengthFields(
@@ -1069,6 +1079,64 @@ private fun BootPreset?.provenanceLabel(): Int = when {
     this == BootPreset.F150 -> R.string.boot_source_bed
     this == BootPreset.VAN_6M3 -> R.string.boot_source_van
     else -> R.string.boot_source_ridc
+}
+
+/**
+ * Where the whole verdict lies in the sheet's scrolled content, from its first line to its last.
+ * Read live from layout, so a reveal sees the sheet as it is once a pick has loaded an example
+ * or a reserve line. Placement callbacks only: nothing here changes the layout.
+ */
+internal class VerdictEdges {
+    private var contentNode: LayoutCoordinates? = null
+    private var topNode: LayoutCoordinates? = null
+    private var bottomNode: LayoutCoordinates? = null
+    /** The scrolled column itself, under the scroll offset. */
+    val content = Modifier.onPlaced { contentNode = it }
+    val top = Modifier.onPlaced { topNode = it }
+    val bottom = Modifier.onPlaced { bottomNode = it }
+    val whole = Modifier.onPlaced { topNode = it; bottomNode = it }
+
+    /** Top and bottom in content pixels, or null while the verdict is not laid out. */
+    fun span(): IntRange? {
+        val column = contentNode?.takeIf { it.isAttached } ?: return null
+        val upper = topNode?.takeIf { it.isAttached } ?: return null
+        val lower = bottomNode?.takeIf { it.isAttached } ?: return null
+        return column.localBoundingBoxOf(upper, clipBounds = false).top.roundToInt()..
+            column.localBoundingBoxOf(lower, clipBounds = false).bottom.roundToInt()
+    }
+}
+
+// The sheet counts as settled once neither the verdict nor the scroll range has moved for this
+// long on the frame clock, the one layout runs on. A count of frames missed later growth.
+private const val REVEAL_QUIET_MS = 150L
+// An endless animation must not hold the pick: reveal where things stand by then.
+private const val REVEAL_CAP_MS = 1_500L
+
+/**
+ * Waits for the sheet to settle, then scrolls only if part of the verdict is outside the viewport:
+ * to its top, or just enough to show its bottom when it lies below. A verdict already wholly
+ * visible stays where it is.
+ */
+private suspend fun ScrollState.revealSettledVerdict(edges: VerdictEdges) {
+    fun layout() = Triple(edges.span(), maxValue, viewportSize)
+    var seen = layout()
+    val start = withFrameMillis { it }
+    var quietSince = start
+    while (true) {
+        val frame = withFrameMillis { it }
+        val now = layout()
+        if (now != seen) {
+            seen = now
+            quietSince = frame
+        } else if (frame - quietSince >= REVEAL_QUIET_MS) break
+        if (frame - start >= REVEAL_CAP_MS) break
+    }
+    val span = seen.first ?: return
+    val bottom = value + viewportSize
+    if (span.first >= value && span.last <= bottom) return
+    val target = if (span.first < value || span.last - span.first > viewportSize) span.first
+    else span.last - viewportSize
+    animateScrollTo(target.coerceIn(0, maxValue))
 }
 
 private data class VerdictContent(
