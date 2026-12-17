@@ -104,10 +104,7 @@ fun formatFieldNumber(cm: Float, unit: LengthUnit, range: ClosedFloatingPointRan
     val rounded = number.setScale(2, RoundingMode.HALF_UP)
     val parsed = unit.toCm(rounded.toDouble())
     if (cm !in low..high || parsed in low..high) return rounded.stripTrailingZeros().toPlainString()
-
-    val inward = number.setScale(2, if (parsed > high) RoundingMode.FLOOR else RoundingMode.CEILING)
-    if (unit.toCm(inward.toDouble()) in low..high) return inward.stripTrailingZeros().toPlainString()
-    // A very narrow range may contain no whole hundredth in the display unit.
+    // Rounding crossed a limit: any rounded text would save another measurement when pasted back.
     return formatMeasurementNumber(cm, unit)
 }
 

@@ -15,6 +15,7 @@ import com.gorisse.thomas.willitfit.fit.withTape
 import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.checkDoor
 import com.gorisse.thomas.willitfit.fit.formatFieldNumber
+import com.gorisse.thomas.willitfit.fit.parseLength
 import com.gorisse.thomas.willitfit.resources.readStrings
 import com.gorisse.thomas.willitfit.resources.resourceRoot
 import org.junit.Test
@@ -96,7 +97,9 @@ class FieldRangeTest {
                 assertNotNull(display, fieldLength(display, unit, range))
             }
         }
-        assertEquals("15.74", formatFieldNumber(40f, LengthUnit.INCH, Stairs.GOING_CM))
+        // At a limit the text keeps the exact stored measurement, not a value next to it.
+        assertEquals(40f, fieldLength(formatFieldNumber(40f, LengthUnit.INCH, Stairs.GOING_CM), LengthUnit.INCH, Stairs.GOING_CM))
+        assertEquals(Dimensions.MIN_CM, parseLength(formatFieldNumber(Dimensions.MIN_CM, LengthUnit.INCH), LengthUnit.INCH))
         assertFalse(validField("3.9", 10f, LengthUnit.INCH, Stairs.RISE_CM))
         assertFalse(validField("5.9", 15f, LengthUnit.INCH, Stairs.GOING_CM))
     }
