@@ -56,6 +56,18 @@ class PrefsSpacesTest {
         }
     }
 
+    @Test fun retypingTheSameInchLengthKeepsALegacyFoldedFloorValid() {
+        val saved = 37f * 2.54f // Pre-upgrade Float conversion.
+        open(LengthUnit.INCH).boot = Boot(100f, 100f, saved, 110f, 100f, saved)
+        val prefs = open(LengthUnit.INCH)
+        val side = parseUsableLength("37", prefs.unit)!!
+        assertTrue(side > saved)
+        prefs.setBootField(TapeTarget.BOOT_LENGTH, side, prefs.boot)
+        val restored = open(LengthUnit.INCH)
+        assertEquals(saved, restored.boot.seatsDownLengthCm)
+        assertTrue(validField(null, restored.foldedLengthForEditor, restored.unit, restored.foldedLengthRange))
+    }
+
     @Test fun importedWasherStaysMetricWhenReopenedInInches() {
         val prefs = open(LengthUnit.INCH)
         val listed = sizesFromText("60 × 60 × 85 cm", prefs.unit)!!.applyTo(prefs.dimensions)

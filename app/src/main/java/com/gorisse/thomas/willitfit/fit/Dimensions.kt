@@ -43,7 +43,7 @@ data class Dimensions(
 
 // Legacy Float inch conversions and newly parsed inches can differ by one Float step
 // (at most 0.0000611 cm up to MAX_CM). Keep the 0.0004 cm gaps in shared checks distinct.
-private const val FIT_TOLERANCE_CM = 0.0001f
+internal const val FIT_TOLERANCE_CM = 0.0001f
 
 internal fun fitGap(cm: Float): Float = if (abs(cm) <= FIT_TOLERANCE_CM) 0f else cm
 
