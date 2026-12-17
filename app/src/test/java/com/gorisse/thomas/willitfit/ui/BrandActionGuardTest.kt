@@ -109,7 +109,7 @@ class BrandActionGuardTest {
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/StairsScene.kt", "accent: Color,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/StairsScene.kt", "val fabricColor = if (pose.fits) accent else FurnitureMiss", 1,
+        Exception("java/com/gorisse/thomas/willitfit/scene/StairsScene.kt", "val fabricColor = if (pose?.fits == false) FurnitureMiss else accent", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/LiftScene.kt", "accent: Color,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),

@@ -459,7 +459,7 @@ internal fun DoorScreen(
         // Keep the stage bounds in previews and layout tests without starting a Filament surface.
         if (LocalInspectionMode.current) Spacer(sceneModifier)
         else if (staircase) StairsScene(
-            dims = dims, stairs = stairs, verdict = stairsVerdict, unit = unit,
+            dims = dims, stairs = stairs, verdict = stairsVerdict.forScene(fieldsValid), unit = unit,
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else if (elevator) LiftScene(
@@ -467,7 +467,7 @@ internal fun DoorScreen(
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else if (hallway) HallScene(
-            dims = dims, hall = hall, verdict = hallVerdict, labels = hallLabels,
+            dims = dims, hall = hall, verdict = hallVerdict.forScene(fieldsValid), labels = hallLabels,
             accent = planObject, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             // The plan is a Canvas, so it has no SceneView gesture listener.
             modifier = sceneModifier.pointerInput(finishEditing) { detectTapGestures { finishEditing() } },
@@ -478,7 +478,7 @@ internal fun DoorScreen(
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else DoorScene(
-            dims = dims, door = door, verdict = verdict,
+            dims = dims, door = door, verdict = verdict.forScene(fieldsValid),
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier,
