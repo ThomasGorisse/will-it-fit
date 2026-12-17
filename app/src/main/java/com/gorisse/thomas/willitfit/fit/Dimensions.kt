@@ -91,21 +91,34 @@ internal fun String.withDecimalSeparator(locale: Locale): String {
 /** Display whole units only; the stored centimetres and verdict calculations stay unchanged. */
 fun formatNumber(cm: Float, unit: LengthUnit): String = unit.fromCm(cm).roundToInt().toString()
 
-/** Untouched fields validate the stored centimetres directly, so only the display is rounded. */
-fun formatFieldNumber(cm: Float, unit: LengthUnit): String = formatMeasurementNumber(cm, unit, maxDecimals = 2)
+private fun measurementNumber(cm: Float, unit: LengthUnit): BigDecimal = when (unit) {
+    LengthUnit.CM -> BigDecimal(cm.toString())
+    LengthUnit.INCH -> BigDecimal.valueOf(cm.toDouble() / LengthUnit.CM_PER_INCH_EXACT)
+}
 
-/** Use the fewest decimals that recover the stored measurement, up to the display limit. */
-internal fun formatMeasurementNumber(cm: Float, unit: LengthUnit, maxDecimals: Int = Int.MAX_VALUE): String {
-    val number = when (unit) {
-        LengthUnit.CM -> BigDecimal(cm.toString())
-        LengthUnit.INCH -> BigDecimal.valueOf(cm.toDouble() / LengthUnit.CM_PER_INCH_EXACT)
-    }
-    val limit = minOf(number.scale(), maxDecimals)
-    for (scale in 0 until limit) {
+/** Round to hundredths while keeping a valid measurement valid when pasted back into its field. */
+fun formatFieldNumber(cm: Float, unit: LengthUnit, range: ClosedFloatingPointRange<Float>? = null): String {
+    val low = maxOf(Dimensions.MIN_CM, range?.start ?: Dimensions.MIN_CM)
+    val high = minOf(Dimensions.MAX_CM, range?.endInclusive ?: Dimensions.MAX_CM)
+    val number = measurementNumber(cm, unit)
+    val rounded = number.setScale(2, RoundingMode.HALF_UP)
+    val parsed = unit.toCm(rounded.toDouble())
+    if (cm !in low..high || parsed in low..high) return rounded.stripTrailingZeros().toPlainString()
+
+    val inward = number.setScale(2, if (parsed > high) RoundingMode.FLOOR else RoundingMode.CEILING)
+    if (unit.toCm(inward.toDouble()) in low..high) return inward.stripTrailingZeros().toPlainString()
+    // A very narrow range may contain no whole hundredth in the display unit.
+    return formatMeasurementNumber(cm, unit)
+}
+
+/** Use the fewest decimals that recover the stored measurement. */
+internal fun formatMeasurementNumber(cm: Float, unit: LengthUnit): String {
+    val number = measurementNumber(cm, unit)
+    for (scale in 0 until number.scale()) {
         val candidate = number.setScale(scale, RoundingMode.HALF_UP)
         if (unit.toCm(candidate.toDouble()) == cm) return candidate.toPlainString()
     }
-    return number.setScale(limit, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+    return number.stripTrailingZeros().toPlainString()
 }
 
 /**

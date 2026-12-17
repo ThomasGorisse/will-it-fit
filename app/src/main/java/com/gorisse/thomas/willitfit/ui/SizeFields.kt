@@ -95,8 +95,8 @@ fun LengthFields(
         var saved by drafts[i]
         val draft = active[i]
         if (saved != null && draft == null) SideEffect { saved = null }
-        val text = draft ?: remember(external, unit) { external?.let { formatFieldNumber(it, unit) }.orEmpty() }
         val range = ranges.getOrNull(i)
+        val text = draft ?: remember(external, unit, range) { external?.let { formatFieldNumber(it, unit, range) }.orEmpty() }
         val error = !valid[i]
         OutlinedTextField(
             colors = lengthFieldColors(),

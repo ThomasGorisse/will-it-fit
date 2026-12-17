@@ -74,6 +74,7 @@ class FieldRangeTest {
             assertFalse(validField(display, cm, unit, exact))
             val rounded = fieldLength(display, unit, null)!!
             assertFalse(validField(null, cm, unit, rounded..rounded))
+            assertEquals(cm, fieldLength(formatFieldNumber(cm, unit, exact), unit, exact))
         }
     }
 
@@ -91,8 +92,11 @@ class FieldRangeTest {
             Stairs.RISE_CM to 30f, Stairs.GOING_CM to 40f)) {
             for (unit in listOf(LengthUnit.CM, LengthUnit.INCH, LengthUnit.INCH)) {
                 assertTrue(validField(null, cm, unit, range))
+                val display = formatFieldNumber(cm, unit, range)
+                assertNotNull(display, fieldLength(display, unit, range))
             }
         }
+        assertEquals("15.74", formatFieldNumber(40f, LengthUnit.INCH, Stairs.GOING_CM))
         assertFalse(validField("3.9", 10f, LengthUnit.INCH, Stairs.RISE_CM))
         assertFalse(validField("5.9", 15f, LengthUnit.INCH, Stairs.GOING_CM))
     }
@@ -115,6 +119,8 @@ class FieldRangeTest {
     }
 
     @Test fun aFieldWithoutItsOwnRangeTakesAnyUsableLength() {
+        assertEquals("0.4", formatFieldNumber(Dimensions.MIN_CM, LengthUnit.INCH))
+        assertEquals("393.7", formatFieldNumber(Dimensions.MAX_CM, LengthUnit.INCH))
         assertEquals(9f, fieldLength("9", LengthUnit.CM, null))
         assertNull(fieldLength("5000", LengthUnit.CM, null))
         assertNull(fieldLength("", LengthUnit.CM, Stairs.RISE_CM))
