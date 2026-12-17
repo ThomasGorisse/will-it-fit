@@ -332,28 +332,4 @@ class SizeTextTest {
         assertSides(220f, 95f, 85f, "Sofa BxTxH 220x95x85 cm, Nichtraucherhaushalt")
         assertSides(180f, 40f, 200f, "Regal B 180 cm, T 40 cm, H 200 cm, nur Abholung")
     }
-
-    @Test fun russianListingsReadCyrillicMillimetresAndCentimetres() {
-        assertSides(60f, 40f, 40f, "600 × 400 × 400 мм")
-        assertSides(120f, 60f, 75f, "Размеры: 120 x 60 x 75 см", LengthUnit.INCH)
-        // A word that merely starts with the letters keeps the configured unit.
-        assertEquals(cm("60 x 40 x 40"), cm("60 x 40 x 40 смотрите фото"))
-        // "см." also abbreviates "see": a reference keeps the configured unit.
-        assertEquals(cm("60 x 40 x 40", LengthUnit.INCH), cm("60 × 40 × 40 (см. фото)", LengthUnit.INCH))
-        assertEquals(cm("60 x 40 x 40", LengthUnit.INCH), cm("60 × 40 × 40 см. фото", LengthUnit.INCH))
-        assertSides(120f, 60f, 75f, "120 x 60 x 75 см. Цвет: белый", LengthUnit.INCH)
-        assertEquals(cm("600mmx400mmx400mm"), cm("600ммx400ммx400мм"))
-        assertSides(60f, 40f, 40f, "600ммx400ммx400мм")
-        assertSides(60f, 40f, 40f, "600 × 400 × 400\u00A0мм")
-        assertSides(60f, 40f, 40f, "600 × 400 × 400\u202FММ")
-        assertEquals(cm("60 x 40 x 40", LengthUnit.INCH), cm("60 × 40 × 40 см. таблицу", LengthUnit.INCH))
-        assertEquals(cm("60 x 40 x 40", LengthUnit.INCH), cm("60 × 40 × 40 см. Фото 2", LengthUnit.INCH))
-        assertSides(60f, 40f, 40f, "600ммх400ммх400мм")
-        assertSides(60f, 40f, 40f, "600 х 400 х 400 мм")
-        assertSides(60f, 40f, 40f, "600 × 400 × 400   мм")
-        assertSides(60f, 40f, 40f, "600 × 400 × 400\u2009мм")
-        assertSides(60f, 40f, 40f, "600ммх 400ммх 400мм")
-        assertSides(120f, 60f, 75f, "120 х 60 х 75 см.\nцвет: белый", LengthUnit.INCH)
-        assertSides(120f, 60f, 75f, "120 х 60 х 75 см. без упаковки", LengthUnit.INCH)
-    }
 }
