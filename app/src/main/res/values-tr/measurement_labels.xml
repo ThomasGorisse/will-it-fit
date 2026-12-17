@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">Tahmini ölçüyü kontrol edin · %1$s</string>
+    <string name="boot_to_check">Kontrol edin · %1$s</string>
+    <string name="tape_side_boot_opening_width">bagaj açıklığının genişliği</string>
+    <string name="tape_side_boot_opening_height">bagaj açıklığının yüksekliği</string>
+    <string name="tape_side_boot_length">bagaj uzunluğu</string>
+    <string name="tape_side_boot_width">bagaj genişliği</string>
+    <string name="tape_side_boot_height">bagaj yüksekliği</string>
+    <string name="boot_length_seats_down">Arka koltuklar yatırıldığında taban uzunluğu</string>
+    <string name="boot_estimated">tahmini</string>
+    <string name="boot_unverified">doğrulanmadı</string>
+    <string name="boot_yours">kendi ölçümünüz</string>
+    <string name="boot_opening">Bagaj açıklığı</string>
+    <string name="boot_inside">Bagajın içi</string>
+    <string name="tape_side_door_width">kapı genişliği</string>
+    <string name="tape_side_door_height">kapı yüksekliği</string>
+    <string name="tape_side_cabin_width">kabin genişliği</string>
+    <string name="tape_side_cabin_depth">kabin derinliği</string>
+    <string name="tape_side_cabin_height">kabin yüksekliği</string>
+</resources>

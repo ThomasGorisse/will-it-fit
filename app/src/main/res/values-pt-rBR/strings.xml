@@ -124,6 +124,7 @@
     <string name="link_opened">A verificação que te enviaram está aberta, com as medidas dela.</string>
     <string name="space_door">Porta</string>
     <string name="space_boot">Porta-malas</string>
+    <string name="boot_verify_estimate">Confira a estimativa · %1$s</string>
     <string name="boot_to_check">A conferir · %1$s</string>
     <string name="boot_yours">sua medida</string>
     <string name="boot_unverified">a conferir</string>

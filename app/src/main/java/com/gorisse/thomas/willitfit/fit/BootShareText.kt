@@ -20,7 +20,8 @@ data class BootShareLabels(
 )
 
 data class BootShareText(val title: String, val subtitle: String, val signature: String) {
-    val caption: String get() = "$title · $subtitle · $signature"
+    val caption: String get() = caption(null)
+    fun caption(detail: String?): String = listOfNotNull(title, subtitle, detail, signature).joinToString(" · ")
 }
 
 internal fun bootPhotoDimensions(unit: LengthUnit, locale: Locale, vararg cm: Float): String =
@@ -32,6 +33,27 @@ internal fun BootCar.shareProvenance(estimatedLabel: String, yoursLabel: String)
         if (estimated.isNotEmpty()) add(estimatedLabel)
         if (yours.isNotEmpty()) add(yoursLabel)
     }.joinToString(" · ")
+
+internal val BootVerdict.limitMeasure: BootMeasure
+    get() = when (limit) {
+        BootLimit.OPENING_WIDTH -> BootMeasure.OPENING_WIDTH
+        BootLimit.OPENING_HEIGHT -> BootMeasure.OPENING_HEIGHT
+        BootLimit.LENGTH -> if (rearSeatsDown) BootMeasure.SEATS_DOWN_LENGTH else BootMeasure.LENGTH
+        BootLimit.WIDTH -> BootMeasure.WIDTH
+        BootLimit.HEIGHT -> BootMeasure.HEIGHT
+    }
+
+/** A fit uses every clearance along the chosen path. For a miss, qualify the
+ * obstruction we report. Unknown stand-ins already have a separate "to check" verdict. */
+internal fun BootCar.estimatesToCheck(verdict: BootVerdict): List<BootMeasure> {
+    if (verdict.missing != null || estimated.isEmpty()) return emptyList()
+    val unusedFloor = if (verdict.rearSeatsDown) BootMeasure.LENGTH else BootMeasure.SEATS_DOWN_LENGTH
+    val limit = verdict.limitMeasure
+    return BootMeasure.entries.filter { field ->
+        field in estimated && field !in yours && field.target !in boot.fallback &&
+            field != unusedFloor && (verdict.fits || field == limit)
+    }.sortedByDescending { it == limit }
+}
 
 fun bootShareText(
     car: String, verdict: BootVerdict, unit: LengthUnit, labels: BootShareLabels, locale: Locale,

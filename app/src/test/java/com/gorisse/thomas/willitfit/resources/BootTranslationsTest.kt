@@ -35,6 +35,36 @@ class BootTranslationsTest {
         }
     }
 
+    @Test fun estimateAndMeasurementLabelsCoverEveryPlayLocale() {
+        val resources = resourceRoot()
+        val locales = resources.absoluteFile.parentFile.parentFile.parentFile.parentFile
+            .resolve("store/play/locales.json").readText()
+        val keys = listOf(
+            "boot_verify_estimate", "boot_to_check", "boot_length_seats_down",
+            "boot_estimated", "boot_unverified", "boot_yours", "boot_opening", "boot_inside",
+            "tape_side_boot_opening_width", "tape_side_boot_opening_height",
+            "tape_side_boot_length", "tape_side_boot_width", "tape_side_boot_height",
+            "tape_side_door_width", "tape_side_door_height",
+            "tape_side_cabin_width", "tape_side_cabin_depth", "tape_side_cabin_height",
+        )
+        val defaults = readStrings(File(resources, "values"))
+        val tags = org.json.JSONArray(locales)
+        for (i in 0 until tags.length()) {
+            val tag = tags.getString(i)
+            val folder = when (tag) {
+                "id" -> "values-in"
+                "pt-BR", "zh-TW" -> "values-" + tag.replace("-", "-r")
+                else -> if (tag.startsWith("en-")) "values" else "values-" + tag.substringBefore('-')
+            }
+            val strings = readStrings(File(resources, folder))
+            for (key in keys) {
+                val value = strings.getValue(key)
+                assertTrue("$tag/$key", value.isNotBlank())
+                assertEquals("$tag/$key", arguments(defaults.getValue(key)), arguments(value))
+            }
+        }
+    }
+
     private fun arguments(text: String) = Regex("%[0-9]+\\\$[a-zA-Z]").findAll(text).map { it.value }.sorted().toList()
 }
 

@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">%1$s為估計值，請實際測量</string>
+    <string name="boot_to_check">請確認%1$s</string>
+    <string name="tape_side_boot_opening_width">開口寬度</string>
+    <string name="tape_side_boot_opening_height">開口高度</string>
+    <string name="tape_side_boot_length">後車廂長度</string>
+    <string name="tape_side_boot_width">後車廂寬度</string>
+    <string name="tape_side_boot_height">後車廂高度</string>
+    <string name="boot_length_seats_down">後座放倒後的底板長度</string>
+    <string name="boot_estimated">估計值</string>
+    <string name="boot_unverified">尚未確認</string>
+    <string name="boot_yours">自行測量</string>
+    <string name="boot_opening">後車廂開口</string>
+    <string name="boot_inside">後車廂內部</string>
+    <string name="tape_side_door_width">門寬</string>
+    <string name="tape_side_door_height">門高</string>
+    <string name="tape_side_cabin_width">電梯內部寬度</string>
+    <string name="tape_side_cabin_depth">電梯內部深度</string>
+    <string name="tape_side_cabin_height">電梯內部高度</string>
+</resources>

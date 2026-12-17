@@ -35,6 +35,40 @@ class BootShareTextTest {
         assertEquals("yours", generic.copy(estimated = emptySet()).shareProvenance("estimated", "yours"))
     }
 
+    @Test fun fitNamesTheLimitingEstimateFirstAndOnlyTheFloorInUse() {
+        val car = CarCatalogue.byId("estate")!!.copy(
+            estimated = setOf(BootMeasure.LENGTH, BootMeasure.HEIGHT, BootMeasure.SEATS_DOWN_LENGTH),
+        )
+        val tight = straight.copy(marginCm = 0.7f, limit = BootLimit.HEIGHT)
+        assertEquals(listOf(BootMeasure.HEIGHT, BootMeasure.LENGTH), car.estimatesToCheck(tight))
+        val folded = tight.copy(rearSeatsDown = true, limit = BootLimit.LENGTH)
+        assertEquals(listOf(BootMeasure.SEATS_DOWN_LENGTH, BootMeasure.HEIGHT), car.estimatesToCheck(folded))
+        val confirmed = car.copy(yours = setOf(BootMeasure.HEIGHT, BootMeasure.SEATS_DOWN_LENGTH))
+        assertTrue(confirmed.estimatesToCheck(folded).isEmpty())
+    }
+
+    @Test fun qualifyOnlyAnEstimatedObstructionAndNeverRepeatAMissingField() {
+        val estate = CarCatalogue.byId("estate")!!
+        val miss = straight.copy(fits = false, marginCm = -4f)
+        assertTrue(estate.estimatesToCheck(miss).isEmpty())
+        assertEquals(listOf(BootMeasure.HEIGHT), estate.estimatesToCheck(miss.copy(limit = BootLimit.HEIGHT)))
+        val generic = CarCatalogue.byId("city")!!
+        val pending = checkCarBoot(Dimensions(40f, 40f, 40f), generic.boot)
+        assertEquals(TapeTarget.BOOT_OPENING_WIDTH, pending.missing)
+        assertTrue(generic.estimatesToCheck(pending).isEmpty())
+        assertTrue(estate.estimatesToCheck(miss.copy(missing = TapeTarget.BOOT_LENGTH)).isEmpty())
+    }
+
+    @Test fun frenchShareKeepsTheConditionClearanceAndEstimateTogether() {
+        val strings = readStrings(File(resourceRoot(), "values-fr"))
+        val warning = String.format(Locale.FRENCH, strings.getValue("boot_verify_estimate"),
+            strings.getValue("tape_side_boot_height"))
+        val folded = straight.copy(marginCm = 0.7f, rearSeatsDown = true, limit = BootLimit.HEIGHT)
+        val result = bootShareText(car, folded, LengthUnit.CM, labels("values-fr"), Locale.FRENCH)
+        assertEquals("Rentre de justesse, sièges rabattus · 0,7 cm · Peugeot 308 SW · " +
+            "Estimation à vérifier · hauteur du coffre · Vérifié avec Will It Fit", result.caption(warning))
+    }
+
     @Test fun straightFitCaptionNamesTheCarAndClearance() {
         assertEquals("Fits in Peugeot 308 SW · 14 cm to spare · Checked with Will It Fit", text(straight).caption)
     }

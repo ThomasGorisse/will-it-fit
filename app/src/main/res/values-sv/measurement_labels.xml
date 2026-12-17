@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">Kontrollera uppskattningen · %1$s</string>
+    <string name="boot_to_check">Att kontrollera · %1$s</string>
+    <string name="tape_side_boot_opening_width">öppningens bredd</string>
+    <string name="tape_side_boot_opening_height">öppningens höjd</string>
+    <string name="tape_side_boot_length">bagageutrymmets längd</string>
+    <string name="tape_side_boot_width">bagageutrymmets bredd</string>
+    <string name="tape_side_boot_height">bagageutrymmets höjd</string>
+    <string name="boot_length_seats_down">Golvlängd med fällt baksäte</string>
+    <string name="boot_estimated">uppskattat mått</string>
+    <string name="boot_unverified">ej kontrollerat</string>
+    <string name="boot_yours">eget mått</string>
+    <string name="boot_opening">Bagageöppning</string>
+    <string name="boot_inside">Inuti bagageutrymmet</string>
+    <string name="tape_side_door_width">dörrbredd</string>
+    <string name="tape_side_door_height">dörrhöjd</string>
+    <string name="tape_side_cabin_width">hisskorgens bredd</string>
+    <string name="tape_side_cabin_depth">hisskorgens djup</string>
+    <string name="tape_side_cabin_height">hisskorgens höjd</string>
+</resources>

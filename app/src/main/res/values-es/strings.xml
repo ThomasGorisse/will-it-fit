@@ -124,6 +124,7 @@
     <string name="link_opened">Se abrió la comprobación que te enviaron, con sus medidas.</string>
     <string name="space_door">Puerta</string>
     <string name="space_boot">Maletero</string>
+    <string name="boot_verify_estimate">Comprueba la estimación · %1$s</string>
     <string name="boot_to_check">Por comprobar · %1$s</string>
     <string name="boot_yours">tu medida</string>
     <string name="boot_unverified">sin verificar</string>

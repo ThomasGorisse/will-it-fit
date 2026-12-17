@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
@@ -66,7 +67,8 @@ class FindCarTest {
         }
         val yes = context.getString(R.string.boot_yes)
         val live = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
-        compose.onNode(live and hasText(yes)).assertDoesNotExist()
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNode(live and hasContentDescription(yes, substring = true)).assertExists()
         // Approach the picker from below so the old answer is outside the viewport.
         compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo()
         val picker = compose.onNodeWithText(context.getString(BootPreset.ESTATE.label()))
@@ -106,6 +108,55 @@ class FindCarTest {
             compose.runOnIdle { window.value = size }
             compose.onNodeWithText(warning).performScrollTo().assertIsDisplayed()
         }
+    }
+
+    private fun bootField(target: TapeTarget) = compose.onNode(
+        hasSetTextAction() and hasContentDescription(context.getString(target.label()), substring = true),
+    )
+
+    private fun heightWarning() = context.getString(
+        R.string.boot_verify_estimate, context.getString(R.string.tape_side_boot_height),
+    )
+
+    @Test fun verdictNamesTheEstimatedHeightUntilThatMeasurementIsConfirmed() {
+        val prefs = bootEditorPrefs()
+        compose.setContent { Editor(prefs, Dimensions(67f, 67f, 67f)) }
+        val warning = heightWarning()
+        compose.onNodeWithText(context.getString(R.string.boot_just) + " · 1 cm").assertIsDisplayed()
+        compose.onNodeWithText(warning, substring = true).assertIsDisplayed()
+        // Confirming even the original value removes its estimate status.
+        bootField(TapeTarget.BOOT_HEIGHT).performSemanticsAction(SemanticsActions.SetText) {
+            it(AnnotatedString("68.0"))
+        }
+        compose.onNodeWithText(warning, substring = true).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.boot_just) + " · 1 cm").assertExists()
+    }
+
+    @Test fun talkBackDistinguishesTheFieldsAndAnnouncesOnlyTheSettledMarginAndReserve() {
+        val prefs = bootEditorPrefs()
+        compose.setContent { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val heading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+        for (section in listOf(R.string.boot_opening, R.string.boot_inside)) {
+            compose.onNode(heading and hasText(context.getString(section))).assertExists()
+        }
+        for (field in TapeTarget.BOOT + TapeTarget.BOOT_SEATS_DOWN_LENGTH) bootField(field).assertExists()
+
+        val live = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNode(live).assertExists()
+        for (height in listOf("42", "45")) {
+            bootField(TapeTarget.BOOT_OPENING_HEIGHT).performSemanticsAction(SemanticsActions.SetText) {
+                it(AnnotatedString(height))
+            }
+            compose.mainClock.advanceTimeBy(250)
+            compose.onNode(live).assertDoesNotExist()
+        }
+        compose.mainClock.advanceTimeBy(350)
+        compose.onNode(live)
+            .assert(hasContentDescription(context.getString(R.string.boot_yes), substring = true))
+            .assert(hasContentDescription("5 cm", substring = true))
+            .assert(hasContentDescription(heightWarning(), substring = true))
     }
 
     @Test fun firstLiftFrameHasAlreadyDroppedTheBootVerdict() {

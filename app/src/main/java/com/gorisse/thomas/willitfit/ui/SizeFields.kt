@@ -35,6 +35,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -74,6 +76,7 @@ fun LengthFields(
     ranges: List<ClosedFloatingPointRange<Float>?> = emptyList(),
     preserveCm: Boolean = false,
     alternateLabels: List<String> = emptyList(),
+    accessibilityLabels: List<String> = emptyList(),
 ) {
     val locale = LocalConfiguration.current.locales[0]
     // Keep the keyboard's draft and cursor intact, even for "12." or "12,00".
@@ -130,7 +133,9 @@ fun LengthFields(
                 imeAction = if (i == labels.lastIndex) ImeAction.Done else ImeAction.Next,
             ),
             keyboardActions = KeyboardActions(onDone = { finishEditing() }),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics {
+                accessibilityLabels.getOrNull(i)?.let { contentDescription = it }
+            },
         )
     }
 }

@@ -222,9 +222,11 @@ class CheckEditorTest {
         compose.onNodeWithText(name).performClick()
         val live = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
         val margin = formatMargin(checkCarBoot(link.dims, BootPreset.CLIO.boot).marginCm, LengthUnit.CM)
-        compose.onNode(live and hasContentDescription(name, substring = true) and
+        val announcement = live and hasContentDescription(name, substring = true) and
             hasContentDescription(context.getString(R.string.boot_yes), substring = true) and
-            hasContentDescription(margin, substring = true)).assertIsDisplayed()
+            hasContentDescription(margin, substring = true)
+        compose.waitUntil(5_000) { compose.onAllNodes(announcement).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(announcement).assertIsDisplayed()
         val field = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length)))
         field.performScrollTo().performTextReplacement("0")
         fun assertInvalid() {

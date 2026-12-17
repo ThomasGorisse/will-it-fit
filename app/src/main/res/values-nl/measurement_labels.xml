@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">Controleer de schatting · %1$s</string>
+    <string name="boot_to_check">Te controleren · %1$s</string>
+    <string name="tape_side_boot_opening_width">breedte van de opening</string>
+    <string name="tape_side_boot_opening_height">hoogte van de opening</string>
+    <string name="tape_side_boot_length">lengte van de kofferbak</string>
+    <string name="tape_side_boot_width">breedte van de kofferbak</string>
+    <string name="tape_side_boot_height">hoogte van de kofferbak</string>
+    <string name="boot_length_seats_down">Vloerlengte met neergeklapte achterbank</string>
+    <string name="boot_estimated">geschat</string>
+    <string name="boot_unverified">niet gecontroleerd</string>
+    <string name="boot_yours">eigen meting</string>
+    <string name="boot_opening">Opening van de kofferbak</string>
+    <string name="boot_inside">Binnenkant van de kofferbak</string>
+    <string name="tape_side_door_width">deurbreedte</string>
+    <string name="tape_side_door_height">deurhoogte</string>
+    <string name="tape_side_cabin_width">breedte van de liftkooi</string>
+    <string name="tape_side_cabin_depth">diepte van de liftkooi</string>
+    <string name="tape_side_cabin_height">hoogte van de liftkooi</string>
+</resources>

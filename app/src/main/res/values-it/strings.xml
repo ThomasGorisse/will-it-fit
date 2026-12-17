@@ -124,6 +124,7 @@
     <string name="link_opened">Ecco la verifica che ti hanno mandato, con le sue misure.</string>
     <string name="space_door">Porta</string>
     <string name="space_boot">Bagagliaio</string>
+    <string name="boot_verify_estimate">Stima da verificare · %1$s</string>
     <string name="boot_to_check">Da verificare · %1$s</string>
     <string name="boot_yours">tua misura</string>
     <string name="boot_unverified">da verificare</string>

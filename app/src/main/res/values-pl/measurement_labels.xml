@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">Sprawdź szacunkowy wymiar · %1$s</string>
+    <string name="boot_to_check">Do sprawdzenia · %1$s</string>
+    <string name="tape_side_boot_opening_width">szerokość otworu</string>
+    <string name="tape_side_boot_opening_height">wysokość otworu</string>
+    <string name="tape_side_boot_length">długość bagażnika</string>
+    <string name="tape_side_boot_width">szerokość bagażnika</string>
+    <string name="tape_side_boot_height">wysokość bagażnika</string>
+    <string name="boot_length_seats_down">Długość podłogi po złożeniu tylnych siedzeń</string>
+    <string name="boot_estimated">szacunek</string>
+    <string name="boot_unverified">do sprawdzenia</string>
+    <string name="boot_yours">własny pomiar</string>
+    <string name="boot_opening">Otwór bagażnika</string>
+    <string name="boot_inside">Wnętrze bagażnika</string>
+    <string name="tape_side_door_width">szerokość drzwi</string>
+    <string name="tape_side_door_height">wysokość drzwi</string>
+    <string name="tape_side_cabin_width">szerokość kabiny</string>
+    <string name="tape_side_cabin_depth">głębokość kabiny</string>
+    <string name="tape_side_cabin_height">wysokość kabiny</string>
+</resources>
