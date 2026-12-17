@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Förbereder</string>
+    <string name="sceneview_coaching_initializing_detail">Håll upp telefonen och se dig omkring</string>
+    <string name="sceneview_coaching_scan_surface">Rör telefonen långsamt</string>
+    <string name="sceneview_coaching_scan_surface_detail">Rikta den mot golvet</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Prova en ljusare plats med mer mönster</string>
+    <string name="sceneview_coaching_found_surface">Yta hittad</string>
+    <string name="sceneview_coaching_limited">Fortsätt att se dig omkring</string>
+    <string name="sceneview_coaching_limited_detail">Rör dig långsamt på en väl upplyst plats</string>
+    <string name="sceneview_coaching_relocalizing">Rikta kameran mot föremålet igen</string>
+    <string name="sceneview_coaching_relocalizing_detail">Titta där du placerade det</string>
+    <string name="sceneview_coaching_hint_too_dark">För mörkt</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Gå till en ljusare plats</string>
+    <string name="sceneview_coaching_hint_too_fast">För snabbt</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Rör telefonen långsammare</string>
+    <string name="sceneview_coaching_hint_low_detail">För få detaljer</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Rikta kameran mot något med mer struktur</string>
+    <string name="sceneview_coaching_hint_bad_state">AR-fel</string>
+    <string name="sceneview_coaching_hint_bad_state_action">Öppna AR-vyn igen</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR har slutat fungera</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Kameran används</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Stäng den andra kameraappen</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">En annan app använder kameran</string>
+    <string name="sceneview_camera_permission_title">Åtkomst till kameran behövs</string>
+    <string name="sceneview_camera_permission_body">Kameran visar ditt rum så att du kan placera föremålet där. Inget spelas in eller skickas.</string>
+    <string name="sceneview_camera_permission_body_settings">Kameraåtkomst är avstängd för den här appen. Aktivera den i Inställningar för att starta AR.</string>
+    <string name="sceneview_camera_permission_grant">Tillåt kameraåtkomst</string>
+    <string name="sceneview_camera_permission_settings">Öppna inställningar</string>
+    <string name="sceneview_arcore_unsupported_title">AR är inte tillgängligt på den här enheten</string>
+    <string name="sceneview_arcore_unsupported_body">Den här telefonen har inte stöd för ARCore. Du kan fortfarande kontrollera om föremålet går genom dörren.</string>
+    <string name="sceneview_arcore_not_installed_title">Google Play-tjänster för AR krävs</string>
+    <string name="sceneview_arcore_not_installed_body">Installera Google Play-tjänster för AR för att se föremålet i ditt rum.</string>
+    <string name="sceneview_arcore_install">Installera</string>
+    <string name="sceneview_arcore_needs_update_title">Uppdatera Google Play-tjänster för AR</string>
+    <string name="sceneview_arcore_needs_update_body">Den installerade versionen är för gammal för att visa föremålet i ditt rum.</string>
+    <string name="sceneview_arcore_update">Uppdatera</string>
+    <string name="sceneview_arcore_check_failed_title">Det gick inte att kontrollera stödet för AR</string>
+    <string name="sceneview_arcore_check_failed_body">Det gick inte att kontrollera Google Play-tjänster för AR. Kontrollera anslutningen och försök igen.</string>
+    <string name="sceneview_arcore_session_failed_title">Det gick inte att starta AR</string>
+    <string name="sceneview_arcore_session_failed_body">Kameran används eller så kunde AR inte starta. Stäng andra kameraappar och försök igen.</string>
+    <string name="sceneview_arcore_retry">Försök igen</string>
+</resources>

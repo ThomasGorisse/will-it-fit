@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">準備中</string>
+    <string name="sceneview_coaching_initializing_detail">スマートフォンを立てて周囲を映してください</string>
+    <string name="sceneview_coaching_scan_surface">スマートフォンをゆっくり動かしてください</string>
+    <string name="sceneview_coaching_scan_surface_detail">カメラを床に向けてください</string>
+    <string name="sceneview_coaching_scan_lingering_detail">明るく模様のある場所で試してください</string>
+    <string name="sceneview_coaching_found_surface">平面を検出しました</string>
+    <string name="sceneview_coaching_limited">引き続き周囲を映してください</string>
+    <string name="sceneview_coaching_limited_detail">明るい場所でゆっくり動かしてください</string>
+    <string name="sceneview_coaching_relocalizing">もう一度、物にカメラを向けてください</string>
+    <string name="sceneview_coaching_relocalizing_detail">物を置いた場所を映してください</string>
+    <string name="sceneview_coaching_hint_too_dark">暗すぎます</string>
+    <string name="sceneview_coaching_hint_too_dark_action">明るい場所に移動してください</string>
+    <string name="sceneview_coaching_hint_too_fast">動きが速すぎます</string>
+    <string name="sceneview_coaching_hint_too_fast_action">スマートフォンをもっとゆっくり動かしてください</string>
+    <string name="sceneview_coaching_hint_low_detail">目印が足りません</string>
+    <string name="sceneview_coaching_hint_low_detail_action">模様の多い場所に向けてください</string>
+    <string name="sceneview_coaching_hint_bad_state">AR エラー</string>
+    <string name="sceneview_coaching_hint_bad_state_action">AR 画面を開き直してください</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR が停止しました</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">カメラは使用中です</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">他のカメラアプリを閉じてください</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">別のアプリがカメラを使用しています</string>
+    <string name="sceneview_camera_permission_title">カメラへのアクセスが必要です</string>
+    <string name="sceneview_camera_permission_body">カメラで部屋を映し、そこに物を置いてみることができます。映像の記録や送信は行いません。</string>
+    <string name="sceneview_camera_permission_body_settings">このアプリのカメラへのアクセスがオフになっています。AR を使うには、設定でアクセスを許可してください。</string>
+    <string name="sceneview_camera_permission_grant">カメラへのアクセスを許可</string>
+    <string name="sceneview_camera_permission_settings">設定を開く</string>
+    <string name="sceneview_arcore_unsupported_title">この端末では AR を使えません</string>
+    <string name="sceneview_arcore_unsupported_body">このスマートフォンは ARCore に対応していません。ドアを通るかどうかは確認できます。</string>
+    <string name="sceneview_arcore_not_installed_title">Google Play 開発者サービス（AR）が必要です</string>
+    <string name="sceneview_arcore_not_installed_body">部屋に物を置いてみるには、Google Play 開発者サービス（AR）をインストールしてください。</string>
+    <string name="sceneview_arcore_install">インストール</string>
+    <string name="sceneview_arcore_needs_update_title">Google Play 開発者サービス（AR）を更新してください</string>
+    <string name="sceneview_arcore_needs_update_body">インストール済みのバージョンが古いため、部屋に物を表示できません。</string>
+    <string name="sceneview_arcore_update">更新</string>
+    <string name="sceneview_arcore_check_failed_title">AR への対応を確認できませんでした</string>
+    <string name="sceneview_arcore_check_failed_body">Google Play 開発者サービス（AR）を確認できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="sceneview_arcore_session_failed_title">AR を起動できませんでした</string>
+    <string name="sceneview_arcore_session_failed_body">カメラが使用中か、AR を起動できませんでした。他のカメラアプリを閉じて、もう一度お試しください。</string>
+    <string name="sceneview_arcore_retry">再試行</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Подготовка</string>
+    <string name="sceneview_coaching_initializing_detail">Поднимите телефон и осмотритесь</string>
+    <string name="sceneview_coaching_scan_surface">Медленно двигайте телефон</string>
+    <string name="sceneview_coaching_scan_surface_detail">Направьте камеру на пол</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Найдите место посветлее с более заметным узором</string>
+    <string name="sceneview_coaching_found_surface">Поверхность найдена</string>
+    <string name="sceneview_coaching_limited">Продолжайте осматриваться</string>
+    <string name="sceneview_coaching_limited_detail">Двигайтесь медленно при хорошем освещении</string>
+    <string name="sceneview_coaching_relocalizing">Снова наведите камеру на предмет</string>
+    <string name="sceneview_coaching_relocalizing_detail">Посмотрите туда, где вы его поставили</string>
+    <string name="sceneview_coaching_hint_too_dark">Слишком темно</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Перейдите в более светлое место</string>
+    <string name="sceneview_coaching_hint_too_fast">Слишком быстро</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Двигайте телефон медленнее</string>
+    <string name="sceneview_coaching_hint_low_detail">Мало деталей</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Наведите камеру на поверхность с узором</string>
+    <string name="sceneview_coaching_hint_bad_state">Ошибка AR</string>
+    <string name="sceneview_coaching_hint_bad_state_action">Заново откройте режим AR</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">Режим AR перестал работать</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Камера занята</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Закройте другое приложение с камерой</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">Другое приложение использует камеру</string>
+    <string name="sceneview_camera_permission_title">Нужен доступ к камере</string>
+    <string name="sceneview_camera_permission_body">Камера показывает комнату, чтобы вы могли разместить в ней предмет. Изображение не записывается и никуда не отправляется.</string>
+    <string name="sceneview_camera_permission_body_settings">Доступ к камере для этого приложения отключён. Разрешите его в настройках, чтобы использовать AR.</string>
+    <string name="sceneview_camera_permission_grant">Разрешить доступ к камере</string>
+    <string name="sceneview_camera_permission_settings">Открыть настройки</string>
+    <string name="sceneview_arcore_unsupported_title">На этом устройстве недоступна дополненная реальность</string>
+    <string name="sceneview_arcore_unsupported_body">Этот телефон не поддерживает ARCore. Проверить, пройдёт ли предмет в дверь, всё равно можно.</string>
+    <string name="sceneview_arcore_not_installed_title">Нужны Сервисы Google Play для AR</string>
+    <string name="sceneview_arcore_not_installed_body">Установите Сервисы Google Play для AR, чтобы увидеть предмет в своей комнате.</string>
+    <string name="sceneview_arcore_install">Установить</string>
+    <string name="sceneview_arcore_needs_update_title">Обновите Сервисы Google Play для AR</string>
+    <string name="sceneview_arcore_needs_update_body">Установленная версия слишком старая, чтобы показать предмет в комнате.</string>
+    <string name="sceneview_arcore_update">Обновить</string>
+    <string name="sceneview_arcore_check_failed_title">Не удалось проверить поддержку AR</string>
+    <string name="sceneview_arcore_check_failed_body">Не удалось проверить Сервисы Google Play для AR. Проверьте подключение к интернету и повторите попытку.</string>
+    <string name="sceneview_arcore_session_failed_title">Не удалось запустить AR</string>
+    <string name="sceneview_arcore_session_failed_body">Камера занята или не удалось запустить AR. Закройте другие приложения, использующие камеру, и повторите попытку.</string>
+    <string name="sceneview_arcore_retry">Повторить</string>
+</resources>

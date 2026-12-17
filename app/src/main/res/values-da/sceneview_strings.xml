@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Gør klar</string>
+    <string name="sceneview_coaching_initializing_detail">Hold telefonen op, og kig dig omkring</string>
+    <string name="sceneview_coaching_scan_surface">Bevæg telefonen langsomt</string>
+    <string name="sceneview_coaching_scan_surface_detail">Ret den mod gulvet</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Prøv et lysere sted med flere mønstre</string>
+    <string name="sceneview_coaching_found_surface">Overflade fundet</string>
+    <string name="sceneview_coaching_limited">Bliv ved med at kigge dig omkring</string>
+    <string name="sceneview_coaching_limited_detail">Bevæg dig langsomt et sted med godt lys</string>
+    <string name="sceneview_coaching_relocalizing">Ret kameraet mod genstanden igen</string>
+    <string name="sceneview_coaching_relocalizing_detail">Kig derhen, hvor du placerede den</string>
+    <string name="sceneview_coaching_hint_too_dark">For mørkt</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Gå et lysere sted hen</string>
+    <string name="sceneview_coaching_hint_too_fast">For hurtigt</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Bevæg telefonen langsommere</string>
+    <string name="sceneview_coaching_hint_low_detail">For få detaljer</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Ret kameraet mod noget med mere struktur</string>
+    <string name="sceneview_coaching_hint_bad_state">AR-fejl</string>
+    <string name="sceneview_coaching_hint_bad_state_action">Åbn AR-visningen igen</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR er holdt op med at virke</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Kameraet er optaget</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Luk den anden kameraapp</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">En anden app bruger kameraet</string>
+    <string name="sceneview_camera_permission_title">Adgang til kameraet er nødvendig</string>
+    <string name="sceneview_camera_permission_body">Kameraet viser dit rum, så du kan placere genstanden i det. Intet bliver optaget eller sendt.</string>
+    <string name="sceneview_camera_permission_body_settings">Adgang til kameraet er slået fra for denne app. Slå den til i Indstillinger for at starte AR.</string>
+    <string name="sceneview_camera_permission_grant">Tillad adgang til kameraet</string>
+    <string name="sceneview_camera_permission_settings">Åbn indstillinger</string>
+    <string name="sceneview_arcore_unsupported_title">AR er ikke tilgængelig på denne enhed</string>
+    <string name="sceneview_arcore_unsupported_body">Denne telefon understøtter ikke ARCore. Du kan stadig tjekke, om genstanden kan komme gennem døren.</string>
+    <string name="sceneview_arcore_not_installed_title">Google Play-tjenester til AR er nødvendige</string>
+    <string name="sceneview_arcore_not_installed_body">Installer Google Play-tjenester til AR for at se genstanden i dit rum.</string>
+    <string name="sceneview_arcore_install">Installer</string>
+    <string name="sceneview_arcore_needs_update_title">Opdater Google Play-tjenester til AR</string>
+    <string name="sceneview_arcore_needs_update_body">Den installerede version er for gammel til at vise genstanden i dit rum.</string>
+    <string name="sceneview_arcore_update">Opdater</string>
+    <string name="sceneview_arcore_check_failed_title">Kunne ikke tjekke understøttelse af AR</string>
+    <string name="sceneview_arcore_check_failed_body">Kunne ikke tjekke Google Play-tjenester til AR. Tjek din forbindelse, og prøv igen.</string>
+    <string name="sceneview_arcore_session_failed_title">Kunne ikke starte AR</string>
+    <string name="sceneview_arcore_session_failed_body">Kameraet er optaget, eller AR kunne ikke starte. Luk andre kameraapps, og prøv igen.</string>
+    <string name="sceneview_arcore_retry">Prøv igen</string>
+</resources>

@@ -291,6 +291,74 @@ class SizeTextTest {
         assertNull(cm(upTo98(flat) + " 223 x 98 x 83 cm"))
     }
 
+    @Test
+    fun `Russian listings use Cyrillic units and separators`() {
+        assertSides(60f, 40f, 40f, "600 × 400 × 400 мм")
+        assertSides(60f, 40f, 40f, "Стол 600ммх400ммх400мм")
+        assertSides(60f, 40f, 40f, "600мм× 400мм× 400мм")
+        assertSides(60f, 40f, 40f, "60 х 40 х 40 см", LengthUnit.INCH)
+        assertSides(60f, 40f, 40f, "0,6 × 0,4 × 0,4 м")
+        assertSides(60f, 40f, 40f, "600 × 400 × 400 миллиметров")
+        for (unit in listOf("дюйм", "дюйма", "дюймов")) {
+            assertSides(50.8f, 25.4f, null, "20 × 10 $unit")
+        }
+    }
+
+    @Test
+    fun `Japanese listings use kana and full-width unit symbols`() {
+        for (unit in listOf("ミリ", "ミリメートル", "ｍｍ", "㎜")) {
+            assertSides(60f, 40f, 40f, "サイズ：６００×４００×４００$unit")
+        }
+        assertSides(60f, 40f, null, "60×40センチ", LengthUnit.INCH)
+        assertSides(60f, 40f, null, "600×400［ｍｍ］")
+        assertSides(50.8f, 25.4f, null, "20×10インチ")
+    }
+
+    @Test
+    fun `Chinese listings use metric and inch variants`() {
+        for (unit in listOf("厘米", "公分", "㎝")) {
+            assertSides(110f, 67f, null, "桌子 110x67 $unit", LengthUnit.INCH)
+        }
+        for (unit in listOf("毫米", "公釐")) {
+            assertSides(60f, 40f, 40f, "600×400×400$unit")
+        }
+        assertSides(60f, 40f, null, "0.6×0.4公尺")
+        assertSides(50.8f, 25.4f, null, "20×10英吋")
+    }
+
+    @Test
+    fun `Korean units retain their Hangul syllables`() {
+        assertSides(60f, 40f, 40f, "책상 600×400×400 밀리미터")
+        assertSides(60f, 40f, null, "60×40센티미터", LengthUnit.INCH)
+        assertSides(60f, 40f, null, "60×40cm", LengthUnit.INCH)
+        assertSides(50.8f, 25.4f, null, "20×10인치")
+    }
+
+    @Test
+    fun `localized Latin unit names override the app unit`() {
+        for (unit in listOf("centimetrů", "centymetrów", "senttimetriä", "santimetre", "sentimeter")) {
+            assertSides(60f, 40f, null, "60 × 40 $unit", LengthUnit.INCH)
+        }
+        for (unit in listOf("palců", "cali", "tuumaa", "inç", "inci", "tum", "tommer")) {
+            assertSides(50.8f, 25.4f, null, "20 × 10 $unit")
+        }
+    }
+
+    @Test
+    fun `unknown units never fall back to the app unit or a partial chain`() {
+        for (text in listOf(
+            "600 × 400 × 400 мкм", "600×400×400尺", "600 × 400 × 400 ㎞",
+            "600 × 400 [yd]", "600 × 400 см²", "600 × 400 cm³",
+            "600 × 400 cubits", "600 × 400 × 400ズ", "600 × 400 × 400 자",
+            "600 × 400 bogus × 400", "600x400bogusx400", "600 mm × 400 × 400 xyz",
+            "600W × 400D × 400H xyz", "W 600 x D 400 xyz", "H 400 xyz",
+        )) {
+            for (unit in LengthUnit.entries) assertNull(text, cm(text, unit))
+        }
+        assertSides(60f, 40f, null, "Table 60 × 40, oak")
+        assertSides(60f, 40f, null, "Table 60 × 40 cm oak")
+    }
+
     // --- Digits of other scripts -------------------------------------------------------------
 
     @Test

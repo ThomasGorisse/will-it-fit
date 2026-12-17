@@ -5,7 +5,7 @@ import java.text.Normalizer
 /**
  * The sides a piece of text gives, in centimetres; null where it gives none. Read from what a
  * person shares or selects in a listing ("Dimensions: 223 x 98 x 83 cm", "Largeur : 223 cm",
- * "87\"W x 37\"D x 33\"H"), in the app's six languages. Nothing is fetched: the text is all.
+ * "87\"W x 37\"D x 33\"H"). Nothing is fetched: the text is all.
  */
 data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Float?) {
     val count: Int get() = listOfNotNull(widthCm, depthCm, heightCm).size
@@ -21,9 +21,10 @@ data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Flo
 }
 
 /**
- * Finds the object's sizes in [text]. A number without a unit is in [defaultUnit].
+ * Finds the object's sizes in [text]. A missing unit uses [defaultUnit]. An unknown unit
+ * invalidates the run, since guessing the scale can change the fit verdict.
  *
- * - A run of three numbers joined by "x", "×" or "by" is width × depth × height, unless letters
+ * - A run of three numbers joined by "x", "х", "×" or "by" is width × depth × height, unless letters
  *   say otherwise, on the numbers ("98P x 223L x 83H") or as an order ("(W x D x H)").
  * - Otherwise named sides: "Hauteur : 83 cm", "H 83", "83 cm high", "83 cm de haut".
  * - A run of two numbers ("160 x 200", a bed) is width × depth, unless named.
@@ -57,6 +58,7 @@ internal fun sizesFromText(text: String, defaultUnit: LengthUnit, visits: Visits
 
     val three = chains.firstOrNull { it.size == 3 }
     if (three != null) {
+        if (three.any { it.unknownUnit }) return null
         for ((role, item) in assign(three, order)) {
             val cm = item.cm(three, defaultUnit)
             // Not a number ("1/0"), or a mark that gives no size as a decimal one or as thousands.
@@ -68,6 +70,7 @@ internal fun sizesFromText(text: String, defaultUnit: LengthUnit, visits: Visits
     } else {
         named(tokens, visits).forEach { (role, m) -> put(role, m.cm(defaultUnit)) }
         chains.firstOrNull { it.size == 2 }?.let { two ->
+            if (two.any { it.unknownUnit }) return null
             assign(two, order).forEach { (role, item) -> put(role, item.cm(two, defaultUnit)) }
         }
     }
@@ -103,6 +106,7 @@ private sealed interface Token {
     data class Per(val cmPer: Float) : Token
     data class Label(val role: Role, val letter: Boolean) : Token
     data object Times : Token
+    data object Unknown : Token
     data object Other : Token
 }
 
@@ -117,13 +121,31 @@ private fun inCm(value: Float, thousands: Float?, cmPer: Float): Float =
     (if (cmPer == CM_PER_MM) thousands ?: value else value) * cmPer
 
 private val UNITS: Map<String, Float> = buildMap {
-    listOf("cm", "cms", "centimetre", "centimetres", "centimeter", "centimeters", "zentimeter", "centimetri", "centimetro", "centimetros")
-        .forEach { put(it, 1f) }
-    listOf("mm", "millimetre", "millimetres", "millimeter", "millimeters", "millimetri", "milimetros").forEach { put(it, CM_PER_MM) }
-    listOf("m", "metre", "metres", "meter", "meters", "metri", "metro", "metros").forEach { put(it, 100f) }
-    listOf("in", "inch", "inches", "pouce", "pouces", "zoll", "pulgada", "pulgadas", "pollici", "pollice", "polegada", "polegadas")
-        .forEach { put(it, LengthUnit.CM_PER_INCH) }
-    listOf("ft", "feet", "foot").forEach { put(it, 30.48f) }
+    fun units(scale: Float, vararg names: String) = names.forEach { put(it, scale) }
+    units(
+        1f, "cm", "cms", "centimetre", "centimetres", "centimeter", "centimeters", "zentimeter",
+        "centimetri", "centimetro", "centimetros", "centimetr", "centimetry", "centimetru",
+        "centymetr", "centymetry", "centymetrow", "senttimetri", "senttimetria", "senttimetrit",
+        "santimetre", "sentimeter", "см", "сантиметр", "сантиметра", "сантиметры", "сантиметров",
+        "センチ", "センチメートル", "厘米", "公分", "센티", "센티미터",
+    )
+    units(
+        CM_PER_MM, "mm", "millimetre", "millimetres", "millimeter", "millimeters", "millimetri",
+        "millimetro", "milimetro", "milimetros", "milimetr", "milimetry", "milimetru", "milimetrow",
+        "millimetria", "millimetrit", "milimetre", "milimeter", "мм", "миллиметр", "миллиметра", "миллиметры", "миллиметров",
+        "ミリ", "ミリメートル", "毫米", "公釐", "公厘", "밀리", "밀리미터",
+    )
+    units(
+        100f, "m", "metre", "metres", "meter", "meters", "metri", "metro", "metros", "metr", "metry",
+        "metru", "metrow", "metria", "metrit", "м", "метр", "метра", "метры", "метров", "メートル", "米", "公尺", "미터",
+    )
+    units(
+        LengthUnit.CM_PER_INCH, "in", "inch", "inches", "pouce", "pouces", "zoll", "pulgada", "pulgadas",
+        "pollici", "pollice", "polegada", "polegadas", "palec", "palce", "palcu", "cal", "cale", "cali",
+        "tuuma", "tuumaa", "tuumat", "inc", "inci", "tum", "tomme", "tommer", "дюйм", "дюйма", "дюймы",
+        "дюймов", "インチ", "英寸", "英吋", "吋", "인치",
+    )
+    units(30.48f, "ft", "feet", "foot", "фут", "фута", "футов", "フィート", "英尺", "피트")
 }
 
 /** Whole words naming a side, accents removed, in the six languages. */
@@ -146,7 +168,7 @@ private val LETTERS: Map<String, Role> = mapOf(
     "l" to Role.LENGTH,
 )
 
-private val TIMES_WORDS = setOf("x", "by")
+private val TIMES_WORDS = setOf("x", "х", "by") // Latin x and Cyrillic х
 
 /** The most a number before lettered sizes can be and still be how many there are, not a size. */
 private const val MAX_COUNT = 10f
@@ -170,6 +192,8 @@ private fun plainForms(text: String): String {
             Character.isDigit(cp) -> out.append('0' + Character.digit(cp, 10))
             cp in 0xFF01..0xFF5E -> out.append((cp - 0xFEE0).toChar()) // full-width letters and signs
             cp == 0x3000 -> out.append(' ') // ideographic space
+            cp == '㎜'.code -> out.append("mm")
+            cp == '㎝'.code -> out.append("cm")
             cp == 0x066B -> out.append('.') // Arabic decimal mark
             cp == 0x066C -> out.append(',') // Arabic thousands mark
             else -> out.appendCodePoint(cp)
@@ -182,10 +206,11 @@ private fun plainForms(text: String): String {
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
 private fun tokenize(text: String, visits: Visits): List<Token>? {
-    val s = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
-        .replace(Regex("\\p{Mn}+"), "")
+    // Strip Latin accents only. Recompose Hangul syllables and letters such as Russian й.
+    val unaccented = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
+        .replace(Regex("([a-zA-Z])\\p{Mn}+"), "$1")
+    val s = Normalizer.normalize(unaccented, Normalizer.Form.NFC)
         .lowercase()
-        .replace('×', 'x').replace('✕', 'x').replace('✖', 'x').replace('*', 'x')
         .replace('″', '"').replace('”', '"').replace('“', '"').replace("''", "\"")
         .replace(' ', ' ').replace(' ', ' ')
     val out = mutableListOf<Token>()
@@ -209,15 +234,21 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
                     i = end
                 }
             }
+            c in "×✕✖*" -> { out += Token.Times; i++ }
             c.isLetter() -> {
                 var j = i
                 while (j < s.length && s[j].isLetter()) j++
+                // Keep area and volume suffixes together so "cm²" cannot match the length "cm".
+                if (j < s.length && s[j] in "²³") j++
                 word(s.substring(i, j), followedByDigit = j < s.length && s[j].isPlainDigit(), out)
                 i = j
             }
             c == '\'' || c == '’' || c == '′' -> { out += Token.Per(30.48f); i++ }
             c == '"' -> { out += Token.Per(LengthUnit.CM_PER_INCH); i++ }
-            c.isWhitespace() || c == ':' || c == '=' || c == '.' || c == '(' || c == ')' -> i++
+            c.category == CharCategory.OTHER_SYMBOL || c.category == CharCategory.OTHER_NUMBER -> {
+                out += Token.Unknown; i++
+            }
+            c.isWhitespace() || c in ":=.()[]" -> i++
             else -> { out += Token.Other; i++ }
         }
     }
@@ -230,7 +261,9 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
         val feet = out[k] as? Token.Num
         if (feet != null && out.getOrNull(k + 1) == Token.Per(30.48f)) {
             var next = k + 2
-            while (out.getOrNull(next) == Token.Other) { next++; visits.count++ }
+            while (out.getOrNull(next) == Token.Other || out.getOrNull(next) == Token.Unknown) {
+                next++; visits.count++
+            }
             val inches = out.getOrNull(next) as? Token.Num
             if (inches != null) {
                 if (next != k + 2 || !inches.value.isFinite() ||
@@ -298,13 +331,13 @@ private fun number(s: String, start: Int): Pair<Token.Num, Int> {
 
 /** One run of letters. "px" or "cmx" before a digit is a label or unit glued to "x". */
 private fun word(w: String, followedByDigit: Boolean, out: MutableList<Token>) {
-    if (followedByDigit && w.length > 1 && w.endsWith('x')) {
+    if (followedByDigit && w.length > 1 && w.last() in "xх") {
         val head = w.dropLast(1)
-        if (head in UNITS || head in LETTERS || head in WORDS) {
+        if (head in UNITS || head in LETTERS || head in WORDS || out.lastOrNull() is Token.Num) {
             word(head, followedByDigit = false, out); out += Token.Times; return
         }
     }
-    if (w in FILLERS) return
+    if (w in FILLERS && out.lastOrNull() !is Token.Num) return
     // "HxBxT", an order written without spaces: one letter per side, joined by x.
     val letters = w.split('x')
     if (letters.size >= 2 && letters.all { it.length == 1 && it in LETTERS }) {
@@ -319,12 +352,12 @@ private fun word(w: String, followedByDigit: Boolean, out: MutableList<Token>) {
         w in UNITS -> Token.Per(UNITS.getValue(w))
         w in LETTERS -> Token.Label(LETTERS.getValue(w), letter = true)
         w in WORDS -> Token.Label(WORDS.getValue(w), letter = false)
-        else -> Token.Other
+        else -> Token.Unknown
     }
 }
 
 /** One number of a chain, with the unit and the side letters written on it. */
-private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
+private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?, val unknownUnit: Boolean) {
     val value: Float get() = num.value
 
     /** In the unit written on it, else the one the run ends with, else the app's. */
@@ -367,7 +400,7 @@ private fun chains(tokens: List<Token>, visits: Visits): List<List<Item>> {
         // read again without its side letter: that first number is a size ("L 120 x l 60 x …").
         val first = chain.firstOrNull()
         val counted = i != stripped && sided == 1 && chain.size >= 3 && first != null &&
-            first.cmPer == null && first.num.thousands == null &&
+            first.cmPer == null && !first.unknownUnit && first.num.thousands == null &&
             first.value % 1f == 0f && first.value <= MAX_COUNT &&
             chain.subList(1, chain.size).all { it.role != null && it.value > first.value }
         val sizes = if (counted) chain.subList(sided, chain.size).toList() else chain
@@ -405,7 +438,11 @@ private fun item(tokens: List<Token>, start: Int): Pair<Item, Int>? {
         // "98P x 223L x 83H centimetres": the unit after the last letter.
         if (cmPer == null) (tokens.getOrNull(k) as? Token.Per)?.let { cmPer = it.cmPer; k++ }
     }
-    return Item(num, cmPer, role) to k
+    // Consume an unrecognised suffix so the whole run is rejected, including a valid-looking
+    // pair on either side of it. Prose after a known unit is fine ("60 × 40 cm oak").
+    val unknownUnit = cmPer == null && tokens.getOrNull(k) == Token.Unknown
+    if (unknownUnit) k++
+    return Item(num, cmPer, role, unknownUnit) to k
 }
 
 /** A written order such as "(W x D x H)" or "L x P x H", or null. */
@@ -471,7 +508,7 @@ private fun named(tokens: List<Token>, visits: Visits): List<Pair<Role, Measure>
         val label = tokens[k] as? Token.Label
         if (label != null) {
             val num = tokens.getOrNull(k + 1) as? Token.Num ?: continue
-            if (tokens.getOrNull(k + 2) == Token.Times) continue
+            if (tokens.getOrNull(k + 2) == Token.Times || tokens.getOrNull(k + 2) == Token.Unknown) continue
             val unit = (tokens.getOrNull(k + 2) as? Token.Per)?.cmPer
             // A word with a bare number is not a size ("Large 3 seater"); "H 85" is.
             if (unit == null && !label.letter) continue

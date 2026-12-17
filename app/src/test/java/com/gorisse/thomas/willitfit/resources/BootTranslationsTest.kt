@@ -11,7 +11,7 @@ import org.w3c.dom.Element
 class BootTranslationsTest {
     @Test fun everyLocaleDefinesAllTranslatableStringsAndPluralsWithMatchingArguments() {
         val resources = resourceRoot()
-        val defaults = resourceElements(resources.resolve("values/strings.xml"))
+        val defaults = valueElements(resources.resolve("values"))
             .filter { it.tagName in setOf("string", "plurals") && it.getAttribute("translatable") != "false" }
         assertTrue(defaults.isNotEmpty())
         // Include locales split across files, even if they have no strings.xml yet.
@@ -20,8 +20,7 @@ class BootTranslationsTest {
         assertTrue(locales.isNotEmpty())
         val missing = mutableListOf<String>()
         for (locale in locales) {
-            val translated = locale.listFiles()!!.filter { it.extension == "xml" }
-                .flatMap(::resourceElements).associateBy { it.tagName to it.getAttribute("name") }
+            val translated = valueElements(locale).associateBy { it.tagName to it.getAttribute("name") }
             for (entry in defaults) {
                 val name = entry.getAttribute("name")
                 val label = "${locale.name}/$name"
@@ -79,6 +78,9 @@ class BootTranslationsTest {
 internal fun resourceRoot(): File = listOf(File("src/main/res"), File("app/src/main/res"))
     .firstOrNull { File(it, "values/strings.xml").isFile } ?: error("Cannot locate app resource sources")
 
+private fun valueElements(folder: File): List<Element> =
+    folder.listFiles()!!.filter { it.extension == "xml" }.flatMap(::resourceElements)
+
 internal fun resourceElements(file: File): List<Element> {
     val factory = DocumentBuilderFactory.newInstance().apply {
         setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
@@ -97,6 +99,6 @@ internal fun variants(element: Element): Map<String, String> {
 }
 
 internal fun readStrings(folder: File): Map<String, String> =
-    folder.listFiles()!!.filter { it.extension == "xml" }.flatMap(::resourceElements)
+    valueElements(folder)
         .filter { it.tagName == "string" }
         .associate { it.getAttribute("name") to it.textContent.replace("\\'", "'") }

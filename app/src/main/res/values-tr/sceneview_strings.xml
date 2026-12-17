@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Hazırlanıyor</string>
+    <string name="sceneview_coaching_initializing_detail">Telefonu dik tutup etrafınıza bakın</string>
+    <string name="sceneview_coaching_scan_surface">Telefonu yavaşça hareket ettirin</string>
+    <string name="sceneview_coaching_scan_surface_detail">Kamerayı yere doğru tutun</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Daha aydınlık ve desenli bir yer deneyin</string>
+    <string name="sceneview_coaching_found_surface">Yüzey bulundu</string>
+    <string name="sceneview_coaching_limited">Etrafınıza bakmaya devam edin</string>
+    <string name="sceneview_coaching_limited_detail">İyi aydınlatılmış bir yerde yavaşça hareket edin</string>
+    <string name="sceneview_coaching_relocalizing">Kamerayı tekrar nesneye doğrultun</string>
+    <string name="sceneview_coaching_relocalizing_detail">Nesneyi yerleştirdiğiniz yere bakın</string>
+    <string name="sceneview_coaching_hint_too_dark">Çok karanlık</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Daha aydınlık bir yere geçin</string>
+    <string name="sceneview_coaching_hint_too_fast">Çok hızlı</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Telefonu daha yavaş hareket ettirin</string>
+    <string name="sceneview_coaching_hint_low_detail">Ayrıntı yetersiz</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Kamerayı daha desenli bir yüzeye doğrultun</string>
+    <string name="sceneview_coaching_hint_bad_state">AR hatası</string>
+    <string name="sceneview_coaching_hint_bad_state_action">AR görünümünü yeniden açın</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR çalışmayı durdurdu</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Kamera meşgul</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Diğer kamera uygulamasını kapatın</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">Başka bir uygulama kamerayı kullanıyor</string>
+    <string name="sceneview_camera_permission_title">Kamera erişimi gerekiyor</string>
+    <string name="sceneview_camera_permission_body">Kamera, nesneyi yerleştirebilmeniz için odanızı gösterir. Hiçbir şey kaydedilmez veya gönderilmez.</string>
+    <string name="sceneview_camera_permission_body_settings">Bu uygulamanın kamera erişimi kapalı. AR’yi başlatmak için Ayarlar’dan kamera erişimine izin verin.</string>
+    <string name="sceneview_camera_permission_grant">Kamera erişimine izin ver</string>
+    <string name="sceneview_camera_permission_settings">Ayarları aç</string>
+    <string name="sceneview_arcore_unsupported_title">Bu cihazda AR kullanılamıyor</string>
+    <string name="sceneview_arcore_unsupported_body">Bu telefon ARCore’u desteklemiyor. Nesnenin kapıdan geçip geçmediğini yine de kontrol edebilirsiniz.</string>
+    <string name="sceneview_arcore_not_installed_title">AR için Google Play Hizmetleri gerekiyor</string>
+    <string name="sceneview_arcore_not_installed_body">Nesneyi odanızda görmek için AR için Google Play Hizmetleri’ni yükleyin.</string>
+    <string name="sceneview_arcore_install">Yükle</string>
+    <string name="sceneview_arcore_needs_update_title">AR için Google Play Hizmetleri’ni güncelleyin</string>
+    <string name="sceneview_arcore_needs_update_body">Yüklü sürüm, nesneyi odanızda göstermek için çok eski.</string>
+    <string name="sceneview_arcore_update">Güncelle</string>
+    <string name="sceneview_arcore_check_failed_title">AR desteği kontrol edilemedi</string>
+    <string name="sceneview_arcore_check_failed_body">AR için Google Play Hizmetleri kontrol edilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="sceneview_arcore_session_failed_title">AR başlatılamadı</string>
+    <string name="sceneview_arcore_session_failed_body">Kamera meşgul veya AR başlatılamadı. Diğer kamera uygulamalarını kapatıp tekrar deneyin.</string>
+    <string name="sceneview_arcore_retry">Tekrar dene</string>
+</resources>

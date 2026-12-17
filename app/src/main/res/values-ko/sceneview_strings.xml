@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">준비 중</string>
+    <string name="sceneview_coaching_initializing_detail">휴대전화를 세우고 주변을 비추세요</string>
+    <string name="sceneview_coaching_scan_surface">휴대전화를 천천히 움직이세요</string>
+    <string name="sceneview_coaching_scan_surface_detail">카메라를 바닥으로 향하세요</string>
+    <string name="sceneview_coaching_scan_lingering_detail">더 밝고 무늬가 많은 곳에서 시도하세요</string>
+    <string name="sceneview_coaching_found_surface">평면을 찾았습니다</string>
+    <string name="sceneview_coaching_limited">계속 주변을 비추세요</string>
+    <string name="sceneview_coaching_limited_detail">밝은 곳에서 천천히 움직이세요</string>
+    <string name="sceneview_coaching_relocalizing">다시 물체를 비추세요</string>
+    <string name="sceneview_coaching_relocalizing_detail">물체를 놓은 곳을 비추세요</string>
+    <string name="sceneview_coaching_hint_too_dark">너무 어둡습니다</string>
+    <string name="sceneview_coaching_hint_too_dark_action">더 밝은 곳으로 이동하세요</string>
+    <string name="sceneview_coaching_hint_too_fast">너무 빠릅니다</string>
+    <string name="sceneview_coaching_hint_too_fast_action">휴대전화를 더 천천히 움직이세요</string>
+    <string name="sceneview_coaching_hint_low_detail">특징이 부족합니다</string>
+    <string name="sceneview_coaching_hint_low_detail_action">무늬가 더 많은 곳을 비추세요</string>
+    <string name="sceneview_coaching_hint_bad_state">AR 오류</string>
+    <string name="sceneview_coaching_hint_bad_state_action">AR 화면을 다시 여세요</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR 작동이 중지됐습니다</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">카메라 사용 중</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">다른 카메라 앱을 닫으세요</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">다른 앱이 카메라를 사용 중입니다</string>
+    <string name="sceneview_camera_permission_title">카메라 접근 권한이 필요합니다</string>
+    <string name="sceneview_camera_permission_body">카메라로 방을 비추면 물체를 놓아 볼 수 있습니다. 영상은 녹화하거나 전송하지 않습니다.</string>
+    <string name="sceneview_camera_permission_body_settings">이 앱의 카메라 접근 권한이 꺼져 있습니다. AR을 사용하려면 설정에서 권한을 허용하세요.</string>
+    <string name="sceneview_camera_permission_grant">카메라 접근 허용</string>
+    <string name="sceneview_camera_permission_settings">설정 열기</string>
+    <string name="sceneview_arcore_unsupported_title">이 기기에서는 AR을 사용할 수 없습니다</string>
+    <string name="sceneview_arcore_unsupported_body">이 휴대전화는 ARCore를 지원하지 않습니다. 문을 통과할 수 있는지는 계속 확인할 수 있습니다.</string>
+    <string name="sceneview_arcore_not_installed_title">AR용 Google Play 서비스가 필요합니다</string>
+    <string name="sceneview_arcore_not_installed_body">방에 물체를 놓아 보려면 AR용 Google Play 서비스를 설치하세요.</string>
+    <string name="sceneview_arcore_install">설치</string>
+    <string name="sceneview_arcore_needs_update_title">AR용 Google Play 서비스를 업데이트하세요</string>
+    <string name="sceneview_arcore_needs_update_body">설치된 버전이 너무 오래되어 방에 물체를 표시할 수 없습니다.</string>
+    <string name="sceneview_arcore_update">업데이트</string>
+    <string name="sceneview_arcore_check_failed_title">AR 지원 여부를 확인할 수 없습니다</string>
+    <string name="sceneview_arcore_check_failed_body">AR용 Google Play 서비스를 확인하지 못했습니다. 연결 상태를 확인하고 다시 시도하세요.</string>
+    <string name="sceneview_arcore_session_failed_title">AR을 시작할 수 없습니다</string>
+    <string name="sceneview_arcore_session_failed_body">카메라가 사용 중이거나 AR을 시작할 수 없습니다. 다른 카메라 앱을 닫고 다시 시도하세요.</string>
+    <string name="sceneview_arcore_retry">다시 시도</string>
+</resources>
