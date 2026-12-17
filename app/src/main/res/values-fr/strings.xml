@@ -377,5 +377,5 @@
     <string name="result_enter_yours">Saisissez vos mesures dans les champs ci-dessous.</string>
     <string name="onboarding_choose_option">Choisissez une option pour continuer.</string>
     <string name="ar_offline_detail">Votre téléphone est hors ligne. Vous pouvez saisir les dimensions à la main.</string>
-    <string name="boot_estimated">estimé</string>
+    <string name="boot_estimated">estimation</string>
 </resources>

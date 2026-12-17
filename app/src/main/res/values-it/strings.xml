@@ -384,5 +384,5 @@
     <string name="result_enter_yours">Inserisci le tue misure nei campi qui sotto.</string>
     <string name="onboarding_choose_option">Scegli un’opzione per continuare.</string>
     <string name="ar_offline_detail">Il telefono è offline. Puoi inserire le misure a mano.</string>
-    <string name="boot_estimated">stimato</string>
+    <string name="boot_estimated">stima</string>
 </resources>
