@@ -1,13 +1,19 @@
-# Check Play's signed, R8-minified and resource-shrunk APK for crashes before rollout with `gh workflow run play-apk-smoke.yml -f version_code=N`.
-name: Play APK smoke test
+# Smoke-test the R8 release built from ref with a disposable signing key.
+# Play's licence check needs a signed-in owner, so version_code adds only static APK checks.
+name: Release APK smoke test
 
 on:
   workflow_dispatch:
     inputs:
-      version_code:
-        description: Version code already uploaded to Play
+      ref:
+        description: Git branch, tag or commit to build
         type: string
+        default: main
         required: true
+      version_code:
+        description: Also verify this Play APK's version and signature
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -17,16 +23,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Use the workflow revision's downloader and remove the secret before running code from ref.
       - uses: actions/checkout@v4
+        if: inputs.version_code != ''
+        with:
+          # Its own folder: a sparse checkout in the workspace would leave the build checkout sparse.
+          path: play-tools
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            store/play/get_apk.py
+            store/play/play_api.py
+          persist-credentials: false
       - name: Download the Play-signed APK
+        if: inputs.version_code != ''
         id: download
+        # Always run the crash test. The static check below fails on a failed download.
+        continue-on-error: true
         env:
           SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           VERSION_CODE: ${{ inputs.version_code }}
         run: |
           if [ -z "$SERVICE_ACCOUNT" ]; then
-            echo "::notice::Skipping smoke test because PLAY_SERVICE_ACCOUNT_JSON is missing"
-            exit 0
+            echo "::error::PLAY_SERVICE_ACCOUNT_JSON is required for the Play APK check"
+            exit 1
           fi
           [[ "$VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "::error::Expected a numeric version_code"; exit 1; }
           umask 077
@@ -34,15 +53,41 @@ jobs:
           trap 'rm -f "$PLAY_SERVICE_ACCOUNT_JSON"' EXIT
           printf '%s' "$SERVICE_ACCOUNT" > "$PLAY_SERVICE_ACCOUNT_JSON"
           unset SERVICE_ACCOUNT
-          python3 store/play/get_apk.py "$VERSION_CODE" "$RUNNER_TEMP/play.apk"
+          python3 play-tools/store/play/get_apk.py "$VERSION_CODE" "$RUNNER_TEMP/play.apk"
           if [ ! -s "$RUNNER_TEMP/play.apk" ]; then
             echo "::error::Play has no universal APK for version $VERSION_CODE yet"
             exit 1
           fi
-          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and sign the release APK for the emulator
+        id: build
+        run: |
+          set -euo pipefail
+          ./gradlew :app:assembleRelease --console=plain
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          # qaAbi only filters debug builds. The release must run without ARM translation.
+          unzip -Z1 "$apk" 'lib/x86_64/*.so' || { echo "::error::Missing x86_64 libraries"; exit 1; }
+
+          tools=$(printf '%s\n' "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          echo "BUILD_TOOLS=$tools" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          trap 'rm -f smoke.p12' EXIT
+          keytool -genkeypair -keystore smoke.p12 -storetype PKCS12 -storepass changeit \
+            -alias smoke -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Smoke Test"
+          "$tools/zipalign" -P 16 4 "$GITHUB_WORKSPACE/$apk" aligned.apk
+          "$tools/apksigner" sign --ks smoke.p12 --ks-pass pass:changeit --out release.apk aligned.apk
+          "$tools/apksigner" verify release.apk
 
       - name: Enable KVM and prepare the smoke test
-        if: steps.download.outputs.ready == 'true'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -58,7 +103,7 @@ jobs:
           adb shell am wait-for-broadcast-barrier
           adb shell svc power stayon true
           adb shell wm dismiss-keyguard
-          adb install -r -i com.android.vending play.apk
+          adb install -r release.apk
           # The UID still identifies a startup crash after the process has died or restarted.
           uid=$(adb shell pm list packages -U "$pkg" | awk -v app="package:$pkg" '$1 == app {print $2}')
           [[ "$uid" =~ ^uid:[0-9]+$ ]] || { echo "::error::Cannot identify $pkg"; exit 1; }
@@ -81,6 +126,8 @@ jobs:
               except subprocess.SubprocessError as error:
                   print(f"::warning::{error}")
 
+          found = []
+
           def tap(name, *labels, scroll=False):
               for attempt in range(4 if scroll else 2):
                   try:
@@ -100,6 +147,7 @@ jobs:
                               capture(name)
                               adb("shell", "input", "tap", x, (top + bottom) // 2)
                               time.sleep(1)
+                              found.append(name)
                               return
                           if node.get("scrollable") == "true":
                               inset = (bottom - top) // 5
@@ -121,6 +169,10 @@ jobs:
           tap("05-preset", "City car")
           time.sleep(8)
           capture("06-verdict")
+          # A green run must have reached the app's own screens, not a system or licence dialog.
+          if not found:
+              print("::error::The app's screens were never reached (licence dialog or blank screen)")
+              sys.exit(1)
           PY
 
           if ! pid=$(adb shell pidof "$pkg") || [ -z "$pid" ]; then
@@ -135,8 +187,7 @@ jobs:
           exit "$status"
           SMOKE
 
-      - name: Launch Play APK and try a car boot check
-        if: steps.download.outputs.ready == 'true'
+      - name: Launch the release APK and try a car boot check
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -147,8 +198,31 @@ jobs:
           script: bash "$RUNNER_TEMP/smoke.sh"
 
       - uses: actions/upload-artifact@v4
-        if: always() && steps.download.outputs.ready == 'true'
+        if: always()
         with:
-          name: play-apk-smoke-${{ inputs.version_code }}
+          name: release-apk-smoke
           path: ${{ runner.temp }}/captures/
           retention-days: 3
+
+      - name: Verify the Play APK signature and versions without installing it
+        if: "!cancelled() && inputs.version_code != '' && steps.build.outcome == 'success'"
+        env:
+          DOWNLOAD: ${{ steps.download.outcome }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          [[ "$DOWNLOAD" == success ]] || { echo "::error::Play APK download failed"; exit 1; }
+          cd "$RUNNER_TEMP"
+          "$BUILD_TOOLS/apksigner" verify play.apk
+          "$BUILD_TOOLS/aapt2" dump badging play.apk > play.txt
+          "$BUILD_TOOLS/aapt2" dump badging release.apk > release.txt
+          code=$(sed -n "s/^package: .*versionCode='\([^']*\)'.*/\1/p" play.txt)
+          version_name() {
+            sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" "$1"
+          }
+          play=$(version_name play.txt)
+          release=$(version_name release.txt)
+          if [[ "$code" != "$VERSION_CODE" || -z "$release" || "$play" != "$release" ]]; then
+            echo "::error::Play APK has versionCode=$code versionName=$play, expected $VERSION_CODE and $release"
+            exit 1
+          fi
