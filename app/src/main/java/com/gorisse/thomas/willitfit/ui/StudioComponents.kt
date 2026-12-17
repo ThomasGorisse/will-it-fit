@@ -2,33 +2,54 @@ package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 
 /**
@@ -83,7 +104,7 @@ fun StudioSecondaryButton(
             containerColor = c.surfaceHigh, contentColor = c.text,
             disabledContainerColor = c.disabledContainer, disabledContentColor = c.disabledContent,
         ),
-        border = if (enabled) c.controlBorder else c.hairline,
+        border = if (enabled) c.outlineUseful else c.outlineDecorative,
     )
 }
 
@@ -140,7 +161,7 @@ fun SheetHandle(modifier: Modifier = Modifier) {
         Box(
             Modifier
                 .size(StudioTokens.Component.SheetHandleWidth, StudioTokens.Component.SheetHandleHeight)
-                .background(StudioTheme.colors.border, StudioTokens.Shape.Pill),
+                .background(StudioTheme.colors.borderField, StudioTokens.Shape.Pill),
         )
     }
 }
@@ -161,7 +182,7 @@ fun StudioSheet(
         color = c.surface,
         contentColor = c.text,
         shape = shape,
-        border = c.hairline,
+        border = c.outlineDecorative,
         shadowElevation = StudioTokens.Elevation.Modal,
         content = content,
     )
@@ -189,7 +210,7 @@ fun SceneIconButton(
         shape = androidx.compose.foundation.shape.CircleShape,
         color = c.surface,
         contentColor = c.text,
-        border = c.hairline,
+        border = c.outlineUseful,
         shadowElevation = StudioTokens.Elevation.Floating,
         modifier = modifier.size(StudioTokens.Space.TouchMin),
     ) {
@@ -207,7 +228,7 @@ fun studioSelectionCardColors(selected: Boolean, unselectedContainer: Color = St
     )
 }
 
-/** The active segment uses the inverse pair; label layout and the native indicator stay intact. */
+/** The active segment uses the inverse pair; inactive segments keep a >= 3:1 outline. */
 @Composable
 fun studioSegmentedColors(): androidx.compose.material3.SegmentedButtonColors {
     val c = StudioTheme.colors
@@ -217,8 +238,153 @@ fun studioSegmentedColors(): androidx.compose.material3.SegmentedButtonColors {
         activeBorderColor = c.inverseSurface,
         inactiveContainerColor = c.surface,
         inactiveContentColor = c.textSecondary,
-        inactiveBorderColor = c.border,
+        inactiveBorderColor = c.borderField,
     )
+}
+
+/** Useful 1.5 dp outline on inactive segments (>= 3:1 WCAG 1.4.11), matching fields and buttons. */
+@Composable
+fun studioSegmentedBorder(selected: Boolean, enabled: Boolean = true): BorderStroke {
+    val c = StudioTheme.colors
+    val color = when {
+        !enabled -> c.borderSubtle
+        selected -> c.inverseSurface
+        else -> c.borderField
+    }
+    return androidx.compose.material3.SegmentedButtonDefaults.borderStroke(
+        color = color,
+        width = StudioTokens.Elevation.UsefulOutline,
+    )
+}
+
+/** Shared outlined field colours: >= 3:1 useful border when idle, neutral strong border on focus. */
+@Composable
+fun studioOutlinedTextFieldColors(): TextFieldColors {
+    val c = StudioTheme.colors
+    return OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = c.borderStrong,
+        unfocusedBorderColor = c.borderField,
+        disabledBorderColor = c.borderSubtle,
+        errorBorderColor = c.error,
+        focusedContainerColor = Color.Transparent,
+        unfocusedContainerColor = Color.Transparent,
+        focusedTextColor = c.textPrimary,
+        unfocusedTextColor = c.textPrimary,
+        focusedLabelColor = c.textSecondary,
+        unfocusedLabelColor = c.textSecondary,
+        focusedPlaceholderColor = c.textMuted,
+        unfocusedPlaceholderColor = c.textMuted,
+        focusedSuffixColor = c.textSecondary,
+        unfocusedSuffixColor = c.textSecondary,
+        cursorColor = c.textPrimary,
+    )
+}
+
+/**
+ * Shared Material 3 outlined field with a 1.5 dp useful outline ([StudioTokens.Elevation.UsefulOutline])
+ * when inactive (>= 3:1 WCAG 1.4.11) and a 2 dp border when focused.
+ */
+@Composable
+fun StudioOutlinedTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    textStyle: TextStyle = LocalTextStyle.current,
+    label: @Composable (() -> Unit)? = null,
+    placeholder: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    prefix: @Composable (() -> Unit)? = null,
+    suffix: @Composable (() -> Unit)? = null,
+    supportingText: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    singleLine: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    minLines: Int = 1,
+    interactionSource: MutableInteractionSource? = null,
+    shape: Shape = OutlinedTextFieldDefaults.shape,
+    colors: TextFieldColors = studioOutlinedTextFieldColors(),
+) {
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val textColor = textStyle.color.takeOrElse {
+        when {
+            !enabled -> colors.disabledTextColor
+            isError -> colors.errorTextColor
+            focused -> colors.focusedTextColor
+            else -> colors.unfocusedTextColor
+        }
+    }
+    val mergedTextStyle = textStyle.merge(TextStyle(color = textColor))
+    val defaultError = stringResource(androidx.compose.ui.R.string.default_error_message)
+    val labelTopPadding = if (label != null) {
+        val lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+        with(LocalDensity.current) { if (lineHeight.isSp) (lineHeight / 2).toDp() else 8.dp }
+    } else 0.dp
+    val fieldModifier = modifier
+        .then(
+            if (label != null) Modifier.semantics(mergeDescendants = true) {}.padding(top = labelTopPadding)
+            else Modifier,
+        )
+        .semantics { if (isError) error(defaultError) }
+        .defaultMinSize(
+            minWidth = OutlinedTextFieldDefaults.MinWidth,
+            minHeight = OutlinedTextFieldDefaults.MinHeight,
+        )
+
+    CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
+        BasicTextField(
+            value = value,
+            modifier = fieldModifier,
+            onValueChange = onValueChange,
+            enabled = enabled,
+            readOnly = readOnly,
+            textStyle = mergedTextStyle,
+            cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
+            visualTransformation = visualTransformation,
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            interactionSource = source,
+            singleLine = singleLine,
+            maxLines = maxLines,
+            minLines = minLines,
+            decorationBox = { innerTextField ->
+                OutlinedTextFieldDefaults.DecorationBox(
+                    value = value,
+                    visualTransformation = visualTransformation,
+                    innerTextField = innerTextField,
+                    placeholder = placeholder,
+                    label = label,
+                    leadingIcon = leadingIcon,
+                    trailingIcon = trailingIcon,
+                    prefix = prefix,
+                    suffix = suffix,
+                    supportingText = supportingText,
+                    singleLine = singleLine,
+                    enabled = enabled,
+                    isError = isError,
+                    interactionSource = source,
+                    colors = colors,
+                    container = {
+                        OutlinedTextFieldDefaults.Container(
+                            enabled = enabled,
+                            isError = isError,
+                            interactionSource = source,
+                            colors = colors,
+                            shape = shape,
+                            focusedBorderThickness = StudioTokens.Elevation.SelectedBorder,
+                            unfocusedBorderThickness = StudioTokens.Elevation.UsefulOutline,
+                        )
+                    },
+                )
+            },
+        )
+    }
 }
 
 /** Checked track / thumb use the same pair; the unchecked control keeps a visible neutral edge. */

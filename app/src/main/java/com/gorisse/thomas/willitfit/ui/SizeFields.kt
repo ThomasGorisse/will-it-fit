@@ -17,8 +17,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
@@ -103,7 +101,7 @@ fun LengthFields(
         val text = draft ?: fieldDisplay(external, unit, revision, preserveCm)
         val range = ranges.getOrNull(i)
         val error = !valid[i]
-        OutlinedTextField(
+        StudioOutlinedTextField(
             colors = lengthFieldColors(),
             value = text,
             visualTransformation = localNumbers,
@@ -211,7 +209,7 @@ internal fun rememberFinishEditing(): () -> Unit {
 @Composable
 private fun lengthFieldColors(): TextFieldColors {
     val density = LocalDensity.current
-    val colors = OutlinedTextFieldDefaults.colors()
+    val colors = studioOutlinedTextFieldColors()
     val from = WindowInsets.imeAnimationSource.getBottom(density)
     val to = WindowInsets.imeAnimationTarget.getBottom(density)
     return if (from == to) colors else colors.copy(

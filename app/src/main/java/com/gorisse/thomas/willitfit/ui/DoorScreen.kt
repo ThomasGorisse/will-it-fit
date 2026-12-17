@@ -67,7 +67,6 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import com.gorisse.thomas.willitfit.fit.BootShareLabels
 import com.gorisse.thomas.willitfit.fit.bootDetail
 import com.gorisse.thomas.willitfit.fit.bootPhotoDimensions
@@ -704,6 +703,7 @@ internal fun DoorScreen(
                             },
                             shape = SegmentedButtonDefaults.itemShape(i, 5),
                             colors = studioSegmentedColors(),
+                            border = studioSegmentedBorder(selected = space == i),
                             icon = {},
                             contentPadding = PaddingValues(horizontal = 8.dp),
                             label = {
@@ -1001,7 +1001,7 @@ internal fun BootPresetPicker(
         },
         text = {
             Column {
-                OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
+                StudioOutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
                     label = { Text(stringResource(R.string.boot_catalogue_search)) }, modifier = Modifier.fillMaxWidth())
                 val matches = remember(query, labels, saved) { CarCatalogue.search(query, labels, saved) }
                 // Reset both the list offset and the disclosure when the results change.
