@@ -625,6 +625,11 @@ internal fun DoorScreen(
                     withFrameNanos { }
                     // A user drag can cancel relocation. Still let the pick reach the announcer.
                     launch { verdictTarget.bringIntoView() }.join()
+                    // A preset loads its example and a reserve line can appear once the answer
+                    // settles: the sheet grows after the first move. Reveal the final verdict.
+                    withFrameNanos { }
+                    withFrameNanos { }
+                    launch { verdictTarget.bringIntoView() }.join()
                     pendingCarName = pickedName
                 } finally {
                     if (pickedCar == currentPick) pickedCar = null
