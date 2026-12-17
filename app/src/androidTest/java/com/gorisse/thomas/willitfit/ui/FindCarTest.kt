@@ -743,7 +743,8 @@ class FindCarTest {
 
         // Filtering to the factory car must not mark the unedited original as current either.
         compose.onNodeWithTag("find_car_entry").performScrollTo().performClick()
-        compose.onNode(hasSetTextAction()).performTextReplacement("golf 2015")
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
+            .performTextReplacement("golf 2015")
         factoryRow.assertIsDisplayed().assertIsNotSelected()
     }
 
