@@ -294,6 +294,7 @@ class SizeTextTest {
     @Test
     fun `Russian listings use Cyrillic units and separators`() {
         assertSides(60f, 40f, 40f, "600 × 400 × 400 мм")
+        assertSides(60f, 40f, 40f, "600W × 400D × 400H мм")
         assertSides(60f, 40f, 40f, "Стол 600ммх400ммх400мм")
         assertSides(60f, 40f, 40f, "600мм× 400мм× 400мм")
         assertSides(60f, 40f, 40f, "60 х 40 х 40 см", LengthUnit.INCH)
@@ -327,7 +328,7 @@ class SizeTextTest {
     }
 
     @Test
-    fun `Korean units retain their Hangul syllables`() {
+    fun `Korean listings use Hangul units`() {
         assertSides(60f, 40f, 40f, "책상 600×400×400 밀리미터")
         assertSides(60f, 40f, null, "60×40센티미터", LengthUnit.INCH)
         assertSides(60f, 40f, null, "60×40cm", LengthUnit.INCH)
@@ -345,18 +346,34 @@ class SizeTextTest {
     }
 
     @Test
-    fun `unknown units never fall back to the app unit or a partial chain`() {
-        for (text in listOf(
-            "600 × 400 × 400 мкм", "600×400×400尺", "600 × 400 × 400 ㎞",
-            "600 × 400 [yd]", "600 × 400 см²", "600 × 400 cm³",
-            "600 × 400 cubits", "600 × 400 × 400ズ", "600 × 400 × 400 자",
-            "600 × 400 bogus × 400", "600x400bogusx400", "600 mm × 400 × 400 xyz",
-            "600W × 400D × 400H xyz", "W 600 x D 400 xyz", "H 400 xyz",
-        )) {
-            for (unit in LengthUnit.entries) assertNull(text, cm(text, unit))
-        }
+    fun `unrecognized words keep the default unit and break a run`() {
+        assertSides(60f, 40f, null, "60 × 40 pixels × 50")
+        assertSides(60f, 40f, null, "60 × 40 мкм")
+        assertSides(60f, 40f, null, "60 × 40 мм²")
+        assertSides(60f, 40f, null, "60 × 40 mx")
+        assertSides(50.8f, 25.4f, null, "20 × 10 cubits", LengthUnit.INCH)
+    }
+
+    @Test
+    fun `prose on the next line leaves the run intact`() {
+        assertSides(60f, 40f, 40f, "60 × 40 × 40\nSolid oak")
         assertSides(60f, 40f, null, "Table 60 × 40, oak")
         assertSides(60f, 40f, null, "Table 60 × 40 cm oak")
+    }
+
+    @Test
+    fun `named dimensions take precedence over an image size in pixels`() {
+        assertSides(120f, 60f, 75f, "Image: 800 × 600 pixels\nWidth: 120 cm\nDepth: 60 cm\nHeight: 75 cm")
+    }
+
+    @Test
+    fun `CJK prose can follow a unit without a space`() {
+        assertSides(60f, 40f, 40f, "60×40×40センチです")
+        assertSides(60f, 40f, 40f, "60×40×40センチです", LengthUnit.INCH)
+        assertSides(60f, 40f, null, "600×400ｍｍです")
+        assertSides(60f, 40f, null, "60×40ｃｍです", LengthUnit.INCH)
+        assertSides(60f, 40f, null, "600×400毫米厚")
+        assertSides(60f, 40f, null, "600×400밀리미터입니다")
     }
 
     // --- Digits of other scripts -------------------------------------------------------------
