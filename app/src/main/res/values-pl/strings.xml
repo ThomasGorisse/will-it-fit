@@ -423,4 +423,6 @@
         <item quantity="many">%1$d wersji</item>
         <item quantity="other">%1$d wersji</item>
     </plurals>
+    <string name="boot_factory_restored">Przywrócono wymiary fabryczne</string>
+    <string name="action_undo">Cofnij</string>
 </resources>

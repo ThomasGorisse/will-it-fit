@@ -399,4 +399,6 @@
         <item quantity="one">%1$d version</item>
         <item quantity="other">%1$d versions</item>
     </plurals>
+    <string name="boot_factory_restored">Cotes d’origine rétablies</string>
+    <string name="action_undo">Annuler</string>
 </resources>

@@ -406,4 +406,6 @@
         <item quantity="one">%1$d versión</item>
         <item quantity="other">%1$d versiones</item>
     </plurals>
+    <string name="boot_factory_restored">Medidas de fábrica restauradas</string>
+    <string name="action_undo">Deshacer</string>
 </resources>

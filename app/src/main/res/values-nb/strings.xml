@@ -407,4 +407,6 @@
         <item quantity="one">%1$d versjon</item>
         <item quantity="other">%1$d versjoner</item>
     </plurals>
+    <string name="boot_factory_restored">Fabrikkmål gjenopprettet</string>
+    <string name="action_undo">Angre</string>
 </resources>

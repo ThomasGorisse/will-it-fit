@@ -407,4 +407,6 @@
         <item quantity="one">%1$d versie</item>
         <item quantity="other">%1$d versies</item>
     </plurals>
+    <string name="boot_factory_restored">Fabrieksmaten hersteld</string>
+    <string name="action_undo">Ongedaan maken</string>
 </resources>

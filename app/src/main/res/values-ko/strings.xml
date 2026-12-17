@@ -399,4 +399,6 @@
     <plurals name="boot_catalogue_results_count">
         <item quantity="other">%1$d개 모델</item>
     </plurals>
+    <string name="boot_factory_restored">출고 치수로 복원됨</string>
+    <string name="action_undo">실행 취소</string>
 </resources>

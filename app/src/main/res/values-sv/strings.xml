@@ -407,4 +407,6 @@
         <item quantity="one">%1$d version</item>
         <item quantity="other">%1$d versioner</item>
     </plurals>
+    <string name="boot_factory_restored">Fabriksmått återställda</string>
+    <string name="action_undo">Ångra</string>
 </resources>

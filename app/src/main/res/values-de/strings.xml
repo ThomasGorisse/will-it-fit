@@ -399,4 +399,6 @@
         <item quantity="one">%1$d Version</item>
         <item quantity="other">%1$d Versionen</item>
     </plurals>
+    <string name="boot_factory_restored">Werksmaße wiederhergestellt</string>
+    <string name="action_undo">Rückgängig</string>
 </resources>

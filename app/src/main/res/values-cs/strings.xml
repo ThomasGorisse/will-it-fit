@@ -415,4 +415,6 @@
         <item quantity="few">%1$d verze</item>
         <item quantity="other">%1$d verzí</item>
     </plurals>
+    <string name="boot_factory_restored">Obnoveny tovární rozměry</string>
+    <string name="action_undo">Vrátit zpět</string>
 </resources>

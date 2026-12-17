@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -66,6 +67,11 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.outlined.Straighten
@@ -307,6 +313,15 @@ internal fun DoorScreen(
     var photoFailure by remember { mutableStateOf<PhotoFailure?>(null) }
     var shot by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember(spacePrefs) { SnackbarHostState() }
+    var snackbarJob by remember(spacePrefs) { mutableStateOf<Job?>(null) }
+    val factoryRestoredMessage = stringResource(R.string.boot_factory_restored)
+    val undoLabel = stringResource(R.string.action_undo)
+    fun dismissFactoryRestoreSnackbar() {
+        snackbarJob?.cancel()
+        snackbarJob = null
+        snackbarHostState.currentSnackbarData?.dismiss()
+    }
     val measurer = rememberTextMeasurer()
     val planObject = if (dark) Palette2026.PlanObjectDark else Palette2026.PlanObjectLight
     val bootBackground = (if (dark) RoomPalette.FitNight else RoomPalette.FitDay).wall.toArgb()
@@ -719,6 +734,7 @@ internal fun DoorScreen(
                         SegmentedButton(
                             selected = space == i,
                             onClick = {
+                                dismissFactoryRestoreSnackbar()
                                 space = i
                                 spacePrefs.stairsSelected = i == 4
                                 spacePrefs.liftSelected = i == 3
@@ -791,11 +807,28 @@ internal fun DoorScreen(
                     if (carBoot) BootPresetPicker(boot, selectedCar, unit = unit, onEnterMeasurements = {
                         scope.launch { openingTarget.bringIntoView() }
                     }, onPick = { preset ->
+                        val restoreSnapshot = spacePrefs.factoryRestoreSnapshot(preset)
+                        dismissFactoryRestoreSnackbar()
                         spacePrefs.chooseCar(preset)
                         refreshBoot()
                         bootFieldsRevision++
                         openingValid = true; insideValid = true; foldedLengthValid = true
                         pickedCar = preset
+                        if (restoreSnapshot != null) {
+                            snackbarJob = scope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = factoryRestoredMessage,
+                                    actionLabel = undoLabel,
+                                    duration = SnackbarDuration.Long,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) {
+                                    spacePrefs.restoreBoot(restoreSnapshot)
+                                    refreshBoot()
+                                    bootFieldsRevision++
+                                    openingValid = true; insideValid = true; foldedLengthValid = true
+                                }
+                            }
+                        }
                     })
                     if (staircase) key(space) {
                         LengthFields(
@@ -877,6 +910,7 @@ internal fun DoorScreen(
                         )
                     } else if (carBoot) key(space, bootFieldsRevision) {
                         val updateBoot: (TapeTarget, Float) -> Unit = { target, cm ->
+                            dismissFactoryRestoreSnackbar()
                             spacePrefs.setBootField(target, cm)
                             refreshBoot()
                         }
@@ -923,6 +957,7 @@ internal fun DoorScreen(
                             values = listOf(foldedLength), unit = unit,
                             ranges = listOf(foldedRange),
                             onChange = { _, cm ->
+                                dismissFactoryRestoreSnackbar()
                                 spacePrefs.setFoldedLength(cm)
                                 refreshBoot()
                             },
@@ -935,6 +970,7 @@ internal fun DoorScreen(
                             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
                         )
                         StudioSecondaryButton(text = stringResource(R.string.boot_example), compact = true, onClick = {
+                            dismissFactoryRestoreSnackbar()
                             spacePrefs.useExampleBoot()
                             refreshBoot()
                             bootFieldsRevision++
@@ -971,6 +1007,7 @@ internal fun DoorScreen(
                         else -> R.string.door_measure
                     }),
                     onClick = {
+                        dismissFactoryRestoreSnackbar()
                         onMeasure(when (space) {
                             1 -> TapeSet.BOOT
                             2 -> TapeSet.HALL
@@ -983,6 +1020,25 @@ internal fun DoorScreen(
                     icon = Icons.Outlined.Straighten,
                 )
             }
+        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .formWidth(),
+        ) { data ->
+            val c = StudioTheme.colors
+            Snackbar(
+                snackbarData = data,
+                shape = StudioTokens.Shape.Sm,
+                containerColor = c.inverseSurface,
+                contentColor = c.inverseOnSurface,
+                actionColor = c.inverseOnSurface,
+            )
         }
     }
 }

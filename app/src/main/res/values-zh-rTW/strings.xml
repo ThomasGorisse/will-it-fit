@@ -399,4 +399,6 @@
     <plurals name="boot_catalogue_results_count">
         <item quantity="other">%1$d 個版本</item>
     </plurals>
+    <string name="boot_factory_restored">已還原原廠尺寸</string>
+    <string name="action_undo">復原</string>
 </resources>

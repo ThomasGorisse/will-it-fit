@@ -407,4 +407,6 @@
         <item quantity="one">%1$d sürüm</item>
         <item quantity="other">%1$d sürüm</item>
     </plurals>
+    <string name="boot_factory_restored">Fabrika ölçüleri geri yüklendi</string>
+    <string name="action_undo">Geri al</string>
 </resources>

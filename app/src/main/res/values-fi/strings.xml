@@ -407,4 +407,6 @@
         <item quantity="one">%1$d versio</item>
         <item quantity="other">%1$d versiota</item>
     </plurals>
+    <string name="boot_factory_restored">Tehdasmitat palautettu</string>
+    <string name="action_undo">Kumoa</string>
 </resources>

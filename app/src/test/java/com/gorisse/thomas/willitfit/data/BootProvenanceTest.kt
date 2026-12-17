@@ -157,4 +157,56 @@ class BootProvenanceTest {
         assertTrue(field in saved.estimated)
         assertTrue(earlier.source in saved.sources)
     }
+
+    @Test fun factoryRestoreSnapshotRestoresPersonalCopyAndAllProvenancesLosslessly() {
+        val golf = CarCatalogue.byId("volkswagen-golf-2019")!!
+        val clio = CarCatalogue.byId("clio")!!
+        val prefs = open()
+        prefs.chooseCar(golf)
+        assertNull("Untouched car has no edits to restore", prefs.factoryRestoreSnapshot(golf))
+
+        prefs.setBootField(TapeTarget.BOOT_OPENING_WIDTH, 111f)
+        prefs.setBootField(TapeTarget.BOOT_WIDTH, 102.5f, measuredByAr = true)
+        prefs.setFoldedLength(158f)
+        val editedCar = open().selectedCar!!
+        val editedProvenance = open().bootProvenance
+        val editedKeys = file.all
+
+        assertNull("Picking another car must not trigger factory restore", prefs.factoryRestoreSnapshot(clio))
+        assertNull("Picking the saved row must not trigger factory restore", prefs.factoryRestoreSnapshot(editedCar.copy(id = "saved")))
+
+        val snapshot = prefs.factoryRestoreSnapshot(golf)!!
+        prefs.chooseCar(golf)
+        assertEquals(103.5f, open().boot.openingWidthCm, 0f)
+        assertTrue(open().selectedCar!!.yours.isEmpty())
+
+        prefs.restoreBoot(snapshot)
+        assertEquals(editedCar, open().selectedCar)
+        assertEquals(editedProvenance, open().bootProvenance)
+        assertEquals(111f, open().boot.openingWidthCm, 0f)
+        assertEquals(102.5f, open().boot.widthCm, 0f)
+        assertEquals(158f, open().foldedLengthForEditor)
+        assertEquals(typed, open().bootProvenance[BootMeasure.OPENING_WIDTH])
+        assertEquals(measured, open().bootProvenance[BootMeasure.WIDTH])
+        assertEquals(typed, open().bootProvenance[BootMeasure.SEATS_DOWN_LENGTH])
+        assertEquals(BootOrigin.CATALOGUE, open().bootProvenance.getValue(BootMeasure.OPENING_HEIGHT).origin)
+        assertEquals(unknown, open().bootProvenance[BootMeasure.HEIGHT])
+        assertEquals(editedKeys, file.all)
+    }
+
+    @Test fun factoryRestoreSnapshotCapturesSameValueConfirmation() {
+        val estate = CarCatalogue.byId("estate")!!
+        val prefs = open()
+        prefs.chooseCar(estate)
+        prefs.setBootField(TapeTarget.BOOT_HEIGHT, estate.boot.heightCm)
+        val confirmed = open().selectedCar!!
+        val snapshot = prefs.factoryRestoreSnapshot(estate)!!
+
+        prefs.chooseCar(estate)
+        assertTrue(open().selectedCar!!.yours.isEmpty())
+
+        prefs.restoreBoot(snapshot)
+        assertEquals(confirmed, open().selectedCar)
+        assertEquals(typed, open().bootProvenance[BootMeasure.HEIGHT])
+    }
 }

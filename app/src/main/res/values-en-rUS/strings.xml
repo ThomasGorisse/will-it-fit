@@ -425,4 +425,6 @@
         <item quantity="one">%1$d version</item>
         <item quantity="other">%1$d versions</item>
     </plurals>
+    <string name="boot_factory_restored">Factory sizes restored</string>
+    <string name="action_undo">Undo</string>
 </resources>

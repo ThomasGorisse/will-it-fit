@@ -781,4 +781,80 @@ class FindCarTest {
         assertTrue("Result row (${row.left}) must clear left inset ($leftInset)", row.left >= backdrop.left + leftInset - 0.5.dp)
         assertTrue("Result row (${row.right}) must clear right inset ($rightInset) inside ${backdrop.right}", row.right <= backdrop.right - rightInset + 0.5.dp)
     }
+
+    @Test fun pickingFactoryRowOfEditedCarOffersUndoThatRestoresPersonalCopyAndProvenance() {
+        val golf = CarCatalogue.byId("volkswagen-golf-2019")!!
+        assertEquals(103.5f, golf.boot.openingWidthCm, 0f)
+        val file = context.getSharedPreferences("find_car_factory_undo_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply {
+            unit = LengthUnit.CM
+            carBoot = true
+            chooseCar(golf)
+            setBootField(TapeTarget.BOOT_OPENING_WIDTH, 111f)
+            setBootField(TapeTarget.BOOT_WIDTH, 102.5f, measuredByAr = true)
+        }
+        val editedCar = prefs.selectedCar!!
+        val editedProvenance = prefs.bootProvenance
+        val item = Dimensions(40f, 40f, 40f)
+        val yes = context.getString(R.string.boot_yes)
+        val margin = formatMargin(checkCarBoot(item, golf.boot).marginCm, prefs.unit)
+
+        compose.assertVerdictAnnouncement(yes, margin) {
+            compose.setContent { Box(Modifier.height(390.dp)) { Editor(prefs, item) } }
+        }
+        // Scroll below the verdict to also verify return-to-verdict (#230) on factory pick.
+        compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo()
+        val entry = compose.onNodeWithTag("find_car_entry")
+        entry.performScrollTo()
+        compose.onNodeWithText(yes).assertIsNotDisplayed()
+        entry.performClick()
+
+        val savedRow = compose.onNodeWithTag("find_car_row_saved")
+        val factoryRow = compose.onNodeWithTag("find_car_row_${golf.id}")
+        savedRow.assertIsDisplayed().assertIsSelected()
+        compose.onNodeWithTag("find_car_list").performScrollToNode(hasTestTag("find_car_row_${golf.id}"))
+        factoryRow.assertIsDisplayed().assertIsNotSelected()
+
+        // Picking the factory row still returns to the verdict (#230) and speaks once (#229).
+        compose.assertVerdictAnnouncement(yes, golf.title, margin) {
+            factoryRow.performClick()
+        }
+        compose.onNodeWithText(yes, useUnmergedTree = true).assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(103.5f, prefs.boot.openingWidthCm, 0f)
+            assertTrue(prefs.selectedCar!!.yours.isEmpty())
+        }
+
+        val restoredMessage = compose.onNodeWithText(context.getString(R.string.boot_factory_restored))
+        val undoButton = compose.onNodeWithText(context.getString(R.string.action_undo))
+        restoredMessage.assertIsDisplayed()
+        undoButton.assertIsDisplayed().performClick()
+
+        restoredMessage.assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(111f, prefs.boot.openingWidthCm, 0f)
+            assertEquals(editedCar, prefs.selectedCar)
+            assertEquals(editedProvenance, prefs.bootProvenance)
+            assertEquals(BootOrigin.TYPED, prefs.bootProvenance.getValue(BootMeasure.OPENING_WIDTH).origin)
+            assertEquals(BootOrigin.MEASURED_AR, prefs.bootProvenance.getValue(BootMeasure.WIDTH).origin)
+            assertEquals(BootOrigin.CATALOGUE, prefs.bootProvenance.getValue(BootMeasure.OPENING_HEIGHT).origin)
+        }
+        bootField(TapeTarget.BOOT_OPENING_WIDTH)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("111")))
+            .assertTextContains(context.getString(R.string.boot_yours), substring = true)
+
+        // Personal copy is back in the list and marked current.
+        entry.performScrollTo().performClick()
+        savedRow.assertIsDisplayed().assertIsSelected()
+            .assertTextContains(context.getString(R.string.boot_yours), substring = true)
+        factoryRow.assertExists().assertIsNotSelected()
+
+        // Picking a different car does not show the factory-restore snackbar.
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
+            .performTextReplacement("Clio TCe")
+        compose.onNodeWithTag("find_car_row_${BootPreset.CLIO.id}").performClick()
+        restoredMessage.assertDoesNotExist()
+        compose.runOnIdle { assertEquals(BootPreset.CLIO.id, prefs.bootCarId) }
+    }
 }

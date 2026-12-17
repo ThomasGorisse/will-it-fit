@@ -423,4 +423,6 @@
         <item quantity="many">%1$d версий</item>
         <item quantity="other">%1$d версии</item>
     </plurals>
+    <string name="boot_factory_restored">Заводские размеры восстановлены</string>
+    <string name="action_undo">Отменить</string>
 </resources>
