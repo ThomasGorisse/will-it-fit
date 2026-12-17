@@ -272,11 +272,11 @@
     <string name="boot_just_seats_down">Впритык со сложенными сиденьями</string>
     <string name="boot_just_diagonal">Впритык по диагонали</string>
     <string name="boot_just_seats_down_diagonal">Впритык по диагонали со сложенными сиденьями</string>
-    <string name="boot_share_fits">%1$s — поместится</string>
-    <string name="boot_share_misses">%1$s — не поместится</string>
-    <string name="boot_share_diagonal">%1$s — поместится по диагонали</string>
-    <string name="boot_share_seats_down">%1$s — поместится со сложенными задними сиденьями</string>
-    <string name="boot_share_seats_down_diagonal">%1$s — поместится по диагонали со сложенными задними сиденьями</string>
+    <string name="boot_share_fits">Поместится в багажник %1$s</string>
+    <string name="boot_share_misses">Не поместится в багажник %1$s</string>
+    <string name="boot_share_diagonal">Поместится в багажник %1$s по диагонали</string>
+    <string name="boot_share_seats_down">Поместится в багажник %1$s со сложенными задними сиденьями</string>
+    <string name="boot_share_seats_down_diagonal">Поместится в багажник %1$s по диагонали со сложенными задними сиденьями</string>
     <string name="boot_share_spare">Запас %1$s</string>
     <string name="boot_share_over">Больше на %1$s</string>
     <string name="boot_share_signature">Проверено в Will It Fit</string>

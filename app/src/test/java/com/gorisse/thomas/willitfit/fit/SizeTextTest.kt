@@ -338,5 +338,7 @@ class SizeTextTest {
         assertSides(120f, 60f, 75f, "Размеры: 120 x 60 x 75 см", LengthUnit.INCH)
         // A word that merely starts with the letters keeps the configured unit.
         assertEquals(cm("60 x 40 x 40"), cm("60 x 40 x 40 смотрите фото"))
+        // "см." also abbreviates "see": a reference keeps the configured unit.
+        assertEquals(cm("60 x 40 x 40", LengthUnit.INCH), cm("60 × 40 × 40 (см. фото)", LengthUnit.INCH))
     }
 }

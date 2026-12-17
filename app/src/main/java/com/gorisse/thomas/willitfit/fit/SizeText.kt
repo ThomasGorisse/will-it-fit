@@ -181,15 +181,16 @@ private fun plainForms(text: String): String {
 /** Only these are digits past [plainForms]: what [String.toFloat] reads. */
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
-private val CYRILLIC_MM = Regex("(?<!\\p{L})мм(?!\\p{L})")
-private val CYRILLIC_CM = Regex("(?<!\\p{L})см(?!\\p{L})")
+// Only right after a number: "см. фото" means "see photo".
+private val CYRILLIC_MM = Regex("(?<=\\d\\s{0,2})мм(?!\\p{L})")
+private val CYRILLIC_CM = Regex("(?<=\\d\\s{0,2})см(?!\\p{L})")
 
 private fun tokenize(text: String, visits: Visits): List<Token>? {
     val s = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
         .replace(Regex("\\p{Mn}+"), "")
         .lowercase()
-        // Russian listings write millimetres and centimetres in Cyrillic. Only whole words,
-        // so prose around them keeps main's behaviour.
+        // Russian listings write millimetres and centimetres in Cyrillic. Only a unit that
+        // follows a number, so prose around it keeps main's behaviour.
         .replace(CYRILLIC_MM, "mm").replace(CYRILLIC_CM, "cm")
         .replace('×', 'x').replace('✕', 'x').replace('✖', 'x').replace('*', 'x')
         .replace('″', '"').replace('”', '"').replace('“', '"').replace("''", "\"")
