@@ -658,11 +658,9 @@ internal fun DoorScreen(
             var lastSpokenVerdict by remember(space) { mutableStateOf<String?>(null) }
             LaunchedEffect(view, space, verdictText, pendingCarName, windowFocused) {
                 if (!windowFocused) {
-                    // Leaving the window drops an unspoken pick: regaining focus announces nothing stale.
-                    if (pendingCarName != null) {
-                        pendingCarName = null
-                        lastSpokenVerdict = verdictText
-                    }
+                    // Leaving the window drops the car prefix of an unspoken pick. The current verdict,
+                    // never said yet, is still announced once focus returns.
+                    pendingCarName = null
                     return@LaunchedEffect
                 }
                 if (pendingCarName == null && verdictText == lastSpokenVerdict) return@LaunchedEffect
@@ -1114,7 +1112,8 @@ internal class VerdictEdges {
 }
 
 // The sheet counts as settled once neither the verdict nor the scroll range has moved for this
-// long on the frame clock, the one layout runs on. A count of frames missed later growth.
+// long on the frame clock, the one layout runs on, over at least two frames: a frame count
+// alone missed later growth.
 private const val REVEAL_QUIET_MS = 150L
 // An endless animation must not hold the pick: reveal where things stand by then.
 private const val REVEAL_CAP_MS = 1_500L
@@ -1122,7 +1121,7 @@ private const val REVEAL_CAP_MS = 1_500L
 /**
  * Waits for the sheet to settle, then scrolls only if part of the verdict is outside the viewport:
  * to its top, or just enough to show its bottom when it lies below. A verdict already wholly
- * visible stays where it is.
+ * visible stays where it is. A scroll by the person during the wait ends it with no reveal.
  */
 private suspend fun ScrollState.revealSettledVerdict(edges: VerdictEdges) {
     fun layout() = Triple(edges.span(), maxValue, viewportSize)
