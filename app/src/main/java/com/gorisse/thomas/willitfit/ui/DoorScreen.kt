@@ -636,9 +636,14 @@ internal fun DoorScreen(
             // A pick forces one announcement. Its prefix is never part of the verdict comparison.
             var lastSpokenVerdict by remember(space) { mutableStateOf<String?>(null) }
             LaunchedEffect(view, space, verdictText, pendingCarName, windowFocused) {
-                if (!windowFocused || verdictText == null) return@LaunchedEffect
+                if (!windowFocused) return@LaunchedEffect
                 if (pendingCarName == null && verdictText == lastSpokenVerdict) return@LaunchedEffect
                 delay(450)
+                // A brief gap while typing cancels this reset when the verdict returns.
+                if (verdictText == null) {
+                    lastSpokenVerdict = null
+                    return@LaunchedEffect
+                }
                 // Window focus can change before Compose applies the next frame.
                 if (!view.hasWindowFocus()) return@LaunchedEffect
                 val announcement = pendingCarName?.let { "$it. $verdictText" } ?: verdictText

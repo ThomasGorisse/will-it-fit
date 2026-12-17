@@ -258,6 +258,30 @@ class FindCarTest {
         }
     }
 
+    @Test fun restoringTheSameHeightAnnouncesAgainOnlyAfterTheEmptyFieldSettles() {
+        // Confirm the height up front so restoring it cannot change the estimate warning.
+        val prefs = bootEditorPrefs().apply { setBootField(TapeTarget.BOOT_HEIGHT, 68f) }
+        startEstateCheck { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val yes = context.getString(R.string.boot_yes)
+        val height = bootField(TapeTarget.BOOT_HEIGHT)
+        fun clearAndRestore(gapMs: Long) {
+            height.performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("")) }
+            compose.mainClock.advanceTimeBy(gapMs)
+            compose.onNodeWithText(context.getString(R.string.boot_enter)).assertExists()
+            height.performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("68")) }
+            compose.mainClock.advanceTimeBy(600)
+            compose.onNodeWithText(yes, useUnmergedTree = true).assertExists()
+        }
+
+        compose.mainClock.autoAdvance = false
+        compose.assertVerdictAnnouncement(
+            yes, "28 cm",
+            afterAnnouncement = { clearAndRestore(gapMs = 200) },
+        ) {
+            clearAndRestore(gapMs = 600)
+        }
+    }
+
     @Test fun editingBootHeightAnnouncesOnceWhileTheVerdictIsScrolledOut() {
         val prefs = bootEditorPrefs()
         startEstateCheck {
