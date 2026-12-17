@@ -81,6 +81,8 @@ jobs:
               except subprocess.SubprocessError as error:
                   print(f"::warning::{error}")
 
+          found = []
+
           def tap(name, *labels, scroll=False):
               for attempt in range(4 if scroll else 2):
                   try:
@@ -100,6 +102,7 @@ jobs:
                               capture(name)
                               adb("shell", "input", "tap", x, (top + bottom) // 2)
                               time.sleep(1)
+                              found.append(name)
                               return
                           if node.get("scrollable") == "true":
                               inset = (bottom - top) // 5
@@ -121,6 +124,10 @@ jobs:
           tap("05-preset", "City car")
           time.sleep(8)
           capture("06-verdict")
+          # A green run must have reached the app's own screens, not a system or licence dialog.
+          if not found:
+              print("::error::The app's screens were never reached (licence dialog or blank screen)")
+              sys.exit(1)
           PY
 
           if ! pid=$(adb shell pidof "$pkg") || [ -z "$pid" ]; then
@@ -140,7 +147,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          # Play's licence check needs the Play Store: without it the app shows "Something went wrong".
+          target: google_apis_playstore
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -wipe-data -noaudio -no-boot-anim
