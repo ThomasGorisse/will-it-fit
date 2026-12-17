@@ -2,6 +2,8 @@ package com.gorisse.thomas.willitfit.data
 
 import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.BootMeasure
+import com.gorisse.thomas.willitfit.fit.BootOrigin
+import com.gorisse.thomas.willitfit.fit.BootProvenance
 import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
@@ -93,6 +95,33 @@ class TakeCheckTest {
         }
     }
 
+    @Test fun doorLinksCopyTheSavedBootAndCustomBootLinksReplaceItsProvenance() {
+        val file = MemoryPreferences()
+        val home = Prefs(file, MemoryPreferences())
+        home.chooseCar(CarCatalogue.byId("audi-a4-sedan-2009")!!)
+        home.setBootField(TapeTarget.BOOT_WIDTH, 97.2f, measuredByAr = true)
+        val saved = file.all
+        val origins = home.bootProvenance
+        assertEquals(BootOrigin.MEASURED_AR, origins.getValue(BootMeasure.WIDTH).origin)
+        val scratch = MemoryPreferences()
+        val door = home.openWorkingCopy(scratch, SharedCheck(fridge, Space.DOOR, door = Door(90f, 210f)))
+        assertEquals(origins, door.bootProvenance)
+        assertEquals(saved.filterKeys { it.startsWith("boot_origin_") },
+            scratch.all.filterKeys { it.startsWith("boot_origin_") })
+        door.setBootField(TapeTarget.BOOT_WIDTH, 99f)
+        assertEquals(BootOrigin.TYPED, door.bootProvenance.getValue(BootMeasure.WIDTH).origin)
+        assertEquals(saved, file.all)
+
+        val custom = Boot.ESTATE.copy(lengthCm = 99f)
+        val boot = home.openWorkingCopy(scratch, SharedCheck(fridge, Space.BOOT, boot = custom, bootPresetId = null))
+        assertEquals(custom, boot.boot)
+        assertEquals(null, boot.bootCarId)
+        assertEquals(BootMeasure.entries.associateWith { BootProvenance(BootOrigin.UNKNOWN) }, boot.bootProvenance)
+        assertEquals(BootMeasure.entries.associate { "boot_origin_${it.target.name}" to BootOrigin.UNKNOWN.name },
+            scratch.all.filterKeys { it.startsWith("boot_origin_") })
+        assertEquals(saved, file.all)
+    }
+
     @Test fun tapingOneFigureKeepsTheLinkedCarAndItsOtherSourcesAcrossRecreation() {
         val home = Prefs(MemoryPreferences(), MemoryPreferences())
         val scratch = MemoryPreferences()
@@ -110,6 +139,9 @@ class TakeCheckTest {
         assertEquals(car.boot.copy(widthCm = 97.2f), edited.boot)
         val reopened = CheckEditorViewModel(home, scratch, state)
         assertEquals(edited, reopened.spacePrefs.selectedCar)
+        assertEquals(car.provenance + (BootMeasure.WIDTH to BootProvenance(BootOrigin.MEASURED_AR)),
+            reopened.spacePrefs.bootProvenance)
+        assertTrue(home.bootProvenance.values.all { it.origin == BootOrigin.UNKNOWN })
         assertEquals(edited.boot, reopened.shared?.boot)
         assertEquals(car.id, reopened.shared?.bootPresetId)
         assertEquals(null, home.bootCarId)

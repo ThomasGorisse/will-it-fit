@@ -16,7 +16,9 @@ interface CheckStore {
     var dimensions: Dimensions
     var door: Door
     var boot: Boot
-    fun setBootField(target: TapeTarget, cm: Float, base: Boot = boot) { boot = base.withTape(target, cm) }
+    fun setBootField(target: TapeTarget, cm: Float, base: Boot = boot, measuredByAr: Boolean = false) {
+        boot = base.withTape(target, cm)
+    }
     var hall: Hall
     var stairs: Stairs
     var stairsSelected: Boolean

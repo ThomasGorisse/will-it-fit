@@ -7,8 +7,11 @@ import androidx.core.content.edit
 import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.BootCar
 import com.gorisse.thomas.willitfit.fit.BootMeasure
-import com.gorisse.thomas.willitfit.fit.CarCatalogue
+import com.gorisse.thomas.willitfit.fit.BootOrigin
 import com.gorisse.thomas.willitfit.fit.BootPreset
+import com.gorisse.thomas.willitfit.fit.BootProvenance
+import com.gorisse.thomas.willitfit.fit.CarCatalogue
+import com.gorisse.thomas.willitfit.fit.CarSource
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.Dimensions
@@ -19,6 +22,7 @@ import com.gorisse.thomas.willitfit.fit.Hall
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.SavedStairs
+import com.gorisse.thomas.willitfit.fit.cm
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.savedStairs
 import com.gorisse.thomas.willitfit.fit.withMatchingPreset
@@ -221,35 +225,83 @@ class Prefs internal constructor(
     /** Identity is separate from dimensions: two generations may share the same figures. */
     val bootCarId: String? get() = p.getString("boot_car_id", null)
 
-    // Persist explicit confirmations, including typing or taping the very same value. The car ID
-    // resolves the original field sources without duplicating citations in SharedPreferences.
+    // 3.7.6 recorded confirmations, including unchanged values, without recording the input method.
     private val editedMeasures: Set<BootMeasure> get() =
         BootMeasure.entries.filterTo(mutableSetOf()) { p.getBoolean("boot_own_${it.target.name}", false) }
+
+    internal val bootProvenance: Map<BootMeasure, BootProvenance> get() =
+        readProvenance(CarCatalogue.byId(bootCarId), bootFallback, editedMeasures)
+
+    private fun originKey(target: TapeTarget) = "boot_origin_${target.name}"
+
+    private fun readProvenance(car: BootCar?, fallback: Set<TapeTarget>, yours: Set<BootMeasure>) =
+        BootMeasure.entries.associateWith { field ->
+            val target = field.target
+            val cm = storedLength(bootKeys[target] ?: "boot_down_l")
+            val saved = storedProvenance(target)
+            when {
+                cm == null -> unknown
+                // A stand-in cannot cite a published figure, even for an older car selection.
+                target in fallback && car?.preset?.generic != true -> unknown
+                saved != null -> saved
+                // Legacy file. A matching number alone cannot establish identity or input method.
+                field in yours || car == null || cm != car.boot.cm(field) -> unknown
+                else -> car.provenance.getValue(field)
+            }
+        }
+
+    private fun storedProvenance(target: TapeTarget): BootProvenance? {
+        val key = originKey(target)
+        val saved = p.getString(key, null) ?: return null
+        val origin = BootOrigin.entries.find { it.name == saved } ?: return unknown
+        if (origin != BootOrigin.CATALOGUE && origin != BootOrigin.ESTIMATED) return BootProvenance(origin)
+        val name = p.getString("${key}_name", null)
+        val url = p.getString("${key}_url", null)
+        val source = if (name != null && url != null) CarSource(name, url) else null
+        if (origin == BootOrigin.CATALOGUE && source == null) return unknown
+        return BootProvenance(origin, source)
+    }
+
+    private fun SharedPreferences.Editor.putProvenance(target: TapeTarget, record: BootProvenance) {
+        val key = originKey(target)
+        putString(key, record.origin.name)
+        putString("${key}_name", record.source?.name)
+        putString("${key}_url", record.source?.url)
+    }
 
     internal val selectedCar: BootCar? get() {
         val car = CarCatalogue.byId(bootCarId) ?: return null
         val yours = editedMeasures
         val space = boot
-        val unverified = BootMeasure.entries.filter { it.target in space.fallback }
-        return car.copy(boot = space, estimated = (car.estimated + unverified) - yours, yours = yours)
+        val provenance = readProvenance(car, space.fallback, yours)
+        val estimated = BootMeasure.entries.filterTo(mutableSetOf()) { field ->
+            val origin = provenance.getValue(field).origin
+            field !in yours && (field.target in space.fallback || origin == BootOrigin.ESTIMATED ||
+                (origin == BootOrigin.UNKNOWN && field in car.estimated))
+        }
+        return car.copy(boot = space, estimated = estimated, yours = yours, provenance = provenance)
     }
 
     fun chooseCar(car: BootCar) {
         if (car.id == "saved") return // Already in the editor, possibly with missing fields.
-        saveBoot(car.boot, example = false, carId = car.id, yours = car.yours)
+        saveBoot(car.boot, example = false, carId = car.id, car = car)
     }
 
     override var boot: Boot
         get() = readBoot()
         set(value) = saveBoot(value, example = false)
 
-    private fun saveBoot(value: Boot, example: Boolean, carId: String? = null, yours: Set<BootMeasure> = emptySet()) {
+    private fun saveBoot(
+        value: Boot, example: Boolean, carId: String? = null, car: BootCar? = CarCatalogue.byId(carId),
+    ) {
         if (!value.isValid) return
         p.edit {
             putString("boot_car_id", carId)
             for (field in BootMeasure.entries) {
                 val key = "boot_own_${field.target.name}"
-                if (field in yours) putBoolean(key, true) else remove(key)
+                if (field in car?.yours.orEmpty()) putBoolean(key, true) else remove(key)
+                val record = car?.takeIf { it.boot.cm(field) == value.cm(field) }?.provenance?.get(field)
+                putProvenance(field.target, record ?: unknown)
             }
             putString("boot_fallback", value.fallback.joinToString(",") { it.name })
             putBoolean("boot_example", example)
@@ -267,12 +319,23 @@ class Prefs internal constructor(
     val hasBootMeasurements: Boolean get() = missingBootFields.size < bootKeys.size && !bootExample
     private val bootExample: Boolean get() = p.getBoolean("boot_example", false)
 
-    override fun setBootField(target: TapeTarget, cm: Float, base: Boot) {
+    private fun SharedPreferences.Editor.confirmField(target: TapeTarget, origin: BootOrigin) {
+        // Snapshot the remaining 3.7.6 records once, in the same edit as the correction.
+        if (!p.contains(originKey(target))) {
+            for ((field, record) in bootProvenance) {
+                if (field.target != target) putProvenance(field.target, record)
+            }
+        }
+        putProvenance(target, BootProvenance(origin))
+        putBoolean("boot_own_${target.name}", true)
+        putBoolean("boot_example", false)
+    }
+
+    override fun setBootField(target: TapeTarget, cm: Float, base: Boot, measuredByAr: Boolean) {
         val key = bootKeys[target] ?: return
         if (cm !in Dimensions.MIN_CM..Dimensions.MAX_CM) return
         p.edit {
-            putBoolean("boot_own_${target.name}", true)
-            putBoolean("boot_example", false)
+            confirmField(target, if (measuredByAr) BootOrigin.MEASURED_AR else BootOrigin.TYPED)
             putFloat(key, cm)
             putBoolean("boot_typed", true)
         }
@@ -281,8 +344,7 @@ class Prefs internal constructor(
     fun setFoldedLength(cm: Float) {
         if (cm !in foldedLengthRange) return
         p.edit {
-            putBoolean("boot_example", false)
-            putBoolean("boot_own_${TapeTarget.BOOT_SEATS_DOWN_LENGTH.name}", true)
+            confirmField(TapeTarget.BOOT_SEATS_DOWN_LENGTH, BootOrigin.TYPED)
             putFloat("boot_down_l", cm)
             putBoolean(FOLDED_CONFIRMED, true)
         }
@@ -432,6 +494,7 @@ class Prefs internal constructor(
         set(value) = p.edit { putString("onboarding_spaces", value.joinToString(",")) }
 
     private companion object {
+        val unknown = BootProvenance(BootOrigin.UNKNOWN)
         const val FOLDED_CONFIRMED = "boot_down_confirmed"
         val bootKeys = mapOf(
             TapeTarget.BOOT_OPENING_WIDTH to "boot_ow", TapeTarget.BOOT_OPENING_HEIGHT to "boot_oh",

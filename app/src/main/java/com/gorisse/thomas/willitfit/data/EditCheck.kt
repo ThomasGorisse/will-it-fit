@@ -120,7 +120,7 @@ internal fun CheckStore.editHallField(
  */
 fun CheckStore.takeTape(shown: SharedCheck?, set: TapeSet, target: TapeTarget, cm: Float): SharedCheck? = when (set) {
     TapeSet.BOOT -> {
-        setBootField(target, cm, shown?.boot ?: boot)
+        setBootField(target, cm, shown?.boot ?: boot, measuredByAr = true)
         shown?.edited(boot = boot)
     }
     TapeSet.HALL -> (shown?.hall ?: hall).withTape(target, cm).let { hall = it; shown?.edited(hall = it) }
