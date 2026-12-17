@@ -235,11 +235,62 @@ class CyrillicSizeTextTest {
     @Test
     fun `a unit alone in brackets heads the numbers that follow`() {
         assertSides(60f, 40f, 50f, "Размеры (мм): 600 х 400 х 500")
+        assertSides(60f, 40f, 50f, "Размеры (мм.): 600 х 400 х 500")
+        assertSides(60f, 40f, 50f, "Розміри (мм.): 600 х 400 х 500")
         assertSides(60f, 40f, 50f, "Dimensions (mm): 600 x 400 x 500")
         assertSides(30f * inch, 20f * inch, 10f * inch, "Dimensions (in): 30 x 20 x 10")
         // After a number, in brackets, it is the run's own unit, as before.
         assertSides(60f, 40f, 50f, "600 х 400 х 500 (мм)", LengthUnit.INCH)
         assertSides(60f, 40f, 50f, "600 x 400 x 500 (mm)", LengthUnit.INCH)
+    }
+
+    @Test
+    fun `prepositional headings in Russian and Ukrainian head the numbers that follow`() {
+        assertSides(60f, 40f, 50f, "Габариты (в мм): 600 х 400 х 500")
+        assertSides(60f, 40f, 50f, "Размеры в мм: 600х400х500")
+        assertSides(60f, 40f, 50f, "Размеры в см: 60 х 40 х 50", LengthUnit.INCH)
+        assertSides(60f, 40f, 50f, "Размеры в см 60 х 40 х 50", LengthUnit.INCH)
+        assertSides(60f, 40f, 50f, "Габарити (у мм): 600 х 400 х 500")
+        assertSides(60f, 40f, 50f, "Розміри у мм: 600х400х500")
+        assertSides(60f, 40f, 50f, "Розміри в см: 60 х 40 х 50", LengthUnit.INCH)
+        assertSides(60f, 40f, 50f, "Розміри у см 60 х 40 х 50", LengthUnit.INCH)
+        assertSides(60f, 40f, 50f, "Ширина (в мм): 600\nГлубина в мм: 400\nВысота (мм.): 500")
+        assertSides(60f, 40f, 50f, "Ширина (у мм): 600\nГлибина у мм: 400\nВисота (мм.): 500")
+    }
+
+    @Test
+    fun `city, metro and unrecognised references do not glue onto the numbers before`() {
+        // "м." is city (OLX.ua) or metro (Avito), never metres; a line break or sentence end separates runs.
+        assertSides(200f, 90f, 80f, "Диван 200 х 90 х 80\nм. Київ")
+        assertSides(200f, 90f, 80f, "Диван 200 х 90 х 80\nм. Киевская")
+        assertSides(200f, 90f, 80f, "Диван 200 х 90 х 80 м. Киевская")
+        assertSides(60f, 40f, 50f, "Розміри, мм: 600 х 400 х 500\nм. Київ")
+        assertSides(60f, 40f, 50f, "Размеры, мм: 600 х 400 х 500. м. Киевская")
+        assertSides(60f, 40f, 50f, "Размеры, мм: 600 х 400 х 500\nСм. в профиле")
+        assertSides(60f, 40f, 50f, "Размеры, мм: 600 х 400 х 500. См. профиль")
+    }
+
+    @Test
+    fun `a line break separates named sides across lines`() {
+        assertNothing("Длина упаковки 70 см\nШирина упаковки 50 см")
+        assertSides(
+            60f, 40f, 50f,
+            "Ширина предмета 60 см\nВысота предмета 50 см\nГлубина предмета 40 см\n" +
+                "Ширина упаковки 65 см\nВысота упаковки 55 см\nДлина упаковки 45 см",
+        )
+        assertSides(60f, 40f, 50f, "Ширина 60 см\nГлубина, мм: 400\nВысота, мм: 500")
+        assertSides(60f, 40f, 50f, "Width 60 cm\nDepth (mm): 400\nHeight 50 cm")
+        assertSides(60f, 40f, 50f, "Width 60 cm Depth (mm): 400 Height 50 cm")
+        assertSides(60f, null, null, "Ширина 60 см\nГлубина, см: уточняйте")
+    }
+
+    @Test
+    fun `medium size in brackets is never a heading in metres`() {
+        assertSides(40f, 30f, 20f, "Storage box (M): 40 x 30 x 20")
+        assertSides(40f * inch, 30f * inch, 20f * inch, "Storage box (M): 40 x 30 x 20", LengthUnit.INCH)
+        assertSides(40f, 30f, 20f, "Boîte de rangement (M) 40 x 30 x 20")
+        assertSides(40f, 30f, 20f, "Коробка (M) 40 х 30 х 20")
+        assertSides(30f, 20f, 15f, "Органайзер (М): 30 х 20 х 15")
     }
 
     @Test
@@ -268,12 +319,15 @@ class CyrillicSizeTextTest {
         assertNothing("Ковёр 2м2")
     }
 
-    // --- The Latin forms read the same --------------------------------------------------------------
+    // --- The Latin forms keep main's behaviour -------------------------------------------------------
 
     @Test
-    fun `a Latin unit glued on one side of the sign reads the same`() {
+    fun `Latin signs and model names keep main's behaviour`() {
         assertSides(60f, 40f, 40f, "600mm× 400mm×400mm")
-        assertSides(60f, 40f, 40f, "60cmx 40cmx 40cm")
+        assertSides(60f, 40f, 40f, "60cmx40cmx40cm")
+        // ASCII x preceded by a space or letters before a spaced digit is not a multiplication sign.
+        assertNothing("Lenovo IdeaPad 15 MX 250")
+        assertNothing("Honda 2022 CMX 500")
     }
 
     // --- The name of the object -----------------------------------------------------------------------

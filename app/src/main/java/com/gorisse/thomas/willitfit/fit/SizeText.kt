@@ -109,6 +109,8 @@ private sealed interface Token {
     data class Head(val cmPer: Float) : Token
     /** A number a reference points away from ("60 см. фото"): no size, but still a number to the words beside it. */
     data object Ref : Token
+    /** A line break or sentence end: separates runs and label/value pairs. */
+    data object Break : Token
     data object Times : Token
     data object Other : Token
 }
@@ -181,16 +183,27 @@ private val MARKS: Map<String, Role> = mapOf("ш" to Role.WIDTH, "г" to Role.DE
 
 private val ORDER_LETTERS: Map<String, Role> = LETTERS + MARKS
 
-/** Signs that join sizes, alone or glued to a word: Latin x ("×" is read as one) and Cyrillic х. */
+/** Signs that join sizes, alone or glued to a word: Latin x and Cyrillic х. */
 private val TIMES_SIGNS = charArrayOf('x', 'х')
 
 private val TIMES_WORDS = setOf("x", "by", "х")
 
 /**
- * Units written as symbols: only these take a sign glued on one side ("600мм× 400"). A whole word
- * ending in х is a word: "в сантиметрах" is "in centimetres".
+ * Units written as symbols: only these head a run or take a glued Cyrillic х ("600ммх 400").
+ * A whole word ending in х is a word: "в сантиметрах" is "in centimetres".
  */
-private val UNIT_SYMBOLS = setOf("mm", "cm", "m", "in", "ft", "мм", "см", "м")
+private val CYRILLIC_UNIT_SYMBOLS = setOf("мм", "см", "м")
+private val UNIT_SYMBOLS = setOf("mm", "cm", "m", "in", "ft") + CYRILLIC_UNIT_SYMBOLS
+
+/**
+ * Unit symbols accepted as a bracketed heading ("(мм)", "(mm.)", "(in)"): excludes "m" / "м"
+ * because "(M)" / "(М)" before bare numbers is a Medium clothing/product size, not metres.
+ */
+private val BRACKET_HEADING_UNITS = setOf("мм", "см", "mm", "cm", "in")
+
+/** Cyrillic unit symbols accepted after a heading preposition ("в мм:", "(в см)", "у мм:"). */
+private val PREP_HEADING_UNITS = setOf("мм", "см")
+private val HEADING_PREPOSITIONS = setOf("в", "у")
 
 /**
  * References: "see", pointing at a picture or a table, never a size; the number right before one
@@ -244,10 +257,15 @@ private fun plainForms(text: String): String {
 /** Only these are digits past [plainForms]: what [String.toFloat] reads. */
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
+private fun Char.isLineBreak(): Boolean =
+    this == '\n' || this == '\r' || this == '\u0085' || this == '\u2028' || this == '\u2029'
+
 private fun tokenize(text: String, visits: Visits): List<Token>? {
-    val s = fold(plainForms(text))
-        .replace('×', 'x').replace('✕', 'x').replace('✖', 'x').replace('*', 'x')
+    // Keep case before lowercasing 1-to-1 so sentence ends (". " + capital) stay visible.
+    val cased = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
+        .replace(COMBINING_MARKS, "")
         .replace('″', '"').replace('”', '"').replace('“', '"').replace("''", "\"")
+    val s = String(CharArray(cased.length) { cased[it].lowercaseChar() })
     val out = mutableListOf<Token>()
     var i = 0
     while (i < s.length) {
@@ -279,18 +297,39 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
                     while (b >= 0 && s[b] == ' ') b--
                     if (out.lastOrNull() is Token.Num && b >= 0 && s[b].isPlainDigit()) out[out.lastIndex] = Token.Ref
                     out += Token.Other
+                } else if (isCyrillicMetreAbbrev(w, s, j)) {
+                    // "м. Київ" (city), "м. Киевская" (metro): never a unit.
+                    out += Token.Other
                 } else {
                     var k = j
                     while (k < s.length && s[k] == ' ') k++
-                    val heading = headingUnit(w, s, i, k, out)
-                    if (heading != null) out += Token.Head(heading)
-                    else word(w, followedByDigit = j < s.length && s[j].isPlainDigit(), digitAfterSpaces = k < s.length && s[k].isPlainDigit(), out)
+                    val heading = headingUnit(w, s, i, j, out)
+                    if (heading != null) {
+                        out += Token.Head(heading)
+                    } else {
+                        word(
+                            w = w,
+                            gluedToDigitBefore = i > 0 && s[i - 1].isPlainDigit(),
+                            followedByDigit = j < s.length && s[j].isPlainDigit(),
+                            digitAfterSpaces = k < s.length && s[k].isPlainDigit(),
+                            out = out,
+                        )
+                    }
                 }
                 i = j
             }
+            c == '×' || c == '✕' || c == '✖' || c == '*' -> { out += Token.Times; i++ }
             c == '\'' || c == '’' || c == '′' -> { out += Token.Per(30.48f); i++ }
             c == '"' -> { out += Token.Per(LengthUnit.CM_PER_INCH); i++ }
-            c.isWhitespace() || c == ':' || c == '=' || c == '.' || c == '(' || c == ')' -> i++
+            c.isLineBreak() -> { out += Token.Break; i++ }
+            c == '.' -> {
+                // Sentence end: a period followed by a capital letter or a line break.
+                var k = i + 1
+                while (k < s.length && (s[k] == ' ' || s[k] == '\t')) k++
+                if (k < cased.length && (cased[k].isUpperCase() || cased[k].isLineBreak())) out += Token.Break
+                i++
+            }
+            c.isWhitespace() || c == ':' || c == '=' || c == '(' || c == ')' -> i++
             else -> { out += Token.Other; i++ }
         }
     }
@@ -384,22 +423,58 @@ private fun number(s: String, start: Int): Pair<Token.Num, Int> {
 }
 
 /**
- * The unit of a heading rather than of a number, or null: a Cyrillic symbol after a comma, the way
- * Russian and Ukrainian tables write it ("Размеры, мм: 600х400х500", "Ширина, см: 60"), or any
- * symbol alone in brackets ("Dimensions (cm): 60 x 40"). Not after a number: "60 x 40 (см)" is the
- * run's own unit. A Latin symbol after a comma is not one: ", in 120 x 60" is as often "in". The
- * comma of a heading is taken with it.
+ * The unit of a heading rather than of a number, or null:
+ * - a Cyrillic symbol after a comma ("Размеры, мм: 600х400х500", "Ширина, см: 60");
+ * - a Cyrillic мм/см after "в" or "у", bare or in brackets ("в мм:", "(в мм)", "у см");
+ * - мм/см/mm/cm/in alone in brackets, with an optional trailing period ("(мм.)", "(mm)").
+ *
+ * Not after a number: "60 x 40 (см)" is the run's own unit. "(M)" / "(М)" is excluded (size Medium).
+ * A Latin symbol after a comma is not one: ", in 120 x 60" is as often "in". Any heading comma or
+ * preposition already pushed onto [out] is removed so [named] sees the heading beside its label.
  */
-private fun headingUnit(w: String, s: String, start: Int, after: Int, out: MutableList<Token>): Float? {
+private fun headingUnit(w: String, s: String, start: Int, end: Int, out: MutableList<Token>): Float? {
     if (w !in UNIT_SYMBOLS || out.lastOrNull() is Token.Num) return null
     var b = start - 1
-    while (b >= 0 && s[b] == ' ') b--
+    while (b >= 0 && (s[b] == ' ' || s[b] == '\t')) b--
     val before = s.getOrNull(b)
-    val comma = before == ',' && w in CYRILLIC_UNITS && out.lastOrNull() == Token.Other
-    val bracketed = before == '(' && s.getOrNull(after) == ')'
-    if (!comma && !bracketed) return null
-    if (comma) out.removeAt(out.lastIndex)
-    return UNITS.getValue(w)
+    if (before == ',' && w in CYRILLIC_UNITS && out.lastOrNull() == Token.Other) {
+        out.removeAt(out.lastIndex)
+        return UNITS.getValue(w)
+    }
+    // "в мм:", "(в мм)", "у см", "(у мм.)": preposition + мм/см.
+    if (w in PREP_HEADING_UNITS && b >= 0 && s[b].isLetter()) {
+        var p = b
+        while (p > 0 && s[p - 1].isLetter()) p--
+        val prev = s.substring(p, b + 1)
+        val prevTok = out.lastOrNull()
+        val beforePrevTok = out.getOrNull(out.lastIndex - 1)
+        val isPrepTok = (prev == "в" && prevTok == Token.Mark(Role.HEIGHT)) || (prev == "у" && prevTok == Token.Other)
+        if (prev in HEADING_PREPOSITIONS && isPrepTok && beforePrevTok != Token.Times && beforePrevTok !is Token.Num) {
+            out.removeAt(out.lastIndex)
+            var bp = p - 1
+            while (bp >= 0 && (s[bp] == ' ' || s[bp] == '\t')) bp--
+            if (s.getOrNull(bp) == ',' && out.lastOrNull() == Token.Other) out.removeAt(out.lastIndex)
+            return UNITS.getValue(w)
+        }
+    }
+    var a = end
+    if (s.getOrNull(a) == '.') a++
+    while (a < s.length && (s[a] == ' ' || s[a] == '\t')) a++
+    if (before == '(' && s.getOrNull(a) == ')' && w in BRACKET_HEADING_UNITS) {
+        return UNITS.getValue(w)
+    }
+    return null
+}
+
+/**
+ * Cyrillic "м." followed by a word on the same line is a city or metro abbreviation
+ * ("м. Київ", "м. Киевская"), never metres.
+ */
+private fun isCyrillicMetreAbbrev(w: String, s: String, end: Int): Boolean {
+    if (w != "м" || s.getOrNull(end) != '.') return false
+    var k = end + 1
+    while (k < s.length && (s[k] == ' ' || s[k] == '\t')) k++
+    return k < s.length && s[k].isLetter()
 }
 
 /**
@@ -422,14 +497,24 @@ private fun isReference(w: String, s: String, end: Int): Boolean {
 }
 
 /**
- * One run of letters. "px" or "cmx" before a digit is a label or unit glued to "x", and so is
- * "ммх" to a Cyrillic "х". A unit may be glued on one side of its sign only: "600мм× 400мм".
+ * One run of letters. "px" or "cmx" directly before a digit is a label or unit glued to "x", and
+ * a Cyrillic unit glued between a digit and Cyrillic "х" ("600ммх 400") splits before spaces too;
+ * an ASCII "x" with a space after it never splits ("MX 250", "CMX 500").
  */
-private fun word(w: String, followedByDigit: Boolean, digitAfterSpaces: Boolean, out: MutableList<Token>) {
+private fun word(
+    w: String,
+    gluedToDigitBefore: Boolean,
+    followedByDigit: Boolean,
+    digitAfterSpaces: Boolean,
+    out: MutableList<Token>,
+) {
     if (w.length > 1 && w.last() in TIMES_SIGNS) {
         val head = w.dropLast(1)
-        if ((followedByDigit && (head in UNITS || head in LETTERS || head in WORDS)) || (digitAfterSpaces && head in UNIT_SYMBOLS)) {
-            word(head, followedByDigit = false, digitAfterSpaces = false, out); out += Token.Times; return
+        val gluedCyrillicTimes = digitAfterSpaces && gluedToDigitBefore && w.last() == 'х' && head in CYRILLIC_UNIT_SYMBOLS
+        if ((followedByDigit && (head in UNITS || head in LETTERS || head in WORDS)) || gluedCyrillicTimes) {
+            word(head, gluedToDigitBefore = false, followedByDigit = false, digitAfterSpaces = false, out)
+            out += Token.Times
+            return
         }
     }
     if (w in FILLERS) return
@@ -634,7 +719,7 @@ private fun named(tokens: List<Token>, visits: Visits): List<Pair<Role, Measure>
         j++
         val after = tokens.getOrNull(j) as? Token.Label ?: continue
         if (after.letter) continue
-        if (tokens.getOrNull(j + 1).let { it is Token.Num || it == Token.Ref }) continue // "… cm hauteur 83": the next one's label
+        if (tokens.getOrNull(j + 1).let { it is Token.Num || it == Token.Ref || it is Token.Head }) continue // "… cm hauteur 83": the next one's label
         raw += after.role to Measure(num, unit)
     }
     val roles = resolve(raw.map { it.first }, repeatsDrop = true)
