@@ -1,58 +1,407 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="action_back">Back</string>
+    <string name="home_title">Will it fit?</string>
+    <string name="home_subtitle_preset">%1$s · typical size, check yours</string>
+    <string name="home_subtitle_typed">%1$s · your size</string>
+    <string name="field_width">Width</string>
+    <string name="field_depth">Depth</string>
+    <string name="field_height">Height</string>
+    <string name="action_ar">See it in my room</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
+    <string name="ar_unsupported">AR isn\'t available on this phone. The door check still works.</string>
+
+    <string name="preset_custom">Your size</string>
+    <string name="recent_size">Recent size: %1$s</string>
+    <string name="preset_sofa2">Sofa, 2 seats</string>
+    <string name="preset_sofa3">Sofa, 3 seats</string>
+    <string name="preset_bed140">Double bed</string>
+    <string name="preset_bed160">King bed</string>
+    <string name="preset_wardrobe">Wardrobe</string>
+    <string name="preset_fridge">Fridge</string>
+    <string name="preset_washer">Washer</string>
+    <string name="preset_tv55">TV 55″</string>
+    <string name="preset_tv65">TV 65″</string>
+    <string name="preset_bike">Bike</string>
+    <string name="preset_stroller">Stroller</string>
+
+    <string name="ar_real_size">Real size · %1$s</string>
+    <string name="ar_hint_placed">Drag to slide it, twist to turn it</string>
+    <string name="ar_photo">Take photo</string>
+    <string name="ar_turn">Turn a quarter</string>
+    <string name="ar_reset">Place again</string>
+    <string name="ar_recenter">Recenter</string>
+    <string name="ar_no_floor_title">No floor found yet</string>
+    <string name="ar_no_floor_detail">Point the phone at the floor and move it slowly from side to side. Good light helps.</string>
+    <string name="ar_raised_title">Is that a bed or a table?</string>
+    <string name="ar_raised_detail">Furniture stands on the floor. Point the phone at the floor, then place it again.</string>
+    <string name="ar_keep_here">Keep it here</string>
+    <string name="ar_keep_looking">Keep looking</string>
+    <string name="ar_lost_title">Lost the spot</string>
+    <string name="ar_lost_detail">Point back to where it stood, or place it again.</string>
+    <string name="ar_camera_title">The camera isn\'t available</string>
+    <string name="ar_camera_detail">Another app may be using it. Close that app, then come back.</string>
+
+    <string name="photo_signature">Will It Fit · on Google Play</string>
+    <string name="result_title">Your photo</string>
+    <string name="result_missing">The photo could not be read. Take it again.</string>
+    <string name="result_share">Share</string>
+    <string name="result_retake">Retake</string>
+    <string name="result_save">Save</string>
+    <string name="result_saved">Saved</string>
+    <string name="result_saved_where">Saved in your gallery, album %1$s</string>
+    <string name="result_save_failed">The photo could not be saved. Check the free space on the phone.</string>
+    <string name="share_chooser">Share the photo</string>
+    <string name="photo_failed_title">No photo this time</string>
+    <string name="photo_failed_not_ready">The view wasn\'t ready yet. Wait a second, then try again.</string>
+    <string name="photo_failed_copy">The picture couldn\'t be read from the screen. Try again.</string>
+    <string name="photo_failed_save">The picture couldn\'t be saved. Your phone may be short on space.</string>
+    <string name="action_try_again">Try again</string>
+    <string name="action_dismiss">Dismiss</string>
+
+    <string name="door_enter">Enter the door\'s size</string>
+    <string name="door_width">Width</string>
+    <string name="door_height">Height</string>
+    <string name="door_help">Measure the opening, inside the frame. Straight through, without tilting.</string>
+    <string name="door_yes">Yes, it goes through</string>
+    <string name="door_tight">Yes, but it\'s tight</string>
+    <string name="door_no">No, it won\'t go through</string>
+    <string name="door_margin_spare">%1$s to spare</string>
+    <string name="door_share">Share the answer</string>
+    <string name="photo_door">Door · %1$s</string>
+    <string name="door_sofa_hint">This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.</string>
+
+    <string name="carry_upright">upright, facing the door</string>
+    <string name="carry_upright_boot">upright, facing the opening</string>
+    <string name="carry_upright_sideways">upright, turned sideways</string>
+    <string name="carry_on_side">on its side</string>
+    <string name="carry_on_side_sideways">on its side, turned</string>
+    <string name="carry_on_back">on its back</string>
+    <string name="carry_on_back_sideways">on its back, turned</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_units">Units</string>
     <string name="unit_cm">Centimeters</string>
+    <string name="unit_in">Inches</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy">Works offline. No account, no ads. The app itself sends nothing: it keeps on your phone only your sizes, your spaces, the things you name and your unit, and takes a photo only when you ask, for you to share or save. In AR, Google Play Services for AR collects an identifier, performance and diagnostic data, and which AR features are used; see Google\'s notice below.</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_licenses_body">Built with SceneView, Google Filament, Jetpack Compose and Material 3 (Apache 2.0), and ARCore (Google APIs Terms of Service).</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <string name="action_measure">Measure with AR</string>
+    <string name="door_measure">Measure the door with AR</string>
     <string name="boot_measure">Measure the car trunk with AR</string>
+    <string name="hall_measure">Measure the hallway with AR</string>
     <string name="lift_measure">Measure the elevator with AR</string>
+    <string name="tape_title">AR tape</string>
+
+    <string name="tape_searching">Move the phone slowly so it finds the surfaces</string>
+    <string name="tape_aim_first">Aim the dot at one end and tap +, or touch that end on screen</string>
+    <string name="tape_aim_second">Now the other end: aim and tap +, or touch it</string>
+    <string name="tape_pick_side">Where does this length go?</string>
+    <string name="tape_add">Add a point</string>
+    <string name="tape_undo">Undo</string>
+    <string name="tape_done">Done</string>
+    <string name="tape_again">Measure again</string>
+    <string name="tape_use_as">Use as %1$s</string>
+    <string name="tape_set">Set as %1$s: %2$s</string>
     <string name="tape_accuracy">AR can be a few centimeters off. For a tight fit, check with a tape measure.</string>
+
+    <string name="tape_side_width">width</string>
+    <string name="tape_side_depth">depth</string>
+    <string name="tape_side_height">height</string>
+    <string name="tape_side_door_width">door width</string>
+    <string name="tape_side_door_height">door height</string>
+    <string name="tape_side_boot_opening_width">opening width</string>
+    <string name="tape_side_boot_opening_height">opening height</string>
     <string name="tape_side_boot_length">car trunk length</string>
     <string name="tape_side_boot_width">car trunk width</string>
     <string name="tape_side_boot_height">car trunk height</string>
+    <string name="tape_side_hall_width">hallway width</string>
+    <string name="tape_side_hall_turn_width">width after the turn</string>
+    <string name="tape_side_hall_ceiling">ceiling</string>
+    <string name="tape_side_cabin_width">cabin width</string>
+    <string name="tape_side_cabin_depth">cabin depth</string>
+    <string name="tape_side_cabin_height">cabin height</string>
+
+    <string name="text_sizes_found">Sizes from the text: %1$s</string>
+    <string name="text_sizes_none">No size found in this text. Type them in, or select just the line with the sizes.</string>
+    <string name="link_opened">The check you were sent is open, with its sizes.</string>
+
+    <string name="space_door">Door</string>
     <string name="space_boot">Car trunk</string>
+    <string name="boot_verify_estimate">Check the estimate · %1$s</string>
+    <string name="boot_to_check">To check · %1$s</string>
+    <string name="boot_yours">yours</string>
+    <string name="boot_unverified">unverified</string>
     <string name="boot_enter">Enter the car trunk\'s size</string>
     <string name="boot_preset_choose">Choose a car trunk preset</string>
+    <string name="boot_preset_city">City car</string>
+    <string name="boot_preset_compact">Compact hatchback</string>
     <string name="boot_preset_estate">Station wagon</string>
+    <string name="boot_preset_suv">SUV</string>
+    <string name="boot_preset_van">Cargo van</string>
+    <string name="boot_preset_typical">Estimated planning values. Measure your own car to confirm.</string>
     <string name="boot_preset_custom">Your car trunk measurements. Choose a preset to start again.</string>
+    <string name="boot_length_seats_down">Floor length · rear seats down</string>
+
+    <string name="boot_yes_seats_down">Fits with rear seats down</string>
+    <string name="boot_yes_diagonal">Fits diagonally</string>
+    <string name="boot_diagonal_angle">diagonally · %1$s°</string>
+    <string name="boot_change_object">Change object or sizes</string>
+    <string name="boot_3d_help">Opening inside the seals; floor width between wheel arches; length with seats up; usable height to shelf or roof. Rear seats stay up when possible. A diagonal uses one fixed angle through the opening. Check the sill, roof slope and folded seat steps in your car.</string>
+
     <string name="boot_yes">Yes, it fits in the car trunk</string>
     <string name="boot_tight">Yes, but it\'s tight in the car trunk</string>
     <string name="boot_no">No, it won\'t fit in the car trunk</string>
     <string name="boot_opening">Car trunk opening</string>
     <string name="boot_inside">Inside the car trunk</string>
+    <string name="boot_width">Width</string>
+    <string name="boot_height">Height</string>
+    <string name="boot_length">Length</string>
     <string name="boot_example">Station wagon</string>
     <string name="boot_example_help">Using the station wagon example until you enter your own measurements.</string>
+    <string name="boot_margin_spare">%1$s to spare · %2$s</string>
+    <string name="boot_limit_opening_width">opening width</string>
+    <string name="boot_limit_opening_height">opening height</string>
     <string name="boot_limit_length">car trunk length</string>
     <string name="boot_limit_width">car trunk width</string>
     <string name="boot_limit_height">car trunk height</string>
+
     <string name="boot_over_opening_width">%1$s too wide for the car trunk opening</string>
     <string name="boot_over_opening_height">%1$s too tall for the car trunk opening</string>
     <string name="boot_over_length">%1$s too long for the car trunk</string>
     <string name="boot_over_width">%1$s too wide for the car trunk</string>
     <string name="boot_over_height">%1$s too tall for the car trunk</string>
+    <string name="photo_boot">Opening %1$s · inside %2$s</string>
+
+    <string name="space_hall">Hallway</string>
+    <string name="hall_enter">Enter the hallway\'s size</string>
+    <string name="hall_yes">Yes, it makes the turn</string>
+    <string name="hall_tight">Yes, but the turn is tight</string>
+    <string name="hall_no">No, it won\'t make the turn</string>
+    <string name="hall_width">Width</string>
+    <string name="hall_turn">After turn</string>
+    <string name="hall_ceiling">Ceiling</string>
+    <string name="hall_help">Wall to wall at the narrowest point. Turning through a door? Enter its width in After turn. Carried level, without tilting.</string>
+    <string name="hall_margin_spare">%1$s to spare · %2$s</string>
+    <string name="hall_limit_width">hallway width</string>
+    <string name="hall_limit_turn">the turn</string>
+    <string name="hall_limit_ceiling">ceiling</string>
+
+    <string name="hall_over_width">%1$s too wide for the hallway</string>
+    <string name="hall_over_turn">%1$s too long to make the turn</string>
+    <string name="hall_over_ceiling">%1$s too tall for the ceiling</string>
+    <string name="photo_hall">Hallway %1$s · ceiling %2$s</string>
+    <string name="carry_upright_hall">upright, facing ahead</string>
+
+    <string name="news_channel">News and tips</string>
+    <string name="news_offer">Get a note when new checks arrive?</string>
+    <string name="news_offer_body">Twice a month at most, never on a day you use the app.</string>
+    <string name="news_yes">Yes</string>
+    <string name="news_no">No thanks</string>
+    <string name="news_turn_off">Turn off</string>
+    <string name="settings_news_body">New checks and tips, twice a month at most.</string>
+    <string name="reminder_title">Eyeing a new sofa?</string>
+    <string name="reminder_body">Check it fits your door before it\'s delivered.</string>
+    <string name="whats_new_title">New: share a listing, get the answer</string>
     <string name="whats_new_body">Share a furniture listing to Will It Fit: it says at once if it gets through your door, hallway, stairs and elevator, and into your car trunk.</string>
+
+    <string name="home_my_title">My home</string>
+    <string name="home_my_spaces">Your spaces</string>
+    <string name="home_my_hall_sizes">%1$s wide, %2$s after the turn</string>
+    <string name="home_my_boot_sizes">Opening %1$s</string>
+    <string name="home_my_moving_day">Moving day</string>
+    <string name="home_my_summary">Into your home: %1$d of %2$d</string>
     <string name="home_my_empty">Name your things once: on moving day, each one gets its answer for the door, the hallway, the elevator, the stairs and the car trunk.</string>
+    <string name="home_my_not_measured">%1$s · typical, not measured</string>
+
+    <string name="home_my_edit">Edit</string>
+    <string name="home_my_measure">Measure</string>
+    <string name="home_my_remove">Remove %1$s</string>
+    <string name="home_my_pass_yes">%1$s: goes through, %2$s to spare</string>
+    <string name="home_my_pass_tight">%1$s: just, %2$s to spare</string>
+    <string name="home_my_pass_no">%1$s: blocked, %2$s too big</string>
+    <string name="home_my_add_title">Keep this object (%1$s) for moving day</string>
+    <string name="home_my_name">Object name</string>
+    <string name="home_my_add">Keep</string>
+    <string name="home_my_manage">Rename or delete</string>
+    <string name="home_my_rename">Rename</string>
+    <string name="home_my_delete">Delete</string>
+    <string name="home_my_cancel">Cancel</string>
+    <string name="home_my_name_taken">You already have a thing with this name.</string>
+    <string name="home_my_share">Share moving day</string>
+
     <string name="space_lift">Elevator</string>
     <string name="lift_enter">Will it fit in the elevator?</string>
     <string name="lift_yes">Yes, it fits in the elevator</string>
+    <string name="lift_tight">Yes, but it is a tight fit</string>
     <string name="lift_no">No, it won\'t fit in the elevator</string>
+    <string name="lift_opening">Door opening</string>
+    <string name="lift_inside">Inside the cabin</string>
+    <string name="lift_depth">Depth</string>
+    <string name="lift_help">Measure the clear opening and the inside of the cabin. The check assumes an open lobby and a level carry.</string>
     <string name="lift_example_help">Using a typical elevator until you enter yours</string>
+    <string name="lift_limit_door_width">door width</string>
+    <string name="lift_limit_door_height">door height</string>
+
     <string name="lift_check_entry">Check the elevator entrance</string>
     <string name="lift_inside_only">It fits inside the cabin. Check the space to maneuver through the door.</string>
     <string name="lift_limit_entry">space to maneuver</string>
+    <string name="lift_limit_floor">cabin floor</string>
+    <string name="lift_limit_height">cabin height</string>
+    <string name="lift_diagonally">diagonally</string>
     <string name="photo_lift">Elevator %1$s · cabin %2$s</string>
+
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_object">What are you moving?</string>
+    <string name="onboarding_spaces">Where must it go through?</string>
+    <string name="onboarding_other">Something else</string>
+    <string name="onboarding_next">Continue</string>
+
+    <string name="boot_catalogue_search">Find your car</string>
+    <string name="boot_catalogue_empty">No matching cars or presets</string>
+    <string name="boot_catalogue_without_year">Try without the year</string>
+    <string name="boot_catalogue_clear">Clear</string>
+    <string name="boot_catalogue_manual">Enter my measurements</string>
+    <string name="boot_catalogue_show_sources">Show sources for %1$s</string>
+    <string name="boot_catalogue_hide_sources">Hide sources for %1$s</string>
+    <string name="boot_catalogue_close">Close</string>
+
+    <string name="boot_source_ridc">Measured by the Research Institute for Disabled Consumers (RiDC) · interior height estimated. Check your own car.</string>
+    <string name="boot_source_bed">Published Ford bed dimensions · opening estimated. Below bed rails, tailgate closed; check load restraint and weight limits.</string>
+    <string name="boot_source_van">Published Renault dimensions · opening height estimated. Check your own van.</string>
+
     <string name="boot_share_chooser">Share the car trunk check</string>
     <string name="boot_share_custom">Your car trunk</string>
     <string name="boot_share_custom_inline">your car trunk</string>
+    <string name="boot_share_city_inline">a city car</string>
+    <string name="boot_share_compact_inline">a compact hatchback</string>
     <string name="boot_share_estate_inline">a station wagon</string>
+    <string name="boot_share_suv_inline">an SUV</string>
+    <string name="boot_share_van_inline">a cargo van</string>
     <string name="boot_share_measurements">Your car trunk measurements</string>
+
+    <string name="boot_just">Fits, just</string>
+    <string name="boot_just_seats_down">Fits, just — seats down</string>
+    <string name="boot_just_diagonal">Fits, just — diagonally</string>
+    <string name="boot_just_seats_down_diagonal">Fits, just — diagonally with seats down</string>
+    <string name="boot_share_fits">Fits in %1$s</string>
+    <string name="boot_share_misses">Does not fit in %1$s</string>
+    <string name="boot_share_diagonal">Fits diagonally in %1$s</string>
+    <string name="boot_share_seats_down">Fits in %1$s with rear seats down</string>
+    <string name="boot_share_seats_down_diagonal">Fits diagonally in %1$s with rear seats down</string>
+    <string name="boot_share_spare">%1$s to spare</string>
+    <string name="boot_share_over">%1$s too big</string>
+    <string name="boot_share_signature">Checked with Will It Fit</string>
+    <string name="boot_share_caveat">Planning check · measure your vehicle before loading.</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · Maximum Range AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · bed 5.5 ft (2024)</string>
+    <string name="boot_car_van_6m3">6 m³ van · Renault Trafic L1H1 (5.8 m³)</string>
+
+    <string name="space_stairs">Stairs</string>
+    <string name="stairs_width">Width</string>
+    <string name="stairs_headroom">Headroom</string>
+    <string name="stairs_rise">Step rise</string>
+    <string name="stairs_going">Step depth</string>
+    <string name="stairs_turn">Turns on a landing</string>
+    <string name="stairs_help">Straight flights and quarter landings. Spiral stairs aren\'t covered.</string>
+    <string name="stairs_enter">Enter the stairs sizes</string>
+
+    <string name="stairs_yes">Yes, it goes up the stairs</string>
+    <string name="stairs_tight">Yes, but the stairs are tight</string>
+    <string name="stairs_no">No, it won\'t go up the stairs</string>
+    <string name="stairs_margin_spare">%1$s to spare</string>
+    <string name="stairs_over_width">%1$s too wide for the stairs</string>
+    <string name="stairs_over_headroom">%1$s too tall for the stair ceiling</string>
+    <string name="stairs_over_turn">%1$s too long for the landing turn</string>
+    <string name="stairs_measure">Measure the stairs</string>
+    <string name="photo_stairs">Stairs %1$s</string>
+    <string name="stairs_limit_turn">Landing</string>
+
+    <string name="ar_unsupported_title">AR is unavailable on this phone</string>
+    <string name="ar_unsupported_detail">You can check the fit by entering the dimensions yourself.</string>
+    <string name="ar_back_to_check">Enter dimensions</string>
+    <string name="door_over_width">%1$s too wide for the door</string>
+    <string name="door_over_height">%1$s too tall for the door</string>
     <string name="lift_over_door_width">%1$s too wide for the elevator door</string>
     <string name="lift_over_door_height">%1$s too tall for the elevator door</string>
+    <string name="lift_over_floor">%1$s too big for the cabin floor</string>
+    <string name="lift_over_height">%1$s too tall for the cabin</string>
     <string name="lift_over_entry">%1$s short of room to enter the elevator</string>
+
+    <string name="listing_gets_in">It gets in</string>
+    <string name="listing_tight">It gets in, but only just</string>
+    <string name="listing_typical">Door and hallway at typical sizes until you measure yours in My home.</string>
+    <string name="listing_see">See it in 3D: %1$s</string>
+    <string name="listing_keep">Keep for moving day</string>
+    <string name="listing_kept">Kept in My home</string>
+    <string name="listing_from">From the listing you shared</string>
+    <string name="hall_no_ceiling">No, it\'s too tall for the hallway</string>
+    <string name="hall_no_width">No, it won\'t fit down the hallway</string>
+
+    <string name="moving_day_date">Moving day</string>
+    <string name="moving_day_date_value">Moving day: %1$s</string>
+    <string name="moving_day_choose">Choose date</string>
+    <string name="moving_day_save">Save date</string>
+    <string name="moving_day_remove">Remove moving day</string>
+    <string name="moving_day_reminder_off">Reminder off</string>
+    <string name="moving_day_channel">Moving day reminder</string>
+    <string name="moving_day_tomorrow">Moving day tomorrow</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="one">%d thing</item>
+        <item quantity="other">%d things</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d thing fits</item>
+        <item quantity="other">All %d things fit</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">%1$d won\'t pass the door</item>
+        <item quantity="other">%1$d won\'t pass the door</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">%1$d won\'t pass the hallway</item>
+        <item quantity="other">%1$d won\'t pass the hallway</item>
+    </plurals>
     <plurals name="moving_day_blocked_lift">
         <item quantity="one">%1$d won\'t pass the elevator</item>
         <item quantity="other">%1$d won\'t pass the elevator</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">%1$d won\'t pass the stairs</item>
+        <item quantity="other">%1$d won\'t pass the stairs</item>
     </plurals>
     <plurals name="moving_day_blocked_boot">
         <item quantity="one">%1$d won\'t fit in the car trunk</item>
         <item quantity="other">%1$d won\'t fit in the car trunk</item>
     </plurals>
+
+    <string name="result_example">Example · %1$s</string>
+    <string name="result_enter_yours">Enter your own measurements in the fields below.</string>
+    <string name="onboarding_choose_option">Choose an option to continue.</string>
+    <string name="ar_offline_detail">Your phone is offline. You can still enter the dimensions yourself.</string>
+    <string name="boot_estimated">estimated</string>
 </resources>

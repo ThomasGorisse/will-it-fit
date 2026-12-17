@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Příprava</string>
+    <string name="sceneview_coaching_initializing_detail">Držte telefon svisle a rozhlédněte se</string>
+    <string name="sceneview_coaching_scan_surface">Pomalu pohybujte telefonem</string>
+    <string name="sceneview_coaching_scan_surface_detail">Namiřte ho na podlahu</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Zkuste světlejší místo s výraznějším vzorem</string>
+    <string name="sceneview_coaching_found_surface">Plocha nalezena</string>
+    <string name="sceneview_coaching_limited">Dál se rozhlížejte</string>
+    <string name="sceneview_coaching_limited_detail">Pohybujte se pomalu na dobře osvětleném místě</string>
+    <string name="sceneview_coaching_relocalizing">Znovu namiřte na předmět</string>
+    <string name="sceneview_coaching_relocalizing_detail">Podívejte se tam, kam jste ho umístili</string>
+    <string name="sceneview_coaching_hint_too_dark">Příliš tma</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Přejděte na světlejší místo</string>
+    <string name="sceneview_coaching_hint_too_fast">Příliš rychle</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Pohybujte telefonem pomaleji</string>
+    <string name="sceneview_coaching_hint_low_detail">Málo detailů</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Namiřte na plochu s výraznějším vzorem</string>
+    <string name="sceneview_coaching_hint_bad_state">Chyba AR</string>
+    <string name="sceneview_coaching_hint_bad_state_action">Znovu otevřete zobrazení AR</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">Rozšířená realita přestala fungovat</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Fotoaparát je obsazený</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Zavřete druhou aplikaci s fotoaparátem</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">Fotoaparát používá jiná aplikace</string>
+    <string name="sceneview_camera_permission_title">Je potřeba přístup k fotoaparátu</string>
+    <string name="sceneview_camera_permission_body">Fotoaparát ukáže místnost, abyste do ní mohli umístit předmět. Nic se nenahrává ani neodesílá.</string>
+    <string name="sceneview_camera_permission_body_settings">Přístup k fotoaparátu je pro tuto aplikaci vypnutý. Pokud chcete používat AR, povolte ho v nastavení.</string>
+    <string name="sceneview_camera_permission_body_fallback">Pro spuštění AR povolte přístup k fotoaparátu. Pokud se výzva nezobrazí, povolte ho v nastavení.</string>
+    <string name="sceneview_camera_permission_grant">Povolit přístup k fotoaparátu</string>
+    <string name="sceneview_camera_permission_settings">Otevřít nastavení</string>
+    <string name="sceneview_arcore_unsupported_title">Na tomto zařízení není AR k dispozici</string>
+    <string name="sceneview_arcore_unsupported_body">Tento telefon nepodporuje ARCore. Průchod dveřmi můžete ověřit i tak.</string>
+    <string name="sceneview_arcore_not_installed_title">Jsou potřeba Služby Google Play pro AR</string>
+    <string name="sceneview_arcore_not_installed_body">Nainstalujte Služby Google Play pro AR, abyste viděli předmět ve své místnosti.</string>
+    <string name="sceneview_arcore_install">Nainstalovat</string>
+    <string name="sceneview_arcore_needs_update_title">Aktualizujte Služby Google Play pro AR</string>
+    <string name="sceneview_arcore_needs_update_body">Nainstalovaná verze je příliš stará na zobrazení předmětu v místnosti.</string>
+    <string name="sceneview_arcore_update">Aktualizovat</string>
+    <string name="sceneview_arcore_check_failed_title">Podporu AR se nepodařilo ověřit</string>
+    <string name="sceneview_arcore_check_failed_body">Služby Google Play pro AR se nepodařilo ověřit. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="sceneview_arcore_session_failed_title">AR se nepodařilo spustit</string>
+    <string name="sceneview_arcore_session_failed_body">Fotoaparát je obsazený nebo se nepodařilo spustit AR. Zavřete ostatní aplikace používající fotoaparát a zkuste to znovu.</string>
+    <string name="sceneview_arcore_retry">Zkusit znovu</string>
+</resources>

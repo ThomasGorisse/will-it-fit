@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Przygotowywanie</string>
+    <string name="sceneview_coaching_initializing_detail">Unieś telefon i rozejrzyj się</string>
+    <string name="sceneview_coaching_scan_surface">Powoli poruszaj telefonem</string>
+    <string name="sceneview_coaching_scan_surface_detail">Skieruj go na podłogę</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Spróbuj w jaśniejszym miejscu z wyraźnym wzorem</string>
+    <string name="sceneview_coaching_found_surface">Znaleziono powierzchnię</string>
+    <string name="sceneview_coaching_limited">Rozglądaj się dalej</string>
+    <string name="sceneview_coaching_limited_detail">Poruszaj się powoli w dobrze oświetlonym miejscu</string>
+    <string name="sceneview_coaching_relocalizing">Znów skieruj aparat na przedmiot</string>
+    <string name="sceneview_coaching_relocalizing_detail">Spójrz w miejsce ustawienia przedmiotu</string>
+    <string name="sceneview_coaching_hint_too_dark">Za ciemno</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Przejdź w jaśniejsze miejsce</string>
+    <string name="sceneview_coaching_hint_too_fast">Za szybko</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Poruszaj telefonem wolniej</string>
+    <string name="sceneview_coaching_hint_low_detail">Za mało szczegółów</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Skieruj aparat na wyraźniejszy wzór</string>
+    <string name="sceneview_coaching_hint_bad_state">Błąd AR</string>
+    <string name="sceneview_coaching_hint_bad_state_action">Otwórz ponownie widok AR</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">Tryb AR przestał działać</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Aparat zajęty</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Zamknij drugą aplikację aparatu</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">Inna aplikacja używa aparatu</string>
+    <string name="sceneview_camera_permission_title">Potrzebny dostęp do aparatu</string>
+    <string name="sceneview_camera_permission_body">Aparat pokazuje pokój, aby można było w nim ustawić przedmiot. Nic nie jest nagrywane ani wysyłane.</string>
+    <string name="sceneview_camera_permission_body_settings">Dostęp do aparatu jest wyłączony dla tej aplikacji. Aby uruchomić AR, włącz go w ustawieniach.</string>
+    <string name="sceneview_camera_permission_body_fallback">Aby uruchomić AR, zezwól na dostęp do aparatu. Jeśli nie pojawi się prośba o zgodę, włącz dostęp w ustawieniach.</string>
+    <string name="sceneview_camera_permission_grant">Zezwól na dostęp do aparatu</string>
+    <string name="sceneview_camera_permission_settings">Otwórz ustawienia</string>
+    <string name="sceneview_arcore_unsupported_title">AR jest niedostępna na tym urządzeniu</string>
+    <string name="sceneview_arcore_unsupported_body">Ten telefon nie obsługuje ARCore. Nadal możesz sprawdzić, czy przedmiot przejdzie przez drzwi.</string>
+    <string name="sceneview_arcore_not_installed_title">Potrzebne są Usługi Google Play dla AR</string>
+    <string name="sceneview_arcore_not_installed_body">Zainstaluj Usługi Google Play dla AR, aby zobaczyć przedmiot w swoim pokoju.</string>
+    <string name="sceneview_arcore_install">Zainstaluj</string>
+    <string name="sceneview_arcore_needs_update_title">Zaktualizuj Usługi Google Play dla AR</string>
+    <string name="sceneview_arcore_needs_update_body">Zainstalowana wersja jest zbyt stara, by wyświetlić przedmiot w pokoju.</string>
+    <string name="sceneview_arcore_update">Zaktualizuj</string>
+    <string name="sceneview_arcore_check_failed_title">Nie udało się sprawdzić obsługi AR</string>
+    <string name="sceneview_arcore_check_failed_body">Nie udało się sprawdzić Usług Google Play dla AR. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="sceneview_arcore_session_failed_title">Nie udało się uruchomić AR</string>
+    <string name="sceneview_arcore_session_failed_body">Aparat jest zajęty lub nie udało się uruchomić AR. Zamknij inne aplikacje używające aparatu i spróbuj ponownie.</string>
+    <string name="sceneview_arcore_retry">Spróbuj ponownie</string>
+</resources>

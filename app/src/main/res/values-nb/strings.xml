@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Tilbake</string>
+    <string name="home_title">Er det plass?</string>
+    <string name="home_subtitle_preset">%1$s · standardmål, sjekk dine egne</string>
+    <string name="home_subtitle_typed">%1$s · dine mål</string>
+    <string name="field_width">Bredde</string>
+    <string name="field_depth">Dybde</string>
+    <string name="field_height">Høyde</string>
+    <string name="action_ar">Se det i rommet mitt</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
+    <string name="ar_unsupported">AR er ikke tilgjengelig på denne telefonen. Du kan fortsatt sjekke døren.</string>
+
+    <string name="preset_custom">Egne mål</string>
+    <string name="recent_size">Siste mål · %1$s</string>
+    <string name="preset_sofa2">2-seters sofa</string>
+    <string name="preset_sofa3">3-seters sofa</string>
+    <string name="preset_bed140">Dobbeltseng</string>
+    <string name="preset_bed160">King size-seng</string>
+    <string name="preset_wardrobe">Klesskap</string>
+    <string name="preset_fridge">Kjøleskap</string>
+    <string name="preset_washer">Vaskemaskin</string>
+    <string name="preset_tv55">55″ TV</string>
+    <string name="preset_tv65">65″ TV</string>
+    <string name="preset_bike">Sykkel</string>
+    <string name="preset_stroller">Barnevogn</string>
+
+    <string name="ar_real_size">Faktisk størrelse · %1$s</string>
+    <string name="ar_hint_placed">Dra for å flytte, vri med to fingre for å rotere</string>
+    <string name="ar_photo">Ta bilde</string>
+    <string name="ar_turn">Drei 90°</string>
+    <string name="ar_reset">Plasser på nytt</string>
+    <string name="ar_recenter">Sentrer på nytt</string>
+    <string name="ar_no_floor_title">Finner ikke gulvet ennå</string>
+    <string name="ar_no_floor_detail">Rett telefonen mot gulvet og beveg den sakte fra side til side. Godt lys hjelper.</string>
+    <string name="ar_raised_title">Er det en seng eller et bord?</string>
+    <string name="ar_raised_detail">Møbler står på gulvet. Rett telefonen mot gulvet og plasser møbelet på nytt.</string>
+    <string name="ar_keep_here">Behold her</string>
+    <string name="ar_keep_looking">Fortsett å lete</string>
+    <string name="ar_lost_title">Mistet plasseringen</string>
+    <string name="ar_lost_detail">Rett telefonen mot stedet igjen eller plasser møbelet på nytt.</string>
+    <string name="ar_camera_title">Kameraet er ikke tilgjengelig</string>
+    <string name="ar_camera_detail">En annen app bruker kanskje kameraet. Lukk den og kom tilbake.</string>
+
+    <string name="photo_signature">Will It Fit · på Google Play</string>
+    <string name="result_title">Bildet ditt</string>
+    <string name="result_missing">Kunne ikke lese bildet. Ta det på nytt.</string>
+    <string name="result_share">Del</string>
+    <string name="result_retake">Ta nytt</string>
+    <string name="result_save">Lagre</string>
+    <string name="result_saved">Lagret</string>
+    <string name="result_saved_where">Lagret i albumet %1$s i galleriet</string>
+    <string name="result_save_failed">Kunne ikke lagre bildet. Sjekk ledig plass på telefonen.</string>
+    <string name="share_chooser">Del bildet</string>
+    <string name="photo_failed_title">Ikke noe bilde denne gangen</string>
+    <string name="photo_failed_not_ready">Visningen var ikke klar. Vent litt og prøv igjen.</string>
+    <string name="photo_failed_copy">Kunne ikke lese skjermbildet. Prøv igjen.</string>
+    <string name="photo_failed_save">Kunne ikke lagre bildet. Det kan være lite plass på telefonen.</string>
+    <string name="action_try_again">Prøv igjen</string>
+    <string name="action_dismiss">Lukk</string>
+
+    <string name="door_enter">Oppgi målene på døren</string>
+    <string name="door_width">Bredde</string>
+    <string name="door_height">Høyde</string>
+    <string name="door_help">Mål åpningen innenfor karmen. Gjenstanden føres rett gjennom uten å vippes.</string>
+    <string name="door_yes">Ja, den går gjennom</string>
+    <string name="door_tight">Ja, men bare så vidt</string>
+    <string name="door_no">Nei, den går ikke gjennom</string>
+    <string name="door_margin_spare">%1$s til overs</string>
+    <string name="door_share">Del svaret</string>
+    <string name="photo_door">Dør · %1$s</string>
+    <string name="door_sofa_hint">Vi bruker hele sofaens mål. Tar du av beina, må du oppgi den nye høyden og sjekke igjen.</string>
+
+    <string name="carry_upright">stående med fronten mot døren</string>
+    <string name="carry_upright_boot">stående med fronten mot åpningen</string>
+    <string name="carry_upright_sideways">stående med siden først</string>
+    <string name="carry_on_side">på siden</string>
+    <string name="carry_on_side_sideways">på siden, dreid</string>
+    <string name="carry_on_back">på ryggen</string>
+    <string name="carry_on_back_sideways">på ryggen, dreid</string>
+
+    <string name="settings_title">Innstillinger</string>
+    <string name="settings_units">Måleenheter</string>
+    <string name="unit_cm">Centimeter</string>
+    <string name="unit_in">Tommer</string>
+    <string name="settings_privacy_title">Personvern</string>
+    <string name="settings_privacy">Fungerer uten nett, konto eller reklame. Appen sender ingen data og lagrer bare målene dine, rommene dine, tingene du navngir og måleenheten på telefonen. Den tar bare bilder når du ber om det, så du kan dele eller lagre dem. Ved bruk av AR samler Google Play-tjenester for AR inn en identifikator, ytelses- og diagnosedata og informasjon om hvilke AR-funksjoner du bruker. Se Googles merknad nedenfor.</string>
+    <string name="settings_privacy_policy">Personvernerklæring</string>
+    <string name="settings_licenses">Lisenser for åpen kildekode</string>
+    <string name="settings_licenses_body">Laget med SceneView, Google Filament, Jetpack Compose og Material 3 (Apache 2.0) samt ARCore (vilkår for Google API-er).</string>
+    <string name="settings_about">Om</string>
+    <string name="settings_version">Versjon %1$s</string>
+
+    <string name="action_measure">Mål med AR</string>
+    <string name="door_measure">Mål døren med AR</string>
+    <string name="boot_measure">Mål bagasjerommet med AR</string>
+    <string name="hall_measure">Mål gangen med AR</string>
+    <string name="lift_measure">Mål heisen med AR</string>
+    <string name="tape_title">AR-målebånd</string>
+
+    <string name="tape_searching">Beveg telefonen sakte for å finne flater</string>
+    <string name="tape_aim_first">Sikt med prikken på den ene enden og trykk på +, eller trykk på enden på skjermen</string>
+    <string name="tape_aim_second">Sikt på den andre enden og trykk på +, eller trykk på enden</string>
+    <string name="tape_pick_side">Hva har du målt?</string>
+    <string name="tape_add">Legg til punkt</string>
+    <string name="tape_undo">Angre</string>
+    <string name="tape_done">Ferdig</string>
+    <string name="tape_again">Mål på nytt</string>
+    <string name="tape_use_as">Bruk som %1$s</string>
+    <string name="tape_set">Sett %1$s til %2$s</string>
+    <string name="tape_accuracy">AR kan avvike med flere centimeter. Bruk målebånd hvis det er trangt.</string>
+
+    <string name="tape_side_width">bredde</string>
+    <string name="tape_side_depth">dybde</string>
+    <string name="tape_side_height">høyde</string>
+    <string name="tape_side_hall_width">gangbredde</string>
+    <string name="tape_side_hall_turn_width">bredde etter svingen</string>
+    <string name="tape_side_hall_ceiling">takhøyde</string>
+
+    <string name="text_sizes_found">Mål fra teksten · %1$s</string>
+    <string name="text_sizes_none">Fant ingen mål i teksten. Skriv dem inn eller merk bare linjen med målene.</string>
+    <string name="link_opened">Den delte beregningen er åpnet med tilhørende mål.</string>
+
+    <string name="space_door">Dør</string>
+    <string name="space_boot">Bagasjerom</string>
+    <string name="boot_enter">Oppgi målene på bagasjerommet</string>
+    <string name="boot_preset_choose">Velg et bagasjerom</string>
+    <string name="boot_preset_city">Småbil</string>
+    <string name="boot_preset_compact">Kompakt kombikupé</string>
+    <string name="boot_preset_estate">Stasjonsvogn</string>
+    <string name="boot_preset_suv">SUV</string>
+    <string name="boot_preset_van">Varebil</string>
+    <string name="boot_preset_typical">Veiledende mål. Mål din egen bil for å være sikker.</string>
+    <string name="boot_preset_custom">Dine mål for bagasjerommet. Velg en biltype for å starte på nytt.</string>
+
+    <string name="boot_yes_seats_down">Det er plass med baksetene nede</string>
+    <string name="boot_yes_diagonal">Det er plass på skrå</string>
+    <string name="boot_diagonal_angle">på skrå · %1$s°</string>
+    <string name="boot_change_object">Endre gjenstand eller mål</string>
+    <string name="boot_3d_help">Mål åpningen innenfor pakningene, gulvbredden mellom hjulkassene, lengden med setene oppe og høyden til hattehyllen eller taket. Baksetene holdes oppe når det er mulig. På skrå brukes samme vinkel gjennom åpningen. Sjekk lastekanten, takhellingen og nivåforskjeller ved nedfelte seter.</string>
+
+    <string name="boot_yes">Ja, den får plass i bagasjerommet</string>
+    <string name="boot_tight">Ja, men det er trangt i bagasjerommet</string>
+    <string name="boot_no">Nei, den får ikke plass i bagasjerommet</string>
+    <string name="boot_width">Bredde</string>
+    <string name="boot_height">Høyde</string>
+    <string name="boot_length">Lengde</string>
+    <string name="boot_example">Stasjonsvogn</string>
+    <string name="boot_example_help">Vi bruker en stasjonsvogn som eksempel til du oppgir egne mål.</string>
+    <string name="boot_margin_spare">%1$s til overs · %2$s</string>
+    <string name="boot_limit_opening_width">åpningens bredde</string>
+    <string name="boot_limit_opening_height">åpningens høyde</string>
+    <string name="boot_limit_length">bagasjerommets lengde</string>
+    <string name="boot_limit_width">bagasjerommets bredde</string>
+    <string name="boot_limit_height">bagasjerommets høyde</string>
+
+    <string name="boot_over_opening_width">%1$s for bred for åpningen</string>
+    <string name="boot_over_opening_height">%1$s for høy for åpningen</string>
+    <string name="boot_over_length">%1$s for lang for bagasjerommet</string>
+    <string name="boot_over_width">%1$s for bred for bagasjerommet</string>
+    <string name="boot_over_height">%1$s for høy for bagasjerommet</string>
+    <string name="photo_boot">Åpning %1$s · innvendig %2$s</string>
+
+    <string name="space_hall">Gang</string>
+    <string name="hall_enter">Oppgi målene på gangen</string>
+    <string name="hall_yes">Ja, den kommer rundt svingen</string>
+    <string name="hall_tight">Ja, men svingen er trang</string>
+    <string name="hall_no">Nei, den kommer ikke rundt svingen</string>
+    <string name="hall_width">Bredde</string>
+    <string name="hall_turn">Etter svingen</string>
+    <string name="hall_ceiling">Takhøyde</string>
+    <string name="hall_help">Mål fra vegg til vegg på det smaleste stedet. Svinger du inn gjennom en dør? Oppgi dørbredden under Etter svingen. Gjenstanden bæres vannrett uten å vippes.</string>
+    <string name="hall_margin_spare">%1$s til overs · %2$s</string>
+    <string name="hall_limit_width">gangbredde</string>
+    <string name="hall_limit_turn">svingen</string>
+    <string name="hall_limit_ceiling">takhøyde</string>
+
+    <string name="hall_over_width">%1$s for bred for gangen</string>
+    <string name="hall_over_turn">%1$s for lang for svingen</string>
+    <string name="hall_over_ceiling">%1$s for høy for taket</string>
+    <string name="photo_hall">Gang %1$s · takhøyde %2$s</string>
+    <string name="carry_upright_hall">stående med fronten først</string>
+
+    <string name="news_channel">Nytt og tips</string>
+    <string name="news_offer">Vil du ha varsel om nye beregninger?</string>
+    <string name="news_offer_body">Høyst to ganger i måneden og aldri på dager du bruker appen.</string>
+    <string name="news_yes">Ja</string>
+    <string name="news_no">Nei takk</string>
+    <string name="news_turn_off">Slå av</string>
+    <string name="settings_news_body">Nye beregninger og tips høyst to ganger i måneden.</string>
+    <string name="reminder_title">Ser du på ny sofa?</string>
+    <string name="reminder_body">Sjekk om den går gjennom døren før levering.</string>
+    <string name="whats_new_title">Del en annonse og få svar</string>
+    <string name="whats_new_body">Del en møbelannonse med Will It Fit og se straks om det er plass i døren, gangen, trappen, heisen og bagasjerommet.</string>
+
+    <string name="home_my_title">Hjemmet mitt</string>
+    <string name="home_my_spaces">Rommene dine</string>
+    <string name="home_my_hall_sizes">%1$s bred, %2$s etter svingen</string>
+    <string name="home_my_boot_sizes">Åpning %1$s</string>
+    <string name="home_my_moving_day">Flyttedag</string>
+    <string name="home_my_summary">Inn i hjemmet ditt · %1$d av %2$d</string>
+    <string name="home_my_empty">Gi tingene navn én gang. På flyttedagen ser du om hver ting får plass i døren, gangen, heisen, trappen og bagasjerommet.</string>
+    <string name="home_my_not_measured">%1$s · standardmål, ikke målt</string>
+
+    <string name="home_my_edit">Rediger</string>
+    <string name="home_my_measure">Mål</string>
+    <string name="home_my_remove">Fjern %1$s</string>
+    <string name="home_my_pass_yes">%1$s går gjennom med %2$s til overs</string>
+    <string name="home_my_pass_tight">%1$s går så vidt gjennom med %2$s til overs</string>
+    <string name="home_my_pass_no">%1$s sitter fast, %2$s for stor</string>
+    <string name="home_my_add_title">Lagre gjenstanden (%1$s) til flyttedagen</string>
+    <string name="home_my_name">Navn på gjenstanden</string>
+    <string name="home_my_add">Behold</string>
+    <string name="home_my_manage">Gi nytt navn eller slett</string>
+    <string name="home_my_rename">Gi nytt navn</string>
+    <string name="home_my_delete">Slett</string>
+    <string name="home_my_cancel">Avbryt</string>
+    <string name="home_my_name_taken">Du har allerede en ting med dette navnet.</string>
+    <string name="home_my_share">Del flyttedagen</string>
+
+    <string name="space_lift">Heis</string>
+    <string name="lift_enter">Får den plass i heisen?</string>
+    <string name="lift_yes">Ja, den får plass i heisen</string>
+    <string name="lift_tight">Ja, men det er trangt</string>
+    <string name="lift_no">Nei, den får ikke plass i heisen</string>
+    <string name="lift_opening">Døråpning</string>
+    <string name="lift_inside">Inne i heisstolen</string>
+    <string name="lift_depth">Dybde</string>
+    <string name="lift_help">Mål den frie åpningen og innsiden av heisstolen. Vi forutsetter god plass foran heisen og vannrett transport.</string>
+    <string name="lift_example_help">Vi bruker en typisk heis til du oppgir egne mål</string>
+    <string name="lift_limit_door_width">dørbredde</string>
+    <string name="lift_limit_door_height">dørhøyde</string>
+
+    <string name="lift_check_entry">Sjekk inngangen til heisen</string>
+    <string name="lift_inside_only">Det er plass i heisstolen. Sjekk om du har plass til å manøvrere gjennom døren.</string>
+    <string name="lift_limit_entry">manøvreringsplass</string>
+    <string name="lift_limit_floor">gulvet i heisstolen</string>
+    <string name="lift_limit_height">heisstolens høyde</string>
+    <string name="lift_diagonally">på skrå</string>
+    <string name="photo_lift">Heis %1$s · heisstol %2$s</string>
+
+    <string name="onboarding_skip">Hopp over</string>
+    <string name="onboarding_object">Hva skal du flytte?</string>
+    <string name="onboarding_spaces">Hvor skal den gjennom?</string>
+    <string name="onboarding_other">Noe annet</string>
+    <string name="onboarding_next">Fortsett</string>
+
+    <string name="boot_catalogue_search">Finn bilen din</string>
+    <string name="boot_catalogue_empty">Ingen biler eller biltyper passer</string>
+    <string name="boot_catalogue_without_year">Prøv uten årsmodell</string>
+    <string name="boot_catalogue_clear">Tøm</string>
+    <string name="boot_catalogue_manual">Oppgi egne mål</string>
+    <string name="boot_catalogue_show_sources">Vis kilder for %1$s</string>
+    <string name="boot_catalogue_hide_sources">Skjul kilder for %1$s</string>
+    <string name="boot_catalogue_close">Lukk</string>
+
+    <string name="boot_source_ridc">Målt av Research Institute for Disabled Consumers (RiDC). Innvendig høyde er anslått. Sjekk din egen bil.</string>
+    <string name="boot_source_bed">Fords oppgitte mål for lasteplanet med anslått åpning. Under sidekantene med lukket baklem. Sjekk lastsikring og vektgrenser.</string>
+    <string name="boot_source_van">Renaults oppgitte mål med anslått åpningshøyde. Sjekk din egen varebil.</string>
+
+    <string name="boot_share_chooser">Del resultatet for bagasjerommet</string>
+    <string name="boot_share_custom">Bagasjerommet ditt</string>
+    <string name="boot_share_custom_inline">bagasjerommet ditt</string>
+    <string name="boot_share_city_inline">en småbil</string>
+    <string name="boot_share_compact_inline">en kompakt kombikupé</string>
+    <string name="boot_share_estate_inline">en stasjonsvogn</string>
+    <string name="boot_share_suv_inline">en SUV</string>
+    <string name="boot_share_van_inline">en varebil</string>
+    <string name="boot_share_measurements">Dine mål for bagasjerommet</string>
+
+    <string name="boot_just">Så vidt plass</string>
+    <string name="boot_just_seats_down">Så vidt plass med setene nede</string>
+    <string name="boot_just_diagonal">Så vidt plass på skrå</string>
+    <string name="boot_just_seats_down_diagonal">Så vidt plass på skrå med setene nede</string>
+    <string name="boot_share_fits">Får plass i %1$s</string>
+    <string name="boot_share_misses">Får ikke plass i %1$s</string>
+    <string name="boot_share_diagonal">Får plass på skrå i %1$s</string>
+    <string name="boot_share_seats_down">Får plass i %1$s med baksetene nede</string>
+    <string name="boot_share_seats_down_diagonal">Får plass på skrå i %1$s med baksetene nede</string>
+    <string name="boot_share_spare">%1$s til overs</string>
+    <string name="boot_share_over">%1$s for stor</string>
+    <string name="boot_share_signature">Sjekket med Will It Fit</string>
+    <string name="boot_share_caveat">Veiledende resultat · mål bilen før du laster.</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · Lang rekkevidde AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · 5,5 fots lasteplan (2024)</string>
+    <string name="boot_car_van_6m3">Varebil på 6 m³ · Renault Trafic L1H1 (5,8 m³)</string>
+
+    <string name="space_stairs">Trapp</string>
+    <string name="stairs_width">Bredde</string>
+    <string name="stairs_headroom">Fri høyde</string>
+    <string name="stairs_rise">Trinnhøyde</string>
+    <string name="stairs_going">Trinndybde</string>
+    <string name="stairs_turn">Sving på repos</string>
+    <string name="stairs_help">Rette trappeløp og repos med 90° sving. Gjelder ikke vindeltrapper.</string>
+    <string name="stairs_enter">Oppgi målene på trappen</string>
+
+    <string name="stairs_yes">Ja, den kommer opp trappen</string>
+    <string name="stairs_tight">Ja, men trappen er trang</string>
+    <string name="stairs_no">Nei, den kommer ikke opp trappen</string>
+    <string name="stairs_margin_spare">%1$s til overs</string>
+    <string name="stairs_over_width">%1$s for bred for trappen</string>
+    <string name="stairs_over_headroom">%1$s for høy for taket over trappen</string>
+    <string name="stairs_over_turn">%1$s for lang for svingen på reposet</string>
+    <string name="stairs_measure">Mål trappen</string>
+    <string name="photo_stairs">Trapp %1$s</string>
+    <string name="stairs_limit_turn">Repos</string>
+
+    <string name="ar_unsupported_title">AR er ikke tilgjengelig på denne telefonen</string>
+    <string name="ar_unsupported_detail">Du kan sjekke om det er plass ved å oppgi målene selv.</string>
+    <string name="ar_back_to_check">Oppgi mål</string>
+    <string name="door_over_width">%1$s for bred for døren</string>
+    <string name="door_over_height">%1$s for høy for døren</string>
+    <string name="lift_over_door_width">%1$s for bred for heisdøren</string>
+    <string name="lift_over_door_height">%1$s for høy for heisdøren</string>
+    <string name="lift_over_floor">%1$s for stor for gulvet i heisstolen</string>
+    <string name="lift_over_height">%1$s for høy for heisstolen</string>
+    <string name="lift_over_entry">Det mangler %1$s for å komme inn i heisen</string>
+
+    <string name="listing_gets_in">Den kommer inn</string>
+    <string name="listing_tight">Den kommer så vidt inn</string>
+    <string name="listing_typical">Vi bruker standardmål for dør og gang til du måler dem i Hjemmet mitt.</string>
+    <string name="listing_see">Se i 3D · %1$s</string>
+    <string name="listing_keep">Lagre til flyttedagen</string>
+    <string name="listing_kept">Lagret i Hjemmet mitt</string>
+    <string name="listing_from">Fra annonsen du delte</string>
+    <string name="hall_no_ceiling">Nei, den er for høy for gangen</string>
+    <string name="hall_no_width">Nei, den går ikke gjennom gangen</string>
+
+    <string name="moving_day_date">Flyttedag</string>
+    <string name="moving_day_date_value">Flyttedag · %1$s</string>
+    <string name="moving_day_choose">Velg dato</string>
+    <string name="moving_day_save">Lagre dato</string>
+    <string name="moving_day_remove">Fjern flyttedag</string>
+    <string name="moving_day_reminder_off">Påminnelse av</string>
+    <string name="moving_day_channel">Påminnelse om flyttedag</string>
+    <string name="moving_day_tomorrow">Flyttedag i morgen</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="one">%d ting</item>
+        <item quantity="other">%d ting</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d ting får plass</item>
+        <item quantity="other">Alle %d ting får plass</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">%1$d går ikke gjennom døren</item>
+        <item quantity="other">%1$d går ikke gjennom døren</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">%1$d går ikke gjennom gangen</item>
+        <item quantity="other">%1$d går ikke gjennom gangen</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">%1$d får ikke plass i heisen</item>
+        <item quantity="other">%1$d får ikke plass i heisen</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">%1$d kommer ikke opp trappen</item>
+        <item quantity="other">%1$d kommer ikke opp trappen</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">%1$d får ikke plass i bagasjerommet</item>
+        <item quantity="other">%1$d får ikke plass i bagasjerommet</item>
+    </plurals>
+
+    <string name="result_example">Eksempel · %1$s</string>
+    <string name="result_enter_yours">Oppgi dine egne mål i feltene nedenfor.</string>
+    <string name="onboarding_choose_option">Velg et alternativ for å fortsette.</string>
+    <string name="ar_offline_detail">Telefonen er frakoblet. Du kan fortsatt oppgi målene selv.</string>
+</resources>

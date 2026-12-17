@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Valmistellaan</string>
+    <string name="sceneview_coaching_initializing_detail">Nosta puhelin pystyyn ja katso ympärillesi</string>
+    <string name="sceneview_coaching_scan_surface">Liikuta puhelinta hitaasti</string>
+    <string name="sceneview_coaching_scan_surface_detail">Suuntaa se lattiaan</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Kokeile valoisampaa kohtaa, jossa on enemmän kuvioita</string>
+    <string name="sceneview_coaching_found_surface">Pinta löytyi</string>
+    <string name="sceneview_coaching_limited">Jatka ympärillesi katsomista</string>
+    <string name="sceneview_coaching_limited_detail">Liiku hitaasti hyvin valaistussa paikassa</string>
+    <string name="sceneview_coaching_relocalizing">Suuntaa kamera takaisin esineeseen</string>
+    <string name="sceneview_coaching_relocalizing_detail">Katso kohtaa, johon asetit sen</string>
+    <string name="sceneview_coaching_hint_too_dark">Liian pimeää</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Siirry valoisampaan paikkaan</string>
+    <string name="sceneview_coaching_hint_too_fast">Liian nopea liike</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Liikuta puhelinta hitaammin</string>
+    <string name="sceneview_coaching_hint_low_detail">Liian vähän yksityiskohtia</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Suuntaa kamera kuviolliselle pinnalle</string>
+    <string name="sceneview_coaching_hint_bad_state">AR-virhe</string>
+    <string name="sceneview_coaching_hint_bad_state_action">Avaa AR-näkymä uudelleen</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR lakkasi toimimasta</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Kamera on varattu</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Sulje toinen kamerasovellus</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">Toinen sovellus käyttää kameraa</string>
+    <string name="sceneview_camera_permission_title">Kameran käyttöoikeus tarvitaan</string>
+    <string name="sceneview_camera_permission_body">Kamera näyttää huoneesi, jotta voit sijoittaa esineen sinne. Mitään ei tallenneta eikä lähetetä.</string>
+    <string name="sceneview_camera_permission_body_settings">Sovelluksen oikeus käyttää kameraa on poistettu käytöstä. Salli kameran käyttö asetuksissa, jotta voit käynnistää AR:n.</string>
+    <string name="sceneview_camera_permission_body_fallback">Salli kameran käyttö, jotta voit käynnistää AR:n. Jos sovellus ei pyydä lupaa, salli kameran käyttö asetuksissa.</string>
+    <string name="sceneview_camera_permission_grant">Salli kameran käyttö</string>
+    <string name="sceneview_camera_permission_settings">Avaa asetukset</string>
+    <string name="sceneview_arcore_unsupported_title">AR ei ole käytettävissä tällä laitteella</string>
+    <string name="sceneview_arcore_unsupported_body">Tämä puhelin ei tue ARCorea. Voit silti tarkistaa, mahtuuko esine ovesta.</string>
+    <string name="sceneview_arcore_not_installed_title">AR tarvitsee Google Playn AR-palvelut</string>
+    <string name="sceneview_arcore_not_installed_body">Asenna Google Playn AR-palvelut, jotta näet esineen huoneessasi.</string>
+    <string name="sceneview_arcore_install">Asenna</string>
+    <string name="sceneview_arcore_needs_update_title">Päivitä Google Playn AR-palvelut</string>
+    <string name="sceneview_arcore_needs_update_body">Asennettu versio on liian vanha esineen näyttämiseen huoneessasi.</string>
+    <string name="sceneview_arcore_update">Päivitä</string>
+    <string name="sceneview_arcore_check_failed_title">AR-tukea ei voitu tarkistaa</string>
+    <string name="sceneview_arcore_check_failed_body">Google Playn AR-palvelujen tarkistus epäonnistui. Tarkista yhteys ja yritä uudelleen.</string>
+    <string name="sceneview_arcore_session_failed_title">AR ei käynnistynyt</string>
+    <string name="sceneview_arcore_session_failed_body">Kamera on varattu tai AR ei käynnistynyt. Sulje muut kamerasovellukset ja yritä uudelleen.</string>
+    <string name="sceneview_arcore_retry">Yritä uudelleen</string>
+</resources>

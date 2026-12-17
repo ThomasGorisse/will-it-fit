@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">準備中</string>
+    <string name="sceneview_coaching_initializing_detail">將手機直立，掃描四周</string>
+    <string name="sceneview_coaching_scan_surface">緩慢移動手機</string>
+    <string name="sceneview_coaching_scan_surface_detail">將鏡頭對準地板</string>
+    <string name="sceneview_coaching_scan_lingering_detail">請試試更明亮、紋理更豐富的地方</string>
+    <string name="sceneview_coaching_found_surface">已偵測到平面</string>
+    <string name="sceneview_coaching_limited">繼續掃描四周</string>
+    <string name="sceneview_coaching_limited_detail">在光線充足的地方緩慢移動手機</string>
+    <string name="sceneview_coaching_relocalizing">將鏡頭重新對準物品</string>
+    <string name="sceneview_coaching_relocalizing_detail">對準剛才放置物品的位置</string>
+    <string name="sceneview_coaching_hint_too_dark">光線太暗</string>
+    <string name="sceneview_coaching_hint_too_dark_action">移到更明亮的地方</string>
+    <string name="sceneview_coaching_hint_too_fast">移動太快</string>
+    <string name="sceneview_coaching_hint_too_fast_action">請再放慢手機移動速度</string>
+    <string name="sceneview_coaching_hint_low_detail">細節不足</string>
+    <string name="sceneview_coaching_hint_low_detail_action">將鏡頭對準紋理更豐富的地方</string>
+    <string name="sceneview_coaching_hint_bad_state">AR 發生錯誤</string>
+    <string name="sceneview_coaching_hint_bad_state_action">請重新開啟 AR 畫面</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR 已停止運作</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">相機使用中</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">請關閉其他相機應用程式</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">其他應用程式正在使用相機</string>
+    <string name="sceneview_camera_permission_title">需要相機權限</string>
+    <string name="sceneview_camera_permission_body">透過相機查看房間，就能試放物品。影像不會錄製或傳送。</string>
+    <string name="sceneview_camera_permission_body_settings">這個應用程式的相機權限已關閉。請前往設定開啟權限以使用 AR。</string>
+    <string name="sceneview_camera_permission_body_fallback">請允許應用程式使用相機以啟動 AR。若未出現權限提示，請前往設定開啟相機權限。</string>
+    <string name="sceneview_camera_permission_grant">允許使用相機</string>
+    <string name="sceneview_camera_permission_settings">開啟設定</string>
+    <string name="sceneview_arcore_unsupported_title">這部裝置無法使用 AR</string>
+    <string name="sceneview_arcore_unsupported_body">這支手機不支援 ARCore。你仍可檢查物品能否通過門口。</string>
+    <string name="sceneview_arcore_not_installed_title">需要 Google Play AR 服務</string>
+    <string name="sceneview_arcore_not_installed_body">請安裝 Google Play AR 服務，即可在房間裡試放物品。</string>
+    <string name="sceneview_arcore_install">安裝</string>
+    <string name="sceneview_arcore_needs_update_title">請更新 Google Play AR 服務</string>
+    <string name="sceneview_arcore_needs_update_body">已安裝的版本太舊，無法在房間裡顯示物品。</string>
+    <string name="sceneview_arcore_update">更新</string>
+    <string name="sceneview_arcore_check_failed_title">無法確認是否支援 AR</string>
+    <string name="sceneview_arcore_check_failed_body">無法檢查 Google Play AR 服務。請確認網路連線後再試一次。</string>
+    <string name="sceneview_arcore_session_failed_title">無法啟動 AR</string>
+    <string name="sceneview_arcore_session_failed_body">相機正在使用中或 AR 無法啟動。請關閉其他相機應用程式後再試一次。</string>
+    <string name="sceneview_arcore_retry">再試一次</string>
+</resources>

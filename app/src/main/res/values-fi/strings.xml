@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Takaisin</string>
+    <string name="home_title">Mahtuuko se?</string>
+    <string name="home_subtitle_preset">%1$s · esimerkkimitat, tarkista omasi</string>
+    <string name="home_subtitle_typed">%1$s · omat mitat</string>
+    <string name="field_width">Leveys</string>
+    <string name="field_depth">Syvyys</string>
+    <string name="field_height">Korkeus</string>
+    <string name="action_ar">Näytä huoneessani</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
+    <string name="ar_unsupported">Tämä puhelin ei tue AR-toimintoa. Voit silti tarkistaa oviaukon.</string>
+
+    <string name="preset_custom">Omat mitat</string>
+    <string name="recent_size">Viimeisimmät mitat · %1$s</string>
+    <string name="preset_sofa2">Kahden istuttava sohva</string>
+    <string name="preset_sofa3">Kolmen istuttava sohva</string>
+    <string name="preset_bed140">Parisänky</string>
+    <string name="preset_bed160">Leveä parisänky</string>
+    <string name="preset_wardrobe">Vaatekaappi</string>
+    <string name="preset_fridge">Jääkaappi</string>
+    <string name="preset_washer">Pesukone</string>
+    <string name="preset_tv55">55 tuuman TV</string>
+    <string name="preset_tv65">65 tuuman TV</string>
+    <string name="preset_bike">Polkupyörä</string>
+    <string name="preset_stroller">Lastenrattaat</string>
+
+    <string name="ar_real_size">Luonnollinen koko · %1$s</string>
+    <string name="ar_hint_placed">Siirrä vetämällä ja kierrä kahdella sormella</string>
+    <string name="ar_photo">Ota kuva</string>
+    <string name="ar_turn">Käännä 90°</string>
+    <string name="ar_reset">Sijoita uudelleen</string>
+    <string name="ar_recenter">Keskitä</string>
+    <string name="ar_no_floor_title">Lattiaa ei vielä löytynyt</string>
+    <string name="ar_no_floor_detail">Suuntaa puhelin lattiaan ja liikuta sitä hitaasti sivulta toiselle. Hyvä valaistus auttaa.</string>
+    <string name="ar_raised_title">Onko tuo sänky vai pöytä?</string>
+    <string name="ar_raised_detail">Kalusteet asetetaan lattialle. Suuntaa puhelin lattiaan ja sijoita kaluste uudelleen.</string>
+    <string name="ar_keep_here">Pidä tässä</string>
+    <string name="ar_keep_looking">Jatka etsintää</string>
+    <string name="ar_lost_title">Sijainti katosi</string>
+    <string name="ar_lost_detail">Suuntaa puhelin aiempaan paikkaan tai sijoita kaluste uudelleen.</string>
+    <string name="ar_camera_title">Kamera ei ole käytettävissä</string>
+    <string name="ar_camera_detail">Toinen sovellus saattaa käyttää kameraa. Sulje se ja palaa tänne.</string>
+
+    <string name="photo_signature">Will It Fit · Google Playssa</string>
+    <string name="result_title">Kuvasi</string>
+    <string name="result_missing">Kuvaa ei voitu lukea. Ota uusi kuva.</string>
+    <string name="result_share">Jaa</string>
+    <string name="result_retake">Ota uusi</string>
+    <string name="result_save">Tallenna</string>
+    <string name="result_saved">Tallennettu</string>
+    <string name="result_saved_where">Tallennettu gallerian albumiin %1$s</string>
+    <string name="result_save_failed">Kuvaa ei voitu tallentaa. Tarkista puhelimen vapaa tila.</string>
+    <string name="share_chooser">Jaa kuva</string>
+    <string name="photo_failed_title">Kuva ei onnistunut</string>
+    <string name="photo_failed_not_ready">Näkymä ei ollut vielä valmis. Odota hetki ja yritä uudelleen.</string>
+    <string name="photo_failed_copy">Näytön kuvaa ei voitu lukea. Yritä uudelleen.</string>
+    <string name="photo_failed_save">Kuvaa ei voitu tallentaa. Puhelimen tila saattaa olla vähissä.</string>
+    <string name="action_try_again">Yritä uudelleen</string>
+    <string name="action_dismiss">Sulje</string>
+
+    <string name="door_enter">Anna oviaukon mitat</string>
+    <string name="door_width">Leveys</string>
+    <string name="door_height">Korkeus</string>
+    <string name="door_help">Mittaa aukko karmien sisäpuolelta. Esine viedään suoraan läpi kallistamatta.</string>
+    <string name="door_yes">Kyllä, mahtuu läpi</string>
+    <string name="door_tight">Kyllä, mutta vain juuri ja juuri</string>
+    <string name="door_no">Ei mahdu läpi</string>
+    <string name="door_margin_spare">Tilaa jää %1$s</string>
+    <string name="door_share">Jaa tulos</string>
+    <string name="photo_door">Ovi · %1$s</string>
+    <string name="door_sofa_hint">Laskelma käyttää sohvan ulkomittoja. Jos irrotat jalat, anna uusi korkeus ja tarkista uudelleen.</string>
+
+    <string name="carry_upright">pystyssä, etuosa ovea kohti</string>
+    <string name="carry_upright_boot">pystyssä, etuosa aukkoa kohti</string>
+    <string name="carry_upright_sideways">pystyssä, kylki edellä</string>
+    <string name="carry_on_side">kyljellään</string>
+    <string name="carry_on_side_sideways">kyljellään käännettynä</string>
+    <string name="carry_on_back">selällään</string>
+    <string name="carry_on_back_sideways">selällään käännettynä</string>
+
+    <string name="settings_title">Asetukset</string>
+    <string name="settings_units">Mittayksiköt</string>
+    <string name="unit_cm">Senttimetrit</string>
+    <string name="unit_in">Tuumat</string>
+    <string name="settings_privacy_title">Tietosuoja</string>
+    <string name="settings_privacy">Toimii ilman verkkoyhteyttä, tiliä ja mainoksia. Sovellus ei itse lähetä tietoja. Se tallentaa puhelimeen vain mitat, tilat, nimeämäsi esineet ja mittayksikön. Kuva otetaan vain pyynnöstäsi jakamista tai tallentamista varten. Kun käytät AR-toimintoa, Google Playn AR-palvelut keräävät tunnisteen, suorituskyky- ja diagnostiikkatietoja sekä tiedot käytetyistä AR-ominaisuuksista. Katso Googlen ilmoitus alta.</string>
+    <string name="settings_privacy_policy">Tietosuojakäytäntö</string>
+    <string name="settings_licenses">Avoimen lähdekoodin lisenssit</string>
+    <string name="settings_licenses_body">Käytetyt tekniikat ovat SceneView, Google Filament, Jetpack Compose ja Material 3 (Apache 2.0) sekä ARCore (Googlen ohjelmointirajapintojen käyttöehdot).</string>
+    <string name="settings_about">Tietoja</string>
+    <string name="settings_version">Versio %1$s</string>
+
+    <string name="action_measure">Mittaa AR:llä</string>
+    <string name="door_measure">Mittaa oviaukko AR:llä</string>
+    <string name="boot_measure">Mittaa tavaratila AR:llä</string>
+    <string name="hall_measure">Mittaa käytävä AR:llä</string>
+    <string name="lift_measure">Mittaa hissi AR:llä</string>
+    <string name="tape_title">AR-mittanauha</string>
+
+    <string name="tape_searching">Liikuta puhelinta hitaasti pintojen tunnistamiseksi</string>
+    <string name="tape_aim_first">Kohdista piste toiseen päähän ja napauta plusmerkkiä tai kosketa päätä näytöllä</string>
+    <string name="tape_aim_second">Kohdista nyt vastakkaiseen päähän ja napauta plusmerkkiä tai kosketa päätä</string>
+    <string name="tape_pick_side">Mitä mittasit?</string>
+    <string name="tape_add">Lisää piste</string>
+    <string name="tape_undo">Kumoa</string>
+    <string name="tape_done">Valmis</string>
+    <string name="tape_again">Mittaa uudelleen</string>
+    <string name="tape_use_as">Käytä mittana · %1$s</string>
+    <string name="tape_set">Aseta mitaksi %1$s · %2$s</string>
+    <string name="tape_accuracy">AR-mittaus voi heittää useita senttejä. Jos tilaa on niukasti, tarkista mittanauhalla.</string>
+
+    <string name="tape_side_width">leveys</string>
+    <string name="tape_side_depth">syvyys</string>
+    <string name="tape_side_height">korkeus</string>
+    <string name="tape_side_hall_width">käytävän leveys</string>
+    <string name="tape_side_hall_turn_width">leveys mutkan jälkeen</string>
+    <string name="tape_side_hall_ceiling">huonekorkeus</string>
+
+    <string name="text_sizes_found">Mitat tekstistä · %1$s</string>
+    <string name="text_sizes_none">Tekstistä ei löytynyt mittoja. Kirjoita ne tai valitse vain mitat sisältävä rivi.</string>
+    <string name="link_opened">Jaettu laskelma avattiin mittoineen.</string>
+
+    <string name="space_door">Ovi</string>
+    <string name="space_boot">Tavaratila</string>
+    <string name="boot_enter">Anna tavaratilan mitat</string>
+    <string name="boot_preset_choose">Valitse tavaratilan malli</string>
+    <string name="boot_preset_city">Kaupunkiauto</string>
+    <string name="boot_preset_compact">Pieni viistoperä</string>
+    <string name="boot_preset_estate">Farmari</string>
+    <string name="boot_preset_suv">Katumaasturi</string>
+    <string name="boot_preset_van">Pakettiauto</string>
+    <string name="boot_preset_typical">Arvio suunnittelua varten. Varmista mitat omasta autostasi.</string>
+    <string name="boot_preset_custom">Omat tavaratilan mitat. Aloita alusta valitsemalla malli.</string>
+
+    <string name="boot_yes_seats_down">Mahtuu takaistuimet taitettuina</string>
+    <string name="boot_yes_diagonal">Mahtuu vinottain</string>
+    <string name="boot_diagonal_angle">vinottain · %1$s°</string>
+    <string name="boot_change_object">Vaihda esine tai mitat</string>
+    <string name="boot_3d_help">Mittaa aukko tiivisteiden sisäpuolelta, lattian leveys pyöräkoteloiden välistä, pituus istuimet pystyssä ja korkeus hattuhyllyyn tai kattoon. Takaistuimet pidetään pystyssä, jos mahdollista. Vinottain lastattaessa kulma pysyy samana koko aukon läpi. Tarkista kynnys, katon kaltevuus ja taitettujen istuinten tasoerot.</string>
+
+    <string name="boot_yes">Kyllä, mahtuu tavaratilaan</string>
+    <string name="boot_tight">Mahtuu juuri ja juuri tavaratilaan</string>
+    <string name="boot_no">Ei mahdu tavaratilaan</string>
+    <string name="boot_width">Leveys</string>
+    <string name="boot_height">Korkeus</string>
+    <string name="boot_length">Pituus</string>
+    <string name="boot_example">Farmari</string>
+    <string name="boot_example_help">Esimerkkinä on farmari, kunnes annat omat mitat.</string>
+    <string name="boot_margin_spare">Tilaa jää %1$s · %2$s</string>
+    <string name="boot_limit_opening_width">aukon leveys</string>
+    <string name="boot_limit_opening_height">aukon korkeus</string>
+    <string name="boot_limit_length">tavaratilan pituus</string>
+    <string name="boot_limit_width">tavaratilan leveys</string>
+    <string name="boot_limit_height">tavaratilan korkeus</string>
+
+    <string name="boot_over_opening_width">%1$s liian leveä aukkoon</string>
+    <string name="boot_over_opening_height">%1$s liian korkea aukkoon</string>
+    <string name="boot_over_length">%1$s liian pitkä tavaratilaan</string>
+    <string name="boot_over_width">%1$s liian leveä tavaratilaan</string>
+    <string name="boot_over_height">%1$s liian korkea tavaratilaan</string>
+    <string name="photo_boot">Aukko %1$s · sisämitat %2$s</string>
+
+    <string name="space_hall">Käytävä</string>
+    <string name="hall_enter">Anna käytävän mitat</string>
+    <string name="hall_yes">Kyllä, mahtuu kääntymään</string>
+    <string name="hall_tight">Mahtuu juuri ja juuri kääntymään</string>
+    <string name="hall_no">Ei mahdu kääntymään</string>
+    <string name="hall_width">Leveys</string>
+    <string name="hall_turn">Mutkan jälkeen</string>
+    <string name="hall_ceiling">Huonekorkeus</string>
+    <string name="hall_help">Mittaa seinästä seinään kapeimmasta kohdasta. Käännytkö ovesta? Anna oven leveys kohdassa Mutkan jälkeen. Esinettä kannetaan vaakatasossa kallistamatta.</string>
+    <string name="hall_margin_spare">Tilaa jää %1$s · %2$s</string>
+    <string name="hall_limit_width">käytävän leveys</string>
+    <string name="hall_limit_turn">mutka</string>
+    <string name="hall_limit_ceiling">huonekorkeus</string>
+
+    <string name="hall_over_width">%1$s liian leveä käytävään</string>
+    <string name="hall_over_turn">%1$s liian pitkä mutkaan</string>
+    <string name="hall_over_ceiling">%1$s liian korkea kattoon nähden</string>
+    <string name="photo_hall">Käytävä %1$s · huonekorkeus %2$s</string>
+    <string name="carry_upright_hall">pystyssä, etuosa edellä</string>
+
+    <string name="news_channel">Uutiset ja vinkit</string>
+    <string name="news_offer">Haluatko ilmoituksen uusista laskelmista?</string>
+    <string name="news_offer_body">Enintään kahdesti kuussa, ei koskaan sovelluksen käyttöpäivinä.</string>
+    <string name="news_yes">Kyllä</string>
+    <string name="news_no">Ei kiitos</string>
+    <string name="news_turn_off">Poista käytöstä</string>
+    <string name="settings_news_body">Uusia laskelmia ja vinkkejä enintään kahdesti kuussa.</string>
+    <string name="reminder_title">Uusi sohva mielessä?</string>
+    <string name="reminder_body">Tarkista ennen toimitusta, että sohva mahtuu ovesta.</string>
+    <string name="whats_new_title">Jaa ilmoitus ja saat vastauksen</string>
+    <string name="whats_new_body">Jaa kalusteilmoitus Will It Fitille, niin näet heti, mahtuuko kaluste ovesta, käytävästä ja portaista sekä hissiin ja tavaratilaan.</string>
+
+    <string name="home_my_title">Oma koti</string>
+    <string name="home_my_spaces">Omat tilat</string>
+    <string name="home_my_hall_sizes">Leveys %1$s, mutkan jälkeen %2$s</string>
+    <string name="home_my_boot_sizes">Aukko %1$s</string>
+    <string name="home_my_moving_day">Muuttopäivä</string>
+    <string name="home_my_summary">Sisään mahtuu %1$d yhteensä %2$d esineestä</string>
+    <string name="home_my_empty">Nimeä tavarasi kerran. Muuttopäivänä näet, mahtuuko kukin ovesta, käytävästä ja portaista sekä hissiin ja tavaratilaan.</string>
+    <string name="home_my_not_measured">%1$s · esimerkkimitat, ei mitattu</string>
+
+    <string name="home_my_edit">Muokkaa</string>
+    <string name="home_my_measure">Mittaa</string>
+    <string name="home_my_remove">Poista %1$s</string>
+    <string name="home_my_pass_yes">%1$s mahtuu, tilaa jää %2$s</string>
+    <string name="home_my_pass_tight">%1$s mahtuu juuri ja juuri, tilaa jää %2$s</string>
+    <string name="home_my_pass_no">%1$s ei mahdu, %2$s liian suuri</string>
+    <string name="home_my_add_title">Tallenna esine (%1$s) muuttopäivää varten</string>
+    <string name="home_my_name">Esineen nimi</string>
+    <string name="home_my_add">Säilytä</string>
+    <string name="home_my_manage">Nimeä uudelleen tai poista</string>
+    <string name="home_my_rename">Nimeä uudelleen</string>
+    <string name="home_my_delete">Poista</string>
+    <string name="home_my_cancel">Peruuta</string>
+    <string name="home_my_name_taken">Tämänniminen esine on jo olemassa.</string>
+    <string name="home_my_share">Jaa muuttopäivän tiedot</string>
+
+    <string name="space_lift">Hissi</string>
+    <string name="lift_enter">Mahtuuko se hissiin?</string>
+    <string name="lift_yes">Kyllä, mahtuu hissiin</string>
+    <string name="lift_tight">Kyllä, mutta tilaa on niukasti</string>
+    <string name="lift_no">Ei mahdu hissiin</string>
+    <string name="lift_opening">Oviaukko</string>
+    <string name="lift_inside">Hissikorin sisämitat</string>
+    <string name="lift_depth">Syvyys</string>
+    <string name="lift_help">Mittaa vapaa oviaukko ja hissikorin sisämitat. Laskelma olettaa, että aula on avoin ja esinettä kannetaan vaakatasossa.</string>
+    <string name="lift_example_help">Käytämme esimerkkihissiä, kunnes annat omat mitat</string>
+    <string name="lift_limit_door_width">oven leveys</string>
+    <string name="lift_limit_door_height">oven korkeus</string>
+
+    <string name="lift_check_entry">Tarkista hissin sisäänkäynti</string>
+    <string name="lift_inside_only">Esine mahtuu hissikoriin. Tarkista, onko ovesta kuljettaessa tarpeeksi kääntötilaa.</string>
+    <string name="lift_limit_entry">kääntötila</string>
+    <string name="lift_limit_floor">hissikorin lattia</string>
+    <string name="lift_limit_height">hissikorin korkeus</string>
+    <string name="lift_diagonally">vinottain</string>
+    <string name="photo_lift">Hissi %1$s · hissikori %2$s</string>
+
+    <string name="onboarding_skip">Ohita</string>
+    <string name="onboarding_object">Mitä olet siirtämässä?</string>
+    <string name="onboarding_spaces">Mistä sen on mahduttava?</string>
+    <string name="onboarding_other">Jokin muu</string>
+    <string name="onboarding_next">Jatka</string>
+
+    <string name="boot_catalogue_search">Etsi autosi</string>
+    <string name="boot_catalogue_empty">Vastaavaa autoa tai mallia ei löytynyt</string>
+    <string name="boot_catalogue_without_year">Kokeile ilman vuosimallia</string>
+    <string name="boot_catalogue_clear">Tyhjennä</string>
+    <string name="boot_catalogue_manual">Anna omat mitat</string>
+    <string name="boot_catalogue_show_sources">Näytä lähteet · %1$s</string>
+    <string name="boot_catalogue_hide_sources">Piilota lähteet · %1$s</string>
+    <string name="boot_catalogue_close">Sulje</string>
+
+    <string name="boot_source_ridc">Mittaaja on Research Institute for Disabled Consumers (RiDC). Sisäkorkeus on arvio. Tarkista oma autosi.</string>
+    <string name="boot_source_bed">Fordin julkaisemat lavan mitat, aukko arvioitu. Mitattu laitojen alapuolelta takalaita kiinni. Tarkista kuorman kiinnitys ja painorajat.</string>
+    <string name="boot_source_van">Renaultin julkaisemat mitat, aukon korkeus arvioitu. Tarkista oma pakettiautosi.</string>
+
+    <string name="boot_share_chooser">Jaa tavaratilan tulos</string>
+    <string name="boot_share_custom">Oma tavaratila</string>
+    <string name="boot_share_custom_inline">Oma tavaratila</string>
+    <string name="boot_share_city_inline">Kaupunkiauto</string>
+    <string name="boot_share_compact_inline">Pieni viistoperä</string>
+    <string name="boot_share_estate_inline">Farmari</string>
+    <string name="boot_share_suv_inline">Katumaasturi</string>
+    <string name="boot_share_van_inline">Pakettiauto</string>
+    <string name="boot_share_measurements">Omat tavaratilan mitat</string>
+
+    <string name="boot_just">Mahtuu juuri ja juuri</string>
+    <string name="boot_just_seats_down">Mahtuu täpärästi istuimet taitettuina</string>
+    <string name="boot_just_diagonal">Mahtuu täpärästi vinottain</string>
+    <string name="boot_just_seats_down_diagonal">Mahtuu täpärästi vinottain istuimet taitettuina</string>
+    <string name="boot_share_fits">%1$s · mahtuu</string>
+    <string name="boot_share_misses">%1$s · ei mahdu</string>
+    <string name="boot_share_diagonal">%1$s · mahtuu vinottain</string>
+    <string name="boot_share_seats_down">%1$s · mahtuu takaistuimet taitettuina</string>
+    <string name="boot_share_seats_down_diagonal">%1$s · mahtuu vinottain takaistuimet taitettuina</string>
+    <string name="boot_share_spare">Tilaa jää %1$s</string>
+    <string name="boot_share_over">%1$s liian suuri</string>
+    <string name="boot_share_signature">Tarkistettu Will It Fitillä</string>
+    <string name="boot_share_caveat">Suuntaa antava arvio · mittaa auto ennen lastausta.</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · Pitkä toimintamatka AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · 5,5 jalan lava (2024)</string>
+    <string name="boot_car_van_6m3">6 m³:n pakettiauto · Renault Trafic L1H1 (5,8 m³)</string>
+
+    <string name="space_stairs">Portaat</string>
+    <string name="stairs_width">Leveys</string>
+    <string name="stairs_headroom">Vapaa korkeus</string>
+    <string name="stairs_rise">Nousu</string>
+    <string name="stairs_going">Etenemä</string>
+    <string name="stairs_turn">Käännös tasanteella</string>
+    <string name="stairs_help">Suorat portaat ja tasanteet, joilla käännytään 90°. Ei koske kierreportaita.</string>
+    <string name="stairs_enter">Anna portaiden mitat</string>
+
+    <string name="stairs_yes">Kyllä, mahtuu portaita ylös</string>
+    <string name="stairs_tight">Mahtuu täpärästi portaita ylös</string>
+    <string name="stairs_no">Ei mahdu portaita ylös</string>
+    <string name="stairs_margin_spare">Tilaa jää %1$s</string>
+    <string name="stairs_over_width">%1$s liian leveä portaisiin</string>
+    <string name="stairs_over_headroom">%1$s liian korkea portaikon kattoon nähden</string>
+    <string name="stairs_over_turn">%1$s liian pitkä tasanteella kääntymiseen</string>
+    <string name="stairs_measure">Mittaa portaat</string>
+    <string name="photo_stairs">Portaat %1$s</string>
+    <string name="stairs_limit_turn">Tasanne</string>
+
+    <string name="ar_unsupported_title">Tämä puhelin ei tue AR-toimintoa</string>
+    <string name="ar_unsupported_detail">Voit tarkistaa mahtumisen antamalla mitat itse.</string>
+    <string name="ar_back_to_check">Anna mitat</string>
+    <string name="door_over_width">%1$s liian leveä ovesta</string>
+    <string name="door_over_height">%1$s liian korkea ovesta</string>
+    <string name="lift_over_door_width">%1$s liian leveä hissin ovesta</string>
+    <string name="lift_over_door_height">%1$s liian korkea hissin ovesta</string>
+    <string name="lift_over_floor">%1$s liian suuri hissin lattialle</string>
+    <string name="lift_over_height">%1$s liian korkea hissikoriin</string>
+    <string name="lift_over_entry">Hissiin pääsyyn tarvitaan %1$s lisää tilaa</string>
+
+    <string name="listing_gets_in">Mahtuu sisään</string>
+    <string name="listing_tight">Mahtuu juuri ja juuri sisään</string>
+    <string name="listing_typical">Oven ja käytävän esimerkkimitat ovat käytössä, kunnes mittaat ne Oma koti -osiossa.</string>
+    <string name="listing_see">Näytä 3D-mallina · %1$s</string>
+    <string name="listing_keep">Tallenna muuttopäivää varten</string>
+    <string name="listing_kept">Tallennettu Oma koti -osioon</string>
+    <string name="listing_from">Jakamastasi ilmoituksesta</string>
+    <string name="hall_no_ceiling">Liian korkea käytävään</string>
+    <string name="hall_no_width">Ei mahdu käytävän läpi</string>
+
+    <string name="moving_day_date">Muuttopäivä</string>
+    <string name="moving_day_date_value">Muuttopäivä · %1$s</string>
+    <string name="moving_day_choose">Valitse päivä</string>
+    <string name="moving_day_save">Tallenna päivä</string>
+    <string name="moving_day_remove">Poista muuttopäivä</string>
+    <string name="moving_day_reminder_off">Muistutus pois käytöstä</string>
+    <string name="moving_day_channel">Muistutus muuttopäivästä</string>
+    <string name="moving_day_tomorrow">Muuttopäivä huomenna</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="one">%d esine</item>
+        <item quantity="other">%d esinettä</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d esine mahtuu</item>
+        <item quantity="other">Kaikki %d esinettä mahtuvat</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">%1$d ei mahdu ovesta</item>
+        <item quantity="other">%1$d ei mahdu ovesta</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">%1$d ei mahdu käytävästä</item>
+        <item quantity="other">%1$d ei mahdu käytävästä</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">%1$d ei mahdu hissiin</item>
+        <item quantity="other">%1$d ei mahdu hissiin</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">%1$d ei mahdu portaista</item>
+        <item quantity="other">%1$d ei mahdu portaista</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">%1$d ei mahdu tavaratilaan</item>
+        <item quantity="other">%1$d ei mahdu tavaratilaan</item>
+    </plurals>
+
+    <string name="result_example">Esimerkki · %1$s</string>
+    <string name="result_enter_yours">Anna omat mitat alla oleviin kenttiin.</string>
+    <string name="onboarding_choose_option">Jatka valitsemalla vaihtoehto.</string>
+    <string name="ar_offline_detail">Puhelin ei ole verkossa. Voit silti antaa mitat itse.</string>
+</resources>

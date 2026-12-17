@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">戻る</string>
+    <string name="home_title">入るかな？</string>
+    <string name="home_subtitle_preset">%1$s · 標準サイズです。実寸をご確認ください</string>
+    <string name="home_subtitle_typed">%1$s · 入力したサイズ</string>
+    <string name="field_width">幅</string>
+    <string name="field_depth">奥行き</string>
+    <string name="field_height">高さ</string>
+    <string name="action_ar">自分の部屋に置いてみる</string>
+    <string name="action_door">%1$s、%2$s、%3$s、%4$s、%5$s？</string>
+    <string name="ar_unsupported">このスマートフォンでは AR を使えません。ドアを通るかどうかは確認できます。</string>
+
+    <string name="preset_custom">自分で入力</string>
+    <string name="recent_size">前回のサイズ · %1$s</string>
+    <string name="preset_sofa2">2人掛けソファ</string>
+    <string name="preset_sofa3">3人掛けソファ</string>
+    <string name="preset_bed140">ダブルベッド</string>
+    <string name="preset_bed160">キングサイズベッド</string>
+    <string name="preset_wardrobe">洋服だんす</string>
+    <string name="preset_fridge">冷蔵庫</string>
+    <string name="preset_washer">洗濯機</string>
+    <string name="preset_tv55">55型テレビ</string>
+    <string name="preset_tv65">65型テレビ</string>
+    <string name="preset_bike">自転車</string>
+    <string name="preset_stroller">ベビーカー</string>
+
+    <string name="ar_real_size">実物大 · %1$s</string>
+    <string name="ar_hint_placed">ドラッグで移動、2本指で回転</string>
+    <string name="ar_photo">写真を撮る</string>
+    <string name="ar_turn">90°回転</string>
+    <string name="ar_reset">置き直す</string>
+    <string name="ar_recenter">中央に戻す</string>
+    <string name="ar_no_floor_title">床が見つかりません</string>
+    <string name="ar_no_floor_detail">スマートフォンを床に向け、ゆっくり左右に動かしてください。明るい場所では検出しやすくなります。</string>
+    <string name="ar_raised_title">そこはベッドやテーブルの上ですか？</string>
+    <string name="ar_raised_detail">家具は床に置きます。スマートフォンを床に向けて置き直してください。</string>
+    <string name="ar_keep_here">ここに置く</string>
+    <string name="ar_keep_looking">探索を続ける</string>
+    <string name="ar_lost_title">位置を見失いました</string>
+    <string name="ar_lost_detail">元の場所にスマートフォンを向けるか、置き直してください。</string>
+    <string name="ar_camera_title">カメラを使えません</string>
+    <string name="ar_camera_detail">他のアプリが使用中かもしれません。そのアプリを閉じてから戻ってください。</string>
+
+    <string name="photo_signature">Will It Fit · Google Play で入手</string>
+    <string name="result_title">撮影した写真</string>
+    <string name="result_missing">写真を読み込めません。撮り直してください。</string>
+    <string name="result_share">共有</string>
+    <string name="result_retake">撮り直す</string>
+    <string name="result_save">保存</string>
+    <string name="result_saved">保存しました</string>
+    <string name="result_saved_where">ギャラリーのアルバム「%1$s」に保存しました</string>
+    <string name="result_save_failed">写真を保存できません。端末の空き容量をご確認ください。</string>
+    <string name="share_chooser">写真を共有</string>
+    <string name="photo_failed_title">撮影できませんでした</string>
+    <string name="photo_failed_not_ready">表示の準備中です。少し待ってからもう一度お試しください。</string>
+    <string name="photo_failed_copy">画面の画像を取得できません。もう一度お試しください。</string>
+    <string name="photo_failed_save">画像を保存できません。端末の空き容量が不足している可能性があります。</string>
+    <string name="action_try_again">再試行</string>
+    <string name="action_dismiss">閉じる</string>
+
+    <string name="door_enter">ドアの寸法を入力</string>
+    <string name="door_width">幅</string>
+    <string name="door_height">高さ</string>
+    <string name="door_help">ドア枠の内側を測ります。傾けずにまっすぐ通す場合の判定です。</string>
+    <string name="door_yes">はい、通ります</string>
+    <string name="door_tight">ぎりぎり通ります</string>
+    <string name="door_no">通りません</string>
+    <string name="door_margin_spare">余裕は%1$s</string>
+    <string name="door_share">結果を共有</string>
+    <string name="photo_door">ドア · %1$s</string>
+    <string name="door_sofa_hint">ソファ全体の寸法で判定しています。脚を外す場合は、外した後の高さを入力して再確認してください。</string>
+
+    <string name="carry_upright">立てて正面をドアに向ける</string>
+    <string name="carry_upright_boot">立てて正面を開口部に向ける</string>
+    <string name="carry_upright_sideways">立てて側面を前にする</string>
+    <string name="carry_on_side">側面を下にする</string>
+    <string name="carry_on_side_sideways">側面を下にして回す</string>
+    <string name="carry_on_back">背面を下にする</string>
+    <string name="carry_on_back_sideways">背面を下にして回す</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_units">単位</string>
+    <string name="unit_cm">センチメートル</string>
+    <string name="unit_in">インチ</string>
+    <string name="settings_privacy_title">プライバシー</string>
+    <string name="settings_privacy">オフラインで使えます。アカウントも広告もありません。アプリ自体はデータを送信せず、寸法、スペース、名前を付けた物、単位のみを端末に保存します。写真は共有や保存のために撮影を指示したときだけ撮ります。AR の使用時は、Google Play 開発者サービス（AR）が識別子、パフォーマンスと診断のデータ、使用した AR 機能の情報を収集します。下記の Google のお知らせをご覧ください。</string>
+    <string name="settings_privacy_policy">プライバシーポリシー</string>
+    <string name="settings_licenses">オープンソースライセンス</string>
+    <string name="settings_licenses_body">SceneView、Google Filament、Jetpack Compose、Material 3（Apache 2.0）および ARCore（Google API 利用規約）を使用しています。</string>
+    <string name="settings_about">このアプリについて</string>
+    <string name="settings_version">バージョン %1$s</string>
+
+    <string name="action_measure">AR で測る</string>
+    <string name="door_measure">AR でドアを測る</string>
+    <string name="boot_measure">AR で荷室を測る</string>
+    <string name="hall_measure">AR で廊下を測る</string>
+    <string name="lift_measure">AR でエレベーターを測る</string>
+    <string name="tape_title">AR メジャー</string>
+
+    <string name="tape_searching">スマートフォンをゆっくり動かして面を検出します</string>
+    <string name="tape_aim_first">片端に点を合わせて「+」を押すか、画面上の端をタップします</string>
+    <string name="tape_aim_second">反対側の端に点を合わせて「+」を押すか、その端をタップします</string>
+    <string name="tape_pick_side">どこの長さですか？</string>
+    <string name="tape_add">点を追加</string>
+    <string name="tape_undo">元に戻す</string>
+    <string name="tape_done">完了</string>
+    <string name="tape_again">測り直す</string>
+    <string name="tape_use_as">%1$sとして使う</string>
+    <string name="tape_set">%1$sを%2$sに設定</string>
+    <string name="tape_accuracy">AR では数センチの誤差が出ることがあります。余裕が少ない場合は巻き尺で確認してください。</string>
+
+    <string name="tape_side_width">幅</string>
+    <string name="tape_side_depth">奥行き</string>
+    <string name="tape_side_height">高さ</string>
+    <string name="tape_side_hall_width">廊下の幅</string>
+    <string name="tape_side_hall_turn_width">曲がった先の幅</string>
+    <string name="tape_side_hall_ceiling">天井高</string>
+
+    <string name="text_sizes_found">テキスト内の寸法 · %1$s</string>
+    <string name="text_sizes_none">寸法が見つかりません。手入力するか、寸法のある行だけを選択してください。</string>
+    <string name="link_opened">共有された判定結果を寸法とともに開きました。</string>
+
+    <string name="space_door">ドア</string>
+    <string name="space_boot">荷室</string>
+    <string name="boot_enter">荷室の寸法を入力</string>
+    <string name="boot_preset_choose">荷室のタイプを選択</string>
+    <string name="boot_preset_city">小型車</string>
+    <string name="boot_preset_compact">コンパクトハッチバック</string>
+    <string name="boot_preset_estate">ステーションワゴン</string>
+    <string name="boot_preset_suv">SUV</string>
+    <string name="boot_preset_van">貨物バン</string>
+    <string name="boot_preset_typical">計画用の概算値です。実際の車で確認してください。</string>
+    <string name="boot_preset_custom">ご自身で測った荷室の寸法です。タイプを選ぶと最初からやり直せます。</string>
+
+    <string name="boot_yes_seats_down">後席を倒せば入ります</string>
+    <string name="boot_yes_diagonal">斜めにすれば入ります</string>
+    <string name="boot_diagonal_angle">斜め · %1$s°</string>
+    <string name="boot_change_object">物や寸法を変更</string>
+    <string name="boot_3d_help">開口部はゴムの内側、床幅は左右のホイールハウスの間、奥行きは座席を立てた状態、高さは棚板か天井までを測ります。可能なら後席は倒しません。斜めに入れる場合、開口部を通る間は角度を変えません。敷居や屋根の傾斜、後席を倒したときの段差も実車で確認してください。</string>
+
+    <string name="boot_yes">荷室に入ります</string>
+    <string name="boot_tight">荷室にぎりぎり入ります</string>
+    <string name="boot_no">荷室に入りません</string>
+    <string name="boot_width">幅</string>
+    <string name="boot_height">高さ</string>
+    <string name="boot_length">奥行き</string>
+    <string name="boot_example">ステーションワゴン</string>
+    <string name="boot_example_help">寸法を入力するまではステーションワゴンを例に使います。</string>
+    <string name="boot_margin_spare">余裕は%1$s · %2$s</string>
+    <string name="boot_limit_opening_width">開口部の幅</string>
+    <string name="boot_limit_opening_height">開口部の高さ</string>
+    <string name="boot_limit_length">荷室の奥行き</string>
+    <string name="boot_limit_width">荷室の幅</string>
+    <string name="boot_limit_height">荷室の高さ</string>
+
+    <string name="boot_over_opening_width">荷室の開口部より幅が%1$s大きい</string>
+    <string name="boot_over_opening_height">荷室の開口部より%1$s高い</string>
+    <string name="boot_over_length">荷室の奥行きを%1$s超えます</string>
+    <string name="boot_over_width">荷室の幅を%1$s超えます</string>
+    <string name="boot_over_height">荷室の高さを%1$s超えます</string>
+    <string name="photo_boot">開口部 %1$s · 内部 %2$s</string>
+
+    <string name="space_hall">廊下</string>
+    <string name="hall_enter">廊下の寸法を入力</string>
+    <string name="hall_yes">曲がれます</string>
+    <string name="hall_tight">ぎりぎり曲がれます</string>
+    <string name="hall_no">曲がれません</string>
+    <string name="hall_width">幅</string>
+    <string name="hall_turn">曲がった先</string>
+    <string name="hall_ceiling">天井高</string>
+    <string name="hall_help">最も狭い場所で壁から壁までを測ります。曲がってドアを通る場合は「曲がった先」にドアの幅を入力します。傾けず水平に運ぶ想定です。</string>
+    <string name="hall_margin_spare">余裕は%1$s · %2$s</string>
+    <string name="hall_limit_width">廊下の幅</string>
+    <string name="hall_limit_turn">曲がり角</string>
+    <string name="hall_limit_ceiling">天井高</string>
+
+    <string name="hall_over_width">廊下の幅を%1$s超えます</string>
+    <string name="hall_over_turn">曲がるには%1$s長すぎます</string>
+    <string name="hall_over_ceiling">天井高を%1$s超えます</string>
+    <string name="photo_hall">廊下 %1$s · 天井高 %2$s</string>
+    <string name="carry_upright_hall">立てて正面を進行方向に向ける</string>
+
+    <string name="news_channel">お知らせとヒント</string>
+    <string name="news_offer">新しい判定機能を通知しますか？</string>
+    <string name="news_offer_body">月に最大2回です。アプリを使った日には通知しません。</string>
+    <string name="news_yes">はい</string>
+    <string name="news_no">いいえ</string>
+    <string name="news_turn_off">オフにする</string>
+    <string name="settings_news_body">新しい判定機能やヒントを月に最大2回お届けします。</string>
+    <string name="reminder_title">新しいソファを検討中ですか？</string>
+    <string name="reminder_body">配達前にドアを通るか確認しましょう。</string>
+    <string name="whats_new_title">商品情報を共有してすぐに判定</string>
+    <string name="whats_new_body">家具の商品情報を Will It Fit に共有すると、ドア、廊下、階段、エレベーター、車の荷室に入るかすぐにわかります。</string>
+
+    <string name="home_my_title">自宅</string>
+    <string name="home_my_spaces">自宅のスペース</string>
+    <string name="home_my_hall_sizes">幅%1$s、曲がった先は%2$s</string>
+    <string name="home_my_boot_sizes">開口部 %1$s</string>
+    <string name="home_my_moving_day">引っ越し日</string>
+    <string name="home_my_summary">搬入可能 · %2$d点中%1$d点</string>
+    <string name="home_my_empty">一度名前を付けておくと、引っ越し当日に荷物ごとにドア、廊下、エレベーター、階段、荷室の判定結果を確認できます。</string>
+    <string name="home_my_not_measured">%1$s · 標準値、未測定</string>
+
+    <string name="home_my_edit">編集</string>
+    <string name="home_my_measure">測る</string>
+    <string name="home_my_remove">%1$sを削除</string>
+    <string name="home_my_pass_yes">%1$sは通ります。余裕は%2$s</string>
+    <string name="home_my_pass_tight">%1$sはぎりぎり通ります。余裕は%2$s</string>
+    <string name="home_my_pass_no">%1$sは通りません。%2$s超過</string>
+    <string name="home_my_add_title">この荷物（%1$s）を引っ越し用に保存</string>
+    <string name="home_my_name">荷物の名前</string>
+    <string name="home_my_add">保存する</string>
+    <string name="home_my_manage">名前の変更または削除</string>
+    <string name="home_my_rename">名前を変更</string>
+    <string name="home_my_delete">削除</string>
+    <string name="home_my_cancel">キャンセル</string>
+    <string name="home_my_name_taken">その名前の荷物はすでにあります。</string>
+    <string name="home_my_share">引っ越しの情報を共有</string>
+
+    <string name="space_lift">エレベーター</string>
+    <string name="lift_enter">エレベーターに入りますか？</string>
+    <string name="lift_yes">エレベーターに入ります</string>
+    <string name="lift_tight">ぎりぎり入ります</string>
+    <string name="lift_no">エレベーターに入りません</string>
+    <string name="lift_opening">ドアの開口部</string>
+    <string name="lift_inside">かごの内部</string>
+    <string name="lift_depth">奥行き</string>
+    <string name="lift_help">開口部の有効寸法とかごの内寸を測ります。乗り場が広く、荷物を水平に運ぶ想定です。</string>
+    <string name="lift_example_help">寸法を入力するまでは一般的なエレベーターを例に使います</string>
+    <string name="lift_limit_door_width">ドアの幅</string>
+    <string name="lift_limit_door_height">ドアの高さ</string>
+
+    <string name="lift_check_entry">エレベーターの入口を確認</string>
+    <string name="lift_inside_only">かごには収まります。ドアを通すときに向きを変えるスペースを確認してください。</string>
+    <string name="lift_limit_entry">向きを変えるスペース</string>
+    <string name="lift_limit_floor">かごの床</string>
+    <string name="lift_limit_height">かごの高さ</string>
+    <string name="lift_diagonally">斜め</string>
+    <string name="photo_lift">エレベーター %1$s · かご %2$s</string>
+
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_object">何を運びますか？</string>
+    <string name="onboarding_spaces">どこを通りますか？</string>
+    <string name="onboarding_other">その他</string>
+    <string name="onboarding_next">続ける</string>
+
+    <string name="boot_catalogue_search">車を探す</string>
+    <string name="boot_catalogue_empty">該当する車やタイプがありません</string>
+    <string name="boot_catalogue_without_year">年式を外して再検索</string>
+    <string name="boot_catalogue_clear">クリア</string>
+    <string name="boot_catalogue_manual">自分で測った寸法を入力</string>
+    <string name="boot_catalogue_show_sources">%1$sの出典を表示</string>
+    <string name="boot_catalogue_hide_sources">%1$sの出典を非表示</string>
+    <string name="boot_catalogue_close">閉じる</string>
+
+    <string name="boot_source_ridc">英国の障害者向け消費者調査機関（RiDC）による測定値です。室内高は推定値です。実車で確認してください。</string>
+    <string name="boot_source_bed">フォード公表の荷台寸法です。開口部は推定値です。あおりの上端より下で、後部ゲートを閉めた状態です。荷物の固定と積載重量の上限を確認してください。</string>
+    <string name="boot_source_van">ルノー公表の寸法です。開口部の高さは推定値です。実車で確認してください。</string>
+
+    <string name="boot_share_chooser">荷室の判定結果を共有</string>
+    <string name="boot_share_custom">自分の車の荷室</string>
+    <string name="boot_share_custom_inline">自分の車の荷室</string>
+    <string name="boot_share_city_inline">小型車</string>
+    <string name="boot_share_compact_inline">コンパクトハッチバック</string>
+    <string name="boot_share_estate_inline">ステーションワゴン</string>
+    <string name="boot_share_suv_inline">SUV</string>
+    <string name="boot_share_van_inline">貨物バン</string>
+    <string name="boot_share_measurements">自分で測った荷室の寸法</string>
+
+    <string name="boot_just">ぎりぎり入ります</string>
+    <string name="boot_just_seats_down">後席を倒してぎりぎり</string>
+    <string name="boot_just_diagonal">斜めでぎりぎり</string>
+    <string name="boot_just_seats_down_diagonal">後席を倒して斜めでぎりぎり</string>
+    <string name="boot_share_fits">%1$sに入ります</string>
+    <string name="boot_share_misses">%1$sに入りません</string>
+    <string name="boot_share_diagonal">%1$sに斜めで入ります</string>
+    <string name="boot_share_seats_down">後席を倒せば%1$sに入ります</string>
+    <string name="boot_share_seats_down_diagonal">後席を倒せば%1$sに斜めで入ります</string>
+    <string name="boot_share_spare">余裕は%1$s</string>
+    <string name="boot_share_over">%1$s超過</string>
+    <string name="boot_share_signature">Will It Fit で確認済み</string>
+    <string name="boot_share_caveat">計画の目安です。積み込む前に実車で測ってください。</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · ロングレンジ AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · 荷台 5.5 フィート (2024)</string>
+    <string name="boot_car_van_6m3">6 m³ バン · Renault Trafic L1H1 (5.8 m³)</string>
+
+    <string name="space_stairs">階段</string>
+    <string name="stairs_width">幅</string>
+    <string name="stairs_headroom">有効高さ</string>
+    <string name="stairs_rise">蹴上げ</string>
+    <string name="stairs_going">踏み面</string>
+    <string name="stairs_turn">踊り場で曲がる</string>
+    <string name="stairs_help">直線階段と90°曲がる踊り場に対応しています。らせん階段は対象外です。</string>
+    <string name="stairs_enter">階段の寸法を入力</string>
+
+    <string name="stairs_yes">階段を上がれます</string>
+    <string name="stairs_tight">ぎりぎり階段を上がれます</string>
+    <string name="stairs_no">階段を上がれません</string>
+    <string name="stairs_margin_spare">余裕は%1$s</string>
+    <string name="stairs_over_width">階段の幅を%1$s超えます</string>
+    <string name="stairs_over_headroom">階段の天井高を%1$s超えます</string>
+    <string name="stairs_over_turn">踊り場で曲がるには%1$s長すぎます</string>
+    <string name="stairs_measure">階段を測る</string>
+    <string name="photo_stairs">階段 %1$s</string>
+    <string name="stairs_limit_turn">踊り場</string>
+
+    <string name="ar_unsupported_title">このスマートフォンでは AR を使えません</string>
+    <string name="ar_unsupported_detail">寸法を手入力して入るかどうか確認できます。</string>
+    <string name="ar_back_to_check">寸法を入力</string>
+    <string name="door_over_width">ドアの幅を%1$s超えます</string>
+    <string name="door_over_height">ドアの高さを%1$s超えます</string>
+    <string name="lift_over_door_width">エレベーターのドア幅を%1$s超えます</string>
+    <string name="lift_over_door_height">エレベーターのドアの高さを%1$s超えます</string>
+    <string name="lift_over_floor">かごの床に収まる寸法を%1$s超えます</string>
+    <string name="lift_over_height">かごの高さを%1$s超えます</string>
+    <string name="lift_over_entry">エレベーターに入れるにはあと%1$s必要です</string>
+
+    <string name="listing_gets_in">搬入できます</string>
+    <string name="listing_tight">ぎりぎり搬入できます</string>
+    <string name="listing_typical">「自宅」で測るまではドアと廊下に標準寸法を使います。</string>
+    <string name="listing_see">3D で見る · %1$s</string>
+    <string name="listing_keep">引っ越し用に保存</string>
+    <string name="listing_kept">「自宅」に保存しました</string>
+    <string name="listing_from">共有した商品情報より</string>
+    <string name="hall_no_ceiling">高さがありすぎて廊下を通りません</string>
+    <string name="hall_no_width">廊下を通りません</string>
+
+    <string name="moving_day_date">引っ越し日</string>
+    <string name="moving_day_date_value">引っ越し日 · %1$s</string>
+    <string name="moving_day_choose">日付を選択</string>
+    <string name="moving_day_save">日付を保存</string>
+    <string name="moving_day_remove">引っ越し日を削除</string>
+    <string name="moving_day_reminder_off">リマインダーはオフです</string>
+    <string name="moving_day_channel">引っ越し日のリマインダー</string>
+    <string name="moving_day_tomorrow">明日は引っ越し日です</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="other">荷物 %d点</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="other">%d点すべて入ります</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="other">%1$d点がドアを通りません</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="other">%1$d点が廊下を通りません</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="other">%1$d点がエレベーターに入りません</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="other">%1$d点が階段を上がれません</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="other">%1$d点が荷室に入りません</item>
+    </plurals>
+
+    <string name="result_example">例 · %1$s</string>
+    <string name="result_enter_yours">下の欄に実際の寸法を入力してください。</string>
+    <string name="onboarding_choose_option">いずれかを選んで続けてください。</string>
+    <string name="ar_offline_detail">端末はオフラインです。寸法は手入力できます。</string>
+</resources>

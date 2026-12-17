@@ -1,20 +1,17 @@
 package com.gorisse.thomas.willitfit.resources
 
 import java.io.File
-import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
 
 class AmericanEnglishResourcesTest {
-    @Test fun regionalOverridesKeepDefaultNamesAttributesQuantitiesAndPlaceholders() {
+    @Test fun americanEnglishKeepsDefaultNamesAttributesQuantitiesAndPlaceholders() {
         val defaults = entries(File(resourceRoot(), "values/strings.xml"))
-        val overrides = entries(File(resourceRoot(), "values-en-rUS/strings.xml"))
-        assertTrue("US overrides must not be empty", overrides.isNotEmpty())
-        overrides.forEach { (name, us) ->
+        val american = entries(File(resourceRoot(), "values-en-rUS/strings.xml"))
+        assertEquals(defaults.filterValues { it.getAttribute("translatable") != "false" }.keys, american.keys)
+        american.forEach { (name, us) ->
             assertTrue("Unknown US resource: $name", name in defaults)
             val uk = defaults.getValue(name)
             assertEquals("$name resource type", uk.tagName, us.tagName)
@@ -22,7 +19,6 @@ class AmericanEnglishResourcesTest {
             val original = variants(uk)
             val localized = variants(us)
             assertEquals("$name plural quantities", original.keys, localized.keys)
-            assertNotEquals("$name should fall back instead of duplicating UK text", original, localized)
             original.forEach { (quantity, text) ->
                 val value = localized.getValue(quantity)
                 assertTrue("$name/$quantity must not be blank", value.isNotBlank())
@@ -30,12 +26,9 @@ class AmericanEnglishResourcesTest {
                 assertEquals("$name/$quantity escapes", escapes(text), escapes(value))
             }
         }
-        // Android inherits unchanged text from the default English resources.
-        val resolved = defaults + overrides
-        assertEquals("Car trunk", resolved.getValue("space_boot").textContent)
-        assertEquals("Elevator", resolved.getValue("space_lift").textContent)
-        assertFalse("Unchanged strings must use fallback", "space_door" in overrides)
-        assertEquals("Door", resolved.getValue("space_door").textContent)
+        assertEquals("Car trunk", american.getValue("space_boot").textContent)
+        assertEquals("Elevator", american.getValue("space_lift").textContent)
+        assertEquals("Door", american.getValue("space_door").textContent)
     }
 
     @Test fun americanPlayListingStaysWithinCharacterLimits() {
@@ -50,11 +43,7 @@ class AmericanEnglishResourcesTest {
     }
 
     private fun entries(file: File): Map<String, Element> {
-        val factory = DocumentBuilderFactory.newInstance().apply {
-            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
-        }
-        val root = factory.newDocumentBuilder().parse(file).documentElement
-        val elements = (0 until root.childNodes.length).mapNotNull { root.childNodes.item(it) as? Element }
+        val elements = resourceElements(file)
         assertTrue("Only strings and plurals expected", elements.all { it.tagName in setOf("string", "plurals") })
         val result = elements.associateBy { it.getAttribute("name") }
         assertEquals("Duplicate resource names in $file", elements.size, result.size)
@@ -66,15 +55,6 @@ class AmericanEnglishResourcesTest {
             val attribute = element.attributes.item(index)
             attribute.nodeName to attribute.nodeValue
         }
-
-    private fun variants(element: Element): Map<String, String> {
-        if (element.tagName == "string") return mapOf("string" to element.textContent)
-        val items = element.getElementsByTagName("item")
-        return (0 until items.length).associate { index ->
-            val item = items.item(index) as Element
-            item.getAttribute("quantity") to item.textContent
-        }
-    }
 
     // Keep repeated arguments as separate occurrences, including unnumbered %d and %s.
     private fun placeholders(text: String) =

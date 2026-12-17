@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Voorbereiden</string>
+    <string name="sceneview_coaching_initializing_detail">Houd je telefoon rechtop en kijk rond</string>
+    <string name="sceneview_coaching_scan_surface">Beweeg je telefoon langzaam</string>
+    <string name="sceneview_coaching_scan_surface_detail">Richt hem op de vloer</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Probeer een lichtere plek met meer structuur</string>
+    <string name="sceneview_coaching_found_surface">Oppervlak gevonden</string>
+    <string name="sceneview_coaching_limited">Blijf rondkijken</string>
+    <string name="sceneview_coaching_limited_detail">Beweeg langzaam op een goed verlichte plek</string>
+    <string name="sceneview_coaching_relocalizing">Richt weer op je voorwerp</string>
+    <string name="sceneview_coaching_relocalizing_detail">Kijk waar je het hebt neergezet</string>
+    <string name="sceneview_coaching_hint_too_dark">Te donker</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Ga naar een lichtere plek</string>
+    <string name="sceneview_coaching_hint_too_fast">Te snel</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Beweeg je telefoon langzamer</string>
+    <string name="sceneview_coaching_hint_low_detail">Te weinig detail</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Richt op een oppervlak met meer structuur</string>
+    <string name="sceneview_coaching_hint_bad_state">AR-fout</string>
+    <string name="sceneview_coaching_hint_bad_state_action">Open de AR-weergave opnieuw</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR werkt niet meer</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Camera bezet</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Sluit de andere camera-app</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">Een andere app gebruikt de camera</string>
+    <string name="sceneview_camera_permission_title">Toegang tot de camera nodig</string>
+    <string name="sceneview_camera_permission_body">De camera toont je kamer zodat je het voorwerp erin kunt plaatsen. Er wordt niets opgenomen of verstuurd.</string>
+    <string name="sceneview_camera_permission_body_settings">Cameratoegang is uitgeschakeld voor deze app. Schakel die in via Instellingen om AR te starten.</string>
+    <string name="sceneview_camera_permission_body_fallback">Geef de app toegang tot de camera om AR te starten. Krijg je geen verzoek om toestemming? Schakel dan cameratoegang in via Instellingen.</string>
+    <string name="sceneview_camera_permission_grant">Cameratoegang toestaan</string>
+    <string name="sceneview_camera_permission_settings">Instellingen openen</string>
+    <string name="sceneview_arcore_unsupported_title">AR is niet beschikbaar op dit apparaat</string>
+    <string name="sceneview_arcore_unsupported_body">Deze telefoon ondersteunt ARCore niet. Je kunt nog wel controleren of het voorwerp door de deur past.</string>
+    <string name="sceneview_arcore_not_installed_title">Google Play-services voor AR vereist</string>
+    <string name="sceneview_arcore_not_installed_body">Installeer Google Play-services voor AR om het voorwerp in je kamer te zien.</string>
+    <string name="sceneview_arcore_install">Installeren</string>
+    <string name="sceneview_arcore_needs_update_title">Update Google Play-services voor AR</string>
+    <string name="sceneview_arcore_needs_update_body">De geïnstalleerde versie is te oud om het voorwerp in je kamer te tonen.</string>
+    <string name="sceneview_arcore_update">Updaten</string>
+    <string name="sceneview_arcore_check_failed_title">Kan AR-ondersteuning niet controleren</string>
+    <string name="sceneview_arcore_check_failed_body">Kan Google Play-services voor AR niet controleren. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="sceneview_arcore_session_failed_title">Kan AR niet starten</string>
+    <string name="sceneview_arcore_session_failed_body">De camera is bezet of AR kon niet starten. Sluit andere camera-apps en probeer het opnieuw.</string>
+    <string name="sceneview_arcore_retry">Opnieuw proberen</string>
+</resources>
