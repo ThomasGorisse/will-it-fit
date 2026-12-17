@@ -43,16 +43,39 @@ internal val BootVerdict.limitMeasure: BootMeasure
         BootLimit.HEIGHT -> BootMeasure.HEIGHT
     }
 
-/** A fit uses every clearance along the chosen path. For a miss, qualify the
- * obstruction we report. Unknown stand-ins already have a separate "to check" verdict. */
-internal fun BootCar.estimatesToCheck(verdict: BootVerdict): List<BootMeasure> {
+/**
+ * Put the margin first, then any other estimates used by the recommended carry.
+ * A miss reports the seats-up obstruction even when another route nearly works.
+ * Test each estimate alone at +5% (a few cm on a typical hatch) and warn only if
+ * the normal checker finds a supported fit. This bound only affects the warning.
+ */
+internal fun BootCar.estimatesToCheck(
+    verdict: BootVerdict,
+    item: Dimensions,
+    missing: Set<TapeTarget> = emptySet(),
+): List<BootMeasure> {
     if (verdict.missing != null || estimated.isEmpty()) return emptyList()
     val unusedFloor = if (verdict.rearSeatsDown) BootMeasure.LENGTH else BootMeasure.SEATS_DOWN_LENGTH
     val limit = verdict.limitMeasure
     return BootMeasure.entries.filter { field ->
-        field in estimated && field !in yours && field.target !in boot.fallback &&
-            field != unusedFloor && (verdict.fits || field == limit)
+        if (field !in estimated || field in yours || field.target in boot.fallback || field.target in missing) {
+            return@filter false
+        }
+        if (verdict.fits) field != unusedFloor
+        else checkCarBoot(item, boot.relaxEstimate(field), missing).fits
     }.sortedByDescending { it == limit }
+}
+
+private fun Boot.relaxEstimate(field: BootMeasure): Boot {
+    fun relaxed(cm: Float) = (cm + cm * 0.05f).coerceAtMost(Dimensions.MAX_CM)
+    return when (field) {
+        BootMeasure.OPENING_WIDTH -> copy(openingWidthCm = relaxed(openingWidthCm))
+        BootMeasure.OPENING_HEIGHT -> copy(openingHeightCm = relaxed(openingHeightCm))
+        BootMeasure.LENGTH -> copy(lengthCm = relaxed(lengthCm))
+        BootMeasure.WIDTH -> copy(widthCm = relaxed(widthCm))
+        BootMeasure.HEIGHT -> copy(heightCm = relaxed(heightCm))
+        BootMeasure.SEATS_DOWN_LENGTH -> copy(seatsDownLengthCm = seatsDownLengthCm?.let(::relaxed))
+    }
 }
 
 /** The margin belongs to one dimension. Keep any other estimates in a separate warning. */

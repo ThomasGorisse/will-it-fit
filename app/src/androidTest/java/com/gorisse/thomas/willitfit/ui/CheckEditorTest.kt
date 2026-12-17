@@ -14,7 +14,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.text.AnnotatedString
@@ -219,14 +218,10 @@ class CheckEditorTest {
         compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
             .performTextReplacement("Clio TCe")
         val name = context.getString(BootPreset.CLIO.label())
-        compose.onNodeWithText(name).performClick()
-        val live = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
         val margin = formatMargin(checkCarBoot(link.dims, BootPreset.CLIO.boot).marginCm, LengthUnit.CM)
-        val announcement = live and hasContentDescription(name, substring = true) and
-            hasContentDescription(context.getString(R.string.boot_yes), substring = true) and
-            hasContentDescription(margin, substring = true)
-        compose.waitUntil(5_000) { compose.onAllNodes(announcement).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNode(announcement).assertIsDisplayed()
+        compose.assertVerdictAnnouncement(context.getString(R.string.boot_yes), name, margin) {
+            compose.onNodeWithText(name).performClick()
+        }
         val field = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length)))
         field.performScrollTo().performTextReplacement("0")
         fun assertInvalid() {

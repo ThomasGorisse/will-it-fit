@@ -97,7 +97,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -107,13 +106,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -355,7 +350,9 @@ internal fun DoorScreen(
         carBoot && bootVerdict.isTight -> cardText.title
         else -> stringResource(answerId)
     }
-    val estimates = if (carBoot) selectedCar?.estimatesToCheck(bootVerdict).orEmpty() else emptyList()
+    val estimates = if (carBoot) remember(selectedCar, bootVerdict, dims, missingBoot) {
+        selectedCar?.estimatesToCheck(bootVerdict, dims, missingBoot).orEmpty()
+    } else emptyList()
     val bootDetail = bootVerdict.bootDetail(
         limitLabel = stringResource(bootVerdict.limit.label()),
         estimates = estimates.associateWith { stringResource(it.target.label()) },
@@ -629,11 +626,20 @@ internal fun DoorScreen(
             val verdictHint = if (exampleTitle == null && space == 0 && !verdict.fits && dims.shape == Shape.SOFA) {
                 stringResource(R.string.door_sofa_hint)
             } else null
-            // Keep the live region off during typing and the outgoing verdict fade. In particular,
-            // never announce the old answer while the 3D surface is waiting for its neutral frame.
+            // Never announce the old answer while the 3D surface waits for its neutral frame.
             val announcement = if (fieldsValid && pickedName == null) {
                 listOfNotNull(announcedCar, exampleTitle, answer, verdictMargin, verdictHint).joinToString(". ")
             } else null
+            // The merged verdict is the only swipe stop. Announce from the host view so
+            // editing below the fold still works when Compose clips the verdict's bounds.
+            val view = LocalView.current
+            LaunchedEffect(view, space, announcement) {
+                if (announcement != null) {
+                    delay(450)
+                    @Suppress("DEPRECATION")
+                    view.announceForAccessibility(announcement)
+                }
+            }
             val verdictModifier = Modifier.bringIntoViewRequester(verdictTarget).semantics(mergeDescendants = true) {}
             Column(form.padding(bottom = 16.dp)) {
                 SheetHandle()
@@ -912,32 +918,8 @@ internal fun DoorScreen(
                     icon = Icons.Outlined.Straighten,
                 )
             }
-            VerdictAnnouncement(space, announcement)
         }
     }
-}
-
-@Composable
-private fun VerdictAnnouncement(space: Int, announcement: String?) {
-    var settled by remember(space, announcement) { mutableStateOf(false) }
-    LaunchedEffect(space, announcement) {
-        if (announcement != null) {
-            delay(450)
-            settled = true
-        }
-    }
-    // A sibling of the scroll viewport stays put even when the IME clips the verdict.
-    // Compose drops empty accessibility bounds. Place one unpainted pixel inside the
-    // sheet's rounded edge while reporting zero size to the sheet.
-    Spacer(Modifier.layout { measurable, _ ->
-        val pixel = measurable.measure(Constraints.fixed(1, 1))
-        layout(0, 0) { pixel.place(StudioTokens.Component.SheetRadius.roundToPx(), 1) }
-    }.semantics {
-        if (settled && announcement != null) {
-            liveRegion = LiveRegionMode.Polite
-            contentDescription = announcement
-        }
-    })
 }
 
 @Composable
