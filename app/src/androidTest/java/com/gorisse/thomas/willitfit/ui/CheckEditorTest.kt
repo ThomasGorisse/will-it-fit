@@ -159,13 +159,12 @@ class CheckEditorTest {
     }
 
     @Test fun clearingInteriorBootWidthImmediatelyDisablesSharing() {
-        val prefs = showPersonalBoot(seatsDownLengthCm = 175f)
+        showPersonalBoot(seatsDownLengthCm = 175f)
         val share = hasContentDescription(context.getString(R.string.door_share))
         compose.onNode(share).assertIsEnabled()
-        val width = hasSetTextAction() and hasText(context.getString(R.string.boot_width))
-        // The opening also has a Width field. Clear the interior value through its edit
-        // callback without moving focus or waiting for the keyboard and sheet to settle.
-        compose.onNode(width and hasText(formatBootNumber(prefs.boot.widthCm, LengthUnit.CM)))
+        val width = hasSetTextAction() and hasText(context.getString(R.string.tape_side_boot_width))
+        // Clear the interior value without moving focus or waiting for the keyboard and sheet.
+        compose.onNode(width)
             .performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("")) }
         compose.mainClock.advanceTimeByFrame()
         compose.onNode(width and SemanticsMatcher.keyIsDefined(SemanticsProperties.Error)).assertExists()
@@ -188,7 +187,7 @@ class CheckEditorTest {
         example.assertExists()
         compose.onNodeWithText(context.getString(BootPreset.ESTATE.label())).assertExists()
         compose.onNodeWithText(context.getString(R.string.boot_source_ridc)).assertExists()
-        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length)))
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.tape_side_boot_length)))
             .assertTextContains(formatFieldNumber(BootPreset.ESTATE.boot.lengthCm, LengthUnit.CM))
         compose.onNodeWithText(context.getString(R.string.boot_yes)).assertExists()
         compose.onNodeWithContentDescription(context.getString(R.string.door_share)).assertIsEnabled()
@@ -222,7 +221,7 @@ class CheckEditorTest {
         compose.assertVerdictAnnouncement(context.getString(R.string.boot_yes), name, margin) {
             compose.onNodeWithText(name).performClick()
         }
-        val field = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length)))
+        val field = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.tape_side_boot_length)))
         field.performScrollTo().performTextReplacement("0")
         fun assertInvalid() {
             field.assertTextContains("0").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))

@@ -42,6 +42,7 @@ import org.junit.Test
 internal fun ComposeContentTestRule.assertVerdictAnnouncement(
     answer: String,
     vararg details: String,
+    afterAnnouncement: () -> Unit = {},
     action: () -> Unit,
 ) {
     val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -59,6 +60,7 @@ internal fun ComposeContentTestRule.assertVerdictAnnouncement(
         waitUntil("the settled verdict announcement", 5_000) {
             announcements.any { text -> details.all { it in text } }
         }
+        afterAnnouncement()
         // Let another debounce expire, then drain Android's asynchronous event delivery
         // while the listener can still catch a second verdict.
         mainClock.advanceTimeBy(600)
@@ -156,6 +158,25 @@ class FindCarTest {
         search.assertTextContains("Clio TCe")
     }
 
+    @Test fun pickingTheSameCarSpeaksOnceAndEditingANonLimitingWidthStaysSilent() {
+        val prefs = bootEditorPrefs()
+        startEstateCheck { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val name = context.getString(BootPreset.ESTATE.label())
+        compose.onNodeWithText(name).performScrollTo().performClick()
+        compose.assertVerdictAnnouncement(
+            context.getString(R.string.boot_yes), name, "28 cm", heightWarning(),
+            afterAnnouncement = {
+                // Height still limits the upright cube. Keep listening through the edit's debounce.
+                bootField(TapeTarget.BOOT_WIDTH).performSemanticsAction(SemanticsActions.SetText) {
+                    it(AnnotatedString("110"))
+                }
+                compose.runOnIdle { assertEquals(110f, prefs.boot.widthCm) }
+            },
+        ) {
+            compose.onNodeWithTag("find_car_row_${BootPreset.ESTATE.id}").performClick()
+        }
+    }
+
     @Test fun tightDiagonalWithSeatsDownKeepsItsWarningAcrossWindowSizes() {
         val prefs = bootEditorPrefs().apply { boot = Boot(110f, 61f, 100f, 110f, 61f, 190f) }
         val item = Dimensions(205f, 10f, 60f)
@@ -176,12 +197,25 @@ class FindCarTest {
     }
 
     private fun bootField(target: TapeTarget) = compose.onNode(
-        hasSetTextAction() and hasContentDescription(context.getString(target.label()), substring = true),
+        hasSetTextAction() and hasText(context.getString(target.label()), substring = true),
     )
 
     private fun heightWarning() = context.getString(
         R.string.boot_verify_estimate, context.getString(R.string.tape_side_boot_height),
     )
+
+    @Test fun mergedBootHeightExposesTheQualifiedLabelAndEditableNumber() {
+        val prefs = bootEditorPrefs()
+        compose.setContent { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val height = bootField(TapeTarget.BOOT_HEIGHT)
+        val label = context.getString(R.string.tape_side_boot_height)
+        height.assertTextContains("$label · ${context.getString(R.string.boot_estimated)}")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("68")))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+        height.performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("72")) }
+        height.assertTextContains("$label · ${context.getString(R.string.boot_yours)}")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("72")))
+    }
 
     @Test fun verdictNamesTheEstimatedHeightUntilThatMeasurementIsConfirmed() {
         val prefs = bootEditorPrefs()

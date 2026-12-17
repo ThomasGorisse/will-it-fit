@@ -611,7 +611,7 @@ internal fun DoorScreen(
             val verdictTarget = remember { BringIntoViewRequester() }
             val openingTarget = remember { BringIntoViewRequester() }
             var pickedCar by remember(space) { mutableStateOf<BootCar?>(null) }
-            var announcedCar by remember(space, bootFieldsRevision, boot, fieldsValid) { mutableStateOf<String?>(null) }
+            var pendingCarName by remember(space, bootFieldsRevision) { mutableStateOf<String?>(null) }
             val pickedName = pickedCar?.displayName()
             // Only a pick moves the sheet. Include the car even if the answer is unchanged.
             LaunchedEffect(pickedName, windowFocused) {
@@ -619,7 +619,7 @@ internal fun DoorScreen(
                 sheetScroll.scrollTo(0)
                 withFrameNanos { } // Let the new scroll position reach layout before checking visibility.
                 verdictTarget.bringIntoView()
-                announcedCar = pickedName
+                pendingCarName = pickedName
                 pickedCar = null
             }
             val verdictMargin = if (missingField == null) margin + liftMargin else null
@@ -627,23 +627,25 @@ internal fun DoorScreen(
                 stringResource(R.string.door_sofa_hint)
             } else null
             // Never announce the old answer while the 3D surface waits for its neutral frame.
-            val announcement = if (fieldsValid && pickedName == null) {
-                listOfNotNull(announcedCar, exampleTitle, answer, verdictMargin, verdictHint).joinToString(". ")
+            val verdictText = if (fieldsValid && pickedName == null) {
+                listOfNotNull(exampleTitle, answer, verdictMargin, verdictHint).joinToString(". ")
             } else null
             // The merged verdict is the only swipe stop. Announce from the host view so
             // editing below the fold still works when Compose clips the verdict's bounds.
             val view = LocalView.current
-            // A transient edit or a returning window can restore the last spoken text.
-            // An explicit car pick starts a new verdict even when the words match.
-            var lastSpoken by remember(space, bootFieldsRevision) { mutableStateOf<String?>(null) }
-            LaunchedEffect(view, space, announcement, windowFocused) {
-                if (!windowFocused || announcement == null || announcement == lastSpoken) return@LaunchedEffect
+            // A pick forces one announcement. Its prefix is never part of the verdict comparison.
+            var lastSpokenVerdict by remember(space) { mutableStateOf<String?>(null) }
+            LaunchedEffect(view, space, verdictText, pendingCarName, windowFocused) {
+                if (!windowFocused || verdictText == null) return@LaunchedEffect
+                if (pendingCarName == null && verdictText == lastSpokenVerdict) return@LaunchedEffect
                 delay(450)
                 // Window focus can change before Compose applies the next frame.
                 if (!view.hasWindowFocus()) return@LaunchedEffect
+                val announcement = pendingCarName?.let { "$it. $verdictText" } ?: verdictText
                 @Suppress("DEPRECATION")
                 view.announceForAccessibility(announcement)
-                lastSpoken = announcement
+                lastSpokenVerdict = verdictText
+                pendingCarName = null
             }
             val verdictModifier = Modifier.bringIntoViewRequester(verdictTarget).semantics(mergeDescendants = true) {}
             Column(form.padding(bottom = 16.dp)) {

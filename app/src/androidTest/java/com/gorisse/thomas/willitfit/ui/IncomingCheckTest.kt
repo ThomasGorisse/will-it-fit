@@ -92,7 +92,7 @@ class IncomingCheckTest {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<MainActivity>(opening()).use { activity ->
             for (rotate in listOf(false, true)) {
-                val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
+                val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.tape_side_door_width)))
                 width.performScrollTo().performTextReplacement("80.04cm")
                 compose.onNodeWithText(context.getString(R.string.lift_tight)).assertExists()
                 if (rotate) {
