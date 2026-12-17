@@ -107,6 +107,8 @@ private sealed interface Token {
     data class Mark(val role: Role) : Token
     /** A unit heading the numbers after it, on none of them: "Размеры, мм: 600х400", "Dimensions (cm): …". */
     data class Head(val cmPer: Float) : Token
+    /** A number a reference points away from ("60 см. фото"): no size, but still a number to the words beside it. */
+    data object Ref : Token
     data object Times : Token
     data object Other : Token
 }
@@ -272,7 +274,10 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
                 while (j < s.length && s[j].isLetter()) j++
                 val w = s.substring(i, j)
                 if (isReference(w, s, j)) {
-                    if (out.lastOrNull() is Token.Num) out[out.lastIndex] = Token.Other
+                    // The number right before it, with only spaces between: "60 см. фото", not "60. См. фото".
+                    var b = i - 1
+                    while (b >= 0 && s[b] == ' ') b--
+                    if (out.lastOrNull() is Token.Num && b >= 0 && s[b].isPlainDigit()) out[out.lastIndex] = Token.Ref
                     out += Token.Other
                 } else {
                     var k = j
@@ -297,10 +302,14 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
         visits.count++
         val mark = out[k] as? Token.Mark
         if (mark != null) {
-            // A side in a written order, joined by a sign to another side: "Ш х Г х В". Else a word.
+            // A side in a written order, joined by a sign to another side: "Ш х Г х В"; or on a
+            // number of a run: "Ш 60 х Г 40 х В 50 см". Else a word: "в 2 цветах", "д. 5".
             fun side(at: Int) = out.getOrNull(at).let { it is Token.Mark || it is Token.Label }
+            val unitAfter = if (out.getOrNull(k + 2) is Token.Per) 1 else 0
+            val onRun = out.getOrNull(k + 1) is Token.Num &&
+                (out.getOrNull(k - 1) == Token.Times || out.getOrNull(k + 2 + unitAfter) == Token.Times)
             val joined = (out.getOrNull(k - 1) == Token.Times && side(k - 2)) ||
-                (out.getOrNull(k + 1) == Token.Times && side(k + 2))
+                (out.getOrNull(k + 1) == Token.Times && side(k + 2)) || onRun
             folded += if (joined) Token.Label(mark.role, letter = true) else Token.Other
             k++
             continue
@@ -625,7 +634,7 @@ private fun named(tokens: List<Token>, visits: Visits): List<Pair<Role, Measure>
         j++
         val after = tokens.getOrNull(j) as? Token.Label ?: continue
         if (after.letter) continue
-        if (tokens.getOrNull(j + 1) is Token.Num) continue // "… cm hauteur 83": the next one's label
+        if (tokens.getOrNull(j + 1).let { it is Token.Num || it == Token.Ref }) continue // "… cm hauteur 83": the next one's label
         raw += after.role to Measure(num, unit)
     }
     val roles = resolve(raw.map { it.first }, repeatsDrop = true)

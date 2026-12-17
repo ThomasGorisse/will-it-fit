@@ -114,6 +114,22 @@ class CyrillicSizeTextTest {
     }
 
     @Test
+    fun `a side whose number is referenced away does not lend its name to the one before`() {
+        // Not 50 cm deep: "50 см Глубина" is not "50 cm of depth" when depth has a number of its own.
+        assertSides(60f, null, 50f, "Ширина 60 см. Высота 50 см. Глубина 40 см. Фото 2")
+        assertSides(60f, null, 50f, "Ширина 60 см. Висота 50 см. Глибина 40 див. фото")
+        assertSides(60f, null, 50f, "Ширина 60 см\nВысота 50 см\nГлубина 40 см. таблицу")
+    }
+
+    @Test
+    fun `a reference in a sentence of its own leaves the number before it`() {
+        val inches = LengthUnit.INCH
+        assertSides(60f * inch, 40f * inch, 50f * inch, "Размер 60 х 40 х 50. См. фото", inches)
+        assertSides(60f * inch, 40f * inch, 50f * inch, "Розмір 60 х 40 х 50. Див. фото", inches)
+        assertSides(60f, 40f, 50f, "Размер 60 х 40 х 50 см. См. фото")
+    }
+
+    @Test
     fun `centimetres before anything else that is not a reference stay centimetres`() {
         // A cm default would not tell: the text is read in inches unless it says cm.
         val inches = LengthUnit.INCH
@@ -180,6 +196,15 @@ class CyrillicSizeTextTest {
         assertSides(60f, 40f, 50f, "Ш×В×Г 600×500×400 мм")
         assertSides(200f, 90f, 80f, "Размеры (ДхШхВ): 200х90х80 см")
         assertSides(200f, 90f, 80f, "Розміри (ДхШхВ): 200х90х80 см")
+    }
+
+    @Test
+    fun `a Cyrillic letter on a number of a run names its side`() {
+        assertSides(60f, 40f, 50f, "Ш 60 х Г 40 х В 50 см")
+        assertSides(60f, 40f, 50f, "В 50 х Ш 60 х Г 40 см")
+        assertSides(60f, 40f, 50f, "Ш 60 см х Г 40 см х В 50 см")
+        assertSides(60f, 40f, 50f, "Размеры, см: Ш 60 х Г 40 х В 50")
+        assertSides(200f, 90f, 80f, "Д 200 х Ш 90 х В 80 см")
     }
 
     @Test
