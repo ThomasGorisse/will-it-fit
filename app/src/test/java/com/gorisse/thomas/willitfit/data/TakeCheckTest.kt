@@ -95,6 +95,33 @@ class TakeCheckTest {
         }
     }
 
+    @Test fun doorLinksCopyTheSavedBootAndCustomBootLinksReplaceItsProvenance() {
+        val file = MemoryPreferences()
+        val home = Prefs(file, MemoryPreferences())
+        home.chooseCar(CarCatalogue.byId("audi-a4-sedan-2009")!!)
+        home.setBootField(TapeTarget.BOOT_WIDTH, 97.2f, measuredByAr = true)
+        val saved = file.all
+        val origins = home.bootProvenance
+        assertEquals(BootOrigin.MEASURED_AR, origins.getValue(BootMeasure.WIDTH).origin)
+        val scratch = MemoryPreferences()
+        val door = home.openWorkingCopy(scratch, SharedCheck(fridge, Space.DOOR, door = Door(90f, 210f)))
+        assertEquals(origins, door.bootProvenance)
+        assertEquals(saved.filterKeys { it.startsWith("boot_origin_") },
+            scratch.all.filterKeys { it.startsWith("boot_origin_") })
+        door.setBootField(TapeTarget.BOOT_WIDTH, 99f)
+        assertEquals(BootOrigin.TYPED, door.bootProvenance.getValue(BootMeasure.WIDTH).origin)
+        assertEquals(saved, file.all)
+
+        val custom = Boot.ESTATE.copy(lengthCm = 99f)
+        val boot = home.openWorkingCopy(scratch, SharedCheck(fridge, Space.BOOT, boot = custom, bootPresetId = null))
+        assertEquals(custom, boot.boot)
+        assertEquals(null, boot.bootCarId)
+        assertEquals(BootMeasure.entries.associateWith { BootProvenance(BootOrigin.UNKNOWN) }, boot.bootProvenance)
+        assertEquals(BootMeasure.entries.associate { "boot_origin_${it.target.name}" to BootOrigin.UNKNOWN.name },
+            scratch.all.filterKeys { it.startsWith("boot_origin_") })
+        assertEquals(saved, file.all)
+    }
+
     @Test fun tapingOneFigureKeepsTheLinkedCarAndItsOtherSourcesAcrossRecreation() {
         val home = Prefs(MemoryPreferences(), MemoryPreferences())
         val scratch = MemoryPreferences()

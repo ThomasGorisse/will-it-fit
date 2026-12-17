@@ -52,12 +52,27 @@ class BootProvenanceTest {
         assertEquals(before, file.all)
 
         open().setBootField(TapeTarget.BOOT_HEIGHT, 64.5f)
+        val expected = car.provenance + (BootMeasure.HEIGHT to typed)
+        val snapshot = file.all
+        for (field in BootMeasure.entries) {
+            val key = "boot_origin_${field.target.name}"
+            assertEquals(key, expected.getValue(field).origin.name, snapshot[key])
+        }
+        for (field in listOf(BootMeasure.OPENING_WIDTH, BootMeasure.OPENING_HEIGHT, BootMeasure.LENGTH)) {
+            val key = "boot_origin_${field.target.name}"
+            val source = original.sourceByMeasure.getValue(field)
+            assertEquals(source.name, snapshot["${key}_name"])
+            assertEquals(source.url, snapshot["${key}_url"])
+        }
         val reopened = open().selectedCar!!
-        assertEquals(car.provenance + (BootMeasure.HEIGHT to typed), reopened.provenance)
+        assertEquals(expected, reopened.provenance)
         assertEquals(car.yours + BootMeasure.HEIGHT, reopened.yours)
         assertEquals(car.estimated - BootMeasure.HEIGHT, reopened.estimated)
         assertEquals(car.sourceByMeasure, reopened.sourceByMeasure)
         assertEquals(car.id, reopened.id)
+
+        file.edit().remove("boot_car_id").apply()
+        assertEquals(expected, open().bootProvenance)
     }
 
     @Test fun migrate376PartialBootWithoutCarOrFoldedLength() {
