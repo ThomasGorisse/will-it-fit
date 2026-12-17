@@ -185,13 +185,18 @@ private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 // number (any space, non-breaking included) and where the word ends, or where a compact chain goes
 // on ("600ммx400мм"). "см." followed by a lowercase word abbreviates "see" ("см. фото",
 // "см. таблицу"), so it keeps the configured unit; a new sentence ("см. Цвет") does not.
-private const val CYRILLIC_AFTER_NUMBER = "(?<=\\d[\\s\\u00A0\\u202F]{0,2})"
+private const val CYRILLIC_SPACE = "[\\s\\u00A0\\u202F]"
+private const val CYRILLIC_AFTER_NUMBER = "(?<=\\d$CYRILLIC_SPACE{0,16})"
 private const val CYRILLIC_END = "(?=[xXхХ×*]\\d|[^\\p{L}]|$)"
+private const val CYRILLIC_SEE =
+    "(?!\\.$CYRILLIC_SPACE*(\\p{Ll}|(?iu:фото|рис|табл|описани|ниже|выше|приложен|схем)))"
 private val CYRILLIC_MM = Regex("$CYRILLIC_AFTER_NUMBER[мМ][мМ]$CYRILLIC_END")
-private val CYRILLIC_CM = Regex("$CYRILLIC_AFTER_NUMBER[сС][мМ](?!\\.[\\s\\u00A0\\u202F]*\\p{Ll})$CYRILLIC_END")
+private val CYRILLIC_CM = Regex("$CYRILLIC_AFTER_NUMBER[сС][мМ]$CYRILLIC_SEE$CYRILLIC_END")
+// The Cyrillic letter х is the usual times sign in Russian listings, only between sizes.
+private val CYRILLIC_TIMES = Regex("(?<=(\\d|mm|cm)$CYRILLIC_SPACE{0,16})[хХ](?=$CYRILLIC_SPACE*\\d)")
 
 private fun cyrillicUnits(text: String): String =
-    text.replace(CYRILLIC_MM, "mm").replace(CYRILLIC_CM, "cm")
+    text.replace(CYRILLIC_MM, "mm").replace(CYRILLIC_CM, "cm").replace(CYRILLIC_TIMES, "x")
 
 private fun tokenize(text: String, visits: Visits): List<Token>? {
     val s = Normalizer.normalize(cyrillicUnits(plainForms(text)), Normalizer.Form.NFD)
