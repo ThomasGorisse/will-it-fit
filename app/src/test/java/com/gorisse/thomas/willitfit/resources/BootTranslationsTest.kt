@@ -74,8 +74,18 @@ class BootTranslationsTest {
         }
     }
 
-    private fun arguments(text: String) = Regex("""%(?:[0-9]+[$])?[a-zA-Z]""")
-        .findAll(text).map { it.value }.sorted().toList()
+    // Every format specifier with its argument index: unnumbered ones take their position,
+    // so a translation cannot swap them; "%%" is a literal percent, not an argument.
+    private fun arguments(text: String): List<String> {
+        var position = 0
+        return Regex("""%(\d+[$])?([-#+ 0,(<]*\d*(?:\.\d+)?[tT]?[a-zA-Z%])""").findAll(text)
+            .filter { it.groupValues[2] != "%" }
+            .map { match ->
+                val index = match.groupValues[1].removeSuffix("$").ifEmpty { (++position).toString() }
+                "$index:${match.groupValues[2]}"
+            }
+            .sorted().toList()
+    }
 }
 
 internal fun resourceRoot(): File = listOf(File("src/main/res"), File("app/src/main/res"))

@@ -173,6 +173,8 @@ import com.gorisse.thomas.willitfit.fit.shape
 import com.gorisse.thomas.willitfit.scene.DoorModel
 import com.gorisse.thomas.willitfit.scene.DoorScene
 import com.gorisse.thomas.willitfit.scene.RoomPalette
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -618,11 +620,15 @@ internal fun DoorScreen(
                 if (pickedName == null || !windowFocused) return@LaunchedEffect
                 // Let the new answer reach layout. The scrollable animates only the
                 // distance needed to reveal it, leaving a visible verdict in place.
-                withFrameNanos { }
-                // A user drag can cancel relocation. Still let the pick reach the announcer.
-                launch { verdictTarget.bringIntoView() }.join()
-                pendingCarName = pickedName
-                pickedCar = null
+                // Once started, a pick is consumed even if the window loses focus mid-scroll:
+                // otherwise regaining focus would scroll again and announce a stale car.
+                withContext(NonCancellable) {
+                    withFrameNanos { }
+                    // A user drag can cancel relocation. Still let the pick reach the announcer.
+                    launch { verdictTarget.bringIntoView() }.join()
+                    pendingCarName = pickedName
+                    pickedCar = null
+                }
             }
             val verdictMargin = if (missingField == null) margin + liftMargin else null
             val verdictHint = if (exampleTitle == null && space == 0 && !verdict.fits && dims.shape == Shape.SOFA) {
