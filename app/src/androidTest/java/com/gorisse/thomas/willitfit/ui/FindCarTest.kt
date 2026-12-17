@@ -797,17 +797,17 @@ class FindCarTest {
         val editedCar = prefs.selectedCar!!
         val editedProvenance = prefs.bootProvenance
         val item = Dimensions(40f, 40f, 40f)
-        val yes = context.getString(R.string.boot_yes)
-        val margin = formatMargin(checkCarBoot(item, golf.boot).marginCm, prefs.unit)
+        val missing = checkCarBoot(item, golf.boot).missing!!
+        val headline = context.getString(R.string.boot_to_check, context.getString(missing.label()))
 
-        compose.assertVerdictAnnouncement(yes, margin) {
+        compose.assertVerdictAnnouncement(headline) {
             compose.setContent { Box(Modifier.height(390.dp)) { Editor(prefs, item) } }
         }
         // Scroll below the verdict to also verify return-to-verdict (#230) on factory pick.
         compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo()
         val entry = compose.onNodeWithTag("find_car_entry")
         entry.performScrollTo()
-        compose.onNodeWithText(yes).assertIsNotDisplayed()
+        compose.onNodeWithText(headline).assertIsNotDisplayed()
         entry.performClick()
 
         val savedRow = compose.onNodeWithTag("find_car_row_saved")
@@ -817,10 +817,10 @@ class FindCarTest {
         factoryRow.assertIsDisplayed().assertIsNotSelected()
 
         // Picking the factory row still returns to the verdict (#230) and speaks once (#229).
-        compose.assertVerdictAnnouncement(yes, golf.title, margin) {
+        compose.assertVerdictAnnouncement(headline, golf.title) {
             factoryRow.performClick()
         }
-        compose.onNodeWithText(yes, useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(headline, useUnmergedTree = true).assertIsDisplayed()
         compose.runOnIdle {
             assertEquals(103.5f, prefs.boot.openingWidthCm, 0f)
             assertTrue(prefs.selectedCar!!.yours.isEmpty())
