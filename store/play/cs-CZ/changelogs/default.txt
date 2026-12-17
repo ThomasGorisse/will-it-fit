@@ -1,1 +1,4 @@
-Auto najdete rychleji i s překlepem nebo jen částí roku výroby. Hledat můžete i podle čísel modelů jako 2008, 3008 nebo 5008. Když nic nenajdete, poradíme, co zkusit dál. Pokud chybí rozměr kufru, řekneme vám, který máte ověřit. Když upravíte jeden rozměr, vybrané auto i zdroje ostatních údajů zůstanou stejné. Když se věc vejde jen tak tak, poznáte to z nadpisu. Desetinná čísla uvidíte tak, jak byla zveřejněna. Při otevření klávesnice obrazovka neposkočí.
+AR: kamera se vrátí po otočení telefonu nebo po chybě kamery.
+3D: výřez se při otočení nezmění, nábytek zůstane na obrazovce, dokud není připraven další model, a přechody jsou plynulejší.
+Když je rozměr kufru jen odhad, výsledek vám řekne, který ověřit, a TalkBack ho přečte srozumitelněji.
+Aplikace je teď celá v češtině (a v dalších 13 nových jazycích) a po výběru auta se výsledek znovu zobrazí.

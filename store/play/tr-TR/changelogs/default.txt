@@ -1,1 +1,4 @@
-Aracınızı daha hızlı bulun. 2008, 3008 ve 5008 gibi model numaralarıyla arayabilir, yılın bir kısmını yazabilir veya küçük bir yazım hatası yapsanız da sonuç alabilirsiniz. Sonuç yoksa ne deneyebileceğinizi gösteriyoruz. Bir bagaj ölçüsü eksikse hangisini kontrol edeceğinizi söylüyoruz. Bir ölçüyü değiştirince aracınız ve diğer ölçülerin kaynakları korunur. Eşya ucu ucuna sığıyorsa bunu başlıkta görürsünüz. Ondalıklar yayımlandığı gibi görünür, klavye açılınca ekran sıçramaz.
+AR: Telefonu döndürdükten veya bir kamera hatasından sonra kamera geri gelir.
+3D: Döndürünce kadraj korunur, mobilyalar sonraki model hazır olana kadar ekranda kalır ve geçişler daha akıcıdır.
+Bir bagaj ölçüsü tahminiyse sonuç hangisini kontrol etmeniz gerektiğini söyler, TalkBack da bunu daha net okur.
+Uygulama artık tamamen Türkçe (13 yeni dil daha eklendi) ve araç seçtikten sonra sonuç yeniden görünür.

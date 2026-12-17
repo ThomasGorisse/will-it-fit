@@ -1,1 +1,4 @@
-Encuentra tu coche más rápido, aunque escribas solo parte del año o cometas una pequeña errata. También puedes buscar números de modelo como 2008, 3008 y 5008. Si no hay resultados, te sugerimos qué probar. Si falta una medida del maletero, te indicamos cuál comprobar. Al cambiar una medida, se conservan el coche y las fuentes de las demás. Si va muy justo, el título dice «Cabe justo». Los decimales se muestran tal como se publicaron y la pantalla no salta al abrir el teclado.
+RA: la cámara vuelve tras girar el móvil o tras un error de cámara.
+3D: el encuadre se mantiene al girar, los muebles siguen en pantalla hasta que el siguiente modelo está listo y las transiciones son más fluidas.
+Si una medida del maletero es estimada, el resultado te indica cuál comprobar, y TalkBack la lee con más claridad.
+La app ya está completa en 14 idiomas más y el resultado vuelve a aparecer al elegir un coche.

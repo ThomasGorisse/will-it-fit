@@ -1,1 +1,4 @@
-Vind je auto sneller, ook met een kleine typefout of een deel van het bouwjaar. Zoeken op modelnummers als 2008, 3008 en 5008 kan ook. Geen resultaat? Je krijgt tips om verder te gaan. Ontbreekt een maat van de kofferbak, dan zie je welke je moet controleren. Pas je één maat aan, dan blijven je auto en de bronnen van de andere maten bewaard. In de titel zie je wanneer iets maar net past. Decimalen staan er zoals in de bron en het scherm verspringt niet als het toetsenbord opent.
+AR: de camera komt terug na het draaien van je telefoon of na een camerafout.
+3D: de uitsnede blijft staan als je draait, meubels blijven in beeld tot het volgende model klaar is en overgangen verlopen soepeler.
+Is een maat van de kofferbak geschat, dan zie je welke je moet controleren, en TalkBack leest dat duidelijker voor.
+De app is nu helemaal in het Nederlands (en in 13 andere nieuwe talen), en het resultaat verschijnt weer nadat je een auto hebt gekozen.

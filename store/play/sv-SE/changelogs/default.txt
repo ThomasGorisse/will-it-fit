@@ -1,1 +1,4 @@
-Hitta din bil snabbare, även om du gör ett litet skrivfel eller bara anger en del av årtalet. Du kan också söka på modellnummer som 2008, 3008 och 5008. Ingen träff? Få tips på vad du kan prova. Saknas ett mått för bagageutrymmet får du veta vilket du ska kolla. Ändrar du ett mått finns bilen och källorna till de andra måtten kvar. Rubriken visar när något precis får plats. Decimaler visas som i källan och skärmen hoppar inte när tangentbordet öppnas.
+AR: kameran kommer tillbaka när du vrider telefonen eller efter ett kamerafel.
+3D: bildutsnittet behålls när du vrider, möblerna syns tills nästa modell är klar och övergångarna är mjukare.
+Är ett mått för bagageutrymmet uppskattat får du veta vilket du ska kolla, och TalkBack läser upp det tydligare.
+Appen finns nu helt på svenska (och på 13 andra nya språk), och resultatet visas igen när du har valt en bil.

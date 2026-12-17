@@ -1,1 +1,4 @@
-Finde dein Auto schneller, auch mit kleinen Tippfehlern oder einem Teil der Jahreszahl. Modellnummern wie 2008, 3008 und 5008 funktionieren auch. Gibt es keinen Treffer, bekommst du Tipps. Fehlt ein Kofferraummaß, erfährst du, welches du prüfen solltest. Änderst du ein Maß, bleiben dein Auto und die Quellen der übrigen Maße erhalten. Wenn es knapp wird, steht „Passt gerade so“ im Titel. Dezimalzahlen erscheinen wie in der Quelle, und beim Öffnen der Tastatur springt die Ansicht nicht.
+AR: Die Kamera ist nach dem Drehen des Handys oder einem Kamerafehler wieder da.
+3D: Der Bildausschnitt bleibt beim Drehen erhalten, Möbel bleiben sichtbar, bis das nächste Modell bereit ist, und Übergänge laufen flüssiger.
+Ist ein Kofferraummaß geschätzt, sagt dir das Ergebnis, welches du prüfen solltest, und TalkBack liest es klarer vor.
+Die App ist jetzt in 14 weiteren Sprachen komplett übersetzt, und das Ergebnis erscheint wieder, sobald du ein Auto gewählt hast.

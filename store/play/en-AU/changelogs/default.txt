@@ -1,1 +1,4 @@
-Find your car faster, even with a small typo or only part of the year. Model numbers like 2008, 3008 and 5008 work too. No match? Get tips on what to try next. If a boot measurement is missing, we tell you which one to check. Edit one measurement and keep your car and the sources for the others. Tight fits say “Fits, just” in the title. Decimals appear as published, and the screen stays steady when the keyboard opens.
+AR: the camera comes back after a rotation or a camera error.
+3D: the framing holds when you rotate, the furniture stays on screen until the next model is ready, and transitions are smoother.
+If a boot size is estimated, the result says which one to check, and TalkBack reads it more clearly.
+The app is now fully translated into 14 more languages, and the result shows again after you pick a car.
