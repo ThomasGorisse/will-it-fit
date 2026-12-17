@@ -69,10 +69,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import com.gorisse.thomas.willitfit.fit.BootShareLabels
+import com.gorisse.thomas.willitfit.fit.bootDetail
 import com.gorisse.thomas.willitfit.fit.bootPhotoDimensions
 import com.gorisse.thomas.willitfit.fit.bootShareText
 import com.gorisse.thomas.willitfit.fit.estimatesToCheck
-import com.gorisse.thomas.willitfit.fit.limitMeasure
 import com.gorisse.thomas.willitfit.fit.shareProvenance
 import com.gorisse.thomas.willitfit.capture.saveBootShareCard
 import androidx.compose.runtime.key
@@ -97,6 +97,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -112,6 +113,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -354,16 +356,12 @@ internal fun DoorScreen(
         else -> stringResource(answerId)
     }
     val estimates = if (carBoot) selectedCar?.estimatesToCheck(bootVerdict).orEmpty() else emptyList()
-    val reserve = if (estimates.isEmpty()) null else {
-        val names = estimates.map { stringResource(it.target.label()) }
-        stringResource(R.string.boot_verify_estimate, ListFormatter.getInstance(locale).format(names))
-    }
-    val bootLimit = stringResource(bootVerdict.limit.label())
-    // The warning already names the limiting dimension when it is itself estimated.
-    val bootDetail = when {
-        reserve == null -> bootLimit
-        bootVerdict.limitMeasure in estimates -> reserve
-        else -> "$bootLimit · $reserve"
+    val bootDetail = bootVerdict.bootDetail(
+        limitLabel = stringResource(bootVerdict.limit.label()),
+        estimates = estimates.associateWith { stringResource(it.target.label()) },
+        estimatedLabel = stringResource(R.string.boot_estimated),
+    ) { names ->
+        context.getString(R.string.boot_verify_estimate, ListFormatter.getInstance(locale).format(names))
     }
     val marginCore = if (staircase) {
         if (verdict.fits) stringResource(R.string.stairs_margin_spare, formatMargin(verdict.marginCm, unit))
@@ -381,7 +379,8 @@ internal fun DoorScreen(
             bootVerdict.isTight -> bootDetail // The headline already gives the clearance.
             verdict.fits -> stringResource(R.string.boot_margin_spare, formatMargin(verdict.marginCm, unit), bootDetail)
             else -> listOfNotNull(
-                stringResource(bootVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit)), reserve,
+                stringResource(bootVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit)),
+                bootDetail.takeIf { estimates.isNotEmpty() },
             ).joinToString(" · ")
         }
     } else stringResource(
@@ -635,19 +634,7 @@ internal fun DoorScreen(
             val announcement = if (fieldsValid && pickedName == null) {
                 listOfNotNull(announcedCar, exampleTitle, answer, verdictMargin, verdictHint).joinToString(". ")
             } else null
-            var settled by remember(space, announcement) { mutableStateOf(false) }
-            LaunchedEffect(space, announcement) {
-                if (announcement != null) {
-                    delay(450)
-                    settled = true
-                }
-            }
-            val verdictModifier = Modifier.bringIntoViewRequester(verdictTarget).semantics(mergeDescendants = true) {
-                if (settled && announcement != null) {
-                    liveRegion = LiveRegionMode.Polite
-                    contentDescription = announcement
-                }
-            }
+            val verdictModifier = Modifier.bringIntoViewRequester(verdictTarget).semantics(mergeDescendants = true) {}
             Column(form.padding(bottom = 16.dp)) {
                 SheetHandle()
                 Spacer(Modifier.height(10.dp))
@@ -925,8 +912,32 @@ internal fun DoorScreen(
                     icon = Icons.Outlined.Straighten,
                 )
             }
+            VerdictAnnouncement(space, announcement)
         }
     }
+}
+
+@Composable
+private fun VerdictAnnouncement(space: Int, announcement: String?) {
+    var settled by remember(space, announcement) { mutableStateOf(false) }
+    LaunchedEffect(space, announcement) {
+        if (announcement != null) {
+            delay(450)
+            settled = true
+        }
+    }
+    // A sibling of the scroll viewport stays put even when the IME clips the verdict.
+    // Compose drops empty accessibility bounds. Place one unpainted pixel inside the
+    // sheet's rounded edge while reporting zero size to the sheet.
+    Spacer(Modifier.layout { measurable, _ ->
+        val pixel = measurable.measure(Constraints.fixed(1, 1))
+        layout(0, 0) { pixel.place(StudioTokens.Component.SheetRadius.roundToPx(), 1) }
+    }.semantics {
+        if (settled && announcement != null) {
+            liveRegion = LiveRegionMode.Polite
+            contentDescription = announcement
+        }
+    })
 }
 
 @Composable

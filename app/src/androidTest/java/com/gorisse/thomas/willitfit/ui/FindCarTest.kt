@@ -159,6 +159,35 @@ class FindCarTest {
             .assert(hasContentDescription(heightWarning(), substring = true))
     }
 
+    @Test fun editingBootHeightAnnouncesOnceWhileTheVerdictIsScrolledOut() {
+        val prefs = bootEditorPrefs()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                Box(Modifier.height(560.dp)) { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+            }
+        }
+        val yes = context.getString(R.string.boot_yes)
+        val verdict = compose.onNodeWithText(yes, useUnmergedTree = true)
+        val live = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        val announcement = compose.onNode(live, useUnmergedTree = true)
+        compose.mainClock.advanceTimeBy(600)
+        val originalId = announcement.fetchSemanticsNode().id
+
+        val height = bootField(TapeTarget.BOOT_HEIGHT)
+        height.performScrollTo().assertIsDisplayed()
+        assertTrue("Verdict still in view before editing", verdict.fetchSemanticsNode().boundsInRoot.isEmpty)
+        height.performClick().performTextReplacement("45")
+        compose.mainClock.advanceTimeBy(600)
+
+        assertTrue("Editing scrolled back to the verdict", verdict.fetchSemanticsNode().boundsInRoot.isEmpty)
+        compose.onAllNodes(live, useUnmergedTree = true).assertCountEquals(1)
+        announcement.assertIsDisplayed()
+            .assert(!hasAnyAncestor(hasScrollAction()))
+            .assert(hasContentDescription(yes, substring = true))
+            .assert(hasContentDescription("5 cm", substring = true))
+        assertEquals(originalId, announcement.fetchSemanticsNode().id)
+    }
+
     @Test fun firstLiftFrameHasAlreadyDroppedTheBootVerdict() {
         val prefs = bootEditorPrefs()
         compose.setContent { Editor(prefs, Dimensions(70f, 70f, 70f)) }

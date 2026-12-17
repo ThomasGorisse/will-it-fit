@@ -47,6 +47,23 @@ class BootShareTextTest {
         assertTrue(confirmed.estimatesToCheck(folded).isEmpty())
     }
 
+    @Test fun c8ClearanceNamesOpeningWidthSeparatelyFromTheHeightEstimate() {
+        val c8 = CarCatalogue.byId("citroen-c8-2002")!!
+        val verdict = checkCarBoot(Dimensions(114f, 20f, 20f), c8.boot)
+        assertEquals(BootLimit.OPENING_WIDTH, verdict.limit)
+        val strings = readStrings(File(resourceRoot(), "values"))
+        val detail = verdict.bootDetail(
+            limitLabel = strings.getValue("boot_limit_opening_width"),
+            estimates = c8.estimatesToCheck(verdict).associateWith {
+                strings.getValue("tape_side_boot_${it.name.lowercase()}")
+            },
+            estimatedLabel = strings.getValue("boot_estimated"),
+        ) { names -> strings.getValue("boot_verify_estimate").format(names.joinToString(" and ")) }
+        val result = bootShareText(c8.name, verdict, LengthUnit.CM, labels(), Locale.ENGLISH)
+        assertEquals("Fits, just · 1.3 cm · Citroën C8 · opening width (estimated) · " +
+            "Check the estimate · opening height · Checked with Will It Fit", result.caption(detail))
+    }
+
     @Test fun qualifyOnlyAnEstimatedObstructionAndNeverRepeatAMissingField() {
         val estate = CarCatalogue.byId("estate")!!
         val miss = straight.copy(fits = false, marginCm = -4f)

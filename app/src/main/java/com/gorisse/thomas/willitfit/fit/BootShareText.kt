@@ -55,6 +55,22 @@ internal fun BootCar.estimatesToCheck(verdict: BootVerdict): List<BootMeasure> {
     }.sortedByDescending { it == limit }
 }
 
+/** The margin belongs to one dimension. Keep any other estimates in a separate warning. */
+internal fun BootVerdict.bootDetail(
+    limitLabel: String,
+    estimates: Map<BootMeasure, String>,
+    estimatedLabel: String,
+    verify: (Collection<String>) -> String,
+): String {
+    val estimatedLimit = estimates[limitMeasure]
+    return when {
+        estimates.isEmpty() -> limitLabel
+        estimatedLimit == null -> "$limitLabel · ${verify(estimates.values)}"
+        estimates.size == 1 -> verify(estimates.values)
+        else -> "$estimatedLimit ($estimatedLabel) · ${verify((estimates - limitMeasure).values)}"
+    }
+}
+
 fun bootShareText(
     car: String, verdict: BootVerdict, unit: LengthUnit, labels: BootShareLabels, locale: Locale,
 ): BootShareText {
