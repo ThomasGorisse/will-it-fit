@@ -676,7 +676,8 @@ internal fun DoorScreen(
                         Spacer(Modifier.height(4.dp))
                         verdictMargin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                         Text(stringResource(R.string.result_enter_yours), style = MaterialTheme.typography.bodyMedium)
-                    } else {
+                    } else key(space) {
+                        // Only animate edits within a passage. The previous answer must leave with its tab.
                         val needsCheck = checkEntry || missingField != null
                         AnimatedVerdict(
                             VerdictContent(
