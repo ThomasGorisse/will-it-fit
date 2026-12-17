@@ -52,13 +52,13 @@ class TextActionGuardTest {
 
     @Test fun dialogExceptionCannotHideAChangedNavigationCallback() {
         val source = """
-            fun BootPresetPicker() {
-                TextButton(onClick = { expanded = false }) { Text(stringResource(R.string.boot_catalogue_close)) }
+            fun EditThingDialog() {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.home_my_cancel)) }
             }
         """.trimIndent()
-        assertTrue(TextActionGuard.violations(ui + "DoorScreen.kt", source).isEmpty())
-        val navigation = source.replace("expanded = false", "openWebsite()")
-        assertTrue(TextActionGuard.violations(ui + "DoorScreen.kt", navigation).isNotEmpty())
+        assertTrue(TextActionGuard.violations(ui + "MyHomeScreen.kt", source).isEmpty())
+        val navigation = source.replace("onDismiss", "openWebsite()")
+        assertTrue(TextActionGuard.violations(ui + "MyHomeScreen.kt", navigation).isNotEmpty())
     }
 
     @Test fun destinationsKeepTheirGlyphAndSharedInk() {
@@ -93,9 +93,6 @@ private object TextActionGuard {
     // Explicit dialog actions: preserve Material styling, no destination glyph.
     // Card prompts and in-place resets are listed separately below; none is a navigation exception.
     val exceptions = listOf(
-        TextActionException("DoorScreen.kt", "BootPresetPicker", "Dialog close", """
-            TextButton(onClick = { expanded = false }) { Text(stringResource(R.string.boot_catalogue_close)) }
-        """),
         TextActionException("MyHomeScreen.kt", "EditThingDialog", "Dialog rename", """
             TextButton(onClick = { onRename(cleaned) }, enabled = valid) { Text(stringResource(R.string.home_my_rename)) }
         """),
@@ -120,9 +117,6 @@ private object TextActionGuard {
         TextActionException("MeasureScreen.kt", "TapeOverlay", "Reset the current measurement in place", """
             TextButton(onClick = { clear() }, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) { Text(stringResource(R.string.tape_again)) }
         """),
-        // A whole start-aligned row (title + provenance), not a TextButton: the button centred and clipped it (#118).
-        TextActionException("DoorScreen.kt", "BootPresetPicker", "Select a catalogue value, not navigation",
-            ".clickable(role = Role.Button) { expanded = false; onPick(entry) }"),
         // These are whole controls/cards, never bare clickable labels. Do not blanket-exempt their files.
         TextActionException("MyHomeScreen.kt", "SpaceItem", "Existing whole space row with secondary capsule", ".clickable(onClick = onClick)"),
         TextActionException("MyHomeScreen.kt", "ThingCard", "Existing whole saved-object card with long press", """

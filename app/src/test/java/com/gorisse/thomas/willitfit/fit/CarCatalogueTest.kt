@@ -258,4 +258,17 @@ class CarCatalogueTest {
         assertTrue(CarCatalogue.isLoaded)
         assertTrue(CarCatalogue.cars.size >= 400)
     }
+
+    @Test fun openingPreviewFormatsInUserUnitAndMarksMissingSides() {
+        val golf7 = CarCatalogue.byId("volkswagen-golf-2012")!!
+        assertEquals("101.9 × 54.4 cm", golf7.openingPreviewDimensions(LengthUnit.CM, java.util.Locale.UK))
+        assertEquals("101,9 × 54,4 cm", golf7.openingPreviewDimensions(LengthUnit.CM, java.util.Locale.FRANCE))
+        assertEquals("40.1 × 21.4 in", golf7.openingPreviewDimensions(LengthUnit.INCH, java.util.Locale.US))
+
+        val compact = CarCatalogue.byId(BootPreset.COMPACT.id)!!
+        assertEquals("100 × 75 cm", compact.openingPreviewDimensions(LengthUnit.CM, java.util.Locale.UK))
+
+        val missingHeight = CarCatalogue.byId("alfa-romeo-159-sportwagon-2006")!!
+        assertEquals("93.3 × — cm", missingHeight.openingPreviewDimensions(LengthUnit.CM, java.util.Locale.UK))
+    }
 }

@@ -442,27 +442,30 @@ class FindCarTest {
         compose.onNodeWithText(context.getString(BootPreset.CLIO.label())).performClick()
         compose.onNode(hasSetTextAction()).performTextInput("golf 2015")
         val car = CarCatalogue.byId("volkswagen-golf-2012")!!
-        compose.onNodeWithText(car.title).assertIsDisplayed()
-        // Several generations can match (Golf, Golf Estate): check the mark on the Golf's own row.
-        compose.onNode(hasTestTag("find_car_row_${car.id}") and
-            hasText(context.getString(R.string.boot_estimated))).assertExists()
-        compose.onNodeWithText(CarCatalogue.byId("volkswagen-golf-2019")!!.title).assertDoesNotExist()
+        val locale = context.resources.configuration.locales[0]
+        val expectedOpening = context.getString(
+            R.string.home_my_boot_sizes,
+            car.openingPreviewDimensions(LengthUnit.CM, locale)!!,
+        )
+        val expectedBadge = "~ " + context.getString(
+            R.string.boot_coverage_estimated,
+            car.coverage.published,
+            car.coverage.total,
+            car.coverage.nonPublished,
+        )
+        compose.onNodeWithText(car.name).assertIsDisplayed()
+        val rowTag = "find_car_row_${car.id}"
+        compose.onNodeWithTag(rowTag)
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(64.dp)
+            .assertTextContains(car.years, substring = true)
+            .assertTextContains(expectedOpening, substring = true)
+            .assertTextContains(expectedBadge, substring = true)
+        compose.onNodeWithTag("find_car_row_volkswagen-golf-2019").assertDoesNotExist()
+        // No external links inside the search results: the whole row picks the car.
         val source = car.sources.first()
         val sourceTag = "car_source:${car.id}:${source.url}"
         compose.onNodeWithTag(sourceTag).assertDoesNotExist()
-        compose.onNodeWithContentDescription(context.getString(R.string.boot_catalogue_show_sources, car.title))
-            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performTouchInput { click() }
-        compose.onNodeWithTag(sourceTag).assertTextContains(source.name)
-        compose.onNodeWithTag(sourceTag).assertHasClickAction().performScrollTo().performClick()
-        compose.runOnIdle {
-            assertEquals(listOf(source.url), opened)
-            assertNull(picked)
-            assertEquals(BootPreset.CLIO.boot, prefs.boot)
-        }
-        // Opening a source must leave the search available without choosing the result.
-        compose.onNode(hasSetTextAction()).assertIsDisplayed()
-        val rowTag = "find_car_row_${car.id}"
-        // A real centre touch must still pick the car with the references expanded.
         compose.onNodeWithTag(rowTag).assertHasClickAction().assertIsEnabled()
             .performScrollTo().performTouchInput { click(center) }
         compose.onNode(hasSetTextAction()).assertDoesNotExist()
@@ -472,7 +475,7 @@ class FindCarTest {
             .assertIsDisplayed().assertHasClickAction()
             .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         compose.runOnIdle {
-            assertEquals(listOf(source.url), opened)
+            assertEquals(emptyList<String>(), opened)
             assertEquals(car, picked)
             assertEquals(car.boot, prefs.boot)
             assertEquals(car.id, prefs.bootCarId)
@@ -484,19 +487,23 @@ class FindCarTest {
             assertEquals(car.boot.openingWidthCm, store.getFloat("boot_ow", 0f))
             assertEquals(car.boot.heightCm, store.getFloat("boot_h", 0f))
         }
-        // The same source action also works after the car has been selected.
+        // Sources stay reachable in the boot sheet after selection.
         compose.onNodeWithTag(sourceTag).assertHasClickAction().performClick()
-        compose.runOnIdle { assertEquals(listOf(source.url, source.url), opened) }
+        compose.runOnIdle { assertEquals(listOf(source.url), opened) }
 
-        // The short reference on the 3008 is part of the selection target too.
+        // Tapping the opening preview or reliability badge on a row selects the car (never opens a URL).
         compose.onNodeWithText(car.title).performClick()
         compose.onNode(hasSetTextAction()).assertTextContains("golf 2015").performTextReplacement("Peugeot 3008 2025")
         val peugeot = CarCatalogue.byId("peugeot-3008-2024")!!
-        compose.onNode(hasText("RiDC") and hasAnyAncestor(hasTestTag("find_car_row_${peugeot.id}")),
+        val peugeotOpening = context.getString(
+            R.string.home_my_boot_sizes,
+            peugeot.openingPreviewDimensions(LengthUnit.CM, locale)!!,
+        )
+        compose.onNode(hasText(peugeotOpening) and hasAnyAncestor(hasTestTag("find_car_row_${peugeot.id}")),
             useUnmergedTree = true).performTouchInput { click() }
         compose.runOnIdle {
             assertEquals(peugeot, picked)
-            assertEquals(listOf(source.url, source.url), opened)
+            assertEquals(listOf(source.url), opened)
         }
     }
 
@@ -514,7 +521,10 @@ class FindCarTest {
         picker.performClick()
         search.performTextReplacement("Golf 1901")
         compose.onNodeWithText(context.getString(R.string.boot_catalogue_empty)).assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.boot_catalogue_close)).performClick()
+        // Back closes the full-screen search without picking anything and preserves the query.
+        compose.onNodeWithContentDescription(context.getString(R.string.action_back))
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performClick()
+        search.assertDoesNotExist()
         picker.performClick()
         search.assertTextContains("Golf 1901")
         retry.performScrollTo().performClick()
@@ -567,5 +577,66 @@ class FindCarTest {
             .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
             .performClick()
         compose.onNode(hasSetTextAction()).assertIsDisplayed()
+    }
+
+    @Test fun groupedResultsShowBodyStylesUnitsPublishedBadgeAndGenericSectionAtBottom() {
+        val locale = context.resources.configuration.locales[0]
+        compose.setContent {
+            WillItFitTheme {
+                BootPresetPicker(
+                    boot = BootPreset.CLIO.boot,
+                    unit = LengthUnit.INCH,
+                    onEnterMeasurements = {},
+                    onPick = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("find_car_entry").performClick()
+        val search = compose.onNode(hasSetTextAction())
+        search.performTextReplacement("golf 2015")
+        val golf7 = CarCatalogue.byId("volkswagen-golf-2012")!!
+        val golfEstate = CarCatalogue.byId("volkswagen-golf-estate-2013")!!
+        val inchOpening = context.getString(
+            R.string.home_my_boot_sizes,
+            golf7.openingPreviewDimensions(LengthUnit.INCH, locale)!!,
+        )
+        val publishedBadge = context.getString(R.string.boot_coverage_published, 6, 6)
+        compose.onNode(
+            hasText(golf7.name) and hasText(context.getString(CarBody.HATCHBACK.label())),
+        ).assertIsDisplayed()
+        compose.onNodeWithTag("find_car_row_${golf7.id}").assertTextContains(inchOpening, substring = true)
+        compose.onNodeWithTag("find_car_list").performScrollToNode(hasTestTag("find_car_row_${golfEstate.id}"))
+        compose.onNodeWithTag("find_car_row_${golfEstate.id}").assertTextContains(publishedBadge, substring = true)
+
+        // Searching a generic template term isolates generic templates in their own card at the bottom.
+        search.performTextReplacement(context.getString(BootPreset.COMPACT.label()))
+        compose.onNodeWithTag("find_car_generic_group").assertIsDisplayed()
+        compose.onNodeWithTag("find_car_row_${BootPreset.COMPACT.id}")
+            .assertIsDisplayed()
+            .assertTextContains(context.getString(R.string.boot_catalogue_to_confirm), substring = true)
+    }
+
+    @Test fun fullScreenSearchRemainsUsableAtDoubleTextSize() {
+        var picked: BootCar? = null
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                WillItFitTheme {
+                    BootPresetPicker(
+                        boot = BootPreset.CLIO.boot,
+                        onEnterMeasurements = {},
+                        onPick = { picked = it },
+                    )
+                }
+            }
+        }
+        compose.onNodeWithTag("find_car_entry").performClick()
+        val search = compose.onNode(hasSetTextAction())
+        search.performTextReplacement("Golf 1901")
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_empty)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_without_year)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_clear)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_manual)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.action_back)).performClick()
+        compose.runOnIdle { assertNull(picked) }
     }
 }
