@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Accès à la caméra nécessaire</string>
     <string name="sceneview_camera_permission_body">La caméra montre votre pièce pour y poser l\'objet. Rien n\'est enregistré ni envoyé.</string>
     <string name="sceneview_camera_permission_body_settings">L\'accès à la caméra est désactivé pour cette app. Activez-le dans les paramètres pour lancer la réalité augmentée.</string>
+    <string name="sceneview_camera_permission_body_fallback">Autorisez l’accès à la caméra pour lancer la réalité augmentée. Si aucune demande ne s’affiche, activez cet accès dans les paramètres.</string>
     <string name="sceneview_camera_permission_grant">Autoriser la caméra</string>
     <string name="sceneview_camera_permission_settings">Ouvrir les paramètres</string>
     <string name="sceneview_arcore_unsupported_title">La réalité augmentée n\'est pas disponible sur cet appareil</string>

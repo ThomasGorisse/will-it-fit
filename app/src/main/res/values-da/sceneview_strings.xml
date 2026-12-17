@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Adgang til kameraet er nødvendig</string>
     <string name="sceneview_camera_permission_body">Kameraet viser dit rum, så du kan placere genstanden i det. Intet bliver optaget eller sendt.</string>
     <string name="sceneview_camera_permission_body_settings">Adgang til kameraet er slået fra for denne app. Slå den til i Indstillinger for at starte AR.</string>
+    <string name="sceneview_camera_permission_body_fallback">Giv adgang til kameraet for at starte AR. Hvis du ikke bliver spurgt, kan du give adgang i Indstillinger.</string>
     <string name="sceneview_camera_permission_grant">Tillad adgang til kameraet</string>
     <string name="sceneview_camera_permission_settings">Åbn indstillinger</string>
     <string name="sceneview_arcore_unsupported_title">AR er ikke tilgængelig på denne enhed</string>

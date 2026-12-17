@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Åtkomst till kameran behövs</string>
     <string name="sceneview_camera_permission_body">Kameran visar ditt rum så att du kan placera föremålet där. Inget spelas in eller skickas.</string>
     <string name="sceneview_camera_permission_body_settings">Kameraåtkomst är avstängd för den här appen. Aktivera den i Inställningar för att starta AR.</string>
+    <string name="sceneview_camera_permission_body_fallback">Ge appen åtkomst till kameran för att starta AR. Om du inte får frågan kan du ge åtkomst i Inställningar.</string>
     <string name="sceneview_camera_permission_grant">Tillåt kameraåtkomst</string>
     <string name="sceneview_camera_permission_settings">Öppna inställningar</string>
     <string name="sceneview_arcore_unsupported_title">AR är inte tillgängligt på den här enheten</string>

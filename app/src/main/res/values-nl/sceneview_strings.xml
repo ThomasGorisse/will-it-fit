@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Toegang tot de camera nodig</string>
     <string name="sceneview_camera_permission_body">De camera toont je kamer zodat je het voorwerp erin kunt plaatsen. Er wordt niets opgenomen of verstuurd.</string>
     <string name="sceneview_camera_permission_body_settings">Cameratoegang is uitgeschakeld voor deze app. Schakel die in via Instellingen om AR te starten.</string>
+    <string name="sceneview_camera_permission_body_fallback">Geef de app toegang tot de camera om AR te starten. Krijg je geen verzoek om toestemming? Schakel dan cameratoegang in via Instellingen.</string>
     <string name="sceneview_camera_permission_grant">Cameratoegang toestaan</string>
     <string name="sceneview_camera_permission_settings">Instellingen openen</string>
     <string name="sceneview_arcore_unsupported_title">AR is niet beschikbaar op dit apparaat</string>

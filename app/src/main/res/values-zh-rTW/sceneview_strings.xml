@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">需要相機權限</string>
     <string name="sceneview_camera_permission_body">透過相機查看房間，就能試放物品。影像不會錄製或傳送。</string>
     <string name="sceneview_camera_permission_body_settings">這個應用程式的相機權限已關閉。請前往設定開啟權限以使用 AR。</string>
+    <string name="sceneview_camera_permission_body_fallback">請允許應用程式使用相機以啟動 AR。若未出現權限提示，請前往設定開啟相機權限。</string>
     <string name="sceneview_camera_permission_grant">允許使用相機</string>
     <string name="sceneview_camera_permission_settings">開啟設定</string>
     <string name="sceneview_arcore_unsupported_title">這部裝置無法使用 AR</string>

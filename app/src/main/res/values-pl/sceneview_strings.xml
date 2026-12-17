@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Potrzebny dostęp do aparatu</string>
     <string name="sceneview_camera_permission_body">Aparat pokazuje pokój, aby można było w nim ustawić przedmiot. Nic nie jest nagrywane ani wysyłane.</string>
     <string name="sceneview_camera_permission_body_settings">Dostęp do aparatu jest wyłączony dla tej aplikacji. Aby uruchomić AR, włącz go w ustawieniach.</string>
+    <string name="sceneview_camera_permission_body_fallback">Aby uruchomić AR, zezwól na dostęp do aparatu. Jeśli nie pojawi się prośba o zgodę, włącz dostęp w ustawieniach.</string>
     <string name="sceneview_camera_permission_grant">Zezwól na dostęp do aparatu</string>
     <string name="sceneview_camera_permission_settings">Otwórz ustawienia</string>
     <string name="sceneview_arcore_unsupported_title">AR jest niedostępna na tym urządzeniu</string>

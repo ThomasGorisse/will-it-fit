@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Se necesita acceso a la cámara</string>
     <string name="sceneview_camera_permission_body">La cámara muestra tu habitación para colocar el objeto. No se graba ni se envía nada.</string>
     <string name="sceneview_camera_permission_body_settings">El acceso a la cámara está desactivado para esta app. Actívalo en Ajustes para iniciar la RA.</string>
+    <string name="sceneview_camera_permission_body_fallback">Permite el acceso a la cámara para iniciar la RA. Si no aparece la solicitud, actívalo en Ajustes.</string>
     <string name="sceneview_camera_permission_grant">Permitir la cámara</string>
     <string name="sceneview_camera_permission_settings">Abrir Ajustes</string>
     <string name="sceneview_arcore_unsupported_title">La RA no está disponible en este dispositivo</string>

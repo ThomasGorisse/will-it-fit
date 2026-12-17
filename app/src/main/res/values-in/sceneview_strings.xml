@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Perlu akses kamera</string>
     <string name="sceneview_camera_permission_body">Kamera menampilkan ruangan agar Anda bisa menempatkan benda di dalamnya. Tidak ada yang direkam atau dikirim.</string>
     <string name="sceneview_camera_permission_body_settings">Akses kamera untuk aplikasi ini dinonaktifkan. Aktifkan di Setelan untuk memulai AR.</string>
+    <string name="sceneview_camera_permission_body_fallback">Izinkan akses kamera untuk memulai AR. Jika permintaan izin tidak muncul, aktifkan akses kamera di Setelan.</string>
     <string name="sceneview_camera_permission_grant">Izinkan akses kamera</string>
     <string name="sceneview_camera_permission_settings">Buka Setelan</string>
     <string name="sceneview_arcore_unsupported_title">AR tidak tersedia di perangkat ini</string>

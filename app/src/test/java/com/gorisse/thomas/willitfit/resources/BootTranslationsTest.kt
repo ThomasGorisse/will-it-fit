@@ -13,7 +13,10 @@ class BootTranslationsTest {
         val resources = resourceRoot()
         val defaults = valueElements(resources.resolve("values"))
             .filter { it.tagName in setOf("string", "plurals") && it.getAttribute("translatable") != "false" }
-        assertTrue(defaults.isNotEmpty())
+        assertTrue(
+            "Missing SceneView camera permission fallback override",
+            defaults.any { it.tagName == "string" && it.getAttribute("name") == "sceneview_camera_permission_body_fallback" },
+        )
         // Include locales split across files, even if they have no strings.xml yet.
         val localeName = Regex("values-([a-z]{2,3}(-r[A-Z]{2})?|b[+].+)")
         val locales = resources.listFiles()!!.filter { it.isDirectory && localeName.matches(it.name) }

@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Kameran käyttöoikeus tarvitaan</string>
     <string name="sceneview_camera_permission_body">Kamera näyttää huoneesi, jotta voit sijoittaa esineen sinne. Mitään ei tallenneta eikä lähetetä.</string>
     <string name="sceneview_camera_permission_body_settings">Sovelluksen oikeus käyttää kameraa on poistettu käytöstä. Salli kameran käyttö asetuksissa, jotta voit käynnistää AR:n.</string>
+    <string name="sceneview_camera_permission_body_fallback">Salli kameran käyttö, jotta voit käynnistää AR:n. Jos sovellus ei pyydä lupaa, salli kameran käyttö asetuksissa.</string>
     <string name="sceneview_camera_permission_grant">Salli kameran käyttö</string>
     <string name="sceneview_camera_permission_settings">Avaa asetukset</string>
     <string name="sceneview_arcore_unsupported_title">AR ei ole käytettävissä tällä laitteella</string>

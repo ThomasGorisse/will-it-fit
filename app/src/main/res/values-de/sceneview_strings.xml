@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Kamerazugriff nötig</string>
     <string name="sceneview_camera_permission_body">Die Kamera zeigt deinen Raum, damit das Objekt darin stehen kann. Nichts wird aufgezeichnet oder gesendet.</string>
     <string name="sceneview_camera_permission_body_settings">Der Kamerazugriff ist für diese App aus. Schalte ihn in den Einstellungen ein, um AR zu starten.</string>
+    <string name="sceneview_camera_permission_body_fallback">Erlaube den Kamerazugriff, um AR zu starten. Wenn keine Abfrage erscheint, aktiviere den Zugriff in den Einstellungen.</string>
     <string name="sceneview_camera_permission_grant">Kamera erlauben</string>
     <string name="sceneview_camera_permission_settings">Einstellungen öffnen</string>
     <string name="sceneview_arcore_unsupported_title">AR ist auf diesem Gerät nicht verfügbar</string>

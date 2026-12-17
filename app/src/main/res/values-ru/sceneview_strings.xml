@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Нужен доступ к камере</string>
     <string name="sceneview_camera_permission_body">Камера показывает комнату, чтобы вы могли разместить в ней предмет. Изображение не записывается и никуда не отправляется.</string>
     <string name="sceneview_camera_permission_body_settings">Доступ к камере для этого приложения отключён. Разрешите его в настройках, чтобы использовать AR.</string>
+    <string name="sceneview_camera_permission_body_fallback">Чтобы запустить AR, разрешите доступ к камере. Если запрос не появится, разрешите доступ в настройках.</string>
     <string name="sceneview_camera_permission_grant">Разрешить доступ к камере</string>
     <string name="sceneview_camera_permission_settings">Открыть настройки</string>
     <string name="sceneview_arcore_unsupported_title">На этом устройстве недоступна дополненная реальность</string>

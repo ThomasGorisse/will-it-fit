@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Kamera erişimi gerekiyor</string>
     <string name="sceneview_camera_permission_body">Kamera, nesneyi yerleştirebilmeniz için odanızı gösterir. Hiçbir şey kaydedilmez veya gönderilmez.</string>
     <string name="sceneview_camera_permission_body_settings">Bu uygulamanın kamera erişimi kapalı. AR’yi başlatmak için Ayarlar’dan kamera erişimine izin verin.</string>
+    <string name="sceneview_camera_permission_body_fallback">AR’yi başlatmak için kamera erişimine izin verin. İzin isteği görünmezse Ayarlar’dan kamera erişimini açın.</string>
     <string name="sceneview_camera_permission_grant">Kamera erişimine izin ver</string>
     <string name="sceneview_camera_permission_settings">Ayarları aç</string>
     <string name="sceneview_arcore_unsupported_title">Bu cihazda AR kullanılamıyor</string>

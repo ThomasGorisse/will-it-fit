@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Serve l\'accesso alla fotocamera</string>
     <string name="sceneview_camera_permission_body">La fotocamera mostra la tua stanza per posizionarci l\'oggetto. Nulla viene registrato o inviato.</string>
     <string name="sceneview_camera_permission_body_settings">L\'accesso alla fotocamera è disattivato per questa app. Attivalo nelle Impostazioni per avviare la realtà aumentata.</string>
+    <string name="sceneview_camera_permission_body_fallback">Consenti l’accesso alla fotocamera per avviare la realtà aumentata. Se la richiesta non appare, abilita l’accesso nelle Impostazioni.</string>
     <string name="sceneview_camera_permission_grant">Consenti la fotocamera</string>
     <string name="sceneview_camera_permission_settings">Apri Impostazioni</string>
     <string name="sceneview_arcore_unsupported_title">La realtà aumentata non è disponibile su questo dispositivo</string>

@@ -25,6 +25,7 @@
     <string name="sceneview_camera_permission_title">Acesso à câmera necessário</string>
     <string name="sceneview_camera_permission_body">A câmera mostra o seu cômodo para posicionar o objeto. Nada é gravado nem enviado.</string>
     <string name="sceneview_camera_permission_body_settings">O acesso à câmera está desativado para este app. Ative nas Configurações para iniciar a RA.</string>
+    <string name="sceneview_camera_permission_body_fallback">Permita o acesso à câmera para iniciar a RA. Se o pedido de permissão não aparecer, ative o acesso nas Configurações.</string>
     <string name="sceneview_camera_permission_grant">Permitir a câmera</string>
     <string name="sceneview_camera_permission_settings">Abrir Configurações</string>
     <string name="sceneview_arcore_unsupported_title">A RA não está disponível neste dispositivo</string>
