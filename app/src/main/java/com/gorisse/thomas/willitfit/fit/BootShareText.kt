@@ -90,7 +90,8 @@ internal fun BootVerdict.bootDetail(
         estimates.isEmpty() -> limitLabel
         estimatedLimit == null -> "$limitLabel · ${verify(estimates.values)}"
         estimates.size == 1 -> verify(estimates.values)
-        else -> "$estimatedLimit ($estimatedLabel) · ${verify((estimates - limitMeasure).values)}"
+        // The limiting estimate is the one most likely to reverse the verdict: check it first.
+        else -> "$estimatedLimit ($estimatedLabel) · ${verify(estimates.values)}"
     }
 }
 

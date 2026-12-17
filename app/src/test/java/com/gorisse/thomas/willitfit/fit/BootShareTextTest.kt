@@ -49,7 +49,7 @@ class BootShareTextTest {
         assertTrue(confirmed.estimatesToCheck(folded, longBox).isEmpty())
     }
 
-    @Test fun c8ClearanceNamesOpeningWidthSeparatelyFromTheHeightEstimate() {
+    @Test fun c8ClearanceNamesOpeningWidthAndAsksToCheckItWithTheHeight() {
         val c8 = CarCatalogue.byId("citroen-c8-2002")!!
         val item = Dimensions(114f, 20f, 20f)
         val verdict = checkCarBoot(item, c8.boot)
@@ -65,7 +65,7 @@ class BootShareTextTest {
         ) { names -> strings.getValue("boot_verify_estimate").format(names.joinToString(" and ")) }
         val result = bootShareText(c8.name, verdict, LengthUnit.CM, labels(), Locale.ENGLISH)
         assertEquals("Fits, just · 1.3 cm · Citroën C8 · opening width (estimated) · " +
-            "Check the estimate · opening height · Checked with Will It Fit", result.caption(detail))
+            "Check the estimate · opening width and opening height · Checked with Will It Fit", result.caption(detail))
     }
 
     @Test fun estimatedHeightCanRescueA308SwMissWithTheSeatsDown() {

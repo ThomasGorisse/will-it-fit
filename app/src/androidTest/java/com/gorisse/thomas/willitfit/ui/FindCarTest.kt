@@ -51,14 +51,14 @@ internal fun ComposeContentTestRule.assertVerdictAnnouncement(
     val announcements = CopyOnWriteArrayList<String>()
     automation.setOnAccessibilityEventListener { event ->
         if (event.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT && event.packageName == packageName) {
-            val text = event.text.joinToString()
-            if (answer in text) announcements.add(text)
+            // Count every announcement from the app, so a stale verdict before the final one fails.
+            announcements.add(event.text.joinToString())
         }
     }
     try {
         action()
         waitUntil("the settled verdict announcement", 5_000) {
-            announcements.any { text -> details.all { it in text } }
+            announcements.any { text -> answer in text && details.all { it in text } }
         }
         afterAnnouncement()
         // Let another debounce expire, then drain Android's asynchronous event delivery
@@ -68,6 +68,7 @@ internal fun ComposeContentTestRule.assertVerdictAnnouncement(
         automation.waitForIdle(250, 5_000)
         instrumentation.waitForIdleSync()
         assertEquals("Verdict announcements: $announcements", 1, announcements.size)
+        assertTrue("Verdict announcements: $announcements", answer in announcements.single())
     } finally {
         automation.setOnAccessibilityEventListener(null)
     }
