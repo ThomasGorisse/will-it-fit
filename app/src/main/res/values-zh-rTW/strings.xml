@@ -390,6 +390,8 @@
     <string name="car_body_pickup">皮卡</string>
     <string name="boot_coverage_published">%1$d/%2$d 已公開</string>
     <string name="boot_coverage_estimated">%1$d/%2$d · %3$d 估計</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d 缺漏</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d 估計 · %4$d 缺漏</string>
     <string name="boot_catalogue_to_confirm">待確認</string>
     <string name="boot_catalogue_generic_group">通用範本</string>
     <string name="boot_catalogue_reference">參考</string>

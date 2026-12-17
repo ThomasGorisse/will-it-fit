@@ -7,11 +7,13 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
@@ -447,11 +449,11 @@ class FindCarTest {
             R.string.home_my_boot_sizes,
             car.openingPreviewDimensions(LengthUnit.CM, locale)!!,
         )
-        val expectedBadge = "~ " + context.getString(
-            R.string.boot_coverage_estimated,
+        val expectedBadge = context.getString(
+            R.string.boot_coverage_missing,
             car.coverage.published,
             car.coverage.total,
-            car.coverage.nonPublished,
+            car.coverage.missing,
         )
         compose.onNodeWithText(car.name).assertIsDisplayed()
         val rowTag = "find_car_row_${car.id}"
@@ -638,5 +640,144 @@ class FindCarTest {
         compose.onNodeWithText(context.getString(R.string.boot_catalogue_manual)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(context.getString(R.string.action_back)).performClick()
         compose.runOnIdle { assertNull(picked) }
+    }
+
+    @Test fun coldStartResolvesSavedCatalogueCarEvenWhenPreloadFinishesBeforeEffect() {
+        val golf = CarCatalogue.byId("volkswagen-golf-2012")!!
+        val file = context.getSharedPreferences("find_car_cold_start_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply {
+            unit = LengthUnit.CM
+            carBoot = true
+            chooseCar(golf)
+        }
+        try {
+            // Simulate preload completing after DoorScreen's remember sees !isLoaded, before LaunchedEffect runs.
+            CarCatalogue.resetForTest()
+            assertFalse(CarCatalogue.isLoaded)
+            compose.setContent {
+                Editor(prefs, Dimensions(40f, 40f, 40f))
+                remember {
+                    assertFalse("DoorScreen must not load the catalogue synchronously during composition", CarCatalogue.isLoaded)
+                    CarCatalogue.ensureLoaded()
+                }
+            }
+            compose.waitUntil("saved catalogue car resolved after preload race", 5_000) {
+                compose.onAllNodesWithText(golf.title).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(golf.title).performScrollTo().assertIsDisplayed()
+            val sourceTag = "car_source:${golf.id}:${golf.sources.first().url}"
+            compose.onNodeWithTag(sourceTag).assertExists()
+        } finally {
+            CarCatalogue.ensureLoaded()
+        }
+    }
+
+    @Test fun coverageBadgesDistinguishMissingFromEstimatedAndCombinedDimensions() {
+        compose.setContent {
+            WillItFitTheme {
+                BootPresetPicker(
+                    boot = BootPreset.ESTATE.boot,
+                    onEnterMeasurements = {},
+                    onPick = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("find_car_entry").performClick()
+
+        // Preset with 5 published + 1 estimated (0 missing) shows the estimated badge.
+        val estateEstimatedBadge = "~ " + context.getString(R.string.boot_coverage_estimated, 5, 6, 1)
+        compose.onNodeWithTag("find_car_row_${BootPreset.ESTATE.id}")
+            .assertIsDisplayed()
+            .assertTextContains(estateEstimatedBadge, substring = true)
+
+        val search = compose.onNode(hasSetTextAction())
+
+        // 2012 Golf has 5 published, 0 estimated, 1 missing: must label missing, never "1 est.".
+        search.performTextReplacement("golf 2015")
+        val golfMissingBadge = context.getString(R.string.boot_coverage_missing, 5, 6, 1)
+        val bogusGolfEstimatedBadge = context.getString(R.string.boot_coverage_estimated, 5, 6, 1)
+        val golfRow = compose.onNodeWithTag("find_car_row_volkswagen-golf-2012")
+        golfRow.assertIsDisplayed().assertTextContains(golfMissingBadge, substring = true)
+        val golfTexts = golfRow.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+        assertTrue(
+            "2012 Golf must not show an estimate badge for a missing dimension: $golfTexts",
+            golfTexts.none { it.contains(bogusGolfEstimatedBadge) || it.contains("~ ") },
+        )
+
+        // Car with both estimated and missing dimensions reports each count separately.
+        search.performTextReplacement("bmw 2 series coupe 2021")
+        val combinedBadge = "~ " + context.getString(R.string.boot_coverage_estimated_missing, 4, 6, 1, 1)
+        compose.onNodeWithTag("find_car_row_bmw-2-series-coupe-2021")
+            .assertIsDisplayed()
+            .assertTextContains(combinedBadge, substring = true)
+    }
+
+    @Test fun editedCarMarksSavedCopyAsCurrentInsteadOfFactoryPreset() {
+        val golf = CarCatalogue.byId("volkswagen-golf-2012")!!
+        val file = context.getSharedPreferences("find_car_edited_saved_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply {
+            unit = LengthUnit.CM
+            carBoot = true
+            chooseCar(golf)
+            setBootField(TapeTarget.BOOT_WIDTH, 90f)
+        }
+        compose.setContent { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        compose.onNodeWithTag("find_car_entry").performScrollTo().performClick()
+
+        val savedRow = compose.onNodeWithTag("find_car_row_saved")
+        val factoryRow = compose.onNodeWithTag("find_car_row_${golf.id}")
+        val selectedInList = isSelected() and hasAnyAncestor(hasTestTag("find_car_list"))
+        savedRow.assertIsDisplayed().assertIsSelected()
+            .assertTextContains(context.getString(R.string.boot_yours), substring = true)
+        factoryRow.assertExists().assertIsNotSelected()
+        compose.onAllNodes(selectedInList).assertCountEquals(1)
+
+        // Tapping the current (selected) row keeps the user's edited measurement.
+        compose.onNode(selectedInList).performClick()
+        compose.runOnIdle {
+            assertEquals(90f, prefs.boot.widthCm)
+            assertTrue(BootMeasure.WIDTH in prefs.selectedCar!!.yours)
+        }
+
+        // Filtering to the factory car must not mark the unedited original as current either.
+        compose.onNodeWithTag("find_car_entry").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction()).performTextReplacement("golf 2015")
+        factoryRow.assertIsDisplayed().assertIsNotSelected()
+    }
+
+    @Test fun searchSheetAppliesHorizontalSafeDrawingInsetsWhileKeepingBackdropFullBleed() {
+        val golf = CarCatalogue.byId("volkswagen-golf-2012")!!
+        val leftInset = 48.dp
+        val rightInset = 64.dp
+        compose.setContent {
+            WillItFitTheme {
+                FullScreenCarSearchSheet(
+                    query = "golf 2015",
+                    onQueryChange = {},
+                    labels = emptyMap(),
+                    saved = golf,
+                    selectedId = golf.id,
+                    unit = LengthUnit.CM,
+                    onDismiss = {},
+                    onEnterMeasurements = {},
+                    onPick = {},
+                    safeDrawingInsets = WindowInsets(left = leftInset, right = rightInset),
+                )
+            }
+        }
+        val backdrop = compose.onNodeWithTag("find_car_backdrop").getUnclippedBoundsInRoot()
+        val back = compose.onNodeWithContentDescription(context.getString(R.string.action_back))
+            .getUnclippedBoundsInRoot()
+        val clear = compose.onNodeWithContentDescription(context.getString(R.string.boot_catalogue_clear))
+            .getUnclippedBoundsInRoot()
+        val row = compose.onNodeWithTag("find_car_row_${golf.id}").getUnclippedBoundsInRoot()
+
+        assertEquals(0f, backdrop.left.value, 0.5f)
+        assertTrue("Back button (${back.left}) must clear left inset ($leftInset)", back.left >= backdrop.left + leftInset - 0.5.dp)
+        assertTrue("Clear button (${clear.right}) must clear right inset ($rightInset) inside ${backdrop.right}", clear.right <= backdrop.right - rightInset + 0.5.dp)
+        assertTrue("Result row (${row.left}) must clear left inset ($leftInset)", row.left >= backdrop.left + leftInset - 0.5.dp)
+        assertTrue("Result row (${row.right}) must clear right inset ($rightInset) inside ${backdrop.right}", row.right <= backdrop.right - rightInset + 0.5.dp)
     }
 }

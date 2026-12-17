@@ -404,6 +404,8 @@
     <string name="car_body_pickup">Pick-up</string>
     <string name="boot_coverage_published">%1$d/%2$d ověřeno</string>
     <string name="boot_coverage_estimated">%1$d/%2$d · %3$d odh.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d chybí</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d odh. · %4$d chybí</string>
     <string name="boot_catalogue_to_confirm">K ověření</string>
     <string name="boot_catalogue_generic_group">Obecné šablony</string>
     <string name="boot_catalogue_reference">orientační</string>

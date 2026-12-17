@@ -401,6 +401,8 @@
     <string name="car_body_pickup">Pickup</string>
     <string name="boot_coverage_published">%1$d/%2$d published</string>
     <string name="boot_coverage_estimated">%1$d/%2$d · %3$d est.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d missing</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d est. · %4$d missing</string>
     <string name="boot_catalogue_to_confirm">To confirm</string>
     <string name="boot_catalogue_generic_group">Generic templates</string>
     <string name="boot_catalogue_reference">reference</string>

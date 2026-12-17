@@ -390,6 +390,8 @@
     <string name="car_body_pickup">Pikap</string>
     <string name="boot_coverage_published">%1$d/%2$d terbit</string>
     <string name="boot_coverage_estimated">%1$d/%2$d · %3$d perk.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d kosong</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d perk. · %4$d kosong</string>
     <string name="boot_catalogue_to_confirm">Perlu dicek</string>
     <string name="boot_catalogue_generic_group">Templat umum</string>
     <string name="boot_catalogue_reference">referensi</string>

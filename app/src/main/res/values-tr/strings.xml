@@ -397,6 +397,8 @@
     <string name="car_body_pickup">Pick-up</string>
     <string name="boot_coverage_published">%1$d/%2$d doğrulanmış</string>
     <string name="boot_coverage_estimated">%1$d/%2$d · %3$d tahm.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d eksik</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d tahm. · %4$d eksik</string>
     <string name="boot_catalogue_to_confirm">Doğrulanmalı</string>
     <string name="boot_catalogue_generic_group">Genel şablonlar</string>
     <string name="boot_catalogue_reference">referans</string>

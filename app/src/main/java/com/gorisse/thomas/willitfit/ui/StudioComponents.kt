@@ -73,6 +73,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -823,7 +824,10 @@ private fun VehicleGenerationRow(
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .testTag(row.testTag)
-            .semantics { role = Role.Button },
+            .semantics {
+                role = Role.Button
+                selected = row.selected
+            },
     ) {
         Row(
             modifier = Modifier

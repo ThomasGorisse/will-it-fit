@@ -33,8 +33,10 @@ data class BootCoverage(
     val published: Int,
     val estimated: Int,
     val unknown: Int,
+    val yours: Int = 0,
     val total: Int = BootMeasure.entries.size,
 ) {
+    val missing: Int get() = unknown
     val nonPublished: Int get() = (total - published).coerceAtLeast(0)
     val allPublished: Boolean get() = published >= total
 }
@@ -95,15 +97,17 @@ data class BootCar(
         get() {
             var published = 0
             var est = 0
-            var unknown = 0
-            for (record in provenance.values) {
-                when (record.origin) {
-                    BootOrigin.CATALOGUE -> published++
-                    BootOrigin.ESTIMATED -> est++
-                    BootOrigin.UNKNOWN, BootOrigin.TYPED, BootOrigin.MEASURED_AR -> unknown++
+            var missing = 0
+            var own = 0
+            for ((field, record) in provenance) {
+                when {
+                    field in yours || record.origin == BootOrigin.TYPED || record.origin == BootOrigin.MEASURED_AR -> own++
+                    record.origin == BootOrigin.CATALOGUE -> published++
+                    record.origin == BootOrigin.ESTIMATED -> est++
+                    else -> missing++
                 }
             }
-            return BootCoverage(published = published, estimated = est, unknown = unknown)
+            return BootCoverage(published = published, estimated = est, unknown = missing, yours = own)
         }
 
     /** Opening width × height formatted to 1 decimal in [unit]; uses "—" for unknown catalogue sides. */
@@ -246,7 +250,7 @@ object CarCatalogue {
         }
         val preset = car.preset
         val title = when {
-            preset != null -> presetGroupName(preset) ?: presetNames[car.id]?.substringBefore(" · ")?.substringBefore(" (")?.trim() ?: car.name
+            preset != null -> presetGroupName(preset) ?: presetNames[preset.id]?.substringBefore(" · ")?.substringBefore(" (")?.trim() ?: car.name
             else -> car.name
         }
         val body = car.body ?: preset?.let(::presetBody)

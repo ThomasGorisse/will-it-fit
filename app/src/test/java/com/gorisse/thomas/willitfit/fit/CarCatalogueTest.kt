@@ -197,14 +197,39 @@ class CarCatalogueTest {
         assertEquals(CarBody.HATCHBACK, golf7.body)
         assertEquals("Golf", golf7.model)
         assertEquals(5, golf7.coverage.published)
+        assertEquals(0, golf7.coverage.estimated)
+        assertEquals(1, golf7.coverage.missing)
+        assertEquals(0, golf7.coverage.yours)
         assertEquals(1, golf7.coverage.nonPublished)
         assertFalse(golf7.coverage.allPublished)
 
         val golfEstate = CarCatalogue.byId("volkswagen-golf-estate-2013")!!
         assertEquals(CarBody.ESTATE, golfEstate.body)
         assertEquals(6, golfEstate.coverage.published)
+        assertEquals(0, golfEstate.coverage.estimated)
+        assertEquals(0, golfEstate.coverage.missing)
         assertEquals(0, golfEstate.coverage.nonPublished)
         assertTrue(golfEstate.coverage.allPublished)
+
+        val tonale = CarCatalogue.byId("alfa-romeo-tonale-2022")!!
+        assertEquals(5, tonale.coverage.published)
+        assertEquals(1, tonale.coverage.estimated)
+        assertEquals(0, tonale.coverage.missing)
+
+        val bmw2 = CarCatalogue.byId("bmw-2-series-coupe-2021")!!
+        assertEquals(4, bmw2.coverage.published)
+        assertEquals(1, bmw2.coverage.estimated)
+        assertEquals(1, bmw2.coverage.missing)
+
+        val editedEstate = golfEstate.copy(
+            boot = golfEstate.boot.copy(widthCm = 95f),
+            yours = setOf(BootMeasure.WIDTH),
+            provenance = golfEstate.provenance + (BootMeasure.WIDTH to BootProvenance(BootOrigin.TYPED)),
+        )
+        assertEquals(5, editedEstate.coverage.published)
+        assertEquals(0, editedEstate.coverage.estimated)
+        assertEquals(0, editedEstate.coverage.missing)
+        assertEquals(1, editedEstate.coverage.yours)
     }
 
     @Test fun groupingPreservesSearchOrderSplitsBodyStylesAndIsolatesGenericTemplatesAtBottom() {

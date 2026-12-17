@@ -3,9 +3,13 @@ package com.gorisse.thomas.willitfit.ui
 import android.graphics.drawable.ColorDrawable
 import android.view.WindowManager
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.res.pluralStringResource
@@ -240,8 +244,10 @@ internal fun DoorScreen(
         )
     }
     LaunchedEffect(spacePrefs) {
-        if (!CarCatalogue.isLoaded && spacePrefs.bootCarId != null) {
-            withContext(Dispatchers.IO) { CarCatalogue.ensureLoaded() }
+        if (selectedCar == null && spacePrefs.bootCarId != null) {
+            if (!CarCatalogue.isLoaded) {
+                withContext(Dispatchers.IO) { CarCatalogue.ensureLoaded() }
+            }
             selectedCar = spacePrefs.selectedCar
         }
     }
@@ -1037,7 +1043,7 @@ internal fun BootPresetPicker(
 }
 
 @Composable
-private fun FullScreenCarSearchSheet(
+internal fun FullScreenCarSearchSheet(
     query: String,
     onQueryChange: (String) -> Unit,
     labels: Map<String, String>,
@@ -1047,6 +1053,7 @@ private fun FullScreenCarSearchSheet(
     onDismiss: () -> Unit,
     onEnterMeasurements: () -> Unit,
     onPick: (BootCar) -> Unit,
+    safeDrawingInsets: WindowInsets = WindowInsets.safeDrawing,
 ) {
     val context = LocalContext.current
     val locale = context.resources.configuration.locales[0]
@@ -1091,14 +1098,24 @@ private fun FullScreenCarSearchSheet(
             CarCatalogue.groupResults(matches, genericGroupTitle = genericTitle, presetNames = labels)
         }
         val entryById = remember(matches) { matches.associateBy { it.id } }
+        val currentRowId = remember(catalogueReady, saved, selectedId) {
+            when {
+                selectedId == null -> "saved"
+                !catalogueReady -> selectedId
+                saved.id == "saved" || saved != CarCatalogue.byId(saved.id) -> "saved"
+                else -> selectedId
+            }
+        }
         val withoutYearQuery = remember(catalogueReady, query) {
             if (catalogueReady) CarCatalogue.withoutYear(query) else null
         }
+        val horizontalSafeInsets = safeDrawingInsets.only(WindowInsetsSides.Horizontal)
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(c.canvas)
-                .imePadding(),
+                .imePadding()
+                .testTag("find_car_backdrop"),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
@@ -1111,6 +1128,7 @@ private fun FullScreenCarSearchSheet(
                         .fillMaxWidth()
                         .background(c.surface)
                         .statusBarsPadding()
+                        .windowInsetsPadding(horizontalSafeInsets)
                         .padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -1160,7 +1178,10 @@ private fun FullScreenCarSearchSheet(
                 }
                 HorizontalDivider(thickness = StudioTokens.Elevation.Hairline, color = c.borderSubtle)
                 if (!catalogueReady) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.fillMaxSize().windowInsetsPadding(horizontalSafeInsets),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         CircularProgressIndicator(color = c.textSecondary)
                     }
                 } else {
@@ -1168,7 +1189,10 @@ private fun FullScreenCarSearchSheet(
                     // Reset scroll position whenever the query changes.
                     key(query) {
                         LazyColumn(
-                            modifier = Modifier.fillMaxSize().testTag("find_car_list"),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .windowInsetsPadding(horizontalSafeInsets)
+                                .testTag("find_car_list"),
                             contentPadding = PaddingValues(
                                 start = 16.dp,
                                 end = 16.dp,
@@ -1206,7 +1230,7 @@ private fun FullScreenCarSearchSheet(
                                         entry.toVehicleRowData(
                                             unit = unit,
                                             locale = locale,
-                                            isCurrent = entry.id == selectedId,
+                                            isCurrent = entry.id == currentRowId,
                                             generic = group.generic,
                                             presetLabels = labels,
                                         )
@@ -1241,12 +1265,16 @@ private fun BootCar.toVehicleRowData(
     val rowSubtitle: String?
     when {
         generic -> {
-            rowTitle = presetLabels[id] ?: name
-            rowSubtitle = stringResource(R.string.boot_catalogue_reference)
+            rowTitle = presetLabels[preset?.id ?: id] ?: name
+            rowSubtitle = if (yours.isNotEmpty()) {
+                "${stringResource(R.string.boot_catalogue_reference)} · ${stringResource(R.string.boot_yours)}"
+            } else {
+                stringResource(R.string.boot_catalogue_reference)
+            }
         }
         preset != null -> {
             val mark = if (yours.isNotEmpty()) stringResource(R.string.boot_yours) else null
-            rowTitle = presetLabels[id] ?: name
+            rowTitle = presetLabels[preset.id] ?: name
             rowSubtitle = mark
         }
         id == "saved" && sources.isEmpty() && make.isBlank() -> {
@@ -1273,10 +1301,24 @@ private fun BootCar.toVehicleRowData(
         id == "saved" && sources.isEmpty() && make.isBlank() -> null to ReliabilityTone.NEUTRAL
         else -> {
             val cov = coverage
-            if (cov.allPublished) {
-                stringResource(R.string.boot_coverage_published, cov.published, cov.total) to ReliabilityTone.PUBLISHED
-            } else {
-                "~ " + stringResource(R.string.boot_coverage_estimated, cov.published, cov.total, cov.nonPublished) to ReliabilityTone.ESTIMATED
+            when {
+                cov.allPublished ->
+                    stringResource(R.string.boot_coverage_published, cov.published, cov.total) to ReliabilityTone.PUBLISHED
+                cov.estimated > 0 && cov.missing > 0 ->
+                    "~ " + stringResource(
+                        R.string.boot_coverage_estimated_missing,
+                        cov.published,
+                        cov.total,
+                        cov.estimated,
+                        cov.missing,
+                    ) to ReliabilityTone.ESTIMATED
+                cov.estimated > 0 ->
+                    "~ " + stringResource(R.string.boot_coverage_estimated, cov.published, cov.total, cov.estimated) to ReliabilityTone.ESTIMATED
+                cov.missing > 0 ->
+                    stringResource(R.string.boot_coverage_missing, cov.published, cov.total, cov.missing) to ReliabilityTone.NEUTRAL
+                cov.published > 0 ->
+                    stringResource(R.string.boot_coverage_published, cov.published, cov.total) to ReliabilityTone.NEUTRAL
+                else -> null to ReliabilityTone.NEUTRAL
             }
         }
     }

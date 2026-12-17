@@ -397,6 +397,8 @@
     <string name="car_body_pickup">Pickup</string>
     <string name="boot_coverage_published">%1$d/%2$d uppmätta</string>
     <string name="boot_coverage_estimated">%1$d/%2$d · %3$d uppsk.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d saknas</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d uppsk. · %4$d saknas</string>
     <string name="boot_catalogue_to_confirm">Att bekräfta</string>
     <string name="boot_catalogue_generic_group">Generella mallar</string>
     <string name="boot_catalogue_reference">riktvärde</string>
