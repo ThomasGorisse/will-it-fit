@@ -80,20 +80,21 @@ class BootTranslationsTest {
     private fun arguments(text: String): List<String> {
         var position = 0
         var previous = 0
+        // Any letter after % is captured, so an invalid conversion still fails the comparison.
         return Regex(
-            """%(\d+[$])?([-#+ 0,(<]*)\d*(?:\.\d+)?""" +
-                """([tT][HIklMSLNpzZsQBbhAaCYyjmdeRTrDFc]|[bBhHsScCdoxXeEfgGaAn%])""",
+            """%(\d+[$])?([-#+ 0,(<]*)(\d*(?:\.\d+)?)""" +
+                """([tT][HIklMSLNpzZsQBbhAaCYyjmdeRTrDFc]|[a-zA-Z%])""",
         ).findAll(text)
-            .filter { it.groupValues[3] != "%" && it.groupValues[3] != "n" }
+            .filter { it.value != "%%" && it.value != "%n" }
             .map { match ->
-                val (number, flags, conversion) = match.destructured
+                val (number, flags, size, conversion) = match.destructured
                 val index = when {
-                    number.isNotEmpty() -> number.removeSuffix("$").toInt()
                     '<' in flags -> previous
+                    number.isNotEmpty() -> number.removeSuffix("$").toInt()
                     else -> ++position
                 }
                 previous = index
-                "$index:$conversion"
+                "$index:${flags.replace("<", "")}$size$conversion"
             }
             .sorted().toList()
     }
