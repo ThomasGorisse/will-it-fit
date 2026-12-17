@@ -657,7 +657,14 @@ internal fun DoorScreen(
             // A pick forces one announcement. Its prefix is never part of the verdict comparison.
             var lastSpokenVerdict by remember(space) { mutableStateOf<String?>(null) }
             LaunchedEffect(view, space, verdictText, pendingCarName, windowFocused) {
-                if (!windowFocused) return@LaunchedEffect
+                if (!windowFocused) {
+                    // Leaving the window drops an unspoken pick: regaining focus announces nothing stale.
+                    if (pendingCarName != null) {
+                        pendingCarName = null
+                        lastSpokenVerdict = verdictText
+                    }
+                    return@LaunchedEffect
+                }
                 if (pendingCarName == null && verdictText == lastSpokenVerdict) return@LaunchedEffect
                 delay(450)
                 // A brief gap while typing cancels this reset when the verdict returns.
@@ -1122,13 +1129,17 @@ private suspend fun ScrollState.revealSettledVerdict(edges: VerdictEdges) {
     var seen = layout()
     val start = withFrameMillis { it }
     var quietSince = start
+    var quietFrames = 0
     while (true) {
         val frame = withFrameMillis { it }
+        // Any scroll by the person (touch, TalkBack, keyboard) ends the wait: their position wins.
+        if (isScrollInProgress) return
         val now = layout()
         if (now != seen) {
             seen = now
             quietSince = frame
-        } else if (frame - quietSince >= REVEAL_QUIET_MS) break
+            quietFrames = 0
+        } else if (++quietFrames >= 2 && frame - quietSince >= REVEAL_QUIET_MS) break
         if (frame - start >= REVEAL_CAP_MS) break
     }
     val span = seen.first ?: return
