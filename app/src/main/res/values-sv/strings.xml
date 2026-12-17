@@ -124,7 +124,6 @@
     <string name="space_door">Dörr</string>
     <string name="space_boot">Bagageutrymme</string>
     <string name="boot_enter">Ange bagageutrymmets mått</string>
-    <string name="boot_preset_choose">Välj ett bagageutrymme</string>
     <string name="boot_preset_city">Småbil</string>
     <string name="boot_preset_compact">Kompakt halvkombi</string>
     <string name="boot_preset_estate">Kombi</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">Fortsätt</string>
 
     <string name="boot_catalogue_search">Hitta din bil</string>
+    <string name="boot_find_car_subtitle">%1$s modeller · tillverkare &amp; ADAC/RiDC</string>
+    <string name="boot_car_change">Byt</string>
     <string name="boot_catalogue_empty">Inga bilar eller biltyper matchar</string>
     <string name="boot_catalogue_without_year">Försök utan årsmodell</string>
     <string name="boot_catalogue_clear">Rensa</string>

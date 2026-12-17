@@ -52,7 +52,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Straighten
@@ -980,14 +979,25 @@ internal fun BootPresetPicker(
     val saved = remember(boot, selected, savedName) {
         selected ?: BootCar("saved", savedName, "", boot, emptySet(), emptyMap())
     }
-    Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp)) {
-        StudioSecondaryButton(
-            text = selected?.displayName() ?: stringResource(R.string.boot_preset_choose),
+    val locale = LocalContext.current.resources.configuration.locales[0]
+    val carCount = remember(locale) {
+        java.text.NumberFormat.getIntegerInstance(locale).format(CarCatalogue.cars.size)
+    }
+    Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
+        FindCarEntryCard(
+            title = stringResource(R.string.boot_catalogue_search),
+            subtitle = stringResource(R.string.boot_find_car_subtitle, carCount),
+            changeLabel = stringResource(R.string.boot_car_change),
+            selectedTitle = selected?.displayName(),
             onClick = { expanded = true },
-            icon = Icons.Outlined.ArrowDropDown, compact = true,
+            modifier = Modifier.testTag("find_car_entry"),
         )
-        if (selected == null || (selected.preset != null && selected.yours.isEmpty())) Text(stringResource(selected?.preset.provenanceLabel()),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (selected == null || (selected.preset != null && selected.yours.isEmpty())) Text(
+            stringResource(selected?.preset.provenanceLabel()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp),
+        )
         selected?.let { CarSources(it, onOpenSource, numbered = it.sources.size > 1) }
     }
     if (expanded) AlertDialog(

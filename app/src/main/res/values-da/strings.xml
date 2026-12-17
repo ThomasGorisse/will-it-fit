@@ -124,7 +124,6 @@
     <string name="space_door">Dør</string>
     <string name="space_boot">Bagagerum</string>
     <string name="boot_enter">Angiv bagagerummets mål</string>
-    <string name="boot_preset_choose">Vælg et bagagerum</string>
     <string name="boot_preset_city">Mikrobil</string>
     <string name="boot_preset_compact">Kompakt hatchback</string>
     <string name="boot_preset_estate">Stationcar</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">Fortsæt</string>
 
     <string name="boot_catalogue_search">Find din bil</string>
+    <string name="boot_find_car_subtitle">%1$s modeller · producent &amp; ADAC/RiDC</string>
+    <string name="boot_car_change">Skift</string>
     <string name="boot_catalogue_empty">Ingen biler eller biltyper matcher</string>
     <string name="boot_catalogue_without_year">Prøv uden årstal</string>
     <string name="boot_catalogue_clear">Ryd</string>

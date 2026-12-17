@@ -124,7 +124,6 @@
     <string name="space_door">Kapı</string>
     <string name="space_boot">Bagaj</string>
     <string name="boot_enter">Bagaj ölçülerini girin</string>
-    <string name="boot_preset_choose">Hazır bagaj modeli seçin</string>
     <string name="boot_preset_city">Şehir otomobili</string>
     <string name="boot_preset_compact">Kompakt hatchback</string>
     <string name="boot_preset_estate">Steyşın vagon</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">Devam et</string>
 
     <string name="boot_catalogue_search">Aracınızı bulun</string>
+    <string name="boot_find_car_subtitle">%1$s model · üretici ve ADAC/RiDC</string>
+    <string name="boot_car_change">Değiştir</string>
     <string name="boot_catalogue_empty">Eşleşen araç veya hazır model yok</string>
     <string name="boot_catalogue_without_year">Yıl olmadan dene</string>
     <string name="boot_catalogue_clear">Temizle</string>

@@ -124,7 +124,6 @@
     <string name="space_door">Pintu</string>
     <string name="space_boot">Bagasi</string>
     <string name="boot_enter">Masukkan ukuran bagasi</string>
-    <string name="boot_preset_choose">Pilih contoh bagasi</string>
     <string name="boot_preset_city">Mobil kota</string>
     <string name="boot_preset_compact">Hatchback kompak</string>
     <string name="boot_preset_estate">Mobil wagon</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">Lanjutkan</string>
 
     <string name="boot_catalogue_search">Cari mobil Anda</string>
+    <string name="boot_find_car_subtitle">%1$s model · pabrikan &amp; ADAC/RiDC</string>
+    <string name="boot_car_change">Ubah</string>
     <string name="boot_catalogue_empty">Tidak ada mobil atau contoh yang cocok</string>
     <string name="boot_catalogue_without_year">Coba tanpa tahun</string>
     <string name="boot_catalogue_clear">Kosongkan</string>

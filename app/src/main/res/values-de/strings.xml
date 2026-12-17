@@ -232,7 +232,6 @@
     <string name="onboarding_next">Weiter</string>
 
     <!-- Car catalogue and boot sharing. -->
-    <string name="boot_preset_choose">Kofferraumvorlage wählen</string>
     <string name="boot_preset_city">Kleinwagen</string>
     <string name="boot_preset_compact">Kompaktwagen</string>
     <string name="boot_preset_estate">Kombi</string>
@@ -247,6 +246,8 @@
     <string name="boot_change_object">Objekt oder Maße ändern</string>
     <string name="boot_3d_help">Öffnung innerhalb der Dichtungen; Bodenbreite zwischen den Radkästen; Länge bei aufgestellten Sitzen; nutzbare Höhe bis Ablage oder Dach. Rücksitze bleiben möglichst aufgestellt. Diagonal bleibt der Winkel in der Öffnung gleich. Prüfen Sie Ladekante, Dachschräge und Stufen der umgeklappten Sitze.</string>
     <string name="boot_catalogue_search">Mein Auto finden</string>
+    <string name="boot_find_car_subtitle">%1$s Modelle · Hersteller &amp; ADAC/RiDC</string>
+    <string name="boot_car_change">Ändern</string>
     <string name="boot_catalogue_empty">Keine passenden Autos oder Vorlagen</string>
     <string name="boot_catalogue_without_year">Ohne Baujahr suchen</string>
     <string name="boot_catalogue_clear">Löschen</string>

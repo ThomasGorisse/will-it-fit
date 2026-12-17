@@ -124,7 +124,6 @@
     <string name="space_door">Дверь</string>
     <string name="space_boot">Багажник</string>
     <string name="boot_enter">Введите размеры багажника</string>
-    <string name="boot_preset_choose">Выберите тип багажника</string>
     <string name="boot_preset_city">Городской автомобиль</string>
     <string name="boot_preset_compact">Компактный хэтчбек</string>
     <string name="boot_preset_estate">Универсал</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">Продолжить</string>
 
     <string name="boot_catalogue_search">Найдите свой автомобиль</string>
+    <string name="boot_find_car_subtitle">%1$s моделей · производитель и ADAC/RiDC</string>
+    <string name="boot_car_change">Изменить</string>
     <string name="boot_catalogue_empty">Нет подходящих автомобилей или вариантов</string>
     <string name="boot_catalogue_without_year">Попробовать без года</string>
     <string name="boot_catalogue_clear">Очистить</string>

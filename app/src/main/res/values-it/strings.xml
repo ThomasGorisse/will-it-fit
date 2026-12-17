@@ -232,7 +232,6 @@
     <string name="onboarding_next">Continua</string>
 
     <!-- Car catalogue and boot sharing. -->
-    <string name="boot_preset_choose">Scegli un bagagliaio predefinito</string>
     <string name="boot_preset_city">Utilitaria</string>
     <string name="boot_preset_compact">Compatta</string>
     <string name="boot_preset_estate">Station wagon</string>
@@ -247,6 +246,8 @@
     <string name="boot_change_object">Cambia oggetto o misure</string>
     <string name="boot_3d_help">Apertura all’interno delle guarnizioni; larghezza tra i passaruota; lunghezza con sedili alzati; altezza utile fino alla cappelliera o al tetto. I sedili restano alzati quando possibile. In diagonale l’angolo nell’apertura rimane fisso. Controlla soglia, inclinazione del tetto e dislivelli dei sedili abbattuti.</string>
     <string name="boot_catalogue_search">Trova la mia auto</string>
+    <string name="boot_find_car_subtitle">%1$s modelli · produttore e ADAC/RiDC</string>
+    <string name="boot_car_change">Cambia</string>
     <string name="boot_catalogue_empty">Nessuna auto o modello corrispondente</string>
     <string name="boot_catalogue_without_year">Prova senza l’anno</string>
     <string name="boot_catalogue_clear">Cancella</string>

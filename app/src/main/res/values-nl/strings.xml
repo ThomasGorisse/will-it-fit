@@ -124,7 +124,6 @@
     <string name="space_door">Deur</string>
     <string name="space_boot">Kofferbak</string>
     <string name="boot_enter">Vul de maten van de kofferbak in</string>
-    <string name="boot_preset_choose">Kies een voorbeeld van een kofferbak</string>
     <string name="boot_preset_city">Stadsauto</string>
     <string name="boot_preset_compact">Compacte hatchback</string>
     <string name="boot_preset_estate">Stationwagen</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">Doorgaan</string>
 
     <string name="boot_catalogue_search">Zoek je auto</string>
+    <string name="boot_find_car_subtitle">%1$s modellen · fabrikant &amp; ADAC/RiDC</string>
+    <string name="boot_car_change">Wijzigen</string>
     <string name="boot_catalogue_empty">Geen passende auto’s of voorbeelden</string>
     <string name="boot_catalogue_without_year">Probeer zonder bouwjaar</string>
     <string name="boot_catalogue_clear">Wissen</string>

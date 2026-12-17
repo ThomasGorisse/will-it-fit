@@ -4,12 +4,16 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,7 +23,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
@@ -47,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -411,6 +419,116 @@ fun studioRadioColors(): androidx.compose.material3.RadioButtonColors {
         selectedColor = c.inverseOnSurface,
         unselectedColor = c.textSecondary,
     )
+}
+
+/**
+ * Boot catalogue entry point in the boot sheet:
+ * - when no vehicle is active ([selectedTitle] is null), a tonal terracotta card inviting search;
+ * - once a vehicle is active, a neutral card showing the model and a tonal terracotta "Change" action.
+ * Both states open the car picker with a touch target of at least 48 dp.
+ */
+@Composable
+fun FindCarEntryCard(
+    title: String,
+    subtitle: String,
+    changeLabel: String,
+    selectedTitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = StudioTheme.colors
+    if (selectedTitle == null) {
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(16.dp),
+            color = c.brandContainer,
+            contentColor = c.onBrandContainer,
+            border = BorderStroke(StudioTokens.Elevation.UsefulOutline, c.accent),
+            modifier = modifier.fillMaxWidth().heightIn(min = StudioTokens.Space.TouchMin),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .background(c.accent, StudioTokens.Shape.Sm),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.DirectionsCar,
+                        contentDescription = null,
+                        tint = c.onAccent,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = StudioTokens.Type.Card,
+                        color = c.onBrandContainer,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = subtitle,
+                        style = StudioTokens.Type.Label,
+                        color = c.textSecondary,
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = c.onBrandContainer,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+    } else {
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(16.dp),
+            color = c.surfaceHigh,
+            contentColor = c.textPrimary,
+            border = c.outlineUseful,
+            modifier = modifier.fillMaxWidth().heightIn(min = StudioTokens.Space.TouchMin),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = selectedTitle,
+                    style = StudioTokens.Type.Card,
+                    color = c.textPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    modifier = Modifier.defaultMinSize(
+                        minWidth = StudioTokens.Space.TouchMin,
+                        minHeight = StudioTokens.Space.TouchMin,
+                    ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(
+                        shape = StudioTokens.Shape.Pill,
+                        color = c.brandContainer,
+                        contentColor = c.onBrandContainer,
+                        border = BorderStroke(StudioTokens.Elevation.Hairline, c.accent),
+                    ) {
+                        Text(
+                            text = changeLabel,
+                            style = StudioTokens.Type.Label.copy(fontWeight = FontWeight.SemiBold),
+                            color = c.onBrandContainer,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** Calendar dates use the studio's neutral selection pair, like the other secondary choices. */

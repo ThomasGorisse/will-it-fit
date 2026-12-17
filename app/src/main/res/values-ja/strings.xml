@@ -124,7 +124,6 @@
     <string name="space_door">ドア</string>
     <string name="space_boot">荷室</string>
     <string name="boot_enter">荷室の寸法を入力</string>
-    <string name="boot_preset_choose">荷室のタイプを選択</string>
     <string name="boot_preset_city">小型車</string>
     <string name="boot_preset_compact">コンパクトハッチバック</string>
     <string name="boot_preset_estate">ステーションワゴン</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">続ける</string>
 
     <string name="boot_catalogue_search">車を探す</string>
+    <string name="boot_find_car_subtitle">%1$s車種 · メーカー・ADAC/RiDC</string>
+    <string name="boot_car_change">変更</string>
     <string name="boot_catalogue_empty">該当する車やタイプがありません</string>
     <string name="boot_catalogue_without_year">年式を外して再検索</string>
     <string name="boot_catalogue_clear">クリア</string>
