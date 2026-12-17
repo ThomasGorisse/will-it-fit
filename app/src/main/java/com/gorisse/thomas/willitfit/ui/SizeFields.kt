@@ -35,6 +35,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -74,6 +76,7 @@ fun LengthFields(
     ranges: List<ClosedFloatingPointRange<Float>?> = emptyList(),
     preserveCm: Boolean = false,
     alternateLabels: List<String> = emptyList(),
+    accessibilityLabels: List<String> = emptyList(),
 ) {
     val locale = LocalConfiguration.current.locales[0]
     // Keep the keyboard's draft and cursor intact, even for "12." or "12,00".
@@ -112,8 +115,12 @@ fun LengthFields(
                 if (parsed != null) onChange(i, parsed)
             },
             label = {
-                if (wrapLabel) Text(labels[i]) else Text(
-                    labels[i], maxLines = 1, softWrap = false,
+                // Qualify only the label. The field keeps its own editable value for TalkBack.
+                val labelModifier = accessibilityLabels.getOrNull(i)?.let { label ->
+                    Modifier.clearAndSetSemantics { this.text = AnnotatedString(label) }
+                } ?: Modifier
+                if (wrapLabel) Text(labels[i], labelModifier) else Text(
+                    labels[i], labelModifier, maxLines = 1, softWrap = false,
                     autoSize = TextAutoSize.StepBased(
                         minFontSize = MIN_FIELD_LABEL_SP.sp, maxFontSize = LocalTextStyle.current.fontSize,
                     ),

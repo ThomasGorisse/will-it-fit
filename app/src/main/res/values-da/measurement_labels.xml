@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">Kontrollér skønnet · %1$s</string>
+    <string name="boot_to_check">Skal kontrolleres · %1$s</string>
+    <string name="tape_side_boot_opening_width">åbningens bredde</string>
+    <string name="tape_side_boot_opening_height">åbningens højde</string>
+    <string name="tape_side_boot_length">bagagerummets længde</string>
+    <string name="tape_side_boot_width">bagagerummets bredde</string>
+    <string name="tape_side_boot_height">bagagerummets højde</string>
+    <string name="boot_length_seats_down">Gulvlængde med bagsæderne lagt ned</string>
+    <string name="boot_estimated">anslået</string>
+    <string name="boot_unverified">ikke kontrolleret</string>
+    <string name="boot_yours">eget mål</string>
+    <string name="boot_opening">Bagagerummets åbning</string>
+    <string name="boot_inside">Inde i bagagerummet</string>
+    <string name="tape_side_door_width">dørbredde</string>
+    <string name="tape_side_door_height">dørhøjde</string>
+    <string name="tape_side_cabin_width">kabinens bredde</string>
+    <string name="tape_side_cabin_depth">kabinens dybde</string>
+    <string name="tape_side_cabin_height">kabinens højde</string>
+</resources>

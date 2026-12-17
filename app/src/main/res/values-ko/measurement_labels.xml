@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">실측이 필요한 추정치 · %1$s</string>
+    <string name="boot_to_check">확인 필요 · %1$s</string>
+    <string name="tape_side_boot_opening_width">입구 너비</string>
+    <string name="tape_side_boot_opening_height">입구 높이</string>
+    <string name="tape_side_boot_length">트렁크 길이</string>
+    <string name="tape_side_boot_width">트렁크 너비</string>
+    <string name="tape_side_boot_height">트렁크 높이</string>
+    <string name="boot_length_seats_down">뒷좌석을 접었을 때 바닥 길이</string>
+    <string name="boot_estimated">추정치</string>
+    <string name="boot_unverified">미확인</string>
+    <string name="boot_yours">직접 측정</string>
+    <string name="boot_opening">트렁크 입구</string>
+    <string name="boot_inside">트렁크 내부</string>
+    <string name="tape_side_door_width">문 너비</string>
+    <string name="tape_side_door_height">문 높이</string>
+    <string name="tape_side_cabin_width">승강기 내부 너비</string>
+    <string name="tape_side_cabin_depth">승강기 내부 깊이</string>
+    <string name="tape_side_cabin_height">승강기 내부 높이</string>
+</resources>

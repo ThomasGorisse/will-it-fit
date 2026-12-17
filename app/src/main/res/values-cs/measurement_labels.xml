@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">Ověřte odhad · %1$s</string>
+    <string name="boot_to_check">K ověření · %1$s</string>
+    <string name="tape_side_boot_opening_width">šířka otvoru</string>
+    <string name="tape_side_boot_opening_height">výška otvoru</string>
+    <string name="tape_side_boot_length">délka kufru</string>
+    <string name="tape_side_boot_width">šířka kufru</string>
+    <string name="tape_side_boot_height">výška kufru</string>
+    <string name="boot_length_seats_down">Délka podlahy se sklopenými zadními sedadly</string>
+    <string name="boot_estimated">odhad</string>
+    <string name="boot_unverified">neověřeno</string>
+    <string name="boot_yours">vlastní měření</string>
+    <string name="boot_opening">Otvor kufru</string>
+    <string name="boot_inside">Vnitřek kufru</string>
+    <string name="tape_side_door_width">šířka dveří</string>
+    <string name="tape_side_door_height">výška dveří</string>
+    <string name="tape_side_cabin_width">šířka kabiny</string>
+    <string name="tape_side_cabin_depth">hloubka kabiny</string>
+    <string name="tape_side_cabin_height">výška kabiny</string>
+</resources>

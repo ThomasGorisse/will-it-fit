@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">%1$sは推定値です。実測してください</string>
+    <string name="boot_to_check">%1$sを確認してください</string>
+    <string name="tape_side_boot_opening_width">開口部の幅</string>
+    <string name="tape_side_boot_opening_height">開口部の高さ</string>
+    <string name="tape_side_boot_length">荷室の奥行き</string>
+    <string name="tape_side_boot_width">荷室の幅</string>
+    <string name="tape_side_boot_height">荷室の高さ</string>
+    <string name="boot_length_seats_down">後席を倒したときの荷室の奥行き</string>
+    <string name="boot_estimated">推定値</string>
+    <string name="boot_unverified">未確認</string>
+    <string name="boot_yours">自分で測定</string>
+    <string name="boot_opening">荷室の開口部</string>
+    <string name="boot_inside">荷室内</string>
+    <string name="tape_side_door_width">ドアの幅</string>
+    <string name="tape_side_door_height">ドアの高さ</string>
+    <string name="tape_side_cabin_width">かごの幅</string>
+    <string name="tape_side_cabin_depth">かごの奥行き</string>
+    <string name="tape_side_cabin_height">かごの高さ</string>
+</resources>

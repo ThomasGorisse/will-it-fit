@@ -35,6 +35,99 @@ class BootShareTextTest {
         assertEquals("yours", generic.copy(estimated = emptySet()).shareProvenance("estimated", "yours"))
     }
 
+    @Test fun fitNamesTheLimitingEstimateFirstAndOnlyTheFloorInUse() {
+        val car = CarCatalogue.byId("estate")!!.copy(
+            estimated = setOf(BootMeasure.LENGTH, BootMeasure.HEIGHT, BootMeasure.SEATS_DOWN_LENGTH),
+        )
+        val item = Dimensions(67.3f, 67.3f, 67.3f)
+        val tight = checkCarBoot(item, car.boot)
+        assertEquals(listOf(BootMeasure.HEIGHT, BootMeasure.LENGTH), car.estimatesToCheck(tight, item))
+        val longBox = Dimensions(183f, 40f, 40f)
+        val folded = checkCarBoot(longBox, car.boot)
+        assertEquals(listOf(BootMeasure.SEATS_DOWN_LENGTH, BootMeasure.HEIGHT), car.estimatesToCheck(folded, longBox))
+        val confirmed = car.copy(yours = setOf(BootMeasure.HEIGHT, BootMeasure.SEATS_DOWN_LENGTH))
+        assertTrue(confirmed.estimatesToCheck(folded, longBox).isEmpty())
+    }
+
+    @Test fun c8ClearanceNamesOpeningWidthAndAsksToCheckItWithTheHeight() {
+        val c8 = CarCatalogue.byId("citroen-c8-2002")!!
+        val item = Dimensions(114f, 20f, 20f)
+        val verdict = checkCarBoot(item, c8.boot)
+        assertTrue(verdict.fits)
+        assertEquals(BootLimit.OPENING_WIDTH, verdict.limit)
+        val strings = readStrings(File(resourceRoot(), "values"))
+        val detail = verdict.bootDetail(
+            limitLabel = strings.getValue("boot_limit_opening_width"),
+            estimates = c8.estimatesToCheck(verdict, item).associateWith {
+                strings.getValue("tape_side_boot_${it.name.lowercase()}")
+            },
+            estimatedLabel = strings.getValue("boot_estimated"),
+        ) { names -> strings.getValue("boot_verify_estimate").format(names.joinToString(" and ")) }
+        val result = bootShareText(c8.name, verdict, LengthUnit.CM, labels(), Locale.ENGLISH)
+        assertEquals("Fits, just · 1.3 cm · Citroën C8 · opening width (estimated) · " +
+            "Check the estimate · opening width and opening height · Checked with Will It Fit", result.caption(detail))
+    }
+
+    @Test fun estimatedHeightCanRescueA308SwMissWithTheSeatsDown() {
+        val estate = CarCatalogue.byId("estate")!!
+        val item = Dimensions(150f, 70f, 70f)
+        val miss = checkCarBoot(item, estate.boot)
+        assertFalse(miss.fits)
+        assertFalse(miss.rearSeatsDown)
+        assertEquals(BootLimit.LENGTH, miss.limit)
+        val possible = checkCarBoot(item, estate.boot.copy(heightCm = 71f))
+        assertTrue(possible.fits && possible.rearSeatsDown)
+        val estimates = estate.estimatesToCheck(miss, item)
+        assertEquals(listOf(BootMeasure.HEIGHT), estimates)
+        val detail = miss.bootDetail("length", estimates.associateWith { it.name.lowercase() }, "estimated") {
+            "check ${it.single()}"
+        }
+        assertEquals("length · check height", detail)
+        assertTrue(estate.copy(yours = setOf(BootMeasure.HEIGHT)).estimatesToCheck(miss, item).isEmpty())
+    }
+
+    @Test fun missOnlyWarnsAboutIndividualChangesWithinFivePercent() {
+        val estate = CarCatalogue.byId("estate")!!
+        fun warnings(side: Float): List<BootMeasure> {
+            val cube = Dimensions(side, side, side)
+            val miss = checkCarBoot(cube, estate.boot)
+            assertFalse(miss.fits)
+            assertEquals(BootLimit.HEIGHT, miss.limit)
+            return estate.estimatesToCheck(miss, cube)
+        }
+        assertEquals(listOf(BootMeasure.HEIGHT), warnings(71.4f))
+        assertTrue(warnings(71.5f).isEmpty())
+    }
+
+    @Test fun missChecksBothFloorLengthsAndNeverUsesAStandInToProveAFit() {
+        val car = CarCatalogue.byId("estate")!!.copy(
+            boot = Boot(100f, 80f, 120f, 100f, 80f, 121f),
+            estimated = setOf(BootMeasure.LENGTH, BootMeasure.SEATS_DOWN_LENGTH, BootMeasure.HEIGHT),
+        )
+        val item = Dimensions(125f, 70f, 70f)
+        val miss = checkCarBoot(item, car.boot)
+        assertFalse(miss.fits)
+        assertEquals(listOf(BootMeasure.LENGTH, BootMeasure.SEATS_DOWN_LENGTH), car.estimatesToCheck(miss, item))
+        val missing = setOf(TapeTarget.BOOT_HEIGHT)
+        val blocked = checkCarBoot(item, car.boot, missing)
+        assertEquals(null, blocked.missing)
+        assertTrue(car.estimatesToCheck(blocked, item, missing).isEmpty())
+        val generic = CarCatalogue.byId("city")!!
+        val pending = checkCarBoot(item, generic.boot)
+        assertEquals(TapeTarget.BOOT_OPENING_WIDTH, pending.missing)
+        assertTrue(generic.estimatesToCheck(pending, item).isEmpty())
+    }
+
+    @Test fun frenchShareKeepsTheConditionClearanceAndEstimateTogether() {
+        val strings = readStrings(File(resourceRoot(), "values-fr"))
+        val warning = String.format(Locale.FRENCH, strings.getValue("boot_verify_estimate"),
+            strings.getValue("tape_side_boot_height"))
+        val folded = straight.copy(marginCm = 0.7f, rearSeatsDown = true, limit = BootLimit.HEIGHT)
+        val result = bootShareText(car, folded, LengthUnit.CM, labels("values-fr"), Locale.FRENCH)
+        assertEquals("Rentre de justesse, sièges rabattus · 0,7 cm · Peugeot 308 SW · " +
+            "Estimation à vérifier · hauteur du coffre · Vérifié avec Will It Fit", result.caption(warning))
+    }
+
     @Test fun straightFitCaptionNamesTheCarAndClearance() {
         assertEquals("Fits in Peugeot 308 SW · 14 cm to spare · Checked with Will It Fit", text(straight).caption)
     }

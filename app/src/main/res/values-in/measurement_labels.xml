@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">Periksa perkiraan ukuran · %1$s</string>
+    <string name="boot_to_check">Perlu diperiksa · %1$s</string>
+    <string name="tape_side_boot_opening_width">lebar bukaan</string>
+    <string name="tape_side_boot_opening_height">tinggi bukaan</string>
+    <string name="tape_side_boot_length">panjang bagasi</string>
+    <string name="tape_side_boot_width">lebar bagasi</string>
+    <string name="tape_side_boot_height">tinggi bagasi</string>
+    <string name="boot_length_seats_down">Panjang lantai saat kursi belakang dilipat</string>
+    <string name="boot_estimated">perkiraan</string>
+    <string name="boot_unverified">belum diperiksa</string>
+    <string name="boot_yours">pengukuran Anda</string>
+    <string name="boot_opening">Bukaan bagasi</string>
+    <string name="boot_inside">Bagian dalam bagasi</string>
+    <string name="tape_side_door_width">lebar pintu</string>
+    <string name="tape_side_door_height">tinggi pintu</string>
+    <string name="tape_side_cabin_width">lebar kabin</string>
+    <string name="tape_side_cabin_depth">kedalaman kabin</string>
+    <string name="tape_side_cabin_height">tinggi kabin</string>
+</resources>

@@ -14,7 +14,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.text.AnnotatedString
@@ -160,13 +159,12 @@ class CheckEditorTest {
     }
 
     @Test fun clearingInteriorBootWidthImmediatelyDisablesSharing() {
-        val prefs = showPersonalBoot(seatsDownLengthCm = 175f)
+        showPersonalBoot(seatsDownLengthCm = 175f)
         val share = hasContentDescription(context.getString(R.string.door_share))
         compose.onNode(share).assertIsEnabled()
-        val width = hasSetTextAction() and hasText(context.getString(R.string.boot_width))
-        // The opening also has a Width field. Clear the interior value through its edit
-        // callback without moving focus or waiting for the keyboard and sheet to settle.
-        compose.onNode(width and hasText(formatBootNumber(prefs.boot.widthCm, LengthUnit.CM)))
+        val width = hasSetTextAction() and hasText(context.getString(R.string.tape_side_boot_width))
+        // Clear the interior value without moving focus or waiting for the keyboard and sheet.
+        compose.onNode(width)
             .performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("")) }
         compose.mainClock.advanceTimeByFrame()
         compose.onNode(width and SemanticsMatcher.keyIsDefined(SemanticsProperties.Error)).assertExists()
@@ -189,7 +187,7 @@ class CheckEditorTest {
         example.assertExists()
         compose.onNodeWithText(context.getString(BootPreset.ESTATE.label())).assertExists()
         compose.onNodeWithText(context.getString(R.string.boot_source_ridc)).assertExists()
-        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length)))
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.tape_side_boot_length)))
             .assertTextContains(formatFieldNumber(BootPreset.ESTATE.boot.lengthCm, LengthUnit.CM))
         compose.onNodeWithText(context.getString(R.string.boot_yes)).assertExists()
         compose.onNodeWithContentDescription(context.getString(R.string.door_share)).assertIsEnabled()
@@ -219,13 +217,11 @@ class CheckEditorTest {
         compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
             .performTextReplacement("Clio TCe")
         val name = context.getString(BootPreset.CLIO.label())
-        compose.onNodeWithText(name).performClick()
-        val live = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
         val margin = formatMargin(checkCarBoot(link.dims, BootPreset.CLIO.boot).marginCm, LengthUnit.CM)
-        compose.onNode(live and hasContentDescription(name, substring = true) and
-            hasContentDescription(context.getString(R.string.boot_yes), substring = true) and
-            hasContentDescription(margin, substring = true)).assertIsDisplayed()
-        val field = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_length)))
+        compose.assertVerdictAnnouncement(context.getString(R.string.boot_yes), name, margin) {
+            compose.onNodeWithText(name).performClick()
+        }
+        val field = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.tape_side_boot_length)))
         field.performScrollTo().performTextReplacement("0")
         fun assertInvalid() {
             field.assertTextContains("0").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))

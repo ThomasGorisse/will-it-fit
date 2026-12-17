@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">Tarkista arvio · %1$s</string>
+    <string name="boot_to_check">Tarkistettava · %1$s</string>
+    <string name="tape_side_boot_opening_width">aukon leveys</string>
+    <string name="tape_side_boot_opening_height">aukon korkeus</string>
+    <string name="tape_side_boot_length">tavaratilan pituus</string>
+    <string name="tape_side_boot_width">tavaratilan leveys</string>
+    <string name="tape_side_boot_height">tavaratilan korkeus</string>
+    <string name="boot_length_seats_down">Lattian pituus takaistuimet taitettuina</string>
+    <string name="boot_estimated">arvio</string>
+    <string name="boot_unverified">tarkistamatta</string>
+    <string name="boot_yours">oma mittaus</string>
+    <string name="boot_opening">Tavaratilan aukko</string>
+    <string name="boot_inside">Tavaratilan sisämitat</string>
+    <string name="tape_side_door_width">oven leveys</string>
+    <string name="tape_side_door_height">oven korkeus</string>
+    <string name="tape_side_cabin_width">hissikorin leveys</string>
+    <string name="tape_side_cabin_depth">hissikorin syvyys</string>
+    <string name="tape_side_cabin_height">hissikorin korkeus</string>
+</resources>

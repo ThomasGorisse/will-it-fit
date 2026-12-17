@@ -1,7 +1,10 @@
 package com.gorisse.thomas.willitfit.ui
 
 import android.content.Context
+import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -11,12 +14,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.UriHandler
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
@@ -27,9 +32,47 @@ import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.*
 import com.gorisse.thomas.willitfit.instrumentedTestRule
+import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
+
+/** Observe the Android event, including when its text has no visible semantics node. */
+@Suppress("DEPRECATION")
+internal fun ComposeContentTestRule.assertVerdictAnnouncement(
+    answer: String,
+    vararg details: String,
+    afterAnnouncement: () -> Unit = {},
+    action: () -> Unit,
+) {
+    val instrumentation = InstrumentationRegistry.getInstrumentation()
+    val automation = instrumentation.uiAutomation
+    val packageName = instrumentation.targetContext.packageName
+    val announcements = CopyOnWriteArrayList<String>()
+    automation.setOnAccessibilityEventListener { event ->
+        if (event.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT && event.packageName == packageName) {
+            // Count every announcement from the app, so a stale verdict before the final one fails.
+            announcements.add(event.text.joinToString())
+        }
+    }
+    try {
+        action()
+        waitUntil("the settled verdict announcement", 5_000) {
+            announcements.any { text -> answer in text && details.all { it in text } }
+        }
+        afterAnnouncement()
+        // Let another debounce expire, then drain Android's asynchronous event delivery
+        // while the listener can still catch a second verdict.
+        mainClock.advanceTimeBy(600)
+        waitForIdle()
+        automation.waitForIdle(250, 5_000)
+        instrumentation.waitForIdleSync()
+        assertEquals("Verdict announcements: $announcements", 1, announcements.size)
+        assertTrue("Verdict announcements: $announcements", answer in announcements.single())
+    } finally {
+        automation.setOnAccessibilityEventListener(null)
+    }
+}
 
 /** Runs in first-launch CI without loading a 3D scene or requiring AR. */
 class FindCarTest {
@@ -58,35 +101,81 @@ class FindCarTest {
         }
     }
 
+    // Verify delivery of the estate's initial 28 cm clearance before listening for edits.
+    private fun startEstateCheck(content: @Composable () -> Unit) {
+        compose.assertVerdictAnnouncement(context.getString(R.string.boot_yes), "28 cm") {
+            compose.setContent(content)
+        }
+    }
+
     @Test fun pickingByTouchReturnsToTheVerdictAndAnnouncesEvenAnUnchangedYes() {
         val prefs = bootEditorPrefs()
         val item = Dimensions(40f, 40f, 40f)
-        compose.setContent {
+        lateinit var editorView: View
+        startEstateCheck {
+            editorView = LocalView.current
             Box(Modifier.height(390.dp)) { Editor(prefs, item) }
         }
         val yes = context.getString(R.string.boot_yes)
-        val live = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
-        compose.onNode(live and hasText(yes)).assertDoesNotExist()
         // Approach the picker from below so the old answer is outside the viewport.
         compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo()
         val picker = compose.onNodeWithText(context.getString(BootPreset.ESTATE.label()))
         picker.performScrollTo()
         compose.onNodeWithText(yes).assertIsNotDisplayed()
-        picker.performClick()
         val search = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
-        search.performTextReplacement("Clio TCe")
-        compose.onNodeWithTag("find_car_row_clio").performTouchInput { click(center) }
         val name = context.getString(BootPreset.CLIO.label())
         val margin = formatMargin(checkCarBoot(item, BootPreset.CLIO.boot).marginCm, prefs.unit)
-        val announcement = live and hasContentDescription(name, substring = true) and
-            hasContentDescription(yes, substring = true) and hasContentDescription(margin, substring = true)
-        compose.waitUntil("the dialog to return focus and the verdict to be announced", 5_000) {
-            compose.onAllNodes(announcement).fetchSemanticsNodes().isNotEmpty()
+        compose.assertVerdictAnnouncement(yes, name, margin) {
+            // Open the picker before the edit settles. Only the chosen car may speak.
+            compose.mainClock.autoAdvance = false
+            bootField(TapeTarget.BOOT_OPENING_HEIGHT).performSemanticsAction(SemanticsActions.SetText) {
+                it(AnnotatedString("45"))
+            }
+            compose.mainClock.advanceTimeBy(100)
+            picker.performClick()
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitUntil("the picker to take focus", 5_000) {
+                compose.runOnUiThread { !editorView.hasWindowFocus() }
+            }
+            compose.mainClock.autoAdvance = true
+            compose.mainClock.advanceTimeBy(600)
+            search.performTextReplacement("Clio TCe")
+            compose.onNodeWithTag("find_car_row_clio").performTouchInput { click(center) }
         }
-        compose.onNode(announcement).assertIsDisplayed()
         compose.onNodeWithText(yes, useUnmergedTree = true).assertIsDisplayed()
+        // Check Android's tree after the announcement. A separate content description
+        // is another swipe stop even if the visible text occurs only once.
+        fun AccessibilityNodeInfo.verdictStops(): Int {
+            if (isVisibleToUser && (text?.contains(yes) == true || contentDescription?.contains(yes) == true)) {
+                return 1
+            }
+            return (0 until childCount).sumOf { getChild(it)?.verdictStops() ?: 0 }
+        }
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        compose.waitUntil("one visible verdict in the accessibility tree", 5_000) {
+            automation.rootInActiveWindow?.verdictStops() == 1
+        }
         compose.onNodeWithText(name).performScrollTo().performClick()
         search.assertTextContains("Clio TCe")
+    }
+
+    @Test fun pickingTheSameCarSpeaksOnceAndEditingANonLimitingWidthStaysSilent() {
+        val prefs = bootEditorPrefs()
+        startEstateCheck { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val name = context.getString(BootPreset.ESTATE.label())
+        compose.onNodeWithText(name).performScrollTo().performClick()
+        compose.assertVerdictAnnouncement(
+            context.getString(R.string.boot_yes), name, "28 cm", heightWarning(),
+            afterAnnouncement = {
+                // Height still limits the upright cube. Keep listening through the edit's debounce.
+                bootField(TapeTarget.BOOT_WIDTH).performSemanticsAction(SemanticsActions.SetText) {
+                    it(AnnotatedString("110"))
+                }
+                compose.runOnIdle { assertEquals(110f, prefs.boot.widthCm) }
+            },
+        ) {
+            compose.onNodeWithTag("find_car_row_${BootPreset.ESTATE.id}").performClick()
+        }
     }
 
     @Test fun tightDiagonalWithSeatsDownKeepsItsWarningAcrossWindowSizes() {
@@ -106,6 +195,115 @@ class FindCarTest {
             compose.runOnIdle { window.value = size }
             compose.onNodeWithText(warning).performScrollTo().assertIsDisplayed()
         }
+    }
+
+    private fun bootField(target: TapeTarget) = compose.onNode(
+        hasSetTextAction() and hasText(context.getString(target.label()), substring = true),
+    )
+
+    private fun heightWarning() = context.getString(
+        R.string.boot_verify_estimate, context.getString(R.string.tape_side_boot_height),
+    )
+
+    @Test fun mergedBootHeightExposesTheQualifiedLabelAndEditableNumber() {
+        val prefs = bootEditorPrefs()
+        compose.setContent { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val height = bootField(TapeTarget.BOOT_HEIGHT)
+        val label = context.getString(R.string.tape_side_boot_height)
+        height.assertTextContains("$label · ${context.getString(R.string.boot_estimated)}")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("68")))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
+        height.performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("72")) }
+        height.assertTextContains("$label · ${context.getString(R.string.boot_yours)}")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("72")))
+    }
+
+    @Test fun verdictNamesTheEstimatedHeightUntilThatMeasurementIsConfirmed() {
+        val prefs = bootEditorPrefs()
+        compose.setContent { Editor(prefs, Dimensions(67f, 67f, 67f)) }
+        val warning = heightWarning()
+        compose.onNodeWithText(context.getString(R.string.boot_just) + " · 1 cm").assertIsDisplayed()
+        compose.onNodeWithText(warning, substring = true).assertIsDisplayed()
+        // Confirming even the original value removes its estimate status.
+        bootField(TapeTarget.BOOT_HEIGHT).performSemanticsAction(SemanticsActions.SetText) {
+            it(AnnotatedString("68.0"))
+        }
+        compose.onNodeWithText(warning, substring = true).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.boot_just) + " · 1 cm").assertExists()
+    }
+
+    @Test fun talkBackDistinguishesTheFieldsAndAnnouncesOnlyTheSettledMarginAndReserve() {
+        val prefs = bootEditorPrefs()
+        val yes = context.getString(R.string.boot_yes)
+        startEstateCheck { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val heading = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+        for (section in listOf(R.string.boot_opening, R.string.boot_inside)) {
+            compose.onNode(heading and hasText(context.getString(section))).assertExists()
+        }
+        for (field in TapeTarget.BOOT + TapeTarget.BOOT_SEATS_DOWN_LENGTH) bootField(field).assertExists()
+
+        compose.mainClock.autoAdvance = false
+        fun editOpeningHeight() {
+            for (height in listOf("42", "45")) {
+                bootField(TapeTarget.BOOT_OPENING_HEIGHT).performSemanticsAction(SemanticsActions.SetText) {
+                    it(AnnotatedString(height))
+                }
+                compose.mainClock.advanceTimeBy(250)
+            }
+        }
+        compose.assertVerdictAnnouncement(yes, "5 cm", heightWarning()) {
+            editOpeningHeight()
+            compose.mainClock.advanceTimeBy(350)
+            // A second burst returns to the spoken 5 cm before 2 cm can settle.
+            editOpeningHeight()
+        }
+    }
+
+    @Test fun restoringTheSameHeightAnnouncesAgainOnlyAfterTheEmptyFieldSettles() {
+        // Confirm the height up front so restoring it cannot change the estimate warning.
+        val prefs = bootEditorPrefs().apply { setBootField(TapeTarget.BOOT_HEIGHT, 68f) }
+        startEstateCheck { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        val yes = context.getString(R.string.boot_yes)
+        val height = bootField(TapeTarget.BOOT_HEIGHT)
+        fun clearAndRestore(gapMs: Long) {
+            height.performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("")) }
+            compose.mainClock.advanceTimeBy(gapMs)
+            compose.onNodeWithText(context.getString(R.string.boot_enter)).assertExists()
+            height.performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString("68")) }
+            compose.mainClock.advanceTimeBy(600)
+            compose.onNodeWithText(yes, useUnmergedTree = true).assertExists()
+        }
+
+        compose.mainClock.autoAdvance = false
+        compose.assertVerdictAnnouncement(
+            yes, "28 cm",
+            afterAnnouncement = { clearAndRestore(gapMs = 200) },
+        ) {
+            clearAndRestore(gapMs = 600)
+        }
+    }
+
+    @Test fun editingBootHeightAnnouncesOnceWhileTheVerdictIsScrolledOut() {
+        val prefs = bootEditorPrefs()
+        startEstateCheck {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                Box(Modifier.height(560.dp)) { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+            }
+        }
+        val yes = context.getString(R.string.boot_yes)
+        val verdict = compose.onNodeWithText(yes, useUnmergedTree = true)
+        val swipeStops = hasText(yes) or hasContentDescription(yes, substring = true)
+        compose.onAllNodes(swipeStops).assertCountEquals(1)
+
+        val height = bootField(TapeTarget.BOOT_HEIGHT)
+        height.performScrollTo().assertIsDisplayed()
+        assertTrue("Verdict still in view before editing", verdict.fetchSemanticsNode().boundsInRoot.isEmpty)
+        compose.assertVerdictAnnouncement(yes, "5 cm") {
+            height.performClick().performTextReplacement("45")
+            compose.mainClock.advanceTimeBy(600)
+        }
+        assertTrue("Editing scrolled back to the verdict", verdict.fetchSemanticsNode().boundsInRoot.isEmpty)
+        compose.onAllNodes(swipeStops).assertCountEquals(1)
     }
 
     @Test fun firstLiftFrameHasAlreadyDroppedTheBootVerdict() {

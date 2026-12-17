@@ -13,6 +13,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.foundation.layout.Arrangement
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
+import android.icu.text.ListFormatter
 import android.os.Build
 import android.Manifest
 import android.app.Activity
@@ -68,8 +69,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import com.gorisse.thomas.willitfit.fit.BootShareLabels
+import com.gorisse.thomas.willitfit.fit.bootDetail
 import com.gorisse.thomas.willitfit.fit.bootPhotoDimensions
 import com.gorisse.thomas.willitfit.fit.bootShareText
+import com.gorisse.thomas.willitfit.fit.estimatesToCheck
 import com.gorisse.thomas.willitfit.fit.shareProvenance
 import com.gorisse.thomas.willitfit.capture.saveBootShareCard
 import androidx.compose.runtime.key
@@ -103,9 +106,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -349,7 +350,16 @@ internal fun DoorScreen(
         carBoot && bootVerdict.isTight -> cardText.title
         else -> stringResource(answerId)
     }
-    val bootLimit = stringResource(bootVerdict.limit.label())
+    val estimates = if (carBoot) remember(selectedCar, bootVerdict, dims, missingBoot) {
+        selectedCar?.estimatesToCheck(bootVerdict, dims, missingBoot).orEmpty()
+    } else emptyList()
+    val bootDetail = bootVerdict.bootDetail(
+        limitLabel = stringResource(bootVerdict.limit.label()),
+        estimates = estimates.associateWith { stringResource(it.target.label()) },
+        estimatedLabel = stringResource(R.string.boot_estimated),
+    ) { names ->
+        context.getString(R.string.boot_verify_estimate, ListFormatter.getInstance(locale).format(names))
+    }
     val marginCore = if (staircase) {
         if (verdict.fits) stringResource(R.string.stairs_margin_spare, formatMargin(verdict.marginCm, unit))
         else stringResource(stairsVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
@@ -363,9 +373,12 @@ internal fun DoorScreen(
         ) else stringResource(hallVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
     } else if (carBoot) {
         when {
-            bootVerdict.isTight -> bootLimit // The headline already gives the clearance.
-            verdict.fits -> stringResource(R.string.boot_margin_spare, formatMargin(verdict.marginCm, unit), bootLimit)
-            else -> stringResource(bootVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit))
+            bootVerdict.isTight -> bootDetail // The headline already gives the clearance.
+            verdict.fits -> stringResource(R.string.boot_margin_spare, formatMargin(verdict.marginCm, unit), bootDetail)
+            else -> listOfNotNull(
+                stringResource(bootVerdict.limit.overLabel(), formatMargin(verdict.marginCm, unit)),
+                bootDetail.takeIf { estimates.isNotEmpty() },
+            ).joinToString(" · ")
         }
     } else stringResource(
         if (verdict.fits) R.string.door_margin_spare else verdict.limit.overLabel(),
@@ -505,7 +518,7 @@ internal fun DoorScreen(
                     save = {
                         saveBootShareCard(context, cardText, verdict.fits, verdict.isTight,
                             // The card already gives the clearance in its title or subtitle.
-                            listOf(objectLine, doorLine, "$bootLimit · $carryDetail", bootProvenance, cardCaveat))
+                            listOf(objectLine, doorLine, "$bootDetail · $carryDetail", bootProvenance, cardCaveat))
                     },
                 ) else takePhoto(
                     setBusy = { holding = it },
@@ -553,7 +566,7 @@ internal fun DoorScreen(
                 when (result) {
                     is PhotoResult.Success -> sharePhoto(
                         context, result.value, chooser,
-                        if (carBoot) "${cardText.caption}\n$objectLine · $doorLine\n$bootProvenance\n$cardCaveat\n$link"
+                        if (carBoot) "${cardText.caption(bootDetail)}\n$objectLine · $doorLine\n$bootProvenance\n$cardCaveat\n$link"
                         else "$answer · $margin$liftMargin\n$objectLine · $doorLine\n$link",
                     )
                     is PhotoResult.Failure -> photoFailure = result.reason
@@ -598,25 +611,48 @@ internal fun DoorScreen(
             val verdictTarget = remember { BringIntoViewRequester() }
             val openingTarget = remember { BringIntoViewRequester() }
             var pickedCar by remember(space) { mutableStateOf<BootCar?>(null) }
-            var announcedCar by remember(space, bootFieldsRevision, boot, fieldsValid) { mutableStateOf<String?>(null) }
+            var pendingCarName by remember(space, bootFieldsRevision) { mutableStateOf<String?>(null) }
             val pickedName = pickedCar?.displayName()
-            // Wait for the dialog to give focus back. Only a pick should move the sheet or
-            // announce a result, even if the answer is the same as for the previous car.
+            // Only a pick moves the sheet. Include the car even if the answer is unchanged.
             LaunchedEffect(pickedName, windowFocused) {
                 if (pickedName == null || !windowFocused) return@LaunchedEffect
                 sheetScroll.scrollTo(0)
                 withFrameNanos { } // Let the new scroll position reach layout before checking visibility.
                 verdictTarget.bringIntoView()
-                announcedCar = pickedName
+                pendingCarName = pickedName
                 pickedCar = null
             }
             val verdictMargin = if (missingField == null) margin + liftMargin else null
-            val verdictModifier = if (carBoot) Modifier.bringIntoViewRequester(verdictTarget).semantics(mergeDescendants = true) {
-                announcedCar?.let { name ->
-                    liveRegion = LiveRegionMode.Polite
-                    contentDescription = listOfNotNull(name, answer, verdictMargin).joinToString(". ")
+            val verdictHint = if (exampleTitle == null && space == 0 && !verdict.fits && dims.shape == Shape.SOFA) {
+                stringResource(R.string.door_sofa_hint)
+            } else null
+            // Never announce the old answer while the 3D surface waits for its neutral frame.
+            val verdictText = if (fieldsValid && pickedName == null) {
+                listOfNotNull(exampleTitle, answer, verdictMargin, verdictHint).joinToString(". ")
+            } else null
+            // The merged verdict is the only swipe stop. Announce from the host view so
+            // editing below the fold still works when Compose clips the verdict's bounds.
+            val view = LocalView.current
+            // A pick forces one announcement. Its prefix is never part of the verdict comparison.
+            var lastSpokenVerdict by remember(space) { mutableStateOf<String?>(null) }
+            LaunchedEffect(view, space, verdictText, pendingCarName, windowFocused) {
+                if (!windowFocused) return@LaunchedEffect
+                if (pendingCarName == null && verdictText == lastSpokenVerdict) return@LaunchedEffect
+                delay(450)
+                // A brief gap while typing cancels this reset when the verdict returns.
+                if (verdictText == null) {
+                    lastSpokenVerdict = null
+                    return@LaunchedEffect
                 }
-            } else Modifier
+                // Window focus can change before Compose applies the next frame.
+                if (!view.hasWindowFocus()) return@LaunchedEffect
+                val announcement = pendingCarName?.let { "$it. $verdictText" } ?: verdictText
+                @Suppress("DEPRECATION")
+                view.announceForAccessibility(announcement)
+                lastSpokenVerdict = verdictText
+                pendingCarName = null
+            }
+            val verdictModifier = Modifier.bringIntoViewRequester(verdictTarget).semantics(mergeDescendants = true) {}
             Column(form.padding(bottom = 16.dp)) {
                 SheetHandle()
                 Spacer(Modifier.height(10.dp))
@@ -685,9 +721,7 @@ internal fun DoorScreen(
                                 icon = if (needsCheck) Icons.Outlined.Straighten else fitVerdictIcon(verdict.fits, verdict.isTight),
                                 tint = if (needsCheck) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, verdict.isTight),
                                 margin = verdictMargin,
-                                hint = if (space == 0 && !verdict.fits && dims.shape == Shape.SOFA) {
-                                    stringResource(R.string.door_sofa_hint)
-                                } else null,
+                                hint = verdictHint,
                             ),
                             modifier = verdictModifier,
                         )
@@ -747,16 +781,18 @@ internal fun DoorScreen(
                             shared?.edited(lift = lift)?.let(onSharedEdit)
                         }
                         // Headings stand clear of the fields' floating labels (UI review 02/12, Gemini and Codex).
-                        Text(stringResource(R.string.lift_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.lift_opening), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
+                            accessibilityLabels = TapeTarget.LIFT.take(2).map { stringResource(it.label()) },
                             tapeRevisions = TapeTarget.LIFT.take(2).map { tapeRevision(TapeSet.LIFT, it) },
                             labels = listOf(stringResource(R.string.door_width), stringResource(R.string.door_height)),
                             values = listOf(lift.doorWidthCm, lift.doorHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i] in missingLift } }, unit = unit,
                             onChange = { i, cm -> updateLift(TapeTarget.LIFT[i], cm) },
                             modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
                         )
-                        Text(stringResource(R.string.lift_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.lift_inside), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
+                            accessibilityLabels = TapeTarget.LIFT.drop(2).map { stringResource(it.label()) },
                             tapeRevisions = TapeTarget.LIFT.drop(2).map { tapeRevision(TapeSet.LIFT, it) },
                             labels = listOf(stringResource(R.string.boot_width), stringResource(R.string.lift_depth), stringResource(R.string.boot_height)),
                             values = listOf(lift.cabinWidthCm, lift.cabinDepthCm, lift.cabinHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i + 2] in missingLift } }, unit = unit,
@@ -800,10 +836,14 @@ internal fun DoorScreen(
                                 "${stringResource(it)} · $yours"
                             }
                         }
-                        Text(stringResource(R.string.boot_opening), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                        val spokenLabels = BootMeasure.entries.associateWith { selectedCar.measureLabel(it, it.target.label()) }
+                        Text(stringResource(R.string.boot_opening), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
                             preserveCm = true,
                             alternateLabels = editedLabels.take(2),
+                            accessibilityLabels = listOf(
+                                spokenLabels.getValue(BootMeasure.OPENING_WIDTH), spokenLabels.getValue(BootMeasure.OPENING_HEIGHT),
+                            ),
                             tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.OPENING_WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.OPENING_HEIGHT, R.string.boot_height)),
                             values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
@@ -811,10 +851,14 @@ internal fun DoorScreen(
                             modifier = Modifier.bringIntoViewRequester(openingTarget).padding(horizontal = 16.dp),
                             onValidChange = { openingValid = it },
                         )
-                        Text(stringResource(R.string.boot_inside), modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.boot_inside), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
                         LengthFields(
                             preserveCm = true,
                             alternateLabels = editedLabels,
+                            accessibilityLabels = listOf(
+                                spokenLabels.getValue(BootMeasure.LENGTH), spokenLabels.getValue(BootMeasure.WIDTH),
+                                spokenLabels.getValue(BootMeasure.HEIGHT),
+                            ),
                             tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
                             labels = listOf(selectedCar.measureLabel(BootMeasure.LENGTH, R.string.boot_length), selectedCar.measureLabel(BootMeasure.WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.HEIGHT, R.string.boot_height)),
                             values = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i + 2] in missingBoot } }, unit = unit,
@@ -823,7 +867,8 @@ internal fun DoorScreen(
                         )
                         LengthFields(
                             preserveCm = true,
-                            labels = listOf(selectedCar.measureLabel(BootMeasure.SEATS_DOWN_LENGTH, R.string.boot_length_seats_down)),
+                            labels = listOf(spokenLabels.getValue(BootMeasure.SEATS_DOWN_LENGTH)),
+                            accessibilityLabels = listOf(spokenLabels.getValue(BootMeasure.SEATS_DOWN_LENGTH)),
                             values = listOf(foldedLength), unit = unit,
                             ranges = listOf(foldedRange),
                             onChange = { _, cm ->
