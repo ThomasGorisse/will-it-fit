@@ -124,7 +124,6 @@
     <string name="space_door">Dør</string>
     <string name="space_boot">Bagasjerom</string>
     <string name="boot_enter">Oppgi målene på bagasjerommet</string>
-    <string name="boot_preset_choose">Velg et bagasjerom</string>
     <string name="boot_preset_city">Småbil</string>
     <string name="boot_preset_compact">Kompakt kombikupé</string>
     <string name="boot_preset_estate">Stasjonsvogn</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">Fortsett</string>
 
     <string name="boot_catalogue_search">Finn bilen din</string>
+    <string name="boot_find_car_subtitle">Mål for åpning og innvendig, med kilde</string>
+    <string name="boot_car_change">Bytt</string>
     <string name="boot_catalogue_empty">Ingen biler eller biltyper passer</string>
     <string name="boot_catalogue_without_year">Prøv uten årsmodell</string>
     <string name="boot_catalogue_clear">Tøm</string>

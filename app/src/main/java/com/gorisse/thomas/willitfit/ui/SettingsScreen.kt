@@ -61,6 +61,7 @@ fun SettingsScreen(
                                     onClick = { onUnit(u) },
                                     shape = SegmentedButtonDefaults.itemShape(i, LengthUnit.entries.size),
                                     colors = studioSegmentedColors(),
+                                    border = studioSegmentedBorder(selected = u == unit),
                                 ) {
                                     Text(stringResource(if (u == LengthUnit.CM) R.string.unit_cm else R.string.unit_in))
                                 }

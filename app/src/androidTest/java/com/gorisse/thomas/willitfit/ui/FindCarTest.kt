@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
@@ -467,6 +468,9 @@ class FindCarTest {
         compose.onNode(hasSetTextAction()).assertDoesNotExist()
         compose.onNodeWithTag(rowTag).assertDoesNotExist()
         compose.onNodeWithText(car.title).assertIsDisplayed().assertHasClickAction()
+        compose.onNodeWithText(context.getString(R.string.boot_car_change))
+            .assertIsDisplayed().assertHasClickAction()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         compose.runOnIdle {
             assertEquals(listOf(source.url), opened)
             assertEquals(car, picked)
@@ -527,5 +531,41 @@ class FindCarTest {
         compose.runOnIdle { assertTrue(manual) }
         picker.performClick()
         search.assertTextContains("no such car")
+    }
+
+    @Test fun emptyEntryCardShowsFindYourCarAndTransitionsToActiveCardWithChangeAction() {
+        val chosen = mutableStateOf<BootCar?>(null)
+        val customBoot = Boot(95f, 70f, 90f, 100f, 72f)
+        compose.setContent {
+            WillItFitTheme {
+                BootPresetPicker(
+                    boot = chosen.value?.boot ?: customBoot,
+                    selected = chosen.value,
+                    onEnterMeasurements = {},
+                    onPick = { chosen.value = it },
+                )
+            }
+        }
+        val subtitle = context.getString(R.string.boot_find_car_subtitle)
+        val change = context.getString(R.string.boot_car_change)
+        val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+        val entry = compose.onNodeWithTag("find_car_entry")
+        entry.assertIsDisplayed().assertHasClickAction().assert(isButton).assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_search)).assertIsDisplayed()
+        compose.onNodeWithText(subtitle).assertIsDisplayed()
+        compose.onNodeWithText(change).assertDoesNotExist()
+
+        entry.performClick()
+        compose.onNode(hasSetTextAction()).performTextReplacement("golf 2015")
+        val car = CarCatalogue.byId("volkswagen-golf-2012")!!
+        compose.onNodeWithTag("find_car_row_${car.id}").performClick()
+
+        compose.onNodeWithText(subtitle).assertDoesNotExist()
+        entry.assertIsDisplayed().assertHasClickAction().assert(isButton).assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithText(car.title).assertIsDisplayed().assertHasClickAction()
+        compose.onNodeWithText(change).assertIsDisplayed().assertHasClickAction()
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+            .performClick()
+        compose.onNode(hasSetTextAction()).assertIsDisplayed()
     }
 }

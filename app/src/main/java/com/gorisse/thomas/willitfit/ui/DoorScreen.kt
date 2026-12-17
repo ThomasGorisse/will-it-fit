@@ -52,7 +52,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Straighten
@@ -67,7 +66,6 @@ import androidx.compose.material3.Text
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import com.gorisse.thomas.willitfit.fit.BootShareLabels
 import com.gorisse.thomas.willitfit.fit.bootDetail
 import com.gorisse.thomas.willitfit.fit.bootPhotoDimensions
@@ -704,6 +702,7 @@ internal fun DoorScreen(
                             },
                             shape = SegmentedButtonDefaults.itemShape(i, 5),
                             colors = studioSegmentedColors(),
+                            border = studioSegmentedBorder(selected = space == i),
                             icon = {},
                             contentPadding = PaddingValues(horizontal = 8.dp),
                             label = {
@@ -980,14 +979,21 @@ internal fun BootPresetPicker(
     val saved = remember(boot, selected, savedName) {
         selected ?: BootCar("saved", savedName, "", boot, emptySet(), emptyMap())
     }
-    Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp)) {
-        StudioSecondaryButton(
-            text = selected?.displayName() ?: stringResource(R.string.boot_preset_choose),
+    Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
+        FindCarEntryCard(
+            title = stringResource(R.string.boot_catalogue_search),
+            subtitle = stringResource(R.string.boot_find_car_subtitle),
+            changeLabel = stringResource(R.string.boot_car_change),
+            selectedTitle = selected?.displayName(),
             onClick = { expanded = true },
-            icon = Icons.Outlined.ArrowDropDown, compact = true,
+            modifier = Modifier.testTag("find_car_entry"),
         )
-        if (selected == null || (selected.preset != null && selected.yours.isEmpty())) Text(stringResource(selected?.preset.provenanceLabel()),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (selected == null || (selected.preset != null && selected.yours.isEmpty())) Text(
+            stringResource(selected?.preset.provenanceLabel()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp),
+        )
         selected?.let { CarSources(it, onOpenSource, numbered = it.sources.size > 1) }
     }
     if (expanded) AlertDialog(
@@ -1001,7 +1007,7 @@ internal fun BootPresetPicker(
         },
         text = {
             Column {
-                OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
+                StudioOutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true,
                     label = { Text(stringResource(R.string.boot_catalogue_search)) }, modifier = Modifier.fillMaxWidth())
                 val matches = remember(query, labels, saved) { CarCatalogue.search(query, labels, saved) }
                 // Reset both the list offset and the disclosure when the results change.

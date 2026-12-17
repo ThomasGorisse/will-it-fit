@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -35,6 +36,33 @@ class BrandRoleContrastTest {
                 assertContrast(c.error, background, 4.5, "failure text/icon (dark=$dark)")
             }
             assertContrast(c.onAccent, c.accent, 4.5, "main action text (dark=$dark)")
+        }
+    }
+
+    @Test fun usefulOutlinesAndTonalBrandContainerMeetContrastInBothThemes() {
+        listOf(false, true).forEach { dark ->
+            val c = WifPalette.forTheme(dark)
+            val material = c.toMaterialColorScheme(dark)
+            assertEquals(StudioTokens.Elevation.UsefulOutline, c.outlineUseful.width)
+            assertEquals(1.5.dp, c.outlineUseful.width)
+            assertEquals(c.borderField, (c.outlineUseful.brush as SolidColor).value)
+            assertEquals(StudioTokens.Elevation.Hairline, c.outlineDecorative.width)
+            assertEquals(c.borderSubtle, (c.outlineDecorative.brush as SolidColor).value)
+            assertEquals(c.borderField, material.outline)
+            assertEquals(c.borderSubtle, material.outlineVariant)
+            assertEquals(c.surfaceHighest, material.surfaceContainerHighest)
+            listOf(c.canvas, c.surface, c.surfaceHigh, c.surfaceHighest).forEach { fill ->
+                assertContrast(c.borderField, fill, 3.0, "useful outline on $fill (dark=$dark)")
+                assertContrast(c.borderStrong, fill, 4.5, "strong border on $fill (dark=$dark)")
+                assertContrast(c.textPrimary, fill, 4.5, "primary text on $fill (dark=$dark)")
+                assertContrast(c.textSecondary, fill, 4.5, "secondary text on $fill (dark=$dark)")
+                assertContrast(c.textMuted, fill, 4.5, "muted text on $fill (dark=$dark)")
+            }
+            assertContrast(c.onBrandContainer, c.brandContainer, 4.5, "tonal brand text (dark=$dark)")
+            assertContrast(c.textSecondary, c.brandContainer, 4.5, "tonal brand subtitle (dark=$dark)")
+            assertContrast(c.accent, c.brandContainer, 3.0, "tonal brand edge (dark=$dark)")
+            assertContrast(c.accentOnBg, c.surface, 4.5, "brand link on surface (dark=$dark)")
+            assertContrast(c.accentOnBg, c.surfaceHigh, 4.5, "brand link on surfaceHigh (dark=$dark)")
         }
     }
 

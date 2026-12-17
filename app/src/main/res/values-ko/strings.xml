@@ -124,7 +124,6 @@
     <string name="space_door">문</string>
     <string name="space_boot">트렁크</string>
     <string name="boot_enter">트렁크 크기 입력</string>
-    <string name="boot_preset_choose">트렁크 예시 선택</string>
     <string name="boot_preset_city">경차</string>
     <string name="boot_preset_compact">소형 해치백</string>
     <string name="boot_preset_estate">스테이션왜건</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">계속</string>
 
     <string name="boot_catalogue_search">내 차 찾기</string>
+    <string name="boot_find_car_subtitle">입구 및 내부 치수, 출처 포함</string>
+    <string name="boot_car_change">변경</string>
     <string name="boot_catalogue_empty">일치하는 차량이나 예시가 없습니다</string>
     <string name="boot_catalogue_without_year">연도 빼고 다시 검색</string>
     <string name="boot_catalogue_clear">지우기</string>

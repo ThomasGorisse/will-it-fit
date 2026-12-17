@@ -232,7 +232,6 @@
     <string name="onboarding_next">Continuer</string>
 
     <!-- Car catalogue and boot sharing. -->
-    <string name="boot_preset_choose">Choisir un coffre prédéfini</string>
     <string name="boot_preset_city">Citadine</string>
     <string name="boot_preset_compact">Berline compacte</string>
     <string name="boot_preset_estate">Break</string>
@@ -247,6 +246,8 @@
     <string name="boot_change_object">Changer d’objet ou de dimensions</string>
     <string name="boot_3d_help">Ouverture à l’intérieur des joints ; largeur entre les passages de roues ; longueur avec les sièges relevés ; hauteur utile jusqu’à la tablette ou au toit. Les sièges restent relevés si possible. En diagonale, l’angle reste fixe dans l’ouverture. Vérifiez le seuil, la pente du toit et les dénivelés des sièges rabattus.</string>
     <string name="boot_catalogue_search">Trouver ma voiture</string>
+    <string name="boot_find_car_subtitle">Cotes d’ouverture et intérieures, avec leur source</string>
+    <string name="boot_car_change">Changer</string>
     <string name="boot_catalogue_empty">Aucune voiture ni modèle correspondant</string>
     <string name="boot_catalogue_without_year">Essayer sans l’année</string>
     <string name="boot_catalogue_clear">Effacer</string>

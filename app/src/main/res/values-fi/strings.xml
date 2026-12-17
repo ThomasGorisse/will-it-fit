@@ -124,7 +124,6 @@
     <string name="space_door">Ovi</string>
     <string name="space_boot">Tavaratila</string>
     <string name="boot_enter">Anna tavaratilan mitat</string>
-    <string name="boot_preset_choose">Valitse tavaratilan malli</string>
     <string name="boot_preset_city">Kaupunkiauto</string>
     <string name="boot_preset_compact">Pieni viistoperä</string>
     <string name="boot_preset_estate">Farmari</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">Jatka</string>
 
     <string name="boot_catalogue_search">Etsi autosi</string>
+    <string name="boot_find_car_subtitle">Aukon ja sisätilan mitat lähteineen</string>
+    <string name="boot_car_change">Vaihda</string>
     <string name="boot_catalogue_empty">Vastaavaa autoa tai mallia ei löytynyt</string>
     <string name="boot_catalogue_without_year">Kokeile ilman vuosimallia</string>
     <string name="boot_catalogue_clear">Tyhjennä</string>

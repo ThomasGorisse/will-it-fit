@@ -40,6 +40,8 @@ class BrandActionGuardTest {
             "val ink = Palette2026.Vermilion",
             "val ink = colors.brand_wif",
             "val ink = colors.brandWif",
+            "val fill = StudioTheme.colors.brandContainer",
+            "val ink = StudioTheme.colors.onBrandContainer",
             "Icon(tint = scheme.tertiary)", // Historical alias of the brand.
             "val fill = Color(0xFFC2410C)",
             "val fill = Color(0xfffb923c)",
@@ -60,6 +62,7 @@ class BrandActionGuardTest {
             "Icon(tint = colors.verdictColor(pass.fits, pass.isTight))",
             "StudioPrimaryButton(text = label, onClick = {}, overMedia = true)",
             "StudioSecondaryButton(text = label, onClick = {})",
+            "FindCarEntryCard(title = label, subtitle = sub, changeLabel = change, selectedTitle = null, onClick = {})",
             "// scheme.primary\nText(\"accent\") /* Color(0xFFC2410C) */",
         ).forEach { assertTrue(it, BrandActionGuard.violations(it).isEmpty()) }
     }
@@ -133,7 +136,7 @@ class BrandActionGuardTest {
 }
 
 private object BrandActionGuard {
-    private val roles = Regex("""(?i)\b(?:primary\w*|onPrimary\w*|accent\w*|onAccent\w*|brand\w*(?:-\w+)*|vermilion|tertiary)\b""")
+    private val roles = Regex("""(?i)\b(?:primary\w*|onPrimary\w*|accent\w*|onAccent\w*|brand\w*(?:-\w+)*|onBrand\w*|vermilion|tertiary)\b""")
     private val colours = Regex("""(?i)(?:0x(?:FF)?|#)(?:C2410C|FB923C|EA580C|9A3412|FDA766|C64220|E5714F|A93C14)\b""")
     private val unsharedButtons = Regex("""\b(?:Button|OutlinedButton|FilledTonalButton)\s*\(""")
     private val commentsAndStrings = Regex("\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\])*\"|//[^\\n]*|/\\*[\\s\\S]*?\\*/")

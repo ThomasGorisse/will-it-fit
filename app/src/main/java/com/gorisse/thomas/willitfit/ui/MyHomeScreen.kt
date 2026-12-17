@@ -39,7 +39,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -396,7 +395,7 @@ private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>,
         Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().bringIntoViewRequester(bringIntoView),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedTextField(
+        StudioOutlinedTextField(
             value = name,
             onValueChange = { name = it.take(MyThings.MAX_NAME) },
             placeholder = { Text(proposed, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -436,7 +435,7 @@ private fun EditThingDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.home_my_manage)) },
         text = {
-            OutlinedTextField(
+            StudioOutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(MyThings.MAX_NAME) },
                 label = { Text(stringResource(R.string.home_my_name)) },

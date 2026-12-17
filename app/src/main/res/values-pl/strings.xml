@@ -124,7 +124,6 @@
     <string name="space_door">Drzwi</string>
     <string name="space_boot">Bagażnik</string>
     <string name="boot_enter">Podaj wymiary bagażnika</string>
-    <string name="boot_preset_choose">Wybierz przykładowy bagażnik</string>
     <string name="boot_preset_city">Auto miejskie</string>
     <string name="boot_preset_compact">Kompaktowy hatchback</string>
     <string name="boot_preset_estate">Kombi</string>
@@ -246,6 +245,8 @@
     <string name="onboarding_next">Dalej</string>
 
     <string name="boot_catalogue_search">Znajdź swoje auto</string>
+    <string name="boot_find_car_subtitle">Wymiary otworu i wnętrza, ze źródłem</string>
+    <string name="boot_car_change">Zmień</string>
     <string name="boot_catalogue_empty">Brak pasujących aut i przykładów</string>
     <string name="boot_catalogue_without_year">Spróbuj bez rocznika</string>
     <string name="boot_catalogue_clear">Wyczyść</string>

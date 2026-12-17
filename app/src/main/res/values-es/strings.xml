@@ -232,7 +232,6 @@
     <string name="onboarding_next">Continuar</string>
 
     <!-- Car catalogue and boot sharing. -->
-    <string name="boot_preset_choose">Elegir un maletero predefinido</string>
     <string name="boot_preset_city">Coche urbano</string>
     <string name="boot_preset_compact">Compacto</string>
     <string name="boot_preset_estate">Familiar</string>
@@ -247,6 +246,8 @@
     <string name="boot_change_object">Cambiar objeto o medidas</string>
     <string name="boot_3d_help">Abertura por dentro de las juntas; anchura entre pasos de rueda; longitud con asientos levantados; altura útil hasta la bandeja o el techo. Los asientos quedan levantados si es posible. En diagonal se mantiene un ángulo fijo al pasar por la abertura. Compruebe el umbral, la inclinación del techo y los desniveles de los asientos abatidos.</string>
     <string name="boot_catalogue_search">Encontrar mi coche</string>
+    <string name="boot_find_car_subtitle">Medidas de apertura e interior, con su fuente</string>
+    <string name="boot_car_change">Cambiar</string>
     <string name="boot_catalogue_empty">No hay coches ni modelos coincidentes</string>
     <string name="boot_catalogue_without_year">Probar sin el año</string>
     <string name="boot_catalogue_clear">Borrar</string>
