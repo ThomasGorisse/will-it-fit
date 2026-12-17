@@ -190,6 +190,49 @@ class CyrillicSizeTextTest {
         assertNothing("Москва, д. 5, в 3 подъездах")
     }
 
+    // --- A unit heading the numbers, as marketplace tables write it ----------------------------------
+
+    @Test
+    fun `a unit after a comma heads the numbers that follow`() {
+        // Not 600 cm wide: the run is in the heading's millimetres.
+        assertSides(60f, 40f, 50f, "Размеры, мм: 600х400х500")
+        assertSides(60f, 40f, 50f, "Розміри, мм: 600х400х500")
+        assertSides(60f, 40f, 50f, "Габариты (ШхГхВ), мм: 600х400х500")
+        assertSides(60f, 40f, 50f, "Габарити, мм (ШхВхГ): 600х500х400")
+        assertSides(200f, 150f, null, "Размер, м: 2 х 1,5")
+        assertSides(60f, null, null, "Ширина, мм: 600")
+        assertSides(60f, 40f, 50f, "Ширина, мм: 600\nГлубина, мм: 400\nВысота, мм: 500")
+        assertSides(60f, 40f, 50f, "Ширина, см 60; Глибина, см 40; Висота, см 50", LengthUnit.INCH)
+        // A unit on the numbers wins over the heading.
+        assertSides(60f, 40f, 50f, "Размеры, мм: 60 х 40 х 50 см")
+    }
+
+    @Test
+    fun `a unit alone in brackets heads the numbers that follow`() {
+        assertSides(60f, 40f, 50f, "Размеры (мм): 600 х 400 х 500")
+        assertSides(60f, 40f, 50f, "Dimensions (mm): 600 x 400 x 500")
+        assertSides(30f * inch, 20f * inch, 10f * inch, "Dimensions (in): 30 x 20 x 10")
+        // After a number, in brackets, it is the run's own unit, as before.
+        assertSides(60f, 40f, 50f, "600 х 400 х 500 (мм)", LengthUnit.INCH)
+        assertSides(60f, 40f, 50f, "600 x 400 x 500 (mm)", LengthUnit.INCH)
+    }
+
+    @Test
+    fun `a heading only reaches the run right after it`() {
+        // A Latin symbol after a comma may be the word "in": not a heading.
+        assertSides(120f, 60f, null, "Sofa, in 120 x 60")
+        // Words between the heading and the run: the run keeps the app's unit.
+        assertSides(60f * inch, 40f * inch, null, "Цена 500 руб., м. Киевская, 60 х 40", LengthUnit.INCH)
+    }
+
+    @Test
+    fun `sides of the item, not of its box`() {
+        // Wildberries: "предмета" is the item itself; "упаковки" is the box, which is not read.
+        assertSides(60f, 40f, 50f, "Ширина предмета 60 см; Высота предмета 50 см; Глубина предмета 40 см; Длина упаковки 70 см")
+        assertSides(60f, 40f, 50f, "Ширина товару 60 см; Висота товару 50 см; Глибина товару 40 см")
+        assertNothing("Длина упаковки 70 см, ширина упаковки 50 см")
+    }
+
     // --- Left unread rather than guessed -------------------------------------------------------------
 
     @Test

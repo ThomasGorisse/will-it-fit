@@ -105,6 +105,8 @@ private sealed interface Token {
     data class Label(val role: Role, val letter: Boolean) : Token
     /** A Cyrillic letter that names a side only inside a written order ("Ш х Г х В"): alone, "в" is "in". */
     data class Mark(val role: Role) : Token
+    /** A unit heading the numbers after it, on none of them: "Размеры, мм: 600х400", "Dimensions (cm): …". */
+    data class Head(val cmPer: Float) : Token
     data object Times : Token
     data object Other : Token
 }
@@ -183,6 +185,12 @@ private val TIMES_SIGNS = charArrayOf('x', 'х')
 private val TIMES_WORDS = setOf("x", "by", "х")
 
 /**
+ * Units written as symbols: only these take a sign glued on one side ("600мм× 400"). A whole word
+ * ending in х is a word: "в сантиметрах" is "in centimetres".
+ */
+private val UNIT_SYMBOLS = setOf("mm", "cm", "m", "in", "ft", "мм", "см", "м")
+
+/**
  * References: "see", pointing at a picture or a table, never a size; the number right before one
  * is not a size either. Ukrainian "див." and the whole verbs always are. Russian "см." is
  * centimetres too: it is "see" only before what to see ([SEEN]), after at most one small word
@@ -203,8 +211,8 @@ private val SEE_PREPOSITIONS: Set<String> = setOf("в", "во", "на", "по", 
 /** The most a number before lettered sizes can be and still be how many there are, not a size. */
 private const val MAX_COUNT = 10f
 
-/** Small words between a size and its name, skipped: "83 cm de haut", "Largeur de 223 cm". */
-private val FILLERS = setOf("de", "di", "of", "em")
+/** Small words between a size and its name, skipped: "83 cm de haut", "Largeur de 223 cm", "Ширина предмета 60 см". */
+private val FILLERS = setOf("de", "di", "of", "em") + setOf("предмета", "товара", "изделия", "товару", "виробу").map(::fold)
 
 /**
  * Digits of any script and full-width forms as their plain ones: "１２０ｘ６０ｃｍ" and "١٢٠" read
@@ -269,7 +277,9 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
                 } else {
                     var k = j
                     while (k < s.length && s[k] == ' ') k++
-                    word(w, followedByDigit = j < s.length && s[j].isPlainDigit(), digitAfterSpaces = k < s.length && s[k].isPlainDigit(), out)
+                    val heading = headingUnit(w, s, i, k, out)
+                    if (heading != null) out += Token.Head(heading)
+                    else word(w, followedByDigit = j < s.length && s[j].isPlainDigit(), digitAfterSpaces = k < s.length && s[k].isPlainDigit(), out)
                 }
                 i = j
             }
@@ -365,6 +375,25 @@ private fun number(s: String, start: Int): Pair<Token.Num, Int> {
 }
 
 /**
+ * The unit of a heading rather than of a number, or null: a Cyrillic symbol after a comma, the way
+ * Russian and Ukrainian tables write it ("Размеры, мм: 600х400х500", "Ширина, см: 60"), or any
+ * symbol alone in brackets ("Dimensions (cm): 60 x 40"). Not after a number: "60 x 40 (см)" is the
+ * run's own unit. A Latin symbol after a comma is not one: ", in 120 x 60" is as often "in". The
+ * comma of a heading is taken with it.
+ */
+private fun headingUnit(w: String, s: String, start: Int, after: Int, out: MutableList<Token>): Float? {
+    if (w !in UNIT_SYMBOLS || out.lastOrNull() is Token.Num) return null
+    var b = start - 1
+    while (b >= 0 && s[b] == ' ') b--
+    val before = s.getOrNull(b)
+    val comma = before == ',' && w in CYRILLIC_UNITS && out.lastOrNull() == Token.Other
+    val bracketed = before == '(' && s.getOrNull(after) == ')'
+    if (!comma && !bracketed) return null
+    if (comma) out.removeAt(out.lastIndex)
+    return UNITS.getValue(w)
+}
+
+/**
  * Whether the run of letters [w], ending at [end] in [s], is a reference ("див.", "см. фото",
  * "см. на фото"): see [SEE_WORDS]. Looks at most two words ahead, on the same line.
  */
@@ -390,7 +419,7 @@ private fun isReference(w: String, s: String, end: Int): Boolean {
 private fun word(w: String, followedByDigit: Boolean, digitAfterSpaces: Boolean, out: MutableList<Token>) {
     if (w.length > 1 && w.last() in TIMES_SIGNS) {
         val head = w.dropLast(1)
-        if ((followedByDigit && (head in UNITS || head in LETTERS || head in WORDS)) || (digitAfterSpaces && head in UNITS)) {
+        if ((followedByDigit && (head in UNITS || head in LETTERS || head in WORDS)) || (digitAfterSpaces && head in UNIT_SYMBOLS)) {
             word(head, followedByDigit = false, digitAfterSpaces = false, out); out += Token.Times; return
         }
     }
@@ -439,6 +468,18 @@ private class Item(val num: Token.Num, val cmPer: Float?, val role: Role?) {
  *   "4 x B 45 x T 52 x H 90 cm".
  */
 private fun chains(tokens: List<Token>, visits: Visits): List<List<Item>> {
+    // The heading unit each token is under: the last one before it, with only side names between.
+    val headAt = arrayOfNulls<Float>(tokens.size)
+    var head: Float? = null
+    for (k in tokens.indices) {
+        visits.count++
+        headAt[k] = head
+        head = when (val t = tokens[k]) {
+            is Token.Head -> t.cmPer
+            is Token.Label, Token.Times -> head
+            else -> null
+        }
+    }
     val found = mutableListOf<List<Item>>()
     var i = 0
     var stripped = -1 // where a run is read again without its leading side letter
@@ -462,7 +503,11 @@ private fun chains(tokens: List<Token>, visits: Visits): List<List<Item>> {
             first.cmPer == null && first.num.thousands == null &&
             first.value % 1f == 0f && first.value <= MAX_COUNT &&
             chain.subList(1, chain.size).all { it.role != null && it.value > first.value }
-        val sizes = if (counted) chain.subList(sided, chain.size).toList() else chain
+        val sizes = (if (counted) chain.subList(sided, chain.size).toList() else chain).let { items ->
+            // A run with no unit of its own takes its heading's: "Размеры, мм: 600х400х500".
+            val heading = headAt.getOrNull(i)
+            if (heading == null || items.any { it.cmPer != null }) items else items.map { Item(it.num, heading, it.role) }
+        }
         // Bare numbers with nothing to say they are sizes ("2 x 3-seat") are not taken.
         val bare = sizes.all { it.cmPer == null && it.role == null } && sizes.any { it.value < 10f }
         // A dangling separator belongs to a broken chain; do not salvage its tail as W × D.
@@ -562,9 +607,13 @@ private fun named(tokens: List<Token>, visits: Visits): List<Pair<Role, Measure>
         visits.count++
         val label = tokens[k] as? Token.Label
         if (label != null) {
-            val num = tokens.getOrNull(k + 1) as? Token.Num ?: continue
-            if (tokens.getOrNull(k + 2) == Token.Times) continue
-            val unit = (tokens.getOrNull(k + 2) as? Token.Per)?.cmPer
+            // "Ширина, см: 60": the unit may head the number.
+            var at = k + 1
+            val head = (tokens.getOrNull(at) as? Token.Head)?.cmPer
+            if (head != null) at++
+            val num = tokens.getOrNull(at) as? Token.Num ?: continue
+            if (tokens.getOrNull(at + 1) == Token.Times) continue
+            val unit = (tokens.getOrNull(at + 1) as? Token.Per)?.cmPer ?: head
             // A word with a bare number is not a size ("Large 3 seater"); "H 85" is.
             if (unit == null && !label.letter) continue
             raw += label.role to Measure(num, unit)
