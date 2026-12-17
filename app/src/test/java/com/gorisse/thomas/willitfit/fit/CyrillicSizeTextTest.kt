@@ -1,0 +1,223 @@
+package com.gorisse.thomas.willitfit.fit
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/**
+ * Listings in Russian and Ukrainian: the units мм / см / м, the sign х, the side names, and the
+ * references "см. фото" (ru) and "див. фото" (uk), which point at a picture and give no size.
+ */
+class CyrillicSizeTextTest {
+
+    private fun cm(text: String, unit: LengthUnit = LengthUnit.CM): Triple<Float?, Float?, Float?>? =
+        sizesFromText(text, unit)?.let { Triple(it.widthCm, it.depthCm, it.heightCm) }
+
+    private fun assertSides(w: Float?, d: Float?, h: Float?, text: String, unit: LengthUnit = LengthUnit.CM) {
+        val got = cm(text, unit) ?: throw AssertionError("nothing found in: $text")
+        listOf(w to got.first, d to got.second, h to got.third).forEachIndexed { i, (want, have) ->
+            if (want == null) assertNull("side $i of: $text", have)
+            else assertEquals("side $i of: $text", want, have ?: throw AssertionError("side $i missing in: $text"), 0.05f)
+        }
+    }
+
+    private fun assertNothing(text: String, unit: LengthUnit = LengthUnit.CM) = assertNull(text, cm(text, unit))
+
+    private val inch = LengthUnit.CM_PER_INCH
+
+    /** The horizontal spaces listings put between a number and its unit, or between thousands. */
+    private val spaces = listOf(" ", "\u00A0", "\u2009", "\u202F")
+
+    // --- Three sides joined by × or х, however they are spaced ------------------------------------
+
+    @Test
+    fun `three sides in millimetres joined by a sign, spaced or glued, are all read`() {
+        for (lead in listOf("Размеры: ", "Розміри: ", "")) {
+            assertSides(60f, 40f, 40f, "${lead}600мм × 400мм × 400мм")
+            assertSides(60f, 40f, 40f, "${lead}600мм× 400мм×400мм")
+            assertSides(60f, 40f, 40f, "${lead}600мм ×400мм ×400мм")
+            assertSides(60f, 40f, 40f, "${lead}600ммх400ммх400мм")
+            assertSides(60f, 40f, 40f, "${lead}600мм х 400мм х 400мм")
+            assertSides(60f, 40f, 40f, "${lead}600ммх 400ммх 400мм")
+            assertSides(60f, 40f, 40f, "${lead}600ММ Х 400ММ Х 400ММ")
+        }
+    }
+
+    @Test
+    fun `two sides glued with a Cyrillic sign are both read`() {
+        assertSides(60f, 40f, null, "600ммх400мм")
+        assertSides(60f, 40f, null, "Столешница 600мм×400мм")
+    }
+
+    @Test
+    fun `the unit once at the end, in centimetres or metres`() {
+        assertSides(60f, 40f, 40f, "60х40х40 см")
+        assertSides(60f, 40f, 40f, "60 х 40 х 40 см")
+        assertSides(60f, 40f, 40f, "60смх40смх40см")
+        assertSides(60f, 40f, 40f, "0,6 х 0,4 х 0,4 м")
+        assertSides(120f, 60f, 75f, "1200х600х750 мм")
+        assertSides(200f, 90f, 80f, "Диван 200 × 90 × 80 см, отличное состояние")
+        assertSides(200f, 90f, 80f, "Диван 200 × 90 × 80 см, чудовий стан")
+    }
+
+    // --- Spaces ---------------------------------------------------------------------------------
+
+    @Test
+    fun `a unit after any horizontal space`() {
+        for (sp in spaces) {
+            assertSides(60f, null, null, "Ширина:${sp}60${sp}см")
+            assertSides(60f, null, null, "Ширина:${sp}600${sp}мм")
+            assertSides(200f, null, null, "Довжина:${sp}2${sp}м")
+            assertSides(60f, 40f, 40f, "600${sp}мм × 400${sp}мм × 400${sp}мм")
+            assertSides(60f, 40f, 40f, "60${sp}х${sp}40${sp}х${sp}40${sp}см")
+        }
+    }
+
+    @Test
+    fun `thousands with a space of any width`() {
+        for (sp in spaces) {
+            assertSides(120f, null, null, "Ширина: 1${sp}200 мм")
+            assertSides(120f, null, null, "Ширина: 1${sp}200${sp}мм")
+            assertSides(120f, 60f, 75f, "1${sp}200 мм × 600 мм × 750 мм")
+            assertSides(120f, 60f, 75f, "1${sp}200 × 600 × 750 мм")
+        }
+    }
+
+    // --- References to a picture or a table -------------------------------------------------------
+
+    @Test
+    fun `a number before a reference is not a size`() {
+        // ru: "см." before what to see means "see", not centimetres.
+        assertNothing("Ширина 60 см. фото")
+        assertNothing("Ширина: 60 см. таблицу")
+        assertNothing("Высота 40 см. Фото 2")
+        assertNothing("Ширина 60 см.фото")
+        assertNothing("Ширина 60 см. на фото")
+        assertNothing("Размер 60 х 40 см. фото")
+        assertNothing("60 х 40 х 40 см. таблицу размеров")
+        // uk: "див." is always "see".
+        assertNothing("Ширина 60 див. фото")
+        assertNothing("Висота 40 див. таблицю")
+        assertNothing("Розмір 60 х 40 див. фото")
+        assertNothing("60 х 40 х 40 див. фото")
+    }
+
+    @Test
+    fun `only the number right before a reference is left out`() {
+        assertSides(null, 40f, null, "Глубина 40 см, высота 40 см. фото")
+        assertSides(null, 40f, null, "Глибина 40 см, висота 40 див. фото")
+        // After a comma or in brackets, the reference is beside the sizes, not on a number.
+        assertSides(60f * inch, 40f * inch, 40f * inch, "60 х 40 х 40, см. фото", LengthUnit.INCH)
+        assertSides(60f * inch, 40f * inch, 40f * inch, "60 х 40 х 40, див. фото", LengthUnit.INCH)
+        assertSides(60f, 40f, 40f, "Размеры: 60 х 40 х 40 см (см. фото)")
+        assertSides(60f, 40f, 40f, "Розміри: 60 х 40 х 40 см (див. фото)")
+    }
+
+    @Test
+    fun `centimetres before anything else that is not a reference stay centimetres`() {
+        // A cm default would not tell: the text is read in inches unless it says cm.
+        val inches = LengthUnit.INCH
+        assertSides(60f, null, null, "Ширина 60 см. без упаковки", inches)
+        assertSides(60f, 40f, 40f, "60 х 40 х 40 см. без упаковки", inches)
+        assertSides(60f, 40f, 40f, "60 х 40 х 40 см. Без упаковки", inches)
+        assertSides(60f, null, null, "Ширина 60 см. Рисовый цвет", inches)
+        assertSides(60f, null, null, "Ширина 60 см. В комплекте ножки", inches)
+        // On the next line, it is a new sentence about a picture, not the size.
+        assertSides(60f, null, null, "Ширина 60 см.\nФото 2", inches)
+    }
+
+    // --- Words that only start like a unit --------------------------------------------------------
+
+    @Test
+    fun `a word that starts with a unit is not one`() {
+        assertNothing("Ширина 60 сметана")
+        assertNothing("Ширина 60 рисовый")
+        assertNothing("Ширина 60 смотри")
+        assertNothing("Ширина 60смотри фото")
+        assertNothing("Ширина 60 смарт")
+        assertNothing("Ширина 60 ммм")
+        assertNothing("Довжина 200 місць")
+        assertNothing("Длина 200 мест")
+        // The run keeps the app's unit: none of these words is centimetres.
+        assertSides(60f * inch, 40f * inch, 40f * inch, "60 х 40 х 40 сметана", LengthUnit.INCH)
+        assertSides(60f * inch, 40f * inch, 40f * inch, "60 х 40 х 40 рисовый", LengthUnit.INCH)
+        assertSides(60f * inch, 40f * inch, 40f * inch, "60 х 40 х 40 мест", LengthUnit.INCH)
+    }
+
+    @Test
+    fun `a word with an x in it is not a sign`() {
+        assertNothing("Ширина 60 хорошая")
+        assertSides(60f, 40f, null, "60 х 40 см, хорошее состояние")
+        assertSides(60f, 40f, null, "Хорошее состояние, 60 х 40 см")
+    }
+
+    // --- Sides named one by one, line by line -------------------------------------------------------
+
+    @Test
+    fun `sides named one by one in Russian and Ukrainian`() {
+        assertSides(60f, 40f, 40f, "Ширина: 60 см\nВысота: 40 см\nГлубина: 40 см")
+        assertSides(60f, 40f, 40f, "Ширина: 60 см\nВисота: 40 см\nГлибина: 40 см")
+        assertSides(60f, 40f, 50f, "ШИРИНА: 60 СМ\nГЛУБИНА: 40 СМ\nВЫСОТА: 50 СМ")
+        assertSides(60f, 40f, 50f, "Ширина: 600 мм, глубина: 400 мм, высота: 500 мм")
+        assertSides(60f, 40f, 50f, "Ширина: 600 мм, глибина: 400 мм, висота: 500 мм")
+        assertSides(200f, 90f, 80f, "Длина 200 см, ширина 90 см, высота 80 см")
+        assertSides(200f, 90f, 80f, "Довжина 200 см, ширина 90 см, висота 80 см")
+        assertSides(60f, 40f, 50f, "шир. 60 см, глуб. 40 см, выс. 50 см")
+        assertSides(60f, 40f, 50f, "шир. 60 см, глиб. 40 см, вис. 50 см")
+        assertSides(60f, 40f, 50f, "Тумба шириной 60 см, глубиной 40 см и высотой 50 см")
+        assertSides(60f, 40f, 50f, "Тумба шириною 60 см, глибиною 40 см та висотою 50 см")
+        assertSides(null, null, 200f, "Высота 2 м")
+        // A word with a bare number is not a size, as in the other languages.
+        assertNothing("Ширина 3 цвета")
+    }
+
+    @Test
+    fun `a written order in Cyrillic letters rearranges a plain run`() {
+        assertSides(60f, 40f, 50f, "Габариты (ШхГхВ): 60х40х50 см")
+        assertSides(60f, 40f, 50f, "Габариты (ШхВхГ): 60х50х40 см")
+        assertSides(60f, 40f, 50f, "Габарити (ШхВхГ): 60х50х40 см")
+        assertSides(60f, 40f, 50f, "Ш х В х Г: 60 х 50 х 40 см")
+        assertSides(60f, 40f, 50f, "Ш×В×Г 600×500×400 мм")
+        assertSides(200f, 90f, 80f, "Размеры (ДхШхВ): 200х90х80 см")
+        assertSides(200f, 90f, 80f, "Розміри (ДхШхВ): 200х90х80 см")
+    }
+
+    @Test
+    fun `a lone Cyrillic letter is not a side`() {
+        // "в" is also "in", "д." a house number: alone, neither names a side.
+        assertSides(120f, 60f, null, "Стол в 2 цветах, 120 х 60 см")
+        assertSides(60f, null, null, "Ширина 60 см, в 2 цветах")
+        assertNothing("Москва, д. 5, в 3 подъездах")
+    }
+
+    // --- Left unread rather than guessed -------------------------------------------------------------
+
+    @Test
+    fun `a Cyrillic unit glued to a digit after it is not read`() {
+        // "м2" is square metres; "1м80" is not how these listings write a length.
+        assertNothing("Площадь 12 м2")
+        assertNothing("Длина 1м80")
+        assertNothing("Ковёр 2м2")
+    }
+
+    // --- The Latin forms read the same --------------------------------------------------------------
+
+    @Test
+    fun `a Latin unit glued on one side of the sign reads the same`() {
+        assertSides(60f, 40f, 40f, "600mm× 400mm×400mm")
+        assertSides(60f, 40f, 40f, "60cmx 40cmx 40cm")
+    }
+
+    // --- The name of the object -----------------------------------------------------------------------
+
+    @Test
+    fun `a line of Cyrillic sizes is not the object's name`() {
+        assertNull(listingName("Ширина 60 см, глубина 40 см, высота 50 см"))
+        assertNull(listingName("Ширина 60 см, глибина 40 см, висота 50 см"))
+        assertNull(listingName("Габариты (ШхГхВ): 60х40х50 см"))
+        assertNull(listingName("Розміри: 60 × 40 × 50 см"))
+        assertNull(listingName("ВЫСОТА 50СМ"))
+        assertEquals("Диван угловой Милан", listingName("Габариты: 200х90х80 см\nДиван угловой Милан - Hoff"))
+        assertEquals("Тумба приліжкова", listingName("https://rozetka.com.ua/p/1\nТумба приліжкова | Rozetka"))
+    }
+}

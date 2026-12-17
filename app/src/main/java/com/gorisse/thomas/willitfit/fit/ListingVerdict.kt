@@ -40,7 +40,7 @@ fun homeVerdict(row: MovingDayRow, bootTyped: Boolean): HomeVerdict = HomeVerdic
 fun listingName(text: String): String? = text.lineSequence()
     .map { it.trim() }
     .filter { it.isNotEmpty() && !it.contains("://") && !it.startsWith("www.") }
-    .firstOrNull { line -> line.replace(SIZE_WORDS, "").count { it.isLetter() } >= 3 }
+    .firstOrNull { line -> line.lowercase().replace(SIZE_WORDS, "").replace(CYRILLIC_SIZE_WORDS, "").count { it.isLetter() } >= 3 }
     ?.let { line ->
         val cut = maxOf(line.lastIndexOf(" | "), line.lastIndexOf(" - "))
         // A shop is a short name after the last separator, never a list ("- three seats, grey").
@@ -59,4 +59,14 @@ private val SIZE_WORDS = Regex(
         "largeur|profondeur|hauteur|longueur|taille|breite|tiefe|höhe|länge|maße|abmessungen|" +
         "ancho|fondo|alto|largo|profundidad|altura|medidas|larghezza|profondità|altezza|lunghezza|misure|dimensioni|" +
         "largura|profundidade|comprimento)\\b",
+)
+
+/**
+ * The same in Russian and Ukrainian, on the line in lower case: (?i) folds only ASCII on the JVM, and
+ * there \b sees Cyrillic as no word at all. Between letters only, so "60см" and "60х40" lose theirs;
+ * "шхгхв" is an order written in letters.
+ */
+private val CYRILLIC_SIZE_WORDS = Regex(
+    "(?<!\\p{L})(см|мм|м|х|ш|г|в|д|[шгвд](?:[хx][шгвд])+|шир|выс|вис|глуб|глиб|" +
+        "ширина|глубина|высота|длина|висота|глибина|довжина|размер|размеры|габариты|розмір|розміри|габарити)(?!\\p{L})",
 )

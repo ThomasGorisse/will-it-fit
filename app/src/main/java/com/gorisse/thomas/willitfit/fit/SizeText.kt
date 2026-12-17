@@ -5,7 +5,8 @@ import java.text.Normalizer
 /**
  * The sides a piece of text gives, in centimetres; null where it gives none. Read from what a
  * person shares or selects in a listing ("Dimensions: 223 x 98 x 83 cm", "Largeur : 223 cm",
- * "87\"W x 37\"D x 33\"H"), in the app's six languages. Nothing is fetched: the text is all.
+ * "87\"W x 37\"D x 33\"H"), in the app's six languages, and in Russian and Ukrainian ("600мм ×
+ * 400мм", "Ширина: 60 см"). Nothing is fetched: the text is all.
  */
 data class TextSizes(val widthCm: Float?, val depthCm: Float?, val heightCm: Float?) {
     val count: Int get() = listOfNotNull(widthCm, depthCm, heightCm).size
@@ -102,6 +103,8 @@ private sealed interface Token {
     data class Num(val value: Float, val thousands: Float? = null) : Token
     data class Per(val cmPer: Float) : Token
     data class Label(val role: Role, val letter: Boolean) : Token
+    /** A Cyrillic letter that names a side only inside a written order ("Ш х Г х В"): alone, "в" is "in". */
+    data class Mark(val role: Role) : Token
     data object Times : Token
     data object Other : Token
 }
@@ -116,6 +119,23 @@ private const val CM_PER_MM = 0.1f
 private fun inCm(value: Float, thousands: Float?, cmPer: Float): Float =
     (if (cmPer == CM_PER_MM) thousands ?: value else value) * cmPer
 
+/** Accents and other marks removed, lower case: how the text is read, and so how its words are kept. */
+private fun fold(text: String): String =
+    Normalizer.normalize(text, Normalizer.Form.NFD).replace(COMBINING_MARKS, "").lowercase()
+
+private val COMBINING_MARKS = Regex("\\p{Mn}+")
+
+/**
+ * Units in Cyrillic, Russian and Ukrainian. Glued to a digit after them they are not read: "12 м2"
+ * is square metres, and "1м80" is not how these listings write a length.
+ */
+private val CYRILLIC_UNITS: Map<String, Float> = buildMap {
+    listOf("см", "сантиметр", "сантиметра", "сантиметров", "сантиметри", "сантиметрів").forEach { put(fold(it), 1f) }
+    listOf("мм", "миллиметр", "миллиметра", "миллиметров", "міліметр", "міліметра", "міліметри", "міліметрів")
+        .forEach { put(fold(it), CM_PER_MM) }
+    listOf("м", "метр", "метра", "метров", "метри", "метрів").forEach { put(fold(it), 100f) }
+}
+
 private val UNITS: Map<String, Float> = buildMap {
     listOf("cm", "cms", "centimetre", "centimetres", "centimeter", "centimeters", "zentimeter", "centimetri", "centimetro", "centimetros")
         .forEach { put(it, 1f) }
@@ -124,9 +144,10 @@ private val UNITS: Map<String, Float> = buildMap {
     listOf("in", "inch", "inches", "pouce", "pouces", "zoll", "pulgada", "pulgadas", "pollici", "pollice", "polegada", "polegadas")
         .forEach { put(it, LengthUnit.CM_PER_INCH) }
     listOf("ft", "feet", "foot").forEach { put(it, 30.48f) }
+    putAll(CYRILLIC_UNITS)
 }
 
-/** Whole words naming a side, accents removed, in the six languages. */
+/** Whole words naming a side, accents removed, in the six languages, Russian and Ukrainian. */
 private val WORDS: Map<String, Role> = buildMap {
     listOf("width", "wide", "largeur", "large", "larg", "breite", "breit", "ancho", "anchura", "larghezza", "largh", "largura")
         .forEach { put(it, Role.WIDTH) }
@@ -136,6 +157,11 @@ private val WORDS: Map<String, Role> = buildMap {
         .forEach { put(it, Role.HEIGHT) }
     listOf("length", "long", "longueur", "lange", "laenge", "largo", "longitud", "lunghezza", "comprimento", "comp")
         .forEach { put(it, Role.LENGTH) }
+    // Russian, then Ukrainian: the word, "шириной" as in "шириной 60 см", and the short form.
+    listOf("ширина", "шириной", "шириною", "шир").forEach { put(fold(it), Role.WIDTH) }
+    listOf("глубина", "глубиной", "глуб", "глибина", "глибиною", "глиб").forEach { put(fold(it), Role.DEPTH) }
+    listOf("высота", "высотой", "выс", "висота", "висотою", "вис").forEach { put(fold(it), Role.HEIGHT) }
+    listOf("длина", "длиной", "довжина", "довжиною", "довж").forEach { put(fold(it), Role.LENGTH) }
 }
 
 /** Single letters naming a side: W/B width, D/P/T depth, H height, L length. */
@@ -146,7 +172,33 @@ private val LETTERS: Map<String, Role> = mapOf(
     "l" to Role.LENGTH,
 )
 
-private val TIMES_WORDS = setOf("x", "by")
+/** Cyrillic letters of a written order, "ШхГхВ" or "ДхШхВ": Ш width, Г depth, В height, Д length. */
+private val MARKS: Map<String, Role> = mapOf("ш" to Role.WIDTH, "г" to Role.DEPTH, "в" to Role.HEIGHT, "д" to Role.LENGTH)
+
+private val ORDER_LETTERS: Map<String, Role> = LETTERS + MARKS
+
+/** Signs that join sizes, alone or glued to a word: Latin x ("×" is read as one) and Cyrillic х. */
+private val TIMES_SIGNS = charArrayOf('x', 'х')
+
+private val TIMES_WORDS = setOf("x", "by", "х")
+
+/**
+ * References: "see", pointing at a picture or a table, never a size; the number right before one
+ * is not a size either. Ukrainian "див." and the whole verbs always are. Russian "см." is
+ * centimetres too: it is "see" only before what to see ([SEEN]), after at most one small word
+ * ([SEE_PREPOSITIONS]) and on the same line. "60 см. без упаковки" stays 60 centimetres.
+ */
+private val SEE_WORDS: Set<String> = setOf("див", "дивись", "дивіться", "смотри", "смотрите").map(::fold).toSet()
+
+private const val SEE_OR_CM = "см"
+
+private val SEEN: Set<String> = setOf(
+    "фото", "фотографию", "фотографии", "таблицу", "таблица", "таблице", "таблицы", "рис", "рисунок", "рисунке",
+    "схему", "схема", "схеме", "чертеж", "чертёж", "ниже", "выше", "описание", "описании",
+    "таблицю", "таблиця", "таблиці", "малюнок", "малюнку", "схемі", "креслення", "нижче", "вище", "опис", "описі",
+).map(::fold).toSet()
+
+private val SEE_PREPOSITIONS: Set<String> = setOf("в", "во", "на", "по", "у")
 
 /** The most a number before lettered sizes can be and still be how many there are, not a size. */
 private const val MAX_COUNT = 10f
@@ -157,7 +209,8 @@ private val FILLERS = setOf("de", "di", "of", "em")
 /**
  * Digits of any script and full-width forms as their plain ones: "１２０ｘ６０ｃｍ" and "١٢٠" read
  * like "120x60cm" and "120". Not a compatibility normalisation of the whole text: the "²" of
- * "12m²" is not a digit.
+ * "12m²" is not a digit. Every horizontal space, no-break and thin ones included, is a plain one:
+ * "1 200 мм" is twelve hundred millimetres, however narrow its spaces.
  */
 private fun plainForms(text: String): String {
     val out = StringBuilder(text.length)
@@ -169,7 +222,7 @@ private fun plainForms(text: String): String {
             cp < 0x80 -> out.append(cp.toChar())
             Character.isDigit(cp) -> out.append('0' + Character.digit(cp, 10))
             cp in 0xFF01..0xFF5E -> out.append((cp - 0xFEE0).toChar()) // full-width letters and signs
-            cp == 0x3000 -> out.append(' ') // ideographic space
+            Character.getType(cp) == Character.SPACE_SEPARATOR.toInt() -> out.append(' ') // no-break, thin, ideographic…
             cp == 0x066B -> out.append('.') // Arabic decimal mark
             cp == 0x066C -> out.append(',') // Arabic thousands mark
             else -> out.appendCodePoint(cp)
@@ -182,12 +235,9 @@ private fun plainForms(text: String): String {
 private fun Char.isPlainDigit(): Boolean = this in '0'..'9'
 
 private fun tokenize(text: String, visits: Visits): List<Token>? {
-    val s = Normalizer.normalize(plainForms(text), Normalizer.Form.NFD)
-        .replace(Regex("\\p{Mn}+"), "")
-        .lowercase()
+    val s = fold(plainForms(text))
         .replace('×', 'x').replace('✕', 'x').replace('✖', 'x').replace('*', 'x')
         .replace('″', '"').replace('”', '"').replace('“', '"').replace("''", "\"")
-        .replace(' ', ' ').replace(' ', ' ')
     val out = mutableListOf<Token>()
     var i = 0
     while (i < s.length) {
@@ -212,7 +262,15 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
             c.isLetter() -> {
                 var j = i
                 while (j < s.length && s[j].isLetter()) j++
-                word(s.substring(i, j), followedByDigit = j < s.length && s[j].isPlainDigit(), out)
+                val w = s.substring(i, j)
+                if (isReference(w, s, j)) {
+                    if (out.lastOrNull() is Token.Num) out[out.lastIndex] = Token.Other
+                    out += Token.Other
+                } else {
+                    var k = j
+                    while (k < s.length && s[k] == ' ') k++
+                    word(w, followedByDigit = j < s.length && s[j].isPlainDigit(), digitAfterSpaces = k < s.length && s[k].isPlainDigit(), out)
+                }
                 i = j
             }
             c == '\'' || c == '’' || c == '′' -> { out += Token.Per(30.48f); i++ }
@@ -227,6 +285,16 @@ private fun tokenize(text: String, visits: Visits): List<Token>? {
     var k = 0
     while (k < out.size) {
         visits.count++
+        val mark = out[k] as? Token.Mark
+        if (mark != null) {
+            // A side in a written order, joined by a sign to another side: "Ш х Г х В". Else a word.
+            fun side(at: Int) = out.getOrNull(at).let { it is Token.Mark || it is Token.Label }
+            val joined = (out.getOrNull(k - 1) == Token.Times && side(k - 2)) ||
+                (out.getOrNull(k + 1) == Token.Times && side(k + 2))
+            folded += if (joined) Token.Label(mark.role, letter = true) else Token.Other
+            k++
+            continue
+        }
         val feet = out[k] as? Token.Num
         if (feet != null && out.getOrNull(k + 1) == Token.Per(30.48f)) {
             var next = k + 2
@@ -296,28 +364,52 @@ private fun number(s: String, start: Int): Pair<Token.Num, Int> {
     return Token.Num(value, thousands) to j
 }
 
-/** One run of letters. "px" or "cmx" before a digit is a label or unit glued to "x". */
-private fun word(w: String, followedByDigit: Boolean, out: MutableList<Token>) {
-    if (followedByDigit && w.length > 1 && w.endsWith('x')) {
+/**
+ * Whether the run of letters [w], ending at [end] in [s], is a reference ("див.", "см. фото",
+ * "см. на фото"): see [SEE_WORDS]. Looks at most two words ahead, on the same line.
+ */
+private fun isReference(w: String, s: String, end: Int): Boolean {
+    if (w in SEE_WORDS) return true
+    if (w != SEE_OR_CM || s.getOrNull(end) != '.') return false
+    var k = end + 1
+    repeat(2) {
+        while (k < s.length && s[k] == ' ') k++
+        val from = k
+        while (k < s.length && s[k].isLetter()) k++
+        val next = s.substring(from, k)
+        if (next in SEEN) return true
+        if (next !in SEE_PREPOSITIONS) return false
+    }
+    return false
+}
+
+/**
+ * One run of letters. "px" or "cmx" before a digit is a label or unit glued to "x", and so is
+ * "ммх" to a Cyrillic "х". A unit may be glued on one side of its sign only: "600мм× 400мм".
+ */
+private fun word(w: String, followedByDigit: Boolean, digitAfterSpaces: Boolean, out: MutableList<Token>) {
+    if (w.length > 1 && w.last() in TIMES_SIGNS) {
         val head = w.dropLast(1)
-        if (head in UNITS || head in LETTERS || head in WORDS) {
-            word(head, followedByDigit = false, out); out += Token.Times; return
+        if ((followedByDigit && (head in UNITS || head in LETTERS || head in WORDS)) || (digitAfterSpaces && head in UNITS)) {
+            word(head, followedByDigit = false, digitAfterSpaces = false, out); out += Token.Times; return
         }
     }
     if (w in FILLERS) return
-    // "HxBxT", an order written without spaces: one letter per side, joined by x.
-    val letters = w.split('x')
-    if (letters.size >= 2 && letters.all { it.length == 1 && it in LETTERS }) {
+    // "HxBxT" or "ШхГхВ", an order written without spaces: one letter per side, joined by x.
+    val letters = w.split(*TIMES_SIGNS)
+    if (letters.size >= 2 && letters.all { it.length == 1 && it in ORDER_LETTERS }) {
         letters.forEachIndexed { n, l ->
             if (n > 0) out += Token.Times
-            out += Token.Label(LETTERS.getValue(l), letter = true)
+            out += Token.Label(ORDER_LETTERS.getValue(l), letter = true)
         }
         return
     }
     out += when {
         w in TIMES_WORDS -> Token.Times
+        w in CYRILLIC_UNITS && followedByDigit -> Token.Other
         w in UNITS -> Token.Per(UNITS.getValue(w))
         w in LETTERS -> Token.Label(LETTERS.getValue(w), letter = true)
+        w in MARKS -> Token.Mark(MARKS.getValue(w))
         w in WORDS -> Token.Label(WORDS.getValue(w), letter = false)
         else -> Token.Other
     }
