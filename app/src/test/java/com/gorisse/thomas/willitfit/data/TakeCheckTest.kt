@@ -2,6 +2,8 @@ package com.gorisse.thomas.willitfit.data
 
 import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.BootMeasure
+import com.gorisse.thomas.willitfit.fit.BootOrigin
+import com.gorisse.thomas.willitfit.fit.BootProvenance
 import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
@@ -110,6 +112,9 @@ class TakeCheckTest {
         assertEquals(car.boot.copy(widthCm = 97.2f), edited.boot)
         val reopened = CheckEditorViewModel(home, scratch, state)
         assertEquals(edited, reopened.spacePrefs.selectedCar)
+        assertEquals(car.provenance + (BootMeasure.WIDTH to BootProvenance(BootOrigin.MEASURED_AR)),
+            reopened.spacePrefs.bootProvenance)
+        assertTrue(home.bootProvenance.values.all { it.origin == BootOrigin.UNKNOWN })
         assertEquals(edited.boot, reopened.shared?.boot)
         assertEquals(car.id, reopened.shared?.bootPresetId)
         assertEquals(null, home.bootCarId)

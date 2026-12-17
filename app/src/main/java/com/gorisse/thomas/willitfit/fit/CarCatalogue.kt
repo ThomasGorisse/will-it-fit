@@ -4,6 +4,20 @@ import org.json.JSONObject
 import java.text.Normalizer
 import java.util.Locale
 
+enum class BootOrigin { CATALOGUE, ESTIMATED, TYPED, MEASURED_AR, UNKNOWN }
+
+/** A published estimate can have a source of its own. */
+data class BootProvenance(val origin: BootOrigin, val source: CarSource? = null)
+
+internal fun Boot.cm(field: BootMeasure): Float? = when (field) {
+    BootMeasure.OPENING_WIDTH -> openingWidthCm
+    BootMeasure.OPENING_HEIGHT -> openingHeightCm
+    BootMeasure.LENGTH -> lengthCm
+    BootMeasure.WIDTH -> widthCm
+    BootMeasure.HEIGHT -> heightCm
+    BootMeasure.SEATS_DOWN_LENGTH -> seatsDownLengthCm
+}
+
 /** A selectable car; legacy presets retain their public keys and exact figures. */
 data class BootCar(
     val id: String,
@@ -15,10 +29,22 @@ data class BootCar(
     val preset: BootPreset? = null,
     val aliases: List<String> = emptyList(),
     val yours: Set<BootMeasure> = emptySet(),
+    val provenance: Map<BootMeasure, BootProvenance> = BootMeasure.entries.associateWith { field ->
+        val source = catalogueSources[field]
+        when {
+            field in yours || boot.cm(field) == null -> BootProvenance(BootOrigin.UNKNOWN)
+            field.target in boot.fallback && preset?.generic != true -> BootProvenance(BootOrigin.UNKNOWN)
+            field in estimated -> BootProvenance(BootOrigin.ESTIMATED, source)
+            source != null -> BootProvenance(BootOrigin.CATALOGUE, source)
+            else -> BootProvenance(BootOrigin.UNKNOWN)
+        }
+    },
 ) {
     // Keep every original link, but cite only the figures it still describes.
-    val sources: List<CarSource> = catalogueSources.values.distinct()
-    val sourceByMeasure = catalogueSources.filterKeys { it !in yours && it.target !in boot.fallback }
+    val sourceByMeasure = provenance.mapNotNull { (field, record) ->
+        record.source?.takeIf { field !in yours && field.target !in boot.fallback }?.let { field to it }
+    }.toMap()
+    val sources: List<CarSource> = (catalogueSources.values + sourceByMeasure.values).distinct()
     val title: String get() = listOf(name, years).filter { it.isNotBlank() }.joinToString(" · ")
 }
 
