@@ -30,6 +30,7 @@ import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Hall
 import com.gorisse.thomas.willitfit.fit.HallLimit
 import com.gorisse.thomas.willitfit.fit.HallVerdict
+import com.gorisse.thomas.willitfit.fit.fitGap
 import com.gorisse.thomas.willitfit.fit.side
 import com.gorisse.thomas.willitfit.fit.turn
 import kotlin.math.PI
@@ -75,7 +76,8 @@ data class HallPlan(val hall: Hall, val footprint: List<Offset>) {
 fun hallPlan(dims: Dimensions, hall: Hall, verdict: HallVerdict): HallPlan {
     val across = dims.side(verdict.carry.across)
     val along = dims.side(verdict.carry.along)
-    if (verdict.limit == HallLimit.WIDTH && !verdict.fits || across > minOf(hall.widthCm, hall.turnWidthCm)) {
+    val widthGap = fitGap(minOf(hall.widthCm, hall.turnWidthCm) - across)
+    if (verdict.limit == HallLimit.WIDTH && !verdict.fits || widthGap < 0f) {
         val left = (hall.widthCm - across) / 2
         val top = hall.turnWidthCm + 6f
         return HallPlan(

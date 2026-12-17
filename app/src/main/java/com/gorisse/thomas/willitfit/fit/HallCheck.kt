@@ -61,10 +61,12 @@ data class Turn(val longestCm: Float, val angleDeg: Float)
  * turning into one is never harder than this says.
  */
 fun turn(widthCm: Float, turnWidthCm: Float, acrossCm: Float): Turn {
-    if (acrossCm > widthCm || acrossCm > turnWidthCm) return Turn(minOf(widthCm, turnWidthCm) - acrossCm, 45f)
+    val narrowest = minOf(widthCm, turnWidthCm)
+    val widthGap = fitGap(narrowest - acrossCm)
+    if (widthGap < 0f) return Turn(widthGap, 45f)
     val a = widthCm.toDouble()
     val b = turnWidthCm.toDouble()
-    val w = acrossCm.toDouble()
+    val w = minOf(acrossCm, narrowest).toDouble()
     var best = Double.MAX_VALUE
     var bestDeg = 45.0
     // A tenth of a degree is under a millimetre of length for anything carried indoors.
@@ -95,10 +97,10 @@ fun checkHall(obj: Dimensions, hall: Hall): HallVerdict {
     fun verdict(carry: Carry): Pair<HallVerdict, Float> {
         val across = obj.side(carry.across)
         val along = obj.side(carry.along)
-        val widthGap = narrowest - across
-        val ceilingGap = hall.ceilingCm - obj.side(carry.up)
+        val widthGap = fitGap(narrowest - across)
+        val ceilingGap = fitGap(hall.ceilingCm - obj.side(carry.up))
         val turn = turn(hall.widthCm, hall.turnWidthCm, minOf(across, narrowest))
-        val turnGap = turn.longestCm - along
+        val turnGap = fitGap(turn.longestCm - along)
         val gaps = listOfNotNull(
             HallLimit.CEILING to ceilingGap,
             HallLimit.WIDTH to widthGap,

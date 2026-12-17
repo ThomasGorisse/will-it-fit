@@ -57,8 +57,8 @@ internal fun liftFloor(
         // A broad opening also admits the entire projected width in a single straight push.
         return minOf(floor, opening - minOf(across / c, across * c + along * s)).toFloat()
     }
-    val straight = minOf(width - across, depth - along, opening - across)
-    val turned = minOf(width - along, depth - across, opening - along)
+    val straight = fitGap(minOf(width - across, depth - along, opening - across))
+    val turned = fitGap(minOf(width - along, depth - across, opening - along))
     // A straight placement is easier to carry and explain, even if a diagonal has more clearance.
     if (maxOf(straight, turned) >= 0f) return if (straight >= turned) straight to 0f else turned to 90f
     var bestAngle = 0.0
@@ -76,26 +76,26 @@ internal fun liftFloor(
         val margin = gap(angle)
         if (margin > best) { best = margin; bestAngle = angle }
     }
-    return best to bestAngle.toFloat()
+    return fitGap(best) to bestAngle.toFloat()
 }
 
 /** A level entry path valid for any position of the opening on the front wall. */
 private fun liftEntry(across: Float, along: Float, lift: Lift): Pair<Float, Float> {
     val door = minOf(lift.doorWidthCm, lift.cabinWidthCm)
     val depth = lift.cabinDepthCm
-    val straight = minOf(door - across, depth - along)
+    val straight = fitGap(minOf(door - across, depth - along))
     if (straight >= 0f) return straight to 0f
 
     // From the nearer jamb towards the far wall, at least this much width is available.
     val run = (lift.cabinWidthCm.toDouble() + door) / 2
-    val sweepGap = (run - hypot(across.toDouble(), along.toDouble())).toFloat()
-    if (sweepGap >= 0f && across < minOf(door, depth)) {
+    val sweepGap = fitGap((run - hypot(across.toDouble(), along.toDouble())).toFloat())
+    if (sweepGap >= 0f && fitGap(minOf(door, depth) - across) >= 0f) {
         // In turn(), the corner constraint is F = door*sin + depth*cos - across - along*sin*cos.
         // Between 0.1° samples linear interpolation errs by at most max|F''| * step² / 8.
         val step = PI / 1800
         val padded = (across + (door + depth + 2 * along) * step * step / 8).toFloat().nextUp()
         val turnGap = turn(door, depth, padded).longestCm.nextDown() - along
-        val pivot = minOf(sweepGap, door - padded, depth - padded, turnGap)
+        val pivot = fitGap(minOf(sweepGap, door - padded, depth - padded, turnGap))
         if (pivot >= 0f) return pivot to 90f
     }
     val width = run.toFloat()
@@ -121,9 +121,9 @@ fun checkLift(obj: Dimensions, lift: Lift): LiftVerdict {
         val along = obj.side(carry.along)
         val (floor, floorAngle) = liftFloor(across, along, lift.cabinWidthCm, lift.cabinDepthCm)
         val gaps = listOf(
-            LiftLimit.DOOR_WIDTH to lift.doorWidthCm - across,
-            LiftLimit.DOOR_HEIGHT to lift.doorHeightCm - up,
-            LiftLimit.CABIN_HEIGHT to lift.cabinHeightCm - up,
+            LiftLimit.DOOR_WIDTH to fitGap(lift.doorWidthCm - across),
+            LiftLimit.DOOR_HEIGHT to fitGap(lift.doorHeightCm - up),
+            LiftLimit.CABIN_HEIGHT to fitGap(lift.cabinHeightCm - up),
             LiftLimit.CABIN_FLOOR to floor,
         )
         val (staticLimit, staticMargin) = gaps.minBy { it.second }

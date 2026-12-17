@@ -47,11 +47,11 @@ fun checkBoot(obj: Dimensions, boot: Boot): BootVerdict {
         val (across, along) = bootFootprint(obj, carry, angle)
         val up = obj.side(carry.up)
         val gaps = listOf(
-            BootLimit.OPENING_WIDTH to boot.openingWidthCm - across,
-            BootLimit.OPENING_HEIGHT to boot.openingHeightCm - up,
-            BootLimit.LENGTH to boot.lengthCm - along,
-            BootLimit.WIDTH to boot.widthCm - across,
-            BootLimit.HEIGHT to boot.heightCm - up,
+            BootLimit.OPENING_WIDTH to fitGap(boot.openingWidthCm - across),
+            BootLimit.OPENING_HEIGHT to fitGap(boot.openingHeightCm - up),
+            BootLimit.LENGTH to fitGap(boot.lengthCm - along),
+            BootLimit.WIDTH to fitGap(boot.widthCm - across),
+            BootLimit.HEIGHT to fitGap(boot.heightCm - up),
         )
         val (limit, margin) = gaps.minBy { it.second }
         return BootVerdict(margin >= 0f, carry, margin, limit, angle)
@@ -79,7 +79,7 @@ fun checkCarBoot(obj: Dimensions, boot: Boot, missing: Set<TapeTarget> = emptySe
 
     // A catalogue stand-in for the normal floor still needs confirmation before a yes.
     val folded = boot.seatsDownLengthCm?.takeIf {
-        down !in unknown && (length in unknown || it > boot.lengthCm)
+        down !in unknown && (length in unknown || fitGap(it - boot.lengthCm) > 0f)
     }
     if (folded != null && length !in boot.fallback && unknown.all { it == length }) {
         val verdict = checkBoot(obj, boot.copy(lengthCm = folded))

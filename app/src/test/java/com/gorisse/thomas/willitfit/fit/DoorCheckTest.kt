@@ -62,6 +62,21 @@ class DoorCheckTest {
     }
 
     @Test
+    fun `only gaps within one micrometre count as contact on either side`() {
+        fun check(side: Float) = checkDoor(Dimensions(side, side, side), door)
+        for (sign in listOf(-1f, 1f)) {
+            val touch = check(door.widthCm + sign * 0.00009f)
+            assertTrue(touch.fits)
+            assertEquals(0f, touch.marginCm, 0f)
+
+            val side = door.widthCm + sign * 0.00011f
+            val outside = check(side)
+            assertEquals(sign < 0f, outside.fits)
+            assertEquals(door.widthCm - side, outside.marginCm, 0f)
+        }
+    }
+
+    @Test
     fun `one millimetre too wide on every side does not fit`() {
         val v = checkDoor(Dimensions(78.1f, 78.1f, 200.1f), door)
         assertFalse(v.fits)

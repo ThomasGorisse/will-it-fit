@@ -41,6 +41,12 @@ data class Dimensions(
     }
 }
 
+// Legacy Float inch conversions and newly parsed inches can differ by one Float step
+// (at most 0.0000611 cm up to MAX_CM). Keep the 0.0004 cm gaps in shared checks distinct.
+private const val FIT_TOLERANCE_CM = 0.0001f
+
+internal fun fitGap(cm: Float): Float = if (abs(cm) <= FIT_TOLERANCE_CM) 0f else cm
+
 enum class LengthUnit(val symbol: String) {
     CM("cm"),
     INCH("in");
@@ -104,7 +110,12 @@ fun formatFieldNumber(cm: Float, unit: LengthUnit, range: ClosedFloatingPointRan
     val rounded = number.setScale(2, RoundingMode.HALF_UP)
     val parsed = unit.toCm(rounded.toDouble())
     if (cm !in low..high || parsed in low..high) return rounded.stripTrailingZeros().toPlainString()
-    // Rounding crossed a limit: any rounded text would save another measurement when pasted back.
+    // A general field can round inward (1 cm displays as 0.4 in). At a field-specific
+    // limit, keep the exact value so pasting it back preserves the measurement.
+    if (range == null) {
+        val inward = number.setScale(2, if (parsed > high) RoundingMode.FLOOR else RoundingMode.CEILING)
+        return inward.stripTrailingZeros().toPlainString()
+    }
     return formatMeasurementNumber(cm, unit)
 }
 
