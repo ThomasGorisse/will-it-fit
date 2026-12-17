@@ -79,6 +79,13 @@ class FieldRangeTest {
         }
     }
 
+    @Test fun foldedLengthRoundsInwardWhenNoFloatInchesRepresentTheMinimum() {
+        val minimum = 86.6f
+        val range = minimum..Dimensions.MAX_CM
+        val text = formatFieldNumber(minimum, LengthUnit.INCH, range)
+        assertEquals(Math.nextUp(minimum), fieldLength(text, LengthUnit.INCH, range))
+    }
+
     @Test fun aStepOutsideItsRangeIsNotHandedOn() {
         assertNull(fieldLength("9", LengthUnit.CM, Stairs.RISE_CM))
         assertNull(fieldLength("31", LengthUnit.CM, Stairs.RISE_CM))

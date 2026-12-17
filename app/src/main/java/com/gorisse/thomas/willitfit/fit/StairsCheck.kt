@@ -90,10 +90,10 @@ fun checkStairs(obj: Dimensions, stairs: Stairs): StairsVerdict {
     val clearance = stairs.headroomCm * cos(Math.toRadians(pitch.toDouble())).toFloat()
     val all = Carry.entries.map { carry ->
         val across = obj.side(carry.across)
-        val widthGap = fitGap(stairs.widthCm - across)
-        val headGap = fitGap(minOf(clearance, if (stairs.turn) stairs.headroomCm else clearance) - obj.side(carry.up))
+        val widthGap = stairs.widthCm - across
+        val headGap = minOf(clearance, if (stairs.turn) stairs.headroomCm else clearance) - obj.side(carry.up)
         val landing = if (stairs.turn) turn(stairs.widthCm, stairs.widthCm, minOf(across, stairs.widthCm)) else null
-        val turnGap = landing?.let { fitGap(it.longestCm - obj.side(carry.along)) }
+        val turnGap = landing?.let { it.longestCm - obj.side(carry.along) }
         val gaps = listOfNotNull(
             StairsLimit.HEADROOM to headGap,
             StairsLimit.WIDTH to widthGap,

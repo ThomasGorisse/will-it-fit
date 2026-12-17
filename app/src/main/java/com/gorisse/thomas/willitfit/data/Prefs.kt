@@ -5,8 +5,6 @@ import android.content.SharedPreferences
 import android.os.Build
 import androidx.core.content.edit
 import com.gorisse.thomas.willitfit.fit.Boot
-import com.gorisse.thomas.willitfit.fit.FIT_TOLERANCE_CM
-import com.gorisse.thomas.willitfit.fit.fitGap
 import com.gorisse.thomas.willitfit.fit.BootCar
 import com.gorisse.thomas.willitfit.fit.BootMeasure
 import com.gorisse.thomas.willitfit.fit.CarCatalogue
@@ -295,8 +293,7 @@ class Prefs internal constructor(
         // A missing catalogue length must not prevent correcting a published folded floor.
         val unknownLength = TapeTarget.BOOT_LENGTH in space.fallback &&
             TapeTarget.BOOT_SEATS_DOWN_LENGTH !in space.fallback
-        // A folded floor saved by an older Float conversion may sit one Float step below a retyped length.
-        return (if (unknownLength) Dimensions.MIN_CM else (space.lengthCm - FIT_TOLERANCE_CM).coerceAtLeast(Dimensions.MIN_CM))..Dimensions.MAX_CM
+        return (if (unknownLength) Dimensions.MIN_CM else space.lengthCm)..Dimensions.MAX_CM
     }
 
     private val bootFallback: Set<TapeTarget> get() {
@@ -347,7 +344,7 @@ class Prefs internal constructor(
             length,
             storedLength("boot_w") ?: example.widthCm,
             storedLength("boot_h") ?: example.heightCm,
-            folded?.takeIf { fitGap(it - length) >= 0f },
+            folded?.takeIf { it >= length },
             fallback = fallback,
         )
     }

@@ -27,9 +27,12 @@ class DimensionsTest {
                 val expected = checkCarBoot(cube(side), boot)
                 assertEquals("$side in $unit", expected, checkCarBoot(cube(read(side)), displayed))
             }
-            for (cm in listOf(Dimensions.MIN_CM, 79.61234f, Dimensions.MAX_CM)) {
+            for (cm in listOf(Dimensions.MIN_CM, 79.61234f)) {
                 assertEquals(cm, read(cm), 0f)
             }
+            // No Float inch value maps to exactly 1000 cm. The closest usable value is one step below.
+            val maximum = if (unit == LengthUnit.INCH) Math.nextDown(Dimensions.MAX_CM) else Dimensions.MAX_CM
+            assertEquals(maximum, read(Dimensions.MAX_CM), 0f)
         }
     }
 

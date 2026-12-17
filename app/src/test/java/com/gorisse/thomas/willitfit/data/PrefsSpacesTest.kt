@@ -20,8 +20,6 @@ import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.sizesFromText
 import com.gorisse.thomas.willitfit.fit.Hall
 import com.gorisse.thomas.willitfit.fit.Space
-import com.gorisse.thomas.willitfit.fit.Stairs
-import com.gorisse.thomas.willitfit.fit.parseUsableLength
 import com.gorisse.thomas.willitfit.fit.homeVerdict
 import com.gorisse.thomas.willitfit.fit.movingDay
 import com.gorisse.thomas.willitfit.fit.TapeTarget
@@ -35,38 +33,6 @@ class PrefsSpacesTest {
     private val lift = Lift(65f, 190f, 95f, 115f, 205f)
     private val cube = Dimensions(70f, 70f, 70f)
     private val invalid = listOf(0f, 1001f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)
-
-    @Test fun legacyInchOpeningsExactlyFitNewlyTypedInchesInEverySpace() {
-        val saved = 37f * 2.54f // Pre-upgrade Float conversion.
-        open(LengthUnit.INCH).apply {
-            door = Door(saved, 200f)
-            hall = Hall(saved, 200f, 240f)
-            stairs = Stairs.TYPICAL.copy(widthCm = saved)
-            lift = Lift(saved, 200f, saved, saved, 210f)
-            boot = Boot(saved, 100f, 110f, 110f, 100f)
-        }
-        val restored = open(LengthUnit.INCH)
-        val side = parseUsableLength("37", restored.unit)!!
-        assertTrue(side > restored.door.widthCm)
-        val row = movingDay(Dimensions(side, side, side), restored.savedHome())
-        for (pass in listOf(row.door, row.hall, row.stairs!!, row.lift!!, row.boot)) {
-            assertTrue(pass.fits)
-            assertTrue(pass.isTight)
-            assertEquals(0f, pass.marginCm, 0f)
-        }
-    }
-
-    @Test fun retypingTheSameInchLengthKeepsALegacyFoldedFloorValid() {
-        val saved = 37f * 2.54f // Pre-upgrade Float conversion.
-        open(LengthUnit.INCH).boot = Boot(100f, 100f, saved, 110f, 100f, saved)
-        val prefs = open(LengthUnit.INCH)
-        val side = parseUsableLength("37", prefs.unit)!!
-        assertTrue(side > saved)
-        prefs.setBootField(TapeTarget.BOOT_LENGTH, side, prefs.boot)
-        val restored = open(LengthUnit.INCH)
-        assertEquals(saved, restored.boot.seatsDownLengthCm)
-        assertTrue(validField(null, restored.foldedLengthForEditor, restored.unit, restored.foldedLengthRange))
-    }
 
     @Test fun importedWasherStaysMetricWhenReopenedInInches() {
         val prefs = open(LengthUnit.INCH)

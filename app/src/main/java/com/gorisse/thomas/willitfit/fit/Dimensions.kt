@@ -5,6 +5,8 @@ import java.math.RoundingMode
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.nextDown
+import kotlin.math.nextUp
 import kotlin.math.roundToInt
 
 /** Where a set of dimensions came from. A two-point tape and a room scan will add their own. */
@@ -41,23 +43,15 @@ data class Dimensions(
     }
 }
 
-// Legacy Float inch conversions and newly parsed inches can differ by one Float step
-// (at most 0.0000611 cm up to MAX_CM). Keep the 0.0004 cm gaps in shared checks distinct.
-internal const val FIT_TOLERANCE_CM = 0.0001f
-
-internal fun fitGap(cm: Float): Float = if (abs(cm) <= FIT_TOLERANCE_CM) 0f else cm
-
 enum class LengthUnit(val symbol: String) {
     CM("cm"),
     INCH("in");
 
-    fun toCm(value: Float): Float = toCm(value.toDouble())
-    internal fun toCm(value: Double): Float = (if (this == CM) value else value * CM_PER_INCH_EXACT).toFloat()
+    fun toCm(value: Float): Float = if (this == CM) value else value * CM_PER_INCH
     fun fromCm(cm: Float): Float = if (this == CM) cm else cm / CM_PER_INCH
 
     companion object {
-        internal const val CM_PER_INCH_EXACT = 2.54
-        const val CM_PER_INCH = CM_PER_INCH_EXACT.toFloat()
+        const val CM_PER_INCH = 2.54f
 
         /** Inches where the locale lives with them (US, Liberia, Myanmar), centimetres elsewhere. */
         fun defaultFor(locale: Locale): LengthUnit =
@@ -83,9 +77,9 @@ fun parseLength(text: String, unit: LengthUnit): Float? {
         .replace(',', '.').replace('\u066B', '.')
     if (cleaned.isEmpty() || cleaned.count { it == '.' } > 1) return null
     if (!cleaned.all { it.isDigit() || it == '.' }) return null
-    // Round only once, in centimetres. A Float in inches cannot represent every stored clearance.
-    val value = cleaned.toDoubleOrNull() ?: return null
-    return writtenUnit.toCm(value).takeIf { it > 0f && it.isFinite() }
+    val value = cleaned.toFloatOrNull() ?: return null
+    if (value <= 0f || !value.isFinite()) return null
+    return writtenUnit.toCm(value)
 }
 
 /** Ungrouped measurement text only. Keep every digit and the original cursor offsets. */
@@ -97,18 +91,13 @@ internal fun String.withDecimalSeparator(locale: Locale): String {
 /** Display whole units only; the stored centimetres and verdict calculations stay unchanged. */
 fun formatNumber(cm: Float, unit: LengthUnit): String = unit.fromCm(cm).roundToInt().toString()
 
-private fun measurementNumber(cm: Float, unit: LengthUnit): BigDecimal = when (unit) {
-    LengthUnit.CM -> BigDecimal(cm.toString())
-    LengthUnit.INCH -> BigDecimal.valueOf(cm.toDouble() / LengthUnit.CM_PER_INCH_EXACT)
-}
-
 /** Round to hundredths while keeping a valid measurement valid when pasted back into its field. */
 fun formatFieldNumber(cm: Float, unit: LengthUnit, range: ClosedFloatingPointRange<Float>? = null): String {
     val low = maxOf(Dimensions.MIN_CM, range?.start ?: Dimensions.MIN_CM)
     val high = minOf(Dimensions.MAX_CM, range?.endInclusive ?: Dimensions.MAX_CM)
-    val number = measurementNumber(cm, unit)
+    val number = BigDecimal(unit.fromCm(cm).toString())
     val rounded = number.setScale(2, RoundingMode.HALF_UP)
-    val parsed = unit.toCm(rounded.toDouble())
+    val parsed = unit.toCm(rounded.toFloat())
     if (cm !in low..high || parsed in low..high) return rounded.stripTrailingZeros().toPlainString()
     // A general field can round inward (1 cm displays as 0.4 in). At a field-specific
     // limit, keep the exact value so pasting it back preserves the measurement.
@@ -116,17 +105,25 @@ fun formatFieldNumber(cm: Float, unit: LengthUnit, range: ClosedFloatingPointRan
         val inward = number.setScale(2, if (parsed > high) RoundingMode.FLOOR else RoundingMode.CEILING)
         return inward.stripTrailingZeros().toPlainString()
     }
-    return formatMeasurementNumber(cm, unit)
+    return formatMeasurementNumber(cm, unit, low..high)
 }
 
-/** Use the fewest decimals that recover the stored measurement. */
-internal fun formatMeasurementNumber(cm: Float, unit: LengthUnit): String {
-    val number = measurementNumber(cm, unit)
-    for (scale in 0 until number.scale()) {
+/** Use the fewest decimals that recover the stored measurement when read back as a Float. */
+internal fun formatMeasurementNumber(
+    cm: Float,
+    unit: LengthUnit,
+    range: ClosedFloatingPointRange<Float> = Dimensions.MIN_CM..Dimensions.MAX_CM,
+): String {
+    val value = unit.fromCm(cm)
+    val number = BigDecimal(value.toString())
+    for (scale in 0..number.scale()) {
         val candidate = number.setScale(scale, RoundingMode.HALF_UP)
-        if (unit.toCm(candidate.toDouble()) == cm) return candidate.toPlainString()
+        if (unit.toCm(candidate.toFloat()) == cm) return candidate.toPlainString()
     }
-    return number.stripTrailingZeros().toPlainString()
+    // Some centimetre values fall between two Float inches. Keep the text inside the field bounds.
+    val parsed = unit.toCm(value)
+    val adjacent = if (parsed < cm) value.nextUp() else value.nextDown()
+    return if (parsed !in range || unit.toCm(adjacent) == cm) adjacent.toString() else value.toString()
 }
 
 /**

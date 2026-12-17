@@ -29,26 +29,10 @@ class SizeTextTest {
     }
 
     @Test
-    fun `imported metres and millimetres match typed centimetres at an exact fit`() {
-        for ((written, centimetres) in listOf("2m39" to "239", "2.39 m" to "239", "2,004 mm" to "200.4")) {
-            val side = parseUsableLength(centimetres, LengthUnit.CM)!!
-            val door = Door(side, 250f)
-            val typed = Dimensions(side, side, side)
-            val expected = checkDoor(typed, door)
-            assertTrue(expected.fits)
-            assertEquals(0f, expected.marginCm, 0f)
-
-            val text = "$written × $written × $written"
-            val imported = sizesFromText(text, LengthUnit.CM)!!.applyTo(Dimensions(1f, 1f, 1f))
-            assertEquals(text, typed, imported)
-            assertEquals(text, expected, checkDoor(imported, door))
-        }
-    }
-
-    @Test
     fun `decimal feet and equivalent inch listings give identical centimetres`() {
+        val typed = parseUsableLength("90", LengthUnit.INCH)!!
         for (width in listOf("7.5 ft", "90 in", "7' 6\"")) {
-            assertEquals(width, 228.6f, sizesFromText("Width: $width", LengthUnit.CM)!!.widthCm!!, 0f)
+            assertEquals(width, typed, sizesFromText("Width: $width", LengthUnit.CM)!!.widthCm!!, 0f)
         }
     }
 

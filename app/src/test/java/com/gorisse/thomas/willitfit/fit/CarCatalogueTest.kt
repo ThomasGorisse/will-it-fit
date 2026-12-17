@@ -29,7 +29,7 @@ class CarCatalogueTest {
                 val label = "${car.id} $text $unit"
                 assertTrue(label, text.substringAfter('.', "").length <= 2)
                 // Half the last displayed digit, plus one Float step for conversion back to cm.
-                assertEquals(label, cm, parseUsableLength(text, unit)!!, unit.toCm(0.005) + Math.ulp(cm))
+                assertEquals(label, cm, parseUsableLength(text, unit)!!, unit.toCm(0.005f) + Math.ulp(cm))
             }
         }
     }

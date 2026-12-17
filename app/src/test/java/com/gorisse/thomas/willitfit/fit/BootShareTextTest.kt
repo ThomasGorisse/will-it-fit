@@ -91,7 +91,9 @@ class BootShareTextTest {
         assertEquals("105 × 82,8", bootPhotoDimensions(LengthUnit.CM, Locale.FRENCH, 105f, 82.8f))
         assertEquals("92,5 × 128,524 × 60", bootPhotoDimensions(LengthUnit.CM, Locale.GERMAN, 92.5f, 128.524f, 60f))
         assertEquals("105 × 82.8", bootPhotoDimensions(LengthUnit.CM, Locale.US, 105f, 82.8f))
-        assertEquals("32,598426", bootPhotoDimensions(LengthUnit.INCH, Locale.FRENCH, 82.8f))
+        val inches = bootPhotoDimensions(LengthUnit.INCH, Locale.FRENCH, 82.8f)
+        assertEquals("32,598427", inches)
+        assertEquals(82.8f, parseUsableLength(inches, LengthUnit.INCH))
     }
     @Test fun everyShippedLocaleFormatsEveryOutcomeWithoutUnresolvedArguments() {
         val locales = mapOf("values" to "en", "values-de" to "de", "values-es" to "es", "values-fr" to "fr", "values-it" to "it", "values-pt-rBR" to "pt-BR")

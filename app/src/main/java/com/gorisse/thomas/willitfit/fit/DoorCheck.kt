@@ -71,7 +71,7 @@ data class DoorVerdict(val fits: Boolean, val carry: Carry, val marginCm: Float,
  * the larger margin. When nothing passes, the verdict names the closest miss.
  */
 fun checkDoor(obj: Dimensions, door: Door): DoorVerdict {
-    fun gaps(c: Carry) = fitGap(door.widthCm - obj.side(c.across)) to fitGap(door.heightCm - obj.side(c.up))
+    fun gaps(c: Carry) = (door.widthCm - obj.side(c.across)) to (door.heightCm - obj.side(c.up))
     fun margin(c: Carry) = gaps(c).let { (a, b) -> minOf(a, b) }
 
     fun limit(c: Carry) = gaps(c).let { (width, height) -> if (width <= height) DoorLimit.WIDTH else DoorLimit.HEIGHT }

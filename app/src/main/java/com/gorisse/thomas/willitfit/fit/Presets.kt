@@ -60,7 +60,7 @@ fun Preset.dimensionsIn(unit: LengthUnit): Dimensions = when (unit) {
 }
 
 /** This length, rounded to the whole inch, back in centimetres. */
-fun Float.toWholeInchCm(): Float = LengthUnit.INCH.toCm(LengthUnit.INCH.fromCm(this).roundToInt().toFloat())
+fun Float.toWholeInchCm(): Float = (this / LengthUnit.CM_PER_INCH).roundToInt() * LengthUnit.CM_PER_INCH
 
 /**
  * A size with no preset that is exactly a preset's (2.x saved sizes without naming the object)
