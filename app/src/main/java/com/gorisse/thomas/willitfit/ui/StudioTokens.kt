@@ -286,6 +286,11 @@ data class StudioColorScheme(
     val brandContainer: Color,
     val onBrandContainer: Color,
     val success: Color,
+    val okContainer: Color,
+    val onOkContainer: Color,
+    val estContainer: Color,
+    val estBorder: Color,
+    val onEstContainer: Color,
     val error: Color,
 ) {
     /** Compatibility aliases for existing call sites. */
@@ -423,6 +428,11 @@ object WifPalette {
         brandContainer = Color(0xFF3A1B13),
         onBrandContainer = Color(0xFFFFB59E), // 9.18:1 / brandContainer
         success = Color(0xFF34D399), // Emerald DA
+        okContainer = Color(0xFF0E2920),
+        onOkContainer = Color(0xFF6EE7B7), // 10.15:1 / okContainer
+        estContainer = Color(0xFF2D2212),
+        estBorder = Color(0xFFD99B26), // 7.67:1 / surface
+        onEstContainer = Color(0xFFFCD34D), // 10.80:1 / estContainer
         error = Color(0xFFF87171),
     )
 
@@ -443,6 +453,11 @@ object WifPalette {
         brandContainer = Color(0xFFFDECE6),
         onBrandContainer = Color(0xFF8C2A10), // 7.47:1 / brandContainer
         success = Color(0xFF0A7B55), // Emerald AA light (5.28:1 / white)
+        okContainer = Color(0xFFE4F7EE),
+        onOkContainer = Color(0xFF06573C), // 7.73:1 / okContainer
+        estContainer = Color(0xFFFEF3D9),
+        estBorder = Color(0xFF9A5B00), // 5.43:1 / surface
+        onEstContainer = Color(0xFF704200), // 7.71:1 / estContainer
         error = Color(0xFFB91C1C),
     )
 
