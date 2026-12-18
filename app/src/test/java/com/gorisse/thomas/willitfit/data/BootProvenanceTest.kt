@@ -180,7 +180,9 @@ class BootProvenanceTest {
         assertEquals(103.5f, open().boot.openingWidthCm, 0f)
         assertTrue(open().selectedCar!!.yours.isEmpty())
 
+        val commitsBefore = file.commits
         prefs.restoreBoot(snapshot)
+        assertEquals("Undo is written synchronously", commitsBefore + 1, file.commits)
         assertEquals(editedCar, open().selectedCar)
         assertEquals(editedProvenance, open().bootProvenance)
         assertEquals(111f, open().boot.openingWidthCm, 0f)

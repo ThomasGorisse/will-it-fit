@@ -411,13 +411,23 @@ object CarCatalogue {
         fun matches(allowTypo: Boolean) = (cars + presets).mapNotNull { car ->
             score(car, allowTypo)?.let { car to it }
         }
-        return matches(false).ifEmpty { matches(true) }
+        val ranked = matches(false).ifEmpty { matches(true) }
             .sortedWith(compareByDescending<Pair<BootCar, Int>> { it.second }
                 .thenBy { if (it.first.preset == null) 0 else 1 }
                 // Equal matches: the name with the fewest extra words first ("golf" → Golf before Golf Estate).
                 .thenBy { searchKey(it.first, presetNames[it.first.id] ?: it.first.name).words.size }
                 .thenBy { it.first.title })
             .map { it.first }
+        // An edited selection stays findable while filtering: right before its factory original,
+        // or first when it has no original but its own name matches.
+        val edited = saved?.takeIf { it.id == "saved" || it != byId(it.id) }
+            ?.let { if (it.id == "saved") it else it.copy(id = "saved") } ?: return ranked
+        val original = ranked.indexOfFirst { it.id == saved?.id }
+        return when {
+            original >= 0 -> ranked.take(original) + edited + ranked.drop(original)
+            score(edited, allowTypo = true) != null -> listOf(edited) + ranked
+            else -> ranked
+        }
     }
 
     /** One insertion, deletion, substitution or adjacent transposition, without a distance matrix. */

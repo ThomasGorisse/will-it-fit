@@ -305,7 +305,8 @@ class Prefs internal constructor(
     )
 
     internal fun restoreBoot(snapshot: BootSnapshot) {
-        p.edit {
+        // Synchronous: an Undo is the user's last word and must survive the app being killed right after.
+        p.edit(commit = true) {
             for (key in p.all.keys) {
                 if (key.startsWith("boot_") && key !in snapshot.entries) remove(key)
             }

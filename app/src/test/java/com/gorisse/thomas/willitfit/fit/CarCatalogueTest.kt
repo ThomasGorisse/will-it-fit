@@ -118,6 +118,18 @@ class CarCatalogueTest {
         assertEquals(results.size, results.distinctBy { it.id }.size)
     }
 
+    @Test fun filteringKeepsAnEditedSelectionRightBeforeItsOriginal() {
+        val car = CarCatalogue.byId("volkswagen-golf-2019")!!
+        val edited = car.copy(boot = car.boot.copy(openingWidthCm = 111f), yours = setOf(BootMeasure.OPENING_WIDTH))
+        val results = CarCatalogue.search("golf", saved = edited)
+        val copy = results.indexOfFirst { it.id == "saved" }
+        assertEquals(edited.copy(id = "saved"), results[copy])
+        assertEquals(car.id, results[copy + 1].id)
+        assertEquals(results.size, results.distinctBy { it.id }.size)
+        assertTrue(CarCatalogue.search("clio", saved = edited).none { it.id == "saved" })
+        assertTrue(CarCatalogue.search("golf", saved = car).none { it.id == "saved" })
+    }
+
     @Test fun everyCatalogueSelectionFillsExactFiguresAndKeepsItsShareKey() {
         CarCatalogue.cars.forEach { car ->
             val check = SharedCheck(objectSize, Space.BOOT, boot = car.boot, bootPresetId = car.id)
