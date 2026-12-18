@@ -418,16 +418,11 @@ object CarCatalogue {
                 .thenBy { searchKey(it.first, presetNames[it.first.id] ?: it.first.name).words.size }
                 .thenBy { it.first.title })
             .map { it.first }
-        // An edited selection stays findable while filtering: right before its factory original,
-        // or first when it has no original but its own name matches.
-        val edited = saved?.takeIf { it.id == "saved" || it != byId(it.id) }
-            ?.let { if (it.id == "saved") it else it.copy(id = "saved") } ?: return ranked
-        val original = ranked.indexOfFirst { it.id == saved?.id }
-        return when {
-            original >= 0 -> ranked.take(original) + edited + ranked.drop(original)
-            score(edited, allowTypo = true) != null -> listOf(edited) + ranked
-            else -> ranked
-        }
+        // An edited catalogue selection stays findable while filtering, right before its factory original.
+        val edited = saved?.takeIf { it.id != "saved" && it != byId(it.id) } ?: return ranked
+        val original = ranked.indexOfFirst { it.id == edited.id }
+        return if (original < 0) ranked
+        else ranked.take(original) + edited.copy(id = "saved") + ranked.drop(original)
     }
 
     /** One insertion, deletion, substitution or adjacent transposition, without a distance matrix. */
