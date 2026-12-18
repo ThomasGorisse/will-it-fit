@@ -202,7 +202,7 @@ jobs:
         with:
           name: release-apk-smoke
           path: ${{ runner.temp }}/captures/
-          retention-days: 3
+          retention-days: 2
 
       - name: Verify the Play APK signature and versions without installing it
         if: "!cancelled() && inputs.version_code != '' && steps.build.outcome == 'success'"

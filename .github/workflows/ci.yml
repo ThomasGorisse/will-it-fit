@@ -29,13 +29,13 @@ jobs:
         run: ./gradlew :app:assembleDebug --console=plain
       - uses: actions/upload-artifact@v4
         continue-on-error: true  # storage, never a test result
-        if: always()
+        if: failure()
         with:
           name: test-reports
           path: app/build/reports/tests/
           if-no-files-found: ignore
-          # Read when a run fails. The release AAB comes from bundle.yml.
-          retention-days: 2
+          # Read only when a run fails, so a green run stores nothing. The release AAB comes from bundle.yml.
+          retention-days: 1
       # The debug APK is 30 MB: kept only when asked (manual run, or a PR labelled `apk`) or when
       # the build fails, so artifact storage stays under the account's quota.
       - uses: actions/upload-artifact@v4
@@ -86,9 +86,9 @@ jobs:
             --console=plain
       - uses: actions/upload-artifact@v4
         continue-on-error: true  # storage, never a test result
-        if: always()
+        if: failure()
         with:
           name: first-launch-test-reports
           path: app/build/reports/androidTests/
           if-no-files-found: ignore
-          retention-days: 2
+          retention-days: 1
