@@ -4,6 +4,8 @@ import android.content.SharedPreferences
 
 /** Just enough of a preferences file for [Prefs], kept in a map. */
 internal class MemoryPreferences : SharedPreferences {
+    /** Synchronous writes, for code that must survive a process kill right after it. */
+    var commits = 0
     private val values = mutableMapOf<String, Any?>()
 
     override fun getAll(): MutableMap<String, *> = values.toMutableMap()
@@ -34,7 +36,7 @@ internal class MemoryPreferences : SharedPreferences {
         override fun putBoolean(key: String, value: Boolean) = put(key, value)
         override fun remove(key: String) = put(key, null)
         override fun clear(): SharedPreferences.Editor { pending += { values.clear() }; return this }
-        override fun commit(): Boolean { apply(); return true }
+        override fun commit(): Boolean { commits++; apply(); return true }
         override fun apply() { pending.forEach { it() }; pending.clear() }
     }
 }

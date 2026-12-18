@@ -387,4 +387,26 @@
     <string name="result_enter_yours">Angiv dine egne mål i felterne nedenfor.</string>
     <string name="onboarding_choose_option">Vælg en mulighed for at fortsætte.</string>
     <string name="ar_offline_detail">Telefonen er offline. Du kan stadig selv angive målene.</string>
+    <string name="car_body_hatchback">Hatchback</string>
+    <string name="car_body_estate">Stationcar</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">MPV</string>
+    <string name="car_body_van">Varevogn</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pickup</string>
+    <string name="boot_coverage_published">%1$d/%2$d målt</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d ansl.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d mangl.</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d ansl. · %4$d mangl.</string>
+    <string name="boot_catalogue_to_confirm">Bekræft selv</string>
+    <string name="boot_catalogue_generic_group">Generelle skabeloner</string>
+    <string name="boot_catalogue_reference">vejledende</string>
+    <string name="boot_catalogue_without_year_short">Uden årstal</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d version</item>
+        <item quantity="other">%1$d versioner</item>
+    </plurals>
+    <string name="boot_factory_restored">Fabriksmål gendannet</string>
+    <string name="action_undo">Fortryd</string>
 </resources>

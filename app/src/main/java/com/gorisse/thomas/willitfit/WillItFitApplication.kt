@@ -14,5 +14,6 @@ class WillItFitApplication : Application() {
             Thread.setDefaultUncaughtExceptionHandler(arCameraInterceptor.workerHandler(previous))
         }
         CarCatalogue.readJson = { assets.open("cars.json").bufferedReader().use { it.readText() } }
+        CarCatalogue.preloadAsync()
     }
 }

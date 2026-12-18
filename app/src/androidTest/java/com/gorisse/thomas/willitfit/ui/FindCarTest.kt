@@ -7,11 +7,13 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
@@ -442,27 +444,30 @@ class FindCarTest {
         compose.onNodeWithText(context.getString(BootPreset.CLIO.label())).performClick()
         compose.onNode(hasSetTextAction()).performTextInput("golf 2015")
         val car = CarCatalogue.byId("volkswagen-golf-2012")!!
-        compose.onNodeWithText(car.title).assertIsDisplayed()
-        // Several generations can match (Golf, Golf Estate): check the mark on the Golf's own row.
-        compose.onNode(hasTestTag("find_car_row_${car.id}") and
-            hasText(context.getString(R.string.boot_estimated))).assertExists()
-        compose.onNodeWithText(CarCatalogue.byId("volkswagen-golf-2019")!!.title).assertDoesNotExist()
+        val locale = context.resources.configuration.locales[0]
+        val expectedOpening = context.getString(
+            R.string.home_my_boot_sizes,
+            car.openingPreviewDimensions(LengthUnit.CM, locale)!!,
+        )
+        val expectedBadge = context.getString(
+            R.string.boot_coverage_missing,
+            car.coverage.published,
+            car.coverage.total,
+            car.coverage.missing,
+        )
+        compose.onNodeWithText(car.name).assertIsDisplayed()
+        val rowTag = "find_car_row_${car.id}"
+        compose.onNodeWithTag(rowTag)
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(64.dp)
+            .assertTextContains(car.years, substring = true)
+            .assertTextContains(expectedOpening, substring = true)
+            .assertTextContains(expectedBadge, substring = true)
+        compose.onNodeWithTag("find_car_row_volkswagen-golf-2019").assertDoesNotExist()
+        // No external links inside the search results: the whole row picks the car.
         val source = car.sources.first()
         val sourceTag = "car_source:${car.id}:${source.url}"
         compose.onNodeWithTag(sourceTag).assertDoesNotExist()
-        compose.onNodeWithContentDescription(context.getString(R.string.boot_catalogue_show_sources, car.title))
-            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performTouchInput { click() }
-        compose.onNodeWithTag(sourceTag).assertTextContains(source.name)
-        compose.onNodeWithTag(sourceTag).assertHasClickAction().performScrollTo().performClick()
-        compose.runOnIdle {
-            assertEquals(listOf(source.url), opened)
-            assertNull(picked)
-            assertEquals(BootPreset.CLIO.boot, prefs.boot)
-        }
-        // Opening a source must leave the search available without choosing the result.
-        compose.onNode(hasSetTextAction()).assertIsDisplayed()
-        val rowTag = "find_car_row_${car.id}"
-        // A real centre touch must still pick the car with the references expanded.
         compose.onNodeWithTag(rowTag).assertHasClickAction().assertIsEnabled()
             .performScrollTo().performTouchInput { click(center) }
         compose.onNode(hasSetTextAction()).assertDoesNotExist()
@@ -472,7 +477,7 @@ class FindCarTest {
             .assertIsDisplayed().assertHasClickAction()
             .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         compose.runOnIdle {
-            assertEquals(listOf(source.url), opened)
+            assertEquals(emptyList<String>(), opened)
             assertEquals(car, picked)
             assertEquals(car.boot, prefs.boot)
             assertEquals(car.id, prefs.bootCarId)
@@ -484,19 +489,23 @@ class FindCarTest {
             assertEquals(car.boot.openingWidthCm, store.getFloat("boot_ow", 0f))
             assertEquals(car.boot.heightCm, store.getFloat("boot_h", 0f))
         }
-        // The same source action also works after the car has been selected.
+        // Sources stay reachable in the boot sheet after selection.
         compose.onNodeWithTag(sourceTag).assertHasClickAction().performClick()
-        compose.runOnIdle { assertEquals(listOf(source.url, source.url), opened) }
+        compose.runOnIdle { assertEquals(listOf(source.url), opened) }
 
-        // The short reference on the 3008 is part of the selection target too.
+        // Tapping the opening preview or reliability badge on a row selects the car (never opens a URL).
         compose.onNodeWithText(car.title).performClick()
         compose.onNode(hasSetTextAction()).assertTextContains("golf 2015").performTextReplacement("Peugeot 3008 2025")
         val peugeot = CarCatalogue.byId("peugeot-3008-2024")!!
-        compose.onNode(hasText("RiDC") and hasAnyAncestor(hasTestTag("find_car_row_${peugeot.id}")),
+        val peugeotOpening = context.getString(
+            R.string.home_my_boot_sizes,
+            peugeot.openingPreviewDimensions(LengthUnit.CM, locale)!!,
+        )
+        compose.onNode(hasText(peugeotOpening) and hasAnyAncestor(hasTestTag("find_car_row_${peugeot.id}")),
             useUnmergedTree = true).performTouchInput { click() }
         compose.runOnIdle {
             assertEquals(peugeot, picked)
-            assertEquals(listOf(source.url, source.url), opened)
+            assertEquals(listOf(source.url), opened)
         }
     }
 
@@ -514,7 +523,10 @@ class FindCarTest {
         picker.performClick()
         search.performTextReplacement("Golf 1901")
         compose.onNodeWithText(context.getString(R.string.boot_catalogue_empty)).assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.boot_catalogue_close)).performClick()
+        // Back closes the full-screen search without picking anything and preserves the query.
+        compose.onNodeWithContentDescription(context.getString(R.string.action_back))
+            .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp).performClick()
+        search.assertDoesNotExist()
         picker.performClick()
         search.assertTextContains("Golf 1901")
         retry.performScrollTo().performClick()
@@ -567,5 +579,282 @@ class FindCarTest {
             .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
             .performClick()
         compose.onNode(hasSetTextAction()).assertIsDisplayed()
+    }
+
+    @Test fun groupedResultsShowBodyStylesUnitsPublishedBadgeAndGenericSectionAtBottom() {
+        val locale = context.resources.configuration.locales[0]
+        compose.setContent {
+            WillItFitTheme {
+                BootPresetPicker(
+                    boot = BootPreset.CLIO.boot,
+                    unit = LengthUnit.INCH,
+                    onEnterMeasurements = {},
+                    onPick = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("find_car_entry").performClick()
+        val search = compose.onNode(hasSetTextAction())
+        search.performTextReplacement("golf 2015")
+        val golf7 = CarCatalogue.byId("volkswagen-golf-2012")!!
+        val golfEstate = CarCatalogue.byId("volkswagen-golf-estate-2013")!!
+        val inchOpening = context.getString(
+            R.string.home_my_boot_sizes,
+            golf7.openingPreviewDimensions(LengthUnit.INCH, locale)!!,
+        )
+        val publishedBadge = context.getString(R.string.boot_coverage_published, 6, 6)
+        compose.onNode(
+            hasText(golf7.name) and hasText(context.getString(CarBody.HATCHBACK.label())),
+        ).assertIsDisplayed()
+        compose.onNodeWithTag("find_car_row_${golf7.id}").assertTextContains(inchOpening, substring = true)
+        compose.onNodeWithTag("find_car_list").performScrollToNode(hasTestTag("find_car_row_${golfEstate.id}"))
+        compose.onNodeWithTag("find_car_row_${golfEstate.id}").assertTextContains(publishedBadge, substring = true)
+
+        // Searching a generic template term isolates generic templates in their own card at the bottom.
+        search.performTextReplacement(context.getString(BootPreset.COMPACT.label()))
+        compose.onNodeWithTag("find_car_generic_group").assertIsDisplayed()
+        compose.onNodeWithTag("find_car_row_${BootPreset.COMPACT.id}")
+            .assertIsDisplayed()
+            .assertTextContains(context.getString(R.string.boot_catalogue_to_confirm), substring = true)
+    }
+
+    @Test fun fullScreenSearchRemainsUsableAtDoubleTextSize() {
+        var picked: BootCar? = null
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                WillItFitTheme {
+                    BootPresetPicker(
+                        boot = BootPreset.CLIO.boot,
+                        onEnterMeasurements = {},
+                        onPick = { picked = it },
+                    )
+                }
+            }
+        }
+        compose.onNodeWithTag("find_car_entry").performClick()
+        val search = compose.onNode(hasSetTextAction())
+        search.performTextReplacement("Golf 1901")
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_empty)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_without_year)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_clear)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.boot_catalogue_manual)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.action_back)).performClick()
+        compose.runOnIdle { assertNull(picked) }
+    }
+
+    @Test fun coldStartResolvesSavedCatalogueCarEvenWhenPreloadFinishesBeforeEffect() {
+        val golf = CarCatalogue.byId("volkswagen-golf-2012")!!
+        val file = context.getSharedPreferences("find_car_cold_start_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply {
+            unit = LengthUnit.CM
+            carBoot = true
+            chooseCar(golf)
+        }
+        try {
+            // Simulate preload completing after DoorScreen's remember sees !isLoaded, before LaunchedEffect runs.
+            CarCatalogue.resetForTest()
+            assertFalse(CarCatalogue.isLoaded)
+            compose.setContent {
+                Editor(prefs, Dimensions(40f, 40f, 40f))
+                remember {
+                    assertFalse("DoorScreen must not load the catalogue synchronously during composition", CarCatalogue.isLoaded)
+                    CarCatalogue.ensureLoaded()
+                }
+            }
+            compose.waitUntil("saved catalogue car resolved after preload race", 5_000) {
+                compose.onAllNodesWithText(golf.title).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(golf.title).performScrollTo().assertIsDisplayed()
+            val sourceTag = "car_source:${golf.id}:${golf.sources.first().url}"
+            compose.onNodeWithTag(sourceTag).assertExists()
+        } finally {
+            CarCatalogue.ensureLoaded()
+        }
+    }
+
+    @Test fun coverageBadgesDistinguishMissingFromEstimatedAndCombinedDimensions() {
+        compose.setContent {
+            WillItFitTheme {
+                BootPresetPicker(
+                    boot = BootPreset.ESTATE.boot,
+                    onEnterMeasurements = {},
+                    onPick = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("find_car_entry").performClick()
+
+        // Preset with 5 published + 1 estimated (0 missing) shows the estimated badge.
+        val estateEstimatedBadge = "~ " + context.getString(R.string.boot_coverage_estimated, 5, 6, 1)
+        compose.onNodeWithTag("find_car_row_${BootPreset.ESTATE.id}")
+            .assertIsDisplayed()
+            .assertTextContains(estateEstimatedBadge, substring = true)
+
+        val search = compose.onNode(hasSetTextAction())
+
+        // 2012 Golf has 5 published, 0 estimated, 1 missing: must label missing, never "1 est.".
+        search.performTextReplacement("golf 2015")
+        val golfMissingBadge = context.getString(R.string.boot_coverage_missing, 5, 6, 1)
+        val bogusGolfEstimatedBadge = context.getString(R.string.boot_coverage_estimated, 5, 6, 1)
+        val golfRow = compose.onNodeWithTag("find_car_row_volkswagen-golf-2012")
+        golfRow.assertIsDisplayed().assertTextContains(golfMissingBadge, substring = true)
+        val golfTexts = golfRow.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+        assertTrue(
+            "2012 Golf must not show an estimate badge for a missing dimension: $golfTexts",
+            golfTexts.none { it.contains(bogusGolfEstimatedBadge) || it.contains("~ ") },
+        )
+
+        // Car with both estimated and missing dimensions reports each count separately.
+        search.performTextReplacement("bmw 2 series coupe 2021")
+        val combinedBadge = "~ " + context.getString(R.string.boot_coverage_estimated_missing, 4, 6, 1, 1)
+        compose.onNodeWithTag("find_car_row_bmw-2-series-coupe-2021")
+            .assertIsDisplayed()
+            .assertTextContains(combinedBadge, substring = true)
+    }
+
+    @Test fun editedCarMarksSavedCopyAsCurrentInsteadOfFactoryPreset() {
+        val golf = CarCatalogue.byId("volkswagen-golf-2012")!!
+        val file = context.getSharedPreferences("find_car_edited_saved_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply {
+            unit = LengthUnit.CM
+            carBoot = true
+            chooseCar(golf)
+            setBootField(TapeTarget.BOOT_WIDTH, 90f)
+        }
+        compose.setContent { Editor(prefs, Dimensions(40f, 40f, 40f)) }
+        compose.onNodeWithTag("find_car_entry").performScrollTo().performClick()
+
+        val savedRow = compose.onNodeWithTag("find_car_row_saved")
+        val factoryRow = compose.onNodeWithTag("find_car_row_${golf.id}")
+        val selectedInList = isSelected() and hasAnyAncestor(hasTestTag("find_car_list"))
+        savedRow.assertIsDisplayed().assertIsSelected()
+            .assertTextContains(context.getString(R.string.boot_yours), substring = true)
+        factoryRow.assertExists().assertIsNotSelected()
+        compose.onAllNodes(selectedInList).assertCountEquals(1)
+
+        // Tapping the current (selected) row keeps the user's edited measurement.
+        compose.onNode(selectedInList).performClick()
+        compose.runOnIdle {
+            assertEquals(90f, prefs.boot.widthCm)
+            assertTrue(BootMeasure.WIDTH in prefs.selectedCar!!.yours)
+        }
+
+        // Filtering to the factory car must not mark the unedited original as current either.
+        compose.onNodeWithTag("find_car_entry").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
+            .performTextReplacement("golf 2015")
+        factoryRow.assertIsDisplayed().assertIsNotSelected()
+    }
+
+    @Test fun searchSheetAppliesHorizontalSafeDrawingInsetsWhileKeepingBackdropFullBleed() {
+        val golf = CarCatalogue.byId("volkswagen-golf-2012")!!
+        val leftInset = 48.dp
+        val rightInset = 64.dp
+        compose.setContent {
+            WillItFitTheme {
+                FullScreenCarSearchSheet(
+                    query = "golf 2015",
+                    onQueryChange = {},
+                    labels = emptyMap(),
+                    saved = golf,
+                    selectedId = golf.id,
+                    unit = LengthUnit.CM,
+                    onDismiss = {},
+                    onEnterMeasurements = {},
+                    onPick = {},
+                    safeDrawingInsets = WindowInsets(left = leftInset, right = rightInset),
+                )
+            }
+        }
+        val backdrop = compose.onNodeWithTag("find_car_backdrop").getUnclippedBoundsInRoot()
+        val back = compose.onNodeWithContentDescription(context.getString(R.string.action_back))
+            .getUnclippedBoundsInRoot()
+        val clear = compose.onNodeWithContentDescription(context.getString(R.string.boot_catalogue_clear))
+            .getUnclippedBoundsInRoot()
+        val row = compose.onNodeWithTag("find_car_row_${golf.id}").getUnclippedBoundsInRoot()
+
+        assertEquals(0f, backdrop.left.value, 0.5f)
+        assertTrue("Back button (${back.left}) must clear left inset ($leftInset)", back.left >= backdrop.left + leftInset - 0.5.dp)
+        assertTrue("Clear button (${clear.right}) must clear right inset ($rightInset) inside ${backdrop.right}", clear.right <= backdrop.right - rightInset + 0.5.dp)
+        assertTrue("Result row (${row.left}) must clear left inset ($leftInset)", row.left >= backdrop.left + leftInset - 0.5.dp)
+        assertTrue("Result row (${row.right}) must clear right inset ($rightInset) inside ${backdrop.right}", row.right <= backdrop.right - rightInset + 0.5.dp)
+    }
+
+    @Test fun pickingFactoryRowOfEditedCarOffersUndoThatRestoresPersonalCopyAndProvenance() {
+        val golf = CarCatalogue.byId("volkswagen-golf-2019")!!
+        assertEquals(103.5f, golf.boot.openingWidthCm, 0f)
+        val file = context.getSharedPreferences("find_car_factory_undo_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply {
+            unit = LengthUnit.CM
+            carBoot = true
+            chooseCar(golf)
+            setBootField(TapeTarget.BOOT_OPENING_WIDTH, 111f)
+            setBootField(TapeTarget.BOOT_WIDTH, 102.5f, measuredByAr = true)
+        }
+        val editedCar = prefs.selectedCar!!
+        val editedProvenance = prefs.bootProvenance
+        val item = Dimensions(40f, 40f, 40f)
+        val missing = checkCarBoot(item, golf.boot).missing!!
+        val headline = context.getString(R.string.boot_to_check, context.getString(missing.label()))
+
+        compose.assertVerdictAnnouncement(headline) {
+            compose.setContent { Box(Modifier.height(390.dp)) { Editor(prefs, item) } }
+        }
+        // Scroll below the verdict to also verify return-to-verdict (#230) on factory pick.
+        compose.onNodeWithText(context.getString(R.string.boot_example)).performScrollTo()
+        val entry = compose.onNodeWithTag("find_car_entry")
+        entry.performScrollTo()
+        compose.onNodeWithText(headline).assertIsNotDisplayed()
+        entry.performClick()
+
+        val savedRow = compose.onNodeWithTag("find_car_row_saved")
+        val factoryRow = compose.onNodeWithTag("find_car_row_${golf.id}")
+        savedRow.assertIsDisplayed().assertIsSelected()
+        compose.onNodeWithTag("find_car_list").performScrollToNode(hasTestTag("find_car_row_${golf.id}"))
+        factoryRow.assertIsDisplayed().assertIsNotSelected()
+
+        // Picking the factory row still returns to the verdict (#230) and speaks once (#229).
+        compose.assertVerdictAnnouncement(headline, golf.title) {
+            factoryRow.performClick()
+        }
+        compose.onNodeWithText(headline, useUnmergedTree = true).assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(103.5f, prefs.boot.openingWidthCm, 0f)
+            assertTrue(prefs.selectedCar!!.yours.isEmpty())
+        }
+
+        val restoredMessage = compose.onNodeWithText(context.getString(R.string.boot_factory_restored))
+        val undoButton = compose.onNodeWithText(context.getString(R.string.action_undo))
+        restoredMessage.assertIsDisplayed()
+        undoButton.assertIsDisplayed().performClick()
+
+        restoredMessage.assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(111f, prefs.boot.openingWidthCm, 0f)
+            assertEquals(editedCar, prefs.selectedCar)
+            assertEquals(editedProvenance, prefs.bootProvenance)
+            assertEquals(BootOrigin.TYPED, prefs.bootProvenance.getValue(BootMeasure.OPENING_WIDTH).origin)
+            assertEquals(BootOrigin.MEASURED_AR, prefs.bootProvenance.getValue(BootMeasure.WIDTH).origin)
+            assertEquals(BootOrigin.CATALOGUE, prefs.bootProvenance.getValue(BootMeasure.OPENING_HEIGHT).origin)
+        }
+        bootField(TapeTarget.BOOT_OPENING_WIDTH)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("111")))
+            .assertTextContains(context.getString(R.string.boot_yours), substring = true)
+
+        // Personal copy is back in the list and marked current.
+        entry.performScrollTo().performClick()
+        savedRow.assertIsDisplayed().assertIsSelected()
+            .assertTextContains(context.getString(R.string.boot_yours), substring = true)
+        factoryRow.assertExists().assertIsNotSelected()
+
+        // Picking a different car does not show the factory-restore snackbar.
+        compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.boot_catalogue_search)))
+            .performTextReplacement("Clio TCe")
+        compose.onNodeWithTag("find_car_row_${BootPreset.CLIO.id}").performClick()
+        restoredMessage.assertDoesNotExist()
+        compose.runOnIdle { assertEquals(BootPreset.CLIO.id, prefs.bootCarId) }
     }
 }

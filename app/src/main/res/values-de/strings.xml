@@ -379,4 +379,26 @@
     <string name="onboarding_choose_option">Wähle eine Option, um fortzufahren.</string>
     <string name="ar_offline_detail">Dein Smartphone ist offline. Du kannst die Maße von Hand eingeben.</string>
     <string name="boot_estimated">geschätzt</string>
+    <string name="car_body_hatchback">Schrägheck</string>
+    <string name="car_body_estate">Kombi</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Limousine</string>
+    <string name="car_body_mpv">Van</string>
+    <string name="car_body_van">Transporter</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d gemessen</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d gesch.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d fehl.</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d gesch. · %4$d fehl.</string>
+    <string name="boot_catalogue_to_confirm">Zu prüfen</string>
+    <string name="boot_catalogue_generic_group">Allgemeine Vorlagen</string>
+    <string name="boot_catalogue_reference">Richtwert</string>
+    <string name="boot_catalogue_without_year_short">Ohne Baujahr</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d Version</item>
+        <item quantity="other">%1$d Versionen</item>
+    </plurals>
+    <string name="boot_factory_restored">Werksmaße wiederhergestellt</string>
+    <string name="action_undo">Rückgängig</string>
 </resources>

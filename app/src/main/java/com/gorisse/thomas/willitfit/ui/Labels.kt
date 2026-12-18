@@ -7,10 +7,23 @@ import androidx.compose.ui.res.stringResource
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.fit.BootCar
 import com.gorisse.thomas.willitfit.fit.BootMeasure
+import com.gorisse.thomas.willitfit.fit.CarBody
 import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Preset
+
+@StringRes
+fun CarBody.label(): Int = when (this) {
+    CarBody.HATCHBACK -> R.string.car_body_hatchback
+    CarBody.ESTATE -> R.string.car_body_estate
+    CarBody.SUV -> R.string.car_body_suv
+    CarBody.SEDAN -> R.string.car_body_sedan
+    CarBody.MPV -> R.string.car_body_mpv
+    CarBody.VAN -> R.string.car_body_van
+    CarBody.COUPE -> R.string.car_body_coupe
+    CarBody.PICKUP -> R.string.car_body_pickup
+}
 
 @StringRes
 fun BootPreset.label(): Int = when (this) {

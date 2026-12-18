@@ -380,4 +380,25 @@
     <string name="result_enter_yours">아래에 직접 측정한 치수를 입력하세요.</string>
     <string name="onboarding_choose_option">계속하려면 항목을 선택하세요.</string>
     <string name="ar_offline_detail">휴대전화가 오프라인 상태입니다. 치수는 직접 입력할 수 있습니다.</string>
+    <string name="car_body_hatchback">해치백</string>
+    <string name="car_body_estate">왜건</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">세단</string>
+    <string name="car_body_mpv">미니밴</string>
+    <string name="car_body_van">밴</string>
+    <string name="car_body_coupe">쿠페</string>
+    <string name="car_body_pickup">픽업</string>
+    <string name="boot_coverage_published">%1$d/%2$d 공개</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d 추정</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d 누락</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d 추정 · %4$d 누락</string>
+    <string name="boot_catalogue_to_confirm">확인 필요</string>
+    <string name="boot_catalogue_generic_group">일반 예시</string>
+    <string name="boot_catalogue_reference">기준</string>
+    <string name="boot_catalogue_without_year_short">연도 제외</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="other">%1$d개 모델</item>
+    </plurals>
+    <string name="boot_factory_restored">출고 치수로 복원됨</string>
+    <string name="action_undo">실행 취소</string>
 </resources>

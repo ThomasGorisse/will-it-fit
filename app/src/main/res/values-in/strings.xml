@@ -380,4 +380,25 @@
     <string name="result_enter_yours">Masukkan ukuran Anda di kolom berikut.</string>
     <string name="onboarding_choose_option">Pilih opsi untuk melanjutkan.</string>
     <string name="ar_offline_detail">Ponsel Anda sedang offline. Anda tetap bisa memasukkan ukuran sendiri.</string>
+    <string name="car_body_hatchback">Hatchback</string>
+    <string name="car_body_estate">Station wagon</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">MPV</string>
+    <string name="car_body_van">Van</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pikap</string>
+    <string name="boot_coverage_published">%1$d/%2$d terbit</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d perk.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d kosong</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d perk. · %4$d kosong</string>
+    <string name="boot_catalogue_to_confirm">Perlu dicek</string>
+    <string name="boot_catalogue_generic_group">Templat umum</string>
+    <string name="boot_catalogue_reference">referensi</string>
+    <string name="boot_catalogue_without_year_short">Tanpa tahun</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="other">%1$d versi</item>
+    </plurals>
+    <string name="boot_factory_restored">Ukuran pabrik dipulihkan</string>
+    <string name="action_undo">Urungkan</string>
 </resources>

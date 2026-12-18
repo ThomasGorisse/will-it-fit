@@ -287,6 +287,42 @@ class Prefs internal constructor(
         saveBoot(car.boot, example = false, carId = car.id, car = car)
     }
 
+    /**
+     * Snapshot the personal boot state before [chooseCar] overwrites it when re-selecting the
+     * factory row of the same edited car; returns null for untouched cars or different cars.
+     */
+    internal fun factoryRestoreSnapshot(picked: BootCar): BootSnapshot? {
+        if (picked.id == "saved") return null
+        val current = selectedCar ?: return null
+        if (current.id != picked.id || current == picked) return null
+        return snapshotBoot()
+    }
+
+    internal fun snapshotBoot(): BootSnapshot = BootSnapshot(
+        p.all.entries.mapNotNull { (key, value) ->
+            if (key.startsWith("boot_") && value != null) key to value else null
+        }.toMap(),
+    )
+
+    internal fun restoreBoot(snapshot: BootSnapshot) {
+        // Synchronous and on the caller thread: an Undo must survive an immediate kill, and stay ordered
+        // with the edits that follow it (an IO write raced with them). A few keys, once per explicit tap.
+        p.edit(commit = true) {
+            for (key in p.all.keys) {
+                if (key.startsWith("boot_") && key !in snapshot.entries) remove(key)
+            }
+            for ((key, value) in snapshot.entries) {
+                when (value) {
+                    is Float -> putFloat(key, value)
+                    is Boolean -> putBoolean(key, value)
+                    is String -> putString(key, value)
+                    is Int -> putInt(key, value)
+                    is Long -> putLong(key, value)
+                }
+            }
+        }
+    }
+
     override var boot: Boot
         get() = readBoot()
         set(value) = saveBoot(value, example = false)
@@ -513,6 +549,9 @@ class Prefs internal constructor(
         const val KEY_REVIEW_ANSWERS_AT_LAST = "review_answers_at_last"
     }
 }
+
+/** Lossless snapshot of all persisted boot keys, including field provenances and flags. */
+internal data class BootSnapshot(internal val entries: Map<String, Any>)
 
 /**
  * The date set for the 3.1.0 launch, when the onboarding arrived. Data written by an earlier version

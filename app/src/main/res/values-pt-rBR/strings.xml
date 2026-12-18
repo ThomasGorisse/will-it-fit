@@ -386,4 +386,26 @@
     <string name="onboarding_choose_option">Escolha uma opção para continuar.</string>
     <string name="ar_offline_detail">Seu celular está sem conexão. Você pode inserir as medidas à mão.</string>
     <string name="boot_estimated">estimativa</string>
+    <string name="car_body_hatchback">Hatch</string>
+    <string name="car_body_estate">Perua</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedã</string>
+    <string name="car_body_mpv">Minivan</string>
+    <string name="car_body_van">Furgão</string>
+    <string name="car_body_coupe">Cupê</string>
+    <string name="car_body_pickup">Picape</string>
+    <string name="boot_coverage_published">%1$d/%2$d publicadas</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d est.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d falt.</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d est. · %4$d falt.</string>
+    <string name="boot_catalogue_to_confirm">A confirmar</string>
+    <string name="boot_catalogue_generic_group">Modelos genéricos</string>
+    <string name="boot_catalogue_reference">referência</string>
+    <string name="boot_catalogue_without_year_short">Sem ano</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d versão</item>
+        <item quantity="other">%1$d versões</item>
+    </plurals>
+    <string name="boot_factory_restored">Medidas de fábrica restauradas</string>
+    <string name="action_undo">Desfazer</string>
 </resources>

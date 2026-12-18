@@ -379,4 +379,26 @@
     <string name="onboarding_choose_option">Choisissez une option pour continuer.</string>
     <string name="ar_offline_detail">Votre téléphone est hors ligne. Vous pouvez saisir les dimensions à la main.</string>
     <string name="boot_estimated">estimation</string>
+    <string name="car_body_hatchback">Berline 5p</string>
+    <string name="car_body_estate">Break</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Berline 4p</string>
+    <string name="car_body_mpv">Monospace</string>
+    <string name="car_body_van">Utilitaire</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d publiées</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d est.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d manq.</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d est. · %4$d manq.</string>
+    <string name="boot_catalogue_to_confirm">À confirmer</string>
+    <string name="boot_catalogue_generic_group">Gabarits génériques</string>
+    <string name="boot_catalogue_reference">référence</string>
+    <string name="boot_catalogue_without_year_short">Sans l’année</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d version</item>
+        <item quantity="other">%1$d versions</item>
+    </plurals>
+    <string name="boot_factory_restored">Cotes d’origine rétablies</string>
+    <string name="action_undo">Annuler</string>
 </resources>

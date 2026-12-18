@@ -3,8 +3,52 @@ package com.gorisse.thomas.willitfit.fit
 import org.json.JSONObject
 import java.text.Normalizer
 import java.util.Locale
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 enum class BootOrigin { CATALOGUE, ESTIMATED, TYPED, MEASURED_AR, UNKNOWN }
+
+/** Body style exposed by the catalogue and mapped onto legacy presets for grouping. */
+enum class CarBody(val jsonKey: String) {
+    HATCHBACK("hatchback"),
+    ESTATE("estate"),
+    SUV("suv"),
+    SEDAN("sedan"),
+    MPV("mpv"),
+    VAN("van"),
+    COUPE("coupe"),
+    PICKUP("pickup");
+
+    companion object {
+        fun fromJson(raw: String?): CarBody? = raw?.lowercase(Locale.ROOT)?.let { key ->
+            entries.firstOrNull { it.jsonKey == key }
+        }
+    }
+}
+
+/** Catalogue dimension coverage out of the six boot measurements. */
+data class BootCoverage(
+    val published: Int,
+    val estimated: Int,
+    val unknown: Int,
+    val yours: Int = 0,
+    val total: Int = BootMeasure.entries.size,
+) {
+    val missing: Int get() = unknown
+    val nonPublished: Int get() = (total - published).coerceAtLeast(0)
+    val allPublished: Boolean get() = published >= total
+}
+
+/** Grouped search section, preserving CarCatalogue.search order across and inside groups. */
+data class VehicleGroup(
+    val id: String,
+    val title: String,
+    val body: CarBody?,
+    val entries: List<BootCar>,
+    val generic: Boolean = false,
+)
 
 /** A published estimate can have a source of its own. */
 data class BootProvenance(val origin: BootOrigin, val source: CarSource? = null)
@@ -39,6 +83,9 @@ data class BootCar(
             else -> BootProvenance(BootOrigin.UNKNOWN)
         }
     },
+    val make: String = "",
+    val model: String = "",
+    val body: CarBody? = null,
 ) {
     // Keep every original link, but cite only the figures it still describes.
     val sourceByMeasure = provenance.mapNotNull { (field, record) ->
@@ -46,6 +93,39 @@ data class BootCar(
     }.toMap()
     val sources: List<CarSource> = (catalogueSources.values + sourceByMeasure.values).distinct()
     val title: String get() = listOf(name, years).filter { it.isNotBlank() }.joinToString(" · ")
+    val coverage: BootCoverage
+        get() {
+            var published = 0
+            var est = 0
+            var missing = 0
+            var own = 0
+            for ((field, record) in provenance) {
+                when {
+                    field in yours || record.origin == BootOrigin.TYPED || record.origin == BootOrigin.MEASURED_AR -> own++
+                    record.origin == BootOrigin.CATALOGUE -> published++
+                    record.origin == BootOrigin.ESTIMATED -> est++
+                    else -> missing++
+                }
+            }
+            return BootCoverage(published = published, estimated = est, unknown = missing, yours = own)
+        }
+
+    /** Opening width × height formatted to 1 decimal in [unit]; uses "—" for unknown catalogue sides. */
+    fun openingPreviewDimensions(unit: LengthUnit, locale: Locale): String? {
+        val generic = preset?.generic == true
+        val widthKnown = generic || TapeTarget.BOOT_OPENING_WIDTH !in boot.fallback
+        val heightKnown = generic || TapeTarget.BOOT_OPENING_HEIGHT !in boot.fallback
+        if (!widthKnown && !heightKnown) return null
+        fun fmt(cm: Float): String {
+            val tenths = (unit.fromCm(cm) * 10f).roundToInt()
+            val raw = if (tenths % 10 == 0) (tenths / 10).toString()
+            else "${tenths / 10}.${abs(tenths % 10)}"
+            return raw.withDecimalSeparator(locale)
+        }
+        val w = if (widthKnown) fmt(boot.openingWidthCm) else "—"
+        val h = if (heightKnown) fmt(boot.openingHeightCm) else "—"
+        return "$w × $h ${unit.symbol}"
+    }
 }
 
 data class CarSource(val name: String, val url: String)
@@ -55,7 +135,46 @@ object CarCatalogue {
     internal var readJson: () -> String = {
         CarCatalogue::class.java.getResourceAsStream("/cars.json")!!.bufferedReader().use { it.readText() }
     }
-    val cars: List<BootCar> by lazy { parse(readJson()) }
+    private val loadLock = Any()
+    @Volatile private var loadedCars: List<BootCar>? = null
+    @Volatile private var preloadStarted = false
+    private val defaultPreloadExecutor: Executor by lazy {
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "car-catalogue-loader").apply { isDaemon = true }
+        }
+    }
+
+    /** True once cars.json has been parsed into memory. */
+    val isLoaded: Boolean get() = loadedCars != null
+
+    val cars: List<BootCar>
+        get() = loadedCars ?: synchronized(loadLock) {
+            loadedCars ?: parse(readJson()).also { loadedCars = it }
+        }
+
+    /** Parse cars.json on a background executor so the UI thread never blocks on catalogue I/O. */
+    fun preloadAsync(executor: Executor = defaultPreloadExecutor) {
+        if (loadedCars != null || preloadStarted) return
+        preloadStarted = true
+        executor.execute {
+            try {
+                ensureLoaded()
+            } catch (_: Throwable) {
+                preloadStarted = false
+            }
+        }
+    }
+
+    /** Load the catalogue synchronously; call from a background dispatcher on Android. */
+    fun ensureLoaded(): List<BootCar> = cars
+
+    internal fun resetForTest() {
+        synchronized(loadLock) {
+            loadedCars = null
+            preloadStarted = false
+        }
+    }
+
     val presets: List<BootCar> by lazy {
         BootPreset.entries.map { preset ->
             val sources = preset.sourceUrl?.let { url ->
@@ -68,7 +187,16 @@ object CarCatalogue {
                     .filter { it != BootMeasure.SEATS_DOWN_LENGTH || preset.boot.seatsDownLengthCm != null }
                     .associateWith { source }
             }.orEmpty()
-            BootCar(preset.id, preset.name, "", preset.boot, preset.estimated, sources, preset = preset)
+            BootCar(
+                id = preset.id,
+                name = preset.name,
+                years = "",
+                boot = preset.boot,
+                estimated = preset.estimated,
+                catalogueSources = sources,
+                preset = preset,
+                body = presetBody(preset),
+            )
         }
     }
     fun byId(id: String?): BootCar? = id?.let { key ->
@@ -76,6 +204,95 @@ object CarCatalogue {
     }
     fun matching(boot: Boot?): BootCar? = boot?.let { value ->
         presets.firstOrNull { it.boot == value } ?: cars.firstOrNull { it.boot == value }
+    }
+
+    /** Group search matches by model and body style, isolating generic templates at the bottom. */
+    fun groupResults(
+        matches: List<BootCar>,
+        genericGroupTitle: String = "Generic templates",
+        presetNames: Map<String, String> = emptyMap(),
+    ): List<VehicleGroup> {
+        if (matches.isEmpty()) return emptyList()
+        val buckets = LinkedHashMap<String, MutableList<BootCar>>()
+        val meta = LinkedHashMap<String, Pair<String, CarBody?>>()
+        val genericEntries = mutableListOf<BootCar>()
+        for (car in matches) {
+            if (car.preset?.generic == true) {
+                genericEntries += car
+                continue
+            }
+            val (key, title, body) = groupIdentity(car, presetNames)
+            buckets.getOrPut(key) {
+                meta[key] = title to body
+                mutableListOf()
+            }.add(car)
+        }
+        val result = ArrayList<VehicleGroup>(buckets.size + if (genericEntries.isNotEmpty()) 1 else 0)
+        for ((key, entries) in buckets) {
+            val (title, body) = meta.getValue(key)
+            result += VehicleGroup(id = "group:$key", title = title, body = body, entries = entries)
+        }
+        if (genericEntries.isNotEmpty()) {
+            result += VehicleGroup(
+                id = "group:generic",
+                title = genericGroupTitle,
+                body = null,
+                entries = genericEntries,
+                generic = true,
+            )
+        }
+        return result
+    }
+
+    private fun groupIdentity(car: BootCar, presetNames: Map<String, String>): Triple<String, String, CarBody?> {
+        if (car.id == "saved" && car.preset == null && car.sources.isEmpty() && car.make.isBlank()) {
+            return Triple("saved", car.name, null)
+        }
+        val preset = car.preset
+        val title = when {
+            preset != null -> presetGroupName(preset) ?: presetNames[preset.id]?.substringBefore(" · ")?.substringBefore(" (")?.trim() ?: car.name
+            else -> car.name
+        }
+        val body = car.body ?: preset?.let(::presetBody)
+        val key = "${normalize(title)}|${body?.name.orEmpty()}"
+        return Triple(key, title, body)
+    }
+
+    private fun presetGroupName(preset: BootPreset): String? = when (preset) {
+        BootPreset.ESTATE -> "Peugeot 308 SW"
+        BootPreset.PEUGEOT_2008 -> "Peugeot 2008"
+        BootPreset.PEUGEOT_3008 -> "Peugeot 3008"
+        BootPreset.CLIO -> "Renault Clio"
+        BootPreset.CAPTUR -> "Renault Captur"
+        BootPreset.KANGOO -> "Renault Kangoo"
+        BootPreset.GOLF -> "Volkswagen Golf"
+        BootPreset.TIGUAN -> "Volkswagen Tiguan"
+        BootPreset.MODEL_Y -> "Tesla Model Y"
+        BootPreset.MODEL_3 -> "Tesla Model 3"
+        BootPreset.DUSTER -> "Dacia Duster"
+        BootPreset.YARIS -> "Toyota Yaris"
+        BootPreset.RAV4 -> "Toyota RAV4"
+        BootPreset.BERLINGO -> "Citroën Berlingo"
+        BootPreset.X1 -> "BMW X1"
+        BootPreset.OCTAVIA -> "Škoda Octavia Estate"
+        BootPreset.CRV -> "Honda CR-V"
+        BootPreset.TUCSON -> "Hyundai Tucson"
+        BootPreset.F150 -> "Ford F-150"
+        BootPreset.VAN_6M3 -> "Renault Trafic Van"
+        else -> null
+    }
+
+    private fun presetBody(preset: BootPreset): CarBody? = when (preset) {
+        BootPreset.ESTATE, BootPreset.OCTAVIA -> CarBody.ESTATE
+        BootPreset.PEUGEOT_2008, BootPreset.PEUGEOT_3008, BootPreset.CAPTUR, BootPreset.TIGUAN,
+        BootPreset.MODEL_Y, BootPreset.DUSTER, BootPreset.RAV4, BootPreset.X1, BootPreset.CRV,
+        BootPreset.TUCSON -> CarBody.SUV
+        BootPreset.CLIO, BootPreset.GOLF, BootPreset.YARIS -> CarBody.HATCHBACK
+        BootPreset.KANGOO, BootPreset.BERLINGO -> CarBody.MPV
+        BootPreset.MODEL_3 -> CarBody.SEDAN
+        BootPreset.F150 -> CarBody.PICKUP
+        BootPreset.VAN_6M3 -> CarBody.VAN
+        BootPreset.CITY, BootPreset.COMPACT, BootPreset.GENERIC_ESTATE, BootPreset.SUV, BootPreset.VAN -> null
     }
 
     internal fun parse(json: String): List<BootCar> {
@@ -112,9 +329,21 @@ object CarCatalogue {
                 fallback = missing,
             )
             val aliases = car.optJSONArray("aliases")
-            BootCar(car.getString("id"), "${car.getString("make")} ${car.getString("model")}",
-                car.getString("years"), boot, estimated, sources,
-                aliases = (0 until (aliases?.length() ?: 0)).map { aliases!!.getString(it) })
+            val make = car.getString("make")
+            val model = car.getString("model")
+            val body = CarBody.fromJson(car.optString("body", "").takeIf { it.isNotBlank() })
+            BootCar(
+                id = car.getString("id"),
+                name = "$make $model",
+                years = car.getString("years"),
+                boot = boot,
+                estimated = estimated,
+                catalogueSources = sources,
+                aliases = (0 until (aliases?.length() ?: 0)).map { aliases!!.getString(it) },
+                make = make,
+                model = model,
+                body = body,
+            )
         }
     }
 
@@ -182,13 +411,18 @@ object CarCatalogue {
         fun matches(allowTypo: Boolean) = (cars + presets).mapNotNull { car ->
             score(car, allowTypo)?.let { car to it }
         }
-        return matches(false).ifEmpty { matches(true) }
+        val ranked = matches(false).ifEmpty { matches(true) }
             .sortedWith(compareByDescending<Pair<BootCar, Int>> { it.second }
                 .thenBy { if (it.first.preset == null) 0 else 1 }
                 // Equal matches: the name with the fewest extra words first ("golf" → Golf before Golf Estate).
                 .thenBy { searchKey(it.first, presetNames[it.first.id] ?: it.first.name).words.size }
                 .thenBy { it.first.title })
             .map { it.first }
+        // An edited catalogue selection stays findable while filtering, right before its factory original.
+        val edited = saved?.takeIf { it.id != "saved" && it != byId(it.id) } ?: return ranked
+        val original = ranked.indexOfFirst { it.id == edited.id }
+        return if (original < 0) ranked
+        else ranked.take(original) + edited.copy(id = "saved") + ranked.drop(original)
     }
 
     /** One insertion, deletion, substitution or adjacent transposition, without a distance matrix. */

@@ -401,4 +401,28 @@
     <string name="result_enter_yours">Wpisz własne wymiary w polach poniżej.</string>
     <string name="onboarding_choose_option">Wybierz opcję, aby kontynuować.</string>
     <string name="ar_offline_detail">Telefon jest offline. Nadal możesz ręcznie wpisać wymiary.</string>
+    <string name="car_body_hatchback">Hatchback</string>
+    <string name="car_body_estate">Kombi</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">Minivan</string>
+    <string name="car_body_van">Dostawczy</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d opublikowane</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d szac.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d brak</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d szac. · %4$d brak</string>
+    <string name="boot_catalogue_to_confirm">Do sprawdzenia</string>
+    <string name="boot_catalogue_generic_group">Szablony ogólne</string>
+    <string name="boot_catalogue_reference">orientacyjnie</string>
+    <string name="boot_catalogue_without_year_short">Bez rocznika</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d wersja</item>
+        <item quantity="few">%1$d wersje</item>
+        <item quantity="many">%1$d wersji</item>
+        <item quantity="other">%1$d wersji</item>
+    </plurals>
+    <string name="boot_factory_restored">Przywrócono wymiary fabryczne</string>
+    <string name="action_undo">Cofnij</string>
 </resources>

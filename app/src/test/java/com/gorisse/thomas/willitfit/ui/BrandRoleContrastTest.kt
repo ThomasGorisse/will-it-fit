@@ -63,6 +63,11 @@ class BrandRoleContrastTest {
             assertContrast(c.accent, c.brandContainer, 3.0, "tonal brand edge (dark=$dark)")
             assertContrast(c.accentOnBg, c.surface, 4.5, "brand link on surface (dark=$dark)")
             assertContrast(c.accentOnBg, c.surfaceHigh, 4.5, "brand link on surfaceHigh (dark=$dark)")
+            assertContrast(c.onOkContainer, c.okContainer, 4.5, "published badge text (dark=$dark)")
+            assertContrast(c.success, c.surface, 3.0, "published badge edge on surface (dark=$dark)")
+            assertContrast(c.onEstContainer, c.estContainer, 4.5, "estimated badge text (dark=$dark)")
+            assertContrast(c.estBorder, c.surface, 3.0, "estimated badge edge on surface (dark=$dark)")
+            assertContrast(c.estBorder, c.surfaceHigh, 3.0, "estimated badge edge on surfaceHigh (dark=$dark)")
         }
     }
 

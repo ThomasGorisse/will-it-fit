@@ -387,4 +387,26 @@
     <string name="result_enter_yours">Aşağıdaki alanlara kendi ölçülerinizi girin.</string>
     <string name="onboarding_choose_option">Devam etmek için bir seçenek belirleyin.</string>
     <string name="ar_offline_detail">Telefonunuz çevrimdışı. Ölçüleri yine de kendiniz girebilirsiniz.</string>
+    <string name="car_body_hatchback">Hatchback</string>
+    <string name="car_body_estate">Station wagon</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">MPV</string>
+    <string name="car_body_van">Panelvan</string>
+    <string name="car_body_coupe">Coupe</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d doğrulanmış</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d tahm.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d eksik</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d tahm. · %4$d eksik</string>
+    <string name="boot_catalogue_to_confirm">Doğrulanmalı</string>
+    <string name="boot_catalogue_generic_group">Genel şablonlar</string>
+    <string name="boot_catalogue_reference">referans</string>
+    <string name="boot_catalogue_without_year_short">Yılsız</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d sürüm</item>
+        <item quantity="other">%1$d sürüm</item>
+    </plurals>
+    <string name="boot_factory_restored">Fabrika ölçüleri geri yüklendi</string>
+    <string name="action_undo">Geri al</string>
 </resources>

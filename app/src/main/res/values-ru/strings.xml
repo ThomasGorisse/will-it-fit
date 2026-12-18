@@ -401,4 +401,28 @@
     <string name="result_enter_yours">Введите свои размеры в поля ниже.</string>
     <string name="onboarding_choose_option">Выберите вариант, чтобы продолжить.</string>
     <string name="ar_offline_detail">Телефон не подключён к интернету. Вы по-прежнему можете ввести размеры вручную.</string>
+    <string name="car_body_hatchback">Хэтчбек</string>
+    <string name="car_body_estate">Универсал</string>
+    <string name="car_body_suv">Кроссовер</string>
+    <string name="car_body_sedan">Седан</string>
+    <string name="car_body_mpv">Минивэн</string>
+    <string name="car_body_van">Фургон</string>
+    <string name="car_body_coupe">Купе</string>
+    <string name="car_body_pickup">Пикап</string>
+    <string name="boot_coverage_published">%1$d/%2$d измерено</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d прибл.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d нет</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d прибл. · %4$d нет</string>
+    <string name="boot_catalogue_to_confirm">Проверить</string>
+    <string name="boot_catalogue_generic_group">Общие шаблоны</string>
+    <string name="boot_catalogue_reference">ориентир</string>
+    <string name="boot_catalogue_without_year_short">Без года</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d версия</item>
+        <item quantity="few">%1$d версии</item>
+        <item quantity="many">%1$d версий</item>
+        <item quantity="other">%1$d версии</item>
+    </plurals>
+    <string name="boot_factory_restored">Заводские размеры восстановлены</string>
+    <string name="action_undo">Отменить</string>
 </resources>
