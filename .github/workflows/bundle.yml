@@ -78,7 +78,7 @@ jobs:
         with:
           name: will-it-fit-release-unsigned
           path: out/*-unsigned.aab
-          retention-days: 30
+          retention-days: 7
 
       - name: Sign with the upload key
         id: sign
@@ -118,7 +118,7 @@ jobs:
         with:
           name: will-it-fit-release-signed
           path: ${{ steps.sign.outputs.aab }}
-          retention-days: 30
+          retention-days: 7
 
       - name: Send to Play
         if: github.event_name == 'workflow_dispatch' && env.TRACK != 'none'
