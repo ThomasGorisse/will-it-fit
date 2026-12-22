@@ -43,6 +43,7 @@ import com.google.android.filament.Engine
 import kotlin.math.atan2
 import kotlinx.coroutines.delay
 import kotlin.math.hypot
+import io.github.sceneview.node.ModelNode as ModelNodeImpl
 import io.github.sceneview.node.Node as NodeImpl
 
 /**
@@ -256,16 +257,18 @@ private fun SceneScope.SilhouetteFurniture(
     if (contactShadow) ContactShadows(dims, look)
     LaunchedEffect(Unit) { onShown(FurnitureGeometry.Silhouette) }
     val base = baseSize(shape, dims)
+    val legs = if (dims.legsAreOff) SILHOUETTE_LEG / base.y else 0f
     Node(
         apply = { name = STAGE_OBJECT_NODE },
+        position = Position(y = -legsDrop(dims, legs)),
         scale = Scale(
             dims.widthCm / 100f / base.x,
-            dims.heightCm / 100f / base.y,
+            dims.heightCm / 100f / (base.y * (1f - legs)),
             dims.depthCm / 100f / base.z,
         ),
     ) {
         when (shape) {
-            Shape.SOFA -> Sofa(base, look, seats = if (dims.presetId == Preset.SOFA_2.id) 2 else 3)
+            Shape.SOFA -> Sofa(base, look, seats = if (dims.presetId == Preset.SOFA_2.id) 2 else 3, legs = !dims.legsAreOff)
             Shape.BED -> Bed(base, look)
             Shape.WARDROBE -> Wardrobe(base, look)
             Shape.FRIDGE -> Fridge(base, look)
@@ -277,6 +280,22 @@ private fun SceneScope.SilhouetteFurniture(
         }
     }
 }
+
+/** A sofa carried without its legs: they are not drawn, and what is left fills [Dimensions.heightCm]. */
+private val Dimensions.legsAreOff: Boolean get() = legsOffCm > 0f && shape == Shape.SOFA
+
+/** How far down to draw it, metres, so that the seat's base, not the missing legs, meets the floor. */
+private fun legsDrop(dims: Dimensions, legs: Float): Float = dims.heightCm / 100f * legs / (1f - legs)
+
+/**
+ * The part of the modelled sofas' height that is legs: their frame starts 11.5 cm up, out of 85
+ * (tools/furniture/make_furniture.py). The legs are the "wood" mesh, the only one of that name.
+ */
+private const val MODEL_LEGS = 0.1149f / 0.85f
+private const val LEGS_MESH = "_wood"
+
+/** The built silhouette's own legs, metres. */
+private const val SILHOUETTE_LEG = 0.08f
 
 /** The soft pool under the object that makes it stand on the floor instead of hovering. */
 @Composable
@@ -432,9 +451,21 @@ private fun SceneScope.DrawModel(
             }
         }
     }
+    val legsOff = dims.legsAreOff
+    val legs = if (legsOff) MODEL_LEGS else 0f
+    // The stage keeps one instance for the sofa with and without its legs: set both ways, every time.
+    var model by remember(instance) { mutableStateOf<ModelNodeImpl?>(null) }
+    if (dims.shape == Shape.SOFA) SideEffect {
+        model?.renderableNodes?.forEach { if (it.name?.endsWith(LEGS_MESH) == true) it.setLayerMask(0x01, if (legsOff) 0x00 else 0x01) }
+    }
     Node(
         apply = { name = STAGE_OBJECT_NODE },
-        scale = Scale(dims.widthCm / 100f / bw, dims.heightCm / 100f / bh, dims.depthCm / 100f / bd),
+        position = Position(y = -legsDrop(dims, legs)),
+        scale = Scale(
+            dims.widthCm / 100f / bw,
+            dims.heightCm / 100f / (bh * (1f - legs)),
+            dims.depthCm / 100f / bd,
+        ),
     ) {
         ModelNode(
             modelInstance = instance,
@@ -443,6 +474,7 @@ private fun SceneScope.DrawModel(
             centerOrigin = Position(0f, -1f, 0f),
             isVisible = look.opacity > 0.5f,
             apply = {
+                model = this
                 isShadowCaster = true
                 isShadowReceiver = true
                 if (look.selectable) {
@@ -504,12 +536,12 @@ private fun SceneScope.Ring(look: FurnitureLook, mat: MaterialInstance, at: Posi
 }
 
 @Composable
-private fun SceneScope.Sofa(s: Size, look: FurnitureLook, seats: Int) {
+private fun SceneScope.Sofa(s: Size, look: FurnitureLook, seats: Int, legs: Boolean = true) {
     val w = s.x; val h = s.y; val d = s.z
     val hw = w / 2f; val hd = d / 2f
-    val arm = 0.2f; val leg = 0.08f; val back = 0.22f
+    val arm = 0.2f; val leg = SILHOUETTE_LEG; val back = 0.22f
     val armTop = h * 0.72f
-    for (x in listOf(-hw + 0.06f, hw - 0.1f)) for (z in listOf(-hd + 0.06f, hd - 0.1f)) {
+    if (legs) for (x in listOf(-hw + 0.06f, hw - 0.1f)) for (z in listOf(-hd + 0.06f, hd - 0.1f)) {
         Box(look, look.wood, x, x + 0.04f, 0f, leg, z, z + 0.04f)
     }
     Box(look, look.body, -hw, hw, leg, leg + 0.24f, -hd, hd)                       // base

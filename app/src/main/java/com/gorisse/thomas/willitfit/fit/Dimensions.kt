@@ -25,6 +25,8 @@ data class Dimensions(
     val heightCm: Float,
     val source: DimensionSource = DimensionSource.TYPED,
     val presetId: String? = null,
+    /** Legs taken off to carry it: [heightCm] is already without them. See [withoutLegs]. */
+    val legsOffCm: Float = 0f,
 ) {
     val isValid: Boolean
         get() = listOf(widthCm, depthCm, heightCm).all { it.isFinite() && it in MIN_CM..MAX_CM }
