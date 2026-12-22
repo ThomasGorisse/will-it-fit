@@ -69,7 +69,18 @@
     <string name="door_margin_spare">%1$s til overs</string>
     <string name="door_share">Del svaret</string>
     <string name="photo_door">Dør · %1$s</string>
-    <string name="door_sofa_hint">Vi bruger sofaens fulde mål. Hvis du tager benene af, skal du indtaste den nye højde og tjekke igen.</string>
+    <string name="legs_question">Kan benene tages af?</string>
+    <string name="legs_offer">Hvis de er mindst %1$s høje, er svaret ja.</string>
+    <string name="legs_check">Tjek uden ben</string>
+    <string name="legs_yes">Ja, uden benene</string>
+    <string name="legs_height">Benenes højde</string>
+    <string name="legs_typical">%1$s er en almindelig højde: mål dine egne.</string>
+    <string name="legs_put_back">Sæt benene på igen</string>
+    <string name="legs_lower">Kortere ben</string>
+    <string name="legs_higher">Højere ben</string>
+    <string name="share_film">Del en kort film</string>
+    <string name="legs_off_note">uden ben (%1$s)</string>
+    <string name="share_filming">Filmer svaret…</string>
 
     <string name="carry_upright">stående, front mod døren</string>
     <string name="carry_upright_boot">stående, front mod åbningen</string>

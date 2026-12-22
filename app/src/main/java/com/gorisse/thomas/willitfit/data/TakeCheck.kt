@@ -8,6 +8,7 @@ import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.standing
 import com.gorisse.thomas.willitfit.fit.withTape
 import com.gorisse.thomas.willitfit.fit.Space
 
@@ -35,7 +36,7 @@ interface CheckStore {
  * the home the person saved stays theirs until they edit it.
  */
 fun CheckStore.takeCheck(check: SharedCheck) {
-    dimensions = check.dims
+    dimensions = check.dims.standing()
     if (check.space != null) stairsSelected = check.space == Space.STAIRS
     when (check.space) {
         Space.DOOR -> { liftSelected = false; carBoot = false; hallway = false }

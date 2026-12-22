@@ -10,6 +10,10 @@ object Legs {
     /** What a sofa usually stands on, and what the 3D sofas do. Always shown as typical, to be changed. */
     const val TYPICAL_CM = 12f
 
+    /** [TYPICAL_CM] as [unit] says it: 12 cm, or 5 in. */
+    fun typicalCm(unit: LengthUnit): Float =
+        if (unit == LengthUnit.CM) TYPICAL_CM else unit.toCm(kotlin.math.round(unit.fromCm(TYPICAL_CM)))
+
     /** Legs outside this are not legs: under it nothing changes, over it it is a base or a frame. */
     val RANGE_CM = 1f..25f
 }
@@ -35,6 +39,9 @@ val Dimensions.mayHaveLegs: Boolean get() = shape == Shape.SOFA || shape == Shap
 fun Dimensions.legsToRemove(unit: LengthUnit = LengthUnit.CM, fits: (Dimensions) -> Boolean): Float? {
     val whole = standing()
     if (!whole.isValid || !whole.mayHaveLegs || fits(whole)) return null
+    // Lower is never harder: when the tallest legs are not enough, no others are.
+    val tallest = whole.withoutLegs(minOf(Legs.RANGE_CM.endInclusive, whole.heightCm - Dimensions.MIN_CM))
+    if (tallest.legsOffCm == 0f || !fits(tallest)) return null
     val step = unit.toCm(1f)
     return generateSequence(1) { it + 1 }.map { it * step }
         .takeWhile { it <= Legs.RANGE_CM.endInclusive && whole.heightCm - it >= Dimensions.MIN_CM }

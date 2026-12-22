@@ -69,7 +69,18 @@
     <string name="door_margin_spare">余裕は%1$s</string>
     <string name="door_share">結果を共有</string>
     <string name="photo_door">ドア · %1$s</string>
-    <string name="door_sofa_hint">ソファ全体の寸法で判定しています。脚を外す場合は、外した後の高さを入力して再確認してください。</string>
+    <string name="legs_question">脚は外せますか？</string>
+    <string name="legs_offer">高さが%1$s以上なら、外せば大丈夫です。</string>
+    <string name="legs_check">脚なしで確認</string>
+    <string name="legs_yes">はい、脚を外せば大丈夫です</string>
+    <string name="legs_height">脚の高さ</string>
+    <string name="legs_typical">%1$sは一般的な高さです。実際の脚を測ってください。</string>
+    <string name="legs_put_back">脚を元に戻す</string>
+    <string name="legs_lower">脚を短くする</string>
+    <string name="legs_higher">脚を長くする</string>
+    <string name="share_film">ショート動画を共有</string>
+    <string name="legs_off_note">脚なし（%1$s）</string>
+    <string name="share_filming">結果を撮影中…</string>
 
     <string name="carry_upright">立てて正面をドアに向ける</string>
     <string name="carry_upright_boot">立てて正面を開口部に向ける</string>

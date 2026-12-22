@@ -69,7 +69,18 @@
     <string name="door_margin_spare">Sisa ruang %1$s</string>
     <string name="door_share">Bagikan hasil</string>
     <string name="photo_door">Pintu · %1$s</string>
-    <string name="door_sofa_hint">Perhitungan memakai ukuran penuh sofa. Jika kakinya dilepas, masukkan tinggi baru dan periksa lagi.</string>
+    <string name="legs_question">Apakah kakinya bisa dilepas?</string>
+    <string name="legs_offer">Jika tingginya minimal %1$s, jawabannya ya.</string>
+    <string name="legs_check">Periksa tanpa kaki</string>
+    <string name="legs_yes">Ya, tanpa kakinya</string>
+    <string name="legs_height">Tinggi kaki</string>
+    <string name="legs_typical">%1$s adalah tinggi yang umum: ukur kaki milik Anda.</string>
+    <string name="legs_put_back">Pasang lagi kakinya</string>
+    <string name="legs_lower">Kaki lebih pendek</string>
+    <string name="legs_higher">Kaki lebih tinggi</string>
+    <string name="share_film">Bagikan video singkat</string>
+    <string name="legs_off_note">tanpa kaki (%1$s)</string>
+    <string name="share_filming">Merekam hasil…</string>
 
     <string name="carry_upright">tegak menghadap pintu</string>
     <string name="carry_upright_boot">tegak menghadap bukaan</string>

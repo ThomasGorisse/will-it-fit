@@ -60,7 +60,7 @@ class SceneIdleTest {
             val door = Door.typicalFor(unit)
             val prepared = rememberDoorModel(sofa)
             SideEffect { model = prepared }
-            DoorScene(sofa, door, checkDoor(sofa, door), FurnitureFabric, RoomPalette.Day, prepared = prepared)
+            DoorScene(sofa, door, checkDoor(sofa, door), LengthUnit.CM, FurnitureFabric, RoomPalette.Day, prepared = prepared)
         }
         assertTrue("The carry animation must run during the observation", positions.max() - positions.min() > 0.1f)
     }

@@ -69,7 +69,18 @@
     <string name="door_margin_spare">%1$s till godo</string>
     <string name="door_share">Dela svaret</string>
     <string name="photo_door">Dörr · %1$s</string>
-    <string name="door_sofa_hint">Beräkningen utgår från soffans hela mått. Tar du av benen anger du den nya höjden och kontrollerar igen.</string>
+    <string name="legs_question">Går benen att ta av?</string>
+    <string name="legs_offer">Om de är minst %1$s höga blir svaret ja.</string>
+    <string name="legs_check">Kontrollera utan ben</string>
+    <string name="legs_yes">Ja, utan benen</string>
+    <string name="legs_height">Benens höjd</string>
+    <string name="legs_typical">%1$s är en vanlig höjd: mät dina egna.</string>
+    <string name="legs_put_back">Sätt tillbaka benen</string>
+    <string name="legs_lower">Kortare ben</string>
+    <string name="legs_higher">Högre ben</string>
+    <string name="share_film">Dela en kort film</string>
+    <string name="legs_off_note">utan ben (%1$s)</string>
+    <string name="share_filming">Filmar svaret…</string>
 
     <string name="carry_upright">stående, framsidan mot dörren</string>
     <string name="carry_upright_boot">stående, framsidan mot öppningen</string>

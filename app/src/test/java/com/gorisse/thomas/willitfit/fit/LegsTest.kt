@@ -43,6 +43,8 @@ class LegsTest {
         val inches = Preset.SOFA_3.dimensionsIn(LengthUnit.INCH)
         val needed = inches.legsToRemove(LengthUnit.INCH, through(Door.TYPICAL_INCH))!!
         assertEquals(3f, LengthUnit.INCH.fromCm(needed), 0.001f)
+        assertEquals(5f, LengthUnit.INCH.fromCm(Legs.typicalCm(LengthUnit.INCH)), 0.001f)
+        assertEquals(12f, Legs.typicalCm(LengthUnit.CM), 0f)
     }
 
     @Test

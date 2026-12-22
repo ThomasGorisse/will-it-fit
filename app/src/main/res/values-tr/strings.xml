@@ -69,7 +69,18 @@
     <string name="door_margin_spare">%1$s boşluk kalır</string>
     <string name="door_share">Sonucu paylaş</string>
     <string name="photo_door">Kapı · %1$s</string>
-    <string name="door_sofa_hint">Hesaplamada kanepenin tam ölçüleri kullanılır. Ayakları çıkarırsanız yeni yüksekliği girip tekrar kontrol edin.</string>
+    <string name="legs_question">Ayakları çıkıyor mu?</string>
+    <string name="legs_offer">Yükseklikleri en az %1$s ise cevap evet.</string>
+    <string name="legs_check">Ayaksız kontrol et</string>
+    <string name="legs_yes">Evet, ayakları olmadan</string>
+    <string name="legs_height">Ayak yüksekliği</string>
+    <string name="legs_typical">%1$s yaygın bir yüksekliktir: kendinizinkini ölçün.</string>
+    <string name="legs_put_back">Ayakları geri tak</string>
+    <string name="legs_lower">Daha kısa ayak</string>
+    <string name="legs_higher">Daha uzun ayak</string>
+    <string name="share_film">Kısa bir film paylaş</string>
+    <string name="legs_off_note">ayaksız (%1$s)</string>
+    <string name="share_filming">Sonuç filme alınıyor…</string>
 
     <string name="carry_upright">dik, önü kapıya dönük</string>
     <string name="carry_upright_boot">dik, önü açıklığa dönük</string>

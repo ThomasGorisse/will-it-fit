@@ -60,6 +60,7 @@ import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.TapeSet
+import com.gorisse.thomas.willitfit.fit.standing
 import com.gorisse.thomas.willitfit.fit.withTape
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.formatDimensions
@@ -311,7 +312,7 @@ class MainActivity : ComponentActivity() {
                             prefs.onboardingDone = true
                             listingOpen = false
                             editor.open(check)
-                            dims = check.dims
+                            dims = check.dims.standing()
                             doorFromMyHome = false; doorVerdictSeen = false; doorRevision++
                             route = if (check.space != null) Route.DOOR else Route.HOME
                             Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
@@ -448,7 +449,7 @@ class MainActivity : ComponentActivity() {
                                 ResultScreen(file, dims, unit, onBack = { route = Route.HOME }, onRetake = { route = Route.AR })
                             } ?: LaunchedEffect(Unit) { route = Route.HOME }
                             Route.DOOR -> key(doorRevision) { doorFields.SaveableStateProvider(doorRevision) { DoorScreen(
-                                dims = dims, door = editor.door, unit = unit, spacePrefs = spacePrefs, tapeRevision = ::tapeRevision,
+                                whole = dims, door = editor.door, unit = unit, spacePrefs = spacePrefs, tapeRevision = ::tapeRevision,
                                 preparedDoor = doorModel, returningSession = returningSession, onDoor = editor::editDoor,
                                 onSharedEdit = editor::updateShared,
                                 onVerdictShown = { doorVerdictSeen = true },

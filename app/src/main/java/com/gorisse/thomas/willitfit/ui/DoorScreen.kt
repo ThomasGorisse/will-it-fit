@@ -44,6 +44,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -99,6 +100,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -187,12 +189,14 @@ import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.LengthUnit
-import com.gorisse.thomas.willitfit.fit.Shape
+import com.gorisse.thomas.willitfit.fit.Legs
+import com.gorisse.thomas.willitfit.fit.legsToRemove
+import com.gorisse.thomas.willitfit.fit.standing
+import com.gorisse.thomas.willitfit.fit.withoutLegs
 import com.gorisse.thomas.willitfit.fit.checkDoor
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
-import com.gorisse.thomas.willitfit.fit.shape
 import com.gorisse.thomas.willitfit.scene.DoorModel
 import com.gorisse.thomas.willitfit.scene.DoorScene
 import com.gorisse.thomas.willitfit.scene.RoomPalette
@@ -201,10 +205,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Door and boot checks, with the chosen orientation shown above the measurement sheet. */
+/**
+ * Door and boot checks, with the chosen orientation shown above the measurement sheet.
+ * [whole] is the object on its legs; every passage is checked with it as it is carried.
+ */
 @Composable
 internal fun DoorScreen(
-    dims: Dimensions,
+    whole: Dimensions,
     door: Door,
     unit: LengthUnit,
     spacePrefs: Prefs,
@@ -223,6 +230,11 @@ internal fun DoorScreen(
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { Prefs(context) }
+    // A shared check may come without its legs. Another object, or other sizes, stands on its own again.
+    val sharedLegs = shared?.dims?.takeIf { it.standing() == whole.standing() }?.legsOffCm ?: 0f
+    var legsOff by rememberSaveable(whole) { mutableFloatStateOf(sharedLegs) }
+    var legsTyped by rememberSaveable(whole) { mutableStateOf(sharedLegs > 0f) }
+    val dims = remember(whole, legsOff) { whole.withoutLegs(legsOff) }
     // Keep the persisted space indices: door 0, boot 1, hallway 2, lift 3, stairs 4.
     val savedSpace = { if (spacePrefs.stairsSelected) 4 else if (spacePrefs.liftSelected) 3 else if (spacePrefs.hallway) 2 else if (spacePrefs.carBoot) 1 else 0 }
     var space by remember { mutableIntStateOf(savedSpace()) }
@@ -328,6 +340,19 @@ internal fun DoorScreen(
 
     val incomplete = (elevator && missingLift.isNotEmpty()) ||
         (carBoot && (missingBoot.isNotEmpty() || bootVerdict.missing != null))
+    fun fitsHere(carried: Dimensions) = when (space) {
+        1 -> checkCarBoot(carried, boot, missingBoot).fits
+        2 -> checkHall(carried, hall).fits
+        3 -> checkLift(carried, lift, missingLift).fits
+        4 -> checkStairs(carried, stairs).fits
+        else -> checkDoor(carried, door).fits
+    }
+    val legsKey = listOf(whole, unit, space, door, boot, missingBoot, hall, lift, missingLift, stairs)
+    // A "no" that taking the legs off would change: how tall they must be. Null says nothing more.
+    val legsNeeded = remember(legsKey, legsOff, fieldsValid, incomplete) {
+        if (!fieldsValid || incomplete || legsOff > 0f) null else whole.legsToRemove(unit, ::fitsHere)
+    }
+    val savedByLegs = remember(legsKey, legsOff) { legsOff > 0f && !fitsHere(whole) }
     val missingField = when { elevator -> liftVerdict.missing; carBoot -> bootVerdict.missing; else -> null }
     fun usesExample() = when (space) {
         1 -> !spacePrefs.hasBootMeasurements
@@ -384,6 +409,7 @@ internal fun DoorScreen(
         checkEntry -> R.string.lift_check_entry
         carBoot && bootVerdict.fits && bootVerdict.rearSeatsDown -> R.string.boot_yes_seats_down
         carBoot && bootVerdict.fits && bootVerdict.diagonal -> R.string.boot_yes_diagonal
+        savedByLegs && verdict.fits && !verdict.isTight -> R.string.legs_yes
         // Stopped by the ceiling or the straight width, not the turn: say so in the headline, which
         // said "won't make the turn" over a reason about the ceiling.
         hallway && !hallVerdict.fits && hallVerdict.limit == HallLimit.CEILING -> R.string.hall_no_ceiling
@@ -440,7 +466,8 @@ internal fun DoorScreen(
     ) + if (carBoot && bootVerdict.diagonal) " · " + stringResource(R.string.boot_diagonal_angle, formatNumber(bootVerdict.angleDeg, LengthUnit.CM)) else ""
     val margin = if (checkEntry) marginCore else "$marginCore · $carryDetail"
     val liftMargin = if (elevator && !checkEntry && liftVerdict.diagonal) " · " + stringResource(R.string.lift_diagonally) else ""
-    val objectLine = stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit))
+    val objectLine = stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit)) +
+        if (dims.legsOffCm > 0f) " · " + stringResource(R.string.legs_off_note, "${formatNumber(dims.legsOffCm, unit)} ${unit.symbol}") else ""
     val hallLabels = HallLabels(
         width = "${formatNumber(hall.widthCm, unit)} ${unit.symbol}",
         turnWidth = "${formatNumber(hall.turnWidthCm, unit)} ${unit.symbol}",
@@ -517,7 +544,7 @@ internal fun DoorScreen(
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else DoorScene(
-            dims = dims, door = door, verdict = verdict.forScene(fieldsValid),
+            dims = dims, door = door, verdict = verdict.forScene(fieldsValid), unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier,
@@ -683,12 +710,12 @@ internal fun DoorScreen(
                 }
             }
             val verdictMargin = if (missingField == null) margin + liftMargin else null
-            val verdictHint = if (exampleTitle == null && space == 0 && !verdict.fits && dims.shape == Shape.SOFA) {
-                stringResource(R.string.door_sofa_hint)
-            } else null
+            val legsHint = legsNeeded?.let {
+                stringResource(R.string.legs_question) + " " + stringResource(R.string.legs_offer, "${formatNumber(it, unit)} ${unit.symbol}")
+            }
             // Never announce the old answer while the 3D surface waits for its neutral frame.
             val verdictText = if (fieldsValid && pickedName == null) {
-                listOfNotNull(exampleTitle, answer, verdictMargin, verdictHint).joinToString(". ")
+                listOfNotNull(exampleTitle, answer, verdictMargin, legsHint).joinToString(". ")
             } else null
             // The merged verdict is the only swipe stop. Announce from the host view so
             // editing below the fold still works when Compose clips the verdict's bounds.
@@ -757,7 +784,7 @@ internal fun DoorScreen(
                 }
                 Column(Modifier.padding(horizontal = 24.dp)) {
                     Text(
-                        stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit)),
+                        objectLine,
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
@@ -788,10 +815,31 @@ internal fun DoorScreen(
                                 icon = if (needsCheck) Icons.Outlined.Straighten else fitVerdictIcon(verdict.fits, verdict.isTight),
                                 tint = if (needsCheck) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, verdict.isTight),
                                 margin = verdictMargin,
-                                hint = verdictHint,
+                                // The number stands out; how to carry it reads after. A boot's reasons are sentences.
+                                badge = marginCore.takeIf { !needsCheck && !carBoot },
+                                detail = carryDetail + liftMargin,
+                                badgeColors = StudioTheme.colors.run {
+                                    if (!verdict.fits) error.copy(alpha = 0.12f) to error
+                                    else if (verdict.isTight) estContainer to onEstContainer
+                                    else okContainer to onOkContainer
+                                },
                             ),
                             modifier = verdictModifier.then(verdictEdges.whole),
                         )
+                    }
+                    if (legsOff > 0f) LegsOffCard(
+                        legsCm = legsOff,
+                        rangeCm = Legs.RANGE_CM.start..minOf(Legs.RANGE_CM.endInclusive, whole.heightCm - Dimensions.MIN_CM),
+                        typical = !legsTyped,
+                        unit = unit,
+                        onChange = { legsOff = it; legsTyped = true },
+                        onPutBack = { legsOff = 0f; legsTyped = false },
+                    ) else legsNeeded?.let { needed ->
+                        LegsOffer(needed, unit, onTakeOff = {
+                            finishEditing()
+                            legsOff = maxOf(needed, Legs.typicalCm(unit))
+                            legsTyped = false
+                        })
                     }
                     if (offerAllowed && newsOffer) {
                         NewsOfferCard(
@@ -1474,12 +1522,14 @@ private data class VerdictContent(
     val icon: ImageVector,
     val tint: Color,
     val margin: String?,
-    val hint: String?,
+    val badge: String?,
+    val detail: String,
+    val badgeColors: Pair<Color, Color>,
 )
 
 @Composable
 private fun AnimatedVerdict(content: VerdictContent, modifier: Modifier = Modifier) {
-    // An outgoing answer keeps its own mark and advice. Margin-only edits update in place.
+    // An outgoing answer keeps its own mark. Margin-only edits update in place.
     AnimatedContent(
         targetState = content,
         modifier = modifier,
@@ -1494,10 +1544,17 @@ private fun AnimatedVerdict(content: VerdictContent, modifier: Modifier = Modifi
                 Text(shown.title, style = MaterialTheme.typography.headlineSmall)
             }
             Spacer(Modifier.height(4.dp))
-            shown.margin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-            shown.hint?.let {
-                Spacer(Modifier.height(4.dp))
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (shown.badge == null) shown.margin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            else FlowRow(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(color = shown.badgeColors.first, contentColor = shown.badgeColors.second, shape = RoundedCornerShape(14.dp)) {
+                    Text(shown.badge, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+                Text(shown.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

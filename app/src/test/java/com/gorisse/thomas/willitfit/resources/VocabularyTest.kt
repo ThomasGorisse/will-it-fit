@@ -88,12 +88,13 @@ class VocabularyTest {
         assertEquals(87.63f, parseLength("34.5", LengthUnit.INCH)!!, 0.001f)
     }
 
-    @Test fun sofaAdviceNamesTheObjectAndDoesNotPromiseAnotherCarry() {
-        val sofaWords = listOf("sofa", "canapé", "Sofa", "sofá", "divano", "sofá")
-        names.keys.zip(sofaWords).forEach { (folder, sofa) ->
-            val hint = readStrings(File(resourceRoot(), folder)).getValue("door_sofa_hint")
-            assertTrue("$folder names the sofa", hint.contains(sofa, ignoreCase = true))
-            assertFalse(Regex("box|boîte|Box|caja|scatola|caixa|tilt|inclin|kipp", RegexOption.IGNORE_CASE).containsMatchIn(hint))
+    @Test fun legsAdviceSaysHowTallAndDoesNotPromiseATilt() {
+        names.keys.forEach { folder ->
+            val strings = readStrings(File(resourceRoot(), folder))
+            assertTrue("$folder says how tall", strings.getValue("legs_offer").contains("%1\$s"))
+            listOf("legs_question", "legs_offer", "legs_check", "legs_yes").forEach {
+                assertFalse(Regex("tilt|inclin|kipp", RegexOption.IGNORE_CASE).containsMatchIn(strings.getValue(it)))
+            }
         }
     }
 }
