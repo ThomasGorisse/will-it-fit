@@ -8,6 +8,19 @@ import org.junit.Test
 import java.util.Locale
 
 class DimensionsTest {
+    @Test fun localizedFieldsKeepPrecisionAndAcceptEitherSeparator() {
+        for (cm in listOf(139.7f, 124.46f, 128.524f)) {
+            val number = formatBootNumber(cm, LengthUnit.CM)
+            val french = number.withDecimalSeparator(Locale.FRANCE)
+            assertEquals(number.replace('.', ','), french)
+            assertEquals(number, french.withDecimalSeparator(Locale.US))
+            for (input in listOf(number, french)) assertEquals(cm, parseUsableLength(input, LengthUnit.CM))
+        }
+        assertEquals("32,6", formatFieldNumber(82.8f, LengthUnit.INCH).withDecimalSeparator(Locale.FRENCH))
+        assertEquals("12,00", "12.00".withDecimalSeparator(Locale.FRENCH))
+        assertEquals("12.", "12,".withDecimalSeparator(Locale.US))
+        assertNull(parseLength("12,3.4", LengthUnit.CM))
+    }
 
     @Test
     fun `parses centimetres with a comma, a point, spaces and a unit`() {

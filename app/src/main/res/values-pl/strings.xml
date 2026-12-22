@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Wstecz</string>
+    <string name="home_title">Czy się zmieści?</string>
+    <string name="home_subtitle_preset">%1$s · typowe wymiary, sprawdź swoje</string>
+    <string name="home_subtitle_typed">%1$s · Twoje wymiary</string>
+    <string name="field_width">Szerokość</string>
+    <string name="field_depth">Głębokość</string>
+    <string name="field_height">Wysokość</string>
+    <string name="action_ar">Zobacz w swoim pokoju</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
+    <string name="ar_unsupported">Ten telefon nie obsługuje AR. Nadal możesz sprawdzić, czy przedmiot przejdzie przez drzwi.</string>
+
+    <string name="preset_custom">Własne wymiary</string>
+    <string name="recent_size">Ostatnie wymiary · %1$s</string>
+    <string name="preset_sofa2">Sofa dwuosobowa</string>
+    <string name="preset_sofa3">Sofa trzyosobowa</string>
+    <string name="preset_bed140">Łóżko podwójne</string>
+    <string name="preset_bed160">Duże łóżko podwójne</string>
+    <string name="preset_wardrobe">Szafa</string>
+    <string name="preset_fridge">Lodówka</string>
+    <string name="preset_washer">Pralka</string>
+    <string name="preset_tv55">Telewizor 55″</string>
+    <string name="preset_tv65">Telewizor 65″</string>
+    <string name="preset_bike">Rower</string>
+    <string name="preset_stroller">Wózek dziecięcy</string>
+
+    <string name="ar_real_size">Rzeczywisty rozmiar · %1$s</string>
+    <string name="ar_hint_placed">Przeciągnij, aby przesunąć. Obracaj dwoma palcami</string>
+    <string name="ar_photo">Zrób zdjęcie</string>
+    <string name="ar_turn">Obróć o 90°</string>
+    <string name="ar_reset">Ustaw ponownie</string>
+    <string name="ar_recenter">Wyśrodkuj</string>
+    <string name="ar_no_floor_title">Nie wykryto jeszcze podłogi</string>
+    <string name="ar_no_floor_detail">Skieruj telefon na podłogę i powoli poruszaj nim na boki. Dobre oświetlenie pomaga.</string>
+    <string name="ar_raised_title">Czy to łóżko lub stół?</string>
+    <string name="ar_raised_detail">Meble stoją na podłodze. Skieruj telefon na podłogę i ponownie ustaw mebel.</string>
+    <string name="ar_keep_here">Zostaw tutaj</string>
+    <string name="ar_keep_looking">Szukaj dalej</string>
+    <string name="ar_lost_title">Utracono położenie</string>
+    <string name="ar_lost_detail">Skieruj telefon na poprzednie miejsce lub ustaw mebel ponownie.</string>
+    <string name="ar_camera_title">Aparat jest niedostępny</string>
+    <string name="ar_camera_detail">Być może używa go inna aplikacja. Zamknij ją i wróć tutaj.</string>
+
+    <string name="photo_signature">Will It Fit · w Google Play</string>
+    <string name="result_title">Twoje zdjęcie</string>
+    <string name="result_missing">Nie udało się odczytać zdjęcia. Zrób je ponownie.</string>
+    <string name="result_share">Udostępnij</string>
+    <string name="result_retake">Zrób ponownie</string>
+    <string name="result_save">Zapisz</string>
+    <string name="result_saved">Zapisano</string>
+    <string name="result_saved_where">Zapisano w galerii w albumie %1$s</string>
+    <string name="result_save_failed">Nie udało się zapisać zdjęcia. Sprawdź wolne miejsce w telefonie.</string>
+    <string name="share_chooser">Udostępnij zdjęcie</string>
+    <string name="photo_failed_title">Tym razem bez zdjęcia</string>
+    <string name="photo_failed_not_ready">Widok nie był jeszcze gotowy. Odczekaj chwilę i spróbuj ponownie.</string>
+    <string name="photo_failed_copy">Nie udało się odczytać obrazu z ekranu. Spróbuj ponownie.</string>
+    <string name="photo_failed_save">Nie udało się zapisać obrazu. W telefonie może brakować miejsca.</string>
+    <string name="action_try_again">Spróbuj ponownie</string>
+    <string name="action_dismiss">Zamknij</string>
+
+    <string name="door_enter">Podaj wymiary drzwi</string>
+    <string name="door_width">Szerokość</string>
+    <string name="door_height">Wysokość</string>
+    <string name="door_help">Zmierz otwór wewnątrz ościeżnicy. Przenoś przedmiot prosto, bez przechylania.</string>
+    <string name="door_yes">Tak, przejdzie</string>
+    <string name="door_tight">Tak, ale na styk</string>
+    <string name="door_no">Nie, nie przejdzie</string>
+    <string name="door_margin_spare">%1$s zapasu</string>
+    <string name="door_share">Udostępnij wynik</string>
+    <string name="photo_door">Drzwi · %1$s</string>
+    <string name="door_sofa_hint">Uwzględniamy pełne wymiary sofy. Jeśli odkręcisz nóżki, podaj nową wysokość i sprawdź ponownie.</string>
+
+    <string name="carry_upright">pionowo, przodem do drzwi</string>
+    <string name="carry_upright_boot">pionowo, przodem do otworu</string>
+    <string name="carry_upright_sideways">pionowo, bokiem</string>
+    <string name="carry_on_side">na boku</string>
+    <string name="carry_on_side_sideways">na boku, po obróceniu</string>
+    <string name="carry_on_back">na plecach</string>
+    <string name="carry_on_back_sideways">na plecach, po obróceniu</string>
+
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_units">Jednostki</string>
+    <string name="unit_cm">Centymetry</string>
+    <string name="unit_in">Cale</string>
+    <string name="settings_privacy_title">Prywatność</string>
+    <string name="settings_privacy">Działa bez internetu, konta i reklam. Aplikacja sama nie wysyła żadnych danych. W telefonie zapisuje tylko wymiary, przestrzenie, nazwane przez Ciebie przedmioty i jednostkę. Zdjęcie do udostępnienia lub zapisania robi tylko na Twoje żądanie. Podczas korzystania z AR Usługi Google Play dla AR zbierają identyfikator, dane o wydajności i diagnostyce oraz informacje o używanych funkcjach AR. Zobacz komunikat Google poniżej.</string>
+    <string name="settings_privacy_policy">Polityka prywatności</string>
+    <string name="settings_licenses">Licencje otwartego oprogramowania</string>
+    <string name="settings_licenses_body">Wykorzystano SceneView, Google Filament, Jetpack Compose i Material 3 (Apache 2.0) oraz ARCore (warunki korzystania z interfejsów API Google).</string>
+    <string name="settings_about">O aplikacji</string>
+    <string name="settings_version">Wersja %1$s</string>
+
+    <string name="action_measure">Zmierz w AR</string>
+    <string name="door_measure">Zmierz drzwi w AR</string>
+    <string name="boot_measure">Zmierz bagażnik w AR</string>
+    <string name="hall_measure">Zmierz korytarz w AR</string>
+    <string name="lift_measure">Zmierz windę w AR</string>
+    <string name="tape_title">Miarka AR</string>
+
+    <string name="tape_searching">Powoli poruszaj telefonem, aby wykryć powierzchnie</string>
+    <string name="tape_aim_first">Wyceluj kropką w jeden koniec i dotknij + lub dotknij tego końca na ekranie</string>
+    <string name="tape_aim_second">Teraz wyceluj w drugi koniec i dotknij + lub dotknij go na ekranie</string>
+    <string name="tape_pick_side">Co zostało zmierzone?</string>
+    <string name="tape_add">Dodaj punkt</string>
+    <string name="tape_undo">Cofnij</string>
+    <string name="tape_done">Gotowe</string>
+    <string name="tape_again">Zmierz ponownie</string>
+    <string name="tape_use_as">Użyj jako %1$s</string>
+    <string name="tape_set">Ustaw wymiar %1$s na %2$s</string>
+    <string name="tape_accuracy">Pomiar AR może się różnić o kilka centymetrów. Przy małym zapasie sprawdź wymiary taśmą mierniczą.</string>
+
+    <string name="tape_side_width">szerokość</string>
+    <string name="tape_side_depth">głębokość</string>
+    <string name="tape_side_height">wysokość</string>
+    <string name="tape_side_hall_width">szerokość korytarza</string>
+    <string name="tape_side_hall_turn_width">szerokość za zakrętem</string>
+    <string name="tape_side_hall_ceiling">wysokość sufitu</string>
+
+    <string name="text_sizes_found">Wymiary z tekstu · %1$s</string>
+    <string name="text_sizes_none">Nie znaleziono wymiarów w tekście. Wpisz je lub zaznacz tylko wiersz z wymiarami.</string>
+    <string name="link_opened">Otwarto udostępniony wynik wraz z wymiarami.</string>
+
+    <string name="space_door">Drzwi</string>
+    <string name="space_boot">Bagażnik</string>
+    <string name="boot_enter">Podaj wymiary bagażnika</string>
+    <string name="boot_preset_city">Auto miejskie</string>
+    <string name="boot_preset_compact">Kompaktowy hatchback</string>
+    <string name="boot_preset_estate">Kombi</string>
+    <string name="boot_preset_suv">SUV</string>
+    <string name="boot_preset_van">Furgon</string>
+    <string name="boot_preset_typical">Wymiary orientacyjne. Dla pewności zmierz własne auto.</string>
+    <string name="boot_preset_custom">Twoje wymiary bagażnika. Wybierz przykład, aby zacząć od nowa.</string>
+
+    <string name="boot_yes_seats_down">Zmieści się po złożeniu tylnych siedzeń</string>
+    <string name="boot_yes_diagonal">Zmieści się po skosie</string>
+    <string name="boot_diagonal_angle">po skosie · %1$s°</string>
+    <string name="boot_change_object">Zmień przedmiot lub wymiary</string>
+    <string name="boot_3d_help">Zmierz otwór między uszczelkami, szerokość podłogi między nadkolami, długość przy rozłożonych siedzeniach i wysokość do półki lub dachu. Jeśli to możliwe, tylne siedzenia pozostają rozłożone. Przy wkładaniu po skosie kąt przejścia przez otwór jest stały. Sprawdź próg, nachylenie dachu i uskoki po złożeniu siedzeń.</string>
+
+    <string name="boot_yes">Tak, zmieści się w bagażniku</string>
+    <string name="boot_tight">W bagażniku zmieści się na styk</string>
+    <string name="boot_no">Nie zmieści się w bagażniku</string>
+    <string name="boot_width">Szerokość</string>
+    <string name="boot_height">Wysokość</string>
+    <string name="boot_length">Długość</string>
+    <string name="boot_example">Kombi</string>
+    <string name="boot_example_help">Dopóki nie podasz własnych wymiarów, używamy przykładowego kombi.</string>
+    <string name="boot_margin_spare">%1$s zapasu · %2$s</string>
+    <string name="boot_limit_opening_width">szerokość otworu</string>
+    <string name="boot_limit_opening_height">wysokość otworu</string>
+    <string name="boot_limit_length">długość bagażnika</string>
+    <string name="boot_limit_width">szerokość bagażnika</string>
+    <string name="boot_limit_height">wysokość bagażnika</string>
+
+    <string name="boot_over_opening_width">Otwór bagażnika jest o %1$s za wąski</string>
+    <string name="boot_over_opening_height">Otwór bagażnika jest o %1$s za niski</string>
+    <string name="boot_over_length">Bagażnik jest o %1$s za krótki</string>
+    <string name="boot_over_width">Bagażnik jest o %1$s za wąski</string>
+    <string name="boot_over_height">Bagażnik jest o %1$s za niski</string>
+    <string name="photo_boot">Otwór %1$s · wnętrze %2$s</string>
+
+    <string name="space_hall">Korytarz</string>
+    <string name="hall_enter">Podaj wymiary korytarza</string>
+    <string name="hall_yes">Tak, przejdzie przez zakręt</string>
+    <string name="hall_tight">Tak, ale na zakręcie będzie ciasno</string>
+    <string name="hall_no">Nie przejdzie przez zakręt</string>
+    <string name="hall_width">Szerokość</string>
+    <string name="hall_turn">Za zakrętem</string>
+    <string name="hall_ceiling">Wysokość sufitu</string>
+    <string name="hall_help">Zmierz odległość między ścianami w najwęższym miejscu. Skręcasz w drzwi? Podaj ich szerokość w polu Za zakrętem. Przedmiot jest przenoszony poziomo, bez przechylania.</string>
+    <string name="hall_margin_spare">%1$s zapasu · %2$s</string>
+    <string name="hall_limit_width">szerokość korytarza</string>
+    <string name="hall_limit_turn">zakręt</string>
+    <string name="hall_limit_ceiling">wysokość sufitu</string>
+
+    <string name="hall_over_width">Korytarz jest o %1$s za wąski</string>
+    <string name="hall_over_turn">Na zakręcie brakuje %1$s miejsca</string>
+    <string name="hall_over_ceiling">Sufit jest o %1$s za nisko</string>
+    <string name="photo_hall">Korytarz %1$s · sufit %2$s</string>
+    <string name="carry_upright_hall">pionowo, przodem do kierunku ruchu</string>
+
+    <string name="news_channel">Nowości i wskazówki</string>
+    <string name="news_offer">Powiadamiać o nowych możliwościach sprawdzania?</string>
+    <string name="news_offer_body">Najwyżej dwa razy w miesiącu, nigdy w dni, w które korzystasz z aplikacji.</string>
+    <string name="news_yes">Tak</string>
+    <string name="news_no">Nie, dziękuję</string>
+    <string name="news_turn_off">Wyłącz</string>
+    <string name="settings_news_body">Nowe funkcje i wskazówki najwyżej dwa razy w miesiącu.</string>
+    <string name="reminder_title">Masz na oku nową sofę?</string>
+    <string name="reminder_body">Przed dostawą sprawdź, czy przejdzie przez drzwi.</string>
+    <string name="whats_new_title">Udostępnij ogłoszenie i poznaj wynik</string>
+    <string name="whats_new_body">Udostępnij ogłoszenie o meblu w Will It Fit i od razu sprawdź drzwi, korytarz, schody, windę i bagażnik.</string>
+
+    <string name="home_my_title">Mój dom</string>
+    <string name="home_my_spaces">Twoje przestrzenie</string>
+    <string name="home_my_hall_sizes">Szerokość %1$s, za zakrętem %2$s</string>
+    <string name="home_my_boot_sizes">Otwór %1$s</string>
+    <string name="home_my_moving_day">Dzień przeprowadzki</string>
+    <string name="home_my_summary">Do domu wejdzie %1$d z %2$d</string>
+    <string name="home_my_empty">Nadaj przedmiotom nazwy tylko raz. W dniu przeprowadzki zobaczysz wyniki każdego z nich dla drzwi, korytarza, windy, schodów i bagażnika.</string>
+    <string name="home_my_not_measured">%1$s · typowe wymiary, bez pomiaru</string>
+
+    <string name="home_my_edit">Edytuj</string>
+    <string name="home_my_measure">Zmierz</string>
+    <string name="home_my_remove">Usuń %1$s</string>
+    <string name="home_my_pass_yes">%1$s · przejdzie, %2$s zapasu</string>
+    <string name="home_my_pass_tight">%1$s · na styk, %2$s zapasu</string>
+    <string name="home_my_pass_no">%1$s · nie przejdzie, o %2$s za dużo</string>
+    <string name="home_my_add_title">Zachowaj przedmiot (%1$s) na dzień przeprowadzki</string>
+    <string name="home_my_name">Nazwa przedmiotu</string>
+    <string name="home_my_add">Zachowaj</string>
+    <string name="home_my_manage">Zmień nazwę lub usuń</string>
+    <string name="home_my_rename">Zmień nazwę</string>
+    <string name="home_my_delete">Usuń</string>
+    <string name="home_my_cancel">Anuluj</string>
+    <string name="home_my_name_taken">Masz już przedmiot o tej nazwie.</string>
+    <string name="home_my_share">Udostępnij plan przeprowadzki</string>
+
+    <string name="space_lift">Winda</string>
+    <string name="lift_enter">Zmieści się w windzie?</string>
+    <string name="lift_yes">Tak, zmieści się w windzie</string>
+    <string name="lift_tight">Tak, ale będzie ciasno</string>
+    <string name="lift_no">Nie zmieści się w windzie</string>
+    <string name="lift_opening">Otwór drzwiowy</string>
+    <string name="lift_inside">Wnętrze kabiny</string>
+    <string name="lift_depth">Głębokość</string>
+    <string name="lift_help">Zmierz światło drzwi i wnętrze kabiny. Zakładamy wolną przestrzeń przed windą i przenoszenie w poziomie.</string>
+    <string name="lift_example_help">Do czasu podania własnych wymiarów używamy typowej windy</string>
+    <string name="lift_limit_door_width">szerokość drzwi</string>
+    <string name="lift_limit_door_height">wysokość drzwi</string>
+
+    <string name="lift_check_entry">Sprawdź wejście do windy</string>
+    <string name="lift_inside_only">Przedmiot mieści się w kabinie. Sprawdź, czy przy drzwiach jest miejsce na manewrowanie.</string>
+    <string name="lift_limit_entry">miejsce na manewrowanie</string>
+    <string name="lift_limit_floor">podłoga kabiny</string>
+    <string name="lift_limit_height">wysokość kabiny</string>
+    <string name="lift_diagonally">po skosie</string>
+    <string name="photo_lift">Winda %1$s · kabina %2$s</string>
+
+    <string name="onboarding_skip">Pomiń</string>
+    <string name="onboarding_object">Co przenosisz?</string>
+    <string name="onboarding_spaces">Którędy przedmiot musi przejść?</string>
+    <string name="onboarding_other">Coś innego</string>
+    <string name="onboarding_next">Dalej</string>
+
+    <string name="boot_catalogue_search">Znajdź swoje auto</string>
+    <string name="boot_find_car_subtitle">Wymiary otworu i wnętrza, ze źródłem</string>
+    <string name="boot_car_change">Zmień</string>
+    <string name="boot_catalogue_empty">Brak pasujących aut i przykładów</string>
+    <string name="boot_catalogue_without_year">Spróbuj bez rocznika</string>
+    <string name="boot_catalogue_clear">Wyczyść</string>
+    <string name="boot_catalogue_manual">Podaj własne wymiary</string>
+    <string name="boot_catalogue_show_sources">Pokaż źródła dla %1$s</string>
+    <string name="boot_catalogue_hide_sources">Ukryj źródła dla %1$s</string>
+    <string name="boot_catalogue_close">Zamknij</string>
+
+    <string name="boot_source_ridc">Pomiary brytyjskiego instytutu badań na rzecz konsumentów z niepełnosprawnościami (RiDC). Wysokość wnętrza jest szacunkowa. Sprawdź własne auto.</string>
+    <string name="boot_source_bed">Wymiary skrzyni według Forda. Otwór oszacowano. Poniżej krawędzi burt, przy zamkniętej klapie. Sprawdź zabezpieczenie ładunku i limity masy.</string>
+    <string name="boot_source_van">Wymiary według Renault. Wysokość otworu jest szacunkowa. Sprawdź własny furgon.</string>
+
+    <string name="boot_share_chooser">Udostępnij wynik dla bagażnika</string>
+    <string name="boot_share_custom">Twój bagażnik</string>
+    <string name="boot_share_custom_inline">Twój bagażnik</string>
+    <string name="boot_share_city_inline">Auto miejskie</string>
+    <string name="boot_share_compact_inline">Kompaktowy hatchback</string>
+    <string name="boot_share_estate_inline">Kombi</string>
+    <string name="boot_share_suv_inline">SUV</string>
+    <string name="boot_share_van_inline">Furgon</string>
+    <string name="boot_share_measurements">Twoje wymiary bagażnika</string>
+
+    <string name="boot_just">Zmieści się na styk</string>
+    <string name="boot_just_seats_down">Na styk po złożeniu siedzeń</string>
+    <string name="boot_just_diagonal">Na styk po skosie</string>
+    <string name="boot_just_seats_down_diagonal">Na styk po skosie po złożeniu siedzeń</string>
+    <string name="boot_share_fits">%1$s · zmieści się</string>
+    <string name="boot_share_misses">%1$s · nie zmieści się</string>
+    <string name="boot_share_diagonal">%1$s · zmieści się po skosie</string>
+    <string name="boot_share_seats_down">%1$s · zmieści się po złożeniu tylnych siedzeń</string>
+    <string name="boot_share_seats_down_diagonal">%1$s · zmieści się po skosie po złożeniu tylnych siedzeń</string>
+    <string name="boot_share_spare">%1$s zapasu</string>
+    <string name="boot_share_over">O %1$s za dużo</string>
+    <string name="boot_share_signature">Sprawdzono w Will It Fit</string>
+    <string name="boot_share_caveat">Wynik orientacyjny · przed załadunkiem zmierz pojazd.</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · Duży zasięg AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · skrzynia 5,5 stopy (2024)</string>
+    <string name="boot_car_van_6m3">Furgon 6 m³ · Renault Trafic L1H1 (5,8 m³)</string>
+
+    <string name="space_stairs">Schody</string>
+    <string name="stairs_width">Szerokość</string>
+    <string name="stairs_headroom">Prześwit</string>
+    <string name="stairs_rise">Wysokość stopnia</string>
+    <string name="stairs_going">Głębokość stopnia</string>
+    <string name="stairs_turn">Zakręt na spoczniku</string>
+    <string name="stairs_help">Proste biegi i spoczniki z zakrętem o 90°. Nie dotyczy schodów kręconych.</string>
+    <string name="stairs_enter">Podaj wymiary schodów</string>
+
+    <string name="stairs_yes">Tak, da się wnieść po schodach</string>
+    <string name="stairs_tight">Na schodach przejdzie na styk</string>
+    <string name="stairs_no">Nie da się wnieść po schodach</string>
+    <string name="stairs_margin_spare">%1$s zapasu</string>
+    <string name="stairs_over_width">Schody są o %1$s za wąskie</string>
+    <string name="stairs_over_headroom">Sufit nad schodami jest o %1$s za nisko</string>
+    <string name="stairs_over_turn">Na skręt na spoczniku brakuje %1$s miejsca</string>
+    <string name="stairs_measure">Zmierz schody</string>
+    <string name="photo_stairs">Schody %1$s</string>
+    <string name="stairs_limit_turn">Spocznik</string>
+
+    <string name="ar_unsupported_title">Ten telefon nie obsługuje AR</string>
+    <string name="ar_unsupported_detail">Wpisz wymiary ręcznie, aby sprawdzić, czy przedmiot się zmieści.</string>
+    <string name="ar_back_to_check">Wpisz wymiary</string>
+    <string name="door_over_width">Drzwi są o %1$s za wąskie</string>
+    <string name="door_over_height">Drzwi są o %1$s za niskie</string>
+    <string name="lift_over_door_width">Drzwi windy są o %1$s za wąskie</string>
+    <string name="lift_over_door_height">Drzwi windy są o %1$s za niskie</string>
+    <string name="lift_over_floor">Na podłodze kabiny brakuje %1$s miejsca</string>
+    <string name="lift_over_height">Kabina jest o %1$s za niska</string>
+    <string name="lift_over_entry">Do wejścia do windy brakuje %1$s miejsca</string>
+
+    <string name="listing_gets_in">Da się wnieść</string>
+    <string name="listing_tight">Da się wnieść, ale na styk</string>
+    <string name="listing_typical">Do czasu pomiaru w sekcji Mój dom używamy typowych wymiarów drzwi i korytarza.</string>
+    <string name="listing_see">Zobacz w 3D · %1$s</string>
+    <string name="listing_keep">Zachowaj na dzień przeprowadzki</string>
+    <string name="listing_kept">Zapisano w sekcji Mój dom</string>
+    <string name="listing_from">Z udostępnionego ogłoszenia</string>
+    <string name="hall_no_ceiling">Przedmiot jest za wysoki na korytarz</string>
+    <string name="hall_no_width">Nie przejdzie przez korytarz</string>
+
+    <string name="moving_day_date">Dzień przeprowadzki</string>
+    <string name="moving_day_date_value">Dzień przeprowadzki · %1$s</string>
+    <string name="moving_day_choose">Wybierz datę</string>
+    <string name="moving_day_save">Zapisz datę</string>
+    <string name="moving_day_remove">Usuń dzień przeprowadzki</string>
+    <string name="moving_day_reminder_off">Przypomnienie wyłączone</string>
+    <string name="moving_day_channel">Przypomnienie o przeprowadzce</string>
+    <string name="moving_day_tomorrow">Jutro przeprowadzka</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="one">%d przedmiot</item>
+        <item quantity="few">%d przedmioty</item>
+        <item quantity="many">%d przedmiotów</item>
+        <item quantity="other">%d przedmiotu</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d przedmiot się zmieści</item>
+        <item quantity="few">Zmieszczą się wszystkie %d przedmioty</item>
+        <item quantity="many">Zmieści się wszystkich %d przedmiotów</item>
+        <item quantity="other">Zmieści się %d przedmiotu</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">Przez drzwi nie przejdzie %1$d przedmiot</item>
+        <item quantity="few">Przez drzwi nie przejdą %1$d przedmioty</item>
+        <item quantity="many">Przez drzwi nie przejdzie %1$d przedmiotów</item>
+        <item quantity="other">Przez drzwi nie przejdzie %1$d przedmiotu</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">Korytarzem nie przejdzie %1$d przedmiot</item>
+        <item quantity="few">Korytarzem nie przejdą %1$d przedmioty</item>
+        <item quantity="many">Korytarzem nie przejdzie %1$d przedmiotów</item>
+        <item quantity="other">Korytarzem nie przejdzie %1$d przedmiotu</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">W windzie nie zmieści się %1$d przedmiot</item>
+        <item quantity="few">W windzie nie zmieszczą się %1$d przedmioty</item>
+        <item quantity="many">W windzie nie zmieści się %1$d przedmiotów</item>
+        <item quantity="other">W windzie nie zmieści się %1$d przedmiotu</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">Po schodach nie przejdzie %1$d przedmiot</item>
+        <item quantity="few">Po schodach nie przejdą %1$d przedmioty</item>
+        <item quantity="many">Po schodach nie przejdzie %1$d przedmiotów</item>
+        <item quantity="other">Po schodach nie przejdzie %1$d przedmiotu</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">W bagażniku nie zmieści się %1$d przedmiot</item>
+        <item quantity="few">W bagażniku nie zmieszczą się %1$d przedmioty</item>
+        <item quantity="many">W bagażniku nie zmieści się %1$d przedmiotów</item>
+        <item quantity="other">W bagażniku nie zmieści się %1$d przedmiotu</item>
+    </plurals>
+
+    <string name="result_example">Przykład · %1$s</string>
+    <string name="result_enter_yours">Wpisz własne wymiary w polach poniżej.</string>
+    <string name="onboarding_choose_option">Wybierz opcję, aby kontynuować.</string>
+    <string name="ar_offline_detail">Telefon jest offline. Nadal możesz ręcznie wpisać wymiary.</string>
+    <string name="car_body_hatchback">Hatchback</string>
+    <string name="car_body_estate">Kombi</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">Minivan</string>
+    <string name="car_body_van">Dostawczy</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d opublikowane</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d szac.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d brak</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d szac. · %4$d brak</string>
+    <string name="boot_catalogue_to_confirm">Do sprawdzenia</string>
+    <string name="boot_catalogue_generic_group">Szablony ogólne</string>
+    <string name="boot_catalogue_reference">orientacyjnie</string>
+    <string name="boot_catalogue_without_year_short">Bez rocznika</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d wersja</item>
+        <item quantity="few">%1$d wersje</item>
+        <item quantity="many">%1$d wersji</item>
+        <item quantity="other">%1$d wersji</item>
+    </plurals>
+    <string name="boot_factory_restored">Przywrócono wymiary fabryczne</string>
+    <string name="action_undo">Cofnij</string>
+</resources>

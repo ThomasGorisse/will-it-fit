@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Geri</string>
+    <string name="home_title">Sığar mı?</string>
+    <string name="home_subtitle_preset">%1$s · örnek ölçüler, kendi ölçülerinizi kontrol edin</string>
+    <string name="home_subtitle_typed">%1$s · sizin ölçüleriniz</string>
+    <string name="field_width">Genişlik</string>
+    <string name="field_depth">Derinlik</string>
+    <string name="field_height">Yükseklik</string>
+    <string name="action_ar">Odamda gör</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
+    <string name="ar_unsupported">Bu telefonda AR kullanılamıyor. Kapıdan geçip geçmediğini yine de kontrol edebilirsiniz.</string>
+
+    <string name="preset_custom">Kendi ölçüleriniz</string>
+    <string name="recent_size">Son ölçüler · %1$s</string>
+    <string name="preset_sofa2">İkili kanepe</string>
+    <string name="preset_sofa3">Üçlü kanepe</string>
+    <string name="preset_bed140">Çift kişilik yatak</string>
+    <string name="preset_bed160">Geniş çift kişilik yatak</string>
+    <string name="preset_wardrobe">Gardırop</string>
+    <string name="preset_fridge">Buzdolabı</string>
+    <string name="preset_washer">Çamaşır makinesi</string>
+    <string name="preset_tv55">55 inç TV</string>
+    <string name="preset_tv65">65 inç TV</string>
+    <string name="preset_bike">Bisiklet</string>
+    <string name="preset_stroller">Bebek arabası</string>
+
+    <string name="ar_real_size">Gerçek boyut · %1$s</string>
+    <string name="ar_hint_placed">Taşımak için sürükleyin, döndürmek için iki parmağınızı çevirin</string>
+    <string name="ar_photo">Fotoğraf çek</string>
+    <string name="ar_turn">90° döndür</string>
+    <string name="ar_reset">Yeniden yerleştir</string>
+    <string name="ar_recenter">Yeniden ortala</string>
+    <string name="ar_no_floor_title">Zemin henüz bulunamadı</string>
+    <string name="ar_no_floor_detail">Telefonu yere doğru tutup yavaşça sağa sola hareket ettirin. İyi aydınlatma işinizi kolaylaştırır.</string>
+    <string name="ar_raised_title">Bu bir yatak veya masa mı?</string>
+    <string name="ar_raised_detail">Mobilya zeminde durmalıdır. Telefonu yere doğru tutup mobilyayı yeniden yerleştirin.</string>
+    <string name="ar_keep_here">Burada kalsın</string>
+    <string name="ar_keep_looking">Aramaya devam et</string>
+    <string name="ar_lost_title">Konum kayboldu</string>
+    <string name="ar_lost_detail">Telefonu önceki konuma çevirin veya eşyayı yeniden yerleştirin.</string>
+    <string name="ar_camera_title">Kamera kullanılamıyor</string>
+    <string name="ar_camera_detail">Kamerayı başka bir uygulama kullanıyor olabilir. O uygulamayı kapatıp geri dönün.</string>
+
+    <string name="photo_signature">Will It Fit · Google Play’de</string>
+    <string name="result_title">Fotoğrafınız</string>
+    <string name="result_missing">Fotoğraf okunamadı. Tekrar çekin.</string>
+    <string name="result_share">Paylaş</string>
+    <string name="result_retake">Tekrar çek</string>
+    <string name="result_save">Kaydet</string>
+    <string name="result_saved">Kaydedildi</string>
+    <string name="result_saved_where">Galerideki %1$s albümüne kaydedildi</string>
+    <string name="result_save_failed">Fotoğraf kaydedilemedi. Telefonda boş alan olup olmadığını kontrol edin.</string>
+    <string name="share_chooser">Fotoğrafı paylaş</string>
+    <string name="photo_failed_title">Fotoğraf çekilemedi</string>
+    <string name="photo_failed_not_ready">Görüntü henüz hazır değildi. Biraz bekleyip tekrar deneyin.</string>
+    <string name="photo_failed_copy">Ekran görüntüsü okunamadı. Tekrar deneyin.</string>
+    <string name="photo_failed_save">Görüntü kaydedilemedi. Telefonda yeterli alan olmayabilir.</string>
+    <string name="action_try_again">Tekrar dene</string>
+    <string name="action_dismiss">Kapat</string>
+
+    <string name="door_enter">Kapı ölçülerini girin</string>
+    <string name="door_width">Genişlik</string>
+    <string name="door_height">Yükseklik</string>
+    <string name="door_help">Kasanın içindeki açıklığı ölçün. Eşyanın eğilmeden düz geçtiği varsayılır.</string>
+    <string name="door_yes">Evet, geçer</string>
+    <string name="door_tight">Evet, ama ucu ucuna</string>
+    <string name="door_no">Hayır, geçmez</string>
+    <string name="door_margin_spare">%1$s boşluk kalır</string>
+    <string name="door_share">Sonucu paylaş</string>
+    <string name="photo_door">Kapı · %1$s</string>
+    <string name="door_sofa_hint">Hesaplamada kanepenin tam ölçüleri kullanılır. Ayakları çıkarırsanız yeni yüksekliği girip tekrar kontrol edin.</string>
+
+    <string name="carry_upright">dik, önü kapıya dönük</string>
+    <string name="carry_upright_boot">dik, önü açıklığa dönük</string>
+    <string name="carry_upright_sideways">dik, yanı önde</string>
+    <string name="carry_on_side">yan yatırılmış</string>
+    <string name="carry_on_side_sideways">yan yatırılıp çevrilmiş</string>
+    <string name="carry_on_back">sırtüstü</string>
+    <string name="carry_on_back_sideways">sırtüstü çevrilmiş</string>
+
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_units">Birimler</string>
+    <string name="unit_cm">Santimetre</string>
+    <string name="unit_in">İnç</string>
+    <string name="settings_privacy_title">Gizlilik</string>
+    <string name="settings_privacy">Çevrimdışı çalışır. Hesap gerekmez, reklam yoktur. Uygulama veri göndermez. Telefonda yalnızca ölçülerinizi, alanlarınızı, adlandırdığınız eşyaları ve ölçü biriminizi saklar. Sadece siz istediğinizde paylaşmanız veya kaydetmeniz için fotoğraf çeker. AR kullanırken Google Play AR Hizmetleri bir tanımlayıcı, performans ve teşhis verileri ile kullanılan AR özellikleri hakkında bilgi toplar. Aşağıdaki Google bildirimine bakın.</string>
+    <string name="settings_privacy_policy">Gizlilik politikası</string>
+    <string name="settings_licenses">Açık kaynak lisansları</string>
+    <string name="settings_licenses_body">SceneView, Google Filament, Jetpack Compose ve Material 3 (Apache 2.0) ile ARCore (Google API’leri Hizmet Şartları) kullanılarak geliştirildi.</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="settings_version">Sürüm %1$s</string>
+
+    <string name="action_measure">AR ile ölç</string>
+    <string name="door_measure">Kapıyı AR ile ölç</string>
+    <string name="boot_measure">Bagajı AR ile ölç</string>
+    <string name="hall_measure">Koridoru AR ile ölç</string>
+    <string name="lift_measure">Asansörü AR ile ölç</string>
+    <string name="tape_title">AR mezura</string>
+
+    <string name="tape_searching">Yüzeyleri algılamak için telefonu yavaşça hareket ettirin</string>
+    <string name="tape_aim_first">Noktayı bir uca getirip + simgesine dokunun veya ekranda o uca dokunun</string>
+    <string name="tape_aim_second">Şimdi diğer uca yönelip + simgesine veya doğrudan uca dokunun</string>
+    <string name="tape_pick_side">Nereyi ölçtünüz?</string>
+    <string name="tape_add">Nokta ekle</string>
+    <string name="tape_undo">Geri al</string>
+    <string name="tape_done">Bitti</string>
+    <string name="tape_again">Yeniden ölç</string>
+    <string name="tape_use_as">Ölçüyü kullan · %1$s</string>
+    <string name="tape_set">%1$s değerini %2$s olarak ayarla</string>
+    <string name="tape_accuracy">AR ölçümü birkaç santimetre sapabilir. Alan darsa mezurayla kontrol edin.</string>
+
+    <string name="tape_side_width">genişlik</string>
+    <string name="tape_side_depth">derinlik</string>
+    <string name="tape_side_height">yükseklik</string>
+    <string name="tape_side_hall_width">koridor genişliği</string>
+    <string name="tape_side_hall_turn_width">dönüş sonrası genişlik</string>
+    <string name="tape_side_hall_ceiling">tavan yüksekliği</string>
+
+    <string name="text_sizes_found">Metindeki ölçüler · %1$s</string>
+    <string name="text_sizes_none">Metinde ölçü bulunamadı. Ölçüleri girin veya sadece ölçülerin olduğu satırı seçin.</string>
+    <string name="link_opened">Size gönderilen sonuç ölçüleriyle birlikte açıldı.</string>
+
+    <string name="space_door">Kapı</string>
+    <string name="space_boot">Bagaj</string>
+    <string name="boot_enter">Bagaj ölçülerini girin</string>
+    <string name="boot_preset_city">Şehir otomobili</string>
+    <string name="boot_preset_compact">Kompakt hatchback</string>
+    <string name="boot_preset_estate">Steyşın vagon</string>
+    <string name="boot_preset_suv">SUV</string>
+    <string name="boot_preset_van">Panelvan</string>
+    <string name="boot_preset_typical">Planlama için tahmini değerlerdir. Kendi aracınızı ölçerek doğrulayın.</string>
+    <string name="boot_preset_custom">Kendi bagaj ölçüleriniz. Baştan başlamak için hazır bir model seçin.</string>
+
+    <string name="boot_yes_seats_down">Arka koltuklar yatırılınca sığar</string>
+    <string name="boot_yes_diagonal">Çapraz sığar</string>
+    <string name="boot_diagonal_angle">çapraz · %1$s°</string>
+    <string name="boot_change_object">Eşyayı veya ölçüleri değiştir</string>
+    <string name="boot_3d_help">Açıklığı fitillerin içinden, taban genişliğini tekerlek yuvaları arasından, uzunluğu koltuklar dikken, yüksekliği rafa veya tavana kadar ölçün. Mümkünse arka koltuklar dik kalır. Çapraz yüklemede açıklıktan sabit açıyla geçilir. Eşiği, tavan eğimini ve yatık koltukların oluşturduğu seviye farklarını kontrol edin.</string>
+
+    <string name="boot_yes">Evet, bagaja sığar</string>
+    <string name="boot_tight">Bagaja ucu ucuna sığar</string>
+    <string name="boot_no">Hayır, bagaja sığmaz</string>
+    <string name="boot_width">Genişlik</string>
+    <string name="boot_height">Yükseklik</string>
+    <string name="boot_length">Uzunluk</string>
+    <string name="boot_example">Steyşın vagon</string>
+    <string name="boot_example_help">Kendi ölçülerinizi girene kadar örnek olarak steyşın vagon kullanılır.</string>
+    <string name="boot_margin_spare">%1$s boşluk kalır · %2$s</string>
+    <string name="boot_limit_opening_width">bagaj açıklığının genişliği</string>
+    <string name="boot_limit_opening_height">bagaj açıklığının yüksekliği</string>
+    <string name="boot_limit_length">bagaj uzunluğu</string>
+    <string name="boot_limit_width">bagaj genişliği</string>
+    <string name="boot_limit_height">bagaj yüksekliği</string>
+
+    <string name="boot_over_opening_width">Bagaj açıklığından %1$s daha geniş</string>
+    <string name="boot_over_opening_height">Bagaj açıklığından %1$s daha yüksek</string>
+    <string name="boot_over_length">Bagajdan %1$s daha uzun</string>
+    <string name="boot_over_width">Bagajdan %1$s daha geniş</string>
+    <string name="boot_over_height">Bagajdan %1$s daha yüksek</string>
+    <string name="photo_boot">Açıklık %1$s · iç ölçüler %2$s</string>
+
+    <string name="space_hall">Koridor</string>
+    <string name="hall_enter">Koridor ölçülerini girin</string>
+    <string name="hall_yes">Evet, köşeyi döner</string>
+    <string name="hall_tight">Köşeyi ucu ucuna döner</string>
+    <string name="hall_no">Hayır, köşeyi dönemez</string>
+    <string name="hall_width">Genişlik</string>
+    <string name="hall_turn">Dönüş sonrası</string>
+    <string name="hall_ceiling">Tavan yüksekliği</string>
+    <string name="hall_help">En dar yerde duvardan duvara ölçün. Dönüp kapıdan mı geçeceksiniz? Kapı genişliğini Dönüş sonrası alanına girin. Eşya eğilmeden yatay taşınır.</string>
+    <string name="hall_margin_spare">%1$s boşluk kalır · %2$s</string>
+    <string name="hall_limit_width">koridor genişliği</string>
+    <string name="hall_limit_turn">dönüş</string>
+    <string name="hall_limit_ceiling">tavan yüksekliği</string>
+
+    <string name="hall_over_width">Koridordan %1$s daha geniş</string>
+    <string name="hall_over_turn">Dönüş için %1$s fazla uzun</string>
+    <string name="hall_over_ceiling">Tavanı %1$s aşıyor</string>
+    <string name="photo_hall">Koridor %1$s · tavan %2$s</string>
+    <string name="carry_upright_hall">dik, ön yüzü ileride</string>
+
+    <string name="news_channel">Yenilikler ve ipuçları</string>
+    <string name="news_offer">Yeni kontroller eklenince bildirim ister misiniz?</string>
+    <string name="news_offer_body">Ayda en fazla iki kez ve yalnızca uygulamayı kullanmadığınız günlerde.</string>
+    <string name="news_yes">Evet</string>
+    <string name="news_no">Hayır, teşekkürler</string>
+    <string name="news_turn_off">Kapat</string>
+    <string name="settings_news_body">Ayda en fazla iki kez yeni kontroller ve ipuçları.</string>
+    <string name="reminder_title">Yeni bir kanepe mi beğendiniz?</string>
+    <string name="reminder_body">Teslimattan önce kapıdan geçip geçmeyeceğini kontrol edin.</string>
+    <string name="whats_new_title">İlanı paylaşın, sonucu görün</string>
+    <string name="whats_new_body">Mobilya ilanını Will It Fit ile paylaşın. Kapı, koridor, merdiven, asansör ve bagaj için sonucu hemen görün.</string>
+
+    <string name="home_my_title">Evim</string>
+    <string name="home_my_spaces">Alanlarınız</string>
+    <string name="home_my_hall_sizes">Genişlik %1$s, dönüşten sonra %2$s</string>
+    <string name="home_my_boot_sizes">Açıklık %1$s</string>
+    <string name="home_my_moving_day">Taşınma günü</string>
+    <string name="home_my_summary">Eve sığan eşya · %1$d / %2$d</string>
+    <string name="home_my_empty">Eşyalarınıza bir kez ad verin. Taşınma günü her eşya için kapı, koridor, asansör, merdiven ve bagaj sonuçlarını görün.</string>
+    <string name="home_my_not_measured">%1$s · örnek değer, ölçülmedi</string>
+
+    <string name="home_my_edit">Düzenle</string>
+    <string name="home_my_measure">Ölç</string>
+    <string name="home_my_remove">Kaldır · %1$s</string>
+    <string name="home_my_pass_yes">%1$s geçer, %2$s boşluk kalır</string>
+    <string name="home_my_pass_tight">%1$s ucu ucuna geçer, %2$s boşluk kalır</string>
+    <string name="home_my_pass_no">%1$s geçmez, %2$s fazla büyük</string>
+    <string name="home_my_add_title">Bu eşyayı (%1$s) taşınma günü için sakla</string>
+    <string name="home_my_name">Eşya adı</string>
+    <string name="home_my_add">Sakla</string>
+    <string name="home_my_manage">Yeniden adlandır veya sil</string>
+    <string name="home_my_rename">Yeniden adlandır</string>
+    <string name="home_my_delete">Sil</string>
+    <string name="home_my_cancel">İptal</string>
+    <string name="home_my_name_taken">Bu adda bir eşyanız zaten var.</string>
+    <string name="home_my_share">Taşınma gününü paylaş</string>
+
+    <string name="space_lift">Asansör</string>
+    <string name="lift_enter">Asansöre sığar mı?</string>
+    <string name="lift_yes">Evet, asansöre sığar</string>
+    <string name="lift_tight">Evet, ama çok az yer kalır</string>
+    <string name="lift_no">Hayır, asansöre sığmaz</string>
+    <string name="lift_opening">Kapı açıklığı</string>
+    <string name="lift_inside">Kabin içi</string>
+    <string name="lift_depth">Derinlik</string>
+    <string name="lift_help">Net kapı açıklığını ve kabinin içini ölçün. Asansör önünün açık olduğu ve eşyanın yatay taşındığı varsayılır.</string>
+    <string name="lift_example_help">Kendi ölçülerinizi girene kadar örnek bir asansör kullanılır</string>
+    <string name="lift_limit_door_width">kapı genişliği</string>
+    <string name="lift_limit_door_height">kapı yüksekliği</string>
+
+    <string name="lift_check_entry">Asansör girişini kontrol edin</string>
+    <string name="lift_inside_only">Kabine sığar. Kapıdan geçerken manevra için yeterli alan olup olmadığını kontrol edin.</string>
+    <string name="lift_limit_entry">manevra alanı</string>
+    <string name="lift_limit_floor">kabin tabanı</string>
+    <string name="lift_limit_height">kabin yüksekliği</string>
+    <string name="lift_diagonally">çapraz</string>
+    <string name="photo_lift">Asansör %1$s · kabin %2$s</string>
+
+    <string name="onboarding_skip">Atla</string>
+    <string name="onboarding_object">Ne taşıyorsunuz?</string>
+    <string name="onboarding_spaces">Nereden geçmesi gerekiyor?</string>
+    <string name="onboarding_other">Başka bir eşya</string>
+    <string name="onboarding_next">Devam et</string>
+
+    <string name="boot_catalogue_search">Aracınızı bulun</string>
+    <string name="boot_find_car_subtitle">Açıklık ve iç ölçüler, kaynağıyla birlikte</string>
+    <string name="boot_car_change">Değiştir</string>
+    <string name="boot_catalogue_empty">Eşleşen araç veya hazır model yok</string>
+    <string name="boot_catalogue_without_year">Yıl olmadan dene</string>
+    <string name="boot_catalogue_clear">Temizle</string>
+    <string name="boot_catalogue_manual">Kendi ölçülerimi gir</string>
+    <string name="boot_catalogue_show_sources">Kaynakları göster · %1$s</string>
+    <string name="boot_catalogue_hide_sources">Kaynakları gizle · %1$s</string>
+    <string name="boot_catalogue_close">Kapat</string>
+
+    <string name="boot_source_ridc">Ölçümler Engelli Tüketiciler Araştırma Enstitüsü (RiDC) tarafından yapılmıştır. İç yükseklik tahminidir. Kendi aracınızı kontrol edin.</string>
+    <string name="boot_source_bed">Ford tarafından yayımlanan kasa ölçüleri. Açıklık tahminidir. Kasa kenarlarının altı ve arka kapak kapalıyken geçerlidir. Yük sabitlemesini ve ağırlık sınırlarını kontrol edin.</string>
+    <string name="boot_source_van">Renault tarafından yayımlanan ölçüler. Açıklık yüksekliği tahminidir. Kendi aracınızı kontrol edin.</string>
+
+    <string name="boot_share_chooser">Bagaj sonucunu paylaş</string>
+    <string name="boot_share_custom">Bagajınız</string>
+    <string name="boot_share_custom_inline">Bagajınız</string>
+    <string name="boot_share_city_inline">Şehir otomobili</string>
+    <string name="boot_share_compact_inline">Kompakt hatchback</string>
+    <string name="boot_share_estate_inline">Steyşın vagon</string>
+    <string name="boot_share_suv_inline">SUV</string>
+    <string name="boot_share_van_inline">Panelvan</string>
+    <string name="boot_share_measurements">Bagaj ölçüleriniz</string>
+
+    <string name="boot_just">Ucu ucuna sığar</string>
+    <string name="boot_just_seats_down">Koltuklar yatınca ucu ucuna sığar</string>
+    <string name="boot_just_diagonal">Çapraz olarak ucu ucuna sığar</string>
+    <string name="boot_just_seats_down_diagonal">Koltuklar yatınca çapraz olarak ucu ucuna sığar</string>
+    <string name="boot_share_fits">%1$s · sığar</string>
+    <string name="boot_share_misses">%1$s · sığmaz</string>
+    <string name="boot_share_diagonal">%1$s · çapraz sığar</string>
+    <string name="boot_share_seats_down">%1$s · arka koltuklar yatınca sığar</string>
+    <string name="boot_share_seats_down_diagonal">%1$s · arka koltuklar yatınca çapraz sığar</string>
+    <string name="boot_share_spare">%1$s boşluk kalır</string>
+    <string name="boot_share_over">%1$s fazla büyük</string>
+    <string name="boot_share_signature">Will It Fit ile kontrol edildi</string>
+    <string name="boot_share_caveat">Planlama amaçlıdır · yüklemeden önce aracınızı ölçün.</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · Uzun menzil AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · 5,5 fit kasa (2024)</string>
+    <string name="boot_car_van_6m3">6 m³ panelvan · Renault Trafic L1H1 (5,8 m³)</string>
+
+    <string name="space_stairs">Merdiven</string>
+    <string name="stairs_width">Genişlik</string>
+    <string name="stairs_headroom">Baş mesafesi</string>
+    <string name="stairs_rise">Rıht yüksekliği</string>
+    <string name="stairs_going">Basamak derinliği</string>
+    <string name="stairs_turn">Sahanlıkta dönüş</string>
+    <string name="stairs_help">Düz merdiven kolları ve 90° dönüşlü sahanlıklar içindir. Spiral merdivenleri kapsamaz.</string>
+    <string name="stairs_enter">Merdiven ölçülerini girin</string>
+
+    <string name="stairs_yes">Evet, merdivenden çıkar</string>
+    <string name="stairs_tight">Merdivenden ucu ucuna çıkar</string>
+    <string name="stairs_no">Hayır, merdivenden çıkmaz</string>
+    <string name="stairs_margin_spare">%1$s boşluk kalır</string>
+    <string name="stairs_over_width">Merdivenden %1$s daha geniş</string>
+    <string name="stairs_over_headroom">Merdiven tavanını %1$s aşıyor</string>
+    <string name="stairs_over_turn">Sahanlıkta dönüş için %1$s fazla uzun</string>
+    <string name="stairs_measure">Merdiveni ölç</string>
+    <string name="photo_stairs">Merdiven %1$s</string>
+    <string name="stairs_limit_turn">Sahanlık</string>
+
+    <string name="ar_unsupported_title">Bu telefonda AR kullanılamıyor</string>
+    <string name="ar_unsupported_detail">Ölçüleri kendiniz girerek sığıp sığmadığını kontrol edebilirsiniz.</string>
+    <string name="ar_back_to_check">Ölçüleri gir</string>
+    <string name="door_over_width">Kapıdan %1$s daha geniş</string>
+    <string name="door_over_height">Kapıdan %1$s daha yüksek</string>
+    <string name="lift_over_door_width">Asansör kapısından %1$s daha geniş</string>
+    <string name="lift_over_door_height">Asansör kapısından %1$s daha yüksek</string>
+    <string name="lift_over_floor">Kabin tabanından %1$s daha büyük</string>
+    <string name="lift_over_height">Kabinden %1$s daha yüksek</string>
+    <string name="lift_over_entry">Asansöre girmek için %1$s daha yer gerekiyor</string>
+
+    <string name="listing_gets_in">İçeri girer</string>
+    <string name="listing_tight">Ucu ucuna girer</string>
+    <string name="listing_typical">Evim bölümünde ölçene kadar kapı ve koridor için örnek ölçüler kullanılır.</string>
+    <string name="listing_see">3B görüntüle · %1$s</string>
+    <string name="listing_keep">Taşınma günü için sakla</string>
+    <string name="listing_kept">Evim bölümüne kaydedildi</string>
+    <string name="listing_from">Paylaştığınız ilandan</string>
+    <string name="hall_no_ceiling">Koridor için fazla yüksek</string>
+    <string name="hall_no_width">Koridordan geçmez</string>
+
+    <string name="moving_day_date">Taşınma günü</string>
+    <string name="moving_day_date_value">Taşınma günü · %1$s</string>
+    <string name="moving_day_choose">Tarih seç</string>
+    <string name="moving_day_save">Tarihi kaydet</string>
+    <string name="moving_day_remove">Taşınma gününü kaldır</string>
+    <string name="moving_day_reminder_off">Hatırlatıcı kapalı</string>
+    <string name="moving_day_channel">Taşınma günü hatırlatıcısı</string>
+    <string name="moving_day_tomorrow">Yarın taşınma günü</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="one">%d eşya</item>
+        <item quantity="other">%d eşya</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d eşyanın tümü sığar</item>
+        <item quantity="other">%d eşyanın tümü sığar</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">%1$d eşya kapıdan geçmez</item>
+        <item quantity="other">%1$d eşya kapıdan geçmez</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">%1$d eşya koridordan geçmez</item>
+        <item quantity="other">%1$d eşya koridordan geçmez</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">%1$d eşya asansöre sığmaz</item>
+        <item quantity="other">%1$d eşya asansöre sığmaz</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">%1$d eşya merdivenden çıkmaz</item>
+        <item quantity="other">%1$d eşya merdivenden çıkmaz</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">%1$d eşya bagaja sığmaz</item>
+        <item quantity="other">%1$d eşya bagaja sığmaz</item>
+    </plurals>
+
+    <string name="result_example">Örnek · %1$s</string>
+    <string name="result_enter_yours">Aşağıdaki alanlara kendi ölçülerinizi girin.</string>
+    <string name="onboarding_choose_option">Devam etmek için bir seçenek belirleyin.</string>
+    <string name="ar_offline_detail">Telefonunuz çevrimdışı. Ölçüleri yine de kendiniz girebilirsiniz.</string>
+    <string name="car_body_hatchback">Hatchback</string>
+    <string name="car_body_estate">Station wagon</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">MPV</string>
+    <string name="car_body_van">Panelvan</string>
+    <string name="car_body_coupe">Coupe</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d doğrulanmış</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d tahm.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d eksik</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d tahm. · %4$d eksik</string>
+    <string name="boot_catalogue_to_confirm">Doğrulanmalı</string>
+    <string name="boot_catalogue_generic_group">Genel şablonlar</string>
+    <string name="boot_catalogue_reference">referans</string>
+    <string name="boot_catalogue_without_year_short">Yılsız</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d sürüm</item>
+        <item quantity="other">%1$d sürüm</item>
+    </plurals>
+    <string name="boot_factory_restored">Fabrika ölçüleri geri yüklendi</string>
+    <string name="action_undo">Geri al</string>
+</resources>

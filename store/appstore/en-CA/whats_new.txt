@@ -1,0 +1,1 @@
+Trunk opening heights are now measured from the sill, the edge your load slides over, instead of from the trunk floor. Low sedan and coupe openings are no longer overstated, and more openings are measured instead of estimated. Find your car still covers more than 1,100 cars; every figure shows its source, and estimated ones are marked.

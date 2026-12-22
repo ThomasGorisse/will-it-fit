@@ -1,6 +1,7 @@
 Google Play listing assets for Will It Fit 3.x. On Play since 2026-11-15 (3.0.0); 3.0.1 sent on
 2026-11-16 with `publish.py` (see its docstring; `get_apk.py` fetches
 the Play-signed APK to test before production).
+Before rollout, run `gh workflow run play-apk-smoke.yml -f ref=main` to check the release built from that ref for R8 crashes. Add `-f version_code=N` to verify the Play APK's signature, versionCode and matching versionName without installing it.
 From CI: `.github/workflows/bundle.yml` builds, signs with the upload key and runs publish.py, from
 repository secrets (names at the top of that file); without them it stops after the unsigned AAB.
 Locales: all 23 codes in locales.json; en-US, fr-FR, de-DE, es-ES, it-IT and pt-BR have localized graphics.
@@ -28,6 +29,9 @@ Copy: `frames/captions.json`; font: Avenir Next Bold / Medium (sans fallbacks in
 Outputs: `frames/out/<locale>/1.jpg`–`6.jpg`, 1242×2208 RGB. `frames/out/<locale>/7.jpg` and the
 1832×465 `frames/out/contact-<locale>.png` are local outputs, ignored by git (since #155).
 Optional: `--locale en-US --locale fr-FR`.
+To change the slides between releases, `python3 store/play/send_screenshots.py dry|commit` replaces
+only the phone screenshots of every framed locale, in one edit (no build, no listing text).
+Ink follows the ground: `IVORY_SLIDES` (2, 4) and the art slide take dark ink, the teal slides ivory.
 All caption glyphs and text bounds are checked. Each locale frames its own captures.
 Slide 7 reuses `frames/free-offline-art.png`, staged artwork
 made with built-in imagegen (prompt: `frames/free-offline-art-prompt.txt`). No upload occurs.

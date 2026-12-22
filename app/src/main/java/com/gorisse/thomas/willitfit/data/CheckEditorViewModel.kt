@@ -19,23 +19,31 @@ internal class CheckEditorViewModel(
     private val state: SavedStateHandle,
 ) : ViewModel() {
     private val working = Prefs(workingFile, workingFile)
-    var shared by mutableStateOf(state.get<ArrayList<String>>("shared")?.let(::restoreEditorState))
+    var shared by mutableStateOf(state.get<ArrayList<String>>("shared")?.let(::restoreEditorState)?.let { check ->
+        // Public links omit the catalogue ID for modified dimensions. Restore the private draft
+        // (including its unresolved fields) when it still describes this check.
+        val draft = if (check.boot != null) working.boot else null
+        if (draft != null && draft.copy(fallback = emptySet()) == check.boot?.copy(fallback = emptySet()))
+            check.copy(boot = draft, bootPresetId = working.bootCarId)
+        else check
+    })
         private set
     val spacePrefs get() = if (shared == null) home else working
-    var door by mutableStateOf(shared?.door ?: spacePrefs.door)
-        private set
+    // The example door follows the current unit, even if the editor survives a locale change.
+    private var editedDoor by mutableStateOf<Door?>(null)
+    val door get() = editedDoor ?: shared?.door ?: spacePrefs.door
 
     fun open(check: SharedCheck) {
         home.dimensions = check.dims
         val space = check.takeIf { it.space != null }
         if (space != null) home.openWorkingCopy(workingFile, space)
         updateShared(space)
-        door = space?.door ?: spacePrefs.door
+        editedDoor = null
     }
 
     fun close() {
         updateShared(null)
-        door = home.door
+        editedDoor = null
     }
 
     fun updateShared(check: SharedCheck?) {
@@ -44,7 +52,7 @@ internal class CheckEditorViewModel(
     }
 
     fun editDoor(value: Door) {
-        door = value
+        editedDoor = value
         updateShared(spacePrefs.editDoor(shared, value))
     }
 

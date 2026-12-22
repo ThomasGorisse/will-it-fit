@@ -1,3 +1,4 @@
-Saat pertama dibuka, ukuran yang belum Anda masukkan ditandai jelas sebagai contoh, dengan ajakan memasukkan ukuran Anda; mobil yang dipilih dari daftar dihitung sebagai milik Anda.
-Tampilan 3D tidak lagi menggambar ulang layar terus-menerus saat tidak ada yang bergerak, sehingga menghemat baterai, dan tidak pernah berkedip hitam saat memuat.
-Mengetuk pilihan yang sudah dicentang mempertahankannya, dan saat AR tidak tersedia di ponsel, aplikasi mengatakannya, bukan menyalahkan koneksi.
+AR: kamera kembali muncul setelah ponsel diputar atau setelah terjadi error kamera.
+3D: bingkai tampilan tetap saat ponsel diputar, furnitur tetap terlihat sampai model berikutnya siap, dan transisi lebih mulus.
+Jika ukuran bagasi masih berupa perkiraan, hasil menyebutkan ukuran mana yang perlu dicek, dan TalkBack membacanya lebih jelas.
+Aplikasi kini sepenuhnya berbahasa Indonesia (bersama 13 bahasa baru lainnya), dan hasil muncul lagi setelah mobil dipilih.

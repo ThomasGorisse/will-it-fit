@@ -10,7 +10,7 @@ let package = Package(
   ],
   dependencies: [],
   targets: [
-    .target(name: "WillItFitCore"),
+    .target(name: "WillItFitCore", resources: [.copy("Resources/cars.json")]),
     .testTarget(name: "WillItFitCoreTests", dependencies: ["WillItFitCore"]),
     .target(name: "WillItFitAppModel", dependencies: ["WillItFitCore"]),
     .testTarget(name: "WillItFitAppModelTests", dependencies: ["WillItFitAppModel"]),

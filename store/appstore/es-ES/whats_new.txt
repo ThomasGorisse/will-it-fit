@@ -1,0 +1,1 @@
+La altura de la boca del maletero se mide ahora desde el umbral, el borde sobre el que se desliza la carga, y no desde el suelo del maletero. Las bocas bajas de berlinas y coupés ya no se sobrestiman, y se miden más bocas en lugar de estimarlas. «Encontrar mi coche» sigue incluyendo más de 1.100 coches; cada cifra muestra su fuente y las estimadas están marcadas.

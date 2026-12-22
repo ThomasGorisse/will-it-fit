@@ -3,6 +3,8 @@ package com.gorisse.thomas.willitfit
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
 import android.content.res.Configuration
@@ -18,6 +20,7 @@ import androidx.compose.runtime.Composable
 import android.widget.Toast
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -26,6 +29,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
@@ -37,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.android.installreferrer.api.InstallReferrerClient
@@ -52,7 +57,6 @@ import com.gorisse.thomas.willitfit.data.RecentSizes
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.data.ReviewPolicy
 import com.gorisse.thomas.willitfit.fit.DimensionSource
-import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.TapeSet
@@ -80,6 +84,7 @@ import java.io.File
 private enum class Route { HOME, AR, RESULT, DOOR, SETTINGS, MEASURE, MY_HOME, START, ONBOARD_OBJECT, ONBOARD_SPACES }
 
 class MainActivity : ComponentActivity() {
+    private val prefs by lazy { Prefs(applicationContext) }
     private val homeVerdicts by lazy { ViewModelProvider(this)[MyHomeVerdicts::class.java] }
     private var referrerPending by mutableStateOf(false)
     private var incomingIntents by mutableStateOf<List<IncomingIntent>>(emptyList())
@@ -96,21 +101,39 @@ class MainActivity : ComponentActivity() {
     /** A check from Play's install referrer: it arrives a moment after the first launch. */
     private var referredCheck by mutableStateOf<SharedCheck?>(null)
 
-    /**
-     * Light or dark changes while the app is open (by hand, or at sunset): Compose recolours
-     * the screens and the room in place. Recreating the activity instead would tear down the 3D
-     * engine and leave the room black until a new one has loaded the object again. The bars'
-     * icons are chosen once by enableEdgeToEdge, so they are chosen again here.
-     */
+    private val previousConfiguration = Configuration()
+    private var arCameraOpen = false
+    private var stageNight: Boolean? = null
+
+    private fun applySystemBars() {
+        // AndroidX also reruns this detector on decor view configuration changes.
+        // Read the current route each time. Navigation keeps its automatic theme.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) {
+                useLightStatusBarIcons(it.configuration.uiMode, arCameraOpen, stageNight)
+            },
+        )
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        enableEdgeToEdge()
+        val changes = previousConfiguration.diff(newConfig)
+        previousConfiguration.setTo(newConfig)
+        if (shouldRecreateHost(changes, arCameraOpen)) {
+            recreate()
+            return
+        }
+        // Outside AR, onCreate republishes the localized shortcuts after recreation.
+        if (changes and ActivityInfo.CONFIG_LOCALE != 0) {
+            publishSizeShortcuts(this, prefs)
+        }
+        if (changes and ActivityInfo.CONFIG_UI_MODE != 0) applySystemBars()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        applySystemBars()
         super.onCreate(savedInstanceState)
-        val prefs = Prefs(applicationContext)
+        previousConfiguration.setTo(resources.configuration)
         val previouslyOpened = prefs.lastOpenAt > 0L // Read before onStart records this opening.
         val workingFile = getSharedPreferences("check_editor", MODE_PRIVATE)
         val editor = ViewModelProvider(this, viewModelFactory {
@@ -135,7 +158,12 @@ class MainActivity : ComponentActivity() {
             val returningSession = rememberSaveable { previouslyOpened }
             replay?.let { ReplayVerdictLog(it) }
             CompositionLocalProvider(LocalARSessionProbe provides replay) {
-                WillItFitTheme {
+                WillItFitTheme(onStageNight = { night ->
+                    if (stageNight != night) {
+                        stageNight = night
+                        applySystemBars()
+                    }
+                }) {
                     Surface(color = MaterialTheme.colorScheme.surface) {
                         val context = LocalContext.current
                         val arAvailable = remember {
@@ -155,6 +183,15 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                         }
+                        // Restoring the route alone would close SceneView's session and replace
+                        // its camera textures. Keep the host while either AR scene is mounted.
+                        val cameraOpen = route == Route.MEASURE || route == Route.AR
+                        SideEffect {
+                            if (arCameraOpen != cameraOpen) {
+                                arCameraOpen = cameraOpen
+                                applySystemBars()
+                            }
+                        }
                         var doorRevision by rememberSaveable { mutableStateOf(0) }
                         var selectedPreset by rememberSaveable { mutableStateOf(prefs.dimensions.presetId) }
                         var chosenSpaces by rememberSaveable { mutableStateOf(prefs.onboardingSpaces.ifEmpty { setOf("DOOR") }.toList()) }
@@ -166,7 +203,10 @@ class MainActivity : ComponentActivity() {
                         }
                         var photoPath by rememberSaveable { mutableStateOf<String?>(null) }
                         var recentSizes by remember { mutableStateOf(prefs.recentSizes) }
-                        var dims by remember { mutableStateOf(prefs.dimensions) }
+                        // A locale change in AR can switch the default unit. Prefs rounds only
+                        // untouched presets to that unit and keeps typed and taped sides exact.
+                        var unit by remember(LocalConfiguration.current.locales) { mutableStateOf(prefs.unit) }
+                        var dims by remember(unit) { mutableStateOf(prefs.dimensions) }
                         // My home and the listing verdict share the saved list, reloaded on recreation.
                         var things by remember { mutableStateOf(prefs.myThings) }
                         val shared = editor.shared
@@ -178,7 +218,6 @@ class MainActivity : ComponentActivity() {
                                 !spacePrefs.liftSelected && !spacePrefs.stairsSelected)
                         val doorModel = if (preparingDoor) rememberDoorModel(dims) else null
                         val doorFields = rememberSaveableStateHolder()
-                        var unit by remember { mutableStateOf(prefs.unit) }
                         // A listing with its three sides is answered for the whole home at once.
                         var listingOpen by rememberSaveable { mutableStateOf(false) }
                         var listingTitle by rememberSaveable { mutableStateOf<String?>(null) }
@@ -203,7 +242,7 @@ class MainActivity : ComponentActivity() {
                         var lastRoute by rememberSaveable { mutableStateOf(route) }
                         var doorVerdictSeen by rememberSaveable { mutableStateOf(false) }
                         LaunchedEffect(route) {
-                            // Same route again: the activity was recreated (rotation), nothing happened.
+                            // Restoring the same route after recreation isn't a navigation event.
                             if (route == lastRoute) return@LaunchedEffect
                             // A verdict seen counts on the way back, whether to home or to My home that opened it.
                             val backFromVerdict = (route == Route.HOME || route == Route.MY_HOME) && lastRoute == Route.DOOR && doorVerdictSeen
@@ -477,14 +516,8 @@ class MainActivity : ComponentActivity() {
                                     }
                                 },
                                 onUnit = { new ->
-                                    // A typical size and the typical door follow the unit, to the
-                                    // whole inch or centimetre; what the person typed stays theirs.
-                                    val preset = Preset.byId(dims.presetId)
-                                    if (dims.source == DimensionSource.PRESET && preset != null) {
-                                        dims = preset.dimensionsIn(new); prefs.dimensions = dims
-                                    }
-                                    // A door never typed in is the default, not a measure: it follows too.
-                                    unit = new; prefs.unit = new
+                                    prefs.unit = new
+                                    unit = new
                                     editor.close()
                                     publishSizeShortcuts(this@MainActivity, prefs)
                                 },

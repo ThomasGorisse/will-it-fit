@@ -1,0 +1,1 @@
+Wysokość otworu bagażnika mierzymy teraz od progu, krawędzi, po której przesuwa się ładunek, a nie od podłogi bagażnika. Niskie otwory sedanów i coupé nie są już zawyżane, a więcej otworów jest zmierzonych zamiast oszacowanych. „Znajdź swój samochód” nadal obejmuje ponad 1100 samochodów; każda wartość podaje źródło, a szacunkowe są oznaczone.

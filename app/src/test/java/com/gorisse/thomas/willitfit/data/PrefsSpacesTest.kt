@@ -1,7 +1,9 @@
 package com.gorisse.thomas.willitfit.data
 
 import com.gorisse.thomas.willitfit.fit.Boot
+import com.gorisse.thomas.willitfit.fit.BootMeasure
 import com.gorisse.thomas.willitfit.fit.BootPreset
+import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Lift
@@ -56,6 +58,128 @@ class PrefsSpacesTest {
         assertFalse(row.getsIn)
         assertEquals(-5f, row.lift!!.marginCm, 0f)
         assertEquals(Space.LIFT to row.lift, homeVerdict(row, false).blockedAt)
+    }
+
+    @Test fun everyCatalogueCarPassesTheEditorAndBootCheckAfterReopening() {
+        val prefs = open()
+        val load = Dimensions(170f, 40f, 40f)
+        for (car in CarCatalogue.cars) {
+            prefs.chooseCar(car)
+            val restored = open()
+            val space = restored.boot
+            assertEquals(car.id, car.boot, space)
+            assertTrue(car.id, space.isValid)
+            assertTrue(car.id, space.seatsDownLengthCm?.let { it >= space.lengthCm } != false)
+            for (unit in LengthUnit.entries) {
+                assertTrue(car.id, validField(null, restored.foldedLengthForEditor, unit, restored.foldedLengthRange))
+            }
+            val verdict = checkCarBoot(load, space, restored.missingBootFields)
+            assertTrue(car.id, verdict.marginCm.isFinite())
+            val down = TapeTarget.BOOT_SEATS_DOWN_LENGTH
+            if ((car.boot.fallback - down).isNotEmpty()) {
+                assertFalse(car.id, verdict.fits)
+                val needed = verdict.missing
+                if (needed == null) {
+                    assertTrue(car.id, verdict.marginCm < 0f)
+                } else {
+                    assertTrue(car.id, needed in car.boot.fallback)
+                    assertEquals(car.id, 0f, verdict.marginCm, 0f)
+                }
+            } else if (down in car.boot.fallback) {
+                assertFalse(car.id, verdict.rearSeatsDown)
+            }
+            assertFalse(car.id, verdict.rearSeatsDown && space.seatsDownLengthCm == null)
+        }
+    }
+
+    @Test fun aTypedCorrectionKeepsTheCarSourcesAndEveryOtherEstimateAcrossReopen() {
+        val car = CarCatalogue.byId("audi-a4-sedan-2009")!!
+        val prefs = open()
+        prefs.chooseCar(car)
+        prefs.setBootField(TapeTarget.BOOT_OPENING_HEIGHT, 55f)
+        val edited = prefs.selectedCar!!
+        assertEquals(car.id, edited.id)
+        assertEquals(car.boot.copy(openingHeightCm = 55f), edited.boot)
+        assertEquals(setOf(BootMeasure.OPENING_HEIGHT), edited.yours)
+        assertEquals(car.estimated - BootMeasure.OPENING_HEIGHT, edited.estimated)
+        assertTrue(edited.sources.size > 1)
+        assertEquals(car.sources, edited.sources)
+        assertEquals(car.sourceByMeasure - BootMeasure.OPENING_HEIGHT, edited.sourceByMeasure)
+        assertEquals(edited, open().selectedCar)
+        assertEquals(TapeTarget.BOOT_HEIGHT, movingDay(Dimensions(40f, 40f, 40f), open().savedHome()).boot.missing)
+
+        // Confirming the same number is also an edit.
+        prefs.setBootField(TapeTarget.BOOT_HEIGHT, car.boot.heightCm)
+        val confirmed = open().selectedCar!!
+        assertEquals(edited.yours + BootMeasure.HEIGHT, confirmed.yours)
+        assertEquals(edited.estimated - BootMeasure.HEIGHT, confirmed.estimated)
+        assertTrue(movingDay(Dimensions(40f, 40f, 40f), open().savedHome()).boot.fits)
+        prefs.chooseCar(car)
+        assertEquals(car, open().selectedCar)
+    }
+
+    @Test fun anUnknownNormalLengthCannotInvalidateAShorterMeasuredFoldedFloor() {
+        val prefs = open()
+        prefs.chooseCar(CarCatalogue.byId("toyota-iq-2008")!!)
+        prefs.setFoldedLength(69f)
+        val restored = open()
+        assertEquals(69f, restored.boot.seatsDownLengthCm)
+        assertTrue(TapeTarget.BOOT_LENGTH in restored.boot.fallback)
+        assertTrue(validField(null, restored.foldedLengthForEditor, restored.unit, restored.foldedLengthRange))
+    }
+
+    @Test fun oldSelectionCannotCiteNewCatalogueFiguresForStoredValues() {
+        val car = CarCatalogue.byId("peugeot-3008-2009")!!
+        open().chooseCar(car)
+        file.edit().remove("boot_fallback").putFloat("boot_oh", 72.9f)
+            .putFloat("boot_down_l", 183.6f).apply()
+
+        val restored = open().selectedCar!!
+        val changed = setOf(BootMeasure.OPENING_HEIGHT, BootMeasure.SEATS_DOWN_LENGTH)
+        assertEquals(changed.map { it.target }.toSet(), restored.boot.fallback)
+        assertEquals(72.9f, restored.boot.openingHeightCm, 0f)
+        assertNull(restored.boot.seatsDownLengthCm)
+        assertEquals(car.sourceByMeasure - changed, restored.sourceByMeasure)
+        assertTrue(restored.yours.isEmpty())
+        assertEquals(TapeTarget.BOOT_OPENING_HEIGHT, checkCarBoot(Dimensions(40f, 40f, 40f), restored.boot).missing)
+        assertEquals(car, CarCatalogue.search("", saved = restored).single { it.id == car.id })
+
+        open().setBootField(TapeTarget.BOOT_OPENING_HEIGHT, 72.9f)
+        val load = Dimensions(170f, 40f, 40f)
+        assertEquals(TapeTarget.BOOT_SEATS_DOWN_LENGTH, checkCarBoot(load, open().boot).missing)
+        open().setFoldedLength(183.6f)
+        assertEquals(changed, open().selectedCar!!.yours)
+        assertTrue(checkCarBoot(load, open().boot).fits)
+    }
+
+    @Test fun legacyManualEditWithNoCarIdCannotConfirmTheExampleFoldedLength() {
+        val load = Dimensions(170f, 40f, 40f)
+        open().boot = boot.copy(seatsDownLengthCm = 183.6f)
+        file.edit().remove("boot_fallback").putBoolean("boot_down_confirmed", true).apply()
+        val prefs = open()
+        assertNull(prefs.bootCarId)
+        assertNull(prefs.foldedLengthForEditor)
+        assertFalse(movingDay(load, prefs.savedHome()).boot.fits)
+        prefs.setBootField(TapeTarget.BOOT_WIDTH, 97f)
+        assertEquals(TapeTarget.BOOT_SEATS_DOWN_LENGTH, movingDay(load, open().savedHome()).boot.missing)
+        prefs.setFoldedLength(183.6f)
+        val confirmed = movingDay(load, open().savedHome()).boot
+        assertTrue(confirmed.fits && confirmed.rearSeatsDown)
+    }
+
+    @Test fun oldCatalogueFallbackIsDroppedUntilTheFoldedLengthIsConfirmed() {
+        val car = CarCatalogue.byId("citroen-berlingo-van-xl-2018")!!
+        val prefs = open()
+        prefs.chooseCar(car)
+        file.edit().remove("boot_fallback").putFloat("boot_down_l", 183.6f).apply()
+        assertNull(open().foldedLengthForEditor)
+        prefs.setFoldedLength(240f)
+        val edited = open().selectedCar!!
+        assertEquals(car.id, edited.id)
+        assertEquals(setOf(BootMeasure.SEATS_DOWN_LENGTH), edited.yours)
+        assertEquals(car.estimated - BootMeasure.SEATS_DOWN_LENGTH, edited.estimated)
+        assertEquals(240f, edited.boot.seatsDownLengthCm)
+        assertTrue(edited.boot.fallback.isEmpty())
     }
 
     @Test fun invalidBootFieldsNeverReplaceAStoredBoot() {
@@ -176,10 +300,10 @@ class PrefsSpacesTest {
 
     @Test fun legacyEstateAndANearbyPersonalMeasurementKeepTheirFoldedLengths() {
         val example = BootPreset.ESTATE.boot
-        open().boot = example
-        file.edit().remove("boot_down_confirmed").apply()
+        open().chooseCar(CarCatalogue.byId(BootPreset.ESTATE.id)!!)
+        file.edit().remove("boot_fallback").remove("boot_down_confirmed").apply()
         assertEquals(example, open().boot)
-        file.edit().remove("boot_down_confirmed").putFloat("boot_ow", 108f)
+        file.edit().remove("boot_car_id").putFloat("boot_ow", 108f)
             .putFloat("boot_down_l", 183.61f).apply()
         assertEquals(183.61f, open().boot.seatsDownLengthCm)
     }

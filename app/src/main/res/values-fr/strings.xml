@@ -124,6 +124,10 @@
     <string name="link_opened">La vérification qu\'on vous a envoyée est ouverte, avec ses mesures.</string>
     <string name="space_door">Porte</string>
     <string name="space_boot">Coffre</string>
+    <string name="boot_verify_estimate">Estimation à vérifier · %1$s</string>
+    <string name="boot_to_check">À vérifier · %1$s</string>
+    <string name="boot_yours">votre mesure</string>
+    <string name="boot_unverified">à vérifier</string>
     <string name="boot_enter">Entrez les cotes du coffre</string>
     <string name="boot_yes">Ça rentre dans le coffre</string>
     <string name="boot_tight">Ça rentre, mais c\'est juste</string>
@@ -228,7 +232,6 @@
     <string name="onboarding_next">Continuer</string>
 
     <!-- Car catalogue and boot sharing. -->
-    <string name="boot_preset_choose">Choisir un coffre prédéfini</string>
     <string name="boot_preset_city">Citadine</string>
     <string name="boot_preset_compact">Berline compacte</string>
     <string name="boot_preset_estate">Break</string>
@@ -242,14 +245,32 @@
     <string name="boot_diagonal_angle">en diagonale · %1$s°</string>
     <string name="boot_change_object">Changer d’objet ou de dimensions</string>
     <string name="boot_3d_help">Ouverture à l’intérieur des joints ; largeur entre les passages de roues ; longueur avec les sièges relevés ; hauteur utile jusqu’à la tablette ou au toit. Les sièges restent relevés si possible. En diagonale, l’angle reste fixe dans l’ouverture. Vérifiez le seuil, la pente du toit et les dénivelés des sièges rabattus.</string>
-    <string name="boot_catalogue_search">Rechercher une voiture ou un modèle</string>
+    <string name="boot_catalogue_search">Trouver ma voiture</string>
+    <string name="boot_find_car_subtitle">Cotes d’ouverture et intérieures, avec leur source</string>
+    <string name="boot_car_change">Changer</string>
     <string name="boot_catalogue_empty">Aucune voiture ni modèle correspondant</string>
+    <string name="boot_catalogue_without_year">Essayer sans l’année</string>
+    <string name="boot_catalogue_clear">Effacer</string>
+    <string name="boot_catalogue_manual">Saisir mes mesures</string>
+    <string name="boot_catalogue_show_sources">Afficher les sources pour %1$s</string>
+    <string name="boot_catalogue_hide_sources">Masquer les sources pour %1$s</string>
     <string name="boot_catalogue_close">Fermer</string>
     <string name="boot_source_ridc">Mesures de RiDC, institut britannique de recherche pour les consommateurs handicapés · hauteur intérieure estimée. Vérifiez votre voiture.</string>
     <string name="boot_source_bed">Dimensions de benne publiées par Ford · ouverture estimée. Sous les rebords, hayon fermé ; vérifiez l’arrimage et les limites de poids.</string>
     <string name="boot_source_van">Dimensions publiées par Renault · hauteur d’ouverture estimée. Vérifiez votre fourgon.</string>
     <string name="boot_share_chooser">Partager la vérification du coffre</string>
     <string name="boot_share_custom">Votre coffre</string>
+    <string name="boot_share_custom_inline">votre coffre</string>
+    <string name="boot_share_city_inline">une citadine</string>
+    <string name="boot_share_compact_inline">une berline compacte</string>
+    <string name="boot_share_estate_inline">un break</string>
+    <string name="boot_share_suv_inline">un SUV</string>
+    <string name="boot_share_van_inline">un fourgon</string>
+    <string name="boot_share_measurements">Les mesures de votre coffre</string>
+    <string name="boot_just">Rentre de justesse</string>
+    <string name="boot_just_seats_down">Rentre de justesse, sièges rabattus</string>
+    <string name="boot_just_diagonal">Rentre de justesse en diagonale</string>
+    <string name="boot_just_seats_down_diagonal">Rentre de justesse en diagonale, sièges rabattus</string>
     <string name="boot_share_fits">Rentre dans %1$s</string>
     <string name="boot_share_misses">Ne rentre pas dans %1$s</string>
     <string name="boot_share_diagonal">Rentre en diagonale dans %1$s</string>
@@ -357,4 +378,27 @@
     <string name="result_enter_yours">Saisissez vos mesures dans les champs ci-dessous.</string>
     <string name="onboarding_choose_option">Choisissez une option pour continuer.</string>
     <string name="ar_offline_detail">Votre téléphone est hors ligne. Vous pouvez saisir les dimensions à la main.</string>
+    <string name="boot_estimated">estimation</string>
+    <string name="car_body_hatchback">Berline 5p</string>
+    <string name="car_body_estate">Break</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Berline 4p</string>
+    <string name="car_body_mpv">Monospace</string>
+    <string name="car_body_van">Utilitaire</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d publiées</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d est.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d manq.</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d est. · %4$d manq.</string>
+    <string name="boot_catalogue_to_confirm">À confirmer</string>
+    <string name="boot_catalogue_generic_group">Gabarits génériques</string>
+    <string name="boot_catalogue_reference">référence</string>
+    <string name="boot_catalogue_without_year_short">Sans l’année</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d version</item>
+        <item quantity="other">%1$d versions</item>
+    </plurals>
+    <string name="boot_factory_restored">Cotes d’origine rétablies</string>
+    <string name="action_undo">Annuler</string>
 </resources>

@@ -16,13 +16,24 @@ LIMITS = {"name": 30, "subtitle": 30, "promotional_text": 170,
           "what_to_test": 4000, "copyright": 100,
           "support_url": 1000, "privacy_url": 1000}
 MULTILINE = {"description", "review_notes", "what_to_test"}
+# Review notes and TestFlight What to Test are typed once in these locales only.
+REVIEW_LOCALES = ("en-US", "en-GB", "fr-FR")
+REVIEW_FIELDS = {"review_notes", "what_to_test"}
+
+
+def locales():
+    """Every listing directory present, plus the review locales, which must exist."""
+    found = {p.name for p in ROOT.iterdir() if p.is_dir() and not p.name.startswith((".", "_"))}
+    return sorted(found | set(REVIEW_LOCALES))
 
 
 def check():
     errors = []
-    for locale in ("en-US", "fr-FR"):
+    for locale in locales():
         fields = {}
         for field, limit in LIMITS.items():
+            if field in REVIEW_FIELDS and locale not in REVIEW_LOCALES:
+                continue
             path = ROOT / locale / (field + ".txt")
             try:
                 raw = path.read_text(encoding="utf-8")
@@ -35,6 +46,9 @@ def check():
             print(f"{locale}/{field}: {len(value)}/{limit}")
             if not value.strip() or len(value) > limit:
                 errors.append(f"{path}: empty or exceeds {limit} characters")
+            # App Store Connect counts keywords in UTF-8 bytes, not characters.
+            if field == "keywords" and len(value.encode("utf-8")) > limit:
+                errors.append(f"{path}: exceeds {limit} UTF-8 bytes ({len(value.encode('utf-8'))})")
             if value != value.strip():
                 errors.append(f"{path}: leading/trailing whitespace")
             if value != unicodedata.normalize("NFC", value):

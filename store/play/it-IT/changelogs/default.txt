@@ -1,3 +1,4 @@
-Al primo avvio, le misure che non hai inserito sono indicate chiaramente come esempio, con l'invito a inserire le tue; un'auto scelta dall'elenco conta come tua.
-La vista 3D non ridisegna più lo schermo di continuo quando nulla si muove, risparmiando batteria, e non lampeggia mai in nero durante il caricamento.
-Toccare la scelta già selezionata la mantiene, e quando l'AR non è disponibile sul telefono l'app lo dice invece di dare la colpa alla connessione.
+AR: la fotocamera torna dopo una rotazione del telefono o un errore della fotocamera.
+3D: l’inquadratura non cambia quando ruoti il telefono, i mobili restano sullo schermo fino al modello successivo e le transizioni sono più fluide.
+Se una misura del bagagliaio è stimata, il risultato ti dice quale verificare, e TalkBack la legge più chiaramente.
+L’app ora è completa in altre 14 lingue e il risultato ricompare dopo aver scelto un’auto.

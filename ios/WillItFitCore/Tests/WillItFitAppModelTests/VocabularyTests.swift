@@ -18,14 +18,19 @@ final class VocabularyTests: XCTestCase {
   private func value(_ strings: [String: Any], _ key: String, _ language: String) throws -> String {
     let entry = strings[key] as? [String: Any]
     let translations = entry?["localizations"] as? [String: Any]
-    let translation = translations?[language] as? [String: Any]
+    let translation = (translations?[language] ?? (language.hasPrefix("en-") ? translations?["en"] : nil)) as? [String: Any]
     return try XCTUnwrap((translation?["stringUnit"] as? [String: Any])?["value"] as? String, "\(language)/\(key)")
   }
 
   func testCanonicalNamesAndFivePassageHomeCopyInEveryLanguage() throws {
-    let keys = ["Door", "Hallway", "Stairs", "Lift", "Car boot"]
+    let keys = ["Door", "Hallway", "Stairs", "Elevator", "Car trunk"]
     let names = [
       "en": keys,
+      "en-GB": ["Door", "Hallway", "Stairs", "Lift", "Car boot"],
+      "en-AU": ["Door", "Hallway", "Stairs", "Lift", "Car boot"],
+      "en-NZ": ["Door", "Hallway", "Stairs", "Lift", "Car boot"],
+      "en-IE": ["Door", "Hallway", "Stairs", "Lift", "Car boot"],
+      "en-IN": ["Door", "Hallway", "Stairs", "Lift", "Car boot"],
       "fr": ["Porte", "Couloir", "Escalier", "Ascenseur", "Coffre"],
       "de": ["Tür", "Flur", "Treppe", "Aufzug", "Kofferraum"],
       "es": ["Puerta", "Pasillo", "Escalera", "Ascensor", "Maletero"],
@@ -36,7 +41,7 @@ final class VocabularyTests: XCTestCase {
     for alias in ["Hall", "Boot", "Double bed 140", "Double bed 160"] { XCTAssertNil(strings[alias]) }
     for (language, expected) in names {
       XCTAssertEqual(try keys.map { try value(strings, $0, language) }, expected, language)
-      for key in ["Door, Hallway, Stairs, Lift, Car boot?", "Door, Hallway, Stairs, Lift, Car boot. Pick the object."] {
+      for key in ["Door, Hallway, Stairs, Elevator, Car trunk?", "Door, Hallway, Stairs, Elevator, Car trunk. Pick the object."] {
         let copy = try value(strings, key, language)
         let list = copy.components(separatedBy: ". ")[0]
           .trimmingCharacters(in: CharacterSet(charactersIn: "¿? \u{00A0}\u{202F}"))
@@ -58,17 +63,46 @@ final class VocabularyTests: XCTestCase {
     XCTAssertEqual(Preset.bed160.title, "King bed")
   }
 
+  func testEnglishRegionMatchingAndVocabulary() throws {
+    let strings = try catalogue()
+    let british = ["en-GB", "en-AU", "en-NZ", "en-IE", "en-IN"]
+    let available = ["en", "fr", "de", "es", "it", "pt-BR"] + british
+    for preference in ["en", "en-US", "en-CA"] + british {
+      let language = try XCTUnwrap(Bundle.preferredLocalizations(from: available,
+        forPreferences: [preference]).first)
+      XCTAssertEqual(language, british.contains(preference) ? preference : "en", preference)
+      let isBritish = british.contains(preference)
+      for (key, uk) in [("Car trunk", "Car boot"), ("Elevator", "Lift"),
+        ("Centimeters", "Centimetres"),
+        ("It fits inside the cabin. Check the space to maneuver through the door.",
+         "It fits inside the cabin. Check the space to manoeuvre through the door.")] {
+        XCTAssertEqual(try value(strings, key, language), isBritish ? uk : key, preference)
+      }
+      // The verb is the same in both dialects.
+      XCTAssertEqual(try value(strings, "Before you lift", language), "Before you lift")
+    }
+    // Apple's dialect fallback can prefer British English for an unshipped region.
+    XCTAssertEqual(Bundle.preferredLocalizations(from: available,
+      forPreferences: ["en-SG"]).first, "en-GB")
+    XCTAssertEqual(Space.lift.title, "Elevator")
+    XCTAssertEqual(Space.boot.title, "Car trunk")
+  }
+
   func testEstimateAppearsOnceOnlyForAGenericSelectionAndRowsCanWrap() throws {
     let screen = try source("Screens")
-    let picker = try XCTUnwrap(screen.components(separatedBy: "struct CarPicker: View").last)
-      .components(separatedBy: "struct SettingsView: View")[0]
+    let start = try XCTUnwrap(screen.range(of: "struct CarPicker: View"))
+    let end = try XCTUnwrap(screen.range(of: "struct SettingsView: View", range: start.upperBound..<screen.endIndex))
+    let picker = String(screen[start.upperBound..<end.lowerBound])
     let note = "Estimated planning values. Measure your own car to confirm."
     XCTAssertEqual(picker.components(separatedBy: note).count - 1, 1)
-    XCTAssertTrue(picker.contains("if state.check.car.generic {\n        Text(\"\(note)\")"))
-    let rows = picker.components(separatedBy: "ForEach(BootPreset.vehicles")[1].components(separatedBy: "}.accessibilityIdentifier")[0]
+    XCTAssertTrue(picker.contains("else if state.check.car.generic {\n        Text(\"\(note)\")"))
+    XCTAssertTrue(picker.contains("if state.check.importedBoot == nil { estimate }"))
+    let rowStart = try XCTUnwrap(picker.range(of: "private func catalogueRow("))
+    let rowEnd = try XCTUnwrap(picker.range(of: "private var estimate:", range: rowStart.upperBound..<picker.endIndex))
+    let rows = String(picker[rowStart.lowerBound..<rowEnd.lowerBound])
     XCTAssertFalse(rows.contains(note))
     XCTAssertTrue(rows.contains(".multilineTextAlignment(.leading)"))
-    XCTAssertTrue(rows.contains(".fixedSize(horizontal: false, vertical: true)"))
+    XCTAssertFalse(rows.contains(".lineLimit(1)"))
     let strings = try catalogue()
     for language in ["en", "fr", "de", "es", "it", "pt-BR"] {
       let translated = try value(strings, note, language)

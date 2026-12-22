@@ -38,6 +38,27 @@ final class SharedVectorsTest: XCTestCase {
     let expected: Expected
   }
 
+  private struct StairsCase: Decodable {
+    struct Flight: Decodable {
+      let widthCm: Float
+      let headroomCm: Float
+      let riseCm: Float
+      let goingCm: Float
+      let turn: Bool
+    }
+    struct Expected: Decodable {
+      let fits: Bool
+      let carry: Carry
+      let marginCm: Float
+      let limit: StairsLimit
+      let isTight: Bool
+    }
+    let name: String
+    let object: Sides
+    let stairs: Flight
+    let expected: Expected
+  }
+
   /// testdata/`name`, found from this source file up to the root of the repository.
   private func vectors<Case: Decodable>(_ name: String, as _: Case.Type) throws -> Vectors<Case> {
     var dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -96,5 +117,23 @@ final class SharedVectorsTest: XCTestCase {
       XCTAssertEqual(c.expected.isTight, v.isTight, "tight: \(name)")
     }
     print("SharedVectorsTest: \(file.cases.count) door vectors")
+  }
+
+  func testStairsVectors() throws {
+    let file = try vectors("stairs.json", as: StairsCase.self)
+    XCTAssertFalse(file.cases.isEmpty)
+    for c in file.cases {
+      let obj = Dimensions(
+        widthCm: c.object.widthCm!, depthCm: c.object.depthCm!, heightCm: c.object.heightCm!)
+      let s = c.stairs
+      let v = checkStairs(
+        obj, Stairs(widthCm: s.widthCm, headroomCm: s.headroomCm, riseCm: s.riseCm, goingCm: s.goingCm, turn: s.turn))
+      XCTAssertEqual(c.expected.fits, v.fits, "fits: \(c.name)")
+      XCTAssertEqual(c.expected.carry, v.carry, "carry: \(c.name)")
+      XCTAssertEqual(c.expected.marginCm, v.marginCm, accuracy: file.toleranceCm, "margin: \(c.name)")
+      XCTAssertEqual(c.expected.limit, v.limit, "limit: \(c.name)")
+      XCTAssertEqual(c.expected.isTight, v.isTight, "tight: \(c.name)")
+    }
+    print("SharedVectorsTest: \(file.cases.count) stairs vectors")
   }
 }

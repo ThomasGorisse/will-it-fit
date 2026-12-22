@@ -63,8 +63,6 @@ class FurnitureLook internal constructor(
     /** The colours the modelled furniture's fabrics take, and how present it is (AR fade). */
     var accent: Color by mutableStateOf(FurnitureFabric)
         internal set
-    var accentSoft: Color by mutableStateOf(FurnitureFabric)
-        internal set
     var opacity: Float by mutableFloatStateOf(1f)
         internal set
     /** Under the app's own warm sun (room, door), not the real light of AR. */
@@ -98,6 +96,9 @@ val FurnitureFabric = Color(0xFFA93C14)
  * vermilion cloth, where the old brick red was a near neighbour of it.
  */
 val FurnitureMiss = Color(0xFF8E1B34)
+
+// Cushions use the same cloth, a little lighter than the frame.
+private fun softFabric(color: Color) = lerp(color, Color.White, 0.04f)
 
 private val Oak = Color(0xFFB98B5E)
 
@@ -161,8 +162,7 @@ private fun createFurnitureMaterials(
     transparent: Boolean,
     selectable: Boolean,
 ): FurnitureLook {
-    // Cushions a breath lighter than the frame, as on the target: same cloth, more light.
-    val soft = lerp(accent, Color.White, 0.04f)
+    val soft = softFabric(accent)
     val start = if (transparent) 0f else 1f
     fun mat(c: Color, metallic: Float = 0f, roughness: Float = 0.75f) =
         materialLoader.createColorInstance(c.copy(alpha = start), metallic = metallic, roughness = roughness)
@@ -187,10 +187,9 @@ fun UpdateFurnitureLook(
     transparent: Boolean = false,
     roomLit: Boolean = false,
 ) {
-    val soft = lerp(fabricColor, Color.White, 0.04f)
+    val soft = softFabric(fabricColor)
     SideEffect {
         look.accent = fabricColor
-        look.accentSoft = soft
         look.opacity = opacity
         look.roomLit = roomLit
         val a = if (transparent) opacity else 1f
@@ -220,18 +219,17 @@ internal fun SceneScope.Furniture(
     shape: Shape = dims.shape,
     contactShadow: Boolean = true,
     onShown: (FurnitureGeometry) -> Unit = {},
-    prepared: DoorModel? = null,
 ) {
     val file = modelFile(shape, dims.presetId)
     val context = LocalContext.current
-    val bundled = remember(file) { file != null && context.hasAsset(file) }
-    if (file != null && bundled) {
+    val bundled = remember(file) { context.hasAsset(file) }
+    if (bundled) {
         // A new file gets its own load; nothing is drawn for the few frames it takes, not even
         // its shadow: on a first launch the pool and the marks stood alone on the floor for
         // seconds before the sofa came. A file that never comes (seen with the bike on a Pixel
         // 9: its lines on an empty floor) gives way to the silhouette after MODEL_FALLBACK_MS.
         key(file) {
-            ModelFurniture(file, dims, look, contactShadow, onShown, prepared) {
+            ModelFurniture(file, dims, look, look.accent, contactShadow, onShown) {
                 SilhouetteFurniture(dims, look, shape, contactShadow, onShown)
             }
         }
@@ -241,7 +239,7 @@ internal fun SceneScope.Furniture(
 }
 
 /** How long a bundled model may take before the built silhouette stands in for it. */
-private const val MODEL_FALLBACK_MS = 4_000L
+internal const val MODEL_FALLBACK_MS = 4_000L
 
 /** The name of the object's node: StageCamera looks for it to know a tap landed on the object. */
 internal const val STAGE_OBJECT_NODE = "stage-object"
@@ -316,19 +314,20 @@ private fun SceneScope.Pool(look: FurnitureLook, intensity: Float, position: Pos
 }
 
 /** Owned above navigation so the choice of passage and the door can use the same GLB load. */
-internal class DoorModel(val engine: Engine, val loader: ModelLoader, val file: String, val instance: ModelInstance?)
+internal class DoorModel(val engine: Engine, val loader: ModelLoader, val furniture: StageFurniture?) {
+    val instance get() = furniture?.instance
+}
 
 @Composable
-internal fun rememberDoorModel(dims: Dimensions): DoorModel? {
-    val file = modelFile(dims.shape, dims.presetId) ?: return null
+internal fun rememberDoorModel(dims: Dimensions): DoorModel {
     val engine = rememberEngine()
     val loader = rememberModelLoader(engine)
-    val instance = key(file) { rememberModelInstance(loader, file) }
-    return remember(engine, loader, file, instance) { DoorModel(engine, loader, file, instance) }
+    val furniture = rememberStageFurniture(loader, dims)
+    return remember(engine, loader, furniture) { DoorModel(engine, loader, furniture) }
 }
 
 /** The modelled object for a shape, as an asset path. */
-internal fun modelFile(shape: Shape, presetId: String?): String? = when (shape) {
+internal fun modelFile(shape: Shape, presetId: String?): String = when (shape) {
     Shape.SOFA -> if (presetId == Preset.SOFA_2.id) "models/sofa2.glb" else "models/sofa3.glb"
     Shape.BED -> "models/bed.glb"
     Shape.WARDROBE -> "models/wardrobe.glb"
@@ -354,17 +353,16 @@ private fun SceneScope.ModelFurniture(
     file: String,
     dims: Dimensions,
     look: FurnitureLook,
+    fabricColor: Color,
     contactShadow: Boolean,
     onShown: (FurnitureGeometry) -> Unit,
-    prepared: DoorModel?,
     fallback: @Composable SceneScope.() -> Unit,
 ) {
     val asked = remember(file) { SystemClock.uptimeMillis() }
     // Each placement loads its own instance. One shared across a reset was not safe: SceneView
     // can build the new placement's ModelNode before the old one leaves, both wrapping the same
     // entities, and on the 4a a body of the old object stayed on the floor without its lines.
-    val instance = if (prepared != null && prepared.file == file && prepared.loader === modelLoader)
-        prepared.instance else rememberModelInstance(modelLoader, file)
+    val instance = rememberModelInstance(modelLoader, file)
     LaunchedEffect(instance) {
         // Load time on real phones, read from logcat: the emulator is far slower.
         if (instance != null) {
@@ -384,23 +382,51 @@ private fun SceneScope.ModelFurniture(
         }
         return
     }
+    DrawModel(instance, dims, look, fabricColor, contactShadow)
+}
+
+/** The load is owned outside this node. Replace the node only when its successor is ready. */
+@Composable
+internal fun SceneScope.StageObject(
+    furniture: StageFurniture?,
+    dims: Dimensions,
+    look: FurnitureLook,
+    onShown: (FurnitureGeometry) -> Unit,
+    contactShadow: Boolean = false,
+    fabricColor: Color = look.accent,
+) {
+    if (furniture == null) return
+    val instance = furniture.instance
+    if (instance == null) {
+        SilhouetteFurniture(dims, look, dims.shape, contactShadow, onShown)
+    } else {
+        LaunchedEffect(instance) { onShown(FurnitureGeometry.Model) }
+        DrawModel(instance, dims, look, fabricColor, contactShadow)
+    }
+}
+
+@Composable
+private fun SceneScope.DrawModel(
+    instance: ModelInstance,
+    dims: Dimensions,
+    look: FurnitureLook,
+    fabricColor: Color,
+    contactShadow: Boolean,
+) {
     if (contactShadow) ContactShadows(dims, look)
     val box = remember(instance) { instance.asset.boundingBox }
     val he = box.halfExtent
     val bw = (he[0] * 2f).coerceAtLeast(0.01f)
     val bh = (he[1] * 2f).coerceAtLeast(0.01f)
     val bd = (he[2] * 2f).coerceAtLeast(0.01f)
-    // Read here, not inside the SideEffect: a read there subscribes to nothing, so a colour change
-    // alone (the door's answer turning from no to yes) left the object red.
-    val accent = look.accent
-    val accentSoft = look.accentSoft
+    val soft = softFabric(fabricColor)
     val oak = if (look.roomLit) RoomOak else SourceOak
     val wood = if (look.roomLit) RoomWood else SourceWood
     SideEffect {
         instance.materialInstances.forEach { mi ->
             when (mi.name) {
-                "fabric" -> mi.setColor("baseColorFactor", accent)
-                "fabric_soft" -> mi.setColor("baseColorFactor", accentSoft)
+                "fabric" -> mi.setColor("baseColorFactor", fabricColor)
+                "fabric_soft" -> mi.setColor("baseColorFactor", soft)
                 "oak" -> mi.setColor("baseColorFactor", oak)
                 "wood" -> mi.setColor("baseColorFactor", wood)
             }

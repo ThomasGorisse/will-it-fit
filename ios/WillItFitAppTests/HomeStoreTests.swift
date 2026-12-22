@@ -4,6 +4,30 @@ import WillItFitAppModel
 import WillItFitCore
 
 @MainActor final class HomeStoreTests: XCTestCase {
+  func testLegacyAndCatalogueCarsSurviveRelaunchAndReplaceEachOther() throws {
+    let suite = "CatalogueCar-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    defaults.set("ESTATE", forKey: "homeCar")
+    let state = AppState(defaults: defaults)
+    XCTAssertEqual(state.home.car, .estate)
+    XCTAssertEqual(state.check.boot, BootPreset.estate.boot)
+    let car = try XCTUnwrap(CarCatalogue.search("golf 2015").first)
+    state.selectCar(car)
+    let restored = AppState(defaults: defaults)
+    XCTAssertEqual(restored.check.catalogueCarID, car.id)
+    XCTAssertEqual(restored.check.boot, car.boot)
+    XCTAssertEqual(restored.home.home(for: restored.check).boot, car.boot)
+    XCTAssertTrue(restored.home.hasCar)
+    XCTAssertTrue(restored.home.bootLabel.contains(car.years))
+    restored.selectCar(.clio)
+    let legacy = AppState(defaults: defaults)
+    XCTAssertEqual(legacy.home.car, .clio)
+    XCTAssertNil(legacy.home.catalogueCarID)
+    XCTAssertNil(legacy.check.catalogueCarID)
+    XCTAssertEqual(legacy.check.boot, BootPreset.clio.boot)
+  }
+
   func testFirstCheckShowsAnExampleUntilThatSpaceIsEdited() throws {
     let suite = "ExampleCheck-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

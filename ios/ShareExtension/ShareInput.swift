@@ -5,6 +5,36 @@ import WillItFitCore
 /// Read only what the host supplies. Different representations of one attachment may carry
 /// complementary text and a seller/check URL. Neither the URL nor its metadata is fetched.
 enum ShareInput {
+  static func listing(from items: [Any], unit: LengthUnit) async -> SharedListing {
+    // Safari's page result takes precedence over its title/text/URL representations.
+    // Keep the title outside the size parser: a model number must not beat a selection.
+    for case let item as NSExtensionItem in items {
+      for provider in item.attachments ?? [] where provider.hasItemConformingToTypeIdentifier(UTType.propertyList.identifier) {
+        guard let value = try? await provider.loadItem(forTypeIdentifier: UTType.propertyList.identifier, options: nil),
+          let envelope = value as? [String: Any],
+          let page = envelope[NSExtensionJavaScriptPreprocessingResultsKey] as? [String: Any],
+          ["title", "url", "selection", "text"].contains(where: { page[$0] is String }) else { continue }
+        let selection = (page["selection"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let text = selection.isEmpty ? (page["text"] as? String ?? "") : selection
+        // The extra unit lets boundedSizeText detect a truncation and drop the final
+        // incomplete line/run instead of turning a cut number into a smaller size.
+        var parts = [String(decoding: text.utf16.prefix(maxSizeTextLength + 1), as: UTF16.self)]
+        if let url = page["url"] as? String, isWebScheme(URL(string: url)?.scheme) { parts.append(url) }
+        let parsed = SharedListing.read(parts, unit: unit)
+        let name = SellerItem.sanitiseName(page["title"] as? String ?? "")
+        guard !name.isEmpty else { return parsed }
+        switch parsed {
+        case .item(var item):
+          item.name = name
+          return .item(item)
+        case .manualEntry(_, let sizes): return .manualEntry(name: name, sizes: sizes)
+        case .check: return parsed
+        }
+      }
+    }
+    return SharedListing.read(await parts(from: items), unit: unit)
+  }
+
   static func parts(from items: [Any]) async -> [String] {
     var parts: [String] = []
     var remaining = maxSizeTextLength + 1

@@ -124,6 +124,10 @@
     <string name="link_opened">Ecco la verifica che ti hanno mandato, con le sue misure.</string>
     <string name="space_door">Porta</string>
     <string name="space_boot">Bagagliaio</string>
+    <string name="boot_verify_estimate">Stima da verificare · %1$s</string>
+    <string name="boot_to_check">Da verificare · %1$s</string>
+    <string name="boot_yours">tua misura</string>
+    <string name="boot_unverified">da verificare</string>
     <string name="boot_enter">Inserisci le misure del bagagliaio</string>
     <string name="boot_yes">Sì, entra nel bagagliaio</string>
     <string name="boot_tight">Sì, ma passa appena</string>
@@ -228,7 +232,6 @@
     <string name="onboarding_next">Continua</string>
 
     <!-- Car catalogue and boot sharing. -->
-    <string name="boot_preset_choose">Scegli un bagagliaio predefinito</string>
     <string name="boot_preset_city">Utilitaria</string>
     <string name="boot_preset_compact">Compatta</string>
     <string name="boot_preset_estate">Station wagon</string>
@@ -242,14 +245,32 @@
     <string name="boot_diagonal_angle">in diagonale · %1$s°</string>
     <string name="boot_change_object">Cambia oggetto o misure</string>
     <string name="boot_3d_help">Apertura all’interno delle guarnizioni; larghezza tra i passaruota; lunghezza con sedili alzati; altezza utile fino alla cappelliera o al tetto. I sedili restano alzati quando possibile. In diagonale l’angolo nell’apertura rimane fisso. Controlla soglia, inclinazione del tetto e dislivelli dei sedili abbattuti.</string>
-    <string name="boot_catalogue_search">Cerca auto o modelli</string>
+    <string name="boot_catalogue_search">Trova la mia auto</string>
+    <string name="boot_find_car_subtitle">Misure di apertura e interno, con la fonte</string>
+    <string name="boot_car_change">Cambia</string>
     <string name="boot_catalogue_empty">Nessuna auto o modello corrispondente</string>
+    <string name="boot_catalogue_without_year">Prova senza l’anno</string>
+    <string name="boot_catalogue_clear">Cancella</string>
+    <string name="boot_catalogue_manual">Inserisci le mie misure</string>
+    <string name="boot_catalogue_show_sources">Mostra le fonti per %1$s</string>
+    <string name="boot_catalogue_hide_sources">Nascondi le fonti per %1$s</string>
     <string name="boot_catalogue_close">Chiudi</string>
     <string name="boot_source_ridc">Misure di RiDC, istituto britannico di ricerca per consumatori con disabilità · altezza interna stimata. Controlla la tua auto.</string>
     <string name="boot_source_bed">Dimensioni del cassone pubblicate da Ford · apertura stimata. Sotto le sponde, portellone chiuso; verifica il fissaggio e i limiti di peso.</string>
     <string name="boot_source_van">Dimensioni pubblicate da Renault · altezza dell’apertura stimata. Controlla il tuo furgone.</string>
     <string name="boot_share_chooser">Condividi la verifica del bagagliaio</string>
     <string name="boot_share_custom">Il tuo bagagliaio</string>
+    <string name="boot_share_custom_inline">questo bagagliaio</string>
+    <string name="boot_share_city_inline">un’utilitaria</string>
+    <string name="boot_share_compact_inline">una compatta</string>
+    <string name="boot_share_estate_inline">una station wagon</string>
+    <string name="boot_share_suv_inline">un SUV</string>
+    <string name="boot_share_van_inline">un furgone</string>
+    <string name="boot_share_measurements">Le misure del tuo bagagliaio</string>
+    <string name="boot_just">Entra appena</string>
+    <string name="boot_just_seats_down">Entra appena con i sedili abbattuti</string>
+    <string name="boot_just_diagonal">Entra appena in diagonale</string>
+    <string name="boot_just_seats_down_diagonal">Entra appena in diagonale con i sedili abbattuti</string>
     <string name="boot_share_fits">Entra in %1$s</string>
     <string name="boot_share_misses">Non entra in %1$s</string>
     <string name="boot_share_diagonal">Entra in diagonale in %1$s</string>
@@ -364,4 +385,27 @@
     <string name="result_enter_yours">Inserisci le tue misure nei campi qui sotto.</string>
     <string name="onboarding_choose_option">Scegli un’opzione per continuare.</string>
     <string name="ar_offline_detail">Il telefono è offline. Puoi inserire le misure a mano.</string>
+    <string name="boot_estimated">stima</string>
+    <string name="car_body_hatchback">2 volumi</string>
+    <string name="car_body_estate">Station wagon</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Berlina</string>
+    <string name="car_body_mpv">Monovolume</string>
+    <string name="car_body_van">Furgone</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d pubblicate</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d stim.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d manc.</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d stim. · %4$d manc.</string>
+    <string name="boot_catalogue_to_confirm">Da verificare</string>
+    <string name="boot_catalogue_generic_group">Modelli generici</string>
+    <string name="boot_catalogue_reference">riferimento</string>
+    <string name="boot_catalogue_without_year_short">Senza l’anno</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d versione</item>
+        <item quantity="other">%1$d versioni</item>
+    </plurals>
+    <string name="boot_factory_restored">Misure di fabbrica ripristinate</string>
+    <string name="action_undo">Annulla</string>
 </resources>

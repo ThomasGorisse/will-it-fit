@@ -6,6 +6,7 @@ import plistlib
 import re
 from collections import Counter
 
+ENGLISH_REGIONS = ("en-GB", "en-AU", "en-NZ", "en-IE", "en-IN")
 LANGUAGES = ("en", "fr", "de", "es", "it", "pt-BR")
 IOS = Path(__file__).resolve().parents[1]
 # Ignore literal %% while retaining argument positions and printf types.
@@ -37,7 +38,11 @@ def main():
         for key, entry in catalogue["strings"].items():
             localizations = entry.get("localizations", {})
             reference = dict(units(localizations.get("en", {})))
-            for language in LANGUAGES:
+            # Regional English catalogues override vocabulary only; other keys inherit en.
+            regional = [language for language in ENGLISH_REGIONS if language in localizations]
+            if regional and set(regional) != set(ENGLISH_REGIONS):
+                errors.append(f"{filename}: {key!r}: incomplete regional English overrides")
+            for language in (*LANGUAGES, *regional):
                 prefix = f"{filename}: {language}: {key!r}"
                 leaves = dict(units(localizations.get(language, {})))
                 if not leaves:
@@ -55,16 +60,16 @@ def main():
                         errors.append(f"{prefix}: changed format arguments {path}")
     with (IOS / "WillItFitApp" / "Info.plist").open("rb") as file:
         declared = plistlib.load(file).get("CFBundleLocalizations", [])
-    if set(declared) != set(LANGUAGES):
-        errors.append("Info.plist: CFBundleLocalizations must declare all six languages")
+    if set(declared) != set((*LANGUAGES, *ENGLISH_REGIONS)):
+        errors.append("Info.plist: CFBundleLocalizations must declare all languages and English regions")
     # Keep XcodeGen's generated Info.plist consistent with the checked-in one.
     project = (IOS / "project.yml").read_text()
     match = re.search(r"CFBundleLocalizations: \[([^\]]+)\]", project)
-    if not match or {part.strip() for part in match[1].split(",")} != set(LANGUAGES):
-        errors.append("project.yml: CFBundleLocalizations must declare all six languages")
+    if not match or {part.strip() for part in match[1].split(",")} != set((*LANGUAGES, *ENGLISH_REGIONS)):
+        errors.append("project.yml: CFBundleLocalizations must declare all languages and English regions")
     if errors:
         raise SystemExit("\n".join(errors))
-    print("Both string catalogues cover all six languages, with translated format arguments.")
+    print("Both string catalogues cover all six languages; English regional overrides and format arguments are valid.")
 
 
 if __name__ == "__main__":

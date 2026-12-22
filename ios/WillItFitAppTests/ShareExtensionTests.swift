@@ -6,6 +6,82 @@ import WillItFitCore
 @testable import WillItFit
 
 final class ShareExtensionTests: XCTestCase {
+  private func safariItem(_ page: [String: String]) -> NSExtensionItem {
+    let item = NSExtensionItem()
+    // Safari wraps completionFunction's dictionary in a property-list attachment.
+    let envelope = [NSExtensionJavaScriptPreprocessingResultsKey: page] as NSDictionary
+    item.attachments = [NSItemProvider(item: envelope, typeIdentifier: UTType.propertyList.identifier)]
+    return item
+  }
+
+  func testSafariWholePageSizesFromSharedVectorsKeepThePageTitle() async throws {
+    struct Vector: Decodable {
+      struct Sides: Decodable { let widthCm: Float; let depthCm: Float; let heightCm: Float }
+      let text: String
+      let expected: Sides?
+    }
+    // Use real parser examples (French, millimetres, inches, separate labelled lines).
+    // Decode only the selected vectors: other vectors deliberately have missing dimensions.
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+    let data = try Data(contentsOf: root.appendingPathComponent("testdata/size-text.json"))
+    let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let cases = try XCTUnwrap(json["cases"] as? [[String: Any]])
+    for index in [0, 4, 13, 19] {
+      let vector = try JSONDecoder().decode(Vector.self, from: JSONSerialization.data(withJSONObject: cases[index]))
+      let expected = try XCTUnwrap(vector.expected)
+      let item = safariItem(["title": "Living room sofa", "url": "https://example.com/sofa",
+        "selection": "", "text": vector.text])
+      // Other representations may be first and carry conflicting sizes. The plist wins.
+      item.attributedTitle = NSAttributedString(string: "Wrong title")
+      item.attributedContentText = NSAttributedString(string: "10 x 20 x 30 cm")
+      item.attachments?.insert(NSItemProvider(object: "40 x 50 x 60 cm" as NSString), at: 0)
+      let listing = await ShareInput.listing(from: [item], unit: .cm)
+      guard case .item(let seller) = listing else { return XCTFail("Expected sizes for \(vector.text)") }
+      XCTAssertEqual(seller.name, "Living room sofa")
+      XCTAssertEqual(seller.dimensions.widthCm, expected.widthCm, accuracy: 0.001)
+      XCTAssertEqual(seller.dimensions.depthCm, expected.depthCm, accuracy: 0.001)
+      XCTAssertEqual(seller.dimensions.heightCm, expected.heightCm, accuracy: 0.001)
+    }
+  }
+
+  func testSafariSelectionWinsAndKeepsTitleEvenWhenTitleContainsSizes() async {
+    let item = safariItem(["title": "Sofa 210 x 95 x 85 cm", "selection": "40 x 50 x 60 cm",
+      "text": "Width: 223 cm\nDepth: 98 cm\nHeight: 83 cm", "url": "https://example.com"])
+    let listing = await ShareInput.listing(from: [item], unit: .cm)
+    XCTAssertEqual(listing, .item(SellerItem(dimensions: Dimensions(widthCm: 40, depthCm: 50, heightCm: 60),
+      name: "Sofa 210 x 95 x 85 cm")))
+  }
+
+  func testSafariPartialSelectionIsNotFilledFromAnotherObjectOnPage() async {
+    let item = safariItem(["title": "Chair", "selection": "Width: 40 cm", "text": "210 x 95 x 85 cm"])
+    let listing = await ShareInput.listing(from: [item], unit: .cm)
+    XCTAssertEqual(listing, .manualEntry(name: "Chair", sizes: TextSizes(widthCm: 40, depthCm: nil, heightCm: nil)))
+  }
+
+  func testSafariEmptySelectionUsesPageAndMissingSizesKeepName() async {
+    let item = safariItem(["title": "Chair", "selection": " \n ", "text": "40 x 50 x 60 cm"])
+    let listing = await ShareInput.listing(from: [item], unit: .cm)
+    XCTAssertEqual(listing, .item(SellerItem(dimensions: Dimensions(widthCm: 40, depthCm: 50, heightCm: 60), name: "Chair")))
+    let empty = await ShareInput.listing(from: [safariItem(["title": "Chair", "text": ""])], unit: .cm)
+    XCTAssertEqual(empty, .manualEntry(name: "Chair", sizes: nil))
+  }
+
+  func testUnrelatedPropertyListFallsBackToHostText() async {
+    let item = NSExtensionItem()
+    item.attributedTitle = NSAttributedString(string: "Chair")
+    item.attachments = [NSItemProvider(item: ["unrelated": "value"] as NSDictionary,
+      typeIdentifier: UTType.propertyList.identifier), NSItemProvider(object: "40 x 50 x 60 cm" as NSString)]
+    let listing = await ShareInput.listing(from: [item], unit: .cm)
+    XCTAssertEqual(listing, .item(SellerItem(dimensions: Dimensions(widthCm: 40, depthCm: 50, heightCm: 60), name: "Chair")))
+  }
+
+  func testOversizedSafariResultDoesNotTurnATruncatedNumberIntoASize() async {
+    let text = String(repeating: "a", count: maxSizeTextLength - 13) + "\n40 x 50 x 600 cm"
+    let listing = await ShareInput.listing(from: [safariItem(["title": "Chair", "text": text])], unit: .cm)
+    XCTAssertEqual(listing, .manualEntry(name: "Chair", sizes: nil))
+  }
+
   private func temporaryStorage() throws -> (UserDefaults, URL) {
     let id = UUID().uuidString
     let defaults = try XCTUnwrap(UserDefaults(suiteName: id))

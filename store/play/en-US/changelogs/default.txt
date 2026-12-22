@@ -1,3 +1,4 @@
-On first launch, sizes you haven't entered are clearly marked as an example, with a prompt to enter yours; a car picked from the list counts as yours.
-The 3D view no longer redraws the screen nonstop while nothing moves, which saves battery, and it never flashes black while loading.
-Tapping the choice that is already ticked keeps it, and when AR isn't available on the phone the app says so instead of blaming the connection.
+AR: the camera comes back after a rotation or a camera error.
+3D: the framing holds when you rotate, the furniture stays on screen until the next model is ready, and transitions are smoother.
+If a trunk size is estimated, the result says which one to check, and TalkBack reads it more clearly.
+The app is now fully translated into 14 more languages, and the result shows again after you pick a car.

@@ -1,3 +1,4 @@
-Ved første start er mål, du ikke har indtastet, tydeligt markeret som et eksempel, med en opfordring til at indtaste dine egne; en bil valgt fra listen tæller som din.
-3D-visningen gentegner ikke længere skærmen uafbrudt, når intet bevæger sig, hvilket sparer batteri, og den blinker aldrig sort under indlæsning.
-Et tryk på det valg, der allerede er markeret, beholder det, og når AR ikke er tilgængelig på telefonen, siger appen det i stedet for at give forbindelsen skylden.
+AR: kameraet kommer tilbage, når du drejer telefonen, eller efter en kamerafejl.
+3D: udsnittet bevares, når du drejer, møblerne bliver på skærmen, til næste model er klar, og overgangene er mere glidende.
+Er et mål på bagagerummet anslået, fortæller resultatet, hvilket du skal tjekke, og TalkBack læser det tydeligere op.
+Appen er nu helt på dansk (og på 13 andre nye sprog), og resultatet vises igen, når du har valgt en bil.

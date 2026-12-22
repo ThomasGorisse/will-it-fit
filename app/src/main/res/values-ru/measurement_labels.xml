@@ -1,0 +1,20 @@
+<resources>
+    <string name="boot_verify_estimate">Проверьте примерный размер · %1$s</string>
+    <string name="boot_to_check">Нужно проверить · %1$s</string>
+    <string name="tape_side_boot_opening_width">ширина проёма</string>
+    <string name="tape_side_boot_opening_height">высота проёма</string>
+    <string name="tape_side_boot_length">длина багажника</string>
+    <string name="tape_side_boot_width">ширина багажника</string>
+    <string name="tape_side_boot_height">высота багажника</string>
+    <string name="boot_length_seats_down">Длина пола при сложенных задних сиденьях</string>
+    <string name="boot_estimated">примерно</string>
+    <string name="boot_unverified">не проверено</string>
+    <string name="boot_yours">ваш замер</string>
+    <string name="boot_opening">Проём багажника</string>
+    <string name="boot_inside">Внутри багажника</string>
+    <string name="tape_side_door_width">ширина двери</string>
+    <string name="tape_side_door_height">высота двери</string>
+    <string name="tape_side_cabin_width">ширина кабины</string>
+    <string name="tape_side_cabin_depth">глубина кабины</string>
+    <string name="tape_side_cabin_height">высота кабины</string>
+</resources>

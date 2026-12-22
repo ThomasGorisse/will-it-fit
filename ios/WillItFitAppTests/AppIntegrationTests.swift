@@ -5,6 +5,33 @@ import WillItFitCore
 import WillItFitAppModel
 
 @MainActor final class AppIntegrationTests: XCTestCase {
+  func testCompiledEnglishCataloguesAndSharedChecklistRespectTheRegion() throws {
+    let app = Bundle.main
+    for preference in ["en", "en-US", "en-GB", "en-AU", "en-NZ", "en-IE", "en-IN"] {
+      let language = try XCTUnwrap(Bundle.preferredLocalizations(from: app.localizations,
+        forPreferences: [preference]).first)
+      let british = !["en", "en-US"].contains(preference)
+      XCTAssertEqual(language, british ? preference : "en")
+      let path = try XCTUnwrap(app.path(forResource: language, ofType: "lproj"))
+      let bundle = try XCTUnwrap(Bundle(path: path))
+      func localized(_ key: String) -> String {
+        bundle.localizedString(forKey: key, value: nil, table: nil)
+      }
+      XCTAssertEqual(localized(Space.boot.title), british ? "Car boot" : "Car trunk")
+      XCTAssertEqual(localized(Space.lift.title), british ? "Lift" : "Elevator")
+      XCTAssertEqual(localized("Centimeters"), british ? "Centimetres" : "Centimeters")
+      XCTAssertEqual(localized("Check the elevator entrance."),
+        british ? "Check the lift entrance." : "Check the elevator entrance.")
+      let pass = Pass(fits: true, isTight: false, marginCm: 20)
+      let row = MovingDayRow(door: pass, hall: pass, boot: pass, lift: pass)
+      let text = movingDayChecklist([(Thing(name: "Box", dims: Preset.sofa3.dimensions), row)],
+        unit: .cm, door: "Door", turn: "Hallway", car: localized(Space.boot.title),
+        bootTyped: true, lift: localized(Space.lift.title))
+      XCTAssertTrue(text.contains(british ? "Lift ✓" : "Elevator ✓"))
+      XCTAssertTrue(text.contains(british ? "Car boot ✓" : "Car trunk ✓"))
+    }
+  }
+
   func testAndroidCheckAndAREditsDoNotOverwriteTheSavedHome() throws {
     let suite = "SharedCheckTests-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -164,7 +191,7 @@ import WillItFitAppModel
       unit: .cm, bootPreset: state.check.car)
     XCTAssertEqual((card.activityItems.last as? URL)?.absoluteString, link)
     state.receive(try XCTUnwrap(URL(string: link.replacingOccurrences(of: "54.356&", with: "55&"))))
-    XCTAssertEqual(state.check.carLabel, String(localized: "Car boot"))
+    XCTAssertEqual(state.check.carLabel, String(localized: "Car trunk"))
     XCTAssertEqual(state.check.importedBoot?.heightCm, 55)
   }
 

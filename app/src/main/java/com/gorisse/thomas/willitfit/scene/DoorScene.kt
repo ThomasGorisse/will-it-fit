@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.DoorVerdict
 import com.gorisse.thomas.willitfit.fit.side
@@ -52,7 +53,7 @@ import kotlin.math.max
 internal fun DoorScene(
     dims: Dimensions,
     door: Door,
-    verdict: DoorVerdict,
+    verdict: DoorVerdict?,
     accent: Color,
     palette: RoomPalette,
     modifier: Modifier = Modifier,
@@ -63,24 +64,26 @@ internal fun DoorScene(
     val engine = prepared?.engine ?: rememberEngine()
     val modelLoader = prepared?.loader ?: rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
+    val furniture = if (prepared != null) prepared.furniture else rememberStageFurniture(modelLoader, dims)
+    val shown = furniture?.dims ?: dims
+    val pose = furniture.displayedVerdict(dims, verdict)
 
-    val across = dims.side(verdict.carry.across) / 100f
-    val up = dims.side(verdict.carry.up) / 100f
-    val along = dims.side(verdict.carry.along) / 100f
+    val carry = pose?.carry ?: Carry.UPRIGHT
+    val across = shown.side(carry.across) / 100f
+    val up = shown.side(carry.up) / 100f
+    val along = shown.side(carry.along) / 100f
     val dw = door.widthCm / 100f
     val dh = door.heightCm / 100f
 
-    val fits = verdict.fits
-    val progress = if (hold) null else key(fits) { doorCarryProgress(fits) }
+    val fits = pose?.fits
+    val progress = if (hold || fits == null) null else key(fits) { doorCarryProgress(fits) }
     val startZ = along / 2f + START_GAP
-    val endZ = if (fits) -(along / 2f + 0.5f) else WALL_THICKNESS / 2f + along / 2f + 0.005f
+    val endZ = if (fits == true) -(along / 2f + 0.5f) else WALL_THICKNESS / 2f + along / 2f + 0.005f
     // StageCamera samples this centre on double tap. Only the moving node updates it.
     val carryFocus = remember(up, along) { Position(0f, up / 2f, startZ) }
 
-    // Framed on the part of the view the sheet below and the buttons above leave, and on what it
-    // leaves once the keyboard pushes the sheet up: the door and the whole object, never cut at an
-    // edge. Read once the keyboard has settled, not on every frame of its slide: a new framing
-    // glides the camera.
+    // Frame between the buttons and the resting sheet. Keyboard movement translates the
+    // surface without changing this aspect or starting a new camera glide.
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
     val aspect = visibleViewAspect(viewSize, contentPadding)
     val view = doorView(dw = dw, dh = dh, across = across, up = up, along = along, aspect = aspect)
@@ -90,20 +93,35 @@ internal fun DoorScene(
     val front = along + START_GAP
     val manipulator = rememberStageCamera(
         view.eye, view.target,
-        radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
+        contentKey = shown.stageKey(Space.DOOR),
+        radius = dev.romainguy.kotlin.math.length(Position(shown.widthCm, shown.heightCm, shown.depthCm)) / 200f,
         focus = carryFocus,
         bounds = Aabb(Position(0f, top / 2f, (front + back) / 2f), Position(halfW, top / 2f, (front - back) / 2f)),
         aspect = aspect,
     )
     val environmentLoader = rememberEnvironmentLoader(engine)
     val environment = rememberEnvironment(environmentLoader)
-    val sun = rememberCheckSceneSun(engine, environment, palette)
+    val centres = remember(aspect > 1f) {
+        buildList {
+            add(Position(0f, 0.001f, 1.2f))
+            // A wide window can see past the main 6.5 × 6 m tile, left and in front.
+            if (aspect > 1f) for (i in -3..1) for (j in 0..1) {
+                if (i != 0 || j != 0) add(Position(i * PARQUET_W, 0.001f, 1.2f + j * PARQUET_D))
+            }
+        }
+    }
+    val decorFade = remember(modelLoader) { DecorFade() }
+    val parquet = rememberStageDecor(modelLoader, palette, decorFade, centres.size)
+    val lighting = parquet?.palette ?: palette
+    val sun = rememberCheckSceneSun(engine, environment, lighting)
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
-    SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
+    SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier.onSizeChanged { viewSize = it }, contentPadding,
+        readyToDraw = furniture != null && parquet != null, night = lighting.isNight, decorFade = decorFade,
+        awaitPresentation = engine::awaitStageFrame,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
-            modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
+            modifier = Modifier.fillMaxSize(),
             onFrame = onFrame,
             renderInvalidator = invalidator,
             engine = engine,
@@ -117,30 +135,22 @@ internal fun DoorScene(
             environmentLoader = environmentLoader,
             environment = environment,
             mainLightNode = sun,
-            fillLightNode = rememberCheckSceneFill(engine, palette),
+            fillLightNode = rememberCheckSceneFill(engine, lighting),
         ) {
-            val wall = remember(materialLoader) { materialLoader.createColorInstance(palette.wall, roughness = 0.95f) }
-            val floor = remember(materialLoader) { materialLoader.createColorInstance(palette.floor, roughness = 0.5f) }
+            val wall = remember(materialLoader) { materialLoader.createColorInstance(lighting.wall, roughness = 0.95f) }
+            val floor = remember(materialLoader) { materialLoader.createColorInstance(lighting.floor, roughness = 0.5f) }
             val frame = remember(materialLoader) { materialLoader.createColorInstance(Color(0xFFF4F1EC), roughness = 0.45f) }
-            val skirting = remember(materialLoader) { materialLoader.createColorInstance(palette.skirting, roughness = 0.6f) }
+            val skirting = remember(materialLoader) { materialLoader.createColorInstance(lighting.skirting, roughness = 0.6f) }
             val leaf = remember(materialLoader) { materialLoader.createColorInstance(Color(0xFFEDE8E0), roughness = 0.5f) }
             val brass = remember(materialLoader) { materialLoader.createColorInstance(Color(0xFFB89A62), metallic = 0.8f, roughness = 0.35f) }
             val oak = remember(materialLoader) { materialLoader.createColorInstance(RoomOak, roughness = 0.55f) }
-            SideEffect { wall.setColor(palette.wall); floor.setColor(palette.floor); skirting.setColor(palette.skirting) }
+            SideEffect { wall.setColor(lighting.wall); floor.setColor(lighting.floor); skirting.setColor(lighting.skirting) }
             CubeNode(
                 size = Size(OUTER_W, 0.04f, OUTER_W), position = Position(0f, -0.02f, 0f), materialInstance = floor,
                 apply = { isShadowReceiver = true },
             )
-            Parquet(palette.isNight, Position(0f, 0.001f, 1.2f))
-            // A wide view (a tablet or an unfolded phone in landscape) saw the 6.5 × 6 m parquet end
-            // on a plain floor, at the sides and in front: copies around it, only then. Phones never
-            // see past it.
-            if (aspect > 1f) {
-                // Three to the left: the view looks left, down the wall, and sees furthest there.
-                for (i in -3..1) for (j in 0..1) {
-                    if (i == 0 && j == 0) continue
-                    Parquet(palette.isNight, Position(i * PARQUET_W, 0.001f, 1.2f + j * PARQUET_D))
-                }
+            parquet?.models?.forEachIndexed { index, tile ->
+                centres.getOrNull(index)?.let { Parquet(tile, it) }
             }
             // Tall and wide enough that the camera never sees past it, and a far wall in the next
             // room, so neither the top of the frame nor the doorway opens onto the void. Framed
@@ -208,16 +218,20 @@ internal fun DoorScene(
                 LaunchedEffect(carrier, progress, up, along, fits) {
                     // Observe the animation outside composition. Only the carrier's transform
                     // and the double-tap focus move; the rest of the room has no frame input.
-                    val heldProgress = if (fits) 0.5f else 1f
+                    val heldProgress = when (fits) {
+                        null -> 0f // Wait at the start without demonstrating the previous result.
+                        true -> 0.5f
+                        false -> 1f
+                    }
                     snapshotFlow { progress?.value ?: heldProgress }.collect { at ->
                         carryFocus.z = startZ + (endZ - startZ) * at
                         if (carrier.position != carryFocus) carrier.position = carryFocus.copy()
                     }
                 }
-                Node(rotation = outerRotation(verdict.carry)) {
-                    Node(rotation = innerRotation(verdict.carry)) {
-                        Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { geometry = it }, prepared = prepared)
+                Node(rotation = outerRotation(carry)) {
+                    Node(rotation = innerRotation(carry)) {
+                        Node(position = Position(0f, -shown.heightCm / 200f, 0f)) {
+                            StageObject(furniture, shown, look, onShown = { geometry = it })
                         }
                     }
                 }

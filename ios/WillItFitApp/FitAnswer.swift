@@ -108,12 +108,12 @@ extension CheckViewModel {
       // The core's third answer: it fits in the cabin, but the turn in through the door depends
       // on the landing. Neither yes nor no, and no margin.
       if !v.fits && v.limit == .entry {
-        return FitAnswer(tone: .checkEntry, headline: String(localized: "Check the lift entrance"),
-          detail: String(localized: "It fits inside the cabin. Check the space to manoeuvre through the door."),
+        return FitAnswer(tone: .checkEntry, headline: String(localized: "Check the elevator entrance"),
+          detail: String(localized: "It fits inside the cabin. Check the space to maneuver through the door."),
           stage: .lift(object, lift, v, miss: !isExample && !v.fits), hall: nil)
       }
       let t = tone(v.fits, v.marginCm)
-      let headline = t == .fits ? String(localized: "Yes, it fits in the lift") : t == .tight ? String(localized: "Yes, but it is a tight fit") : String(localized: "No, it will not fit in the lift")
+      let headline = t == .fits ? String(localized: "Yes, it fits in the elevator") : t == .tight ? String(localized: "Yes, but it is a tight fit") : String(localized: "No, it will not fit in the elevator")
       let limit: String
       switch v.limit {
       case .doorWidth: limit = String(localized: "door width"); case .doorHeight: limit = String(localized: "door height")
@@ -128,7 +128,7 @@ extension CheckViewModel {
       let boot = self.boot
       let v = checkCarBoot(object, boot)
       let t = tone(v.fits, v.marginCm)
-      let headline = t == .fits ? String(localized: "Yes, it fits in the car boot") : t == .tight ? String(localized: "Yes, but it’s tight in the car boot") : String(localized: "No, it won’t fit in the car boot")
+      let headline = t == .fits ? String(localized: "Yes, it fits in the car trunk") : t == .tight ? String(localized: "Yes, but it’s tight in the car trunk") : String(localized: "No, it won’t fit in the car trunk")
       var how = v.carry.phrase
       if v.diagonal { how += String(localized: ", across the floor") }
       if v.rearSeatsDown { how += String(localized: " · rear seats down") }
@@ -137,9 +137,9 @@ extension CheckViewModel {
         switch v.limit {
         case .openingWidth: detail = String(localized: "\(len(v.marginCm)) too wide for the opening · \(how)")
         case .openingHeight: detail = String(localized: "\(len(v.marginCm)) too tall for the opening · \(how)")
-        case .length: detail = String(localized: "\(len(v.marginCm)) too long for the car boot · \(how)")
-        case .width: detail = String(localized: "\(len(v.marginCm)) too wide for the car boot · \(how)")
-        case .height: detail = String(localized: "\(len(v.marginCm)) too tall for the car boot · \(how)")
+        case .length: detail = String(localized: "\(len(v.marginCm)) too long for the car trunk · \(how)")
+        case .width: detail = String(localized: "\(len(v.marginCm)) too wide for the car trunk · \(how)")
+        case .height: detail = String(localized: "\(len(v.marginCm)) too tall for the car trunk · \(how)")
         }
       }
       return FitAnswer(tone: t, headline: headline, detail: detail, stage: .boot(object, boot, v), hall: nil)

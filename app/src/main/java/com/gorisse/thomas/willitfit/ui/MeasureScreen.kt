@@ -105,16 +105,14 @@ fun MeasureScreen(
     targets: List<TapeTarget>,
     onUse: (TapeTarget, Float) -> Unit,
     onBack: () -> Unit,
-) {
+) = ArCameraHost(onBack) { onCameraFailure ->
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
     val tape = remember { TapeSession() }
-    // No detach on leaving, nor after a session failed: the AR scene is already closing its session
-    // by then, and ARCore forbids touching its anchors once it closes. Closing the session releases
-    // them; the tape only forgets them, as soon as another session takes over. A failure alone
-    // forgets nothing: a camera busy on the way back from another app leaves the session, and
-    // the points in it, alive.
+    // A busy camera on resume leaves the session and its tape points alive. Hide the
+    // overlay until resume and let bind forget points only when the session changes.
+    // SceneView releases anchors on close, so never detach them from a closed session.
 
     var unavailable by remember { mutableStateOf<ARCoreAvailability?>(null) }
     var cameraDenied by remember { mutableStateOf(false) }
@@ -129,7 +127,10 @@ fun MeasureScreen(
             planeRenderer = unavailable == null && !cameraDenied && !sessionFailed,
             onARCoreAvailability = { unavailable = it },
             onCameraPermissionStateChanged = { cameraDenied = it != null },
-            onSessionFailed = { sessionFailed = true },
+            onSessionFailed = {
+                sessionFailed = true
+                onCameraFailure(it)
+            },
             // Bound before the overlay comes back: it reads the points as soon as it is composed.
             onSessionCreated = { tape.bind(it) },
             onSessionResumed = { tape.bind(it); sessionFailed = false },
@@ -556,6 +557,7 @@ fun TapeTarget.label(): Int = when (this) {
     TapeTarget.DOOR_HEIGHT -> R.string.tape_side_door_height
     TapeTarget.BOOT_OPENING_WIDTH -> R.string.tape_side_boot_opening_width
     TapeTarget.BOOT_OPENING_HEIGHT -> R.string.tape_side_boot_opening_height
+    TapeTarget.BOOT_SEATS_DOWN_LENGTH -> R.string.boot_length_seats_down
     TapeTarget.BOOT_LENGTH -> R.string.tape_side_boot_length
     TapeTarget.BOOT_WIDTH -> R.string.tape_side_boot_width
     TapeTarget.BOOT_HEIGHT -> R.string.tape_side_boot_height

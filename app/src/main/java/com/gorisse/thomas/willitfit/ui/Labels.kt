@@ -5,10 +5,25 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.gorisse.thomas.willitfit.R
+import com.gorisse.thomas.willitfit.fit.BootCar
+import com.gorisse.thomas.willitfit.fit.BootMeasure
+import com.gorisse.thomas.willitfit.fit.CarBody
 import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Preset
+
+@StringRes
+fun CarBody.label(): Int = when (this) {
+    CarBody.HATCHBACK -> R.string.car_body_hatchback
+    CarBody.ESTATE -> R.string.car_body_estate
+    CarBody.SUV -> R.string.car_body_suv
+    CarBody.SEDAN -> R.string.car_body_sedan
+    CarBody.MPV -> R.string.car_body_mpv
+    CarBody.VAN -> R.string.car_body_van
+    CarBody.COUPE -> R.string.car_body_coupe
+    CarBody.PICKUP -> R.string.car_body_pickup
+}
 
 @StringRes
 fun BootPreset.label(): Int = when (this) {
@@ -37,6 +52,16 @@ fun BootPreset.label(): Int = when (this) {
     BootPreset.TUCSON -> R.string.boot_car_tucson
     BootPreset.F150 -> R.string.boot_car_f150
     BootPreset.VAN_6M3 -> R.string.boot_car_van_6m3
+}
+
+@StringRes
+internal fun BootPreset.shareLabel(standalone: Boolean): Int = if (standalone) label() else when (this) {
+    BootPreset.CITY -> R.string.boot_share_city_inline
+    BootPreset.COMPACT -> R.string.boot_share_compact_inline
+    BootPreset.GENERIC_ESTATE -> R.string.boot_share_estate_inline
+    BootPreset.SUV -> R.string.boot_share_suv_inline
+    BootPreset.VAN -> R.string.boot_share_van_inline
+    else -> label()
 }
 
 @StringRes
@@ -82,4 +107,35 @@ fun Carry.label(): Int = when (this) {
     Carry.ON_ITS_SIDE_SIDEWAYS -> R.string.carry_on_side_sideways
     Carry.ON_ITS_BACK -> R.string.carry_on_back
     Carry.ON_ITS_BACK_SIDEWAYS -> R.string.carry_on_back_sideways
+}
+
+/** Catalogue labels include the generation; legacy names stay translated. */
+@Composable
+fun BootCar.displayName(): String =
+    preset?.let { stringResource(it.label()) } ?: title
+
+/** A tight result puts the car on a line of its own. Other titles name it in a sentence. */
+@Composable
+internal fun BootCar?.shareName(standalone: Boolean): String =
+    when {
+        this == null -> stringResource(if (standalone) R.string.boot_share_custom else R.string.boot_share_custom_inline)
+        preset != null -> stringResource(preset.shareLabel(standalone))
+        else -> title
+    }
+
+@Composable
+fun BootCar?.measureLabel(
+    field: BootMeasure, @StringRes label: Int,
+): String {
+    val name = stringResource(label)
+    if (this == null) return name
+    if (field in yours) return "$name · " + stringResource(R.string.boot_yours)
+    val source = sourceByMeasure[field]
+    val reference = if (source != null && sources.size > 1) " [${sources.indexOf(source) + 1}]" else ""
+    val status = when {
+        field.target in boot.fallback -> stringResource(R.string.boot_unverified)
+        field in estimated -> stringResource(R.string.boot_estimated)
+        else -> null
+    }
+    return name + reference + if (status != null) " · $status" else ""
 }

@@ -44,6 +44,11 @@ SCREEN_WIDTH = PHONE_WIDTH - 2 * BEZEL
 SCREEN_HEIGHT = 2 * SCREEN_WIDTH
 PHONE_HEIGHT = SCREEN_HEIGHT + 2 * BEZEL
 PHONE_RADIUS = round(PHONE_WIDTH * 0.07)
+# Slides on an ivory ground take dark ink; every other phone slide sits on teal and takes ivory.
+# One set drives both the background and the ink, so the two cannot drift apart again (slide 6
+# once had dark ink on teal). Slide 7 is the art slide: its ivory scrim takes dark ink too.
+IVORY_SLIDES = (2, 4)
+ART_SLIDE = 7
 TEAL = "#1F6F78"
 DARK_TEAL = "#0E4A50"
 IVORY = "#F7F3EE"
@@ -142,7 +147,7 @@ def phone(capture):
 def phone_slide(index, device):
     if index == 5:
         canvas = gradient(DARK_TEAL, "#082E33")
-    elif index in (2, 4):
+    elif index in IVORY_SLIDES:
         canvas = gradient(IVORY, "#EDE6DC")
     else:
         canvas = gradient(TEAL, "#15575E")
@@ -179,7 +184,7 @@ def fitted_font(texts, style, preferred, minimum):
 
 
 def add_copy(canvas, copy, index):
-    light = index in (1, 3, 5)
+    light = index not in IVORY_SLIDES and index != ART_SLIDE
     foreground = IVORY if light else INK
     secondary = "#D9E8E6" if light else "#40585A"
     draw = ImageDraw.Draw(canvas)

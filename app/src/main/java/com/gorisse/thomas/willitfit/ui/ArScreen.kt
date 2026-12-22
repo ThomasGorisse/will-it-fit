@@ -115,7 +115,7 @@ fun ArScreen(
     unit: LengthUnit,
     onBack: () -> Unit,
     onPhoto: (File) -> Unit,
-) {
+) = ArCameraHost(onBack) { onCameraFailure ->
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val engine = rememberEngine()
@@ -239,6 +239,7 @@ fun ArScreen(
                 // soft contact shadow, as Scene Viewer and AR Quick Look draw.
                 groundShadows = false,
                 onARCoreAvailability = { availability = it },
+                onSessionFailed = onCameraFailure,
                 onTrackingFailureChanged = { trackingFailure = it },
                 onCameraPermissionStateChanged = { cameraDenied = it != null },
             ) { placement ->

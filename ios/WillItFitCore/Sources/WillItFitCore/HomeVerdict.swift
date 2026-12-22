@@ -19,7 +19,7 @@ public func homeVerdict(_ row: MovingDayRow, bootTyped: Bool) -> HomeVerdict {
 }
 
 public func movingDayChecklist(_ rows: [(Thing, MovingDayRow)], unit: LengthUnit,
-  door: String, turn: String, car: String, bootTyped: Bool, lift: String = "Lift",
+  door: String, turn: String, car: String, bootTyped: Bool, lift: String = "Elevator",
   stairs: String = "Stairs", seatsDown: String = " · rear seats down") -> String {
   func answer(_ name: String, _ pass: Pass) -> String {
     if pass.needsEntryCheck { return "\(name) ?" }

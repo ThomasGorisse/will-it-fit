@@ -12,13 +12,20 @@ the same on the Mac and in .github/workflows/bundle.yml.
   internal-only  internal track only, no production, no screenshots: test the Play-signed
                  APK first (get_apk.py), then reference the same versionCode for production.
 """
-import sys, json, urllib.request
+import sys, json, hashlib, urllib.request
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import play_api as sp  # standard library only, runs in CI too
 aab, fraction, commit = Path(sys.argv[1]), float(sys.argv[2]), sys.argv[3] == "commit"
 internal_only = "internal-only" in sys.argv
 pkg = "com.gorisse.thomas.willitfit"
+kept = []  # listing images left as they were, because Play already holds the same bytes
+
+
+def same_images(on_play, files):
+    """True when Play already holds exactly these images, in this order (sha256 of the bytes)."""
+    return [x.get("sha256") for x in on_play] == [hashlib.sha256(b).hexdigest() for b in files]
+
 root = Path(__file__).resolve().parent  # this checkout's notes, whatever the main checkout is on
 locales = json.loads((root / "locales.json").read_text())
 notes = [{"language": l, "text": (root / l / "changelogs/default.txt").read_text().strip()}
@@ -70,25 +77,40 @@ try:
             print(f"{l}: {text['title']!r}, text only (default language graphics) in the edit")
             continue
         base = f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}/listings/{l}/phoneScreenshots"
-        api.call("DELETE", base)
-        for i in range(1, 7):  # make_frames.UPLOADED
-            img = frames / l / f"{i}.jpg"
-            r = urllib.request.Request(f"{sp.ANDROIDPUBLISHER_BASE}/upload{base}?uploadType=media", data=img.read_bytes(), method="POST")
-            r.add_header("Authorization", f"Bearer {api.token}"); r.add_header("Content-Type", "image/jpeg")
-            with urllib.request.urlopen(r) as resp: resp.read()
+        shots = [(frames / l / f"{i}.jpg").read_bytes() for i in range(1, 7)]  # make_frames.UPLOADED
+        # Play lists every re-upload as "Change phone screenshots" and sends the listing to review,
+        # even for the same bytes (12/12: 3.7.1 waited behind 12 such changes). Same images: keep them.
+        if same_images(api.call("GET", base).get("images", []), shots):
+            kept.append(f"{l} screenshots")
+        else:
+            api.call("DELETE", base)
+            for data in shots:
+                r = urllib.request.Request(f"{sp.ANDROIDPUBLISHER_BASE}/upload{base}?uploadType=media", data=data, method="POST")
+                r.add_header("Authorization", f"Bearer {api.token}"); r.add_header("Content-Type", "image/jpeg")
+                with urllib.request.urlopen(r) as resp: resp.read()
         got = api.call("GET", base).get("images", [])
         # The 512 px icon of the listing (icon-512.png, the same art as the launcher icon).
         icon = root / "icon-512.png"
         if icon.exists():
             ibase = f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}/listings/{l}/icon"
-            api.call("DELETE", ibase)
-            r = urllib.request.Request(f"{sp.ANDROIDPUBLISHER_BASE}/upload{ibase}?uploadType=media", data=icon.read_bytes(), method="POST")
-            r.add_header("Authorization", f"Bearer {api.token}"); r.add_header("Content-Type", "image/png")
-            with urllib.request.urlopen(r) as resp: resp.read()
+            if same_images(api.call("GET", ibase).get("images", []), [icon.read_bytes()]):
+                kept.append(f"{l} icon")
+            else:
+                api.call("DELETE", ibase)
+                r = urllib.request.Request(f"{sp.ANDROIDPUBLISHER_BASE}/upload{ibase}?uploadType=media", data=icon.read_bytes(), method="POST")
+                r.add_header("Authorization", f"Bearer {api.token}"); r.add_header("Content-Type", "image/png")
+                with urllib.request.urlopen(r) as resp: resp.read()
         print(f"{l}: {text['title']!r}, {len(got)} phone screenshots" + (", icon" if icon.exists() else "") + " in the edit")
+    if kept:
+        print("unchanged, not re-sent: " + ", ".join(kept))
     if commit:
         api.call("POST", f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}:commit"); ok = True
         print(f"COMMITTED vc{vc}: " + ("internal only" if internal_only else f"production {fraction:.0%}, internal 100%, screenshots"))
+        if not internal_only:
+            # The track says inProgress from this commit on, but nobody gets the build until Google's
+            # review publishes the submission (12/12: 3.7.1 was called "in production" while in review).
+            print("SUBMITTED to Google review, NOT served yet: production starts when Play Console >"
+                  " Publishing overview > Submission activity shows it Published (python3 store/play/served.py).")
     else:
         api.call("POST", f"/androidpublisher/v3/applications/{pkg}/edits/{edit_id}:validate")
         print(f"VALIDATED vc{vc} (dry run, nothing committed)")

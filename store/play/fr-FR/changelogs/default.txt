@@ -1,3 +1,4 @@
-Au premier lancement, les cotes non saisies sont clairement signalées comme un exemple, avec une invitation à saisir les vôtres ; une voiture choisie dans la liste compte comme la vôtre.
-La vue 3D ne redessine plus l'écran en continu quand rien ne bouge, ce qui économise la batterie, et elle ne passe jamais au noir pendant le chargement.
-Toucher le choix déjà coché le conserve, et quand la réalité augmentée n'est pas disponible sur le téléphone, l'app le dit au lieu d'accuser la connexion.
+AR : la caméra revient après une rotation du téléphone ou une erreur de caméra.
+3D : le cadrage tient quand vous tournez le téléphone, les meubles restent affichés jusqu’au modèle suivant et les transitions sont plus fluides.
+Si une cote du coffre est estimée, le résultat vous dit laquelle vérifier, et TalkBack la lit plus clairement.
+L’app est désormais entièrement traduite dans 14 langues de plus, et le verdict réapparaît après le choix d’une voiture.

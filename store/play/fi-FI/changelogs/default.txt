@@ -1,3 +1,4 @@
-Ensimmäisellä käynnistyskerralla mitat, joita et ole syöttänyt, on merkitty selvästi esimerkiksi, ja sinua kehotetaan syöttämään omasi; luettelosta valittu auto lasketaan omaksesi.
-3D-näkymä ei enää piirrä näyttöä jatkuvasti uudelleen, kun mikään ei liiku, mikä säästää akkua, eikä se koskaan välähdä mustana latauksen aikana.
-Jo valitun vaihtoehdon napauttaminen pitää sen valittuna, ja kun AR ei ole käytettävissä puhelimessa, sovellus kertoo sen eikä syytä yhteyttä.
+AR: kamerakuva palaa puhelimen kääntämisen tai kameravirheen jälkeen.
+3D: rajaus säilyy käännettäessä, huonekalut pysyvät näkyvissä, kunnes seuraava malli on valmis, ja siirtymät ovat sujuvampia.
+Jos tavaratilan mitta on arvio, tulos kertoo, mikä mitta kannattaa tarkistaa, ja TalkBack lukee sen selkeämmin.
+Sovellus on nyt kokonaan suomeksi (ja 13 muulla uudella kielellä), ja tulos näkyy taas, kun olet valinnut auton.

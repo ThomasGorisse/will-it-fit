@@ -2,6 +2,7 @@ package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
@@ -24,9 +25,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.Placeholder
@@ -44,12 +50,16 @@ fun TextAction(
     modifier: Modifier = Modifier,
     external: Boolean = false,
     overMedia: Boolean = false,
+    shape: Shape = ButtonDefaults.textShape,
+    inset: Boolean = false,
 ) {
     val ink = if (overMedia) WifPalette.Dark.text else StudioTheme.colors.text
-    // No start padding: the words line up with the text column above them, as plain text did.
+    // Inset wrapping references so a tall pill cannot clip their first and last lines.
+    // Other actions stay flush with the text column above them.
     TextButton(
         onClick = onClick, modifier = modifier, colors = ButtonDefaults.textButtonColors(contentColor = ink),
-        contentPadding = PaddingValues(start = 0.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+        shape = if (inset) RoundedCornerShape(12.dp) else shape,
+        contentPadding = PaddingValues(start = if (inset) 12.dp else 0.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
     ) {
         Text(text, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(StudioTokens.Space.Xs))
@@ -149,13 +159,22 @@ private val WifTypography = StudioTokens.Type.materialTypography().let { t ->
     )
 }
 
+// Only a mounted 3D stage can hold back the sheet. Other routes follow the system directly.
+internal val LocalStageNight = staticCompositionLocalOf<MutableState<Boolean?>?> { null }
+
 @Composable
-fun WillItFitTheme(content: @Composable () -> Unit) {
+fun WillItFitTheme(
+    onStageNight: (Boolean?) -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     // Light unless the phone is in dark mode; never the wallpaper's colours: the buttons, the AR
     // overlay and the store captures all speak the same vermilion.
-    val dark = isSystemInDarkTheme()
+    val stage = remember { mutableStateOf<Boolean?>(null) }
+    val shown = stage.value
+    SideEffect { onStageNight(shown) }
+    val dark = shown ?: isSystemInDarkTheme()
     val studio = WifPalette.forTheme(dark)
-    CompositionLocalProvider(LocalStudioColors provides studio) {
+    CompositionLocalProvider(LocalStageNight provides stage, LocalStudioColors provides studio) {
         MaterialTheme(
             colorScheme = studio.toMaterialColorScheme(dark),
             typography = WifTypography,

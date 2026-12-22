@@ -1,0 +1,1 @@
+Høyden på bagasjeromsåpningen måles nå fra lastekanten, kanten lasten glir over, i stedet for fra bagasjeromsgulvet. Lave åpninger på sedaner og kupeer blir ikke lenger overvurdert, og flere åpninger er målt i stedet for anslått. «Finn bilen din» dekker fortsatt mer enn 1 100 biler; hvert tall viser kilden, og anslåtte verdier er merket.

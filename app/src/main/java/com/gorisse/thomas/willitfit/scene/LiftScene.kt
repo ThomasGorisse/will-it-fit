@@ -15,7 +15,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.LiftVerdict
+import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.side
 import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
@@ -37,7 +39,7 @@ import io.github.sceneview.verticalFovDegreesForFocalLength
 fun LiftScene(
     dims: Dimensions,
     lift: Lift,
-    verdict: LiftVerdict,
+    verdict: LiftVerdict?,
     accent: Color,
     palette: RoomPalette,
     modifier: Modifier = Modifier,
@@ -46,19 +48,26 @@ fun LiftScene(
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
+    val furniture = rememberStageFurniture(modelLoader, dims)
+    val shown = furniture?.dims ?: dims
+    val pose = furniture.displayedVerdict(dims, verdict)
+    // Without a decision, leave the object upright at the entrance.
+    val carry = pose?.carry ?: Carry.UPRIGHT
+    val angleDeg = pose?.angleDeg ?: 0f
     val w = lift.cabinWidthCm / 100f
     val d = lift.cabinDepthCm / 100f
     val h = lift.cabinHeightCm / 100f
     val ow = lift.doorWidthCm / 100f
     val oh = lift.doorHeightCm / 100f
-    val up = dims.side(verdict.carry.up) / 100f
-    val across = dims.side(verdict.carry.across) / 100f
-    val along = dims.side(verdict.carry.along) / 100f
-    val angle = verdict.angleDeg * kotlin.math.PI / 180
+    val up = shown.side(carry.up) / 100f
+    val across = shown.side(carry.across) / 100f
+    val along = shown.side(carry.along) / 100f
+    val angle = angleDeg * kotlin.math.PI / 180
     val footprintW = (across * kotlin.math.cos(angle) + along * kotlin.math.sin(angle)).toFloat()
     val footprintD = (across * kotlin.math.sin(angle) + along * kotlin.math.cos(angle)).toFloat()
     val outsideZ = footprintD / 2f + 0.08f
-    val front = if (verdict.fits) 0.1f else footprintD + 0.08f
+    val position = Position(0f, up / 2f, if (pose?.fits == true) -d / 2f else outsideZ)
+    val front = if (pose?.fits == true) 0.1f else footprintD + 0.08f
     val bounds = Aabb(
         center = Position(0f, maxOf(h, up) / 2f, (front - d) / 2f),
         halfExtent = Position(maxOf(w, ow * 2f, footprintW) / 2f + 0.15f, maxOf(h, up) / 2f + 0.1f, (front + d) / 2f + 0.1f),
@@ -71,11 +80,12 @@ fun LiftScene(
         aspect = aspect.toDouble(), widthFill = 0.88f, heightFill = 0.78f,
     )
     val manipulator = rememberStageCamera(
+        contentKey = shown.stageKey(Space.LIFT),
         eye = view?.eye ?: Position(2f, 2f, 3f),
         target = view?.target ?: bounds.center,
-        radius = dev.romainguy.kotlin.math.length(Position(dims.widthCm, dims.heightCm, dims.depthCm)) / 200f,
+        radius = dev.romainguy.kotlin.math.length(Position(shown.widthCm, shown.heightCm, shown.depthCm)) / 200f,
         bounds = bounds, aspect = aspect,
-        focus = Position(0f, up / 2f, if (verdict.fits) -d / 2f else outsideZ),
+        focus = position,
     )
     val environmentLoader = rememberEnvironmentLoader(engine)
     // Opaque like the door's scene: a transparent SceneView is drawn above the Compose sheet, and
@@ -85,6 +95,8 @@ fun LiftScene(
     var geometry by remember { mutableStateOf<FurnitureGeometry?>(null) }
     val invalidator = rememberRenderInvalidator()
     SceneCover(MaterialTheme.colorScheme.surface, geometry, modifier, contentPadding,
+        readyToDraw = furniture != null, night = palette.isNight,
+        awaitPresentation = engine::awaitStageFrame,
         requestRender = invalidator::requestRender, resourcesReady = { !modelLoader.isLoading }) { onFrame ->
         SceneView(
             modifier = Modifier.fillMaxSize().onSizeChanged { viewSize = it },
@@ -114,12 +126,13 @@ fun LiftScene(
             }
             CubeNode(size = Size(ow + 0.12f, 0.08f, 0.1f), position = Position(0f, oh + 0.04f, 0f), materialInstance = wall)
             CylinderNode(radius = 0.018f, height = w * 0.8f, position = Position(0f, minOf(1f, h * 0.5f), -d + 0.09f), rotation = Rotation(z = 90f), materialInstance = wall)
-            val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)
-            Node(position = Position(0f, up / 2f, if (verdict.fits) -d / 2f else outsideZ), rotation = Rotation(y = verdict.angleDeg)) {
-                Node(rotation = outerRotation(verdict.carry)) {
-                    Node(rotation = innerRotation(verdict.carry)) {
-                        Node(position = Position(0f, -dims.heightCm / 200f, 0f)) {
-                            Furniture(dims, look, contactShadow = false, onShown = { geometry = it })
+            val fabricColor = if (pose?.fits == false) FurnitureMiss else accent
+            val look = rememberFurnitureLook(fabricColor, roomLit = true)
+            Node(position = position, rotation = Rotation(y = angleDeg)) {
+                Node(rotation = outerRotation(carry)) {
+                    Node(rotation = innerRotation(carry)) {
+                        Node(position = Position(0f, -shown.heightCm / 200f, 0f)) {
+                            StageObject(furniture, shown, look, onShown = { geometry = it }, fabricColor = fabricColor)
                         }
                     }
                 }

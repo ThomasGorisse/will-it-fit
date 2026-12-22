@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Gjør klar</string>
+    <string name="sceneview_coaching_initializing_detail">Hold telefonen opp og se deg rundt</string>
+    <string name="sceneview_coaching_scan_surface">Beveg telefonen sakte</string>
+    <string name="sceneview_coaching_scan_surface_detail">Rett den mot gulvet</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Prøv et lysere sted med mer mønster</string>
+    <string name="sceneview_coaching_found_surface">Fant en overflate</string>
+    <string name="sceneview_coaching_limited">Fortsett å se deg rundt</string>
+    <string name="sceneview_coaching_limited_detail">Beveg deg sakte på et sted med godt lys</string>
+    <string name="sceneview_coaching_relocalizing">Rett kameraet mot gjenstanden igjen</string>
+    <string name="sceneview_coaching_relocalizing_detail">Se der du plasserte den</string>
+    <string name="sceneview_coaching_hint_too_dark">For mørkt</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Gå til et lysere sted</string>
+    <string name="sceneview_coaching_hint_too_fast">For raskt</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Beveg telefonen saktere</string>
+    <string name="sceneview_coaching_hint_low_detail">For få detaljer</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Rett kameraet mot noe med mer struktur</string>
+    <string name="sceneview_coaching_hint_bad_state">AR-feil</string>
+    <string name="sceneview_coaching_hint_bad_state_action">Åpne AR-visningen på nytt</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR har sluttet å virke</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Kameraet er opptatt</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Lukk den andre kameraappen</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">En annen app bruker kameraet</string>
+    <string name="sceneview_camera_permission_title">Kameratilgang kreves</string>
+    <string name="sceneview_camera_permission_body">Kameraet viser rommet ditt slik at du kan plassere gjenstanden der. Ingenting tas opp eller sendes.</string>
+    <string name="sceneview_camera_permission_body_settings">Kameratilgang er slått av for denne appen. Slå den på i Innstillinger for å starte AR.</string>
+    <string name="sceneview_camera_permission_body_fallback">Gi tilgang til kameraet for å starte AR. Hvis du ikke blir spurt, kan du gi tilgang i Innstillinger.</string>
+    <string name="sceneview_camera_permission_grant">Tillat kameratilgang</string>
+    <string name="sceneview_camera_permission_settings">Åpne innstillinger</string>
+    <string name="sceneview_arcore_unsupported_title">AR er ikke tilgjengelig på denne enheten</string>
+    <string name="sceneview_arcore_unsupported_body">Denne telefonen støtter ikke ARCore. Du kan fortsatt sjekke om gjenstanden går gjennom døren.</string>
+    <string name="sceneview_arcore_not_installed_title">Du trenger Google Play-tjenester for AR</string>
+    <string name="sceneview_arcore_not_installed_body">Installer Google Play-tjenester for AR for å se gjenstanden i rommet ditt.</string>
+    <string name="sceneview_arcore_install">Installer</string>
+    <string name="sceneview_arcore_needs_update_title">Oppdater Google Play-tjenester for AR</string>
+    <string name="sceneview_arcore_needs_update_body">Den installerte versjonen er for gammel til å vise gjenstanden i rommet ditt.</string>
+    <string name="sceneview_arcore_update">Oppdater</string>
+    <string name="sceneview_arcore_check_failed_title">Kunne ikke sjekke om AR støttes</string>
+    <string name="sceneview_arcore_check_failed_body">Kunne ikke sjekke Google Play-tjenester for AR. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="sceneview_arcore_session_failed_title">Kunne ikke starte AR</string>
+    <string name="sceneview_arcore_session_failed_body">Kameraet er opptatt, eller AR kunne ikke starte. Lukk andre kameraapper og prøv igjen.</string>
+    <string name="sceneview_arcore_retry">Prøv igjen</string>
+</resources>

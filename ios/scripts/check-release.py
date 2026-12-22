@@ -2,6 +2,7 @@
 """Check the actual unsigned archive, including generated/localized bundle resources."""
 from pathlib import Path
 import plistlib
+import re
 import sys
 
 app = Path(sys.argv[1])
@@ -19,8 +20,15 @@ for key in ("CFBundleShortVersionString", "CFBundleVersion"):
     expected = info.get(key)
     if not expected or extension_info.get(key) != expected:
         sys.exit(f"ShareExtension {key} must match the app: app={expected!r}, extension={extension_info.get(key)!r}")
+attributes = extension_info["NSExtension"]["NSExtensionAttributes"]
+assert attributes["NSExtensionJavaScriptPreprocessingFile"] == "ExtensionPreprocessing"
+assert attributes["NSExtensionActivationRule"]["NSExtensionActivationSupportsWebPageWithMaxCount"] == 1
+assert (extension / "ExtensionPreprocessing.js").is_file(), "Missing Safari preprocessing resource"
 assert info["CFBundleIdentifier"] == "com.gorisse.thomas.willitfit"
-assert info["CFBundleShortVersionString"] == "3.4.0"
+# The archive must carry the marketing version of ios/project.yml (it went stale at 3.4.0 once).
+project = (Path(__file__).resolve().parent.parent / "project.yml").read_text()
+marketing = re.search(r"MARKETING_VERSION:\s*'([^']+)'", project).group(1)
+assert info["CFBundleShortVersionString"] == marketing, (info["CFBundleShortVersionString"], marketing)
 assert info["ITSAppUsesNonExemptEncryption"] is False
 assert info["NSCameraUsageDescription"].strip()
 assert "arkit" not in info.get("UIRequiredDeviceCapabilities", [])

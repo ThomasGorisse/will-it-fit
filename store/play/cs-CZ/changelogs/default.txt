@@ -1,3 +1,4 @@
-Při prvním spuštění jsou rozměry, které jste nezadali, jasně označené jako ukázka, s výzvou k zadání vlastních; auto vybrané ze seznamu se počítá jako vaše.
-3D zobrazení už nepřekresluje obrazovku bez přestání, když se nic nehýbe, což šetří baterii, a při načítání nikdy neproblikne černě.
-Klepnutí na už zaškrtnutou volbu ji ponechá, a když AR v telefonu není dostupná, aplikace to řekne, místo aby vinila připojení.
+AR: kamera se vrátí po otočení telefonu nebo po chybě kamery.
+3D: výřez se při otočení nezmění, nábytek zůstane na obrazovce, dokud není připraven další model, a přechody jsou plynulejší.
+Když je rozměr kufru jen odhad, výsledek vám řekne, který ověřit, a TalkBack ho přečte srozumitelněji.
+Aplikace je teď celá v češtině (a v dalších 13 nových jazycích) a po výběru auta se výsledek znovu zobrazí.

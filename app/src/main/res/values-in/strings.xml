@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Kembali</string>
+    <string name="home_title">Muat atau tidak?</string>
+    <string name="home_subtitle_preset">%1$s · ukuran umum, periksa ukuran Anda</string>
+    <string name="home_subtitle_typed">%1$s · ukuran Anda</string>
+    <string name="field_width">Lebar</string>
+    <string name="field_depth">Kedalaman</string>
+    <string name="field_height">Tinggi</string>
+    <string name="action_ar">Lihat di ruangan saya</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
+    <string name="ar_unsupported">AR tidak tersedia di ponsel ini. Anda tetap bisa memeriksa pintu.</string>
+
+    <string name="preset_custom">Ukuran sendiri</string>
+    <string name="recent_size">Ukuran terakhir · %1$s</string>
+    <string name="preset_sofa2">Sofa 2 dudukan</string>
+    <string name="preset_sofa3">Sofa 3 dudukan</string>
+    <string name="preset_bed140">Tempat tidur ganda</string>
+    <string name="preset_bed160">Tempat tidur king</string>
+    <string name="preset_wardrobe">Lemari pakaian</string>
+    <string name="preset_fridge">Kulkas</string>
+    <string name="preset_washer">Mesin cuci</string>
+    <string name="preset_tv55">TV 55 inci</string>
+    <string name="preset_tv65">TV 65 inci</string>
+    <string name="preset_bike">Sepeda</string>
+    <string name="preset_stroller">Kereta bayi</string>
+
+    <string name="ar_real_size">Ukuran asli · %1$s</string>
+    <string name="ar_hint_placed">Geser untuk memindahkan, putar dengan dua jari untuk mengubah arah</string>
+    <string name="ar_photo">Ambil foto</string>
+    <string name="ar_turn">Putar 90°</string>
+    <string name="ar_reset">Letakkan ulang</string>
+    <string name="ar_recenter">Kembali ke tengah</string>
+    <string name="ar_no_floor_title">Lantai belum ditemukan</string>
+    <string name="ar_no_floor_detail">Arahkan ponsel ke lantai dan gerakkan perlahan ke kiri dan kanan. Pastikan cahaya cukup.</string>
+    <string name="ar_raised_title">Apakah itu tempat tidur atau meja?</string>
+    <string name="ar_raised_detail">Perabot berdiri di lantai. Arahkan ponsel ke lantai lalu letakkan lagi.</string>
+    <string name="ar_keep_here">Biarkan di sini</string>
+    <string name="ar_keep_looking">Terus cari</string>
+    <string name="ar_lost_title">Posisi hilang</string>
+    <string name="ar_lost_detail">Arahkan kembali ke lokasi semula atau letakkan ulang.</string>
+    <string name="ar_camera_title">Kamera tidak tersedia</string>
+    <string name="ar_camera_detail">Kamera mungkin digunakan aplikasi lain. Tutup aplikasi tersebut lalu kembali.</string>
+
+    <string name="photo_signature">Will It Fit · di Google Play</string>
+    <string name="result_title">Foto Anda</string>
+    <string name="result_missing">Foto tidak bisa dibaca. Ambil lagi.</string>
+    <string name="result_share">Bagikan</string>
+    <string name="result_retake">Foto ulang</string>
+    <string name="result_save">Simpan</string>
+    <string name="result_saved">Tersimpan</string>
+    <string name="result_saved_where">Tersimpan di galeri dalam album %1$s</string>
+    <string name="result_save_failed">Foto tidak bisa disimpan. Periksa ruang kosong di ponsel.</string>
+    <string name="share_chooser">Bagikan foto</string>
+    <string name="photo_failed_title">Foto belum berhasil diambil</string>
+    <string name="photo_failed_not_ready">Tampilan belum siap. Tunggu sebentar lalu coba lagi.</string>
+    <string name="photo_failed_copy">Gambar di layar tidak bisa dibaca. Coba lagi.</string>
+    <string name="photo_failed_save">Gambar tidak bisa disimpan. Ruang penyimpanan ponsel mungkin hampir habis.</string>
+    <string name="action_try_again">Coba lagi</string>
+    <string name="action_dismiss">Tutup</string>
+
+    <string name="door_enter">Masukkan ukuran pintu</string>
+    <string name="door_width">Lebar</string>
+    <string name="door_height">Tinggi</string>
+    <string name="door_help">Ukur bukaan di sisi dalam kusen. Barang dibawa lurus tanpa dimiringkan.</string>
+    <string name="door_yes">Ya, bisa lewat</string>
+    <string name="door_tight">Ya, tapi pas-pasan</string>
+    <string name="door_no">Tidak bisa lewat</string>
+    <string name="door_margin_spare">Sisa ruang %1$s</string>
+    <string name="door_share">Bagikan hasil</string>
+    <string name="photo_door">Pintu · %1$s</string>
+    <string name="door_sofa_hint">Perhitungan memakai ukuran penuh sofa. Jika kakinya dilepas, masukkan tinggi baru dan periksa lagi.</string>
+
+    <string name="carry_upright">tegak menghadap pintu</string>
+    <string name="carry_upright_boot">tegak menghadap bukaan</string>
+    <string name="carry_upright_sideways">tegak menyamping</string>
+    <string name="carry_on_side">direbahkan ke samping</string>
+    <string name="carry_on_side_sideways">direbahkan ke samping lalu diputar</string>
+    <string name="carry_on_back">direbahkan ke belakang</string>
+    <string name="carry_on_back_sideways">direbahkan ke belakang lalu diputar</string>
+
+    <string name="settings_title">Setelan</string>
+    <string name="settings_units">Satuan</string>
+    <string name="unit_cm">Sentimeter</string>
+    <string name="unit_in">Inci</string>
+    <string name="settings_privacy_title">Privasi</string>
+    <string name="settings_privacy">Berfungsi tanpa internet, akun, atau iklan. Aplikasi tidak mengirim data apa pun. Hanya ukuran, ruang, barang yang Anda beri nama, dan satuan yang disimpan di ponsel. Foto hanya diambil atas permintaan Anda untuk dibagikan atau disimpan. Saat AR aktif, Layanan Google Play untuk AR mengumpulkan ID, data performa dan diagnostik, serta informasi fitur AR yang digunakan. Lihat pemberitahuan Google di bawah.</string>
+    <string name="settings_privacy_policy">Kebijakan privasi</string>
+    <string name="settings_licenses">Lisensi sumber terbuka</string>
+    <string name="settings_licenses_body">Dibuat dengan SceneView, Google Filament, Jetpack Compose dan Material 3 (Apache 2.0), serta ARCore (Persyaratan Layanan Google API).</string>
+    <string name="settings_about">Tentang</string>
+    <string name="settings_version">Versi %1$s</string>
+
+    <string name="action_measure">Ukur dengan AR</string>
+    <string name="door_measure">Ukur pintu dengan AR</string>
+    <string name="boot_measure">Ukur bagasi dengan AR</string>
+    <string name="hall_measure">Ukur lorong dengan AR</string>
+    <string name="lift_measure">Ukur lift dengan AR</string>
+    <string name="tape_title">Meteran AR</string>
+
+    <string name="tape_searching">Gerakkan ponsel perlahan untuk menemukan permukaan</string>
+    <string name="tape_aim_first">Arahkan titik ke salah satu ujung lalu ketuk +, atau sentuh ujung itu di layar</string>
+    <string name="tape_aim_second">Arahkan ke ujung lain lalu ketuk +, atau sentuh ujungnya</string>
+    <string name="tape_pick_side">Apa yang Anda ukur?</string>
+    <string name="tape_add">Tambah titik</string>
+    <string name="tape_undo">Urungkan</string>
+    <string name="tape_done">Selesai</string>
+    <string name="tape_again">Ukur ulang</string>
+    <string name="tape_use_as">Gunakan sebagai %1$s</string>
+    <string name="tape_set">Tetapkan %1$s sebesar %2$s</string>
+    <string name="tape_accuracy">Pengukuran AR bisa meleset beberapa sentimeter. Jika ruangnya sempit, periksa dengan meteran.</string>
+
+    <string name="tape_side_width">lebar</string>
+    <string name="tape_side_depth">kedalaman</string>
+    <string name="tape_side_height">tinggi</string>
+    <string name="tape_side_hall_width">lebar lorong</string>
+    <string name="tape_side_hall_turn_width">lebar setelah belokan</string>
+    <string name="tape_side_hall_ceiling">tinggi plafon</string>
+
+    <string name="text_sizes_found">Ukuran dari teks · %1$s</string>
+    <string name="text_sizes_none">Tidak ada ukuran dalam teks ini. Ketik ukurannya atau pilih hanya baris yang berisi ukuran.</string>
+    <string name="link_opened">Hasil yang dikirim kepada Anda sudah dibuka beserta ukurannya.</string>
+
+    <string name="space_door">Pintu</string>
+    <string name="space_boot">Bagasi</string>
+    <string name="boot_enter">Masukkan ukuran bagasi</string>
+    <string name="boot_preset_city">Mobil kota</string>
+    <string name="boot_preset_compact">Hatchback kompak</string>
+    <string name="boot_preset_estate">Mobil wagon</string>
+    <string name="boot_preset_suv">SUV</string>
+    <string name="boot_preset_van">Mobil boks</string>
+    <string name="boot_preset_typical">Perkiraan untuk perencanaan. Ukur mobil Anda untuk memastikannya.</string>
+    <string name="boot_preset_custom">Ukuran bagasi Anda. Pilih contoh untuk memulai lagi.</string>
+
+    <string name="boot_yes_seats_down">Muat jika kursi belakang dilipat</string>
+    <string name="boot_yes_diagonal">Muat secara diagonal</string>
+    <string name="boot_diagonal_angle">diagonal · %1$s°</string>
+    <string name="boot_change_object">Ubah barang atau ukuran</string>
+    <string name="boot_3d_help">Ukur bukaan di dalam karet pintu, lebar lantai di antara rumah roda, panjang saat kursi tegak, dan tinggi hingga rak atau atap. Kursi belakang tetap tegak jika memungkinkan. Saat masuk secara diagonal, sudut dijaga tetap. Periksa ambang, kemiringan atap, dan perbedaan tinggi saat kursi dilipat.</string>
+
+    <string name="boot_yes">Ya, muat di bagasi</string>
+    <string name="boot_tight">Ya, tapi pas-pasan di bagasi</string>
+    <string name="boot_no">Tidak muat di bagasi</string>
+    <string name="boot_width">Lebar</string>
+    <string name="boot_height">Tinggi</string>
+    <string name="boot_length">Panjang</string>
+    <string name="boot_example">Mobil wagon</string>
+    <string name="boot_example_help">Contoh mobil wagon digunakan sampai Anda memasukkan ukuran sendiri.</string>
+    <string name="boot_margin_spare">Sisa ruang %1$s · %2$s</string>
+    <string name="boot_limit_opening_width">lebar bukaan</string>
+    <string name="boot_limit_opening_height">tinggi bukaan</string>
+    <string name="boot_limit_length">panjang bagasi</string>
+    <string name="boot_limit_width">lebar bagasi</string>
+    <string name="boot_limit_height">tinggi bagasi</string>
+
+    <string name="boot_over_opening_width">Terlalu lebar %1$s untuk bukaan bagasi</string>
+    <string name="boot_over_opening_height">Terlalu tinggi %1$s untuk bukaan bagasi</string>
+    <string name="boot_over_length">Terlalu panjang %1$s untuk bagasi</string>
+    <string name="boot_over_width">Terlalu lebar %1$s untuk bagasi</string>
+    <string name="boot_over_height">Terlalu tinggi %1$s untuk bagasi</string>
+    <string name="photo_boot">Bukaan %1$s · bagian dalam %2$s</string>
+
+    <string name="space_hall">Lorong</string>
+    <string name="hall_enter">Masukkan ukuran lorong</string>
+    <string name="hall_yes">Ya, bisa melewati belokan</string>
+    <string name="hall_tight">Ya, tapi belokannya sempit</string>
+    <string name="hall_no">Tidak bisa melewati belokan</string>
+    <string name="hall_width">Lebar</string>
+    <string name="hall_turn">Setelah belokan</string>
+    <string name="hall_ceiling">Tinggi plafon</string>
+    <string name="hall_help">Ukur dari dinding ke dinding di bagian tersempit. Berbelok melewati pintu? Masukkan lebar pintu di kolom Setelah belokan. Barang dibawa mendatar tanpa dimiringkan.</string>
+    <string name="hall_margin_spare">Sisa ruang %1$s · %2$s</string>
+    <string name="hall_limit_width">lebar lorong</string>
+    <string name="hall_limit_turn">belokan</string>
+    <string name="hall_limit_ceiling">tinggi plafon</string>
+
+    <string name="hall_over_width">Terlalu lebar %1$s untuk lorong</string>
+    <string name="hall_over_turn">Terlalu panjang %1$s untuk belokan</string>
+    <string name="hall_over_ceiling">Melebihi tinggi plafon sebesar %1$s</string>
+    <string name="photo_hall">Lorong %1$s · plafon %2$s</string>
+    <string name="carry_upright_hall">tegak menghadap ke depan</string>
+
+    <string name="news_channel">Berita dan tips</string>
+    <string name="news_offer">Ingin diberi tahu saat ada pemeriksaan baru?</string>
+    <string name="news_offer_body">Maksimal dua kali sebulan dan tidak pada hari Anda memakai aplikasi.</string>
+    <string name="news_yes">Ya</string>
+    <string name="news_no">Tidak, terima kasih</string>
+    <string name="news_turn_off">Nonaktifkan</string>
+    <string name="settings_news_body">Pemeriksaan baru dan tips, maksimal dua kali sebulan.</string>
+    <string name="reminder_title">Sedang mengincar sofa baru?</string>
+    <string name="reminder_body">Pastikan sofa bisa melewati pintu sebelum dikirim.</string>
+    <string name="whats_new_title">Bagikan iklan dan lihat hasilnya</string>
+    <string name="whats_new_body">Bagikan iklan perabot ke Will It Fit untuk langsung mengecek pintu, lorong, tangga, lift, dan bagasi.</string>
+
+    <string name="home_my_title">Rumah saya</string>
+    <string name="home_my_spaces">Ruang Anda</string>
+    <string name="home_my_hall_sizes">Lebar %1$s, setelah belokan %2$s</string>
+    <string name="home_my_boot_sizes">Bukaan %1$s</string>
+    <string name="home_my_moving_day">Hari pindahan</string>
+    <string name="home_my_summary">Bisa masuk rumah · %1$d dari %2$d</string>
+    <string name="home_my_empty">Beri nama barang sekali saja. Pada hari pindahan, lihat hasil tiap barang untuk pintu, lorong, lift, tangga, dan bagasi.</string>
+    <string name="home_my_not_measured">%1$s · ukuran umum, belum diukur</string>
+
+    <string name="home_my_edit">Ubah</string>
+    <string name="home_my_measure">Ukur</string>
+    <string name="home_my_remove">Hapus %1$s</string>
+    <string name="home_my_pass_yes">%1$s bisa lewat, tersisa %2$s</string>
+    <string name="home_my_pass_tight">%1$s pas-pasan, tersisa %2$s</string>
+    <string name="home_my_pass_no">%1$s terhalang, terlalu besar %2$s</string>
+    <string name="home_my_add_title">Simpan barang ini (%1$s) untuk hari pindahan</string>
+    <string name="home_my_name">Nama barang</string>
+    <string name="home_my_add">Simpan</string>
+    <string name="home_my_manage">Ganti nama atau hapus</string>
+    <string name="home_my_rename">Ganti nama</string>
+    <string name="home_my_delete">Hapus</string>
+    <string name="home_my_cancel">Batal</string>
+    <string name="home_my_name_taken">Nama ini sudah digunakan untuk barang lain.</string>
+    <string name="home_my_share">Bagikan rencana pindahan</string>
+
+    <string name="space_lift">Lift</string>
+    <string name="lift_enter">Muat di lift?</string>
+    <string name="lift_yes">Ya, muat di lift</string>
+    <string name="lift_tight">Ya, tapi ruangnya sempit</string>
+    <string name="lift_no">Tidak muat di lift</string>
+    <string name="lift_opening">Bukaan pintu</string>
+    <string name="lift_inside">Bagian dalam kabin</string>
+    <string name="lift_depth">Kedalaman</string>
+    <string name="lift_help">Ukur bukaan bersih dan bagian dalam kabin. Perhitungan mengasumsikan lobi lapang dan barang dibawa mendatar.</string>
+    <string name="lift_example_help">Ukuran lift umum digunakan sampai Anda memasukkan ukuran sendiri</string>
+    <string name="lift_limit_door_width">lebar pintu</string>
+    <string name="lift_limit_door_height">tinggi pintu</string>
+
+    <string name="lift_check_entry">Periksa pintu masuk lift</string>
+    <string name="lift_inside_only">Barang muat di kabin. Periksa ruang gerak saat melewati pintu.</string>
+    <string name="lift_limit_entry">ruang gerak</string>
+    <string name="lift_limit_floor">lantai kabin</string>
+    <string name="lift_limit_height">tinggi kabin</string>
+    <string name="lift_diagonally">diagonal</string>
+    <string name="photo_lift">Lift %1$s · kabin %2$s</string>
+
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_object">Apa yang Anda pindahkan?</string>
+    <string name="onboarding_spaces">Harus lewat mana?</string>
+    <string name="onboarding_other">Barang lain</string>
+    <string name="onboarding_next">Lanjutkan</string>
+
+    <string name="boot_catalogue_search">Cari mobil Anda</string>
+    <string name="boot_find_car_subtitle">Ukuran bukaan dan bagian dalam, beserta sumbernya</string>
+    <string name="boot_car_change">Ubah</string>
+    <string name="boot_catalogue_empty">Tidak ada mobil atau contoh yang cocok</string>
+    <string name="boot_catalogue_without_year">Coba tanpa tahun</string>
+    <string name="boot_catalogue_clear">Kosongkan</string>
+    <string name="boot_catalogue_manual">Masukkan ukuran sendiri</string>
+    <string name="boot_catalogue_show_sources">Tampilkan sumber untuk %1$s</string>
+    <string name="boot_catalogue_hide_sources">Sembunyikan sumber untuk %1$s</string>
+    <string name="boot_catalogue_close">Tutup</string>
+
+    <string name="boot_source_ridc">Diukur oleh Research Institute for Disabled Consumers (RiDC). Tinggi bagian dalam berupa perkiraan. Periksa mobil Anda.</string>
+    <string name="boot_source_bed">Ukuran bak dari Ford dengan perkiraan bukaan. Di bawah tepi bak dengan pintu belakang tertutup. Periksa pengikat muatan dan batas berat.</string>
+    <string name="boot_source_van">Ukuran dari Renault dengan perkiraan tinggi bukaan. Periksa kendaraan Anda.</string>
+
+    <string name="boot_share_chooser">Bagikan hasil pemeriksaan bagasi</string>
+    <string name="boot_share_custom">Bagasi Anda</string>
+    <string name="boot_share_custom_inline">bagasi Anda</string>
+    <string name="boot_share_city_inline">mobil kota</string>
+    <string name="boot_share_compact_inline">hatchback kompak</string>
+    <string name="boot_share_estate_inline">mobil wagon</string>
+    <string name="boot_share_suv_inline">SUV</string>
+    <string name="boot_share_van_inline">mobil boks</string>
+    <string name="boot_share_measurements">Ukuran bagasi Anda</string>
+
+    <string name="boot_just">Pas-pasan</string>
+    <string name="boot_just_seats_down">Pas-pasan dengan kursi dilipat</string>
+    <string name="boot_just_diagonal">Pas-pasan secara diagonal</string>
+    <string name="boot_just_seats_down_diagonal">Pas-pasan secara diagonal dengan kursi dilipat</string>
+    <string name="boot_share_fits">Muat di %1$s</string>
+    <string name="boot_share_misses">Tidak muat di %1$s</string>
+    <string name="boot_share_diagonal">Muat secara diagonal di %1$s</string>
+    <string name="boot_share_seats_down">Muat di %1$s saat kursi belakang dilipat</string>
+    <string name="boot_share_seats_down_diagonal">Muat secara diagonal di %1$s saat kursi belakang dilipat</string>
+    <string name="boot_share_spare">Sisa ruang %1$s</string>
+    <string name="boot_share_over">Terlalu besar %1$s</string>
+    <string name="boot_share_signature">Diperiksa dengan Will It Fit</string>
+    <string name="boot_share_caveat">Hasil perkiraan · ukur kendaraan sebelum memuat barang.</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · Jarak jauh AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · bak 5,5 kaki (2024)</string>
+    <string name="boot_car_van_6m3">Mobil boks 6 m³ · Renault Trafic L1H1 (5,8 m³)</string>
+
+    <string name="space_stairs">Tangga</string>
+    <string name="stairs_width">Lebar</string>
+    <string name="stairs_headroom">Tinggi bebas</string>
+    <string name="stairs_rise">Tinggi anak tangga</string>
+    <string name="stairs_going">Kedalaman pijakan</string>
+    <string name="stairs_turn">Belokan di bordes</string>
+    <string name="stairs_help">Tangga lurus dan bordes dengan belokan 90°. Tidak mencakup tangga spiral.</string>
+    <string name="stairs_enter">Masukkan ukuran tangga</string>
+
+    <string name="stairs_yes">Ya, bisa naik tangga</string>
+    <string name="stairs_tight">Ya, tapi tangganya sempit</string>
+    <string name="stairs_no">Tidak bisa naik tangga</string>
+    <string name="stairs_margin_spare">Sisa ruang %1$s</string>
+    <string name="stairs_over_width">Terlalu lebar %1$s untuk tangga</string>
+    <string name="stairs_over_headroom">Melebihi tinggi plafon tangga sebesar %1$s</string>
+    <string name="stairs_over_turn">Terlalu panjang %1$s untuk belokan di bordes</string>
+    <string name="stairs_measure">Ukur tangga</string>
+    <string name="photo_stairs">Tangga %1$s</string>
+    <string name="stairs_limit_turn">Bordes</string>
+
+    <string name="ar_unsupported_title">AR tidak tersedia di ponsel ini</string>
+    <string name="ar_unsupported_detail">Anda bisa memeriksa kecocokan dengan memasukkan ukuran sendiri.</string>
+    <string name="ar_back_to_check">Masukkan ukuran</string>
+    <string name="door_over_width">Terlalu lebar %1$s untuk pintu</string>
+    <string name="door_over_height">Terlalu tinggi %1$s untuk pintu</string>
+    <string name="lift_over_door_width">Terlalu lebar %1$s untuk pintu lift</string>
+    <string name="lift_over_door_height">Terlalu tinggi %1$s untuk pintu lift</string>
+    <string name="lift_over_floor">Terlalu besar %1$s untuk lantai kabin</string>
+    <string name="lift_over_height">Terlalu tinggi %1$s untuk kabin</string>
+    <string name="lift_over_entry">Kurang ruang %1$s untuk masuk lift</string>
+
+    <string name="listing_gets_in">Bisa masuk</string>
+    <string name="listing_tight">Bisa masuk, tapi pas-pasan</string>
+    <string name="listing_typical">Ukuran umum pintu dan lorong digunakan sampai Anda mengukurnya di Rumah saya.</string>
+    <string name="listing_see">Lihat dalam 3D · %1$s</string>
+    <string name="listing_keep">Simpan untuk hari pindahan</string>
+    <string name="listing_kept">Tersimpan di Rumah saya</string>
+    <string name="listing_from">Dari iklan yang Anda bagikan</string>
+    <string name="hall_no_ceiling">Terlalu tinggi untuk lorong</string>
+    <string name="hall_no_width">Tidak bisa melewati lorong</string>
+
+    <string name="moving_day_date">Hari pindahan</string>
+    <string name="moving_day_date_value">Hari pindahan · %1$s</string>
+    <string name="moving_day_choose">Pilih tanggal</string>
+    <string name="moving_day_save">Simpan tanggal</string>
+    <string name="moving_day_remove">Hapus hari pindahan</string>
+    <string name="moving_day_reminder_off">Pengingat nonaktif</string>
+    <string name="moving_day_channel">Pengingat hari pindahan</string>
+    <string name="moving_day_tomorrow">Besok hari pindahan</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="other">%d barang</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="other">Semua %d barang muat</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="other">%1$d tidak bisa melewati pintu</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="other">%1$d tidak bisa melewati lorong</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="other">%1$d tidak muat di lift</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="other">%1$d tidak bisa naik tangga</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="other">%1$d tidak muat di bagasi</item>
+    </plurals>
+
+    <string name="result_example">Contoh · %1$s</string>
+    <string name="result_enter_yours">Masukkan ukuran Anda di kolom berikut.</string>
+    <string name="onboarding_choose_option">Pilih opsi untuk melanjutkan.</string>
+    <string name="ar_offline_detail">Ponsel Anda sedang offline. Anda tetap bisa memasukkan ukuran sendiri.</string>
+    <string name="car_body_hatchback">Hatchback</string>
+    <string name="car_body_estate">Station wagon</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">MPV</string>
+    <string name="car_body_van">Van</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pikap</string>
+    <string name="boot_coverage_published">%1$d/%2$d terbit</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d perk.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d kosong</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d perk. · %4$d kosong</string>
+    <string name="boot_catalogue_to_confirm">Perlu dicek</string>
+    <string name="boot_catalogue_generic_group">Templat umum</string>
+    <string name="boot_catalogue_reference">referensi</string>
+    <string name="boot_catalogue_without_year_short">Tanpa tahun</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="other">%1$d versi</item>
+    </plurals>
+    <string name="boot_factory_restored">Ukuran pabrik dipulihkan</string>
+    <string name="action_undo">Urungkan</string>
+</resources>

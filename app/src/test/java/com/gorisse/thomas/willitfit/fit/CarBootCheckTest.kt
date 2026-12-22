@@ -72,6 +72,52 @@ class CarBootCheckTest {
         assertFalse(checkCarBoot(longBox, corridor.copy(seatsDownLengthCm = 100f)).rearSeatsDown)
     }
 
+    @Test fun onlyAskForAnUnknownFoldedLengthIfItCouldChangeTheAnswer() {
+        val clio = CarCatalogue.byId("renault-clio-2026")!!.boot
+        assertEquals(null, clio.seatsDownLengthCm)
+        val pending = checkCarBoot(Dimensions(170f, 40f, 40f), clio)
+        assertFalse(pending.fits)
+        assertFalse(pending.rearSeatsDown)
+        assertEquals(TapeTarget.BOOT_SEATS_DOWN_LENGTH, pending.missing)
+        assertTrue(checkCarBoot(Dimensions(40f, 40f, 40f), clio).fits)
+        val blocked = checkCarBoot(Dimensions(60f, 60f, 60f), clio)
+        assertFalse(blocked.fits)
+        assertEquals(null, blocked.missing)
+        assertEquals(BootLimit.OPENING_HEIGHT, blocked.limit)
+    }
+
+    @Test fun genericHeightCannotConfirmOrDenyAFitButAMeasuredOpeningCanBlockIt() {
+        val boot = corridor.copy(heightCm = 68f, fallback = setOf(TapeTarget.BOOT_HEIGHT))
+        for (size in listOf(40f, 69f)) {
+            val verdict = checkCarBoot(Dimensions(size, size, size), boot)
+            assertFalse(verdict.fits)
+            assertEquals(TapeTarget.BOOT_HEIGHT, verdict.missing)
+        }
+        val blocked = checkCarBoot(Dimensions(80f, 80f, 80f), boot)
+        assertFalse(blocked.fits)
+        assertEquals(null, blocked.missing)
+        assertEquals(BootLimit.OPENING_HEIGHT, blocked.limit)
+        assertEquals(TapeTarget.BOOT_OPENING_WIDTH,
+            checkCarBoot(Dimensions(20f, 20f, 20f), BootPreset.CITY.boot).missing)
+    }
+
+    @Test fun missingCatalogueFloorNeedsConfirmationButTheFoldedFloorCanProveAMiss() {
+        val boot = corridor.copy(seatsDownLengthCm = 150f, fallback = setOf(TapeTarget.BOOT_LENGTH))
+        val pending = checkCarBoot(Dimensions(100f, 40f, 40f), boot)
+        assertFalse(pending.fits)
+        assertEquals(TapeTarget.BOOT_LENGTH, pending.missing)
+
+        val obj = Dimensions(170f, 40f, 40f)
+        val blocked = checkCarBoot(obj, boot)
+        assertFalse(blocked.fits)
+        assertEquals(null, blocked.missing)
+        assertTrue(blocked.rearSeatsDown)
+        assertEquals(150f, boot.forVerdict(blocked).lengthCm, 0f)
+        assertEquals(-20f, blocked.marginCm, 0f)
+        val pass = movingDay(obj, Home(Door(90f, 200f), Hall(100f, 100f, 220f), boot)).boot
+        assertFalse(pass.rearSeatsDown)
+    }
+
     @Test fun `invalid input never fits and never produces a nonfinite margin`() {
         for (bad in listOf(0f, -1f, 0.9f, 1001f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
             val boots = listOf(corridor.copy(openingWidthCm = bad), corridor.copy(openingHeightCm = bad),

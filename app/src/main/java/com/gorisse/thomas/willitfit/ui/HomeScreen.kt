@@ -46,7 +46,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -54,9 +53,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -65,7 +64,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gorisse.thomas.willitfit.data.RecentSizes
 import com.gorisse.thomas.willitfit.R
@@ -78,6 +76,12 @@ import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.scene.RoomPalette
 import com.gorisse.thomas.willitfit.scene.RoomScene
+
+internal data class SizeEdit(val selection: Dimensions, val current: Dimensions)
+
+// Keep the orbit while typing. A new pick or an external size starts a new view.
+internal fun SizeEdit?.selectionFor(dims: Dimensions): Dimensions =
+    this?.takeIf { it.current == dims }?.selection ?: dims
 
 /**
  * Screen 1, "Size". The room and the object fill the screen from the first frame; the sheet
@@ -101,28 +105,28 @@ fun HomeScreen(
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
     val sidePane = configuration.screenWidthDp >= 840
-    var sheetPx by remember(sidePane) { mutableIntStateOf(0) }
+    val sheet = remember(sidePane) { SceneSheet() }
+    var edit by remember { mutableStateOf<SizeEdit?>(null) }
+    val selection = edit.selectionFor(dims)
     var fieldsValid by remember { mutableStateOf(true) }
     val dark = isSystemInDarkTheme()
     val scheme = MaterialTheme.colorScheme
-    val studio = StudioTheme.colors
-    // Short phones (5", 16:9, or a big font) keep at least half the screen for the room.
+    // Keep the controls compact on short phones.
     val compact = configuration.screenHeightDp < 760
     val buttonHeight = if (compact) 48.dp else 52.dp
-    Box(Modifier.fillMaxSize().imePadding()) {
-        RoomScene(
+    Box(Modifier.fillMaxSize()) {
+        if (LocalInspectionMode.current) Spacer(sheet.sceneModifier.fillMaxSize())
+        else RoomScene(
             dims = dims,
+            selection = selection,
             unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.Night else RoomPalette.Day,
-            // The tags read like the studio's cards: the theme's surface and text, light or dark.
-            labelText = studio.text,
-            labelBackground = studio.surface.copy(alpha = 0.95f),
-            modifier = Modifier.fillMaxSize(),
+            modifier = sheet.sceneModifier.fillMaxSize(),
             // SceneView resolves end padding with the layout direction and centres the camera
             // in the space beside the pane. Bottom sheets keep the phone's existing framing.
             contentPadding = if (sidePane) PaddingValues(end = 400.dp) else PaddingValues(
-                bottom = (with(density) { sheetPx.toDp() } - 28.dp).coerceAtLeast(0.dp),
+                bottom = (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
             ),
         )
         StudioSheet(
@@ -132,15 +136,14 @@ fun HomeScreen(
                 Modifier.align(Alignment.CenterEnd).width(400.dp).fillMaxHeight()
             } else {
                 Modifier.align(Alignment.BottomCenter).statusBarsPadding().formWidth()
-                    .fillMaxWidth().onSizeChanged { sheetPx = it.height }
+                    .fillMaxWidth()
             },
             shape = if (sidePane) SidePaneShape else StudioTokens.Shape.top(),
         ) {
-            Column(
-                Modifier.then(if (sidePane) Modifier.statusBarsPadding() else Modifier)
-                    .verticalScroll(rememberScrollState()).navigationBarsPadding()
-                    .padding(bottom = 12.dp),
-            ) {
+            val form = if (sidePane) {
+                Modifier.statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())
+            } else sheet.formModifier()
+            Column(form.padding(bottom = 12.dp)) {
                 if (!sidePane) SheetHandle()
                 Spacer(Modifier.height(if (sidePane) 16.dp else if (compact) 4.dp else 8.dp))
                 Row(
@@ -161,9 +164,6 @@ fun HomeScreen(
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = scheme.onSurfaceVariant,
-                            // A long name with "check yours" runs past one line on a phone in most
-                            // languages: two lines keep the advice, the ellipsis stays for extremes.
-                            maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                     }
                     // The AR tape: measure the object (or the space) and its sides fill in.
@@ -189,19 +189,19 @@ fun HomeScreen(
                     values = listOf(dims.widthCm, dims.depthCm, dims.heightCm),
                     unit = unit,
                     onChange = { i, cm ->
-                        onDims(
-                            when (i) {
-                                0 -> dims.withWidth(cm)
-                                1 -> dims.withDepth(cm)
-                                else -> dims.withHeight(cm)
-                            },
-                        )
+                        val changed = when (i) {
+                            0 -> dims.withWidth(cm)
+                            1 -> dims.withDepth(cm)
+                            else -> dims.withHeight(cm)
+                        }
+                        edit = SizeEdit(selection, changed)
+                        onDims(changed)
                     },
                     modifier = Modifier.padding(horizontal = 16.dp),
                     onValidChange = { fieldsValid = it },
                 )
                 Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
-                PresetRow(dims, unit, compact, recentSizes, onPick = { onDims(it) })
+                PresetRow(dims, unit, compact, recentSizes, onPick = { edit = null; onDims(it) })
                 Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
                 // The two answers, stacked at the bottom where the thumb rests.
                 Column(

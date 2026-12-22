@@ -1,0 +1,1 @@
+La altura de la abertura de la cajuela ahora se mide desde el borde de carga, donde se desliza lo que cargas, y no desde el piso de la cajuela. Las aberturas bajas de sedanes y coupés ya no se sobrestiman, y se miden más aberturas en lugar de estimarlas. «Encontrar mi coche» sigue incluyendo más de 1,100 autos; cada cifra muestra su fuente y las estimadas están marcadas.

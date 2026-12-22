@@ -124,6 +124,10 @@
     <string name="link_opened">Die Prüfung, die dir geschickt wurde, ist geöffnet – mit ihren Maßen.</string>
     <string name="space_door">Tür</string>
     <string name="space_boot">Kofferraum</string>
+    <string name="boot_verify_estimate">Schätzung prüfen · %1$s</string>
+    <string name="boot_to_check">Zu prüfen · %1$s</string>
+    <string name="boot_yours">eigene Messung</string>
+    <string name="boot_unverified">ungeprüft</string>
     <string name="boot_enter">Gib die Kofferraummaße ein</string>
     <string name="boot_yes">Ja, es passt in den Kofferraum</string>
     <string name="boot_tight">Ja, aber es wird eng</string>
@@ -228,7 +232,6 @@
     <string name="onboarding_next">Weiter</string>
 
     <!-- Car catalogue and boot sharing. -->
-    <string name="boot_preset_choose">Kofferraumvorlage wählen</string>
     <string name="boot_preset_city">Kleinwagen</string>
     <string name="boot_preset_compact">Kompaktwagen</string>
     <string name="boot_preset_estate">Kombi</string>
@@ -242,14 +245,32 @@
     <string name="boot_diagonal_angle">diagonal · %1$s°</string>
     <string name="boot_change_object">Objekt oder Maße ändern</string>
     <string name="boot_3d_help">Öffnung innerhalb der Dichtungen; Bodenbreite zwischen den Radkästen; Länge bei aufgestellten Sitzen; nutzbare Höhe bis Ablage oder Dach. Rücksitze bleiben möglichst aufgestellt. Diagonal bleibt der Winkel in der Öffnung gleich. Prüfen Sie Ladekante, Dachschräge und Stufen der umgeklappten Sitze.</string>
-    <string name="boot_catalogue_search">Autos oder Vorlagen suchen</string>
+    <string name="boot_catalogue_search">Mein Auto finden</string>
+    <string name="boot_find_car_subtitle">Öffnungs- und Innenmaße, mit Quellenangabe</string>
+    <string name="boot_car_change">Ändern</string>
     <string name="boot_catalogue_empty">Keine passenden Autos oder Vorlagen</string>
+    <string name="boot_catalogue_without_year">Ohne Baujahr suchen</string>
+    <string name="boot_catalogue_clear">Löschen</string>
+    <string name="boot_catalogue_manual">Eigene Maße eingeben</string>
+    <string name="boot_catalogue_show_sources">Quellen für %1$s anzeigen</string>
+    <string name="boot_catalogue_hide_sources">Quellen für %1$s ausblenden</string>
     <string name="boot_catalogue_close">Schließen</string>
     <string name="boot_source_ridc">Gemessen von RiDC, dem britischen Forschungsinstitut für Verbraucher mit Behinderungen · Innenhöhe geschätzt. Prüfen Sie Ihr Auto.</string>
     <string name="boot_source_bed">Von Ford veröffentlichte Ladeflächenmaße · Öffnung geschätzt. Unterhalb der Bordwände, Heckklappe geschlossen; Ladungssicherung und Gewichtsgrenzen prüfen.</string>
     <string name="boot_source_van">Von Renault veröffentlichte Maße · Öffnungshöhe geschätzt. Prüfen Sie Ihren Transporter.</string>
     <string name="boot_share_chooser">Kofferraumprüfung teilen</string>
     <string name="boot_share_custom">Ihr Kofferraum</string>
+    <string name="boot_share_custom_inline">Ihren Kofferraum</string>
+    <string name="boot_share_city_inline">einen Kleinwagen</string>
+    <string name="boot_share_compact_inline">einen Kompaktwagen</string>
+    <string name="boot_share_estate_inline">einen Kombi</string>
+    <string name="boot_share_suv_inline">einen SUV</string>
+    <string name="boot_share_van_inline">einen Kastenwagen</string>
+    <string name="boot_share_measurements">Ihre Kofferraummaße</string>
+    <string name="boot_just">Passt gerade so</string>
+    <string name="boot_just_seats_down">Passt gerade so mit umgeklappten Rücksitzen</string>
+    <string name="boot_just_diagonal">Passt diagonal gerade so</string>
+    <string name="boot_just_seats_down_diagonal">Passt diagonal gerade so mit umgeklappten Rücksitzen</string>
     <string name="boot_share_fits">Passt in %1$s</string>
     <string name="boot_share_misses">Passt nicht in %1$s</string>
     <string name="boot_share_diagonal">Passt diagonal in %1$s</string>
@@ -357,4 +378,27 @@
     <string name="result_enter_yours">Gib deine eigenen Maße in die Felder unten ein.</string>
     <string name="onboarding_choose_option">Wähle eine Option, um fortzufahren.</string>
     <string name="ar_offline_detail">Dein Smartphone ist offline. Du kannst die Maße von Hand eingeben.</string>
+    <string name="boot_estimated">geschätzt</string>
+    <string name="car_body_hatchback">Schrägheck</string>
+    <string name="car_body_estate">Kombi</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Limousine</string>
+    <string name="car_body_mpv">Van</string>
+    <string name="car_body_van">Transporter</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d gemessen</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d gesch.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d fehl.</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d gesch. · %4$d fehl.</string>
+    <string name="boot_catalogue_to_confirm">Zu prüfen</string>
+    <string name="boot_catalogue_generic_group">Allgemeine Vorlagen</string>
+    <string name="boot_catalogue_reference">Richtwert</string>
+    <string name="boot_catalogue_without_year_short">Ohne Baujahr</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d Version</item>
+        <item quantity="other">%1$d Versionen</item>
+    </plurals>
+    <string name="boot_factory_restored">Werksmaße wiederhergestellt</string>
+    <string name="action_undo">Rückgängig</string>
 </resources>

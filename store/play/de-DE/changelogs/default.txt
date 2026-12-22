@@ -1,3 +1,4 @@
-Beim ersten Start sind Maße, die du nicht eingegeben hast, klar als Beispiel markiert, mit dem Hinweis, deine eigenen einzugeben; ein Auto aus der Liste zählt als deins.
-Die 3D-Ansicht zeichnet den Bildschirm nicht mehr pausenlos neu, wenn sich nichts bewegt, was Akku spart, und sie blitzt beim Laden nie mehr schwarz auf.
-Tippst du auf die bereits markierte Auswahl, bleibt sie erhalten, und wenn AR auf dem Handy nicht verfügbar ist, sagt die App das, statt der Verbindung die Schuld zu geben.
+AR: Die Kamera ist nach dem Drehen des Handys oder einem Kamerafehler wieder da.
+3D: Der Bildausschnitt bleibt beim Drehen erhalten, Möbel bleiben sichtbar, bis das nächste Modell bereit ist, und Übergänge laufen flüssiger.
+Ist ein Kofferraummaß geschätzt, sagt dir das Ergebnis, welches du prüfen solltest, und TalkBack liest es klarer vor.
+Die App ist jetzt in 14 weiteren Sprachen komplett übersetzt, und das Ergebnis erscheint wieder, sobald du ein Auto gewählt hast.

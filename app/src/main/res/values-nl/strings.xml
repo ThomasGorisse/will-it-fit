@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Terug</string>
+    <string name="home_title">Past het?</string>
+    <string name="home_subtitle_preset">%1$s · standaardmaat, controleer je eigen maten</string>
+    <string name="home_subtitle_typed">%1$s · je eigen maten</string>
+    <string name="field_width">Breedte</string>
+    <string name="field_depth">Diepte</string>
+    <string name="field_height">Hoogte</string>
+    <string name="action_ar">In mijn kamer bekijken</string>
+    <string name="action_door">%1$s, %2$s, %3$s, %4$s, %5$s?</string>
+    <string name="ar_unsupported">AR is niet beschikbaar op deze telefoon. Je kunt nog wel de deur controleren.</string>
+
+    <string name="preset_custom">Eigen maten</string>
+    <string name="recent_size">Recente maten · %1$s</string>
+    <string name="preset_sofa2">Tweezitsbank</string>
+    <string name="preset_sofa3">Driezitsbank</string>
+    <string name="preset_bed140">Tweepersoonsbed</string>
+    <string name="preset_bed160">Kingsize bed</string>
+    <string name="preset_wardrobe">Kledingkast</string>
+    <string name="preset_fridge">Koelkast</string>
+    <string name="preset_washer">Wasmachine</string>
+    <string name="preset_tv55">Tv van 55 inch</string>
+    <string name="preset_tv65">Tv van 65 inch</string>
+    <string name="preset_bike">Fiets</string>
+    <string name="preset_stroller">Kinderwagen</string>
+
+    <string name="ar_real_size">Ware grootte · %1$s</string>
+    <string name="ar_hint_placed">Sleep om te verplaatsen, draai met twee vingers om te roteren</string>
+    <string name="ar_photo">Foto maken</string>
+    <string name="ar_turn">Kwartslag draaien</string>
+    <string name="ar_reset">Opnieuw plaatsen</string>
+    <string name="ar_recenter">Opnieuw centreren</string>
+    <string name="ar_no_floor_title">Nog geen vloer gevonden</string>
+    <string name="ar_no_floor_detail">Richt de telefoon op de vloer en beweeg hem langzaam heen en weer. Zorg voor voldoende licht.</string>
+    <string name="ar_raised_title">Is dat een bed of een tafel?</string>
+    <string name="ar_raised_detail">Meubels staan op de vloer. Richt de telefoon op de vloer en plaats het meubel opnieuw.</string>
+    <string name="ar_keep_here">Hier laten staan</string>
+    <string name="ar_keep_looking">Verder zoeken</string>
+    <string name="ar_lost_title">Positie kwijt</string>
+    <string name="ar_lost_detail">Richt de telefoon weer op de plek waar het stond of plaats het opnieuw.</string>
+    <string name="ar_camera_title">Camera niet beschikbaar</string>
+    <string name="ar_camera_detail">Misschien gebruikt een andere app de camera. Sluit die app en kom terug.</string>
+
+    <string name="photo_signature">Will It Fit · op Google Play</string>
+    <string name="result_title">Je foto</string>
+    <string name="result_missing">Kan de foto niet lezen. Maak een nieuwe.</string>
+    <string name="result_share">Delen</string>
+    <string name="result_retake">Opnieuw maken</string>
+    <string name="result_save">Opslaan</string>
+    <string name="result_saved">Opgeslagen</string>
+    <string name="result_saved_where">Opgeslagen in het album %1$s in je galerij</string>
+    <string name="result_save_failed">Kan de foto niet opslaan. Controleer de vrije ruimte op je telefoon.</string>
+    <string name="share_chooser">Foto delen</string>
+    <string name="photo_failed_title">Deze keer geen foto</string>
+    <string name="photo_failed_not_ready">Het beeld was nog niet klaar. Wacht even en probeer het opnieuw.</string>
+    <string name="photo_failed_copy">Kan het schermbeeld niet lezen. Probeer het opnieuw.</string>
+    <string name="photo_failed_save">Kan de afbeelding niet opslaan. Misschien is er te weinig ruimte op je telefoon.</string>
+    <string name="action_try_again">Opnieuw proberen</string>
+    <string name="action_dismiss">Sluiten</string>
+
+    <string name="door_enter">Vul de deurmaten in</string>
+    <string name="door_width">Breedte</string>
+    <string name="door_height">Hoogte</string>
+    <string name="door_help">Meet de opening binnen het kozijn. Het voorwerp gaat er recht doorheen, zonder kantelen.</string>
+    <string name="door_yes">Ja, het past erdoor</string>
+    <string name="door_tight">Ja, maar het past net</string>
+    <string name="door_no">Nee, het past er niet door</string>
+    <string name="door_margin_spare">%1$s over</string>
+    <string name="door_share">Antwoord delen</string>
+    <string name="photo_door">Deur · %1$s</string>
+    <string name="door_sofa_hint">We rekenen met de volledige maten van je bank. Haal je de poten eraf? Vul dan de nieuwe hoogte in en controleer opnieuw.</string>
+
+    <string name="carry_upright">rechtop, voorkant naar de deur</string>
+    <string name="carry_upright_boot">rechtop, voorkant naar de opening</string>
+    <string name="carry_upright_sideways">rechtop, zijkant eerst</string>
+    <string name="carry_on_side">op de zijkant</string>
+    <string name="carry_on_side_sideways">op de zijkant, gedraaid</string>
+    <string name="carry_on_back">op de achterkant</string>
+    <string name="carry_on_back_sideways">op de achterkant, gedraaid</string>
+
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_units">Eenheden</string>
+    <string name="unit_cm">Centimeters</string>
+    <string name="unit_in">Inch</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy">Werkt offline, zonder account of advertenties. De app verstuurt zelf niets en bewaart alleen je maten, ruimtes, benoemde voorwerpen en maateenheid op je telefoon. Alleen op jouw verzoek maakt de app een foto die je kunt delen of opslaan. Bij AR verzamelt Google Play-services voor AR een ID, prestatie- en diagnostische gegevens en informatie over gebruikte AR-functies. Zie de toelichting van Google hieronder.</string>
+    <string name="settings_privacy_policy">Privacybeleid</string>
+    <string name="settings_licenses">Opensourcelicenties</string>
+    <string name="settings_licenses_body">Gemaakt met SceneView, Google Filament, Jetpack Compose en Material 3 (Apache 2.0) en ARCore (servicevoorwaarden van Google API’s).</string>
+    <string name="settings_about">Over de app</string>
+    <string name="settings_version">Versie %1$s</string>
+
+    <string name="action_measure">Meten met AR</string>
+    <string name="door_measure">Deur meten met AR</string>
+    <string name="boot_measure">Kofferbak meten met AR</string>
+    <string name="hall_measure">Gang meten met AR</string>
+    <string name="lift_measure">Lift meten met AR</string>
+    <string name="tape_title">AR-meetlint</string>
+
+    <string name="tape_searching">Beweeg je telefoon langzaam om oppervlakken te vinden</string>
+    <string name="tape_aim_first">Richt de stip op een uiteinde en tik op + of tik op dat uiteinde op het scherm</string>
+    <string name="tape_aim_second">Richt nu op het andere uiteinde en tik op + of tik op dat uiteinde</string>
+    <string name="tape_pick_side">Wat heb je gemeten?</string>
+    <string name="tape_add">Punt toevoegen</string>
+    <string name="tape_undo">Ongedaan maken</string>
+    <string name="tape_done">Klaar</string>
+    <string name="tape_again">Opnieuw meten</string>
+    <string name="tape_use_as">Gebruiken als %1$s</string>
+    <string name="tape_set">%1$s instellen op %2$s</string>
+    <string name="tape_accuracy">AR kan enkele centimeters afwijken. Controleer met een meetlint als het krap is.</string>
+
+    <string name="tape_side_width">breedte</string>
+    <string name="tape_side_depth">diepte</string>
+    <string name="tape_side_height">hoogte</string>
+    <string name="tape_side_hall_width">breedte van de gang</string>
+    <string name="tape_side_hall_turn_width">breedte na de bocht</string>
+    <string name="tape_side_hall_ceiling">plafondhoogte</string>
+
+    <string name="text_sizes_found">Maten uit de tekst · %1$s</string>
+    <string name="text_sizes_none">Geen maten gevonden in deze tekst. Vul ze in of selecteer alleen de regel met de maten.</string>
+    <string name="link_opened">De gedeelde berekening is geopend met de bijbehorende maten.</string>
+
+    <string name="space_door">Deur</string>
+    <string name="space_boot">Kofferbak</string>
+    <string name="boot_enter">Vul de maten van de kofferbak in</string>
+    <string name="boot_preset_city">Stadsauto</string>
+    <string name="boot_preset_compact">Compacte hatchback</string>
+    <string name="boot_preset_estate">Stationwagen</string>
+    <string name="boot_preset_suv">SUV</string>
+    <string name="boot_preset_van">Bestelbus</string>
+    <string name="boot_preset_typical">Geschatte maten voor je planning. Meet je eigen auto voor de zekerheid.</string>
+    <string name="boot_preset_custom">Je eigen kofferbakmaten. Kies een voorbeeld om opnieuw te beginnen.</string>
+
+    <string name="boot_yes_seats_down">Past met neergeklapte achterbank</string>
+    <string name="boot_yes_diagonal">Past schuin</string>
+    <string name="boot_diagonal_angle">schuin · %1$s°</string>
+    <string name="boot_change_object">Voorwerp of maten wijzigen</string>
+    <string name="boot_3d_help">Meet de opening binnen de rubbers, de vloerbreedte tussen de wielkasten, de lengte met de achterbank omhoog en de hoogte tot de hoedenplank of het dak. De achterbank blijft zo mogelijk omhoog. Bij schuin laden blijft de hoek door de opening gelijk. Controleer de drempel, de dakhelling en hoogteverschillen bij de neergeklapte bank.</string>
+
+    <string name="boot_yes">Ja, het past in de kofferbak</string>
+    <string name="boot_tight">Ja, maar het past net in de kofferbak</string>
+    <string name="boot_no">Nee, het past niet in de kofferbak</string>
+    <string name="boot_width">Breedte</string>
+    <string name="boot_height">Hoogte</string>
+    <string name="boot_length">Lengte</string>
+    <string name="boot_example">Stationwagen</string>
+    <string name="boot_example_help">Tot je je eigen maten invult, gebruiken we een stationwagen als voorbeeld.</string>
+    <string name="boot_margin_spare">%1$s over · %2$s</string>
+    <string name="boot_limit_opening_width">breedte van de opening</string>
+    <string name="boot_limit_opening_height">hoogte van de opening</string>
+    <string name="boot_limit_length">lengte van de kofferbak</string>
+    <string name="boot_limit_width">breedte van de kofferbak</string>
+    <string name="boot_limit_height">hoogte van de kofferbak</string>
+
+    <string name="boot_over_opening_width">%1$s te breed voor de kofferbakopening</string>
+    <string name="boot_over_opening_height">%1$s te hoog voor de kofferbakopening</string>
+    <string name="boot_over_length">%1$s te lang voor de kofferbak</string>
+    <string name="boot_over_width">%1$s te breed voor de kofferbak</string>
+    <string name="boot_over_height">%1$s te hoog voor de kofferbak</string>
+    <string name="photo_boot">Opening %1$s · binnenin %2$s</string>
+
+    <string name="space_hall">Gang</string>
+    <string name="hall_enter">Vul de maten van de gang in</string>
+    <string name="hall_yes">Ja, het kan de bocht om</string>
+    <string name="hall_tight">Ja, maar de bocht is krap</string>
+    <string name="hall_no">Nee, het kan de bocht niet om</string>
+    <string name="hall_width">Breedte</string>
+    <string name="hall_turn">Na de bocht</string>
+    <string name="hall_ceiling">Plafondhoogte</string>
+    <string name="hall_help">Meet van muur tot muur op het smalste punt. Draai je door een deur? Vul de deurbreedte in bij Na de bocht. Draag het voorwerp horizontaal zonder te kantelen.</string>
+    <string name="hall_margin_spare">%1$s over · %2$s</string>
+    <string name="hall_limit_width">breedte van de gang</string>
+    <string name="hall_limit_turn">de bocht</string>
+    <string name="hall_limit_ceiling">plafondhoogte</string>
+
+    <string name="hall_over_width">%1$s te breed voor de gang</string>
+    <string name="hall_over_turn">%1$s te lang voor de bocht</string>
+    <string name="hall_over_ceiling">%1$s te hoog voor het plafond</string>
+    <string name="photo_hall">Gang %1$s · plafond %2$s</string>
+    <string name="carry_upright_hall">rechtop, voorkant vooruit</string>
+
+    <string name="news_channel">Nieuws en tips</string>
+    <string name="news_offer">Een melding bij nieuwe berekeningen?</string>
+    <string name="news_offer_body">Hooguit twee keer per maand en nooit op dagen dat je de app gebruikt.</string>
+    <string name="news_yes">Ja</string>
+    <string name="news_no">Nee, bedankt</string>
+    <string name="news_turn_off">Uitzetten</string>
+    <string name="settings_news_body">Nieuwe berekeningen en tips, hooguit twee keer per maand.</string>
+    <string name="reminder_title">Een nieuwe bank op het oog?</string>
+    <string name="reminder_body">Controleer voor de bezorging of de bank door je deur past.</string>
+    <string name="whats_new_title">Deel een advertentie en krijg antwoord</string>
+    <string name="whats_new_body">Deel een meubeladvertentie met Will It Fit en zie meteen of het meubel door de deur en gang, via de trap of lift en in de kofferbak past.</string>
+
+    <string name="home_my_title">Mijn huis</string>
+    <string name="home_my_spaces">Je ruimtes</string>
+    <string name="home_my_hall_sizes">%1$s breed, %2$s na de bocht</string>
+    <string name="home_my_boot_sizes">Opening %1$s</string>
+    <string name="home_my_moving_day">Verhuisdag</string>
+    <string name="home_my_summary">Past in huis · %1$d van %2$d</string>
+    <string name="home_my_empty">Geef je spullen één keer een naam. Op de verhuisdag zie je per voorwerp of het past bij de deur, de gang, de lift, de trap en de kofferbak.</string>
+    <string name="home_my_not_measured">%1$s · standaardmaat, niet gemeten</string>
+
+    <string name="home_my_edit">Bewerken</string>
+    <string name="home_my_measure">Meten</string>
+    <string name="home_my_remove">%1$s verwijderen</string>
+    <string name="home_my_pass_yes">%1$s past met %2$s over</string>
+    <string name="home_my_pass_tight">%1$s past net met %2$s over</string>
+    <string name="home_my_pass_no">%1$s past niet, %2$s te groot</string>
+    <string name="home_my_add_title">Dit voorwerp (%1$s) bewaren voor de verhuisdag</string>
+    <string name="home_my_name">Naam van het voorwerp</string>
+    <string name="home_my_add">Bewaren</string>
+    <string name="home_my_manage">Hernoemen of verwijderen</string>
+    <string name="home_my_rename">Hernoemen</string>
+    <string name="home_my_delete">Verwijderen</string>
+    <string name="home_my_cancel">Annuleren</string>
+    <string name="home_my_name_taken">Je hebt al een voorwerp met deze naam.</string>
+    <string name="home_my_share">Verhuisdag delen</string>
+
+    <string name="space_lift">Lift</string>
+    <string name="lift_enter">Past het in de lift?</string>
+    <string name="lift_yes">Ja, het past in de lift</string>
+    <string name="lift_tight">Ja, maar het is krap</string>
+    <string name="lift_no">Nee, het past niet in de lift</string>
+    <string name="lift_opening">Deuropening</string>
+    <string name="lift_inside">In de liftkooi</string>
+    <string name="lift_depth">Diepte</string>
+    <string name="lift_help">Meet de vrije opening en de binnenmaten van de liftkooi. We gaan uit van een ruime hal en horizontaal dragen.</string>
+    <string name="lift_example_help">We gebruiken een standaardlift tot je je eigen maten invult</string>
+    <string name="lift_limit_door_width">deurbreedte</string>
+    <string name="lift_limit_door_height">deurhoogte</string>
+
+    <string name="lift_check_entry">Controleer de liftingang</string>
+    <string name="lift_inside_only">Het past in de liftkooi. Controleer of er genoeg ruimte is om door de deur te manoeuvreren.</string>
+    <string name="lift_limit_entry">manoeuvreerruimte</string>
+    <string name="lift_limit_floor">liftvloer</string>
+    <string name="lift_limit_height">hoogte van de liftkooi</string>
+    <string name="lift_diagonally">schuin</string>
+    <string name="photo_lift">Lift %1$s · liftkooi %2$s</string>
+
+    <string name="onboarding_skip">Overslaan</string>
+    <string name="onboarding_object">Wat ga je verplaatsen?</string>
+    <string name="onboarding_spaces">Waar moet het doorheen?</string>
+    <string name="onboarding_other">Iets anders</string>
+    <string name="onboarding_next">Doorgaan</string>
+
+    <string name="boot_catalogue_search">Zoek je auto</string>
+    <string name="boot_find_car_subtitle">Maten van opening en binnenkant, met bron</string>
+    <string name="boot_car_change">Wijzigen</string>
+    <string name="boot_catalogue_empty">Geen passende auto’s of voorbeelden</string>
+    <string name="boot_catalogue_without_year">Probeer zonder bouwjaar</string>
+    <string name="boot_catalogue_clear">Wissen</string>
+    <string name="boot_catalogue_manual">Eigen maten invullen</string>
+    <string name="boot_catalogue_show_sources">Bronnen voor %1$s tonen</string>
+    <string name="boot_catalogue_hide_sources">Bronnen voor %1$s verbergen</string>
+    <string name="boot_catalogue_close">Sluiten</string>
+
+    <string name="boot_source_ridc">Gemeten door het Research Institute for Disabled Consumers (RiDC). De binnenhoogte is geschat. Controleer je eigen auto.</string>
+    <string name="boot_source_bed">Laadbakmaten van Ford met geschatte opening. Onder de randen met gesloten achterklep. Controleer de ladingzekering en gewichtslimieten.</string>
+    <string name="boot_source_van">Maten van Renault met geschatte openingshoogte. Controleer je eigen bestelbus.</string>
+
+    <string name="boot_share_chooser">Kofferbakcontrole delen</string>
+    <string name="boot_share_custom">Je kofferbak</string>
+    <string name="boot_share_custom_inline">je kofferbak</string>
+    <string name="boot_share_city_inline">een stadsauto</string>
+    <string name="boot_share_compact_inline">een compacte hatchback</string>
+    <string name="boot_share_estate_inline">een stationwagen</string>
+    <string name="boot_share_suv_inline">een SUV</string>
+    <string name="boot_share_van_inline">een bestelbus</string>
+    <string name="boot_share_measurements">Je kofferbakmaten</string>
+
+    <string name="boot_just">Past net</string>
+    <string name="boot_just_seats_down">Past net met de achterbank plat</string>
+    <string name="boot_just_diagonal">Past net schuin</string>
+    <string name="boot_just_seats_down_diagonal">Past net schuin met de achterbank plat</string>
+    <string name="boot_share_fits">Past in %1$s</string>
+    <string name="boot_share_misses">Past niet in %1$s</string>
+    <string name="boot_share_diagonal">Past schuin in %1$s</string>
+    <string name="boot_share_seats_down">Past in %1$s met de achterbank plat</string>
+    <string name="boot_share_seats_down_diagonal">Past schuin in %1$s met de achterbank plat</string>
+    <string name="boot_share_spare">%1$s over</string>
+    <string name="boot_share_over">%1$s te groot</string>
+    <string name="boot_share_signature">Gecontroleerd met Will It Fit</string>
+    <string name="boot_share_caveat">Ter indicatie · meet je auto voordat je gaat laden.</string>
+    <string name="boot_car_308_sw">Peugeot 308 SW · PureTech 130 Allure (2014)</string>
+    <string name="boot_car_2008">Peugeot 2008 · 1.2 (2020)</string>
+    <string name="boot_car_3008">Peugeot 3008 · 1.5 (2021)</string>
+    <string name="boot_car_clio">Renault Clio · TCe (2020)</string>
+    <string name="boot_car_captur">Renault Captur · TCe (2020)</string>
+    <string name="boot_car_kangoo">Renault Kangoo · E-Tech EV45 (2023)</string>
+    <string name="boot_car_golf">VW Golf · 1.5 eTSI (2020)</string>
+    <string name="boot_car_tiguan">VW Tiguan · 2.0 TDI (2021)</string>
+
+    <string name="boot_car_model_y">Tesla Model Y · Grote actieradius AWD (2021)</string>
+    <string name="boot_car_model_3">Tesla Model 3 (2024)</string>
+    <string name="boot_car_duster">Dacia Duster · Hybrid 140 (2024)</string>
+    <string name="boot_car_yaris">Toyota Yaris · Hybrid 130 (2025)</string>
+    <string name="boot_car_rav4">Toyota RAV4 (2019)</string>
+    <string name="boot_car_berlingo">Citroën Berlingo · M (2019)</string>
+    <string name="boot_car_x1">BMW X1 · sDrive18i M Sport DKG (2023)</string>
+    <string name="boot_car_octavia">Skoda Octavia Combi · 1.5 TSI (2021)</string>
+    <string name="boot_car_crv">Honda CR-V · e:HEV Advance (2024)</string>
+    <string name="boot_car_tucson">Hyundai Tucson · 1.6 48V (2021)</string>
+    <string name="boot_car_f150">Ford F-150 · laadbak van 5,5 voet (2024)</string>
+    <string name="boot_car_van_6m3">Bestelbus van 6 m³ · Renault Trafic L1H1 (5,8 m³)</string>
+
+    <string name="space_stairs">Trap</string>
+    <string name="stairs_width">Breedte</string>
+    <string name="stairs_headroom">Vrije hoogte</string>
+    <string name="stairs_rise">Optrede</string>
+    <string name="stairs_going">Aantrede</string>
+    <string name="stairs_turn">Bocht op een bordes</string>
+    <string name="stairs_help">Rechte trappen en bordessen met een kwartslag. Niet geschikt voor wenteltrappen.</string>
+    <string name="stairs_enter">Vul de trapmaten in</string>
+
+    <string name="stairs_yes">Ja, het kan de trap op</string>
+    <string name="stairs_tight">Ja, maar het is krap op de trap</string>
+    <string name="stairs_no">Nee, het kan de trap niet op</string>
+    <string name="stairs_margin_spare">%1$s over</string>
+    <string name="stairs_over_width">%1$s te breed voor de trap</string>
+    <string name="stairs_over_headroom">%1$s te hoog voor het plafond boven de trap</string>
+    <string name="stairs_over_turn">%1$s te lang voor de bocht op het bordes</string>
+    <string name="stairs_measure">Trap meten</string>
+    <string name="photo_stairs">Trap %1$s</string>
+    <string name="stairs_limit_turn">Bordes</string>
+
+    <string name="ar_unsupported_title">AR is niet beschikbaar op deze telefoon</string>
+    <string name="ar_unsupported_detail">Je kunt zelf de maten invullen om te zien of het past.</string>
+    <string name="ar_back_to_check">Maten invullen</string>
+    <string name="door_over_width">%1$s te breed voor de deur</string>
+    <string name="door_over_height">%1$s te hoog voor de deur</string>
+    <string name="lift_over_door_width">%1$s te breed voor de liftdeur</string>
+    <string name="lift_over_door_height">%1$s te hoog voor de liftdeur</string>
+    <string name="lift_over_floor">%1$s te groot voor de liftvloer</string>
+    <string name="lift_over_height">%1$s te hoog voor de liftkooi</string>
+    <string name="lift_over_entry">%1$s te weinig ruimte om de lift in te gaan</string>
+
+    <string name="listing_gets_in">Het kan naar binnen</string>
+    <string name="listing_tight">Het kan net naar binnen</string>
+    <string name="listing_typical">We gebruiken standaardmaten voor de deur en gang tot je ze opmeet in Mijn huis.</string>
+    <string name="listing_see">In 3D bekijken · %1$s</string>
+    <string name="listing_keep">Bewaren voor de verhuisdag</string>
+    <string name="listing_kept">Bewaard in Mijn huis</string>
+    <string name="listing_from">Uit de advertentie die je deelde</string>
+    <string name="hall_no_ceiling">Nee, het is te hoog voor de gang</string>
+    <string name="hall_no_width">Nee, het past niet door de gang</string>
+
+    <string name="moving_day_date">Verhuisdag</string>
+    <string name="moving_day_date_value">Verhuisdag · %1$s</string>
+    <string name="moving_day_choose">Datum kiezen</string>
+    <string name="moving_day_save">Datum opslaan</string>
+    <string name="moving_day_remove">Verhuisdag verwijderen</string>
+    <string name="moving_day_reminder_off">Herinnering uit</string>
+    <string name="moving_day_channel">Herinnering aan de verhuisdag</string>
+    <string name="moving_day_tomorrow">Morgen is de verhuisdag</string>
+
+    <plurals name="moving_day_things">
+        <item quantity="one">%d voorwerp</item>
+        <item quantity="other">%d voorwerpen</item>
+    </plurals>
+    <plurals name="moving_day_all_fit">
+        <item quantity="one">%d voorwerp past</item>
+        <item quantity="other">Alle %d voorwerpen passen</item>
+    </plurals>
+    <plurals name="moving_day_blocked_door">
+        <item quantity="one">%1$d past niet door de deur</item>
+        <item quantity="other">%1$d passen niet door de deur</item>
+    </plurals>
+    <plurals name="moving_day_blocked_hall">
+        <item quantity="one">%1$d past niet door de gang</item>
+        <item quantity="other">%1$d passen niet door de gang</item>
+    </plurals>
+    <plurals name="moving_day_blocked_lift">
+        <item quantity="one">%1$d past niet in de lift</item>
+        <item quantity="other">%1$d passen niet in de lift</item>
+    </plurals>
+    <plurals name="moving_day_blocked_stairs">
+        <item quantity="one">%1$d kan de trap niet op</item>
+        <item quantity="other">%1$d kunnen de trap niet op</item>
+    </plurals>
+    <plurals name="moving_day_blocked_boot">
+        <item quantity="one">%1$d past niet in de kofferbak</item>
+        <item quantity="other">%1$d passen niet in de kofferbak</item>
+    </plurals>
+
+    <string name="result_example">Voorbeeld · %1$s</string>
+    <string name="result_enter_yours">Vul hieronder je eigen maten in.</string>
+    <string name="onboarding_choose_option">Kies een optie om door te gaan.</string>
+    <string name="ar_offline_detail">Je telefoon is offline. Je kunt nog steeds zelf de maten invullen.</string>
+    <string name="car_body_hatchback">Hatchback</string>
+    <string name="car_body_estate">Stationwagen</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedan</string>
+    <string name="car_body_mpv">MPV</string>
+    <string name="car_body_van">Bestelbus</string>
+    <string name="car_body_coupe">Coupé</string>
+    <string name="car_body_pickup">Pick-up</string>
+    <string name="boot_coverage_published">%1$d/%2$d gemeten</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d gesch.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d ontbr.</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d gesch. · %4$d ontbr.</string>
+    <string name="boot_catalogue_to_confirm">Te controleren</string>
+    <string name="boot_catalogue_generic_group">Algemene sjablonen</string>
+    <string name="boot_catalogue_reference">richtwaarde</string>
+    <string name="boot_catalogue_without_year_short">Zonder bouwjaar</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d versie</item>
+        <item quantity="other">%1$d versies</item>
+    </plurals>
+    <string name="boot_factory_restored">Fabrieksmaten hersteld</string>
+    <string name="action_undo">Ongedaan maken</string>
+</resources>

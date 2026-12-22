@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # A manual run also keeps the debug APK (see below).
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -26,19 +28,24 @@ jobs:
       - name: Debug APK
         run: ./gradlew :app:assembleDebug --console=plain
       - uses: actions/upload-artifact@v4
-        if: always()
+        continue-on-error: true  # storage, never a test result
+        if: failure()
         with:
           name: test-reports
           path: app/build/reports/tests/
           if-no-files-found: ignore
-          # Read when a run fails, the same week. The release AAB comes from bundle.yml.
-          retention-days: 7
+          # Read only when a run fails, so a green run stores nothing. The release AAB comes from bundle.yml.
+          retention-days: 1
+      # The debug APK is 30 MB: kept only when asked (manual run, or a PR labelled `apk`) or when
+      # the build fails, so artifact storage stays under the account's quota.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # storage, never a test result
+        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'apk')
         with:
           name: will-it-fit-debug
           path: app/build/outputs/apk/debug/*.apk
-          # A PR's debug APK, to install while it is reviewed.
-          retention-days: 14
+          if-no-files-found: ignore
+          retention-days: 2
 
   first-launch:
     runs-on: ubuntu-latest
@@ -65,14 +72,23 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          # A launcher or System UI ANR can own window focus while Compose still sees the
+          # verdict (#207). As in the QA tour, prevent new error dialogs on this disposable
+          # AVD. Close any already shown at boot and drain queued broadcasts before testing.
           script: >-
+            adb shell settings put global hide_error_dialogs 1 &&
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS --receiver-registered-only &&
+            adb shell am wait-for-broadcast-barrier &&
+            adb shell svc power stayon true &&
+            adb shell wm dismiss-keyguard &&
             ./gradlew :app:connectedDebugAndroidTest -PqaAbi=x86_64
-            -Pandroid.testInstrumentationRunnerArguments.class=com.gorisse.thomas.willitfit.ui.FirstLaunchTest,com.gorisse.thomas.willitfit.scene.SceneCoverTest,com.gorisse.thomas.willitfit.scene.SceneIdleTest,com.gorisse.thomas.willitfit.ui.CheckEditorTest#firstDoorIsAnExampleUntilEditedAndStaysPersonalAcrossRecreation,com.gorisse.thomas.willitfit.ui.CheckEditorTest#aLinkedAndAPickedCarArePersonalWhileTheExampleIsLabelled,com.gorisse.thomas.willitfit.ui.CheckEditorTest#anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit
+            -Pandroid.testInstrumentationRunnerArguments.class=com.gorisse.thomas.willitfit.ui.ArCameraHostTest,com.gorisse.thomas.willitfit.ui.FindCarTest,com.gorisse.thomas.willitfit.ui.FirstLaunchTest,com.gorisse.thomas.willitfit.ui.SceneSheetLayoutTest#everyPassageReservesTheSceneAndScrollsToTheLastActionAtLargeType,com.gorisse.thomas.willitfit.scene.SceneCoverTest,com.gorisse.thomas.willitfit.scene.FurnitureSwapTest,com.gorisse.thomas.willitfit.scene.SceneIdleTest,com.gorisse.thomas.willitfit.scene.StageCameraRestorationTest,com.gorisse.thomas.willitfit.ui.CheckEditorTest#firstDoorIsAnExampleUntilEditedAndStaysPersonalAcrossRecreation,com.gorisse.thomas.willitfit.ui.CheckEditorTest#aLinkedAndAPickedCarArePersonalWhileTheExampleIsLabelled,com.gorisse.thomas.willitfit.ui.CheckEditorTest#anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit,com.gorisse.thomas.willitfit.ui.CheckEditorTest#aPersonalBootWithoutAFoldedMeasurementCanAddOne,com.gorisse.thomas.willitfit.ui.CheckEditorTest#clearingInteriorBootWidthImmediatelyDisablesSharing
             --console=plain
       - uses: actions/upload-artifact@v4
-        if: always()
+        continue-on-error: true  # storage, never a test result
+        if: failure()
         with:
           name: first-launch-test-reports
           path: app/build/reports/androidTests/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 1

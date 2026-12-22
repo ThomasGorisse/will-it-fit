@@ -12,6 +12,8 @@ data class Boot(
     val heightCm: Float,
     /** Optional usable floor length after folding the rear seats. Other clearances stay the same. */
     val seatsDownLengthCm: Float? = null,
+    /** Catalogue gaps. A stand-in can size the scene but cannot establish a fit or a miss. */
+    val fallback: Set<TapeTarget> = emptySet(),
 ) {
     val isValid: Boolean
         get() = listOfNotNull(openingWidthCm, openingHeightCm, lengthCm, widthCm, heightCm, seatsDownLengthCm)
@@ -66,22 +68,33 @@ fun checkBoot(obj: Dimensions, boot: Boot): BootVerdict {
     return if (diagonal.fits) diagonal else straight
 }
 
-/** A repaired display size cannot establish a fit. Check for an obstruction even at maximum clearance. */
-fun checkCarBoot(obj: Dimensions, boot: Boot, missing: Set<TapeTarget>): BootVerdict {
-    if (missing.isEmpty()) return checkCarBoot(obj, boot)
-    val largest = missing.fold(boot) { space, field -> space.withTape(field, Dimensions.MAX_CM) }
-    val possible = checkCarBoot(obj, largest)
-    return if (!possible.fits) possible else possible.copy(fits = false, marginCm = 0f,
-        rearSeatsDown = false, missing = missing.first())
-}
-
-/** Recommend folding only when no seats-up placement fits; a miss still describes seats up. */
-fun checkCarBoot(obj: Dimensions, boot: Boot): BootVerdict {
+/** Prefer a proven seats-up fit. A known obstruction can settle a miss even with gaps elsewhere. */
+fun checkCarBoot(obj: Dimensions, boot: Boot, missing: Set<TapeTarget> = emptySet()): BootVerdict {
+    val unknown = missing + boot.fallback
+    val down = TapeTarget.BOOT_SEATS_DOWN_LENGTH
+    val length = TapeTarget.BOOT_LENGTH
     val upright = checkBoot(obj, boot)
-    if (upright.fits || !obj.isValid || !boot.isValid) return upright
-    val length = boot.seatsDownLengthCm?.takeIf { it > boot.lengthCm } ?: return upright
-    val folded = checkBoot(obj, boot.copy(lengthCm = length, seatsDownLengthCm = null))
-    return if (folded.fits) folded.copy(rearSeatsDown = true) else upright
+    if (!obj.isValid || !boot.isValid) return upright
+    if (upright.fits && unknown.all { it == down }) return upright
+
+    // A catalogue stand-in for the normal floor still needs confirmation before a yes.
+    val folded = boot.seatsDownLengthCm?.takeIf {
+        down !in unknown && (length in unknown || it > boot.lengthCm)
+    }
+    if (folded != null && length !in boot.fallback && unknown.all { it == length }) {
+        val verdict = checkBoot(obj, boot.copy(lengthCm = folded))
+        if (verdict.fits) return verdict.copy(rearSeatsDown = true)
+    }
+    if (unknown.isEmpty()) return upright
+
+    // Widen only unknown sides. A blockage that remains even then is independent of the gaps.
+    val largest = unknown.fold(boot) { space, field -> space.withTape(field, Dimensions.MAX_CM) }
+    val maxLength = if (down in unknown) Dimensions.MAX_CM else folded ?: largest.lengthCm
+    val possible = checkBoot(obj, largest.copy(lengthCm = maxLength))
+    if (!possible.fits) return possible.copy(rearSeatsDown = folded != null)
+    // Check clearances shared by both configurations before asking for the optional floor.
+    val needed = unknown.firstOrNull { it != down && (it != length || folded == null) } ?: unknown.first()
+    return possible.copy(fits = false, marginCm = 0f, missing = needed)
 }
 
 /** Width × depth of the oriented box on the floor, including its diagonal yaw. */

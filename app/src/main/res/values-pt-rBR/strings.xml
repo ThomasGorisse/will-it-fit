@@ -124,6 +124,10 @@
     <string name="link_opened">A verificação que te enviaram está aberta, com as medidas dela.</string>
     <string name="space_door">Porta</string>
     <string name="space_boot">Porta-malas</string>
+    <string name="boot_verify_estimate">Confira a estimativa · %1$s</string>
+    <string name="boot_to_check">A conferir · %1$s</string>
+    <string name="boot_yours">sua medida</string>
+    <string name="boot_unverified">a conferir</string>
     <string name="boot_enter">Digite as medidas do porta-malas</string>
     <string name="boot_yes">Sim, cabe no porta-malas</string>
     <string name="boot_tight">Sim, mas fica apertado</string>
@@ -228,7 +232,6 @@
     <string name="onboarding_next">Continuar</string>
 
     <!-- Car catalogue and boot sharing. -->
-    <string name="boot_preset_choose">Escolher um porta-malas predefinido</string>
     <string name="boot_preset_city">Carro urbano</string>
     <string name="boot_preset_compact">Compacto</string>
     <string name="boot_preset_estate">Perua</string>
@@ -242,14 +245,32 @@
     <string name="boot_diagonal_angle">na diagonal · %1$s°</string>
     <string name="boot_change_object">Alterar objeto ou medidas</string>
     <string name="boot_3d_help">Abertura por dentro das vedações; largura entre as caixas de roda; comprimento com os bancos levantados; altura útil até o tampão ou teto. Os bancos ficam levantados quando possível. Na diagonal, o ângulo na abertura permanece fixo. Verifique a soleira, a inclinação do teto e os desníveis dos bancos rebatidos.</string>
-    <string name="boot_catalogue_search">Buscar carros ou modelos</string>
+    <string name="boot_catalogue_search">Encontrar meu carro</string>
+    <string name="boot_find_car_subtitle">Medidas de abertura e interior, com a fonte</string>
+    <string name="boot_car_change">Alterar</string>
     <string name="boot_catalogue_empty">Nenhum carro ou modelo encontrado</string>
+    <string name="boot_catalogue_without_year">Tentar sem o ano</string>
+    <string name="boot_catalogue_clear">Limpar</string>
+    <string name="boot_catalogue_manual">Inserir minhas medidas</string>
+    <string name="boot_catalogue_show_sources">Mostrar fontes de %1$s</string>
+    <string name="boot_catalogue_hide_sources">Ocultar fontes de %1$s</string>
     <string name="boot_catalogue_close">Fechar</string>
     <string name="boot_source_ridc">Medidas da RiDC, instituto britânico de pesquisa para consumidores com deficiência · altura interna estimada. Confira seu carro.</string>
     <string name="boot_source_bed">Dimensões da caçamba publicadas pela Ford · abertura estimada. Abaixo das bordas, tampa fechada; confira a amarração e os limites de peso.</string>
     <string name="boot_source_van">Dimensões publicadas pela Renault · altura da abertura estimada. Confira seu furgão.</string>
     <string name="boot_share_chooser">Compartilhar a verificação do porta-malas</string>
     <string name="boot_share_custom">Seu porta-malas</string>
+    <string name="boot_share_custom_inline">seu porta-malas</string>
+    <string name="boot_share_city_inline">um carro urbano</string>
+    <string name="boot_share_compact_inline">um compacto</string>
+    <string name="boot_share_estate_inline">uma perua</string>
+    <string name="boot_share_suv_inline">um SUV</string>
+    <string name="boot_share_van_inline">um furgão</string>
+    <string name="boot_share_measurements">As medidas do seu porta-malas</string>
+    <string name="boot_just">Cabe por pouco</string>
+    <string name="boot_just_seats_down">Cabe por pouco com os bancos rebatidos</string>
+    <string name="boot_just_diagonal">Cabe por pouco na diagonal</string>
+    <string name="boot_just_seats_down_diagonal">Cabe por pouco na diagonal com os bancos rebatidos</string>
     <string name="boot_share_fits">Cabe em %1$s</string>
     <string name="boot_share_misses">Não cabe em %1$s</string>
     <string name="boot_share_diagonal">Cabe na diagonal em %1$s</string>
@@ -364,4 +385,27 @@
     <string name="result_enter_yours">Insira suas medidas nos campos abaixo.</string>
     <string name="onboarding_choose_option">Escolha uma opção para continuar.</string>
     <string name="ar_offline_detail">Seu celular está sem conexão. Você pode inserir as medidas à mão.</string>
+    <string name="boot_estimated">estimativa</string>
+    <string name="car_body_hatchback">Hatch</string>
+    <string name="car_body_estate">Perua</string>
+    <string name="car_body_suv">SUV</string>
+    <string name="car_body_sedan">Sedã</string>
+    <string name="car_body_mpv">Minivan</string>
+    <string name="car_body_van">Furgão</string>
+    <string name="car_body_coupe">Cupê</string>
+    <string name="car_body_pickup">Picape</string>
+    <string name="boot_coverage_published">%1$d/%2$d publicadas</string>
+    <string name="boot_coverage_estimated">%1$d/%2$d · %3$d est.</string>
+    <string name="boot_coverage_missing">%1$d/%2$d · %3$d falt.</string>
+    <string name="boot_coverage_estimated_missing">%1$d/%2$d · %3$d est. · %4$d falt.</string>
+    <string name="boot_catalogue_to_confirm">A confirmar</string>
+    <string name="boot_catalogue_generic_group">Modelos genéricos</string>
+    <string name="boot_catalogue_reference">referência</string>
+    <string name="boot_catalogue_without_year_short">Sem ano</string>
+    <plurals name="boot_catalogue_results_count">
+        <item quantity="one">%1$d versão</item>
+        <item quantity="other">%1$d versões</item>
+    </plurals>
+    <string name="boot_factory_restored">Medidas de fábrica restauradas</string>
+    <string name="action_undo">Desfazer</string>
 </resources>

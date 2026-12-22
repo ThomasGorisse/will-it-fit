@@ -1,0 +1,1 @@
+medir,metro,mudanza,armario,nevera,frigorífico,colchón,escalera,ascensor,pasillo,coche,suv,ar,3d

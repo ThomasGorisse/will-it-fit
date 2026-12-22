@@ -1,3 +1,4 @@
-İlk açılışta, girmediğiniz ölçüler açıkça örnek olarak işaretleniyor ve kendi ölçülerinizi girmeniz isteniyor; listeden seçilen bir araba sizinki sayılıyor.
-3D görünüm artık hiçbir şey hareket etmezken ekranı durmadan yeniden çizmiyor, bu da pilden tasarruf sağlıyor; yüklenirken de asla siyah yanıp sönmüyor.
-Zaten işaretli olan seçeneğe dokunmak onu koruyor; telefonda AR kullanılamadığında da uygulama bağlantıyı suçlamak yerine bunu söylüyor.
+AR: Telefonu döndürdükten veya bir kamera hatasından sonra kamera geri gelir.
+3D: Döndürünce kadraj korunur, mobilyalar sonraki model hazır olana kadar ekranda kalır ve geçişler daha akıcıdır.
+Bir bagaj ölçüsü tahminiyse sonuç hangisini kontrol etmeniz gerektiğini söyler, TalkBack da bunu daha net okur.
+Uygulama artık tamamen Türkçe (13 yeni dil daha eklendi) ve araç seçtikten sonra sonuç yeniden görünür.

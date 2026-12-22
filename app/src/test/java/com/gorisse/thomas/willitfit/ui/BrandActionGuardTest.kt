@@ -40,6 +40,8 @@ class BrandActionGuardTest {
             "val ink = Palette2026.Vermilion",
             "val ink = colors.brand_wif",
             "val ink = colors.brandWif",
+            "val fill = StudioTheme.colors.brandContainer",
+            "val ink = StudioTheme.colors.onBrandContainer",
             "Icon(tint = scheme.tertiary)", // Historical alias of the brand.
             "val fill = Color(0xFFC2410C)",
             "val fill = Color(0xfffb923c)",
@@ -60,6 +62,7 @@ class BrandActionGuardTest {
             "Icon(tint = colors.verdictColor(pass.fits, pass.isTight))",
             "StudioPrimaryButton(text = label, onClick = {}, overMedia = true)",
             "StudioSecondaryButton(text = label, onClick = {})",
+            "FindCarEntryCard(title = label, subtitle = sub, changeLabel = change, selectedTitle = null, onClick = {})",
             "// scheme.primary\nText(\"accent\") /* Color(0xFFC2410C) */",
         ).forEach { assertTrue(it, BrandActionGuard.violations(it).isEmpty()) }
     }
@@ -91,37 +94,29 @@ class BrandActionGuardTest {
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "var accent: Color by mutableStateOf(FurnitureFabric)", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "var accentSoft: Color by mutableStateOf(FurnitureFabric)", 1,
-            "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "val FurnitureFabric = Color(0xFFA93C14)", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "accent: Color,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "val soft = lerp(accent, Color.White, 0.04f)", 1,
+        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "val soft = softFabric(accent)", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "body = mat(accent, roughness = 0.85f),", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "look.accent = fabricColor", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "look.accentSoft = soft", 1,
-            "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "look.body.setColor(look.accent.copy(alpha = a))", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "val accent = look.accent", 1,
+        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "fabricColor: Color = look.accent,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "val accentSoft = look.accentSoft", 1,
-            "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "\"fabric\" -> mi.setColor(\"baseColorFactor\", accent)", 1,
-            "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "\"fabric_soft\" -> mi.setColor(\"baseColorFactor\", accentSoft)", 1,
+        Exception("java/com/gorisse/thomas/willitfit/scene/Furniture.kt", "ModelFurniture(file, dims, look, look.accent, contactShadow, onShown) {", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/StairsScene.kt", "accent: Color,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/StairsScene.kt", "val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)", 1,
+        Exception("java/com/gorisse/thomas/willitfit/scene/StairsScene.kt", "val fabricColor = if (pose?.fits == false) FurnitureMiss else accent", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/LiftScene.kt", "accent: Color,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/LiftScene.kt", "val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)", 1,
+        Exception("java/com/gorisse/thomas/willitfit/scene/LiftScene.kt", "val fabricColor = if (pose?.fits == false) FurnitureMiss else accent", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/DoorScene.kt", "accent: Color,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
@@ -129,7 +124,7 @@ class BrandActionGuardTest {
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/BootScene.kt", "accent: Color,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
-        Exception("java/com/gorisse/thomas/willitfit/scene/BootScene.kt", "val look = rememberFurnitureLook(if (verdict.fits) accent else FurnitureMiss, roomLit = true)", 1,
+        Exception("java/com/gorisse/thomas/willitfit/scene/BootScene.kt", "val fabricColor = pose.fabricColor(accent)", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
         Exception("java/com/gorisse/thomas/willitfit/scene/RoomScene.kt", "accent: Color,", 1,
             "Existing 3D material or plan parameter; scene, baked cloth and thumbnails are outside this migration."),
@@ -141,7 +136,7 @@ class BrandActionGuardTest {
 }
 
 private object BrandActionGuard {
-    private val roles = Regex("""(?i)\b(?:primary\w*|onPrimary\w*|accent\w*|onAccent\w*|brand\w*(?:-\w+)*|vermilion|tertiary)\b""")
+    private val roles = Regex("""(?i)\b(?:primary\w*|onPrimary\w*|accent\w*|onAccent\w*|brand\w*(?:-\w+)*|onBrand\w*|vermilion|tertiary)\b""")
     private val colours = Regex("""(?i)(?:0x(?:FF)?|#)(?:C2410C|FB923C|EA580C|9A3412|FDA766|C64220|E5714F|A93C14)\b""")
     private val unsharedButtons = Regex("""\b(?:Button|OutlinedButton|FilledTonalButton)\s*\(""")
     private val commentsAndStrings = Regex("\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\])*\"|//[^\\n]*|/\\*[\\s\\S]*?\\*/")

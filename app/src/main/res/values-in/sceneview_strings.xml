@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sceneview_coaching_initializing">Bersiap</string>
+    <string name="sceneview_coaching_initializing_detail">Angkat ponsel dan lihat sekeliling</string>
+    <string name="sceneview_coaching_scan_surface">Gerakkan ponsel perlahan</string>
+    <string name="sceneview_coaching_scan_surface_detail">Arahkan ke lantai</string>
+    <string name="sceneview_coaching_scan_lingering_detail">Coba tempat yang lebih terang dan bertekstur</string>
+    <string name="sceneview_coaching_found_surface">Permukaan ditemukan</string>
+    <string name="sceneview_coaching_limited">Terus lihat sekeliling</string>
+    <string name="sceneview_coaching_limited_detail">Bergeraklah perlahan di tempat yang terang</string>
+    <string name="sceneview_coaching_relocalizing">Arahkan kembali ke benda</string>
+    <string name="sceneview_coaching_relocalizing_detail">Lihat tempat Anda meletakkannya</string>
+    <string name="sceneview_coaching_hint_too_dark">Terlalu gelap</string>
+    <string name="sceneview_coaching_hint_too_dark_action">Pindah ke tempat yang lebih terang</string>
+    <string name="sceneview_coaching_hint_too_fast">Terlalu cepat</string>
+    <string name="sceneview_coaching_hint_too_fast_action">Gerakkan ponsel lebih pelan</string>
+    <string name="sceneview_coaching_hint_low_detail">Kurang detail</string>
+    <string name="sceneview_coaching_hint_low_detail_action">Arahkan ke permukaan yang lebih bertekstur</string>
+    <string name="sceneview_coaching_hint_bad_state">Kesalahan AR</string>
+    <string name="sceneview_coaching_hint_bad_state_action">Buka kembali tampilan AR</string>
+    <string name="sceneview_coaching_hint_bad_state_detail">AR berhenti berfungsi</string>
+    <string name="sceneview_coaching_hint_camera_unavailable">Kamera sedang dipakai</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_action">Tutup aplikasi kamera lainnya</string>
+    <string name="sceneview_coaching_hint_camera_unavailable_detail">Aplikasi lain sedang menggunakan kamera</string>
+    <string name="sceneview_camera_permission_title">Perlu akses kamera</string>
+    <string name="sceneview_camera_permission_body">Kamera menampilkan ruangan agar Anda bisa menempatkan benda di dalamnya. Tidak ada yang direkam atau dikirim.</string>
+    <string name="sceneview_camera_permission_body_settings">Akses kamera untuk aplikasi ini dinonaktifkan. Aktifkan di Setelan untuk memulai AR.</string>
+    <string name="sceneview_camera_permission_body_fallback">Izinkan akses kamera untuk memulai AR. Jika permintaan izin tidak muncul, aktifkan akses kamera di Setelan.</string>
+    <string name="sceneview_camera_permission_grant">Izinkan akses kamera</string>
+    <string name="sceneview_camera_permission_settings">Buka Setelan</string>
+    <string name="sceneview_arcore_unsupported_title">AR tidak tersedia di perangkat ini</string>
+    <string name="sceneview_arcore_unsupported_body">Ponsel ini tidak mendukung ARCore. Anda tetap bisa memeriksa apakah benda muat lewat pintu.</string>
+    <string name="sceneview_arcore_not_installed_title">Perlu Layanan Google Play untuk AR</string>
+    <string name="sceneview_arcore_not_installed_body">Instal Layanan Google Play untuk AR agar Anda bisa melihat benda di ruangan Anda.</string>
+    <string name="sceneview_arcore_install">Instal</string>
+    <string name="sceneview_arcore_needs_update_title">Perbarui Layanan Google Play untuk AR</string>
+    <string name="sceneview_arcore_needs_update_body">Versi yang diinstal terlalu lama untuk menampilkan benda di ruangan Anda.</string>
+    <string name="sceneview_arcore_update">Perbarui</string>
+    <string name="sceneview_arcore_check_failed_title">Tidak dapat memeriksa dukungan AR</string>
+    <string name="sceneview_arcore_check_failed_body">Layanan Google Play untuk AR tidak dapat diperiksa. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="sceneview_arcore_session_failed_title">Tidak dapat memulai AR</string>
+    <string name="sceneview_arcore_session_failed_body">Kamera sedang dipakai atau AR tidak dapat dimulai. Tutup aplikasi kamera lainnya, lalu coba lagi.</string>
+    <string name="sceneview_arcore_retry">Coba lagi</string>
+</resources>
