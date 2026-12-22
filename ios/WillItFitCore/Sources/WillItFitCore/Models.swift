@@ -5,25 +5,37 @@ public struct Dimensions: Codable, Equatable, Sendable {
   public var heightCm: Float
   public var source: DimensionSource
   public var presetId: String?
+  public var legsOffCm: Float
   // Saved things use this wire format independently of the rebuildable home snapshot.
-  private enum CodingKeys: CodingKey { case widthCm, depthCm, heightCm, source, presetId }
+  private enum CodingKeys: CodingKey { case widthCm, depthCm, heightCm, source, presetId, legsOffCm }
   public init(from decoder: Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
     self.init(widthCm: try fields.decode(Float.self, forKey: .widthCm),
       depthCm: try fields.decode(Float.self, forKey: .depthCm),
       heightCm: try fields.decode(Float.self, forKey: .heightCm),
       source: try fields.decode(DimensionSource.self, forKey: .source),
-      presetId: try fields.decodeIfPresent(String.self, forKey: .presetId))
+      presetId: try fields.decodeIfPresent(String.self, forKey: .presetId),
+      legsOffCm: try fields.decodeIfPresent(Float.self, forKey: .legsOffCm) ?? 0)
+  }
+  public func encode(to encoder: Encoder) throws {
+    var fields = encoder.container(keyedBy: CodingKeys.self)
+    try fields.encode(widthCm, forKey: .widthCm)
+    try fields.encode(depthCm, forKey: .depthCm)
+    try fields.encode(heightCm, forKey: .heightCm)
+    try fields.encode(source, forKey: .source)
+    try fields.encodeIfPresent(presetId, forKey: .presetId)
+    if legsOffCm > 0 { try fields.encode(legsOffCm, forKey: .legsOffCm) }
   }
   public init(
     widthCm: Float, depthCm: Float, heightCm: Float, source: DimensionSource = .typed,
-    presetId: String? = nil
+    presetId: String? = nil, legsOffCm: Float = 0
   ) {
     self.widthCm = widthCm
     self.depthCm = depthCm
     self.heightCm = heightCm
     self.source = source
     self.presetId = presetId
+    self.legsOffCm = legsOffCm
   }
 }
 

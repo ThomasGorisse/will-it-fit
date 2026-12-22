@@ -115,6 +115,12 @@ struct CheckView: View {
     GeometryReader { geo in
       let answer = state.check.answer(isExample: state.exampleTitle != nil)
       let stageHeight = max(260, geo.size.height * 0.42)
+      #if DEBUG
+      let captureLegs = Demo.arguments["-demo"]?.hasPrefix("legs-") == true
+      let visibleStageHeight = captureLegs ? CGFloat(260) : stageHeight
+      #else
+      let visibleStageHeight = stageHeight
+      #endif
       VStack(spacing: 0) {
         if state.check.space != .stairs {
           Group {
@@ -122,7 +128,7 @@ struct CheckView: View {
               HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name, isExample: state.exampleTitle != nil)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)).padding(.horizontal, 16)
             } else if let content = answer?.stage {
-              FitStage(content: content, handle: stage)
+              FitStage(content: content, handle: stage, unit: state.check.unit)
             } else {
               ZStack {
                 Ink.stage
@@ -130,7 +136,7 @@ struct CheckView: View {
               }
             }
           }
-          .frame(height: stageHeight).frame(maxWidth: .infinity).background(Ink.stage)
+          .frame(height: visibleStageHeight).frame(maxWidth: .infinity).background(Ink.stage)
         }
         sheet(answer)
       }
@@ -183,9 +189,9 @@ struct CheckView: View {
               x: CGFloat(Self.order.firstIndex(of: state.check.space) ?? 0) / CGFloat(max(Self.order.count - 1, 1)),
               y: 0.5))
         }
-        if let object = state.check.object {
+        if let object = state.check.carriedObject {
           VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: "\(state.check.name) · \(formatDimensions(object, state.check.unit))")
+            Text(verbatim: "\(state.check.name) · \(formatDimensions(object, state.check.unit))\(state.check.legsNote)")
               .monospacedDigit().foregroundStyle(Ink.muted)
             Button { state.path = [] } label: { TextAction(title: "Change object or sizes") }.font(.subheadline.weight(.semibold))
           }
@@ -193,8 +199,8 @@ struct CheckView: View {
         if let answer { CheckAnswerView(answer: answer, exampleTitle: state.exampleTitle) }
         else if state.check.space == .stairs { Text("Enter the stairs sizes").foregroundStyle(Ink.muted) }
         else { Text("Complete valid sizes to see the answer.").foregroundStyle(Ink.muted) }
-        if state.check.space == .door && state.check.object?.shape == .sofa {
-          Text("This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.").font(.footnote).foregroundStyle(Ink.muted)
+        if state.check.legsOffCm > 0 || state.check.legsNeeded != nil {
+          LegsCard()
         }
         if state.check.space == .boot { CarPicker() }
         else {
@@ -252,7 +258,7 @@ struct CheckView: View {
   }
 
   private func shareCard(check: CheckViewModel, scheme: ColorScheme, exampleTitle: String?) async -> ShareImage? {
-    guard let answer = check.answer(isExample: exampleTitle != nil), let object = check.object else { return nil }
+    guard let answer = check.answer(isExample: exampleTitle != nil), let object = check.carriedObject else { return nil }
     let dark = scheme == .dark
     var picture: UIImage?
     if let hall = answer.hall {
@@ -267,7 +273,7 @@ struct CheckView: View {
       picture = image
     }
     let card = ShareCard(picture: picture, answer: answer, objectName: check.name,
-      objectSizes: formatDimensions(object, check.unit)
+      objectSizes: formatDimensions(object, check.unit) + check.legsNote
         + (check.space == .boot ? " · \(check.carLabel)" : ""),
       space: check.space.label, dark: dark, exampleTitle: exampleTitle)
     guard let image = ShareCard.render(card) else { return nil }
@@ -453,5 +459,73 @@ private struct ContentWidthSegments: UIViewRepresentable {
     var selection: Binding<Int>
     init(selection: Binding<Int>) { self.selection = selection }
     @objc func changed(_ control: UISegmentedControl) { selection.wrappedValue = control.selectedSegmentIndex }
+  }
+}
+
+extension CheckViewModel {
+  var legsNote: String {
+    guard legsOffCm > 0 else { return "" }
+    let height = formatLength(legsOffCm, unit)
+    return " · " + String(localized: "without its legs (\(height))")
+  }
+}
+
+private struct LegsCard: View {
+  @Environment(AppState.self) private var state
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  private var stepper: some View {
+    HStack(spacing: 0) {
+      Button { state.check.stepLegs(-1) } label: {
+        Image(systemName: "minus").frame(minWidth: 44, minHeight: 44)
+      }
+      .accessibilityLabel("Shorter legs")
+      .disabled(state.check.steppedLegs(-1) == nil)
+      Text(verbatim: formatLength(state.check.legsOffCm, state.check.unit))
+        .monospacedDigit()
+      Button { state.check.stepLegs(1) } label: {
+        Image(systemName: "plus").frame(minWidth: 44, minHeight: 44)
+      }
+      .accessibilityLabel("Taller legs")
+      .disabled(state.check.steppedLegs(1) == nil)
+    }
+    .buttonStyle(.borderless)
+    .background(Ink.background, in: Capsule())
+  }
+
+  var body: some View {
+    let typical = state.check.legsOffCm > 0 && state.check.legsTypical
+    VStack(alignment: .leading, spacing: 10) {
+      if state.check.legsOffCm > 0 {
+        if dynamicTypeSize.isAccessibilitySize {
+          VStack(alignment: .leading) { Text("Leg height").font(.headline); stepper }
+        } else {
+          ViewThatFits(in: .horizontal) {
+            HStack { Text("Leg height").font(.headline); Spacer(); stepper }
+            VStack(alignment: .leading) { Text("Leg height").font(.headline); stepper }
+          }
+        }
+        if typical {
+          let height = formatLength(state.check.legsOffCm, state.check.unit)
+          Text("\(height) is a typical height: measure yours.").font(.footnote)
+        }
+        Button { state.check.putLegsBack() } label: { TextAction(title: "Put its legs back") }
+          .frame(minHeight: 44)
+      } else if let needed = state.check.legsNeeded {
+        let height = formatLength(needed, state.check.unit)
+        Text("Do its legs come off?").font(.headline)
+        Text("If they are \(height) or taller, the answer is yes.").foregroundStyle(Ink.muted)
+        Button("Check without its legs") { state.check.takeLegsOff() }
+          .buttonStyle(PrimaryAction()).accessibilityIdentifier("legs_off")
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(16)
+    .background(typical ? Ink.adaptive(0xFFF0D5, 0x392A13) : Ink.surface, in: RoundedRectangle(cornerRadius: 12))
+    .overlay {
+      if typical {
+        RoundedRectangle(cornerRadius: 12).strokeBorder(Ink.verdict(.tight), lineWidth: 1)
+      }
+    }
   }
 }

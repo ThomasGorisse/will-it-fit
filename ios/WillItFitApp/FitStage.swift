@@ -48,9 +48,10 @@ extension Ink {
 struct FitStage: View {
   let content: StageContent
   @ObservedObject var handle: StageHandle
+  var unit: LengthUnit = .cm
   var body: some View {
     ZStack(alignment: .bottomTrailing) {
-      StageView(content: content, handle: handle)
+      StageView(content: content, handle: handle, unit: unit)
         .accessibilityLabel("3D view of the object and the space. Drag to orbit, pinch to zoom.")
       if handle.moved {
         Button { handle.recenter() } label: {
@@ -67,6 +68,7 @@ struct FitStage: View {
 private struct StageView: UIViewRepresentable {
   let content: StageContent
   let handle: StageHandle
+  let unit: LengthUnit
   @Environment(\.colorScheme) private var colorScheme
   func makeCoordinator() -> StageCoordinator { StageCoordinator(handle: handle) }
   func makeUIView(context: Context) -> ARView {
@@ -77,6 +79,7 @@ private struct StageView: UIViewRepresentable {
   }
   func updateUIView(_ view: ARView, context: Context) {
     handle.view = view
+    context.coordinator.setUnit(unit)
     context.coordinator.show(content, dark: colorScheme == .dark)
   }
   static func dismantleUIView(_ view: ARView, coordinator: StageCoordinator) { coordinator.detach() }
@@ -212,6 +215,8 @@ private func deg(_ d: Float) -> Float { d * .pi / 180 }
     let name = file(dims)
     // The scanned sofas carry their cloth in a texture: a miss loads their crimson bake, so the
     // legs keep their wood or metal. The plain models are recoloured in place.
+    // Both shipped sofa USDZs have a single textured mesh, including the legs.
+    // The carried height therefore scales the entire model.
     let scanned = name == "sofa2" || name == "sofa3"
     if let model = files(dims, miss: miss).lazy.compactMap({ cachedModel($0) }).first {
       if miss && !scanned { paintMiss(model) }
@@ -373,6 +378,30 @@ private final class StageTouchObserver: UIGestureRecognizer {
   private let loadLight: @MainActor () async -> EnvironmentResource?
   weak var view: ARView?
   private var camera = PerspectiveCamera()
+  private var unit: LengthUnit = .cm
+  private var marginTag: Entity?
+  private var marginValue: Float = 0
+
+  func setUnit(_ value: LengthUnit) {
+    guard unit != value else { return }
+    unit = value
+    updateMarginTag()
+  }
+
+  private func updateMarginTag() {
+    guard let tag = marginTag else { return }
+    for child in Array(tag.children) { child.removeFromParent() }
+    cube(tag, [0.46, 0.17, 0.003], .zero, UnlitMaterial(color: Ink.ui(0x171411)))
+    let mesh = MeshResource.generateText(formatSignedMargin(marginValue, unit),
+      extrusionDepth: 0.001, font: .systemFont(ofSize: 0.10, weight: .semibold),
+      containerFrame: .zero, alignment: .center, lineBreakMode: .byClipping)
+    let text = ModelEntity(mesh: mesh, materials: [UnlitMaterial(color: .white)])
+    let bounds = text.visualBounds(relativeTo: nil)
+    let scale = min(1, 0.42 / max(bounds.extents.x, 0.001))
+    text.scale = SIMD3<Float>(repeating: scale)
+    text.position = [-bounds.center.x * scale, -bounds.center.y * scale, 0.004]
+    tag.addChild(text)
+  }
   private var homeYaw: Float = 0, homePitch: Float = 0, homeDistance: Float = 4
   private var yaw: Float = 0, pitch: Float = 0, distance: Float = 4
   private var target = SIMD3<Float>(0, 0.5, 0)
@@ -565,7 +594,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     updateLighting()
     let anchor = AnchorEntity(world: .zero)
     let bounds: (center: SIMD3<Float>, half: SIMD3<Float>)
-    mover = nil; path = nil
+    mover = nil; path = nil; marginTag = nil
     switch content {
     case let .door(dims, door, verdict, miss): bounds = buildDoor(anchor, dims, door, verdict, palette, miss: miss)
     case let .boot(dims, boot, verdict): bounds = buildBoot(anchor, dims, boot, verdict, palette)
@@ -701,6 +730,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
   private func applyCamera() {
     let offset = SIMD3<Float>(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * distance
     camera.look(at: target, from: target + offset, relativeTo: nil)
+    marginTag?.orientation = camera.orientation
   }
   @objc private func pan(_ g: UIPanGestureRecognizer) {
     track(g)
@@ -814,6 +844,34 @@ private final class StageTouchObserver: UIGestureRecognizer {
       hinge.addChild(handle)
     }
     cube(root, [0.08, 0.08, 0.01], [half + cw + 0.16, 1.1, t / 2 + 0.005], frame)
+    // The limiting clearance, at the same scale as the opening.
+    let widthLimit = door.widthCm - dims.side(v.carry.across) <= door.heightCm - dims.side(v.carry.up)
+    let gap = max(abs(v.marginCm) / 100, 0.004)
+    let color = v.isTight ? Ink.ui(0xB45309) : v.fits ? Ink.ui(0x059669) : Ink.ui(0xB91C1C)
+    let band = clear(color, opacity: 0.45), edge = UnlitMaterial(color: color)
+    let bandZ = t / 2 + 0.024
+    if widthLimit {
+      let from = v.fits ? half - gap : half
+      cube(root, [gap, dh, 0.002], [from + gap / 2, dh / 2, bandZ], band)
+      for x in [from, from + gap] {
+        cube(root, [0.006, dh, 0.004], [x, dh / 2, bandZ], edge)
+      }
+    } else {
+      let from = v.fits ? dh - gap : dh
+      cube(root, [dw, gap, 0.002], [0, from + gap / 2, bandZ], band)
+      for y in [from, from + gap] {
+        cube(root, [dw, 0.006, 0.004], [0, y, bandZ], edge)
+      }
+    }
+    let tag = Entity()
+    tag.position = [widthLimit ? half : 0,
+      widthLimit ? min(max(dh * 0.8, (up + dh) / 2), dh - 0.1) : dh - 0.14,
+      bandZ + 0.25]
+    root.addChild(tag)
+    marginTag = tag
+    marginValue = v.marginCm
+    updateMarginTag()
+
     // The object, carried along the path.
     let mover = Entity()
     Furniture.shadow(mover, footprint: [across, along], at: .zero, dark: p.dark)
@@ -823,10 +881,11 @@ private final class StageTouchObserver: UIGestureRecognizer {
     root.addChild(mover)
     let start = along / 2 + Self.startGap
     path = (start, -(along / 2 + 0.5), v.fits, t / 2 + along / 2 + 0.005)
-    mover.position.z = start
+    let sideX = widthLimit ? (across - dw) / 2 + (v.fits ? 0.002 : 0) : 0
+    mover.position = [sideX, 0, start]
     self.mover = mover
     clock = 0
-    let halfW = max(dw / 2 + 0.06, across / 2), top = max(dh + 0.06, up)
+    let halfW = max(dw / 2 + 0.06, across / 2 + abs(sideX)), top = max(dh + 0.06, up)
     let back = -(t / 2 + 0.015), front = along + Self.startGap
     return ([0, top / 2, (front + back) / 2], [halfW, top / 2, (front - back) / 2])
   }

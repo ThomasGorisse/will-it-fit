@@ -37,6 +37,10 @@ enum Demo {
       }
       state.path = [.myHome]
     case "door": state.check.space = .door; state.path = [.check]
+    case "legs-offer", "legs-off":
+      state.check.space = .door
+      if parts.first == "legs-off" { state.check.takeLegsOff() }
+      state.path = [.check]
     case "boot": state.check.space = .boot; state.path = [.check]
     case "hall": state.check.space = .hall; state.path = [.check]
     case "lift": state.check.space = .lift; state.path = [.check]
