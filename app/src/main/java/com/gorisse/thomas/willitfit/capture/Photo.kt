@@ -190,10 +190,10 @@ private fun centerCrop(source: Rect, aspect: Float): Rect {
 }
 
 /** A verdict-coloured disc with a check, warning or cross cut in the card's dark. */
-private fun drawMark(c: Canvas, r: RectF, verdict: CardVerdict, color: Int) {
+internal fun drawMark(c: Canvas, r: RectF, verdict: CardVerdict, color: Int, cut: Int = CARD_BACKGROUND) {
     c.drawOval(r, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
     val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = CARD_BACKGROUND; style = Paint.Style.STROKE; strokeWidth = r.width() * 0.11f
+        this.color = cut; style = Paint.Style.STROKE; strokeWidth = r.width() * 0.11f
         strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
     }
     val u = r.width() / 100f
@@ -211,7 +211,7 @@ private fun drawMark(c: Canvas, r: RectF, verdict: CardVerdict, color: Int) {
 }
 
 /** The launcher icon as a launcher draws it: the middle two thirds of the adaptive foreground on its orange. */
-private fun drawAppIcon(context: Context, c: Canvas, icon: RectF) {
+internal fun drawAppIcon(context: Context, c: Canvas, icon: RectF) {
     val foreground = BitmapFactory.decodeResource(
         context.resources, R.mipmap.ic_launcher_foreground, BitmapFactory.Options().apply { inScaled = false },
     )
@@ -226,7 +226,7 @@ private fun drawAppIcon(context: Context, c: Canvas, icon: RectF) {
 }
 
 /** Shrinks the text a little if it is too wide, then cuts it with an ellipsis. */
-private fun fit(text: String, paint: TextPaint, maxWidth: Float): String {
+internal fun fit(text: String, paint: TextPaint, maxWidth: Float): String {
     val size = paint.textSize
     while (paint.measureText(text) > maxWidth && paint.textSize > size * 0.8f) paint.textSize *= 0.95f
     return TextUtils.ellipsize(text, paint, maxWidth, TextUtils.TruncateAt.END).toString()
@@ -235,7 +235,11 @@ private fun fit(text: String, paint: TextPaint, maxWidth: Float): String {
 fun sharePhoto(context: Context, file: File, chooserTitle: String, text: String) {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
     val send = Intent(Intent.ACTION_SEND).apply {
-        type = if (file.extension.equals("png", ignoreCase = true)) "image/png" else "image/jpeg"
+        type = when (file.extension.lowercase()) {
+            "png" -> "image/png"
+            "mp4" -> "video/mp4"
+            else -> "image/jpeg"
+        }
         putExtra(Intent.EXTRA_STREAM, uri)
         putExtra(Intent.EXTRA_TEXT, text)
         // The share sheet previews only what the clip data carries, and reads it with the grant:

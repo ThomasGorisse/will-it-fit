@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.icu.text.ListFormatter
+import android.graphics.Bitmap
 import android.os.Build
 import android.Manifest
 import android.app.Activity
@@ -77,6 +78,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -165,7 +167,13 @@ import com.gorisse.thomas.willitfit.fit.checkHall
 import com.gorisse.thomas.willitfit.scene.HallLabels
 import com.gorisse.thomas.willitfit.scene.HallScene
 import com.gorisse.thomas.willitfit.scene.hallPicture
+import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import io.github.sceneview.capture.rememberSceneRecorder
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.gorisse.thomas.willitfit.scene.BootScene
 import com.gorisse.thomas.willitfit.scene.forScene
@@ -176,6 +184,15 @@ import android.graphics.Rect
 import com.gorisse.thomas.willitfit.capture.CARD_SCENE_HEIGHT
 import com.gorisse.thomas.willitfit.capture.CARD_WIDTH
 import com.gorisse.thomas.willitfit.capture.CardVerdict
+import com.gorisse.thomas.willitfit.capture.FILM_CARD_BOTTOM
+import com.gorisse.thomas.willitfit.capture.FILM_CARD_HEIGHT
+import com.gorisse.thomas.willitfit.capture.FILM_CARD_WIDTH
+import com.gorisse.thomas.willitfit.capture.FilmBeat
+import com.gorisse.thomas.willitfit.capture.FilmCard
+import com.gorisse.thomas.willitfit.capture.FilmCardColors
+import com.gorisse.thomas.willitfit.capture.canFilm
+import com.gorisse.thomas.willitfit.capture.film
+import com.gorisse.thomas.willitfit.capture.filmCardPicture
 import com.gorisse.thomas.willitfit.capture.captureScene
 import com.gorisse.thomas.willitfit.capture.savePhoto
 import com.gorisse.thomas.willitfit.capture.sharePhoto
@@ -323,7 +340,12 @@ internal fun DoorScreen(
     var holding by remember { mutableStateOf(false) }
     // The last share whose picture did not come out, and why: a card with Try again.
     var photoFailure by remember { mutableStateOf<PhotoFailure?>(null) }
+    var filmFailed by remember { mutableStateOf(false) }
     var shot by remember { mutableStateOf<Job?>(null) }
+    val recorder = rememberSceneRecorder()
+    // While the film is shot, the part being played and its card; the sheet steps aside.
+    var filmBeat by remember { mutableStateOf<FilmBeat?>(null) }
+    var filmCard by remember { mutableStateOf<Bitmap?>(null) }
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember(spacePrefs) { SnackbarHostState() }
     var snackbarJob by remember(spacePrefs) { mutableStateOf<Job?>(null) }
@@ -518,9 +540,13 @@ internal fun DoorScreen(
 
     Box(Modifier.fillMaxSize()) {
         val sceneModifier = sheet.sceneModifier.fillMaxSize()
+        val filmScale = LocalWindowInfo.current.containerSize.let { minOf(it.width, it.height) } / FILM_CARD_WIDTH.toFloat()
+        // The film of a "yes, without its legs" starts with the "no" it answers.
+        val onItsLegs = savedByLegs && filmBeat != null && filmBeat != FilmBeat.THROUGH
         val scenePadding = PaddingValues(
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
-            bottom = (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
+            bottom = if (filmBeat != null) with(density) { ((FILM_CARD_HEIGHT + FILM_CARD_BOTTOM + 40) * filmScale).toDp() }
+            else (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
         )
         // Keep the stage bounds in previews and layout tests without starting a Filament surface.
         if (LocalInspectionMode.current) Spacer(sceneModifier)
@@ -544,12 +570,14 @@ internal fun DoorScreen(
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else DoorScene(
-            dims = dims, door = door, verdict = verdict.forScene(fieldsValid), unit = unit,
+            dims = if (onItsLegs) whole else dims, door = door,
+            verdict = (if (onItsLegs) checkDoor(whole, door) else verdict).forScene(fieldsValid), unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier,
             contentPadding = scenePadding,
             hold = holding, prepared = preparedDoor,
+            film = filmBeat, surfaceMirrorer = recorder.surfaceMirrorer.takeIf { canFilm },
         )
         SceneIconButton(
             onClick = onBack,
@@ -565,6 +593,7 @@ internal fun DoorScreen(
             // capture so the chooser cannot restore that session when our window returns.
             finishEditing()
             photoFailure = null
+            filmFailed = false
             val clickedCheck = shareCheck
             val clickedSheetPx = sheet.restingHeight
             val clickedExample = usesExample()
@@ -646,7 +675,61 @@ internal fun DoorScreen(
                 }
             }
         }
-        if (showVerdict && !incomplete) SceneIconButton(
+        val tones = StudioTheme.colors
+        val filmColors = { v: CardVerdict ->
+            val (badge, onBadge) = when (v) {
+                CardVerdict.NO -> tones.error.copy(alpha = 0.12f) to tones.error
+                CardVerdict.TIGHT -> tones.estContainer to tones.onEstContainer
+                CardVerdict.FITS -> tones.okContainer to tones.onOkContainer
+            }
+            FilmCardColors(
+                surface = tones.surface.toArgb(), outline = tones.borderSubtle.toArgb(), text = tones.text.toArgb(), muted = tones.textSecondary.toArgb(),
+                verdict = tones.verdictColor(v != CardVerdict.NO, v == CardVerdict.TIGHT).toArgb(), badge = badge.toArgb(), onBadge = onBadge.toArgb(),
+            )
+        }
+        val blockedCard = if (savedByLegs && space == 0) checkDoor(whole, door).let {
+            FilmCard(
+                CardVerdict.NO, stringResource(R.string.door_no),
+                stringResource(it.limit.overLabel(), formatMargin(it.marginCm, unit)), stringResource(it.carry.label()),
+                listOf(stringResource(R.string.door_object, objectName(whole), formatDimensions(whole, unit)), doorLine), signature,
+            )
+        } else null
+        val throughCard = FilmCard(
+            if (verdict.isTight) CardVerdict.TIGHT else CardVerdict.FITS, answer, marginCore, carryDetail,
+            listOf(objectLine, doorLine), signature,
+        )
+        val shareFilm: () -> Unit = film@{
+            if (!currentFieldsValid || shot?.isActive == true) return@film
+            finishEditing()
+            photoFailure = null
+            filmFailed = false
+            val link = shareCheck.link(exampleSpace = usesExample())
+            val text = "$answer · $margin\n$objectLine · $doorLine\n$link"
+            shot = scope.launch {
+                val result = try {
+                    val beats = withContext(Dispatchers.Default) {
+                        listOfNotNull(blockedCard?.let { FilmBeat.BLOCKED to it }, FilmBeat.THROUGH to throughCard)
+                            .map { (beat, card) -> beat to filmCardPicture(context, card, filmColors(card.verdict)) }
+                    }
+                    filmCard = beats.first().second
+                    filmBeat = FilmBeat.WAIT
+                    delay(FilmBeat.WAIT.millis)
+                    recorder.film(context, beats) { beat ->
+                        filmCard = beats.first { it.first == beat }.second
+                        filmBeat = beat
+                        delay(beat.millis)
+                    }
+                } finally {
+                    filmBeat = null
+                    filmCard = null
+                }
+                when (result) {
+                    is PhotoResult.Success -> sharePhoto(context, result.value, chooser, text)
+                    is PhotoResult.Failure -> { filmFailed = true; photoFailure = result.reason }
+                }
+            }
+        }
+        if (showVerdict && !incomplete && filmBeat == null) SceneIconButton(
             onClick = share,
             enabled = fieldsValid,
             icon = Icons.Outlined.Share,
@@ -665,7 +748,7 @@ internal fun DoorScreen(
         ) {
             PhotoFailedCard(
                 reason = shownFailure,
-                onRetry = share,
+                onRetry = if (filmFailed) shareFilm else share,
                 onDismiss = { photoFailure = null },
                 retryEnabled = fieldsValid,
             )
@@ -674,6 +757,7 @@ internal fun DoorScreen(
         StudioSheet(
             // Even when the IME lifts the capped sheet, keep the scene buttons clear.
             modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp)
+                .graphicsLayer { alpha = if (filmBeat == null) 1f else 0f }
                 .formWidth().fillMaxWidth(),
         ) {
             val sheetScroll = rememberScrollState()
@@ -841,6 +925,12 @@ internal fun DoorScreen(
                             legsTyped = false
                         })
                     }
+                    if (canFilm && space == 0 && fieldsValid && !example && verdict.fits) StudioPrimaryButton(
+                        text = stringResource(R.string.share_film),
+                        onClick = shareFilm,
+                        icon = Icons.Outlined.Movie,
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("share_film"),
+                    )
                     if (offerAllowed && newsOffer) {
                         NewsOfferCard(
                             onShown = { if (!prefs.newsOffered) prefs.newsOffered = true },
@@ -1066,6 +1156,26 @@ internal fun DoorScreen(
                     },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth(),
                     icon = Icons.Outlined.Straighten,
+                )
+            }
+        }
+        // The film as it is being shot: what is seen here is what will be sent.
+        filmCard?.let { card ->
+            Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
+            }) {
+                OverMediaSurface(
+                    shape = StudioTokens.Shape.Pill,
+                    modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 16.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                ) {
+                    Text(stringResource(R.string.share_filming), style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                }
+                Image(
+                    bitmap = card.asImageBitmap(), contentDescription = null,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = with(density) { (FILM_CARD_BOTTOM * filmScale).toDp() })
+                        .size(with(density) { (FILM_CARD_WIDTH * filmScale).toDp() }, with(density) { (FILM_CARD_HEIGHT * filmScale).toDp() }),
                 )
             }
         }

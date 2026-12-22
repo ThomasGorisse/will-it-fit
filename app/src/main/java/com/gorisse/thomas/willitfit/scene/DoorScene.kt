@@ -1,6 +1,8 @@
 package com.gorisse.thomas.willitfit.scene
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -31,7 +33,9 @@ import com.gorisse.thomas.willitfit.fit.DoorLimit
 import com.gorisse.thomas.willitfit.fit.DoorVerdict
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.formatSignedMargin
+import com.gorisse.thomas.willitfit.capture.FilmBeat
 import com.gorisse.thomas.willitfit.fit.side
+import com.gorisse.thomas.willitfit.fit.standing
 import com.gorisse.thomas.willitfit.ui.WifPalette
 import io.github.sceneview.SceneScope
 import io.github.sceneview.rememberCameraNode
@@ -49,7 +53,9 @@ import io.github.sceneview.rememberEnvironmentLoader
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.verticalFovDegreesForFocalLength
+import io.github.sceneview.utils.SurfaceMirrorer
 import kotlin.math.max
+import kotlinx.coroutines.delay
 
 /**
  * A wall with the door opening, and the object carried towards it the way the verdict says.
@@ -68,11 +74,17 @@ internal fun DoorScene(
     contentPadding: PaddingValues = PaddingValues(),
     hold: Boolean = false,
     prepared: DoorModel? = null,
+    /** The part of a film to act out, instead of the endless back and forth. */
+    film: FilmBeat? = null,
+    surfaceMirrorer: SurfaceMirrorer? = null,
 ) {
     val engine = prepared?.engine ?: rememberEngine()
     val modelLoader = prepared?.loader ?: rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
-    val furniture = if (prepared != null) prepared.furniture else rememberStageFurniture(modelLoader, dims)
+    val furniture = if (prepared == null) rememberStageFurniture(modelLoader, dims) else prepared.furniture?.let {
+        // Prepared on its legs: the same model does for the object carried without them.
+        if (it.dims.standing() == dims.standing()) it.copy(dims = dims) else it
+    }
     val shown = furniture?.dims ?: dims
     val pose = furniture.displayedVerdict(dims, verdict)
 
@@ -84,7 +96,7 @@ internal fun DoorScene(
     val dh = door.heightCm / 100f
 
     val fits = pose?.fits
-    val progress = if (hold || fits == null) null else key(fits) { doorCarryProgress(fits) }
+    val progress = if (hold || film != null || fits == null) null else key(fits) { doorCarryProgress(fits) }
     val startZ = along / 2f + START_GAP
     val endZ = if (fits == true) -(along / 2f + 0.5f) else WALL_THICKNESS / 2f + along / 2f + 0.005f
     // Against the left jamb, so the whole margin, or everything too wide, is on one side: the band
@@ -145,6 +157,7 @@ internal fun DoorScene(
             contentPadding = contentPadding,
             cameraManipulator = manipulator,
             cameraNode = cameraNode,
+            surfaceMirrorer = surfaceMirrorer,
             onGestureListener = stageGestures(manipulator),
             onTouchEvent = { e, hit -> manipulator.touch(e, hit); false },
             environmentLoader = environmentLoader,
@@ -229,10 +242,35 @@ internal fun DoorScene(
             // The object in the room's own cloth and wood, whatever the answer: in brick, a bed on its
             // side looked like a red-sided prototype box. The answer is the sheet's, and the stop.
             val look = rememberFurnitureLook(accent, roomLit = true)
+            // Where a film left the object, metres: the next beat goes on from there.
+            val filmZ = remember { floatArrayOf(startZ) }
             // Carried: lifted by half its "up" side, turned about its own centre.
-            Node(position = Position(sideX, up / 2f, startZ)) {
+            Node(position = Position(sideX, up / 2f, if (film == null) startZ else filmZ[0])) {
                 val carrier = parentNode
-                LaunchedEffect(carrier, progress, up, along, fits, sideX) {
+                LaunchedEffect(carrier, film, up, along, fits, sideX) {
+                    if (film == null) { filmZ[0] = startZ; return@LaunchedEffect }
+                    fun place(z: Float) {
+                        filmZ[0] = z
+                        carryFocus.z = z
+                        carrier.position = carryFocus.copy()
+                    }
+                    suspend fun carry(to: Float, millis: Int) =
+                        animate(filmZ[0], to, animationSpec = tween(millis, easing = FastOutSlowInEasing)) { z, _ -> place(z) }
+                    when (film) {
+                        FilmBeat.WAIT -> place(startZ)
+                        FilmBeat.BLOCKED -> { place(startZ); carry(endZ, 1_100) }
+                        FilmBeat.THROUGH -> {
+                            // From where it stands: against the frame once its legs are off, or the start.
+                            place(filmZ[0])
+                            delay(350)
+                            carry(0f, 1_250)
+                            delay(900)
+                            carry(endZ, 950)
+                        }
+                    }
+                }
+                LaunchedEffect(carrier, progress, up, along, fits, sideX, film) {
+                    if (film != null) return@LaunchedEffect
                     // Observe the animation outside composition. Only the carrier's transform
                     // and the double-tap focus move; the rest of the room has no frame input.
                     val heldProgress = when (fits) {

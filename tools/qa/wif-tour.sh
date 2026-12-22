@@ -262,6 +262,21 @@ if [ "${WIF_TOUR:-}" = door ]; then
   a cmd uimode night no >/dev/null 2>&1
   a cmd locale set-app-locales "$P" --locales fr-FR >/dev/null 2>&1
   a am force-stop "$P"; sleep 1
+  film() {  # film <name> <fragment> <answer> <button>: shares the film and keeps the MP4
+    a run-as "$P" rm -rf cache/photos >/dev/null 2>&1
+    a am force-stop "$P"; sleep 1
+    start_check "$2"; capture "film-before-$1" "$3"
+    seek_text "$4" && tap_text "$4" || return 0
+    sleep 2; shot "film-$1-a"; sleep 2; shot "film-$1-b"; sleep 3; shot "film-$1-c"
+    sleep 12; shot "film-$1-share"
+    adb exec-out run-as "$P" sh -c 'cat cache/photos/*.mp4' > "$OUT/film-$1.mp4" 2>/dev/null
+    [ "$(wc -c < "$OUT/film-$1.mp4")" -gt 100000 ] && report "film-$1: $(wc -c < "$OUT/film-$1.mp4") bytes" || report "film-$1: no film"
+    a input keyevent KEYCODE_BACK; sleep 1
+  }
+  film legs-fr "o=220x95x73&p=sofa3&legs=12&door=78x200" "Oui, sans ses pieds" "Partager un petit film"
+  a cmd uimode night yes >/dev/null 2>&1
+  film yes-dark-fr "o=60x60x186&p=fridge&door=78x200" "Oui, ça passe" "Partager un petit film"
+  a cmd uimode night no >/dev/null 2>&1
   open_check door-yes-fr "o=220x95x85&p=sofa3&door=92x204" "Oui, ça passe"
   open_check door-tight-fr "o=220x95x85&p=sofa3&door=86x204"
   open_check door-height-fr "o=60x60x195&door=90x200" "Oui, ça passe"

@@ -31,7 +31,7 @@ internal data class StagePose(val eye: Position, val target: Position)
 // keep their exact centimetres, even when two of them share the same silhouette.
 internal fun Dimensions.stageKey(space: Space? = null, carId: String? = null): String {
     val size = if (source == DimensionSource.PRESET && presetId != null) "preset"
-        else "$widthCm/$depthCm/$heightCm"
+        else "$widthCm/$depthCm/${heightCm + legsOffCm}" // the same object with or without its legs
     return "${space?.key ?: "room"}/$carId/$presetId/$size"
 }
 
