@@ -58,6 +58,10 @@ check zfold-boot "o=60x60x85&p=washer&boot=100x75x105x100x80"
 check zfold-hall "o=220x95x85&p=sofa3&hall=100x100x240"
 check zfold-lift "o=220x95x85&p=sofa3&lift=80x200x110x230x220"
 
+# The margin's tag over the lintel, whole: a tall box that passes, and one higher than the door.
+check zfold-tall "o=60x60x186&door=78x200"
+window 1080x2400 420; check phone-tall "o=60x60x186&door=78x200"; check phone-too-tall "o=100x100x230&door=78x200"
+
 # Folding keeps the check, its passage and its legs; nothing restarts.
 window 1080x2400 420; check fold-0-phone "$NO"
 tap "Vérifier sans les pieds"; sleep 4; shot fold-1-phone-legs-off
