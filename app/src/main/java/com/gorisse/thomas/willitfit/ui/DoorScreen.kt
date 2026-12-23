@@ -374,10 +374,21 @@ internal fun DoorScreen(
         4 -> checkStairs(carried, stairs).fits
         else -> checkDoor(carried, door).fits
     }
+    fun marginHere(carried: Dimensions) = when (space) {
+        1 -> checkCarBoot(carried, boot, missingBoot).marginCm
+        2 -> checkHall(carried, hall).marginCm
+        3 -> checkLift(carried, lift, missingLift).marginCm
+        4 -> checkStairs(carried, stairs).marginCm
+        else -> checkDoor(carried, door).marginCm
+    }
     val legsKey = listOf(whole, unit, space, door, boot, missingBoot, hall, lift, missingLift, stairs)
     // A "no" that taking the legs off would change: how tall they must be. Null says nothing more.
     val legsNeeded = remember(legsKey, legsOff, fieldsValid, incomplete) {
         if (!fieldsValid || incomplete || legsOff > 0f) null else whole.legsToRemove(unit, ::fitsHere)
+    }
+    // What the offer promises leaves room to spare: legs that only just do would scrape.
+    val legsWithRoom = remember(legsNeeded, legsKey) {
+        legsNeeded?.let { whole.legsToRemove(unit) { carried -> fitsHere(carried) && marginHere(carried) >= DoorVerdict.TIGHT_CM } ?: it }
     }
     val savedByLegs = remember(legsKey, legsOff) { legsOff > 0f && !fitsHere(whole) }
     val missingField = when { elevator -> liftVerdict.missing; carBoot -> bootVerdict.missing; else -> null }
@@ -410,6 +421,9 @@ internal fun DoorScreen(
             newsOffer = true
         }
     }
+    // A yes that rests on a typical leg height is not a sure one yet: amber, like a tight fit, until it is measured.
+    val estimated = savedByLegs && !legsTyped && verdict.fits
+    val cautious = verdict.isTight || estimated
     val checkEntry = elevator && !liftVerdict.fits && liftVerdict.limit == LiftLimit.ENTRY
     val locale = context.resources.configuration.locales[0]
     val cardText = bootShareText(
@@ -494,7 +508,7 @@ internal fun DoorScreen(
     val margin = if (checkEntry) marginCore else "$marginCore · $carryDetail"
     val liftMargin = if (elevator && !checkEntry && liftVerdict.diagonal) " · " + stringResource(R.string.lift_diagonally) else ""
     val objectLine = stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit)) +
-        if (dims.legsOffCm > 0f) " · " + stringResource(R.string.legs_off_note, "${formatNumber(dims.legsOffCm, unit)}\u00A0${unit.symbol}") else ""
+        if (dims.legsOffCm > 0f) " · " + stringResource(R.string.legs_off_note, "${if (legsTyped) "" else "≈\u00A0"}${formatNumber(dims.legsOffCm, unit)}\u00A0${unit.symbol}") else ""
     val hallLabels = HallLabels(
         width = "${formatNumber(hall.widthCm, unit)} ${unit.symbol}",
         turnWidth = "${formatNumber(hall.turnWidthCm, unit)} ${unit.symbol}",
@@ -575,7 +589,7 @@ internal fun DoorScreen(
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else DoorScene(
-            dims = if (onItsLegs) whole else dims, door = door,
+            dims = if (onItsLegs) whole else dims, door = door, estimated = estimated,
             verdict = (if (onItsLegs) checkDoor(whole, door) else verdict).forScene(fieldsValid), unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
@@ -647,7 +661,7 @@ internal fun DoorScreen(
                     },
                     save = { bitmap ->
                         val color = WifPalette.Dark.let {
-                            if (checkEntry) it.warning else it.verdictColor(verdict.fits, verdict.isTight)
+                            if (checkEntry) it.warning else it.verdictColor(verdict.fits, cautious)
                         }.toArgb()
                         // The card: the answer, then the margin in large (with how it is carried
                         // through a door; the picture shows how it lies elsewhere), then the sizes.
@@ -658,7 +672,7 @@ internal fun DoorScreen(
                             verdict = when {
                                 checkEntry -> null
                                 !verdict.fits -> CardVerdict.NO
-                                verdict.isTight -> CardVerdict.TIGHT
+                                cautious -> CardVerdict.TIGHT
                                 else -> CardVerdict.FITS
                             },
                             // The boot floats on the screen's wall colour; the door scene is opaque.
@@ -700,7 +714,7 @@ internal fun DoorScreen(
             )
         } else null
         val throughCard = FilmCard(
-            if (verdict.isTight) CardVerdict.TIGHT else CardVerdict.FITS, answer, marginCore, carryDetail,
+            if (cautious) CardVerdict.TIGHT else CardVerdict.FITS, answer, marginCore, carryDetail,
             listOf(objectLine, doorLine), signature,
         )
         val shareFilm: () -> Unit = film@{
@@ -801,7 +815,7 @@ internal fun DoorScreen(
                 }
             }
             val verdictMargin = if (missingField == null) margin + liftMargin else null
-            val legsHint = legsNeeded?.let {
+            val legsHint = legsWithRoom?.let {
                 stringResource(R.string.legs_question) + " " + stringResource(R.string.legs_offer, "${formatNumber(it, unit)} ${unit.symbol}")
             }
             // Never announce the old answer while the 3D surface waits for its neutral frame.
@@ -903,15 +917,15 @@ internal fun DoorScreen(
                         AnimatedVerdict(
                             VerdictContent(
                                 title = answer,
-                                icon = if (needsCheck) Icons.Outlined.Straighten else fitVerdictIcon(verdict.fits, verdict.isTight),
-                                tint = if (needsCheck) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, verdict.isTight),
+                                icon = if (needsCheck) Icons.Outlined.Straighten else fitVerdictIcon(verdict.fits, cautious),
+                                tint = if (needsCheck) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, cautious),
                                 margin = verdictMargin,
                                 // The number stands out; how to carry it reads after. A boot's reasons are sentences.
                                 badge = marginCore.takeIf { !needsCheck && !carBoot },
                                 detail = carryDetail + liftMargin,
                                 badgeColors = StudioTheme.colors.run {
                                     if (!verdict.fits) error.copy(alpha = 0.12f) to error
-                                    else if (verdict.isTight) estContainer to onEstContainer
+                                    else if (cautious) estContainer to onEstContainer
                                     else okContainer to onOkContainer
                                 },
                             ),
@@ -926,7 +940,7 @@ internal fun DoorScreen(
                         onChange = { legsOff = it; legsTyped = true },
                         onPutBack = { legsOff = 0f; legsTyped = false },
                     ) else legsNeeded?.let { needed ->
-                        LegsOffer(needed, unit, onTakeOff = {
+                        LegsOffer(legsWithRoom ?: needed, unit, onTakeOff = {
                             finishEditing()
                             // A low object may not be able to lose the typical height.
                             val typical = Legs.typicalCm(unit)
@@ -940,7 +954,7 @@ internal fun DoorScreen(
                         icon = Icons.Outlined.Movie,
                         modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("share_film"),
                     )
-                    if (offerAllowed && newsOffer) {
+                    if (offerAllowed && newsOffer && legsOff == 0f) {
                         NewsOfferCard(
                             onShown = { if (!prefs.newsOffered) prefs.newsOffered = true },
                             onYes = { askNews.launch(Manifest.permission.POST_NOTIFICATIONS) },

@@ -74,6 +74,8 @@ internal fun DoorScene(
     contentPadding: PaddingValues = PaddingValues(),
     hold: Boolean = false,
     prepared: DoorModel? = null,
+    /** The yes rests on a typical height, not a measured one: the band is amber. */
+    estimated: Boolean = false,
     /** The part of a film to act out, instead of the endless back and forth. */
     film: FilmBeat? = null,
     surfaceMirrorer: SurfaceMirrorer? = null,
@@ -237,7 +239,7 @@ internal fun DoorScene(
             // A light switch beside the frame, at hand height: the scale of a real wall.
             CubeNode(size = Size(0.08f, 0.08f, 0.01f), position = Position(half + cw + 0.16f, 1.1f, t / 2f + 0.005f), materialInstance = frame)
 
-            pose?.let { MarginBand(it, dw, dh, up, unit, lighting.isNight, cameraPosition = { cameraNode.worldPosition }) }
+            pose?.let { MarginBand(it, estimated, dw, dh, up, unit, lighting.isNight, cameraPosition = { cameraNode.worldPosition }) }
 
             // The object in the room's own cloth and wood, whatever the answer: in brick, a bed on its
             // side looked like a red-sided prototype box. The answer is the sheet's, and the stop.
@@ -302,10 +304,10 @@ internal fun DoorScene(
  */
 @Composable
 private fun SceneScope.MarginBand(
-    verdict: DoorVerdict, dw: Float, dh: Float, up: Float, unit: LengthUnit, night: Boolean, cameraPosition: () -> Position,
+    verdict: DoorVerdict, estimated: Boolean, dw: Float, dh: Float, up: Float, unit: LengthUnit, night: Boolean, cameraPosition: () -> Position,
 ) {
     val palette = if (night) WifPalette.Dark else WifPalette.Light
-    val color = if (verdict.isTight) palette.estBorder else palette.verdictColor(verdict.fits, false)
+    val color = if (verdict.isTight || (estimated && verdict.fits)) palette.estBorder else palette.verdictColor(verdict.fits, false)
     val band = remember(materialLoader) { materialLoader.createUnlitColorInstance(color.copy(alpha = 0.45f)) }
     val edge = remember(materialLoader) { materialLoader.createUnlitColorInstance(color) }
     SideEffect { band.setColor(color.copy(alpha = 0.45f)); edge.setColor(color) }
