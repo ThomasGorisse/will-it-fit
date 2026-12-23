@@ -868,9 +868,9 @@ private final class StageTouchObserver: UIGestureRecognizer {
       }
     }
     let tag = Entity()
-    tag.position = [widthLimit ? half : 0,
-      widthLimit ? min(max(dh * 0.8, (up + dh) / 2), dh - 0.1) : dh - 0.14,
-      bandZ + 0.25]
+    // By the band, above a low object; over the lintel when a tall one would go through it.
+    let overLintel = !widthLimit || up > dh * 0.72
+    tag.position = overLintel ? [0, dh + 0.18, bandZ + 0.03] : [half, dh * 0.82, bandZ + 0.25]
     root.addChild(tag)
     marginTag = tag
     marginValue = v.marginCm
@@ -889,7 +889,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     mover.position = [sideX, 0, start]
     self.mover = mover
     clock = 0
-    let halfW = max(dw / 2 + 0.06, across / 2 + abs(sideX)), top = max(dh + 0.06, up)
+    let halfW = max(dw / 2 + 0.06, across / 2 + abs(sideX)), top = max(dh + (overLintel ? 0.3 : 0.06), up)
     let back = -(t / 2 + 0.015), front = along + Self.startGap
     return ([0, top / 2, (front + back) / 2], [halfW, top / 2, (front - back) / 2])
   }
