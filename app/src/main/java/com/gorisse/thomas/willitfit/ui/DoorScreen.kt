@@ -251,10 +251,11 @@ internal fun DoorScreen(
     val context = LocalContext.current
     val prefs = remember(context) { Prefs(context) }
     // A shared check may come without its legs. Another object, or other sizes, stands on its own again.
-    val sharedLegs = shared?.dims?.takeIf { it.standing() == whole.standing() }?.legsOffCm ?: 0f
+    val sharedObject = shared?.dims?.takeIf { it.standing() == whole.standing() }
+    val sharedLegs = sharedObject?.legsOffCm ?: 0f
     var legsOff by rememberSaveable(whole) { mutableFloatStateOf(sharedLegs) }
-    var legsTyped by rememberSaveable(whole) { mutableStateOf(sharedLegs > 0f) }
-    val dims = remember(whole, legsOff) { whole.withoutLegs(legsOff) }
+    var legsTyped by rememberSaveable(whole) { mutableStateOf(sharedLegs > 0f && sharedObject?.legsGuessed != true) }
+    val dims = remember(whole, legsOff, legsTyped) { whole.withoutLegs(legsOff, guessed = !legsTyped) }
     // Keep the persisted space indices: door 0, boot 1, hallway 2, lift 3, stairs 4.
     val savedSpace = { if (spacePrefs.stairsSelected) 4 else if (spacePrefs.liftSelected) 3 else if (spacePrefs.hallway) 2 else if (spacePrefs.carBoot) 1 else 0 }
     var space by remember { mutableIntStateOf(savedSpace()) }

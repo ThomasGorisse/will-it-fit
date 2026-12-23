@@ -19,14 +19,14 @@ object Legs {
 }
 
 /** The object as it is carried once [cm] of legs are off. It keeps its name and its other sides. */
-fun Dimensions.withoutLegs(cm: Float): Dimensions = standing().let { whole ->
+fun Dimensions.withoutLegs(cm: Float, guessed: Boolean = false): Dimensions = standing().let { whole ->
     if (cm !in Legs.RANGE_CM || whole.heightCm - cm < Dimensions.MIN_CM) whole
-    else whole.copy(heightCm = whole.heightCm - cm, legsOffCm = cm)
+    else whole.copy(heightCm = whole.heightCm - cm, legsOffCm = cm, legsGuessed = guessed)
 }
 
 /** The object on its legs again: itself when none were taken off. */
 fun Dimensions.standing(): Dimensions =
-    if (legsOffCm == 0f) this else copy(heightCm = heightCm + legsOffCm, legsOffCm = 0f)
+    if (legsOffCm == 0f) this else copy(heightCm = heightCm + legsOffCm, legsOffCm = 0f, legsGuessed = false)
 
 /** Objects that may stand on legs that come off: sofas, and what someone typed or shared. */
 val Dimensions.mayHaveLegs: Boolean get() = shape == Shape.SOFA || shape == Shape.BOX
