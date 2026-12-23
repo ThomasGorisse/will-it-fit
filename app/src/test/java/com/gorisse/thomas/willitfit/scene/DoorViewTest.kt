@@ -1,6 +1,7 @@
 package com.gorisse.thomas.willitfit.scene
 
 import com.gorisse.thomas.willitfit.fit.DoorLimit
+import io.github.sceneview.Aabb
 import io.github.sceneview.math.Position
 import io.github.sceneview.verticalFovDegreesForFocalLength
 import org.junit.Assert.assertTrue
