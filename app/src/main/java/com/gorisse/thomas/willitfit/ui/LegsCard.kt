@@ -89,6 +89,7 @@ internal fun LegsOffCard(
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -105,7 +106,7 @@ internal fun LegsOffCard(
                             "${shown.toInt()} ${unit.symbol}",
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.widthIn(min = 56.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                            modifier = Modifier.widthIn(min = 48.dp).semantics { liveRegion = LiveRegionMode.Polite },
                         )
                         IconButton(onClick = { stepped(1)?.let(onChange) }, enabled = stepped(1) != null) {
                             Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.legs_higher))

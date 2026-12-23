@@ -775,6 +775,8 @@ internal fun DoorScreen(
                     filmBeat = null
                     filmCard = null
                 }
+                // The share sheet pauses the scene: let it fill the window again first.
+                if (sidePane) delay(300)
                 when (result) {
                     is PhotoResult.Success -> sharePhoto(context, result.value, chooser, text)
                     is PhotoResult.Failure -> { filmFailed = true; photoFailure = result.reason }
@@ -807,43 +809,36 @@ internal fun DoorScreen(
             )
         }
 
+        val passages = listOf(Space.DOOR, Space.BOOT, Space.HALL, Space.LIFT, Space.STAIRS)
+        val labels = passages.map { stringResource(it.label()) }
+        val pickPassage = { i: Int ->
+            dismissFactoryRestoreSnackbar()
+            space = i
+            spacePrefs.stairsSelected = i == 4
+            spacePrefs.liftSelected = i == 3
+            spacePrefs.carBoot = i == 1
+            spacePrefs.hallway = i == 2
+            photoFailure = null
+        }
         val passageTabs: @Composable () -> Unit = {
             // Five passages share the width, each label shrinking to fit its segment (Kofferraum,
             // Ascenseur at 360 dp). Only large accessibility text scrolls, the chosen one kept in view:
             // the stairs, fifth, were off screen in French.
-            val scrollTabs = sidePane || density.fontScale > 1f
+            val scrollTabs = density.fontScale > 1f
             val tabScroll = rememberScrollState()
-            val passages = listOf(Space.DOOR, Space.BOOT, Space.HALL, Space.LIFT, Space.STAIRS)
-            val labels = passages.map { stringResource(it.label()) }
-            val labelStyle = MaterialTheme.typography.labelMedium
-            val naturalWidth = if (sidePane) with(density) {
-                labels.sumOf { measurer.measure(it, style = labelStyle, maxLines = 1).size.width }.toDp()
-            } + (if (tabIcons) 220.dp else 100.dp) else 0.dp
             LaunchedEffect(space, scrollTabs, tabScroll.maxValue) {
                 if (scrollTabs) tabScroll.animateScrollTo(tabScroll.maxValue * space / 4)
             }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("answer_tabs").then(if (scrollTabs) Modifier.horizontalScroll(tabScroll) else Modifier)
-                .then(if (sidePane) Modifier.width(maxOf(wideTabs, naturalWidth)) else Modifier)
-                .padding(horizontal = 8.dp).padding(bottom = if (sidePane) 4.dp else 12.dp)) {
-                passages.forEachIndexed { i, passage ->
-                    val label = labels[i]
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("answer_tabs").then(if (scrollTabs) Modifier.horizontalScroll(tabScroll) else Modifier).padding(horizontal = 8.dp).padding(bottom = 12.dp)) {
+                labels.forEachIndexed { i, label ->
                     SegmentedButton(
                         selected = space == i,
-                        onClick = {
-                            dismissFactoryRestoreSnackbar()
-                            space = i
-                            spacePrefs.stairsSelected = i == 4
-                            spacePrefs.liftSelected = i == 3
-                            spacePrefs.carBoot = i == 1
-                            spacePrefs.hallway = i == 2
-                            photoFailure = null
-                        },
+                        onClick = { pickPassage(i) },
                         shape = SegmentedButtonDefaults.itemShape(i, 5),
                         colors = studioSegmentedColors(),
                         border = studioSegmentedBorder(selected = space == i),
-                        icon = { if (sidePane && tabIcons) Icon(passage.icon(), null, Modifier.size(18.dp)) },
+                        icon = {},
                         contentPadding = PaddingValues(horizontal = 8.dp),
-                        modifier = if (sidePane) Modifier.heightIn(min = 48.dp) else Modifier,
                         label = {
                             val style = MaterialTheme.typography.labelMedium
                             Text(label, maxLines = 1, softWrap = false, style = style,
@@ -857,9 +852,8 @@ internal fun DoorScreen(
             Box(Modifier.align(Alignment.BottomStart).padding(end = layout.coveredWidth.dp)
                 .fillMaxWidth().navigationBarsPadding().padding(bottom = layout.margin.dp),
                 contentAlignment = Alignment.Center) {
-                StudioSheet(shape = StudioTokens.Shape.Pill, modifier = Modifier.width(wideTabs)) {
-                    passageTabs()
-                }
+                PassageCapsule(passages, labels, selected = space, icons = tabIcons, onPick = pickPassage,
+                    modifier = Modifier.widthIn(max = wideTabs))
             }
         }
 
@@ -958,7 +952,7 @@ internal fun DoorScreen(
                 Column(Modifier.padding(horizontal = if (sidePane) 16.dp else 24.dp).padding(top = if (sidePane) 12.dp else 0.dp)) {
                     if (sidePane) Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(objectLine, style = MaterialTheme.typography.bodyMedium,
-                            color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                            color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(end = 12.dp))
                         if (showVerdict && !incomplete && filmBeat == null) SceneIconButton(
                             onClick = share, enabled = fieldsValid, icon = Icons.Outlined.Share,
                             label = stringResource(R.string.door_share),

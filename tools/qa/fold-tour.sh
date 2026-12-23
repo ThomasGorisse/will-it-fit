@@ -15,7 +15,7 @@ look() { # look <locale> <night yes|no> <font scale>
 } >/dev/null 2>&1
 check() { # check <name> <fragment>
   a am force-stop "$P"; sleep 0.5
-  a am start -W -a android.intent.action.VIEW -d "'$LINK#$2'" -p "$P" >/dev/null 2>&1; sleep 7; shot "$1"
+  a am start -W -a android.intent.action.VIEW -d "'$LINK#$2'" -p "$P" >/dev/null 2>&1; sleep 11; shot "$1"
 }
 tap() { # tap <visible text>
   local xy
@@ -33,9 +33,8 @@ PY
 }
 back() {
   look en-GB no 1.0; a wm size reset; a wm density reset
-  adb logcat -d -b crash > "$OUT/crash.txt"
 } >/dev/null 2>&1
-trap back EXIT
+trap 'back; echo "crashes:"; adb logcat -d -b crash | grep -A12 willitfit | tail -40' EXIT
 
 [ -n "${APK:-}" ] && [ -f "$APK" ] && adb install -r "$APK" >/dev/null && echo "installed $APK"
 a settings put global hide_error_dialogs 1
@@ -79,5 +78,5 @@ f=$(a "run-as $P ls cache/photos" 2>/dev/null | tr -d '\r' | grep mp4 | tail -1)
 a input keyevent KEYCODE_BACK
 for w in "zfold 1968x2184 420" "tablet 2560x1600 320"; do
   read -r name size dpi <<< "$w"; window "$size" "$dpi"; a am force-stop "$P"
-  a am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$P" >/dev/null 2>&1; sleep 7; shot "$name-home"
+  a am start -W -n "$P/com.gorisse.thomas.willitfit.MainActivity" >/dev/null 2>&1; sleep 11; shot "$name-home"
 done
