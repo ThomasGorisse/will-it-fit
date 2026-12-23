@@ -215,11 +215,12 @@ private func deg(_ d: Float) -> Float { d * .pi / 180 }
     let name = file(dims)
     // The scanned sofas carry their cloth in a texture: a miss loads their crimson bake, so the
     // legs keep their wood or metal. The plain models are recoloured in place.
-    // Both shipped sofa USDZs have a single textured mesh, including the legs.
-    // The carried height therefore scales the entire model.
     let scanned = name == "sofa2" || name == "sofa3"
     if let model = files(dims, miss: miss).lazy.compactMap({ cachedModel($0) }).first {
       if miss && !scanned { paintMiss(model) }
+      // The sofas' legs are a mesh of their own (tools/furniture/split_sofa_legs.py): without them
+      // the body alone is measured, and stands at the height that is carried.
+      if dims.legsOffCm > 0 { legs(of: model)?.removeFromParent() }
       let bounds = model.visualBounds(relativeTo: nil)
       let e = bounds.extents
       if e.x > 0.001, e.y > 0.001, e.z > 0.001 {
@@ -233,6 +234,9 @@ private func deg(_ d: Float) -> Float { d * .pi / 180 }
     // A plain parcel if a model is ever missing: never an empty floor.
     cube(holder, [w, h, d], [0, h / 2, 0], mat(Ink.ui(0xC8A272), roughness: 0.85))
     return holder
+  }
+  private static func legs(of model: Entity) -> Entity? {
+    model.name == "legs" ? model : model.children.lazy.compactMap { legs(of: $0) }.first
   }
   /// The cloth when the object does not fit, as Android's FurnitureMiss: a cold crimson, a clear
   /// step away from the vermilion cloth (A93C14).
