@@ -59,13 +59,14 @@ struct HomeView: View {
 struct PresetTile: View {
   let preset: Preset
   let unit: LengthUnit
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Image("preset_\(preset.id)").resizable().scaledToFit().frame(height: 96).frame(maxWidth: .infinity)
         .accessibilityHidden(true)
       Text(preset.label).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.foreground)
       Text(formatDimensions(preset.dimensions, unit)).font(.caption).monospacedDigit().foregroundStyle(Ink.muted)
-        .lineLimit(1).minimumScaleFactor(0.8)
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
     }
     .padding(12).frame(maxWidth: .infinity, alignment: .leading)
     .background(Ink.surface, in: RoundedRectangle(cornerRadius: 16))
