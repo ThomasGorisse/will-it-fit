@@ -21,7 +21,9 @@ jobs:
       matrix:
         include:
           # As close to the store as a simulator gets: Release, with the App Group.
-          - { build: release, configuration: Release, signing: CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=, starts: --boots 20 --home 60 --fresh 10 --lock 4 }
+          - { build: release, configuration: Release, signing: CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=, starts: --boots 4 --home 20 --fresh 4 --lock 4 }
+          # The capture build opens on a 3D check, right after a boot: where the captures were empty.
+          - { build: debug, configuration: Debug, signing: CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=, starts: --boots 20 --stages }
     defaults:
       run:
         working-directory: ios

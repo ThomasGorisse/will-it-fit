@@ -2,7 +2,7 @@
 """Start the app many times on a simulator and say how often its launch screen stays.
 
   launches.py --is-empty <picture>
-  launches.py <WillItFit.app> <out> [--demo N] [--home N] [--fresh N] [--lock N] [--boots N]
+  launches.py <WillItFit.app> <out> [--demo N] [--home N] [--fresh N] [--lock N] [--boots N [--stages]]
 
 --demo   N starts on the capture screens (debug build), looked at once after 7 s, as captures.sh does
 --home   N plain starts, looked at from the first second until something is drawn
@@ -11,6 +11,7 @@
          (needs a signed build: only that one has the App Group folder)
 --boots  the simulator is switched off and on N times; each time, 3 starts of the app and 3 of Settings,
          in turn: an empty screen that Settings has too is the simulator's
+--stages the starts after a boot open straight on a 3D check (debug build), the heaviest first screen
 
 An empty screen is kept with its picture, the main thread's stack (`sample`) and the log, then
 watched for 40 s to see whether it ends. Results: launches.csv, and a summary on stdout.
@@ -24,6 +25,7 @@ LOOK = 7.0      # captures.sh looks after 7 s
 WATCH = 40.0
 SCREENS = ["door:sofa3", "door:wardrobe", "hall:wardrobe", "boot:wardrobe:OCTAVIA", "legs-offer:sofa3",
            "door:fridge", "lift:fridge", "settings", "measure:sofa3", "myhome"]
+STAGES = ["door:sofa3", "boot:wardrobe:OCTAVIA", "legs-offer:sofa3", "lift:fridge"]
 
 def plain(path):
     """The share of a BMP (status bar left out) in one single colour."""
@@ -51,6 +53,7 @@ if sys.argv[1] == "--is-empty":  # captures.sh asks about one picture
 parser = argparse.ArgumentParser()
 parser.add_argument("app"); parser.add_argument("out", type=pathlib.Path)
 for kind in ("demo", "home", "fresh", "lock", "boots"): parser.add_argument(f"--{kind}", type=int, default=0)
+parser.add_argument("--stages", action="store_true")
 args = parser.parse_args()
 args.out.mkdir(parents=True, exist_ok=True)
 
@@ -153,7 +156,10 @@ if args.boots:
     for n in range(args.boots):
         simctl("shutdown", UDID, check=False); boot()
         order = [("boot", ID), ("settings", APPLE)] if n % 2 else [("settings", APPLE), ("boot", ID)]
-        for kind, app in order * 3: seen[kind].append(launch(kind, len(seen[kind]), "", app))
+        for kind, app in order * 3:
+            count = len(seen[kind])
+            screen = STAGES[count % len(STAGES)] if args.stages and app == ID else ""
+            seen[kind].append(launch(kind, count, screen, app))
         print(f"boot {n + 1}/{args.boots}", flush=True)
     for kind, results in seen.items(): report(kind, results)
 series("demo", args.demo, SCREENS)
