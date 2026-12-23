@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,6 +61,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -129,6 +131,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
@@ -136,6 +139,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -183,7 +187,6 @@ import com.gorisse.thomas.willitfit.scene.forScene
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.capture.PhotoFailure
 import com.gorisse.thomas.willitfit.capture.PhotoResult
-import android.graphics.Rect
 import com.gorisse.thomas.willitfit.capture.CARD_SCENE_HEIGHT
 import com.gorisse.thomas.willitfit.capture.CARD_WIDTH
 import com.gorisse.thomas.willitfit.capture.CardVerdict
@@ -197,6 +200,8 @@ import com.gorisse.thomas.willitfit.capture.canFilm
 import com.gorisse.thomas.willitfit.capture.film
 import com.gorisse.thomas.willitfit.capture.filmCardPicture
 import com.gorisse.thomas.willitfit.capture.captureScene
+import com.gorisse.thomas.willitfit.capture.scenePhotoCrop
+import com.gorisse.thomas.willitfit.capture.portraitFilmWidth
 import com.gorisse.thomas.willitfit.capture.savePhoto
 import com.gorisse.thomas.willitfit.capture.sharePhoto
 import com.gorisse.thomas.willitfit.capture.takePhoto
@@ -316,6 +321,17 @@ internal fun DoorScreen(
     val dark = isSystemInDarkTheme()
     val density = LocalDensity.current
     val sheet = remember { SceneSheet() }
+    val layout = currentSceneLayout()
+    val sidePane = layout.sidePane
+    val coveredWidth = layout.animatedCoveredWidth()
+    val phoneScroll = rememberScrollState()
+    val sideScroll = rememberScrollState()
+    val sheetScroll = if (sidePane) sideScroll else phoneScroll
+    val windowSize = LocalWindowInfo.current.containerSize
+    val direction = LocalLayoutDirection.current
+    val windowWidth = with(density) { windowSize.width.toDp() }
+    val wideTabs = layout.tabsWidth(windowWidth)
+    val tabIcons = layout.showTabIcons(windowWidth)
     val finishEditing = rememberFinishEditing()
     var doorValid by remember(space) { mutableStateOf(true) }
     val fieldsValid = when {
@@ -549,7 +565,7 @@ internal fun DoorScreen(
     val currentFieldsValid by rememberUpdatedState(fieldsValid && !incomplete)
     // The picture must still show the check whose answer and link were frozen at the click.
     // takePhoto rethrows cancellation and releases its busy state in finally.
-    LaunchedEffect(shareCheck, fieldsValid, example) { shot?.cancel() }
+    LaunchedEffect(shareCheck, fieldsValid, example, windowSize) { shot?.cancel() }
     val chooser = stringResource(if (carBoot) R.string.boot_share_chooser else R.string.share_chooser)
     val selectedBootPreset = BootPreset.byId(shareCheck.bootPresetId)
     val bootProvenance = selectedCar?.takeIf { it.preset == null || it.yours.isNotEmpty() }?.let { car ->
@@ -559,14 +575,23 @@ internal fun DoorScreen(
     val cardCaveat = stringResource(R.string.boot_share_caveat)
 
     Box(Modifier.fillMaxSize()) {
-        val sceneModifier = sheet.sceneModifier.fillMaxSize()
-        val filmScale = LocalWindowInfo.current.containerSize.let { minOf(it.width, it.height) } / FILM_CARD_WIDTH.toFloat()
+        // The recorder takes the surface aspect ratio. On a wide window give the film a
+        // centred portrait surface so the resulting card stays readable on a phone.
+        val filmWidth = portraitFilmWidth(windowSize.width, windowSize.height)
+        val portraitFilm = sidePane && filmBeat != null
+        val sceneModifier = (when {
+            portraitFilm -> Modifier.align(Alignment.TopCenter).width(with(density) { filmWidth.toDp() }).fillMaxHeight()
+            sidePane -> Modifier.fillMaxSize()
+            else -> sheet.sceneModifier.fillMaxSize()
+        }).testTag("answer_scene")
+        val filmScale = (if (portraitFilm) filmWidth else minOf(windowSize.width, windowSize.height)) / FILM_CARD_WIDTH.toFloat()
         // The film of a "yes, without its legs" starts with the "no" it answers.
         val onItsLegs = savedByLegs && filmBeat != null && filmBeat != FilmBeat.THROUGH
         val scenePadding = PaddingValues(
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
+            end = if (filmBeat != null) 0.dp else coveredWidth,
             bottom = if (filmBeat != null) with(density) { ((FILM_CARD_HEIGHT + FILM_CARD_BOTTOM + 40) * filmScale).toDp() }
-            else (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
+            else if (sidePane) 80.dp else (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
         )
         // Keep the stage bounds in previews and layout tests without starting a Filament surface.
         if (LocalInspectionMode.current) Spacer(sceneModifier)
@@ -616,6 +641,8 @@ internal fun DoorScreen(
             filmFailed = false
             val clickedCheck = shareCheck
             val clickedSheetPx = sheet.restingHeight
+            val clickedCoveredPx = with(density) { layout.coveredWidth.dp.roundToPx() }
+            val clickedSidePane = sidePane
             val clickedExample = usesExample()
             val link = clickedCheck.link(exampleSpace = clickedExample)
             // Read mutable fields again at suspension boundaries, even before recomposition.
@@ -638,7 +665,7 @@ internal fun DoorScreen(
                     setBusy = {},
                     capture = { PhotoResult.Success(Unit) },
                     save = {
-                        saveBootShareCard(context, cardText, verdict.fits, verdict.isTight,
+                        saveBootShareCard(context, cardText, verdict.fits, cautious,
                             // The card already gives the clearance in its title or subtitle.
                             listOf(objectLine, doorLine, "$bootDetail · $carryDetail", bootProvenance, cardCaveat))
                     },
@@ -655,7 +682,7 @@ internal fun DoorScreen(
                             ).asAndroidBitmap(),
                         ) else {
                             // Hold the object on the answer and let the scene draw it before reading it back.
-                            delay(250)
+                            delay(if (clickedSidePane) 350 else 250)
                             requireSameCheck()
                             captureScene(activity)
                         }
@@ -680,7 +707,12 @@ internal fun DoorScreen(
                             background = if (carBoot) bootBackground else null,
                             // The scene shows above the sheet: the rest is behind it. The hallway
                             // plan is drawn for the card, whole.
-                            crop = if (hallway) null else Rect(0, 0, bitmap.width, (bitmap.height - clickedSheetPx + with(density) { 28.dp.roundToPx() }).coerceIn(bitmap.height / 3, bitmap.height)),
+                            crop = if (hallway) null else scenePhotoCrop(
+                                bitmap.width, bitmap.height,
+                                end = if (clickedSidePane) clickedCoveredPx else 0,
+                                bottom = if (clickedSidePane) 0 else clickedSheetPx - with(density) { 28.dp.roundToPx() },
+                                rtl = direction == LayoutDirection.Rtl,
+                            ),
                         )
                     },
                 )
@@ -743,13 +775,15 @@ internal fun DoorScreen(
                     filmBeat = null
                     filmCard = null
                 }
+                // The share sheet pauses the scene: let it fill the window again first.
+                if (sidePane) delay(300)
                 when (result) {
                     is PhotoResult.Success -> sharePhoto(context, result.value, chooser, text)
                     is PhotoResult.Failure -> { filmFailed = true; photoFailure = result.reason }
                 }
             }
         }
-        if (showVerdict && !incomplete && filmBeat == null) SceneIconButton(
+        if (!sidePane && showVerdict && !incomplete && filmBeat == null) SceneIconButton(
             onClick = share,
             enabled = fieldsValid,
             icon = Icons.Outlined.Share,
@@ -764,7 +798,8 @@ internal fun DoorScreen(
             enter = fadeIn() + slideInVertically { it / 3 },
             exit = fadeOut(),
             // Just above the sheet, over the scene.
-            modifier = sheet.aboveSheet.align(Alignment.BottomCenter).padding(bottom = with(density) { sheet.restingHeight.toDp() }),
+            modifier = if (sidePane) Modifier.align(Alignment.BottomStart).padding(end = layout.coveredWidth.dp, bottom = 88.dp)
+            else sheet.aboveSheet.align(Alignment.BottomCenter).padding(bottom = with(density) { sheet.restingHeight.toDp() }),
         ) {
             PhotoFailedCard(
                 reason = shownFailure,
@@ -774,16 +809,73 @@ internal fun DoorScreen(
             )
         }
 
+        val passages = listOf(Space.DOOR, Space.BOOT, Space.HALL, Space.LIFT, Space.STAIRS)
+        val labels = passages.map { stringResource(it.label()) }
+        val pickPassage = { i: Int ->
+            dismissFactoryRestoreSnackbar()
+            space = i
+            spacePrefs.stairsSelected = i == 4
+            spacePrefs.liftSelected = i == 3
+            spacePrefs.carBoot = i == 1
+            spacePrefs.hallway = i == 2
+            photoFailure = null
+        }
+        val passageTabs: @Composable () -> Unit = {
+            // Five passages share the width, each label shrinking to fit its segment (Kofferraum,
+            // Ascenseur at 360 dp). Only large accessibility text scrolls, the chosen one kept in view:
+            // the stairs, fifth, were off screen in French.
+            val scrollTabs = density.fontScale > 1f
+            val tabScroll = rememberScrollState()
+            LaunchedEffect(space, scrollTabs, tabScroll.maxValue) {
+                if (scrollTabs) tabScroll.animateScrollTo(tabScroll.maxValue * space / 4)
+            }
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("answer_tabs").then(if (scrollTabs) Modifier.horizontalScroll(tabScroll) else Modifier).padding(horizontal = 8.dp).padding(bottom = 12.dp)) {
+                labels.forEachIndexed { i, label ->
+                    SegmentedButton(
+                        selected = space == i,
+                        onClick = { pickPassage(i) },
+                        shape = SegmentedButtonDefaults.itemShape(i, 5),
+                        colors = studioSegmentedColors(),
+                        border = studioSegmentedBorder(selected = space == i),
+                        icon = {},
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                        label = {
+                            val style = MaterialTheme.typography.labelMedium
+                            Text(label, maxLines = 1, softWrap = false, style = style,
+                                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize))
+                        },
+                    )
+                }
+            }
+        }
+        if (sidePane && filmBeat == null) {
+            Box(Modifier.align(Alignment.BottomStart).padding(end = layout.coveredWidth.dp)
+                .fillMaxWidth().navigationBarsPadding().padding(bottom = layout.margin.dp),
+                contentAlignment = Alignment.Center) {
+                PassageCapsule(passages, labels, selected = space, icons = tabIcons, onPick = pickPassage,
+                    modifier = Modifier.widthIn(max = wideTabs))
+            }
+        }
+
         StudioSheet(
             // Even when the IME lifts the capped sheet, keep the scene buttons clear.
-            modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp)
+            modifier = (if (sidePane) Modifier.align(Alignment.CenterEnd).floatingSheet(layout)
+                else Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp).formWidth().fillMaxWidth())
                 // Out of sight during the film, for TalkBack too: nothing may change the check being filmed.
                 .graphicsLayer { alpha = if (filmBeat == null) 1f else 0f }
                 .then(if (filmBeat == null) Modifier else Modifier.clearAndSetSemantics { })
-                .formWidth().fillMaxWidth(),
+                .testTag("answer_sheet"),
+            shape = if (sidePane) RoundedCornerShape(layout.radius.dp) else StudioTokens.Shape.top(),
         ) {
-            val sheetScroll = rememberScrollState()
-            val form = sheet.formModifier(
+            val availableHeight = with(density) { (windowSize.height - ime.getBottom(density)).toDp() }
+            // In a low window, or with the keyboard up, a pinned answer would leave no room to scroll.
+            val pinHeader = sidePane && availableHeight >= 480.dp && density.fontScale <= 1.3f
+            val form = if (sidePane) {
+                val inset = if (dialogIme && !(windowFocused && fieldFocus)) WindowInsets(0, 0, 0, 0) else ime
+                Modifier.fillMaxHeight().windowInsetsPadding(inset).then(
+                    if (pinHeader) Modifier else Modifier.verticalScroll(sheetScroll),
+                )
+            } else sheet.formModifier(
                 scroll = sheetScroll,
                 ime = if (dialogIme && !(windowFocused && fieldFocus)) WindowInsets(0, 0, 0, 0) else ime,
             )
@@ -801,7 +893,7 @@ internal fun DoorScreen(
                 try {
                     // A preset loads its example and a reserve line can appear once the answer
                     // settles: reveal the verdict where the settled sheet puts it.
-                    val reveal = launch { sheetScroll.revealSettledVerdict(verdictEdges) }
+                    val reveal = launch { if (!pinHeader) sheetScroll.revealSettledVerdict(verdictEdges) }
                     // The person's drag or fling ends the reveal at once, even while it waits.
                     // Still let the pick reach the announcer.
                     val gesture = launch(start = CoroutineStart.UNDISPATCHED) {
@@ -851,49 +943,21 @@ internal fun DoorScreen(
                 pendingCarName = null
             }
             val verdictModifier = Modifier.semantics(mergeDescendants = true) {}
-            Column(form.padding(bottom = 16.dp).then(verdictEdges.content)) {
-                SheetHandle()
-                Spacer(Modifier.height(10.dp))
-                // Five passages share the width, each label shrinking to fit its segment (Kofferraum,
-                // Ascenseur at 360 dp). Only large accessibility text scrolls, the chosen one kept in view:
-                // the stairs, fifth, were off screen in French.
-                val scrollTabs = density.fontScale > 1f
-                val tabScroll = rememberScrollState()
-                LaunchedEffect(space, scrollTabs, tabScroll.maxValue) {
-                    if (scrollTabs) tabScroll.animateScrollTo(tabScroll.maxValue * space / 4)
+            Column(form.then(if (sidePane) Modifier else Modifier.padding(bottom = 16.dp)).then(verdictEdges.content)) {
+                if (!sidePane) {
+                    SheetHandle()
+                    Spacer(Modifier.height(10.dp))
+                    passageTabs()
                 }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().then(if (scrollTabs) Modifier.horizontalScroll(tabScroll) else Modifier).padding(horizontal = 8.dp).padding(bottom = 12.dp)) {
-                    listOf(R.string.space_door, R.string.space_boot, R.string.space_hall, R.string.space_lift, R.string.space_stairs).forEachIndexed { i, label ->
-                        SegmentedButton(
-                            selected = space == i,
-                            onClick = {
-                                dismissFactoryRestoreSnackbar()
-                                space = i
-                                spacePrefs.stairsSelected = i == 4
-                                spacePrefs.liftSelected = i == 3
-                                spacePrefs.carBoot = i == 1
-                                spacePrefs.hallway = i == 2
-                                photoFailure = null
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(i, 5),
-                            colors = studioSegmentedColors(),
-                            border = studioSegmentedBorder(selected = space == i),
-                            icon = {},
-                            contentPadding = PaddingValues(horizontal = 8.dp),
-                            label = {
-                                val style = MaterialTheme.typography.labelMedium
-                                Text(stringResource(label), maxLines = 1, softWrap = false, style = style,
-                                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize))
-                            },
+                Column(Modifier.padding(horizontal = if (sidePane) 16.dp else 24.dp).padding(top = if (sidePane) 12.dp else 0.dp)) {
+                    if (sidePane) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(objectLine, style = MaterialTheme.typography.bodyMedium,
+                            color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(end = 12.dp))
+                        if (showVerdict && !incomplete && filmBeat == null) SceneIconButton(
+                            onClick = share, enabled = fieldsValid, icon = Icons.Outlined.Share,
+                            label = stringResource(R.string.door_share),
                         )
-                    }
-                }
-                Column(Modifier.padding(horizontal = 24.dp)) {
-                    Text(
-                        objectLine,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onSurfaceVariant,
-                    )
+                    } else Text(objectLine, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                     if (carBoot) TextAction(
                         text = stringResource(R.string.boot_change_object), onClick = onEditObject,
                         // Keep the curve inside the vertical padding, clear of every line of text.
@@ -908,7 +972,7 @@ internal fun DoorScreen(
                         Spacer(Modifier.height(4.dp))
                     } else if (exampleTitle != null) {
                         Text(exampleTitle, modifier = verdictEdges.top, style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
-                        Text(answer, modifier = verdictModifier, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+                        Text(answer, modifier = verdictModifier.testTag("answer_verdict"), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
                         verdictMargin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                         Text(stringResource(R.string.result_enter_yours), modifier = verdictEdges.bottom, style = MaterialTheme.typography.bodyMedium)
@@ -930,257 +994,261 @@ internal fun DoorScreen(
                                     else okContainer to onOkContainer
                                 },
                             ),
-                            modifier = verdictModifier.then(verdictEdges.whole),
-                        )
-                    }
-                    if (legsOff > 0f) LegsOffCard(
-                        legsCm = legsOff,
-                        rangeCm = Legs.RANGE_CM.start..minOf(Legs.RANGE_CM.endInclusive, whole.heightCm - Dimensions.MIN_CM),
-                        typical = !legsTyped,
-                        unit = unit,
-                        onChange = { legsOff = it; legsTyped = true },
-                        onPutBack = { legsOff = 0f; legsTyped = false },
-                    ) else legsNeeded?.let { needed ->
-                        LegsOffer(legsWithRoom ?: needed, unit, onTakeOff = {
-                            finishEditing()
-                            // A low object may not be able to lose the typical height.
-                            val typical = Legs.typicalCm(unit)
-                            legsOff = if (whole.withoutLegs(typical).legsOffCm > 0f) maxOf(needed, typical) else needed
-                            legsTyped = false
-                        })
-                    }
-                    if (canFilm && space == 0 && fieldsValid && !example && verdict.fits) StudioPrimaryButton(
-                        text = stringResource(R.string.share_film),
-                        onClick = shareFilm,
-                        icon = Icons.Outlined.Movie,
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("share_film"),
-                    )
-                    if (offerAllowed && newsOffer && legsOff == 0f) {
-                        NewsOfferCard(
-                            onShown = { if (!prefs.newsOffered) prefs.newsOffered = true },
-                            onYes = { askNews.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                            onNo = { newsOffer = false },
+                            modifier = verdictModifier.then(verdictEdges.whole).testTag("answer_verdict"),
                         )
                     }
                 }
-                Spacer(Modifier.height(16.dp))
-                Column(Modifier.onFocusChanged { fieldFocus = it.hasFocus }.focusGroup()) {
-                    // Keep the search query when a pick replaces the keyed measurement drafts.
-                    if (carBoot) BootPresetPicker(boot, selectedCar, unit = unit, onEnterMeasurements = {
-                        scope.launch { openingTarget.bringIntoView() }
-                    }, onPick = { preset ->
-                        val restoreSnapshot = spacePrefs.factoryRestoreSnapshot(preset)
-                        dismissFactoryRestoreSnackbar()
-                        spacePrefs.chooseCar(preset)
-                        refreshBoot()
-                        bootFieldsRevision++
-                        openingValid = true; insideValid = true; foldedLengthValid = true
-                        pickedCar = preset
-                        if (restoreSnapshot != null) {
-                            snackbarJob = scope.launch {
-                                val result = snackbarHostState.showSnackbar(
-                                    message = factoryRestoredMessage,
-                                    actionLabel = undoLabel,
-                                    duration = SnackbarDuration.Long,
-                                )
-                                if (result == SnackbarResult.ActionPerformed) {
-                                    spacePrefs.restoreBoot(restoreSnapshot)
-                                    refreshBoot()
-                                    bootFieldsRevision++
-                                    openingValid = true; insideValid = true; foldedLengthValid = true
-                                }
-                            }
-                        }
-                    })
-                    if (staircase) key(space) {
-                        LengthFields(
-                            tapeRevisions = TapeTarget.STAIRS.map { tapeRevision(TapeSet.STAIRS, it) },
-                            labels = listOf(stringResource(R.string.stairs_width), stringResource(R.string.stairs_headroom)),
-                            values = listOf(stairs.widthCm, stairs.headroomCm), unit = unit,
-                            onChange = { i, cm ->
-                                stairs = if (i == 0) stairs.copy(widthCm = cm) else stairs.copy(headroomCm = cm)
-                                saveStairs(stairs)
-                            }, modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { stairsFlightValid = it },
-                        )
-                        LengthFields(
-                            labels = listOf(stringResource(R.string.stairs_rise), stringResource(R.string.stairs_going)),
-                            values = listOf(stairs.riseCm, stairs.goingCm), unit = unit,
-                            ranges = listOf(Stairs.RISE_CM, Stairs.GOING_CM),
-                            onChange = { i, cm ->
-                                stairs = if (i == 0) stairs.copy(riseCm = cm) else stairs.copy(goingCm = cm)
-                                saveStairs(stairs)
-                            }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onValidChange = { stairsStepValid = it },
-                        )
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.stairs_turn), Modifier.weight(1f))
-                            Switch(checked = stairs.turn, colors = studioSwitchColors(), onCheckedChange = {
-                                stairs = stairs.copy(turn = it); saveStairs(stairs)
+                Column(if (pinHeader) Modifier.weight(1f).verticalScroll(sheetScroll).padding(bottom = 16.dp) else Modifier) {
+                    Column(Modifier.padding(horizontal = if (sidePane) 16.dp else 24.dp)) {
+                        if (legsOff > 0f) LegsOffCard(
+                            legsCm = legsOff,
+                            rangeCm = Legs.RANGE_CM.start..minOf(Legs.RANGE_CM.endInclusive, whole.heightCm - Dimensions.MIN_CM),
+                            typical = !legsTyped,
+                            unit = unit,
+                            onChange = { legsOff = it; legsTyped = true },
+                            onPutBack = { legsOff = 0f; legsTyped = false },
+                        ) else legsNeeded?.let { needed ->
+                            LegsOffer(legsWithRoom ?: needed, unit, onTakeOff = {
+                                finishEditing()
+                                // A low object may not be able to lose the typical height.
+                                val typical = Legs.typicalCm(unit)
+                                legsOff = if (whole.withoutLegs(typical).legsOffCm > 0f) maxOf(needed, typical) else needed
+                                legsTyped = false
                             })
                         }
-                        Text(stringResource(R.string.stairs_help), style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
-                    } else if (elevator) key(space) {
-                        val updateLift: (TapeTarget, Float) -> Unit = { target, cm ->
-                            lift = lift.withTape(target, cm)
-                            spacePrefs.setLiftField(target, cm)
-                            missingLift = spacePrefs.missingLiftFields
-                            shared?.edited(lift = lift)?.let(onSharedEdit)
+                        if (canFilm && space == 0 && fieldsValid && !example && verdict.fits) StudioPrimaryButton(
+                            text = stringResource(R.string.share_film),
+                            onClick = shareFilm,
+                            icon = Icons.Outlined.Movie,
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("share_film"),
+                        )
+                        if (offerAllowed && newsOffer && legsOff == 0f) {
+                            NewsOfferCard(
+                                onShown = { if (!prefs.newsOffered) prefs.newsOffered = true },
+                                onYes = { askNews.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                                onNo = { newsOffer = false },
+                            )
                         }
-                        // Headings stand clear of the fields' floating labels (UI review 02/12, Gemini and Codex).
-                        Text(stringResource(R.string.lift_opening), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
-                        LengthFields(
-                            accessibilityLabels = TapeTarget.LIFT.take(2).map { stringResource(it.label()) },
-                            tapeRevisions = TapeTarget.LIFT.take(2).map { tapeRevision(TapeSet.LIFT, it) },
-                            labels = listOf(stringResource(R.string.door_width), stringResource(R.string.door_height)),
-                            values = listOf(lift.doorWidthCm, lift.doorHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i] in missingLift } }, unit = unit,
-                            onChange = { i, cm -> updateLift(TapeTarget.LIFT[i], cm) },
-                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
-                        )
-                        Text(stringResource(R.string.lift_inside), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
-                        LengthFields(
-                            accessibilityLabels = TapeTarget.LIFT.drop(2).map { stringResource(it.label()) },
-                            tapeRevisions = TapeTarget.LIFT.drop(2).map { tapeRevision(TapeSet.LIFT, it) },
-                            labels = listOf(stringResource(R.string.boot_width), stringResource(R.string.lift_depth), stringResource(R.string.boot_height)),
-                            values = listOf(lift.cabinWidthCm, lift.cabinDepthCm, lift.cabinHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i + 2] in missingLift } }, unit = unit,
-                            onChange = { i, cm -> updateLift(TapeTarget.LIFT[i + 2], cm) },
-                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
-                        )
-                        Text(
-                            stringResource(R.string.lift_help) + if (missingLift.isNotEmpty()) " " + stringResource(R.string.lift_example_help) else "",
-                            style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
-                        )
-                    } else if (hallway) key(space) {
-                        LengthFields(
-                            tapeRevisions = TapeTarget.HALL.map { tapeRevision(TapeSet.HALL, it) },
-                            labels = listOf(
-                                stringResource(R.string.hall_width), stringResource(R.string.hall_turn), stringResource(R.string.hall_ceiling),
-                            ),
-                            values = listOf(hall.widthCm, hall.turnWidthCm, hall.ceilingCm),
-                            unit = unit,
-                            onChange = { i, cm ->
-                                hall = spacePrefs.editHallField(hall, i, cm, shared, onSharedEdit)
-                            },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            onValidChange = { hallValid = it },
-                        )
-                        Text(
-                            stringResource(R.string.hall_help),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
-                        )
-                    } else if (carBoot) key(space, bootFieldsRevision) {
-                        val updateBoot: (TapeTarget, Float) -> Unit = { target, cm ->
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Column(Modifier.onFocusChanged { fieldFocus = it.hasFocus }.focusGroup()) {
+                        // Keep the search query when a pick replaces the keyed measurement drafts.
+                        if (carBoot) BootPresetPicker(boot, selectedCar, unit = unit, onEnterMeasurements = {
+                            scope.launch { openingTarget.bringIntoView() }
+                        }, onPick = { preset ->
+                            val restoreSnapshot = spacePrefs.factoryRestoreSnapshot(preset)
                             dismissFactoryRestoreSnackbar()
-                            spacePrefs.setBootField(target, cm)
-                            refreshBoot()
-                        }
-                        // Reserve the edited labels before typing so a field keeps its row and focus.
-                        val editedLabels = if (selectedCar == null) emptyList() else {
-                            val yours = stringResource(R.string.boot_yours)
-                            listOf(R.string.boot_width, R.string.boot_height, R.string.boot_length).map {
-                                "${stringResource(it)} · $yours"
-                            }
-                        }
-                        val spokenLabels = BootMeasure.entries.associateWith { selectedCar.measureLabel(it, it.target.label()) }
-                        Text(stringResource(R.string.boot_opening), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
-                        LengthFields(
-                            preserveCm = true,
-                            alternateLabels = editedLabels.take(2),
-                            accessibilityLabels = listOf(
-                                spokenLabels.getValue(BootMeasure.OPENING_WIDTH), spokenLabels.getValue(BootMeasure.OPENING_HEIGHT),
-                            ),
-                            tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
-                            labels = listOf(selectedCar.measureLabel(BootMeasure.OPENING_WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.OPENING_HEIGHT, R.string.boot_height)),
-                            values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
-                            onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i], cm) },
-                            modifier = Modifier.bringIntoViewRequester(openingTarget).padding(horizontal = 16.dp),
-                            onValidChange = { openingValid = it },
-                        )
-                        Text(stringResource(R.string.boot_inside), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
-                        LengthFields(
-                            preserveCm = true,
-                            alternateLabels = editedLabels,
-                            accessibilityLabels = listOf(
-                                spokenLabels.getValue(BootMeasure.LENGTH), spokenLabels.getValue(BootMeasure.WIDTH),
-                                spokenLabels.getValue(BootMeasure.HEIGHT),
-                            ),
-                            tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
-                            labels = listOf(selectedCar.measureLabel(BootMeasure.LENGTH, R.string.boot_length), selectedCar.measureLabel(BootMeasure.WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.HEIGHT, R.string.boot_height)),
-                            values = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i + 2] in missingBoot } }, unit = unit,
-                            onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i + 2], cm) },
-                            modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
-                        )
-                        LengthFields(
-                            preserveCm = true,
-                            labels = listOf(spokenLabels.getValue(BootMeasure.SEATS_DOWN_LENGTH)),
-                            accessibilityLabels = listOf(spokenLabels.getValue(BootMeasure.SEATS_DOWN_LENGTH)),
-                            values = listOf(foldedLength), unit = unit,
-                            ranges = listOf(foldedRange),
-                            onChange = { _, cm ->
-                                dismissFactoryRestoreSnackbar()
-                                spacePrefs.setFoldedLength(cm)
-                                refreshBoot()
-                            },
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            onValidChange = { foldedLengthValid = it },
-                        )
-                        Text(
-                            stringResource(R.string.boot_3d_help) + if (missingBoot.isNotEmpty()) " " + stringResource(R.string.boot_example_help) else "",
-                            style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
-                        )
-                        StudioSecondaryButton(text = stringResource(R.string.boot_example), compact = true, onClick = {
-                            dismissFactoryRestoreSnackbar()
-                            spacePrefs.useExampleBoot()
+                            spacePrefs.chooseCar(preset)
                             refreshBoot()
                             bootFieldsRevision++
-                            openingValid = true
-                            insideValid = true
-                            foldedLengthValid = true
-                            // A shortcut is a pick too: back to its verdict, announced with the car it loaded.
-                            pickedCar = spacePrefs.selectedCar
-                        }, modifier = Modifier.padding(start = 24.dp))
-                    } else key(space) {
-                        LengthFields(
-                            tapeRevisions = TapeTarget.DOOR.map { tapeRevision(TapeSet.DOOR, it) },
-                            labels = listOf(stringResource(R.string.door_width), stringResource(R.string.door_height)),
-                            values = listOf(door.widthCm, door.heightCm),
-                            unit = unit,
-                            onChange = { i, cm -> onDoor(if (i == 0) door.copy(widthCm = cm) else door.copy(heightCm = cm)) },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            onValidChange = { doorValid = it },
-                        )
-                        Text(
-                            stringResource(R.string.door_help),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
-                        )
-                    }
-                }
-                if (arAvailable) StudioSecondaryButton(
-                    text = stringResource(when (space) {
-                        1 -> R.string.boot_measure
-                        2 -> R.string.hall_measure
-                        4 -> R.string.stairs_measure
-                        3 -> R.string.lift_measure
-                        else -> R.string.door_measure
-                    }),
-                    onClick = {
-                        dismissFactoryRestoreSnackbar()
-                        onMeasure(when (space) {
-                            1 -> TapeSet.BOOT
-                            2 -> TapeSet.HALL
-                            4 -> TapeSet.STAIRS
-                            3 -> TapeSet.LIFT
-                            else -> TapeSet.DOOR
+                            openingValid = true; insideValid = true; foldedLengthValid = true
+                            pickedCar = preset
+                            if (restoreSnapshot != null) {
+                                snackbarJob = scope.launch {
+                                    val result = snackbarHostState.showSnackbar(
+                                        message = factoryRestoredMessage,
+                                        actionLabel = undoLabel,
+                                        duration = SnackbarDuration.Long,
+                                    )
+                                    if (result == SnackbarResult.ActionPerformed) {
+                                        spacePrefs.restoreBoot(restoreSnapshot)
+                                        refreshBoot()
+                                        bootFieldsRevision++
+                                        openingValid = true; insideValid = true; foldedLengthValid = true
+                                    }
+                                }
+                            }
                         })
-                    },
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth(),
-                    icon = Icons.Outlined.Straighten,
-                )
+                        if (staircase) key(space) {
+                            LengthFields(
+                                tapeRevisions = TapeTarget.STAIRS.map { tapeRevision(TapeSet.STAIRS, it) },
+                                labels = listOf(stringResource(R.string.stairs_width), stringResource(R.string.stairs_headroom)),
+                                values = listOf(stairs.widthCm, stairs.headroomCm), unit = unit,
+                                onChange = { i, cm ->
+                                    stairs = if (i == 0) stairs.copy(widthCm = cm) else stairs.copy(headroomCm = cm)
+                                    saveStairs(stairs)
+                                }, modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { stairsFlightValid = it },
+                            )
+                            LengthFields(
+                                labels = listOf(stringResource(R.string.stairs_rise), stringResource(R.string.stairs_going)),
+                                values = listOf(stairs.riseCm, stairs.goingCm), unit = unit,
+                                ranges = listOf(Stairs.RISE_CM, Stairs.GOING_CM),
+                                onChange = { i, cm ->
+                                    stairs = if (i == 0) stairs.copy(riseCm = cm) else stairs.copy(goingCm = cm)
+                                    saveStairs(stairs)
+                                }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onValidChange = { stairsStepValid = it },
+                            )
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.stairs_turn), Modifier.weight(1f))
+                                Switch(checked = stairs.turn, colors = studioSwitchColors(), onCheckedChange = {
+                                    stairs = stairs.copy(turn = it); saveStairs(stairs)
+                                })
+                            }
+                            Text(stringResource(R.string.stairs_help), style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp))
+                        } else if (elevator) key(space) {
+                            val updateLift: (TapeTarget, Float) -> Unit = { target, cm ->
+                                lift = lift.withTape(target, cm)
+                                spacePrefs.setLiftField(target, cm)
+                                missingLift = spacePrefs.missingLiftFields
+                                shared?.edited(lift = lift)?.let(onSharedEdit)
+                            }
+                            // Headings stand clear of the fields' floating labels (UI review 02/12, Gemini and Codex).
+                            Text(stringResource(R.string.lift_opening), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                            LengthFields(
+                                accessibilityLabels = TapeTarget.LIFT.take(2).map { stringResource(it.label()) },
+                                tapeRevisions = TapeTarget.LIFT.take(2).map { tapeRevision(TapeSet.LIFT, it) },
+                                labels = listOf(stringResource(R.string.door_width), stringResource(R.string.door_height)),
+                                values = listOf(lift.doorWidthCm, lift.doorHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i] in missingLift } }, unit = unit,
+                                onChange = { i, cm -> updateLift(TapeTarget.LIFT[i], cm) },
+                                modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { openingValid = it },
+                            )
+                            Text(stringResource(R.string.lift_inside), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                            LengthFields(
+                                accessibilityLabels = TapeTarget.LIFT.drop(2).map { stringResource(it.label()) },
+                                tapeRevisions = TapeTarget.LIFT.drop(2).map { tapeRevision(TapeSet.LIFT, it) },
+                                labels = listOf(stringResource(R.string.boot_width), stringResource(R.string.lift_depth), stringResource(R.string.boot_height)),
+                                values = listOf(lift.cabinWidthCm, lift.cabinDepthCm, lift.cabinHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.LIFT[i + 2] in missingLift } }, unit = unit,
+                                onChange = { i, cm -> updateLift(TapeTarget.LIFT[i + 2], cm) },
+                                modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
+                            )
+                            Text(
+                                stringResource(R.string.lift_help) + if (missingLift.isNotEmpty()) " " + stringResource(R.string.lift_example_help) else "",
+                                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                            )
+                        } else if (hallway) key(space) {
+                            LengthFields(
+                                tapeRevisions = TapeTarget.HALL.map { tapeRevision(TapeSet.HALL, it) },
+                                labels = listOf(
+                                    stringResource(R.string.hall_width), stringResource(R.string.hall_turn), stringResource(R.string.hall_ceiling),
+                                ),
+                                values = listOf(hall.widthCm, hall.turnWidthCm, hall.ceilingCm),
+                                unit = unit,
+                                onChange = { i, cm ->
+                                    hall = spacePrefs.editHallField(hall, i, cm, shared, onSharedEdit)
+                                },
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                onValidChange = { hallValid = it },
+                            )
+                            Text(
+                                stringResource(R.string.hall_help),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                            )
+                        } else if (carBoot) key(space, bootFieldsRevision) {
+                            val updateBoot: (TapeTarget, Float) -> Unit = { target, cm ->
+                                dismissFactoryRestoreSnackbar()
+                                spacePrefs.setBootField(target, cm)
+                                refreshBoot()
+                            }
+                            // Reserve the edited labels before typing so a field keeps its row and focus.
+                            val editedLabels = if (selectedCar == null) emptyList() else {
+                                val yours = stringResource(R.string.boot_yours)
+                                listOf(R.string.boot_width, R.string.boot_height, R.string.boot_length).map {
+                                    "${stringResource(it)} · $yours"
+                                }
+                            }
+                            val spokenLabels = BootMeasure.entries.associateWith { selectedCar.measureLabel(it, it.target.label()) }
+                            Text(stringResource(R.string.boot_opening), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, end = 24.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                            LengthFields(
+                                preserveCm = true,
+                                alternateLabels = editedLabels.take(2),
+                                accessibilityLabels = listOf(
+                                    spokenLabels.getValue(BootMeasure.OPENING_WIDTH), spokenLabels.getValue(BootMeasure.OPENING_HEIGHT),
+                                ),
+                                tapeRevisions = TapeTarget.BOOT.take(2).map { tapeRevision(TapeSet.BOOT, it) },
+                                labels = listOf(selectedCar.measureLabel(BootMeasure.OPENING_WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.OPENING_HEIGHT, R.string.boot_height)),
+                                values = listOf(boot.openingWidthCm, boot.openingHeightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i] in missingBoot } }, unit = unit,
+                                onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i], cm) },
+                                modifier = Modifier.bringIntoViewRequester(openingTarget).padding(horizontal = 16.dp),
+                                onValidChange = { openingValid = it },
+                            )
+                            Text(stringResource(R.string.boot_inside), modifier = Modifier.semantics { heading() }.padding(start = 24.dp, top = 12.dp, bottom = 6.dp), style = MaterialTheme.typography.titleSmall)
+                            LengthFields(
+                                preserveCm = true,
+                                alternateLabels = editedLabels,
+                                accessibilityLabels = listOf(
+                                    spokenLabels.getValue(BootMeasure.LENGTH), spokenLabels.getValue(BootMeasure.WIDTH),
+                                    spokenLabels.getValue(BootMeasure.HEIGHT),
+                                ),
+                                tapeRevisions = TapeTarget.BOOT.drop(2).map { tapeRevision(TapeSet.BOOT, it) },
+                                labels = listOf(selectedCar.measureLabel(BootMeasure.LENGTH, R.string.boot_length), selectedCar.measureLabel(BootMeasure.WIDTH, R.string.boot_width), selectedCar.measureLabel(BootMeasure.HEIGHT, R.string.boot_height)),
+                                values = listOf(boot.lengthCm, boot.widthCm, boot.heightCm).mapIndexed { i, cm -> cm.takeUnless { TapeTarget.BOOT[i + 2] in missingBoot } }, unit = unit,
+                                onChange = { i, cm -> updateBoot(TapeTarget.BOOT[i + 2], cm) },
+                                modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { insideValid = it },
+                            )
+                            LengthFields(
+                                preserveCm = true,
+                                labels = listOf(spokenLabels.getValue(BootMeasure.SEATS_DOWN_LENGTH)),
+                                accessibilityLabels = listOf(spokenLabels.getValue(BootMeasure.SEATS_DOWN_LENGTH)),
+                                values = listOf(foldedLength), unit = unit,
+                                ranges = listOf(foldedRange),
+                                onChange = { _, cm ->
+                                    dismissFactoryRestoreSnackbar()
+                                    spacePrefs.setFoldedLength(cm)
+                                    refreshBoot()
+                                },
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                onValidChange = { foldedLengthValid = it },
+                            )
+                            Text(
+                                stringResource(R.string.boot_3d_help) + if (missingBoot.isNotEmpty()) " " + stringResource(R.string.boot_example_help) else "",
+                                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                            )
+                            StudioSecondaryButton(text = stringResource(R.string.boot_example), compact = true, onClick = {
+                                dismissFactoryRestoreSnackbar()
+                                spacePrefs.useExampleBoot()
+                                refreshBoot()
+                                bootFieldsRevision++
+                                openingValid = true
+                                insideValid = true
+                                foldedLengthValid = true
+                                // A shortcut is a pick too: back to its verdict, announced with the car it loaded.
+                                pickedCar = spacePrefs.selectedCar
+                            }, modifier = Modifier.padding(start = 24.dp))
+                        } else key(space) {
+                            LengthFields(
+                                tapeRevisions = TapeTarget.DOOR.map { tapeRevision(TapeSet.DOOR, it) },
+                                labels = listOf(stringResource(R.string.door_width), stringResource(R.string.door_height)),
+                                values = listOf(door.widthCm, door.heightCm),
+                                unit = unit,
+                                onChange = { i, cm -> onDoor(if (i == 0) door.copy(widthCm = cm) else door.copy(heightCm = cm)) },
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                onValidChange = { doorValid = it },
+                            )
+                            Text(
+                                stringResource(R.string.door_help),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+                            )
+                        }
+                    }
+                    if (arAvailable) StudioSecondaryButton(
+                        text = stringResource(when (space) {
+                            1 -> R.string.boot_measure
+                            2 -> R.string.hall_measure
+                            4 -> R.string.stairs_measure
+                            3 -> R.string.lift_measure
+                            else -> R.string.door_measure
+                        }),
+                        onClick = {
+                            dismissFactoryRestoreSnackbar()
+                            onMeasure(when (space) {
+                                1 -> TapeSet.BOOT
+                                2 -> TapeSet.HALL
+                                4 -> TapeSet.STAIRS
+                                3 -> TapeSet.LIFT
+                                else -> TapeSet.DOOR
+                            })
+                        },
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth(),
+                        icon = Icons.Outlined.Straighten,
+                    )
+                }
             }
         }
         // The film as it is being shot: what is seen here is what will be sent.

@@ -36,6 +36,14 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.coroutines.resume
 
+/** Crop the unoccluded part of a full-frame scene, using physical pixel insets. */
+internal fun scenePhotoCrop(width: Int, height: Int, end: Int, bottom: Int, rtl: Boolean): Rect {
+    val covered = end.coerceIn(0, width - 1)
+    val visibleHeight = (height - bottom).coerceIn(height / 3, height)
+    return if (rtl) Rect(covered, 0, width, visibleHeight)
+    else Rect(0, 0, width - covered, visibleHeight)
+}
+
 /**
  * What the scene renders — the camera image and the object, composited by Filament in the
  * scene's SurfaceView — read back with PixelCopy. The Compose controls are not in it, by design:

@@ -7,6 +7,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.platform.LocalLayoutDirection
 import com.google.android.filament.Engine
 import io.github.sceneview.DEFAULT_FILL_LIGHT_INTENSITY
 import io.github.sceneview.environment.Environment
@@ -22,12 +23,12 @@ import io.github.sceneview.rememberMainLightNode
  */
 @Composable
 internal fun visibleViewAspect(viewSize: IntSize, contentPadding: PaddingValues): Float {
-    val coveredPx = with(LocalDensity.current) {
-        contentPadding.calculateTopPadding().toPx() + contentPadding.calculateBottomPadding().toPx()
+    val direction = LocalLayoutDirection.current
+    return with(LocalDensity.current) {
+        visibleViewAspect(viewSize,
+            contentPadding.calculateLeftPadding(direction).toPx() + contentPadding.calculateRightPadding(direction).toPx(),
+            contentPadding.calculateTopPadding().toPx() + contentPadding.calculateBottomPadding().toPx())
     }
-    return if (viewSize.width > 0 && viewSize.height > 0) {
-        viewSize.width / (viewSize.height - coveredPx).coerceAtLeast(viewSize.height * 0.1f)
-    } else 0.6f
 }
 
 /**
@@ -57,3 +58,10 @@ internal fun rememberCheckSceneFill(engine: Engine, palette: RoomPalette): Light
     rememberFillLightNode(engine) {
         intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
     }
+
+/** The same, from the pixels covered on the sides and above and below. */
+internal fun visibleViewAspect(viewSize: IntSize, horizontalPx: Float, verticalPx: Float): Float =
+    if (viewSize.width > 0 && viewSize.height > 0) {
+        (viewSize.width - horizontalPx).coerceAtLeast(viewSize.width * 0.1f) /
+            (viewSize.height - verticalPx).coerceAtLeast(viewSize.height * 0.1f)
+    } else 0.6f
