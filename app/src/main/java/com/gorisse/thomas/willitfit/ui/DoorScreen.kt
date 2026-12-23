@@ -172,6 +172,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.semantics.liveRegion
 import io.github.sceneview.capture.rememberSceneRecorder
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -346,6 +349,8 @@ internal fun DoorScreen(
     // While the film is shot, the part being played and its card; the sheet steps aside.
     var filmBeat by remember { mutableStateOf<FilmBeat?>(null) }
     var filmCard by remember { mutableStateOf<Bitmap?>(null) }
+    // The scene stops drawing in the background: a film cut there is dropped, never sent frozen.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (filmBeat != null) shot?.cancel() }
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember(spacePrefs) { SnackbarHostState() }
     var snackbarJob by remember(spacePrefs) { mutableStateOf<Job?>(null) }
@@ -757,7 +762,9 @@ internal fun DoorScreen(
         StudioSheet(
             // Even when the IME lifts the capped sheet, keep the scene buttons clear.
             modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp)
+                // Out of sight during the film, for TalkBack too: nothing may change the check being filmed.
                 .graphicsLayer { alpha = if (filmBeat == null) 1f else 0f }
+                .then(if (filmBeat == null) Modifier else Modifier.clearAndSetSemantics { })
                 .formWidth().fillMaxWidth(),
         ) {
             val sheetScroll = rememberScrollState()
@@ -921,7 +928,9 @@ internal fun DoorScreen(
                     ) else legsNeeded?.let { needed ->
                         LegsOffer(needed, unit, onTakeOff = {
                             finishEditing()
-                            legsOff = maxOf(needed, Legs.typicalCm(unit))
+                            // A low object may not be able to lose the typical height.
+                            val typical = Legs.typicalCm(unit)
+                            legsOff = if (whole.withoutLegs(typical).legsOffCm > 0f) maxOf(needed, typical) else needed
                             legsTyped = false
                         })
                     }
