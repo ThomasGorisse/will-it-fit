@@ -1,8 +1,9 @@
 [versions]
 agp = "9.5.1"
 kotlin = "2.4.21"
-# SceneView: the first release with AutoPlacementState.guide and DimensionMarks (#5210).
-sceneview = "4.79.0"
+# SceneView: 4.80 darkens the camera floor under AR furniture without an orange cast (sceneview#5435);
+# 4.82 frames with the lens's real field of view.
+sceneview = "4.82.1"
 # Compose BOM 2026.09.00 = Compose 1.12.1, Material 3 1.4.0 (stable).
 composeBom = "2026.09.00"
 activityCompose = "1.13.0"
