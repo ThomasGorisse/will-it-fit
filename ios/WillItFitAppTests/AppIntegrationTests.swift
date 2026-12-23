@@ -176,6 +176,12 @@ import WillItFitAppModel
     XCTAssertEqual(state.check.answer()?.tone, .fits)
   }
 
+  func testTypicalCarsAreSaidInWordsNotInCode() {
+    XCTAssertEqual(BootPreset.allCases.filter { $0.label.contains("_") || $0.label == $0.rawValue.capitalized && $0.generic }, [])
+    XCTAssertEqual(BootPreset.genericEstate.label, String(localized: "Station wagon"))
+    XCTAssertEqual(BootPreset.clio.label, "Renault Clio")
+  }
+
   func testAndroidFordLinkShowsItsProfileOnlyForMatchingDimensions() throws {
     let suite = "VehicleLink-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

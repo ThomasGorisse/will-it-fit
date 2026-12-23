@@ -99,7 +99,7 @@ import WillItFitAppModel
   var bootLabel: String {
     if let catalogueCar { return catalogueCar.title + " · " + String(localized: "Profile estimate") }
     guard let car else { return Space.boot.label }
-    return "\(car.title) · " + String(localized: "Profile estimate")
+    return "\(car.label) · " + String(localized: "Profile estimate")
   }
   func verdict(_ row: MovingDayRow) -> HomeVerdict { homeVerdict(row, bootTyped: hasCar) }
   func rows(for check: CheckViewModel) -> [(Thing, MovingDayRow)] {

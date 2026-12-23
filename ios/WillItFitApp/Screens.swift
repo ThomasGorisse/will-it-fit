@@ -59,13 +59,17 @@ struct HomeView: View {
 struct PresetTile: View {
   let preset: Preset
   let unit: LengthUnit
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
       Image("preset_\(preset.id)").resizable().scaledToFit().frame(height: 96).frame(maxWidth: .infinity)
         .accessibilityHidden(true)
+      // Both keep their full height: without it, large text cut one of them (two sofas both named "Canapé…").
       Text(preset.label).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.foreground)
+        .fixedSize(horizontal: false, vertical: true)
       Text(formatDimensions(preset.dimensions, unit)).font(.caption).monospacedDigit().foregroundStyle(Ink.muted)
-        .lineLimit(1).minimumScaleFactor(0.8)
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
+        .fixedSize(horizontal: false, vertical: true)
     }
     .padding(12).frame(maxWidth: .infinity, alignment: .leading)
     .background(Ink.surface, in: RoundedRectangle(cornerRadius: 16))
@@ -328,7 +332,7 @@ struct CarPicker: View {
             ForEach(presets, id: \.self) { car in
               Button { state.selectCar(car) } label: {
                 HStack {
-                  Text(car.title)
+                  Text(verbatim: car.label)
                   Spacer()
                   if state.check.importedBoot == nil && state.check.catalogueCarID == nil && state.check.car == car {
                     Image(systemName: "checkmark")
@@ -409,8 +413,22 @@ struct CarPicker: View {
   }
 }
 
+extension BootPreset {
+  /// A model keeps its name; a typical car is said in the person's language.
+  var label: String {
+    switch self {
+    case .city: String(localized: "City car")
+    case .compact: String(localized: "Compact hatchback")
+    case .genericEstate: String(localized: "Station wagon")
+    case .suv: String(localized: "SUV")
+    case .van: String(localized: "Cargo van")
+    default: title
+    }
+  }
+}
+
 extension CheckViewModel {
-  var carLabel: String { importedBoot == nil ? (catalogueCar?.title ?? car.title) : String(localized: "Car trunk") }
+  var carLabel: String { importedBoot == nil ? (catalogueCar?.title ?? car.label) : String(localized: "Car trunk") }
 }
 
 struct SettingsView: View {
