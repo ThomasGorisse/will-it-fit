@@ -71,10 +71,10 @@ struct ListingSheet: View {
       ForEach(verdict.passes, id: \.0) { space, pass in
         let seats = pass.rearSeatsDown ? " · " + String(localized: "Fits with rear seats down") : ""
         Label {
-          Text(verbatim: pass.needsEntryCheck ? String(localized: "Check the elevator entrance") :
+          Text(verbatim: pass.needsCheck ? description(space, pass) :
             space.label + " " + formatSignedMargin(pass.marginCm, home.unit, over: !pass.fits) + seats)
         } icon: {
-          let tone: VerdictTone = pass.needsEntryCheck ? .checkEntry : !pass.fits ? .fails : pass.isTight ? .tight : .fits
+          let tone: VerdictTone = pass.needsCheck ? .checkEntry : !pass.fits ? .fails : pass.isTight ? .tight : .fits
           Image(systemName: tone.symbol).foregroundStyle(Ink.verdict(tone))
         }.font(.subheadline).monospacedDigit()
           .accessibilityLabel(Text(verbatim: description(space, pass) + seats))
@@ -101,11 +101,12 @@ struct ListingSheet: View {
     if let (space, pass) = verdict.blockedAt {
       return description(space, pass)
     }
-    if verdict.needsEntryCheck { return String(localized: "Check the elevator entrance") }
+    if let (space, pass) = verdict.toVerify { return description(space, pass) }
     return verdict.tight ? String(localized: "It gets in, but only just") : String(localized: "It gets in")
   }
 
   private func description(_ space: Space, _ pass: Pass) -> String {
+    if let missing = pass.missing { return missing.verificationLabel }
     if pass.needsEntryCheck { return String(localized: "Check the elevator entrance") }
     let margin = formatMargin(pass.marginCm, home.unit)
     if !pass.fits { return String(localized: "\(space.label): blocked, \(margin) too big") }
@@ -115,7 +116,7 @@ struct ListingSheet: View {
 
   private func tone(_ verdict: HomeVerdict) -> VerdictTone {
     if verdict.blockedAt != nil { return .fails }
-    if verdict.needsEntryCheck { return .checkEntry }
+    if verdict.toVerify != nil { return .checkEntry }
     return verdict.tight ? .tight : .fits
   }
 }

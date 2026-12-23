@@ -21,6 +21,7 @@ import WillItFitAppModel
   private var sharedMeasurements: Set<Space> = []
   private func isExample(_ space: Space) -> Bool {
     if space == .stairs { return !check.restoredStairs.measured }
+    if space == .lift { return !MeasureField.space(.lift).allSatisfy { check.inputs[$0]?.isMeasured == true } }
     return space != .boot && !home.measured.contains(space) && !sharedMeasurements.contains(space)
   }
   var exampleTitle: String? {
@@ -124,7 +125,7 @@ import WillItFitAppModel
     guard var original = beforeShared else { return }
     let from = original.unit
     original.setUnit(check.unit)
-    for space in [Space.door, .hall, .lift] where !home.measured.contains(space) {
+    for space in [Space.door, .hall, .lift] where space == .lift || !home.measured.contains(space) {
       original.followTypical(space, from: from)
     }
     check = original // Restore while home capture is still suppressed.

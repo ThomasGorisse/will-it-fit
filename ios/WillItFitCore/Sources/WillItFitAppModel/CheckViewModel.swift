@@ -44,12 +44,13 @@ public struct LengthInput: Equatable, Sendable {
     self.cm = cm
     self.text = displayText ?? Self.display(cm, unit)
   }
-  public mutating func edit(_ text: String, unit: LengthUnit, range: ClosedRange<Float>? = nil) {
+  public mutating func edit(_ text: String, unit: LengthUnit, range: ClosedRange<Float>? = nil, tracksMeasurement: Bool = false) {
     self.text = text
     isMeasured = false
     cm = parseUsableLength(text, unit).flatMap { value in
       range?.contains(value) == false ? nil : value
     }
+    isMeasured = tracksMeasurement && cm != nil
   }
   public mutating func displayUnit(_ unit: LengthUnit) {
     if let cm { text = Self.display(cm, unit) }
@@ -125,7 +126,7 @@ public struct CheckViewModel: Sendable {
       .liftWidth: lift.cabinWidthCm, .liftDepth: lift.cabinDepthCm, .liftHeight: lift.cabinHeightCm]
   }
   public mutating func edit(_ field: MeasureField, text: String) {
-    inputs[field]?.edit(text, unit: unit, range: field.stepRange)
+    inputs[field]?.edit(text, unit: unit, range: field.stepRange, tracksMeasurement: MeasureField.space(.lift).contains(field))
     if MeasureField.object.contains(field) { putLegsBack() }
     if let cm = inputs[field]?.cm { updateStairDimension(field, cm: cm) }
     if MeasureField.object.contains(field) { preset = nil; importedPresetId = nil }
@@ -135,7 +136,7 @@ public struct CheckViewModel: Sendable {
     let value = measured ? rounded : cm
     guard field.stepRange?.contains(value) != false else { return }
     if MeasureField.object.contains(field) { putLegsBack() }
-    inputs[field] = LengthInput(cm: value, unit: unit, isMeasured: measured)
+    inputs[field] = LengthInput(cm: value, unit: unit, isMeasured: measured || MeasureField.space(.lift).contains(field))
     updateStairDimension(field, cm: value)
   }
   private mutating func updateStairDimension(_ field: MeasureField, cm: Float) {
@@ -173,6 +174,12 @@ public struct CheckViewModel: Sendable {
   public mutating func followTypical(_ space: Space, from: LengthUnit) {
     let before = Self.defaults(from), after = Self.defaults(unit)
     let fields = MeasureField.space(space)
+    if space == .lift {
+      for field in fields where inputs[field]?.isMeasured == false && inputs[field]?.cm == before[field] {
+        if let cm = after[field] { inputs[field] = LengthInput(cm: cm, unit: unit) }
+      }
+      return
+    }
     guard fields.allSatisfy({ inputs[$0]?.cm != nil && inputs[$0]?.cm == before[$0] }) else { return }
     for field in fields { if let cm = after[field] { inputs[field] = LengthInput(cm: cm, unit: unit) } }
   }

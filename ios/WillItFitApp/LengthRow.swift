@@ -27,7 +27,10 @@ struct LengthRow: View {
       if check.inputs[field]?.cm == nil, showsEmptyError || check.inputs[field]?.text.isEmpty == false {
         Group {
           if let range = field.stepRangeText(in: check.unit) { Text(verbatim: range) }
-          else { Text("Use a dimension equivalent to 1–1000 cm.") }
+          else if check.unit == .inch {
+            let range = "\(formatFieldNumber(check.unit.toCm(0.5), .inch))–\(formatLength(check.unit.toCm(check.unit.fromCm(Dimensions.maxCm).rounded(.down)), .inch))"
+            Text("Use a dimension between \(range).")
+          } else { Text("Use a dimension equivalent to 1–1000 cm.") }
         }.font(.caption).foregroundStyle(Ink.verdict(.fails))
       }
       Divider()
