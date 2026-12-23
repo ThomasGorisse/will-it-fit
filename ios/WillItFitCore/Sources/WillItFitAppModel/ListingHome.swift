@@ -93,7 +93,7 @@ public struct SharedHomeFile: Sendable {
     }
 
     // Both lists are already saved. Capacity only limits the next new Keep.
-    private mutating func mergeKeeps(_ kept: [Thing]) {
+    fileprivate mutating func mergeKeeps(_ kept: [Thing]) {
       for thing in kept where !MyThings.contains(things, name: thing.name, dims: thing.dims) {
         let name = MyThings.suggestedName(things, name: thing.name)
         things.append(Thing(name: name, dims: thing.dims))
@@ -111,7 +111,7 @@ public struct SharedHomeFile: Sendable {
     }
   }
 
-  @discardableResult public func update(_ change: (inout Contents) -> Void) throws -> Contents {
+  @discardableResult public func update(repairWith legacy: [Thing]? = nil, _ change: (inout Contents) -> Void) throws -> Contents {
     // Lock a stable sibling: an atomic plist replacement changes the inode of the data file.
     let fd = open(file.appendingPathExtension("lock").path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
     guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
@@ -119,10 +119,35 @@ public struct SharedHomeFile: Sendable {
     while flock(fd, LOCK_EX) != 0 {
       if errno != EINTR { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     }
-    let saved = try read()
+    let saved: Contents
+    let repaired: Bool
+    do {
+      saved = try read()
+      repaired = false
+    } catch {
+      guard let legacy else { throw error }
+      // Only the host has the private list. Read failures still propagate; recover decoding failures
+      // under the same lock as ordinary writes, retaining every individually readable keep.
+      let data = try Data(contentsOf: file)
+      let fields = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
+      func keeps(_ key: String) -> [Thing] {
+        (fields?[key] as? [Any] ?? []).compactMap { value in
+          guard let encoded = try? PropertyListSerialization.data(fromPropertyList: value, format: .binary, options: 0) else { return nil }
+          return try? PropertyListDecoder().decode(Thing.self, from: encoded)
+        }
+      }
+      var recovered = Contents()
+      recovered.things = keeps("things")
+      let completeList = (fields?["things"] as? [Any]).map { $0.count == recovered.things.count } ?? false
+      let migrated = fields?["hasMigratedThings"] as? Bool ?? (fields?["home"] != nil)
+      recovered.mergeKeeps(keeps("earlyKeeps"))
+      recovered.migrateThings(legacy: completeList && migrated ? [] : legacy)
+      saved = recovered
+      repaired = true
+    }
     var contents = saved
     change(&contents)
-    if contents != saved { try write(PropertyListEncoder().encode(contents), file) }
+    if repaired || contents != saved { try write(PropertyListEncoder().encode(contents), file) }
     return contents
   }
 

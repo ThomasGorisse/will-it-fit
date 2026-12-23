@@ -11,8 +11,8 @@ enum StageContent: Equatable {
 
 /// The answer for the space being checked, worded as on Android, with what the stage draws.
 struct FitAnswer {
-  let tone: VerdictTone
-  let headline: String
+  var tone: VerdictTone
+  var headline: String
   let detail: String
   let stage: StageContent?
   let hall: (Dimensions, Hall, HallVerdict)?
@@ -50,7 +50,19 @@ extension CheckViewModel {
   private func cm(_ field: MeasureField) -> Float? { inputs[field]?.cm }
 
   func answer(isExample: Bool = false) -> FitAnswer? {
-    guard !needsSpaceChoice, let object else { return nil }
+    guard var result = carriedAnswer(isExample: isExample) else { return nil }
+    if savedByLegs, result.tone == .fits {
+      if case let .boot(_, _, verdict) = result.stage, verdict.rearSeatsDown || verdict.diagonal {
+        return result
+      }
+      result.headline = String(localized: "Yes, without its legs")
+      if legsEstimated { result.tone = .tight }
+    }
+    return result
+  }
+
+  private func carriedAnswer(isExample: Bool) -> FitAnswer? {
+    guard !needsSpaceChoice, let object = carriedObject else { return nil }
     let u = unit
     func len(_ value: Float) -> String { formatMargin(value, u) }
     func tone(_ fits: Bool, _ margin: Float) -> VerdictTone {
@@ -128,7 +140,14 @@ extension CheckViewModel {
       let boot = self.boot
       let v = checkCarBoot(object, boot)
       let t = tone(v.fits, v.marginCm)
-      let headline = t == .fits ? String(localized: "Yes, it fits in the car trunk") : t == .tight ? String(localized: "Yes, but it’s tight in the car trunk") : String(localized: "No, it won’t fit in the car trunk")
+      let headline: String
+      if v.fits && v.rearSeatsDown {
+        headline = String(localized: "Fits with rear seats down")
+      } else if v.fits && v.diagonal {
+        headline = String(localized: "Fits diagonally")
+      } else {
+        headline = t == .fits ? String(localized: "Yes, it fits in the car trunk") : t == .tight ? String(localized: "Yes, but it’s tight in the car trunk") : String(localized: "No, it won’t fit in the car trunk")
+      }
       var how = v.carry.phrase
       if v.diagonal { how += String(localized: ", across the floor") }
       if v.rearSeatsDown { how += String(localized: " · rear seats down") }

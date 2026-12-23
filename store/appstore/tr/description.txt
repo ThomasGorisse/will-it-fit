@@ -9,6 +9,9 @@ EŞYAYI SEÇİN
 KAPIDAN
 Kasanın içindeki net genişliği ve yüksekliği girin. Eşyanın gerçek bir kapıdan olması gerektiği gibi taşındığını 3D olarak izleyin: dik, yan yatmış ya da sırtüstü. Çok büyükse kasaya takılır ve ne kadar fazla geldiğini söyler.
 
+BİRKAÇ SANTİMETRE YÜZÜNDEN Mİ TAKILDI? AYAKSIZ DENEYİN
+Bir koltuğu yalnızca ayakları engelliyorsa uygulama bunu söyler ve ayaksız yeniden kontrol eder; değiştirebileceğiniz yaygın bir ayak yüksekliğiyle başlar. Kalan boşluk veya eksik kısım kapıda gerçek boyutta çizilir.
+
 BAGAJA
 Arabanızı adına veya model yılına göre 1.100'den fazla model arasında bulun: Renault Clio ve Toyota RAV4'ten Tesla Model Y ve Ford F-150'ye kadar, yayımlanmış bagaj ağzı ve bagaj ölçüleriyle. Tahmini her değer tahmini olarak işaretlenir. Kaynak bağlantılarına bakın ve ölçüleri kendi aracınızda doğrulayın. Eşyayı bagajın içinde, tabana çapraz ya da arka koltuklar yatırılmış olarak görün; sığmadığında ise arabanın arkasında beklerken.
 

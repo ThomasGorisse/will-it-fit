@@ -9,6 +9,9 @@ Divano a 2 o 3 posti, letto per materasso da 140 o 160 cm, armadio, frigorifero,
 DALLA PORTA
 Inserisci la larghezza e l'altezza utili all'interno del telaio. Guarda l'oggetto attraversare una vera porta in 3D, nel modo giusto: in piedi, di fianco o sdraiato. Se è troppo grande si ferma contro il telaio e ti dice di quanto.
 
+BLOCCATO PER POCHI CENTIMETRI? PROVA SENZA I PIEDINI
+Quando solo i piedini fermano un divano, l'app te lo dice e verifica di nuovo senza, partendo da un'altezza comune dei piedini che puoi cambiare. Il margine, o quel che manca, è disegnato a grandezza reale sulla porta.
+
 NEL BAGAGLIAIO
 Trova la tua auto tra più di 1.100 modelli per nome o anno, dalla Peugeot 308 SW alla Tesla Model Y fino al Ford F-150, con le misure pubblicate di apertura e bagagliaio; ogni valore stimato è indicato come stimato. Controlla i link alle fonti e conferma le misure sul tuo veicolo. Vedi l'oggetto dentro, di traverso sul piano di carico o con i sedili posteriori abbattuti, oppure in attesa dietro l'auto quando non entra.
 

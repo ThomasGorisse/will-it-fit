@@ -9,6 +9,9 @@ Causeuse ou divan trois places, lit pour matelas de 140 ou 160 cm, garde-robe, f
 PAR LA PORTE
 Entrez la largeur et la hauteur libres dans le cadre. Regardez l’objet passer une vraie porte en 3D, dans la bonne position : debout, sur le côté ou sur le dos. S’il est trop gros, il bute contre le cadre et l’application vous dit de combien.
 
+BLOQUÉ À QUELQUES CENTIMÈTRES PRÈS? ESSAYEZ SANS LES PIEDS
+Quand seuls les pieds empêchent un divan de passer, l’application le dit et refait le calcul sans eux, à partir d’une hauteur courante que vous pouvez changer. La marge, ou ce qui manque, se voit en grandeur réelle sur la porte.
+
 DANS LE COFFRE
 Retrouvez votre voiture parmi plus de 1 100 modèles, par son nom ou son année, du Honda CR-V et du Toyota RAV4 au Tesla Model Y et au Ford F-150, avec les dimensions d’ouverture et de coffre publiées; une valeur estimée est signalée comme telle. Consultez les sources et confirmez les dimensions sur votre véhicule. L’objet apparaît dans le coffre, en travers ou sièges rabattus, ou attend derrière la voiture quand il n’entre pas.
 

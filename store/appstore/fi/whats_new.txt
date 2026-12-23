@@ -1,1 +1,5 @@
-Tavaratilan aukon korkeus mitataan nyt kuormauskynnyksestä, jonka yli kuorma liukuu, eikä tavaratilan lattiasta. Sedanien ja coupéiden matalia aukkoja ei enää yliarvioida, ja useampi aukko on mitattu arvioinnin sijaan. Etsi autosi kattaa yhä yli 1 100 autoa; jokainen luku kertoo lähteensä, ja arvioidut arvot on merkitty.
+Jäikö muutamasta senttimetristä kiinni? Irrota jalat.
+
+Kun vain jalat estävät sohvaa mahtumasta, sovellus kertoo sen ja tarkistaa uudelleen ilman jalkoja. Se käyttää tavallista korkeutta: mittaa omasi varmaa vastausta varten.
+
+Väli, tai puuttuva tila, piirretään nyt todellisessa koossa oveen.

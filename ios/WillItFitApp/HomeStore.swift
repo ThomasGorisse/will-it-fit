@@ -45,6 +45,9 @@ import WillItFitAppModel
     [Space.door, .hall, .lift].filter { space in
       let fields = MeasureField.space(space)
       let appliedMeasurement = fields.contains { new.inputs[$0]?.isMeasured == true && old.inputs[$0]?.isMeasured != true }
+      if space == .lift {
+        return fields.contains { new.inputs[$0]?.isMeasured == true && old.inputs[$0] != new.inputs[$0] }
+      }
       return (appliedMeasurement || fields.contains { old.inputs[$0]?.cm != new.inputs[$0]?.cm })
         && fields.allSatisfy { new.inputs[$0]?.cm != nil }
     }
@@ -66,7 +69,9 @@ import WillItFitAppModel
     if !edited.isEmpty {
       for space in edited {
         measured.insert(space)
-        for field in MeasureField.space(space) { sizes[field.rawValue] = new.inputs[field]?.cm }
+        for field in MeasureField.space(space) {
+          if space != .lift || new.inputs[field]?.isMeasured == true { sizes[field.rawValue] = new.inputs[field]?.cm }
+        }
       }
       defaults.set(try? JSONEncoder().encode(sizes), forKey: "homeSizes")
       defaults.set(measured.map(\.rawValue), forKey: "homeMeasured")
@@ -114,7 +119,7 @@ import WillItFitAppModel
     let snapshot = listingHome(for: check)
     guard snapshot != lastPublished else { return }
     do {
-      let contents = try sharedFile.update { $0.publish(snapshot, legacy: legacyThings) }
+      let contents = try sharedFile.update(repairWith: legacyThings) { $0.publish(snapshot, legacy: legacyThings) }
       things = contents.things
       lastPublished = snapshot
     } catch {
@@ -157,6 +162,9 @@ import WillItFitAppModel
       boot: catalogueCar?.boot ?? (car ?? .estate).boot,
       lift: measured.contains(.lift) ? Lift(doorWidthCm: n(.liftDoorWidth), doorHeightCm: n(.liftDoorHeight),
         cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)) : nil,
-      stairs: flight.measured ? flight.stairs : nil)
+      stairs: flight.measured ? flight.stairs : nil,
+      missingLift: measured.contains(.lift) ? LiftField.allCases.filter { field in
+        saved.inputs[MeasureField(rawValue: field.rawValue)!]?.isMeasured != true
+      } : nil)
   }
 }

@@ -3,7 +3,7 @@ import Foundation
 public struct Thing: Codable, Equatable, Sendable {
   public var name: String
   public var dims: Dimensions
-  public init(name: String, dims: Dimensions) { self.name = name; self.dims = dims }
+  public init(name: String, dims: Dimensions) { self.name = name; self.dims = dims.standing() }
 }
 
 /// The person's moving-day list. No network or account is involved.
@@ -22,7 +22,7 @@ public enum MyThings {
     let name = cleanName(thing.name)
     guard !name.isEmpty, thing.dims.isValid else { return things }
     var result = things
-    var dims = thing.dims; dims.source = .typed
+    var dims = thing.dims.standing(); dims.source = .typed
     let entry = Thing(name: name, dims: dims)
     if let i = result.firstIndex(where: { same($0.name, name) }) { result[i] = entry }
     else if result.count < limit { result.append(entry) }
@@ -91,7 +91,7 @@ public enum MyThings {
     let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._*"))
     return things.map {
       let name = $0.name.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
-      let d = $0.dims
+      let d = $0.dims.standing()
       return name + "|\(d.widthCm),\(d.depthCm),\(d.heightCm)" + (d.presetId.map { ",\($0)" } ?? "")
     }.joined(separator: "\n")
   }

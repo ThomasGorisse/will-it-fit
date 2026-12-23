@@ -44,12 +44,13 @@ public struct LengthInput: Equatable, Sendable {
     self.cm = cm
     self.text = displayText ?? Self.display(cm, unit)
   }
-  public mutating func edit(_ text: String, unit: LengthUnit, range: ClosedRange<Float>? = nil) {
+  public mutating func edit(_ text: String, unit: LengthUnit, range: ClosedRange<Float>? = nil, tracksMeasurement: Bool = false) {
     self.text = text
     isMeasured = false
     cm = parseUsableLength(text, unit).flatMap { value in
       range?.contains(value) == false ? nil : value
     }
+    isMeasured = tracksMeasurement && cm != nil
   }
   public mutating func displayUnit(_ unit: LengthUnit) {
     if let cm { text = Self.display(cm, unit) }
@@ -79,7 +80,7 @@ public struct CheckViewModel: Sendable {
   public private(set) var stairMeasurements = StairMeasurements()
   public var restoredStairs: SavedStairs { stairMeasurements.restored(in: unit) }
   public var name = "3-seat sofa"
-  public var preset: Preset? = .sofa3
+  public var preset: Preset? = .sofa3 { didSet { putLegsBack() } }
   // A shared preset keeps its shape/name but remains typed, so unit switches never round it.
   private var importedPresetId: String?
   public private(set) var needsSpaceChoice = false
@@ -125,7 +126,8 @@ public struct CheckViewModel: Sendable {
       .liftWidth: lift.cabinWidthCm, .liftDepth: lift.cabinDepthCm, .liftHeight: lift.cabinHeightCm]
   }
   public mutating func edit(_ field: MeasureField, text: String) {
-    inputs[field]?.edit(text, unit: unit, range: field.stepRange)
+    inputs[field]?.edit(text, unit: unit, range: field.stepRange, tracksMeasurement: MeasureField.space(.lift).contains(field))
+    if MeasureField.object.contains(field) { putLegsBack() }
     if let cm = inputs[field]?.cm { updateStairDimension(field, cm: cm) }
     if MeasureField.object.contains(field) { preset = nil; importedPresetId = nil }
   }
@@ -133,7 +135,8 @@ public struct CheckViewModel: Sendable {
     guard let rounded = usableTapeCm(cm) else { return }
     let value = measured ? rounded : cm
     guard field.stepRange?.contains(value) != false else { return }
-    inputs[field] = LengthInput(cm: value, unit: unit, isMeasured: measured)
+    if MeasureField.object.contains(field) { putLegsBack() }
+    inputs[field] = LengthInput(cm: value, unit: unit, isMeasured: measured || MeasureField.space(.lift).contains(field))
     updateStairDimension(field, cm: value)
   }
   private mutating func updateStairDimension(_ field: MeasureField, cm: Float) {
@@ -161,16 +164,28 @@ public struct CheckViewModel: Sendable {
   /// shown in the new unit, never rounded.
   public mutating func setUnit(_ unit: LengthUnit) {
     guard unit != self.unit else { return }
+    // The legs stay off: a typical height follows the unit, a measured one is only shown in it.
+    let guessed = legsTypical
+    let legs = guessed && legsOffCm == Legs.typicalCm(self.unit) ? Legs.typicalCm(unit) : legsOffCm
     self.unit = unit
     for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
     restoreStairs(stairMeasurements)
     if let preset { setObject(preset.dimensionsIn(unit)) }
+    let carried = object?.withoutLegs(legs) // None when the object cannot lose that much.
+    legsOffCm = carried?.legsOffCm ?? 0
+    legsTypical = guessed && legsOffCm > 0
   }
   /// After a unit switch: a space still on the typical size of `from` takes the typical size of
   /// the current unit. Anything typed or measured, even if equal, is the caller's to protect.
   public mutating func followTypical(_ space: Space, from: LengthUnit) {
     let before = Self.defaults(from), after = Self.defaults(unit)
     let fields = MeasureField.space(space)
+    if space == .lift {
+      for field in fields where inputs[field]?.isMeasured == false && inputs[field]?.cm == before[field] {
+        if let cm = after[field] { inputs[field] = LengthInput(cm: cm, unit: unit) }
+      }
+      return
+    }
     guard fields.allSatisfy({ inputs[$0]?.cm != nil && inputs[$0]?.cm == before[$0] }) else { return }
     for field in fields { if let cm = after[field] { inputs[field] = LengthInput(cm: cm, unit: unit) } }
   }
@@ -194,7 +209,9 @@ public struct CheckViewModel: Sendable {
     else { catalogueCarID = nil; importedBoot = check.boot }
     let nameKey = Preset.byId(importedPresetId)?.title ?? "Shared item"
     name = NSLocalizedString(nameKey, bundle: bundle, comment: "")
-    setObject(check.dims)
+    setObject(check.dims.standing())
+    legsOffCm = check.dims.legsOffCm
+    legsTypical = check.dims.legsGuessed
     space = check.space ?? .door
     needsSpaceChoice = check.space == nil
     if let stairs = check.stairs, stairs.isValid {
@@ -221,17 +238,62 @@ public struct CheckViewModel: Sendable {
       let h = inputs[.objectHeight]?.cm else { return nil }
     return Dimensions(widthCm: w, depthCm: d, heightCm: h, source: preset == nil ? .typed : .preset, presetId: preset?.id ?? importedPresetId)
   }
+  public private(set) var legsOffCm: Float = 0
+  public private(set) var legsTypical = false
+  public var carriedObject: Dimensions? { object?.withoutLegs(legsOffCm, guessed: legsTypical) }
+  public var legsNeeded: Float? {
+    guard legsOffCm == 0, let object, verdict != nil else { return nil }
+    return object.legsToRemove(unit: unit) {
+      let tone = verdict(for: $0)?.tone
+      return tone == .fits || tone == .tight
+    }
+  }
+  /// What the offer promises leaves room to spare: legs that only just do would scrape.
+  public var legsWithRoom: Float? {
+    guard let needed = legsNeeded, let object else { return nil }
+    return object.legsToRemove(unit: unit) { verdict(for: $0)?.tone == .fits } ?? needed
+  }
+  /// A yes that rests on a typical leg height is not a sure one yet, until it is measured.
+  public var legsEstimated: Bool { legsTypical && savedByLegs }
+  public var savedByLegs: Bool {
+    guard legsOffCm > 0, let object, let standing = verdict(for: object) else { return false }
+    return standing.tone == .fails || standing.tone == .checkEntry
+  }
+  public mutating func takeLegsOff() {
+    guard let needed = legsNeeded, let object else { return }
+    let typical = Legs.typicalCm(unit)
+    legsOffCm = object.heightCm - typical >= Dimensions.minCm ? max(needed, typical) : needed
+    legsTypical = true
+  }
+  public mutating func putLegsBack() {
+    legsOffCm = 0
+    legsTypical = false
+  }
+  public func steppedLegs(_ by: Int) -> Float? {
+    let next = unit.toCm(unit.fromCm(legsOffCm).rounded(.toNearestOrEven) + Float(by))
+    guard Legs.rangeCm.contains(next), let object, object.heightCm - next >= Dimensions.minCm else { return nil }
+    return next
+  }
+  public mutating func stepLegs(_ by: Int) {
+    guard let next = steppedLegs(by) else { return }
+    legsOffCm = next
+    legsTypical = false
+  }
   public var stairsVerdict: StairsVerdict? {
-    guard space == .stairs, !needsSpaceChoice, let object, object.isValid,
+    guard space == .stairs, !needsSpaceChoice, let object = carriedObject, object.isValid,
       MeasureField.space(.stairs).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
     return checkStairs(object, restoredStairs.stairs)
   }
   public var verdict: VerdictPresentation? {
-    guard !needsSpaceChoice, let object, MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
+    guard let object = carriedObject else { return nil }
+    return verdict(for: object)
+  }
+  private func verdict(for object: Dimensions) -> VerdictPresentation? {
+    guard !needsSpaceChoice, object.isValid, MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
     func n(_ field: MeasureField) -> Float { inputs[field]!.cm! }
     switch space {
     case .stairs:
-      guard let v = stairsVerdict else { return nil }
+      let v = checkStairs(object, restoredStairs.stairs)
       return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry)
     case .door:
       let v = checkDoor(object, Door(widthCm: n(.doorWidth), heightCm: n(.doorHeight)))

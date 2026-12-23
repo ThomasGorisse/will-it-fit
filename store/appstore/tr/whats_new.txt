@@ -1,1 +1,5 @@
-Bagaj açıklığının yüksekliği artık bagaj tabanından değil, yükün üzerinden kaydığı eşikten ölçülüyor. Sedan ve coupe araçların alçak açıklıkları artık olduğundan yüksek gösterilmiyor ve daha fazla açıklık tahmin yerine ölçülmüş durumda. Arabanı bul hâlâ 1.100'den fazla aracı kapsıyor; her değer kaynağını gösteriyor ve tahmini değerler işaretli.
+Birkaç santimetre yüzünden mi takıldı? Ayakları çıkarın.
+
+Bir kanepeyi yalnızca ayakları engelliyorsa uygulama bunu söyler ve ayaksız yeniden kontrol eder. Yaygın bir yükseklikle başlar: kesin bir cevap için kendinizinkini ölçün.
+
+Kalan boşluk ya da eksik kısım artık kapı üzerinde gerçek boyutta çizilir.

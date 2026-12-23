@@ -9,6 +9,9 @@ VELG GJENSTANDEN
 GJENNOM DØREN
 Skriv inn fri bredde og høyde innenfor karmen. Se gjenstanden bli båret gjennom en ekte døråpning i 3D, slik den skal: stående, på siden eller liggende på ryggen. Er den for stor, stopper den mot karmen og viser hvor mye som mangler.
 
+STOPPET AV NOEN FÅ CENTIMETER? PRØV UTEN BEIN
+Når bare beina stopper en sofa, sier appen fra og sjekker på nytt uten dem, med utgangspunkt i en vanlig beinhøyde du kan endre. Klaringen, eller det som mangler, tegnes i virkelig størrelse på døren.
+
 INN I BAGASJEROMMET
 Finn bilen din blant mer enn 1 100 modeller etter navn eller årsmodell, fra Škoda Octavia til Tesla Model Y og Ford F-150, med publiserte mål for lasteåpning og bagasjerom; alle anslåtte verdier er merket som anslått. Sjekk kildelenkene og bekreft målene på din egen bil. Se gjenstanden der inne, på tvers over gulvet eller med baksetet felt ned, eller ventende bak bilen når den ikke får plass.
 

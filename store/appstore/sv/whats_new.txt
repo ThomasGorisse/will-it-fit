@@ -1,1 +1,5 @@
-Höjden på bagageluckans öppning mäts nu från lastkanten, kanten som lasten glider över, i stället för från bagagerumsgolvet. Låga öppningar på sedaner och kupéer överskattas inte längre, och fler öppningar är uppmätta i stället för uppskattade. ”Hitta din bil” omfattar fortfarande mer än 1 100 bilar; varje siffra visar sin källa och uppskattade värden är markerade.
+Stoppad av några centimeter? Ta av benen.
+
+När bara benen stoppar en soffa säger appen det och kontrollerar igen utan ben. Den utgår från en vanlig höjd: mät dina egna för ett säkert svar.
+
+Marginalen, eller det som saknas, ritas nu i verklig storlek på dörren.

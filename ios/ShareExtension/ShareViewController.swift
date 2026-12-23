@@ -114,7 +114,9 @@ private struct SharedCheckAnswer: View {
   @State private var selected: Space?
   var body: some View {
     var model = CheckViewModel(unit: home.unit)
-    let space = shared.space ?? selected
+    // Nothing measured yet: the door at its typical size, as the note under the answer says.
+    let typical = shared.space == nil && home.measuredSpaces.isEmpty
+    let space = shared.space ?? selected ?? (typical ? .door : nil)
     if shared.space == nil, let space {
       let saved = home.home
       model.importCheck(SharedCheck(dims: shared.dims, space: space, door: saved.door,
@@ -124,16 +126,18 @@ private struct SharedCheckAnswer: View {
     }
     return Page {
       ThingHeading(name: model.name, dimensions: shared.dims, unit: home.unit) { EmptyView() }
-      if let answer = model.answer() {
+      if let answer = model.answer(isExample: typical) {
         AnswerView(headline: answer.headline, tone: answer.tone) {
           Text(verbatim: answer.detail).monospacedDigit()
         }
-      } else if home.measuredSpaces.isEmpty {
+      }
+      if typical {
         Text("Door and hallway at typical sizes until you measure yours in My home.")
           .font(.footnote).foregroundStyle(Ink.muted)
-      } else {
-        ForEach(home.measuredSpaces, id: \.self) { space in
-          Button(space.label) { selected = space }.buttonStyle(SecondaryAction())
+      } else if shared.space == nil {
+        // The other measured spaces stay one tap away from the answer.
+        ForEach(home.measuredSpaces.filter { $0 != space }, id: \.self) { other in
+          Button(other.label) { selected = other }.buttonStyle(SecondaryAction())
         }
       }
     }
