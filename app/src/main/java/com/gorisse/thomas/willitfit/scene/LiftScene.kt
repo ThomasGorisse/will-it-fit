@@ -22,7 +22,6 @@ import com.gorisse.thomas.willitfit.fit.side
 import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
 import io.github.sceneview.SceneView
-import io.github.sceneview.fitCameraToBounds
 import io.github.sceneview.material.setColor
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
@@ -32,7 +31,6 @@ import io.github.sceneview.rememberEnvironmentLoader
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
-import io.github.sceneview.verticalFovDegreesForFocalLength
 
 /** Open cabin, seen from the landing; the roof is omitted so the carry remains visible. */
 @Composable
@@ -74,17 +72,13 @@ fun LiftScene(
     )
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
     val aspect = visibleViewAspect(viewSize, contentPadding)
-    val view = fitCameraToBounds(
-        bounds, direction = VIEW_DIRECTION,
-        verticalFovDegrees = verticalFovDegreesForFocalLength(DEFAULT_FOCAL_LENGTH_MM),
-        aspect = aspect.toDouble(), widthFill = 0.88f, heightFill = 0.78f,
-    )
+    val view = fitStage(listOf(bounds), VIEW_DIRECTION, aspect, widthFill = 0.88f, heightFill = 0.78f)
     val manipulator = rememberStageCamera(
         contentKey = shown.stageKey(Space.LIFT),
         eye = view?.eye ?: Position(2f, 2f, 3f),
         target = view?.target ?: bounds.center,
         radius = dev.romainguy.kotlin.math.length(Position(shown.widthCm, shown.heightCm, shown.depthCm)) / 200f,
-        bounds = bounds, aspect = aspect,
+        bounds = listOf(bounds), aspect = aspect,
         focus = position,
     )
     val environmentLoader = rememberEnvironmentLoader(engine)
