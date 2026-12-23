@@ -2,7 +2,7 @@
   "en-US": {
     "1-sofa": {
       "headline": "See it at real size\nin your room.",
-      "subline": "Furniture in AR, before you buy."
+      "subline": "Preview furniture in AR before you buy."
     },
     "6-free": {
       "headline": "Free. Offline.\nNo account.",
@@ -10,14 +10,14 @@
     },
     "7-verdict": {
       "headline": "Will it fit?\nKnow before you carry it.",
-      "subline": "Door, hallway, car boot, lift."
+      "subline": "Door, hallway, car trunk, elevator."
     },
     "8-hall": {
       "headline": "Will it make\nthe turn?",
-      "subline": "The hallway turn, checked in 3D."
+      "subline": "Hallway corner, drawn to scale."
     },
     "9-lift": {
-      "headline": "Lift or stairs?\nCheck the cabin.",
+      "headline": "Elevator or stairs?\nCheck the cabin.",
       "subline": "Upright or across, door and cabin."
     },
     "10-home": {
@@ -25,26 +25,26 @@
       "subline": "Your passages and things, one list."
     },
     "11-listing": {
-      "headline": "Found it online?\nWill it fit at home?",
-      "subline": "Share the listing: door, hall, lift, car."
+      "headline": "Found it online?\nShare the listing.",
+      "subline": "Checks door, hallway, elevator and car."
     },
     "12-legs": {
-      "headline": "Blocked by 7 cm?\nTake the legs off.",
-      "subline": "The answer, and the gap at real size."
+      "headline": "Through the door?\nKnow before you lift.",
+      "subline": "See the clearance, even with the legs off."
     },
     "13-stairs": {
-      "headline": "Up the stairs?\nCheck first.",
+      "headline": "Up the stairs?\nSee it in 3D.",
       "subline": "Width, headroom, steps and landing."
     },
     "14-boot": {
-      "headline": "Will it go\nin the car?",
-      "subline": "Over 1,100 cars, or your own sizes."
+      "headline": "Will it fit in\nyour car trunk?",
+      "subline": "800+ car models, or your own sizes."
     }
   },
   "fr-FR": {
     "1-sofa": {
-      "headline": "À taille réelle,\ndans votre pièce.",
-      "subline": "Vos meubles en AR, avant d’acheter."
+      "headline": "À taille réelle\ndans votre pièce.",
+      "subline": "Vos meubles en AR avant d’acheter."
     },
     "6-free": {
       "headline": "Gratuit.\nHors ligne.",
@@ -56,7 +56,7 @@
     },
     "8-hall": {
       "headline": "Ça passe\nle virage ?",
-      "subline": "Le virage du couloir, vérifié en 3D."
+      "subline": "L’angle du couloir, dessiné à l’échelle."
     },
     "9-lift": {
       "headline": "Ascenseur ou escalier ?\nVérifiez la cabine.",
@@ -67,26 +67,26 @@
       "subline": "Vos passages et meubles, une liste."
     },
     "11-listing": {
-      "headline": "Vu en ligne ?\nÇa passera chez vous ?",
-      "subline": "Partagez l’annonce : porte, couloir, ascenseur."
+      "headline": "Vu en ligne ?\nPartagez l’annonce.",
+      "subline": "Vérifie porte, couloir, ascenseur et coffre."
     },
     "12-legs": {
-      "headline": "Bloqué de 7 cm ?\nEnlevez les pieds.",
-      "subline": "La réponse, et la marge en vraie grandeur."
+      "headline": "Ça passe la porte ?\nVérifiez avant.",
+      "subline": "La marge au centimètre, même sans les pieds."
     },
     "13-stairs": {
-      "headline": "Et l’escalier ?\nVérifiez avant.",
-      "subline": "Largeur, hauteur libre, marches, palier."
+      "headline": "Par l’escalier ?\nVoyez en 3D.",
+      "subline": "Largeur, hauteur libre, marches et palier."
     },
     "14-boot": {
       "headline": "Ça rentre\ndans le coffre ?",
-      "subline": "Plus de 1 100 voitures, ou vos cotes."
+      "subline": "Plus de 800 modèles, ou vos mesures."
     }
   },
   "de-DE": {
     "1-sofa": {
       "headline": "In Originalgröße\nin deinem Zimmer.",
-      "subline": "Möbel in AR, bevor du kaufst."
+      "subline": "Möbel in AR ansehen, bevor du kaufst."
     },
     "6-free": {
       "headline": "Kostenlos.\nAuch offline.",
@@ -98,7 +98,7 @@
     },
     "8-hall": {
       "headline": "Passt es\num die Ecke?",
-      "subline": "Die Flurkurve, in 3D geprüft."
+      "subline": "Der Flur, maßstabsgetreu gezeichnet."
     },
     "9-lift": {
       "headline": "Aufzug oder Treppe?\nPrüfe die Kabine.",
@@ -109,26 +109,26 @@
       "subline": "Deine Durchgänge und Möbel, eine Liste."
     },
     "11-listing": {
-      "headline": "Online gefunden?\nPasst es nach Hause?",
-      "subline": "Angebot teilen: Tür, Flur, Aufzug, Auto."
+      "headline": "Online entdeckt?\nAnzeige teilen.",
+      "subline": "Prüft Tür, Flur, Aufzug und Auto."
     },
     "12-legs": {
-      "headline": "7 cm zu viel?\nNimm die Füße ab.",
-      "subline": "Die Antwort, der Spielraum in echter Größe."
+      "headline": "Durch die Tür?\nPrüfe vor dem Tragen.",
+      "subline": "Sieh den Spielraum, auch ohne Füße."
     },
     "13-stairs": {
-      "headline": "Die Treppe hoch?\nVorher prüfen.",
-      "subline": "Breite, Höhe, Stufen und Podest."
+      "headline": "Die Treppe hoch?\nDirekt in 3D.",
+      "subline": "Breite, Kopfhöhe, Stufen und Podest."
     },
     "14-boot": {
       "headline": "Passt es\nin den Kofferraum?",
-      "subline": "Über 1.100 Autos oder eigene Maße."
+      "subline": "Über 800 Modelle oder eigene Maße."
     }
   },
   "es-ES": {
     "1-sofa": {
-      "headline": "A tamaño real,\nen tu habitación.",
-      "subline": "Muebles en RA, antes de comprar."
+      "headline": "A tamaño real\nen tu habitación.",
+      "subline": "Muebles en RA antes de comprar."
     },
     "6-free": {
       "headline": "Gratis.\nSin conexión.",
@@ -139,8 +139,8 @@
       "subline": "Puerta, pasillo, maletero, ascensor."
     },
     "8-hall": {
-      "headline": "¿Pasará\nla esquina?",
-      "subline": "El giro del pasillo, comprobado en 3D."
+      "headline": "¿Gira en la esquina\ndel pasillo?",
+      "subline": "El giro, dibujado a escala."
     },
     "9-lift": {
       "headline": "¿Ascensor o escaleras?\nMide la cabina.",
@@ -151,26 +151,26 @@
       "subline": "Tus accesos y muebles, en una lista."
     },
     "11-listing": {
-      "headline": "¿Lo viste en línea?\n¿Cabe en tu casa?",
-      "subline": "Comparte el anuncio: puerta, pasillo, ascensor."
+      "headline": "¿Visto online?\nComparte el anuncio.",
+      "subline": "Comprueba puerta, pasillo, ascensor y coche."
     },
     "12-legs": {
-      "headline": "¿Sobran 7 cm?\nQuítale las patas.",
-      "subline": "La respuesta y el margen a tamaño real."
+      "headline": "¿Pasa por la puerta?\nCompruébalo antes.",
+      "subline": "Consulta el margen, incluso sin patas."
     },
     "13-stairs": {
-      "headline": "¿Y la escalera?\nCompruébalo antes.",
+      "headline": "¿Por la escalera?\nMíralo en 3D.",
       "subline": "Ancho, altura libre, peldaños y rellano."
     },
     "14-boot": {
-      "headline": "¿Cabe\nen el maletero?",
-      "subline": "Más de 1100 coches, o tus medidas."
+      "headline": "¿Cabe en\nel maletero?",
+      "subline": "Más de 800 modelos o tus medidas."
     }
   },
   "it-IT": {
     "1-sofa": {
-      "headline": "A grandezza reale,\nnella tua stanza.",
-      "subline": "Mobili in AR, prima di acquistare."
+      "headline": "A grandezza reale\nnella tua stanza.",
+      "subline": "Mobili in AR prima di comprare."
     },
     "6-free": {
       "headline": "Gratis.\nAnche offline.",
@@ -181,8 +181,8 @@
       "subline": "Porta, corridoio, bagagliaio, ascensore."
     },
     "8-hall": {
-      "headline": "Riesce a\ngirare l’angolo?",
-      "subline": "La svolta del corridoio, verificata in 3D."
+      "headline": "Fa la curva\nnel corridoio?",
+      "subline": "L’angolo, disegnato in scala."
     },
     "9-lift": {
       "headline": "Ascensore o scale?\nControlla la cabina.",
@@ -193,26 +193,26 @@
       "subline": "Passaggi e mobili, in un’unica lista."
     },
     "11-listing": {
-      "headline": "Visto online?\nCi passa in casa?",
-      "subline": "Condividi l’annuncio: porta, corridoio, ascensore."
+      "headline": "Visto online?\nCondividi l’annuncio.",
+      "subline": "Verifica porta, corridoio, ascensore e auto."
     },
     "12-legs": {
-      "headline": "7 cm di troppo?\nTogli i piedini.",
-      "subline": "La risposta e il margine a grandezza reale."
+      "headline": "Passa dalla porta?\nControlla prima.",
+      "subline": "Vedi il margine, anche senza piedini."
     },
     "13-stairs": {
-      "headline": "E le scale?\nControlla prima.",
-      "subline": "Larghezza, altezza, gradini, pianerottolo."
+      "headline": "Su per le scale?\nVedilo in 3D.",
+      "subline": "Larghezza, altezza libera e pianerottolo."
     },
     "14-boot": {
-      "headline": "Ci sta\nnel bagagliaio?",
-      "subline": "Oltre 1.100 auto, o le tue misure."
+      "headline": "Ci sta nel\nbagagliaio?",
+      "subline": "Oltre 800 modelli o le tue misure."
     }
   },
   "pt-BR": {
     "1-sofa": {
-      "headline": "Em tamanho real,\nno seu ambiente.",
-      "subline": "Móveis em RA, antes de comprar."
+      "headline": "Em tamanho real\nno seu ambiente.",
+      "subline": "Móveis em RA antes de comprar."
     },
     "6-free": {
       "headline": "Grátis. Offline.\nSem conta.",
@@ -223,8 +223,8 @@
       "subline": "Porta, corredor, porta-malas, elevador."
     },
     "8-hall": {
-      "headline": "Passa\nna curva?",
-      "subline": "A curva do corredor, conferida em 3D."
+      "headline": "Faz a curva\nno corredor?",
+      "subline": "O ângulo, desenhado em escala."
     },
     "9-lift": {
       "headline": "Elevador ou escada?\nConfira a cabine.",
@@ -235,20 +235,20 @@
       "subline": "Suas passagens e móveis, em uma lista."
     },
     "11-listing": {
-      "headline": "Viu na internet?\nCabe na sua casa?",
-      "subline": "Compartilhe o anúncio: porta, corredor, elevador."
+      "headline": "Viu online?\nCompartilhe o anúncio.",
+      "subline": "Confere porta, corredor, elevador e carro."
     },
     "12-legs": {
-      "headline": "Sobram 7 cm?\nTire os pés.",
-      "subline": "A resposta e a folga em tamanho real."
+      "headline": "Passa pela porta?\nConfira antes.",
+      "subline": "Veja a folga, mesmo sem os pés."
     },
     "13-stairs": {
-      "headline": "E a escada?\nConfira antes.",
+      "headline": "Sobe a escada?\nVeja em 3D.",
       "subline": "Largura, altura livre, degraus e patamar."
     },
     "14-boot": {
       "headline": "Cabe no\nporta-malas?",
-      "subline": "Mais de 1.100 carros, ou suas medidas."
+      "subline": "Mais de 800 modelos ou suas medidas."
     }
   }
 }

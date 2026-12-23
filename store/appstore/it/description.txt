@@ -13,7 +13,7 @@ BLOCCATO PER POCHI CENTIMETRI? PROVA SENZA I PIEDINI
 Quando solo i piedini fermano un divano, l'app te lo dice e verifica di nuovo senza, partendo da un'altezza comune dei piedini che puoi cambiare. Il margine, o quel che manca, è disegnato a grandezza reale sulla porta.
 
 NEL BAGAGLIAIO
-Trova la tua auto tra più di 1.100 modelli per nome o anno, dalla Peugeot 308 SW alla Tesla Model Y fino al Ford F-150, con le misure pubblicate di apertura e bagagliaio; ogni valore stimato è indicato come stimato. Controlla i link alle fonti e conferma le misure sul tuo veicolo. Vedi l'oggetto dentro, di traverso sul piano di carico o con i sedili posteriori abbattuti, oppure in attesa dietro l'auto quando non entra.
+Trova la tua auto tra più di 800 modelli per nome o anno, dalla Peugeot 308 SW alla Tesla Model Y fino al Ford F-150, con le misure pubblicate di apertura e bagagliaio; ogni valore stimato è indicato come stimato. Controlla i link alle fonti e conferma le misure sul tuo veicolo. Vedi l'oggetto dentro, di traverso sul piano di carico o con i sedili posteriori abbattuti, oppure in attesa dietro l'auto quando non entra.
 
 NEL CORRIDOIO, SU PER LE SCALE, IN ASCENSORE
 Una pianta del corridoio a L mostra l'oggetto nell'angolo in cui gira. Il controllo delle scale considera larghezza, altezza libera e gradini, con o senza pianerottolo d'angolo; le scale a chiocciola non sono gestite. Il controllo dell'ascensore verifica la porta e il pavimento della cabina.

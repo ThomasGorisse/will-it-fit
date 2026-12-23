@@ -27,6 +27,9 @@ for c in "enter" "clock -e hhmm 0941" "battery -e level 100 -e plugged false" "n
   a am broadcast -a com.android.systemui.demo -e command $c >/dev/null 2>&1
 done
 a pm clear "$P" >/dev/null
+# The offer of notes shows once, from the second start, under a yes: let it come and go before the first shot.
+for _ in 1 2 3; do check warm-up "o=220x95x85&p=sofa3&stairs=90x200x18x25x0" >/dev/null; done
+rm -f "$OUT"/warm-up-*.png
 
 for row in \
   "en-US|en-GB|Oslo 4-seat sofa, grey velvet|Oslo 4-seat sofa, grey velvet. Width 246 cm, depth 95 cm, height 76 cm" \
@@ -39,15 +42,15 @@ for row in \
   a cmd locale set-app-locales "$P" --locales "$ui" >/dev/null 2>&1
   a cmd uimode night no >/dev/null 2>&1
   check "$out-12-legs" "o=220x95x73&p=sofa3&legs=12&door=78x200"
-  # A "no thanks" is not needed: a news prompt only ever shows once, on the first screen.
-  check "$out-12-legs" "o=220x95x73&p=sofa3&legs=12&door=78x200"
-  check "$out-13-stairs" "o=220x95x85&p=sofa3&stairs=90x200x18x25x0"
   check "$out-14-boot" "o=60x60x85&p=washer&boot=100x75x105x100x80"
   check "$out-8-hall" "o=220x95x85&p=sofa3&hall=100x100x240"
+  # The home before the listing: the size of the last thing checked stays on it, here the sofa's.
+  check "$out-13-stairs" "o=220x95x85&p=sofa3&stairs=90x200x18x25x0"
+  a am force-stop "$P"; sleep 1
+  a am start -W -n "$P/com.gorisse.thomas.willitfit.MainActivity" >/dev/null 2>&1
+  sleep 8; shots "$out-1-sofa"
   a cmd uimode night yes >/dev/null 2>&1; a am force-stop "$P"; sleep 1
   a am start -W -a android.intent.action.SEND -t text/plain -p "$P" --es android.intent.extra.SUBJECT "'$subject'" --es android.intent.extra.TEXT "'$text'" >/dev/null 2>&1
   sleep 9; shots "$out-11-listing"
-  a cmd uimode night no >/dev/null 2>&1; a am force-stop "$P"; sleep 1
-  a am start -W -n "$P/com.gorisse.thomas.willitfit.MainActivity" >/dev/null 2>&1
-  sleep 8; shots "$out-1-sofa"
+  a cmd uimode night no >/dev/null 2>&1
 done

@@ -13,7 +13,7 @@ Introduce el ancho y el alto libres dentro del marco. Mira en 3D cómo se lleva 
 Cuando solo las patas impiden pasar un sofá, la app te lo dice y comprueba de nuevo sin ellas, partiendo de una altura habitual que puedes cambiar. El margen, o lo que falta, se dibuja a tamaño real en la puerta.
 
 EN EL MALETERO
-Encuentra tu coche entre más de 1.100 modelos por nombre o año, del Peugeot 308 SW al Tesla Model Y y a la Ford F-150, con las medidas publicadas de la boca de carga y del maletero; cualquier cifra estimada aparece marcada como estimada. Consulta los enlaces a las fuentes y confirma las medidas en tu propio vehículo. Mira el objeto dentro, atravesado sobre el suelo o con los asientos traseros abatidos, o esperando detrás del coche cuando no entra.
+Encuentra tu coche entre más de 800 modelos por nombre o año, del Peugeot 308 SW al Tesla Model Y y a la Ford F-150, con las medidas publicadas de la boca de carga y del maletero; cualquier cifra estimada aparece marcada como estimada. Consulta los enlaces a las fuentes y confirma las medidas en tu propio vehículo. Mira el objeto dentro, atravesado sobre el suelo o con los asientos traseros abatidos, o esperando detrás del coche cuando no entra.
 
 POR EL PASILLO, ESCALERA ARRIBA, DENTRO DEL ASCENSOR
 Un plano del pasillo en L muestra el objeto en el ángulo en que gira. La comprobación de la escalera tiene en cuenta el ancho, la altura libre y los peldaños, con o sin descansillo en cuarto de vuelta; las escaleras de caracol no están cubiertas. La del ascensor comprueba la puerta y el suelo de la cabina.

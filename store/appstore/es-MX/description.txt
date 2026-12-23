@@ -13,7 +13,7 @@ Ingresa el ancho y la altura libres dentro del marco. Mira en 3D cómo se lleva 
 Cuando solo las patas impiden pasar un sofá, la app te lo dice y vuelve a comprobar sin ellas, partiendo de una altura habitual que puedes cambiar. El margen, o lo que falta, se dibuja a tamaño real en la puerta.
 
 EN LA CAJUELA
-Encuentra tu auto entre más de 1,100 modelos por nombre o año, desde la Honda CR-V y la Toyota RAV4 hasta la Tesla Model Y y la Ford F-150, con las medidas publicadas de la abertura y de la cajuela; cualquier cifra estimada aparece marcada como estimada. Revisa los enlaces a las fuentes y confirma las medidas en tu propio vehículo. Mira el objeto adentro, atravesado sobre el piso o con los asientos traseros abatidos, o esperando detrás del auto cuando no entra.
+Encuentra tu auto entre más de 800 modelos por nombre o año, desde la Honda CR-V y la Toyota RAV4 hasta la Tesla Model Y y la Ford F-150, con las medidas publicadas de la abertura y de la cajuela; cualquier cifra estimada aparece marcada como estimada. Revisa los enlaces a las fuentes y confirma las medidas en tu propio vehículo. Mira el objeto adentro, atravesado sobre el piso o con los asientos traseros abatidos, o esperando detrás del auto cuando no entra.
 
 POR EL PASILLO, ESCALERAS ARRIBA, DENTRO DEL ELEVADOR
 Un plano del pasillo en L muestra el objeto en el ángulo en que gira. La revisión de las escaleras toma en cuenta el ancho, la altura libre y los escalones, con o sin descanso en cuarto de vuelta; las escaleras de caracol no están incluidas. La del elevador revisa la puerta y el piso de la cabina.

@@ -13,7 +13,7 @@ JÄIKÖ MUUTAMASTA SENTTIMETRISTÄ KIINNI? KOKEILE ILMAN JALKOJA
 Kun vain jalat estävät sohvaa mahtumasta, sovellus kertoo sen ja tarkistaa uudelleen ilman niitä käyttäen tavallista jalkojen korkeutta, jota voit muuttaa. Väli, tai puuttuva tila, piirretään todellisessa koossa oveen.
 
 TAVARATILAAN
-Löydä autosi yli 1 100 mallin joukosta nimen tai vuosimallin perusteella, Škoda Octaviasta Tesla Model Y:hyn ja Ford F-150:een, julkaistuin kuormausaukon ja tavaratilan mitoin; jokainen arvioitu luku on merkitty arvioiduksi. Tarkista lähdelinkit ja varmista mitat omasta autostasi. Näe esine sisällä, poikittain lattialla tai takaistuimet kaadettuina, tai odottamassa auton takana, kun se ei mahdu.
+Löydä autosi yli 800 mallin joukosta nimen tai vuosimallin perusteella, Škoda Octaviasta Tesla Model Y:hyn ja Ford F-150:een, julkaistuin kuormausaukon ja tavaratilan mitoin; jokainen arvioitu luku on merkitty arvioiduksi. Tarkista lähdelinkit ja varmista mitat omasta autostasi. Näe esine sisällä, poikittain lattialla tai takaistuimet kaadettuina, tai odottamassa auton takana, kun se ei mahdu.
 
 KÄYTÄVÄN KULMASTA, PORTAITA YLÖS, HISSIIN
 L-muotoisen käytävän pohjapiirros näyttää esineen siinä kulmassa, jossa se kääntyy. Porrastarkistus huomioi leveyden, vapaan korkeuden ja askelmat, kulmatasanteella tai ilman; kierreportaita ei tueta. Hissitarkistus testaa oven ja korin lattian.
