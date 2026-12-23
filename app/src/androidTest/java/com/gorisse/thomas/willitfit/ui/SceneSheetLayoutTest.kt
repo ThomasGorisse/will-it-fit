@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableFloatStateOf
@@ -20,14 +21,17 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
@@ -86,6 +90,53 @@ class SceneSheetLayoutTest {
                 assertTrue("$case covers $height of $windowHeight",
                     height > 0 && height <= windowHeight * SCENE_SHEET_MAX_FRACTION + 1)
                 compose.scrollSheetTo(last, "the last action for $case")
+            }
+        }
+    }
+
+    @Test fun foldedWindowPlacesAnswerAndPassagesAroundTheStage() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = context.getSharedPreferences("adaptive_answer_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply { unit = LengthUnit.CM }
+        val width = mutableIntStateOf(750)
+        val height = mutableIntStateOf(830)
+        compose.setContent {
+            val actual = LocalWindowInfo.current
+            // Scale the test window into the device's available pixels, keeping its dp geometry.
+            val scale = minOf(actual.containerSize.width / width.intValue.toFloat(),
+                actual.containerSize.height / height.intValue.toFloat()) * 0.8f
+            val density = Density(scale, fontScale = 1f)
+            val window = object : WindowInfo by actual {
+                override val containerSize = IntSize(
+                    with(density) { width.intValue.dp.roundToPx() },
+                    with(density) { height.intValue.dp.roundToPx() },
+                )
+            }
+            CompositionLocalProvider(LocalDensity provides density, LocalWindowInfo provides window,
+                LocalInspectionMode provides true) {
+                WillItFitTheme {
+                    Box(Modifier.requiredSize(width.intValue.dp, height.intValue.dp)) {
+                        DoorScreen(Preset.SOFA_3.dimensions, prefs.door, prefs.unit, prefs,
+                            onDoor = {}, onBack = {})
+                    }
+                }
+            }
+        }
+        for ((w, h) in listOf(750 to 830, 1280 to 800, 412 to 915)) {
+            compose.runOnIdle { width.intValue = w; height.intValue = h }
+            val scene = compose.onNodeWithTag("answer_scene").getUnclippedBoundsInRoot()
+            val sheet = compose.onNodeWithTag("answer_sheet").getUnclippedBoundsInRoot()
+            val tabs = compose.onNodeWithTag("answer_tabs").getUnclippedBoundsInRoot()
+            val verdict = compose.onNodeWithTag("answer_verdict").assertIsDisplayed().getUnclippedBoundsInRoot()
+            assertTrue(verdict.top >= sheet.top && verdict.bottom <= sheet.bottom)
+            if (w >= 600) {
+                assertTrue(tabs.right <= sheet.left)
+                assertTrue(tabs.bottom <= scene.bottom)
+                assertTrue(sheet.left > scene.left && sheet.right < scene.right)
+            } else {
+                assertTrue(sheet.top > scene.top)
+                assertTrue(tabs.top >= sheet.top && tabs.bottom <= verdict.top)
             }
         }
     }

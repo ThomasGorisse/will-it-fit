@@ -39,6 +39,9 @@ enum class FilmBeat(val millis: Long) {
 private const val KEPT_FILMS = 2
 
 /** The card's size in a 1080-wide film, and the room to leave under the scene for it. */
+/** A wide-window film uses the same portrait framing as a phone. */
+internal fun portraitFilmWidth(width: Int, height: Int): Int = minOf(width, (height * 9f / 16f).toInt())
+
 const val FILM_CARD_WIDTH = 1080
 const val FILM_CARD_HEIGHT = 560
 const val FILM_CARD_BOTTOM = 56

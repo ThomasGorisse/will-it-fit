@@ -224,9 +224,6 @@ fun StudioSheet(
     )
 }
 
-/** Start corners only, for the pane a wide window docks on its end edge. */
-val SidePaneShape = RoundedCornerShape(topStart = StudioTokens.Radius.Lg, bottomStart = StudioTokens.Radius.Lg)
-
 /**
  * A round 48 dp button over a 3D stage (door, boot, hallway, lift): the opaque `surface` with a
  * hairline and the floating elevation, so it stands off a beige or a dark wall alike.

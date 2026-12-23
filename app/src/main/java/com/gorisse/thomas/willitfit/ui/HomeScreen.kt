@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -104,8 +102,14 @@ fun HomeScreen(
 ) {
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
-    val sidePane = configuration.screenWidthDp >= 840
-    val sheet = remember(sidePane) { SceneSheet() }
+    val layout = currentSceneLayout()
+    val sidePane = layout.sidePane
+    val coveredWidth = layout.animatedCoveredWidth()
+    val sheet = remember { SceneSheet() }
+    val phoneScroll = rememberScrollState()
+    val sideScroll = rememberScrollState()
+    val scroll = if (sidePane) sideScroll else phoneScroll
+    val sceneModifier = if (sidePane) Modifier else sheet.sceneModifier
     var edit by remember { mutableStateOf<SizeEdit?>(null) }
     val selection = edit.selectionFor(dims)
     var fieldsValid by remember { mutableStateOf(true) }
@@ -115,34 +119,35 @@ fun HomeScreen(
     val compact = configuration.screenHeightDp < 760
     val buttonHeight = if (compact) 48.dp else 52.dp
     Box(Modifier.fillMaxSize()) {
-        if (LocalInspectionMode.current) Spacer(sheet.sceneModifier.fillMaxSize())
+        if (LocalInspectionMode.current) Spacer(sceneModifier.fillMaxSize())
         else RoomScene(
             dims = dims,
             selection = selection,
             unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.Night else RoomPalette.Day,
-            modifier = sheet.sceneModifier.fillMaxSize(),
+            modifier = sceneModifier.fillMaxSize(),
             // SceneView resolves end padding with the layout direction and centres the camera
             // in the space beside the pane. Bottom sheets keep the phone's existing framing.
-            contentPadding = if (sidePane) PaddingValues(end = 400.dp) else PaddingValues(
+            contentPadding = if (sidePane) PaddingValues(end = coveredWidth) else PaddingValues(
+                end = coveredWidth,
                 bottom = (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
             ),
         )
         StudioSheet(
-            // The pane fills a wide window's end edge; smaller windows keep the bottom sheet.
+            // A floating pane shares the answer screen’s geometry in wide windows.
             // With very large text the content still scrolls clear of the system bars.
             modifier = if (sidePane) {
-                Modifier.align(Alignment.CenterEnd).width(400.dp).fillMaxHeight()
+                Modifier.align(Alignment.CenterEnd).floatingSheet(layout)
             } else {
                 Modifier.align(Alignment.BottomCenter).statusBarsPadding().formWidth()
                     .fillMaxWidth()
             },
-            shape = if (sidePane) SidePaneShape else StudioTokens.Shape.top(),
+            shape = if (sidePane) RoundedCornerShape(layout.radius.dp) else StudioTokens.Shape.top(),
         ) {
             val form = if (sidePane) {
-                Modifier.statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())
-            } else sheet.formModifier()
+                Modifier.imePadding().verticalScroll(scroll)
+            } else sheet.formModifier(scroll = scroll)
             Column(form.padding(bottom = 12.dp)) {
                 if (!sidePane) SheetHandle()
                 Spacer(Modifier.height(if (sidePane) 16.dp else if (compact) 4.dp else 8.dp))
