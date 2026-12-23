@@ -9,6 +9,9 @@ VALITSE ESINE
 OVESTA
 Syötä karmin sisäpuolinen vapaa leveys ja korkeus. Katso 3D:nä, miten esine kannetaan oikean oviaukon läpi oikeassa asennossa: pystyssä, kyljellään tai selällään. Jos se on liian suuri, se pysähtyy karmiin, ja näet, paljonko mittaa on liikaa.
 
+JÄIKÖ MUUTAMASTA SENTTIMETRISTÄ KIINNI? KOKEILE ILMAN JALKOJA
+Kun vain jalat estävät sohvaa mahtumasta, sovellus kertoo sen ja tarkistaa uudelleen ilman niitä käyttäen tavallista jalkojen korkeutta, jota voit muuttaa. Väli, tai puuttuva tila, piirretään todellisessa koossa oveen.
+
 TAVARATILAAN
 Löydä autosi yli 1 100 mallin joukosta nimen tai vuosimallin perusteella, Škoda Octaviasta Tesla Model Y:hyn ja Ford F-150:een, julkaistuin kuormausaukon ja tavaratilan mitoin; jokainen arvioitu luku on merkitty arvioiduksi. Tarkista lähdelinkit ja varmista mitat omasta autostasi. Näe esine sisällä, poikittain lattialla tai takaistuimet kaadettuina, tai odottamassa auton takana, kun se ei mahdu.
 

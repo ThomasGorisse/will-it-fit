@@ -9,6 +9,9 @@ Dvoumístná nebo třímístná pohovka, postel pro matraci 140 nebo 160 cm, ša
 DVEŘMI
 Zadejte světlou šířku a výšku uvnitř zárubně. Sledujte ve 3D, jak se předmět nese skutečnými dveřmi tak, jak má: nastojato, na boku nebo na zádech. Když je moc velký, zastaví se o zárubeň a řekne vám, o kolik.
 
+CHYBÍ JEN PÁR CENTIMETRŮ? ZKUSTE TO BEZ NOŽIČEK
+Když pohovce brání jen nožičky, aplikace to řekne a znovu ji ověří bez nich; vychází z běžné výšky nožiček, kterou můžete změnit. Rezerva, nebo co chybí, se na dveřích vykreslí ve skutečné velikosti.
+
 DO KUFRU
 Najděte své auto mezi více než 1 100 modely podle názvu nebo roku, od Škody Octavie přes Teslu Model Y po Ford F-150, s publikovanými rozměry nakládacího otvoru a zavazadlového prostoru; každá odhadovaná hodnota je označena jako odhad. Zkontrolujte odkazy na zdroje a ověřte rozměry na vlastním voze. Podívejte se na předmět uvnitř, napříč přes podlahu nebo se sklopenými zadními sedadly, nebo jak čeká za autem, když se nevejde.
 

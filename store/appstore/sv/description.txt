@@ -9,6 +9,9 @@ VÄLJ FÖREMÅL
 GENOM DÖRREN
 Ange fri bredd och höjd innanför karmen. Se föremålet bäras genom en riktig dörr i 3D, på det sätt det ska: stående, på sidan eller liggande på rygg. Är det för stort stannar det mot karmen och visar hur mycket som fattas.
 
+STOPPAD AV NÅGRA CENTIMETER? PROVA UTAN BEN
+När bara benen stoppar en soffa säger appen det och kontrollerar igen utan dem, med utgångspunkt i en vanlig benhöjd som du kan ändra. Marginalen, eller det som saknas, ritas i verklig storlek på dörren.
+
 IN I BAGAGEUTRYMMET
 Hitta din bil bland fler än 1 100 modeller efter namn eller årsmodell, från Škoda Octavia till Tesla Model Y och Ford F-150, med publicerade mått för lastöppning och bagageutrymme; varje uppskattat värde är markerat som uppskattat. Kolla källänkarna och bekräfta måtten på din egen bil. Se föremålet där inne, på tvären över golvet eller med baksätet nedfällt, eller väntande bakom bilen när det inte får plats.
 

@@ -9,6 +9,9 @@ Sofá de 2 o 3 plazas, cama para colchón de 140 o 160 cm, armario, nevera, lava
 POR LA PUERTA
 Introduce el ancho y el alto libres dentro del marco. Mira en 3D cómo se lleva el objeto por una puerta real, tal y como debe pasar: de pie, de lado o tumbado. Si es demasiado grande, se detiene contra el marco y te dice por cuánto.
 
+¿ATASCADO POR UNOS CENTÍMETROS? PRUEBA SIN LAS PATAS
+Cuando solo las patas impiden pasar un sofá, la app te lo dice y comprueba de nuevo sin ellas, partiendo de una altura habitual que puedes cambiar. El margen, o lo que falta, se dibuja a tamaño real en la puerta.
+
 EN EL MALETERO
 Encuentra tu coche entre más de 1.100 modelos por nombre o año, del Peugeot 308 SW al Tesla Model Y y a la Ford F-150, con las medidas publicadas de la boca de carga y del maletero; cualquier cifra estimada aparece marcada como estimada. Consulta los enlaces a las fuentes y confirma las medidas en tu propio vehículo. Mira el objeto dentro, atravesado sobre el suelo o con los asientos traseros abatidos, o esperando detrás del coche cuando no entra.
 

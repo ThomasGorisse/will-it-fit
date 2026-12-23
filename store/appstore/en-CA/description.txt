@@ -9,6 +9,9 @@ Loveseat or 3-seat couch, a bed for a 140 or 160 cm mattress, wardrobe, fridge, 
 THROUGH THE DOOR
 Enter the clear width and height inside the frame. Watch the object carried through a real doorway in 3D, the way it should go: upright, on its side or on its back. It stops against the frame when it is too big, and tells you by how much.
 
+BLOCKED BY A FEW CENTIMETRES? TRY WITHOUT THE LEGS
+When the legs are all that stops a sofa, the app says so and checks again without them, starting from a typical leg height you can change. The gap, or what is missing, is drawn at real size on the door.
+
 INTO THE TRUNK
 Find your car among more than 1,100 models by name or year, from the Honda CR-V and the Toyota RAV4 to the Tesla Model Y and the Ford F-150, with published opening and trunk sizes; any estimated figure is marked as estimated. Check the source links and confirm the sizes on your own vehicle. See the object inside, across the floor or with the rear seats folded, or waiting behind the car when it will not go in.
 
