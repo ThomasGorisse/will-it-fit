@@ -328,7 +328,7 @@ struct CarPicker: View {
             ForEach(presets, id: \.self) { car in
               Button { state.selectCar(car) } label: {
                 HStack {
-                  Text(car.title)
+                  Text(verbatim: car.label)
                   Spacer()
                   if state.check.importedBoot == nil && state.check.catalogueCarID == nil && state.check.car == car {
                     Image(systemName: "checkmark")
@@ -409,8 +409,22 @@ struct CarPicker: View {
   }
 }
 
+extension BootPreset {
+  /// A model keeps its name; a typical car is said in the person's language.
+  var label: String {
+    switch self {
+    case .city: String(localized: "City car")
+    case .compact: String(localized: "Compact hatchback")
+    case .genericEstate: String(localized: "Station wagon")
+    case .suv: String(localized: "SUV")
+    case .van: String(localized: "Cargo van")
+    default: title
+    }
+  }
+}
+
 extension CheckViewModel {
-  var carLabel: String { importedBoot == nil ? (catalogueCar?.title ?? car.title) : String(localized: "Car trunk") }
+  var carLabel: String { importedBoot == nil ? (catalogueCar?.title ?? car.label) : String(localized: "Car trunk") }
 }
 
 struct SettingsView: View {
