@@ -41,7 +41,10 @@ data class SharedCheck(
         addSizes("o", dims.widthCm, dims.depthCm, dims.heightCm)
         dims.presetId?.let { add("p=$it") }
         // "o" is the object as carried, so an app or a page that does not know "legs" gives the same answer.
-        if (dims.legsOffCm > 0f) addSizes("legs", dims.legsOffCm)
+        if (dims.legsOffCm > 0f) {
+            addSizes("legs", dims.legsOffCm)
+            if (dims.legsGuessed) add("legsGuess=1")
+        }
         when (space) {
             Space.DOOR -> door?.let { addSizes("door", it.widthCm, it.heightCm) }
             Space.BOOT -> boot?.let {
@@ -108,7 +111,7 @@ data class SharedCheck(
             // preset's, the receiver's unit would round them again (87 in is not 220 cm) and the
             // check would no longer be the one that was sent.
             val name = if (preset != null && isPreset) preset.id else typed.withMatchingPreset().presetId
-            val dims = carried.copy(presetId = name, legsOffCm = legs ?: 0f)
+            val dims = carried.copy(presetId = name, legsOffCm = legs ?: 0f, legsGuessed = legs != null && params["legsGuess"] == "1")
             val unit = if (params["u"] == "in") LengthUnit.INCH else LengthUnit.CM
             numbers(params["door"], 2)?.let { Door(it[0], it[1]) }?.takeIf { it.isValid }?.let {
                 return SharedCheck(dims, Space.DOOR, door = it, unit = unit)

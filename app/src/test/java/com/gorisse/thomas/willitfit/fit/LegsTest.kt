@@ -74,6 +74,16 @@ class LegsTest {
     }
 
     @Test
+    fun `a typical leg height nobody measured stays a guess for whoever gets the link`() {
+        val sent = SharedCheck(sofa.withoutLegs(12f, guessed = true), Space.DOOR, door = Door.TYPICAL)
+        assertEquals("o=220x95x73&p=sofa3&legs=12&legsGuess=1&door=78x200", sent.query())
+        assertEquals(true, SharedCheck.parse(sent.query())!!.dims.legsGuessed)
+        assertEquals(false, SharedCheck.parse("o=220x95x73&legs=12&door=78x200")!!.dims.legsGuessed)
+        assertEquals(false, SharedCheck.parse("o=220x95x73&legsGuess=1&door=78x200")!!.dims.legsGuessed)
+        assertEquals(sofa, sent.dims.standing())
+    }
+
+    @Test
     fun `a link with impossible legs still opens as the object it carries`() {
         for (legs in listOf("0", "26", "-3", "x", "")) {
             val read = SharedCheck.parse("o=220x95x73&legs=$legs&door=78x200")!!
