@@ -36,6 +36,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.ViewModelProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -232,6 +233,11 @@ class MainActivity : ComponentActivity() {
                                 !spacePrefs.liftSelected && !spacePrefs.stairsSelected)
                         val doorModel = if (preparingDoor) rememberDoorModel(dims) else null
                         val doorFields = rememberSaveableStateHolder()
+                        // The legs belong to the current personal object, even while Home or
+                        // Settings is on screen. Changing the object or opening a new check resets them.
+                        val legsObject = if (dims.source == DimensionSource.PRESET) dims.presetId else dims
+                        val personalLegsOff = rememberSaveable(legsObject, doorRevision) { mutableFloatStateOf(0f) }
+                        val personalLegsTyped = rememberSaveable(legsObject, doorRevision) { mutableStateOf(false) }
                         // A listing with its three sides is answered for the whole home at once.
                         var listingOpen by rememberSaveable { mutableStateOf(false) }
                         var listingTitle by rememberSaveable { mutableStateOf<String?>(null) }
@@ -474,6 +480,8 @@ class MainActivity : ComponentActivity() {
                                     route = Route.MEASURE
                                 },
                                 shared = shared,
+                                personalLegsOff = personalLegsOff.takeIf { shared == null },
+                                personalLegsTyped = personalLegsTyped.takeIf { shared == null },
                             ) } }
                             Route.MEASURE -> MeasureScreen(
                                 unit = unit,
