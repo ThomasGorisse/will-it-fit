@@ -126,13 +126,21 @@ private const val ROOM_DEPTH = 6f
 private const val WALL_HEIGHT = 3.8f
 private const val WALL_T = 0.1f
 
-/** The room's right wall, floor depth and wall height; [Large] for the wide windows (see [RoomFrame]). */
-internal data class RoomSize(val width: Float, val depth: Float, val height: Float) {
+/** The room's width, floor depth and wall height; [Large] for the wide windows (see [RoomFrame]). */
+internal class RoomSize(across: Int, front: Int, val height: Float) {
+    val width = across * ROOM_WIDTH
+    val depth = front * ROOM_DEPTH
+
+    /** The modelled planks come in one 6.5 × 6 m tile: the centre of each one the floor takes. */
+    val floorTiles = List(across * front) { i ->
+        Position(LEFT_WALL_X + (i % across + 0.5f) * ROOM_WIDTH, 0.001f, BACK_WALL_Z + (i / across + 0.5f) * ROOM_DEPTH)
+    }
+
     companion object {
-        val Phone = RoomSize(ROOM_WIDTH, ROOM_DEPTH, WALL_HEIGHT)
+        val Phone = RoomSize(across = 1, front = 1, height = WALL_HEIGHT)
 
         /** Beside the pane the camera steps back, and the window shows past the pane: more room. */
-        val Large = RoomSize(width = 9.5f, depth = 9f, height = 6.5f)
+        val Large = RoomSize(across = 2, front = 2, height = 6.5f)
     }
 }
 
@@ -241,7 +249,8 @@ fun RoomScene(
     val cameraNode = rememberCameraNode(engine)
 
     val decorFade = remember(modelLoader) { DecorFade() }
-    val floor = rememberStageDecor(modelLoader, palette, decorFade)
+    val room = if (paneBeside) RoomSize.Large else RoomSize.Phone
+    val floor = rememberStageDecor(modelLoader, palette, decorFade, room.floorTiles.size)
     val rug = rememberStageDecor(modelLoader, palette, decorFade, file = "models/rug.glb")
     val lighting = floor?.palette ?: palette
     // The tags are part of the 3D frame, so follow its lighting while the sheet waits.
@@ -319,8 +328,8 @@ fun RoomScene(
                 SideEffect { sway.pivot = pivot }
                 Node(position = Position(0f, 0f, -visibleZ)) {
                     // Keep the lamp beyond the width line and the depth tag, including for the bike.
-                    Room(lighting, if (paneBeside) RoomSize.Large else RoomSize.Phone, lampX(shown.widthCm / 100f, labelScale),
-                        floor?.models?.firstOrNull(), rug?.models?.firstOrNull())
+                    Room(lighting, room, lampX(shown.widthCm / 100f, labelScale),
+                        floor?.models.orEmpty(), rug?.models?.firstOrNull())
                 }
                 val look = rememberFurnitureLook(accent, roomLit = true)
                 Node(scale = Scale(pop.value)) {
@@ -359,7 +368,7 @@ private fun SceneScope.Room(
     p: RoomPalette,
     room: RoomSize,
     lampX: Float,
-    planks: ModelInstance?,
+    planks: List<ModelInstance>,
     rugModel: ModelInstance?,
 ) {
     val wall = remember(materialLoader) { materialLoader.createColorInstance(p.wall, roughness = 0.95f) }
@@ -388,7 +397,7 @@ private fun SceneScope.Room(
         size = Size(room.width, 0.04f, room.depth), position = Position(cx, -0.02f, cz), materialInstance = floor,
         apply = { isShadowReceiver = true },
     )
-    if (planks != null) Parquet(planks, Position(LEFT_WALL_X + ROOM_WIDTH / 2f, 0.001f, BACK_WALL_Z + ROOM_DEPTH / 2f)) else {
+    if (planks.isNotEmpty()) room.floorTiles.zip(planks).forEach { (centre, tile) -> Parquet(tile, centre) } else {
         var x = LEFT_WALL_X + 0.18f
         while (x < LEFT_WALL_X + room.width) {
             CubeNode(size = Size(0.004f, 0.001f, room.depth), position = Position(x, 0.0005f, cz), materialInstance = skirting)
