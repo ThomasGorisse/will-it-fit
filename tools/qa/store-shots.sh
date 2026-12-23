@@ -48,6 +48,6 @@ for row in \
   a am start -W -a android.intent.action.SEND -t text/plain -p "$P" --es android.intent.extra.SUBJECT "'$subject'" --es android.intent.extra.TEXT "'$text'" >/dev/null 2>&1
   sleep 9; shots "$out-11-listing"
   a cmd uimode night no >/dev/null 2>&1; a am force-stop "$P"; sleep 1
-  a am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$P" >/dev/null 2>&1
+  a am start -W -n "$P/com.gorisse.thomas.willitfit.MainActivity" >/dev/null 2>&1
   sleep 8; shots "$out-1-sofa"
 done

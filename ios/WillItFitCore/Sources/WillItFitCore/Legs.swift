@@ -1,5 +1,11 @@
 public enum Legs {
   public static let typicalCm: Float = 12
+  /// The whole number shown for `cm` of legs. A guess is the least that makes the answer a yes: it is
+  /// never rounded down, or 24 cm would read "9 in or taller" when 9 in are not enough.
+  public static func shown(_ cm: Float, _ unit: LengthUnit, guessed: Bool) -> Int {
+    guessed ? Int((unit.fromCm(cm) - 0.01).rounded(.up)) : kotlinRoundToInt(unit.fromCm(cm))
+  }
+
   public static let rangeCm: ClosedRange<Float> = 1...25
 
   public static func typicalCm(_ unit: LengthUnit) -> Float {
@@ -25,6 +31,14 @@ extension Dimensions {
     whole.legsOffCm = cm
     whole.legsGuessed = guessed
     return whole
+  }
+
+  /// The legs taken off when the person accepts an offer made for `offered`: the usual height when it
+  /// does at least as well, else the one offered, so that the answer is never worse than what was said.
+  public func legsTakenOff(_ offered: Float, unit: LengthUnit) -> Float {
+    // A low object may not be able to lose the typical height.
+    let typical = Legs.typicalCm(unit)
+    return withoutLegs(typical).legsOffCm > 0 ? max(offered, typical) : offered
   }
 
   public func legsToRemove(unit: LengthUnit = .cm, fits: (Dimensions) -> Bool) -> Float? {

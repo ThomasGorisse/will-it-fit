@@ -356,6 +356,9 @@ class Prefs internal constructor(
     private val bootExample: Boolean get() = p.getBoolean("boot_example", false)
 
     private fun SharedPreferences.Editor.confirmField(target: TapeTarget, origin: BootOrigin) {
+        // Preserve the interpretation of a confirmed partial legacy boot when the
+        // last missing normal dimension is filled in.
+        if (confirmedPartialLegacyFolded()) putString("boot_fallback", "")
         // Snapshot the remaining 3.7.6 records once, in the same edit as the correction.
         if (!p.contains(originKey(target))) {
             for ((field, record) in bootProvenance) {
@@ -402,13 +405,21 @@ class Prefs internal constructor(
         return fields.filterNotTo(mutableSetOf()) { p.getBoolean("boot_own_${it.name}", false) }
     }
 
+    // 3.6.2 and later could write the folded length on its own. Unlike a complete
+    // legacy boot, a partial boot with an explicit confirmation cannot be the
+    // 3.6.1 example copied wholesale on the first edit.
+    private fun confirmedPartialLegacyFolded(): Boolean =
+        !p.contains("boot_fallback") && bootCarId == null && !bootExample &&
+            p.getBoolean(FOLDED_CONFIRMED, false) && storedLength("boot_down_l") == 183.6f &&
+            bootKeys.values.any { !p.contains(it) }
+
     // Older selections predate field provenance. A current source only covers the same figure.
     private fun legacyBootFallback(): Set<TapeTarget> = buildSet {
         val current = CarCatalogue.byId(bootCarId)?.boot
         val folded = storedLength("boot_down_l")
         if (current == null) {
             // A manual edit used to clear the ID but keep the example marked as confirmed.
-            if (folded == 183.6f) add(TapeTarget.BOOT_SEATS_DOWN_LENGTH)
+            if (folded == 183.6f && !confirmedPartialLegacyFolded()) add(TapeTarget.BOOT_SEATS_DOWN_LENGTH)
             return@buildSet
         }
         addAll(current.fallback)

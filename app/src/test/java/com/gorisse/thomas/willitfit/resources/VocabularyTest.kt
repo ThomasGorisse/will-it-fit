@@ -36,8 +36,11 @@ class VocabularyTest {
             }
             assertTrue("$folder explains RiDC", strings.getValue("boot_source_ridc").length > 100)
         }
-        val consumers = listOf("DoorScreen", "OnboardingScreen", "MyHomeScreen", "ListingSheet")
+        val consumers = listOf("OnboardingScreen", "MyHomeScreen", "ListingSheet")
         consumers.forEach { file -> keys.forEach { assertTrue("$file: $it", source(file).contains("R.string.$it")) } }
+        // The answer's five tabs take their names from ListingSheet's Space.label().
+        assertTrue(source("DoorScreen").contains("listOf(Space.DOOR, Space.BOOT, Space.HALL, Space.LIFT, Space.STAIRS)"))
+        assertTrue(source("DoorScreen").contains("passages.map { stringResource(it.label()) }"))
         val onboarding = source("OnboardingScreen")
         // The fifth passage is offered too, as a compact band until it has its miniature.
         assertTrue(onboarding.contains("SpaceBand(stringResource(R.string.space_stairs)"))

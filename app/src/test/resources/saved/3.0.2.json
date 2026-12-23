@@ -1,0 +1,17 @@
+{
+  "commit": "629544b9fa5283431b626fa68e8b928ba4e68a7d",
+  "will_it_fit": {
+    "unit": {"type": "string", "value": "CM"},
+    "w": {"type": "float", "value": 219.71},
+    "d": {"type": "float", "value": 95.4},
+    "h": {"type": "float", "value": 85.2},
+    "src": {"type": "string", "value": "TYPED"},
+    "preset": {"type": "string", "value": "sofa3"},
+    "door_w": {"type": "float", "value": 78.4},
+    "door_h": {"type": "float", "value": 203.71},
+    "answers": {"type": "int", "value": 9},
+    "review_asked": {"type": "boolean", "value": true}
+  },
+  "moving_day": {
+  }
+}

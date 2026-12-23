@@ -4,7 +4,9 @@ import com.gorisse.thomas.willitfit.ui.Palette2026
 import com.gorisse.thomas.willitfit.ui.WifPalette
 
 import androidx.compose.runtime.key
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.model.ModelInstance
 import androidx.compose.animation.core.Animatable
@@ -13,6 +15,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -123,6 +126,44 @@ private const val ROOM_DEPTH = 6f
 private const val WALL_HEIGHT = 3.8f
 private const val WALL_T = 0.1f
 
+/** The room's width, floor depth and wall height; [Large] for the wide windows (see [RoomFrame]). */
+internal class RoomSize(across: Int, front: Int, val height: Float) {
+    val width = across * ROOM_WIDTH
+    val depth = front * ROOM_DEPTH
+
+    /** The modelled planks come in one 6.5 × 6 m tile: the centre of each one the floor takes. */
+    val floorTiles = List(across * front) { i ->
+        Position(LEFT_WALL_X + (i % across + 0.5f) * ROOM_WIDTH, 0.001f, BACK_WALL_Z + (i / across + 0.5f) * ROOM_DEPTH)
+    }
+
+    companion object {
+        val Phone = RoomSize(across = 1, front = 1, height = WALL_HEIGHT)
+
+        /** Beside the pane the camera steps back, and the window shows past the pane: more room. */
+        val Large = RoomSize(across = 2, front = 2, height = 6.5f)
+    }
+}
+
+/**
+ * How wide the object with its tags is as the camera sees it, against how tall, in metres. On a
+ * phone the larger of the two sets the camera's distance. Beside a pane, a strip can be left much
+ * narrower than it is high: the width then counts for more, or the ends of a sofa are cut off.
+ */
+internal class RoomFrame(width: Float, depth: Float, height: Float, tagReach: Float) {
+    private val wide = 0.91f * width + 0.41f * depth + 0.45f * tagReach
+    private val tall = height + 0.27f * depth + 0.3f
+    val seen = max(wide, tall)
+
+    /** [stage] is the width over the height of the strip beside the pane; null without a pane. */
+    fun seenIn(stage: Float?): Float =
+        if (stage == null) seen else max(wide * (STAGE_ASPECT / stage).coerceIn(1f, 3.5f), tall)
+
+    private companion object {
+        /** The strip that shows the width as it is, with a small margin at both ends. */
+        const val STAGE_ASPECT = 0.95f
+    }
+}
+
 /**
  * The first screen: a room corner, the object standing in it at its size with its dimensions
  * written on the floor. One finger turns around it, a pinch comes closer. Each new size grows
@@ -184,14 +225,17 @@ fun RoomScene(
     // 3 cm gap, then the tag itself. Left out of the framing, it ran off the right edge on wide
     // objects ("105 cm" of the bike, "29 cm" of the 65" TV, Pixel 9 and 4a, 2026-11-29).
     val tagReach = 0.3f + 0.34f * labelScale
-    val seen = max(0.91f * ow + 0.41f * od + 0.45f * tagReach, oh + 0.27f * od + 0.3f)
+    val frame = RoomFrame(ow, od, oh, tagReach)
+    val seen = frame.seen
     // Taller, narrower phones (a Pixel 4a or 9, about 2.2:1) see less width than a 2:1 screen,
     // so the camera steps back in proportion and the object and its tags keep their margins.
     // The whole window, edge to edge: screenHeightDp leaves the system bars out and reads 2:1.
     val window = LocalWindowInfo.current.containerSize
     val narrow = (window.height.toFloat() / window.width.coerceAtLeast(1)).coerceIn(2f, 2.6f) / 2f
+    val paneBeside = contentPadding.calculateEndPadding(LocalLayoutDirection.current) > 0.dp
+    val stage = if (paneBeside) visibleViewAspect(window, contentPadding) else null
     // A step further back than a product shot: the room (rug, lamp, window) gives the scale.
-    val dist = (1.2f * seen + 0.5f * od + 0.9f) * narrow * 1.1f
+    val dist = (1.2f * frame.seenIn(stage) + 0.5f * od + 0.9f) * narrow * 1.1f
     val target = Position(0.11f * seen + 0.3f * tagReach, oh * 0.5f, objZ)
     val dir = Triple(0.45f, 0.3f, 1f).let { (x, y, z) ->
         val n = sqrt(x * x + y * y + z * z); Triple(x / n, y / n, z / n)
@@ -205,7 +249,8 @@ fun RoomScene(
     val cameraNode = rememberCameraNode(engine)
 
     val decorFade = remember(modelLoader) { DecorFade() }
-    val floor = rememberStageDecor(modelLoader, palette, decorFade)
+    val room = if (paneBeside) RoomSize.Large else RoomSize.Phone
+    val floor = rememberStageDecor(modelLoader, palette, decorFade, room.floorTiles.size)
     val rug = rememberStageDecor(modelLoader, palette, decorFade, file = "models/rug.glb")
     val lighting = floor?.palette ?: palette
     // The tags are part of the 3D frame, so follow its lighting while the sheet waits.
@@ -283,8 +328,8 @@ fun RoomScene(
                 SideEffect { sway.pivot = pivot }
                 Node(position = Position(0f, 0f, -visibleZ)) {
                     // Keep the lamp beyond the width line and the depth tag, including for the bike.
-                    Room(lighting, lampX(shown.widthCm / 100f, labelScale),
-                        floor?.models?.firstOrNull(), rug?.models?.firstOrNull())
+                    Room(lighting, room, lampX(shown.widthCm / 100f, labelScale),
+                        floor?.models.orEmpty(), rug?.models?.firstOrNull())
                 }
                 val look = rememberFurnitureLook(accent, roomLit = true)
                 Node(scale = Scale(pop.value)) {
@@ -321,8 +366,9 @@ fun RoomScene(
 @Composable
 private fun SceneScope.Room(
     p: RoomPalette,
+    room: RoomSize,
     lampX: Float,
-    planks: ModelInstance?,
+    planks: List<ModelInstance>,
     rugModel: ModelInstance?,
 ) {
     val wall = remember(materialLoader) { materialLoader.createColorInstance(p.wall, roughness = 0.95f) }
@@ -343,29 +389,29 @@ private fun SceneScope.Room(
         window.setColor(p.window); lamp.setColor(p.lamp); curtain.setColor(p.curtain)
         glow.setParameter("color", Colors.RgbaType.LINEAR, 4f, 3.3f, 2.4f, 1f)
     }
-    val cx = LEFT_WALL_X + ROOM_WIDTH / 2f
-    val cz = BACK_WALL_Z + ROOM_DEPTH / 2f
+    val cx = LEFT_WALL_X + room.width / 2f
+    val cz = BACK_WALL_Z + room.depth / 2f
     // Floor: modelled oak planks when they ship with the app (tools/furniture), else a flat
     // colour with thin seams. The flat floor stays underneath as the base either way.
     CubeNode(
-        size = Size(ROOM_WIDTH, 0.04f, ROOM_DEPTH), position = Position(cx, -0.02f, cz), materialInstance = floor,
+        size = Size(room.width, 0.04f, room.depth), position = Position(cx, -0.02f, cz), materialInstance = floor,
         apply = { isShadowReceiver = true },
     )
-    if (planks != null) Parquet(planks, Position(cx, 0.001f, cz)) else {
+    if (planks.isNotEmpty()) room.floorTiles.zip(planks).forEach { (centre, tile) -> Parquet(tile, centre) } else {
         var x = LEFT_WALL_X + 0.18f
-        while (x < LEFT_WALL_X + ROOM_WIDTH) {
-            CubeNode(size = Size(0.004f, 0.001f, ROOM_DEPTH), position = Position(x, 0.0005f, cz), materialInstance = skirting)
+        while (x < LEFT_WALL_X + room.width) {
+            CubeNode(size = Size(0.004f, 0.001f, room.depth), position = Position(x, 0.0005f, cz), materialInstance = skirting)
             x += 0.18f
         }
     }
     // Back wall with a window on the right.
     val winX0 = 1.35f; val winX1 = 2.55f; val winY0 = 0.85f; val winY1 = 2.15f
     val backZ = BACK_WALL_Z
-    val right = LEFT_WALL_X + ROOM_WIDTH
-    wallPiece(wall, LEFT_WALL_X, winX0, 0f, WALL_HEIGHT, backZ)
-    wallPiece(wall, winX1, right, 0f, WALL_HEIGHT, backZ)
+    val right = LEFT_WALL_X + room.width
+    wallPiece(wall, LEFT_WALL_X, winX0, 0f, room.height, backZ)
+    wallPiece(wall, winX1, right, 0f, room.height, backZ)
     wallPiece(wall, winX0, winX1, 0f, winY0, backZ)
-    wallPiece(wall, winX0, winX1, winY1, WALL_HEIGHT, backZ)
+    wallPiece(wall, winX0, winX1, winY1, room.height, backZ)
     CubeNode(size = Size(winX1 - winX0, winY1 - winY0, 0.01f), position = Position((winX0 + winX1) / 2f, (winY0 + winY1) / 2f, backZ - 0.03f), materialInstance = window)
     CubeNode(size = Size(0.04f, winY1 - winY0, 0.06f), position = Position((winX0 + winX1) / 2f, (winY0 + winY1) / 2f, backZ), materialInstance = frame)
     CubeNode(size = Size(winX1 - winX0 + 0.1f, 0.04f, 0.16f), position = Position((winX0 + winX1) / 2f, winY0 - 0.02f, backZ + 0.05f), materialInstance = frame)
@@ -380,15 +426,15 @@ private fun SceneScope.Room(
     // Left wall with a doorway, nearer the viewer.
     val doorZ0 = 0.1f; val doorZ1 = 0.93f; val doorH = 2.04f
     val lx = LEFT_WALL_X
-    sideWallPiece(wall, lx, BACK_WALL_Z, doorZ0, 0f, WALL_HEIGHT)
-    sideWallPiece(wall, lx, doorZ1, BACK_WALL_Z + ROOM_DEPTH, 0f, WALL_HEIGHT)
-    sideWallPiece(wall, lx, doorZ0, doorZ1, doorH, WALL_HEIGHT)
+    sideWallPiece(wall, lx, BACK_WALL_Z, doorZ0, 0f, room.height)
+    sideWallPiece(wall, lx, doorZ1, BACK_WALL_Z + room.depth, 0f, room.height)
+    sideWallPiece(wall, lx, doorZ0, doorZ1, doorH, room.height)
     // Door casing.
     CubeNode(size = Size(0.14f, doorH, 0.05f), position = Position(lx, doorH / 2f, doorZ0 - 0.025f), materialInstance = frame)
     CubeNode(size = Size(0.14f, doorH, 0.05f), position = Position(lx, doorH / 2f, doorZ1 + 0.025f), materialInstance = frame)
     CubeNode(size = Size(0.14f, 0.05f, doorZ1 - doorZ0 + 0.1f), position = Position(lx, doorH + 0.025f, (doorZ0 + doorZ1) / 2f), materialInstance = frame)
     // Skirting boards.
-    CubeNode(size = Size(ROOM_WIDTH, 0.08f, 0.015f), position = Position(cx, 0.04f, backZ + WALL_T / 2f + 0.0075f), materialInstance = skirting)
+    CubeNode(size = Size(room.width, 0.08f, 0.015f), position = Position(cx, 0.04f, backZ + WALL_T / 2f + 0.0075f), materialInstance = skirting)
     CubeNode(size = Size(0.015f, 0.08f, doorZ0 - BACK_WALL_Z), position = Position(lx + WALL_T / 2f + 0.0075f, 0.04f, (BACK_WALL_Z + doorZ0) / 2f), materialInstance = skirting)
     // Rug in front, picture above where the object stands, a plant by the window.
     if (rugModel != null) KnitRug(rugModel, p, Position(-0.9f, 0.002f, 1.25f), Rotation(y = 8f)) else {

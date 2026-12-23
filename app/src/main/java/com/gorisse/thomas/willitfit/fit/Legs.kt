@@ -1,5 +1,7 @@
 package com.gorisse.thomas.willitfit.fit
 
+import kotlin.math.roundToInt
+
 /**
  * The oldest trick in furniture delivery: the legs come off, and the object is that much lower.
  *
@@ -14,6 +16,14 @@ object Legs {
     fun typicalCm(unit: LengthUnit): Float =
         if (unit == LengthUnit.CM) TYPICAL_CM else unit.toCm(kotlin.math.round(unit.fromCm(TYPICAL_CM)))
 
+    /**
+     * The whole number shown for [cm] of legs. A guess is the least that makes the answer a yes: it is
+     * never rounded down, or 24 cm would read "9 in or taller" when 9 in are not enough.
+     */
+    fun shown(cm: Float, unit: LengthUnit, guessed: Boolean): Int = unit.fromCm(cm).let {
+        if (guessed) kotlin.math.ceil(it - 0.01f).toInt() else it.roundToInt()
+    }
+
     /** Legs outside this are not legs: under it nothing changes, over it it is a base or a frame. */
     val RANGE_CM = 1f..25f
 }
@@ -27,6 +37,16 @@ fun Dimensions.withoutLegs(cm: Float, guessed: Boolean = false): Dimensions = st
 /** The object on its legs again: itself when none were taken off. */
 fun Dimensions.standing(): Dimensions =
     if (legsOffCm == 0f) this else copy(heightCm = heightCm + legsOffCm, legsOffCm = 0f, legsGuessed = false)
+
+/**
+ * The legs taken off when the person accepts an offer made for [offeredCm]: the usual height when it
+ * does at least as well, else the one offered, so that the answer is never worse than what was said.
+ */
+fun Dimensions.legsTakenOff(offeredCm: Float, unit: LengthUnit): Float {
+    // A low object may not be able to lose the typical height.
+    val typical = Legs.typicalCm(unit)
+    return if (withoutLegs(typical).legsOffCm > 0f) maxOf(offeredCm, typical) else offeredCm
+}
 
 /** Objects that may stand on legs that come off: sofas, and what someone typed or shared. */
 val Dimensions.mayHaveLegs: Boolean get() = shape == Shape.SOFA || shape == Shape.BOX
