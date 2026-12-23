@@ -11,7 +11,7 @@ enum StageContent: Equatable {
 
 /// The answer for the space being checked, worded as on Android, with what the stage draws.
 struct FitAnswer {
-  let tone: VerdictTone
+  var tone: VerdictTone
   var headline: String
   let detail: String
   let stage: StageContent?
@@ -56,6 +56,7 @@ extension CheckViewModel {
         return result
       }
       result.headline = String(localized: "Yes, without its legs")
+      if legsEstimated { result.tone = .tight }
     }
     return result
   }

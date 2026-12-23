@@ -465,7 +465,7 @@ private struct ContentWidthSegments: UIViewRepresentable {
 extension CheckViewModel {
   var legsNote: String {
     guard legsOffCm > 0 else { return "" }
-    let height = formatLength(legsOffCm, unit)
+    let height = (legsTypical ? "≈\u{00A0}" : "") + formatLength(legsOffCm, unit)
     return " · " + String(localized: "without its legs (\(height))")
   }
 }
@@ -511,7 +511,7 @@ private struct LegsCard: View {
         }
         Button { state.check.putLegsBack() } label: { TextAction(title: "Put its legs back") }
           .frame(minHeight: 44)
-      } else if let needed = state.check.legsNeeded {
+      } else if let needed = state.check.legsWithRoom {
         let height = formatLength(needed, state.check.unit)
         Text("Do its legs come off?").font(.headline)
         Text("If they are \(height) or taller, the answer is yes.").foregroundStyle(Ink.muted)

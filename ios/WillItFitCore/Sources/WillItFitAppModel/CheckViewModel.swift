@@ -242,6 +242,13 @@ public struct CheckViewModel: Sendable {
       return tone == .fits || tone == .tight
     }
   }
+  /// What the offer promises leaves room to spare: legs that only just do would scrape.
+  public var legsWithRoom: Float? {
+    guard let needed = legsNeeded, let object else { return nil }
+    return object.legsToRemove(unit: unit) { verdict(for: $0)?.tone == .fits } ?? needed
+  }
+  /// A yes that rests on a typical leg height is not a sure one yet, until it is measured.
+  public var legsEstimated: Bool { legsTypical && savedByLegs }
   public var savedByLegs: Bool {
     guard legsOffCm > 0, let object, let standing = verdict(for: object) else { return false }
     return standing.tone == .fails || standing.tone == .checkEntry
