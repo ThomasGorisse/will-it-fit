@@ -4,7 +4,7 @@ name: iOS launches
 on:
   workflow_dispatch:
   push:
-    branches: [ios/launch-white]
+    branches: ['ios/launch-*']
     paths: ['ios/**', '.github/workflows/ios-launches.yml']
 
 concurrency:
