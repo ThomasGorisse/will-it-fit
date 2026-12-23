@@ -248,21 +248,23 @@ public struct CheckViewModel: Sendable {
       return tone == .fits || tone == .tight
     }
   }
-  /// What the offer promises leaves room to spare: legs that only just do would scrape.
+  /// What is offered, and then taken off, leaves room to spare: legs that only just do would scrape.
   public var legsWithRoom: Float? {
     guard let needed = legsNeeded, let object else { return nil }
     return object.legsToRemove(unit: unit) { verdict(for: $0)?.tone == .fits } ?? needed
   }
   /// A yes that rests on a typical leg height is not a sure one yet, until it is measured.
   public var legsEstimated: Bool { legsTypical && savedByLegs }
+  /// Whether the guessed height is the usual one: a taller guess must not be called typical.
+  public var legsUsual: Bool { legsTypical && legsOffCm == Legs.typicalCm(unit) }
+  public var legsHeight: String { "\(Legs.shown(legsOffCm, unit, guessed: legsTypical)) \(unit.symbol)" }
   public var savedByLegs: Bool {
     guard legsOffCm > 0, let object, let standing = verdict(for: object) else { return false }
     return standing.tone == .fails || standing.tone == .checkEntry
   }
   public mutating func takeLegsOff() {
-    guard let needed = legsNeeded, let object else { return }
-    let typical = Legs.typicalCm(unit)
-    legsOffCm = object.heightCm - typical >= Dimensions.minCm ? max(needed, typical) : needed
+    guard let offered = legsWithRoom, let object else { return }
+    legsOffCm = object.legsTakenOff(offered, unit: unit)
     legsTypical = true
   }
   public mutating func putLegsBack() {
@@ -270,7 +272,7 @@ public struct CheckViewModel: Sendable {
     legsTypical = false
   }
   public func steppedLegs(_ by: Int) -> Float? {
-    let next = unit.toCm(unit.fromCm(legsOffCm).rounded(.toNearestOrEven) + Float(by))
+    let next = unit.toCm(Float(Legs.shown(legsOffCm, unit, guessed: legsTypical) + by))
     guard Legs.rangeCm.contains(next), let object, object.heightCm - next >= Dimensions.minCm else { return nil }
     return next
   }

@@ -104,6 +104,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableFloatState
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -215,6 +217,7 @@ import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Legs
+import com.gorisse.thomas.willitfit.fit.legsTakenOff
 import com.gorisse.thomas.willitfit.fit.legsToRemove
 import com.gorisse.thomas.willitfit.fit.standing
 import com.gorisse.thomas.willitfit.fit.withoutLegs
@@ -252,14 +255,20 @@ internal fun DoorScreen(
     onSharedEdit: (SharedCheck) -> Unit = {},
     preparedDoor: DoorModel? = null,
     returningSession: Boolean = false,
+    personalLegsOff: MutableFloatState? = null,
+    personalLegsTyped: MutableState<Boolean>? = null,
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { Prefs(context) }
     // A shared check may come without its legs. Another object, or other sizes, stands on its own again.
     val sharedObject = shared?.dims?.takeIf { it.standing() == whole.standing() }
     val sharedLegs = sharedObject?.legsOffCm ?: 0f
-    var legsOff by rememberSaveable(whole) { mutableFloatStateOf(sharedLegs) }
-    var legsTyped by rememberSaveable(whole) { mutableStateOf(sharedLegs > 0f && sharedObject?.legsGuessed != true) }
+    val legsOffState: MutableFloatState = personalLegsOff ?: rememberSaveable(whole) { mutableFloatStateOf(sharedLegs) }
+    val legsTypedState: MutableState<Boolean> = personalLegsTyped ?: rememberSaveable(whole) {
+        mutableStateOf(sharedLegs > 0f && sharedObject?.legsGuessed != true)
+    }
+    var legsOff by legsOffState
+    var legsTyped by legsTypedState
     val dims = remember(whole, legsOff, legsTyped) { whole.withoutLegs(legsOff, guessed = !legsTyped) }
     // Keep the persisted space indices: door 0, boot 1, hallway 2, lift 3, stairs 4.
     val savedSpace = { if (spacePrefs.stairsSelected) 4 else if (spacePrefs.liftSelected) 3 else if (spacePrefs.hallway) 2 else if (spacePrefs.carBoot) 1 else 0 }
@@ -403,8 +412,8 @@ internal fun DoorScreen(
     val legsNeeded = remember(legsKey, legsOff, fieldsValid, incomplete) {
         if (!fieldsValid || incomplete || legsOff > 0f) null else whole.legsToRemove(unit, ::fitsHere)
     }
-    // What the offer promises leaves room to spare: legs that only just do would scrape.
-    val legsWithRoom = remember(legsNeeded, legsKey) {
+    // What is offered, and then taken off, leaves room to spare: legs that only just do would scrape.
+    val legsOffered = remember(legsNeeded, legsKey) {
         legsNeeded?.let { whole.legsToRemove(unit) { carried -> fitsHere(carried) && marginHere(carried) >= DoorVerdict.TIGHT_CM } ?: it }
     }
     val savedByLegs = remember(legsKey, legsOff) { legsOff > 0f && !fitsHere(whole) }
@@ -525,7 +534,7 @@ internal fun DoorScreen(
     val margin = if (checkEntry) marginCore else "$marginCore · $carryDetail"
     val liftMargin = if (elevator && !checkEntry && liftVerdict.diagonal) " · " + stringResource(R.string.lift_diagonally) else ""
     val objectLine = stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit)) +
-        if (dims.legsOffCm > 0f) " · " + stringResource(R.string.legs_off_note, "${if (legsTyped) "" else "≈\u00A0"}${formatNumber(dims.legsOffCm, unit)}\u00A0${unit.symbol}") else ""
+        if (dims.legsOffCm > 0f) " · " + stringResource(R.string.legs_off_note, "${if (legsTyped) "" else "≈\u00A0"}${Legs.shown(dims.legsOffCm, unit, guessed = !legsTyped)}\u00A0${unit.symbol}") else ""
     val hallLabels = HallLabels(
         width = "${formatNumber(hall.widthCm, unit)} ${unit.symbol}",
         turnWidth = "${formatNumber(hall.turnWidthCm, unit)} ${unit.symbol}",
@@ -908,7 +917,7 @@ internal fun DoorScreen(
                 }
             }
             val verdictMargin = if (missingField == null) margin + liftMargin else null
-            val legsHint = legsWithRoom?.let {
+            val legsHint = legsOffered?.let {
                 stringResource(R.string.legs_question) + " " + stringResource(R.string.legs_offer, "${formatNumber(it, unit)} ${unit.symbol}")
             }
             // Never announce the old answer while the 3D surface waits for its neutral frame.
@@ -1003,16 +1012,15 @@ internal fun DoorScreen(
                         if (legsOff > 0f) LegsOffCard(
                             legsCm = legsOff,
                             rangeCm = Legs.RANGE_CM.start..minOf(Legs.RANGE_CM.endInclusive, whole.heightCm - Dimensions.MIN_CM),
-                            typical = !legsTyped,
+                            guessed = !legsTyped,
+                            enough = estimated,
                             unit = unit,
                             onChange = { legsOff = it; legsTyped = true },
                             onPutBack = { legsOff = 0f; legsTyped = false },
-                        ) else legsNeeded?.let { needed ->
-                            LegsOffer(legsWithRoom ?: needed, unit, onTakeOff = {
+                        ) else legsOffered?.let { offered ->
+                            LegsOffer(offered, unit, onTakeOff = {
                                 finishEditing()
-                                // A low object may not be able to lose the typical height.
-                                val typical = Legs.typicalCm(unit)
-                                legsOff = if (whole.withoutLegs(typical).legsOffCm > 0f) maxOf(needed, typical) else needed
+                                legsOff = whole.legsTakenOff(offered, unit)
                                 legsTyped = false
                             })
                         }

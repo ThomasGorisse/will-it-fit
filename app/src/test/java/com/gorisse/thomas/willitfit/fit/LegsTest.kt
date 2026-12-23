@@ -39,6 +39,21 @@ class LegsTest {
     }
 
     @Test
+    fun `what is taken off keeps the room that was offered`() {
+        val door = Door(80f, 200f)
+        val cabinet = Dimensions(100f, 90f, 93f)
+        val offered = cabinet.legsToRemove { checkDoor(it, door).marginCm >= DoorVerdict.TIGHT_CM }!!
+        assertEquals(13f, cabinet.legsToRemove(fits = through(door))!!, 0.001f)
+        assertEquals(15f, offered, 0.001f)
+        val taken = cabinet.legsTakenOff(offered, LengthUnit.CM)
+        assertEquals(15f, taken, 0.001f)
+        assertEquals(2f, checkDoor(cabinet.withoutLegs(taken), door).marginCm, 0.001f)
+        // The usual height when it does at least as well, and only what a low object can lose.
+        assertEquals(12f, cabinet.legsTakenOff(9f, LengthUnit.CM), 0.001f)
+        assertEquals(3f, Dimensions(100f, 90f, 10f).legsTakenOff(3f, LengthUnit.CM), 0.001f)
+    }
+
+    @Test
     fun `inches come in whole inches`() {
         val inches = Preset.SOFA_3.dimensionsIn(LengthUnit.INCH)
         val needed = inches.legsToRemove(LengthUnit.INCH, through(Door.TYPICAL_INCH))!!
@@ -98,5 +113,21 @@ class LegsTest {
         val read = SharedCheck.parse(sent.query())!!
         assertEquals(sent.dims.legsOffCm, read.dims.legsOffCm, 0.001f)
         assertEquals("sofa3", read.dims.presetId)
+    }
+
+    @Test
+    fun `a guess is never shown shorter than what the answer needs`() {
+        // 24 cm are needed: 9 in would still be a no.
+        val box = Dimensions(100f, 100f, 103.2f)
+        assertEquals(24f, box.legsToRemove { checkDoor(it, Door(80f, 200f)).fits })
+        assertEquals(10, Legs.shown(24f, LengthUnit.INCH, guessed = true))
+        assertEquals(9, Legs.shown(24f, LengthUnit.INCH, guessed = false))
+        for (from in LengthUnit.entries) for (unit in LengthUnit.entries) for (n in 1..25) {
+            val cm = from.toCm(n.toFloat())
+            if (cm !in Legs.RANGE_CM) continue
+            val shown = Legs.shown(cm, unit, guessed = true)
+            assertTrue("$n $from in $unit: $shown", unit.toCm(shown.toFloat()) >= cm - 0.03f)
+            if (from == unit) assertEquals(n, shown)
+        }
     }
 }

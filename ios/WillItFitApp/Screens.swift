@@ -465,7 +465,7 @@ private struct ContentWidthSegments: UIViewRepresentable {
 extension CheckViewModel {
   var legsNote: String {
     guard legsOffCm > 0 else { return "" }
-    let height = (legsTypical ? "≈\u{00A0}" : "") + formatLength(legsOffCm, unit)
+    let height = (legsTypical ? "≈\u{00A0}" : "") + legsHeight
     return " · " + String(localized: "without its legs (\(height))")
   }
 }
@@ -481,7 +481,7 @@ private struct LegsCard: View {
       }
       .accessibilityLabel("Shorter legs")
       .disabled(state.check.steppedLegs(-1) == nil)
-      Text(verbatim: formatLength(state.check.legsOffCm, state.check.unit))
+      Text(verbatim: state.check.legsHeight)
         .monospacedDigit()
       Button { state.check.stepLegs(1) } label: {
         Image(systemName: "plus").frame(minWidth: 44, minHeight: 44)
@@ -506,8 +506,12 @@ private struct LegsCard: View {
           }
         }
         if typical {
-          let height = formatLength(state.check.legsOffCm, state.check.unit)
-          Text("\(height) is a typical height: measure yours.").font(.footnote)
+          let height = state.check.legsHeight
+          if state.check.legsUsual {
+            Text("\(height) is a typical height: measure yours.").font(.footnote)
+          } else if state.check.legsEstimated, let tone = state.check.verdict?.tone, tone == .fits || tone == .tight {
+            Text("If they are \(height) or taller, the answer is yes.").font(.footnote)
+          }
         }
         Button { state.check.putLegsBack() } label: { TextAction(title: "Put its legs back") }
           .frame(minHeight: 44)

@@ -25,6 +25,21 @@ final class LegsStateTests: XCTestCase {
     XCTAssertEqual(check.legsOffCm, 0)
   }
 
+  func testWhatIsTakenOffKeepsTheRoomOffered() {
+    var check = CheckViewModel(unit: .cm)
+    check.edit(.objectWidth, text: "100")
+    check.edit(.objectDepth, text: "90")
+    check.edit(.objectHeight, text: "93")
+    check.edit(.doorWidth, text: "80")
+    XCTAssertEqual(check.legsNeeded, 13)
+    XCTAssertEqual(check.legsWithRoom, 15)
+    check.takeLegsOff()
+    XCTAssertEqual(check.legsOffCm, 15)
+    XCTAssertEqual(check.verdict?.marginCm, 2)
+    XCTAssertTrue(check.legsEstimated)
+    XCTAssertFalse(check.legsUsual)
+  }
+
   func testUnitSwitchKeepsTheLegsOff() {
     var check = CheckViewModel(unit: .cm)
     check.takeLegsOff()
@@ -61,5 +76,22 @@ final class LegsStateTests: XCTestCase {
     check.takeLegsOff()
     check.select(.sofa2)
     XCTAssertEqual(check.legsOffCm, 0)
+  }
+
+  func testAGuessIsNeverShownShorterThanWhatTheAnswerNeeds() {
+    var check = CheckViewModel(unit: .cm)
+    check.setCm(.doorWidth, 80)
+    check.setCm(.objectWidth, 100); check.setCm(.objectDepth, 100); check.setCm(.objectHeight, 103.2)
+    XCTAssertEqual(check.legsNeeded, 24)
+    check.takeLegsOff()
+    check.setUnit(.inch) // 24 or 25 cm: 9 in would still be a no.
+    XCTAssertEqual(check.legsHeight, "10 in")
+    for from in [LengthUnit.cm, .inch] { for unit in [LengthUnit.cm, .inch] { for n in 1...25 {
+      let cm = from.toCm(Float(n))
+      guard Legs.rangeCm.contains(cm) else { continue }
+      let shown = Legs.shown(cm, unit, guessed: true)
+      XCTAssertGreaterThanOrEqual(unit.toCm(Float(shown)), cm - 0.03)
+      if from == unit { XCTAssertEqual(shown, n) }
+    } } }
   }
 }
