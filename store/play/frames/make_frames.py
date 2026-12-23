@@ -27,9 +27,9 @@ ROOT = Path(__file__).resolve().parent
 CAPTURES = ROOT.parent / "screenshots" / "phone"
 OUT = ROOT / "out"
 LOCALES = ("en-US", "fr-FR", "de-DE", "es-ES", "it-IT", "pt-BR")
-# The listing answered for the whole home first (3.5.0), then the promise, every tight spot, AR
-# and My home. The last slide is artwork, not the app, and is not uploaded.
-SLIDES = ("11-listing", "7-verdict", "8-hall", "9-lift", "1-sofa", "10-home", "6-free")
+# The answer that saves the sofa first (3.8.0), then a listing, every tight spot and the room.
+# The last slide is artwork, not the app, and is not uploaded.
+SLIDES = ("12-legs", "11-listing", "13-stairs", "14-boot", "8-hall", "1-sofa", "6-free")
 UPLOADED = 6
 SIZE = WIDTH, HEIGHT = 1242, 2208
 MARGIN = 104
@@ -44,13 +44,14 @@ SCREEN_WIDTH = PHONE_WIDTH - 2 * BEZEL
 SCREEN_HEIGHT = 2 * SCREEN_WIDTH
 PHONE_HEIGHT = SCREEN_HEIGHT + 2 * BEZEL
 PHONE_RADIUS = round(PHONE_WIDTH * 0.07)
-# Slides on an ivory ground take dark ink; every other phone slide sits on teal and takes ivory.
+# Slides on an ivory ground take dark ink; the first sits on the app's vermilion and the others on
+# its graphite, with ivory ink.
 # One set drives both the background and the ink, so the two cannot drift apart again (slide 6
-# once had dark ink on teal). Slide 7 is the art slide: its ivory scrim takes dark ink too.
-IVORY_SLIDES = (2, 4)
+# once had dark ink on a dark ground). Slide 7 is the art slide: its ivory scrim takes dark ink too.
+IVORY_SLIDES = (3, 5)
 ART_SLIDE = 7
-TEAL = "#1F6F78"
-DARK_TEAL = "#0E4A50"
+VERMILION = "#C7411F"
+GRAPHITE = "#2B2622"
 IVORY = "#F7F3EE"
 INK = "#1C1B1F"
 
@@ -133,29 +134,29 @@ def phone(capture):
         if source.size != (1280, 2560):
             raise ValueError(f"{capture.name}: expected 1280x2560, got {source.size}")
         screen = source.resize((SCREEN_WIDTH, SCREEN_HEIGHT), Image.Resampling.LANCZOS)
-    body = Image.new("RGBA", (PHONE_WIDTH, PHONE_HEIGHT), "#151C1E")
+    body = Image.new("RGBA", (PHONE_WIDTH, PHONE_HEIGHT), "#171411")
     body.putalpha(rounded_mask(body.size, PHONE_RADIUS))
     # A fine metallic edge, deliberately no artificial notch or camera cutout.
     ImageDraw.Draw(body).rounded_rectangle(
         (1, 1, PHONE_WIDTH - 2, PHONE_HEIGHT - 2), PHONE_RADIUS,
-        outline="#566365", width=2
+        outline="#6B625A", width=2
     )
     body.paste(screen, (BEZEL, BEZEL), rounded_mask(screen.size, PHONE_RADIUS - BEZEL))
     return body
 
 
 def phone_slide(index, device):
-    if index == 5:
-        canvas = gradient(DARK_TEAL, "#082E33")
+    if index == 1:
+        canvas = gradient(VERMILION, "#A93517")
     elif index in IVORY_SLIDES:
         canvas = gradient(IVORY, "#EDE6DC")
     else:
-        canvas = gradient(TEAL, "#15575E")
+        canvas = gradient(GRAPHITE, "#171411")
     left = (WIDTH - PHONE_WIDTH) // 2
     shadow = Image.new("RGBA", SIZE)
     ImageDraw.Draw(shadow).rounded_rectangle(
         (left - 2, PHONE_TOP + 20, left + PHONE_WIDTH + 2, PHONE_TOP + PHONE_HEIGHT + 20),
-        PHONE_RADIUS, fill=(5, 22, 24, 65)
+        PHONE_RADIUS, fill=(23, 20, 17, 80)
     )
     canvas = Image.alpha_composite(canvas.convert("RGBA"), shadow.filter(ImageFilter.GaussianBlur(26)))
     # The bottom 40 px of the device bleed beyond the canvas; all controls remain visible.
@@ -186,7 +187,7 @@ def fitted_font(texts, style, preferred, minimum):
 def add_copy(canvas, copy, index):
     light = index not in IVORY_SLIDES and index != ART_SLIDE
     foreground = IVORY if light else INK
-    secondary = "#D9E8E6" if light else "#40585A"
+    secondary = "#F1E4DA" if light else "#57504A"
     draw = ImageDraw.Draw(canvas)
     draw.text((MARGIN, 77), "Will It Fit", font=font("bold", 32), fill=foreground, anchor="lt")
     if index <= UPLOADED:
