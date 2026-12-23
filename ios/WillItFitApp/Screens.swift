@@ -64,9 +64,12 @@ struct PresetTile: View {
     VStack(alignment: .leading, spacing: 6) {
       Image("preset_\(preset.id)").resizable().scaledToFit().frame(height: 96).frame(maxWidth: .infinity)
         .accessibilityHidden(true)
+      // Both keep their full height: without it, large text cut one of them (two sofas both named "Canapé…").
       Text(preset.label).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.foreground)
+        .fixedSize(horizontal: false, vertical: true)
       Text(formatDimensions(preset.dimensions, unit)).font(.caption).monospacedDigit().foregroundStyle(Ink.muted)
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
+        .fixedSize(horizontal: false, vertical: true)
     }
     .padding(12).frame(maxWidth: .infinity, alignment: .leading)
     .background(Ink.surface, in: RoundedRectangle(cornerRadius: 16))
