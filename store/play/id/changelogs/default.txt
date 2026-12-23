@@ -1,4 +1,5 @@
-AR: kamera kembali muncul setelah ponsel diputar atau setelah terjadi error kamera.
-3D: bingkai tampilan tetap saat ponsel diputar, furnitur tetap terlihat sampai model berikutnya siap, dan transisi lebih mulus.
-Jika ukuran bagasi masih berupa perkiraan, hasil menyebutkan ukuran mana yang perlu dicek, dan TalkBack membacanya lebih jelas.
-Aplikasi kini sepenuhnya berbahasa Indonesia (bersama 13 bahasa baru lainnya), dan hasil muncul lagi setelah mobil dipilih.
+Terhalang beberapa sentimeter? Lepas kakinya.
+• Jika hanya kaki yang menghalangi sofa, aplikasi memberi tahu dan memeriksa lagi tanpa kaki. Awalnya memakai tinggi yang umum: ukur kaki milik Anda.
+• Sisa ruang, atau kekurangannya, kini digambar seukuran asli di pintu.
+• Jika muat, bagikan video singkat tanpa suara saat lewat, dengan jawabannya (Android 10 atau lebih baru).
+• Pencarian mobil mengelompokkan generasi dan menunjukkan seberapa andal tiap ukuran bagasi.

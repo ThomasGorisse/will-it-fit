@@ -1,4 +1,5 @@
-AR: kamera se vrátí po otočení telefonu nebo po chybě kamery.
-3D: výřez se při otočení nezmění, nábytek zůstane na obrazovce, dokud není připraven další model, a přechody jsou plynulejší.
-Když je rozměr kufru jen odhad, výsledek vám řekne, který ověřit, a TalkBack ho přečte srozumitelněji.
-Aplikace je teď celá v češtině (a v dalších 13 nových jazycích) a po výběru auta se výsledek znovu zobrazí.
+Chybí jen pár centimetrů? Sundejte nožičky.
+• Když pohovce brání jen nožičky, aplikace to řekne a ověří ji bez nožiček. Vychází z běžné výšky: změřte ty své.
+• Rezerva, nebo co chybí, se teď na dveřích vykreslí ve skutečné velikosti.
+• Když to vyjde, sdílejte krátký němý film z průchodu i s odpovědí (Android 10 a novější).
+• Vyhledávání aut seskupuje generace a ukazuje, jak spolehlivý je každý rozměr kufru.

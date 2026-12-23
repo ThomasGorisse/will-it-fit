@@ -1,4 +1,5 @@
-AR: Telefonu döndürdükten veya bir kamera hatasından sonra kamera geri gelir.
-3D: Döndürünce kadraj korunur, mobilyalar sonraki model hazır olana kadar ekranda kalır ve geçişler daha akıcıdır.
-Bir bagaj ölçüsü tahminiyse sonuç hangisini kontrol etmeniz gerektiğini söyler, TalkBack da bunu daha net okur.
-Uygulama artık tamamen Türkçe (13 yeni dil daha eklendi) ve araç seçtikten sonra sonuç yeniden görünür.
+Birkaç santimetre yüzünden mi takıldı? Ayakları çıkarın.
+• Bir kanepeyi sadece ayakları engelliyorsa uygulama bunu söyler ve ayaksız yeniden kontrol eder. Yaygın bir yükseklikle başlar: kendinizinkini ölçün.
+• Kalan boşluk veya eksik kısım artık kapıda gerçek boyutta çizilir.
+• Sığdığında, geçişi ve cevabı gösteren kısa, sessiz bir film paylaşın (Android 10 veya üzeri).
+• Araç araması nesilleri gruplar ve her bagaj ölçüsünün ne kadar güvenilir olduğunu gösterir.

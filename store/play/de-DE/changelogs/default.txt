@@ -1,4 +1,5 @@
-AR: Die Kamera ist nach dem Drehen des Handys oder einem Kamerafehler wieder da.
-3D: Der Bildausschnitt bleibt beim Drehen erhalten, Möbel bleiben sichtbar, bis das nächste Modell bereit ist, und Übergänge laufen flüssiger.
-Ist ein Kofferraummaß geschätzt, sagt dir das Ergebnis, welches du prüfen solltest, und TalkBack liest es klarer vor.
-Die App ist jetzt in 14 weiteren Sprachen komplett übersetzt, und das Ergebnis erscheint wieder, sobald du ein Auto gewählt hast.
+Wegen ein paar Zentimetern blockiert? Nimm die Füße ab.
+• Wenn nur die Füße ein Sofa stoppen, sagt es die App und prüft ohne Füße neu. Sie geht von einer üblichen Höhe aus: Miss deine nach.
+• Der Spielraum – oder was fehlt – wird jetzt in Originalgröße an der Tür eingezeichnet.
+• Passt es, teile einen kurzen, stummen Film vom Durchgang samt Antwort (Android 10 oder neuer).
+• Die Autosuche gruppiert Generationen und zeigt, wie verlässlich jedes Kofferraummaß ist.

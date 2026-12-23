@@ -1,4 +1,5 @@
-AR: the camera comes back after a rotation or a camera error.
-3D: the framing holds when you rotate, the furniture stays on screen until the next model is ready, and transitions are smoother.
-If a trunk size is estimated, the result says which one to check, and TalkBack reads it more clearly.
-The app is now fully translated into 14 more languages, and the result shows again after you pick a car.
+Blocked by a few centimeters? Take the legs off.
+• When the legs are all that stops a sofa, the app says so and checks again without them. It starts from a typical leg height: measure yours.
+• The gap, or what is missing, is now drawn at real size on the door.
+• When it fits, share a short silent video of it going through, with the answer on it (Android 10 or later).
+• Car search groups generations and shows how reliable each trunk size is.

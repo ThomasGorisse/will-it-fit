@@ -1,4 +1,5 @@
-AR: kamerakuva palaa puhelimen kääntämisen tai kameravirheen jälkeen.
-3D: rajaus säilyy käännettäessä, huonekalut pysyvät näkyvissä, kunnes seuraava malli on valmis, ja siirtymät ovat sujuvampia.
-Jos tavaratilan mitta on arvio, tulos kertoo, mikä mitta kannattaa tarkistaa, ja TalkBack lukee sen selkeämmin.
-Sovellus on nyt kokonaan suomeksi (ja 13 muulla uudella kielellä), ja tulos näkyy taas, kun olet valinnut auton.
+Jäikö muutamasta senttimetristä kiinni? Irrota jalat.
+• Kun vain jalat estävät sohvaa mahtumasta, sovellus kertoo sen ja tarkistaa uudelleen ilman jalkoja. Se käyttää tavallista korkeutta: mittaa omasi.
+• Väli, tai puuttuva tila, piirretään nyt todellisessa koossa oveen.
+• Kun se mahtuu, jaa lyhyt äänetön video läpikulusta vastauksen kera (Android 10 tai uudempi).
+• Autohaku ryhmittelee sukupolvet ja näyttää, kuinka luotettava kukin tavaratilan mitta on.
