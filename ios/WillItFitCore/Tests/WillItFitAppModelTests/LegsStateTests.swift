@@ -25,6 +25,21 @@ final class LegsStateTests: XCTestCase {
     XCTAssertEqual(check.legsOffCm, 0)
   }
 
+  func testWhatIsTakenOffKeepsTheRoomOffered() {
+    var check = CheckViewModel(unit: .cm)
+    check.edit(.objectWidth, text: "100")
+    check.edit(.objectDepth, text: "90")
+    check.edit(.objectHeight, text: "93")
+    check.edit(.doorWidth, text: "80")
+    XCTAssertEqual(check.legsNeeded, 13)
+    XCTAssertEqual(check.legsWithRoom, 15)
+    check.takeLegsOff()
+    XCTAssertEqual(check.legsOffCm, 15)
+    XCTAssertEqual(check.verdict?.marginCm, 2)
+    XCTAssertTrue(check.legsEstimated)
+    XCTAssertFalse(check.legsUsual)
+  }
+
   func testUnitSwitchKeepsTheLegsOff() {
     var check = CheckViewModel(unit: .cm)
     check.takeLegsOff()

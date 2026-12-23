@@ -39,6 +39,21 @@ class LegsTest {
     }
 
     @Test
+    fun `what is taken off keeps the room that was offered`() {
+        val door = Door(80f, 200f)
+        val cabinet = Dimensions(100f, 90f, 93f)
+        val offered = cabinet.legsToRemove { checkDoor(it, door).marginCm >= DoorVerdict.TIGHT_CM }!!
+        assertEquals(13f, cabinet.legsToRemove(fits = through(door))!!, 0.001f)
+        assertEquals(15f, offered, 0.001f)
+        val taken = cabinet.legsTakenOff(offered, LengthUnit.CM)
+        assertEquals(15f, taken, 0.001f)
+        assertEquals(2f, checkDoor(cabinet.withoutLegs(taken), door).marginCm, 0.001f)
+        // The usual height when it does at least as well, and only what a low object can lose.
+        assertEquals(12f, cabinet.legsTakenOff(9f, LengthUnit.CM), 0.001f)
+        assertEquals(3f, Dimensions(100f, 90f, 10f).legsTakenOff(3f, LengthUnit.CM), 0.001f)
+    }
+
+    @Test
     fun `inches come in whole inches`() {
         val inches = Preset.SOFA_3.dimensionsIn(LengthUnit.INCH)
         val needed = inches.legsToRemove(LengthUnit.INCH, through(Door.TYPICAL_INCH))!!
