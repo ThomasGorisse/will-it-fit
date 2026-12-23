@@ -96,9 +96,14 @@ let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "lau
     check = next
     switchingUnit = false
     defaults.set(unit.rawValue, forKey: "lengthUnit")
+    publishHome()
+  }
+  /// The person's own sizes for the share extension, never a shared check's. Costs nothing when they
+  /// are already there; otherwise it makes up for a try that found the file busy.
+  func publishHome() {
     home.publish(beforeShared.map { original in
       var local = original
-      local.setUnit(unit)
+      local.setUnit(check.unit)
       return local
     } ?? check)
   }
@@ -169,6 +174,7 @@ enum Route: Hashable { case check, measure, place, settings, myHome }
         .onAppear { launchLog.notice("first screen") }
         .tint(Ink.foreground)
         .onChange(of: scenePhase) { _, phase in
+          state.publishHome()
           if phase == .active { state.home.refreshThings() }
         }
         .onOpenURL { state.receive($0) }

@@ -114,16 +114,18 @@ import WillItFitAppModel
 
   private var legacyThings: [Thing] { MyThings.decode(defaults.string(forKey: "myThings")) }
 
+  /// Never waits for the share extension: this runs before the first screen and on every edit. When
+  /// the file is busy the app keeps its own list, and `AppState.publishHome` tries again.
   func publish(_ check: CheckViewModel) {
     guard let sharedFile else { return }
     let snapshot = listingHome(for: check)
     guard snapshot != lastPublished else { return }
     do {
-      let contents = try sharedFile.update(repairWith: legacyThings) { $0.publish(snapshot, legacy: legacyThings) }
+      let contents = try sharedFile.update(repairWith: legacyThings, patience: 0) { $0.publish(snapshot, legacy: legacyThings) }
       things = contents.things
       lastPublished = snapshot
     } catch {
-      lastPublished = nil // Retry even if the next edit only changes the name.
+      lastPublished = nil // Retry even if the next edit only changes the name, or when the app comes or goes.
     }
   }
 
