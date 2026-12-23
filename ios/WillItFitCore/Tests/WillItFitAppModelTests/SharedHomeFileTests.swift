@@ -144,6 +144,57 @@ final class SharedHomeFileTests: XCTestCase {
     XCTAssertEqual(try Data(contentsOf: url), unreadable)
   }
 
+  func testPartialLiftSnapshotAndLegacySnapshotHaveDifferentVerdicts() throws {
+    let file = try file()
+    var home = Home(door: Door(widthCm: 200, heightCm: 210),
+      hall: Hall(widthCm: 250, turnWidthCm: 250, ceilingCm: 250), boot: .estate,
+      lift: Lift(doorWidthCm: 150, doorHeightCm: 200, cabinWidthCm: 140, cabinDepthCm: 200, cabinHeightCm: 210),
+      missingLift: [.liftWidth])
+    let cube = Dimensions(widthCm: 120, depthCm: 120, heightCm: 120)
+    func snapshot(_ home: Home) -> ListingHome {
+      ListingHome(home: home, unit: .cm, current: cube, includesCar: false, measured: [.door, .hall, .lift])
+    }
+    try file.update { $0.publish(snapshot(home), legacy: []) }
+    let partial = try XCTUnwrap(file.read().home)
+    XCTAssertEqual(partial.verdict(for: cube).toVerify?.1.missing, .liftWidth)
+    XCTAssertNil(partial.verdict(for: cube).blockedAt)
+    home.lift?.doorWidthCm = 100
+    XCTAssertEqual(snapshot(home).verdict(for: cube).blockedAt?.0, .lift)
+    home.lift?.doorWidthCm = 150
+    home.missingLift = nil // Older encoded snapshots had no provenance key.
+    try file.update { $0.publish(snapshot(home), legacy: []) }
+    let legacy = try XCTUnwrap(file.read().home)
+    XCTAssertNil(legacy.verdict(for: cube).toVerify)
+    XCTAssertNil(legacy.verdict(for: cube).blockedAt)
+  }
+
+  func testHostRepairsPartiallyUnreadableListAndRetainsReadableKeeps() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let file = SharedHomeFile(directory: folder)
+    let saved = Thing(name: "Box", dims: Preset.washer.dimensions)
+    let queued = Thing(name: "Sofa", dims: Preset.sofa3.dimensions)
+    let legacy = Thing(name: "Bed", dims: Preset.bed140.dimensions)
+    func encoded(_ thing: Thing) throws -> Any {
+      try PropertyListSerialization.propertyList(from: PropertyListEncoder().encode(thing), format: nil)
+    }
+    let plist: [String: Any] = [
+      "things": [try encoded(saved), "damaged"],
+      "earlyKeeps": [try encoded(queued)],
+      "hasMigratedThings": true,
+      "home": ["unit": "unknown"]
+    ]
+    let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0)
+    try data.write(to: folder.appendingPathComponent("MovingDay.plist"))
+    XCTAssertThrowsError(try file.read())
+    try file.update(repairWith: [legacy]) { $0.publish(.typical(), legacy: [legacy]) }
+    let restored = try file.read()
+    XCTAssertEqual(restored.home, .typical())
+    XCTAssertEqual(restored.things, [legacy, saved, queued])
+    XCTAssertTrue(restored.hasMigratedThings)
+  }
+
   func testConcurrentKeepsRespectNamesAndCapacity() throws {
     let file = try file()
     DispatchQueue.concurrentPerform(iterations: MyThings.max + 4) { i in

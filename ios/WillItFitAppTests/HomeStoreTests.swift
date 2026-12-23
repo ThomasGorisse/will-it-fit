@@ -4,6 +4,54 @@ import WillItFitAppModel
 import WillItFitCore
 
 @MainActor final class HomeStoreTests: XCTestCase {
+  func testPartialLiftRequiresCabinWidthAcrossUnitsAndRelaunch() throws {
+    let suite = "PartialLift-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.check.space = .lift
+    state.check.edit(.liftDoorWidth, text: "150")
+    state.check.setCm(.liftDoorHeight, 200, measured: true)
+    state.check.setCm(.liftDepth, 200)
+    state.check.setCm(.liftHeight, 210)
+    XCTAssertNotNil(state.exampleTitle)
+    let cube = Dimensions(widthCm: 120, depthCm: 120, heightCm: 120)
+    state.check.setCm(.doorWidth, 200)
+    state.check.setCm(.hallWidth, 250)
+    state.check.setCm(.hallTurn, 250)
+    for unit in [LengthUnit.cm, .inch, .cm] {
+      let restored = AppState(defaults: defaults)
+      restored.setUnit(unit)
+      restored.check.space = .lift
+      XCTAssertNotNil(restored.exampleTitle)
+      let snapshot = restored.home.listingHome(for: restored.check)
+      XCTAssertEqual(snapshot.home.missingLift, [.liftWidth])
+      XCTAssertEqual(snapshot.verdict(for: cube).toVerify?.1.missing, .liftWidth)
+      XCTAssertEqual(movingDay(cube, snapshot.home).lift?.fits, false)
+    }
+    let restored = AppState(defaults: defaults)
+    restored.check.space = .lift
+    restored.check.edit(.liftWidth, text: "140")
+    XCTAssertNil(restored.exampleTitle)
+    XCTAssertTrue(try XCTUnwrap(movingDay(cube, restored.home.home(for: restored.check)).lift).fits)
+  }
+
+  func testLegacySavedLiftRemainsFullyMeasured() throws {
+    let suite = "LegacyLift-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    defaults.set(try JSONEncoder().encode([
+      "liftDoorWidth": Float(150), "liftDoorHeight": 200, "liftWidth": 140,
+      "liftDepth": 200, "liftHeight": 210
+    ]), forKey: "homeSizes")
+    defaults.set([Space.lift.rawValue], forKey: "homeMeasured")
+    let state = AppState(defaults: defaults)
+    let home = state.home.home(for: state.check)
+    XCTAssertEqual(home.missingLift, [])
+    XCTAssertTrue(try XCTUnwrap(movingDay(Dimensions(widthCm: 120, depthCm: 120, heightCm: 120), home).lift).fits)
+  }
+
   func testLegacyAndCatalogueCarsSurviveRelaunchAndReplaceEachOther() throws {
     let suite = "CatalogueCar-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
