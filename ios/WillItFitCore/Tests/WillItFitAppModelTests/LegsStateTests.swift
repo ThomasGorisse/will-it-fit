@@ -77,4 +77,21 @@ final class LegsStateTests: XCTestCase {
     check.select(.sofa2)
     XCTAssertEqual(check.legsOffCm, 0)
   }
+
+  func testAGuessIsNeverShownShorterThanWhatTheAnswerNeeds() {
+    var check = CheckViewModel(unit: .cm)
+    check.setCm(.doorWidth, 80)
+    check.setCm(.objectWidth, 100); check.setCm(.objectDepth, 100); check.setCm(.objectHeight, 103.2)
+    XCTAssertEqual(check.legsNeeded, 24)
+    check.takeLegsOff()
+    check.setUnit(.inch) // 24 or 25 cm: 9 in would still be a no.
+    XCTAssertEqual(check.legsHeight, "10 in")
+    for from in [LengthUnit.cm, .inch] { for unit in [LengthUnit.cm, .inch] { for n in 1...25 {
+      let cm = from.toCm(Float(n))
+      guard Legs.rangeCm.contains(cm) else { continue }
+      let shown = Legs.shown(cm, unit, guessed: true)
+      XCTAssertGreaterThanOrEqual(unit.toCm(Float(shown)), cm - 0.03)
+      if from == unit { XCTAssertEqual(shown, n) }
+    } } }
+  }
 }

@@ -1,5 +1,7 @@
 package com.gorisse.thomas.willitfit.fit
 
+import kotlin.math.roundToInt
+
 /**
  * The oldest trick in furniture delivery: the legs come off, and the object is that much lower.
  *
@@ -13,6 +15,14 @@ object Legs {
     /** [TYPICAL_CM] as [unit] says it: 12 cm, or 5 in. */
     fun typicalCm(unit: LengthUnit): Float =
         if (unit == LengthUnit.CM) TYPICAL_CM else unit.toCm(kotlin.math.round(unit.fromCm(TYPICAL_CM)))
+
+    /**
+     * The whole number shown for [cm] of legs. A guess is the least that makes the answer a yes: it is
+     * never rounded down, or 24 cm would read "9 in or taller" when 9 in are not enough.
+     */
+    fun shown(cm: Float, unit: LengthUnit, guessed: Boolean): Int = unit.fromCm(cm).let {
+        if (guessed) kotlin.math.ceil(it - 0.01f).toInt() else it.roundToInt()
+    }
 
     /** Legs outside this are not legs: under it nothing changes, over it it is a base or a frame. */
     val RANGE_CM = 1f..25f

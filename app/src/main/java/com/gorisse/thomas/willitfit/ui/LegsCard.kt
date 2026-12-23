@@ -77,7 +77,7 @@ internal fun LegsOffCard(
     val c = StudioTheme.colors
     val step = unit.toCm(1f)
     // From the whole number shown, so that a shared 11.6 cm goes to 11 or 13, not 10.6.
-    val shown = kotlin.math.round(unit.fromCm(legsCm))
+    val shown = Legs.shown(legsCm, unit, guessed)
     fun stepped(by: Int) = ((shown + by) * step).takeIf { it >= rangeCm.start - 0.01f && it <= rangeCm.endInclusive + 0.01f }
     Surface(
         color = if (guessed) c.estContainer else c.surfaceHigh,
@@ -105,7 +105,7 @@ internal fun LegsOffCard(
                             Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.legs_lower))
                         }
                         Text(
-                            "${shown.toInt()} ${unit.symbol}",
+                            "$shown ${unit.symbol}",
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.widthIn(min = 48.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -123,7 +123,7 @@ internal fun LegsOffCard(
                 else -> null
             }
             if (note != null) Text(
-                stringResource(note, "${formatNumber(legsCm, unit)} ${unit.symbol}"),
+                stringResource(note, "$shown ${unit.symbol}"),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp),
             )

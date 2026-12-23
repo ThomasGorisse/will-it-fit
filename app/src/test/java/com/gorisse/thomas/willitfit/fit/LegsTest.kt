@@ -114,4 +114,20 @@ class LegsTest {
         assertEquals(sent.dims.legsOffCm, read.dims.legsOffCm, 0.001f)
         assertEquals("sofa3", read.dims.presetId)
     }
+
+    @Test
+    fun `a guess is never shown shorter than what the answer needs`() {
+        // 24 cm are needed: 9 in would still be a no.
+        val box = Dimensions(100f, 100f, 103.2f)
+        assertEquals(24f, box.legsToRemove { checkDoor(it, Door(80f, 200f)).fits })
+        assertEquals(10, Legs.shown(24f, LengthUnit.INCH, guessed = true))
+        assertEquals(9, Legs.shown(24f, LengthUnit.INCH, guessed = false))
+        for (from in LengthUnit.entries) for (unit in LengthUnit.entries) for (n in 1..25) {
+            val cm = from.toCm(n.toFloat())
+            if (cm !in Legs.RANGE_CM) continue
+            val shown = Legs.shown(cm, unit, guessed = true)
+            assertTrue("$n $from in $unit: $shown", unit.toCm(shown.toFloat()) >= cm - 0.03f)
+            if (from == unit) assertEquals(n, shown)
+        }
+    }
 }
