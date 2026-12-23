@@ -11,6 +11,9 @@ Enter your door, hallway, stairs, lift and car boot once. Until you do, typical 
 WILL IT GO THROUGH THE DOOR?
 Enter the clear width and height inside the frame. Get a verdict, the room left or how much too big it is, and the carrying orientation in 3D. The check compares six orientations for a straight passage, without diagonal tilting.
 
+BLOCKED BY A FEW CENTIMETRES? TRY WITHOUT THE LEGS
+When the legs are all that stops a sofa, the app says so and checks again without them, starting from a typical leg height you can change. The gap, or what is missing, is drawn at real size on the door.
+
 HALLWAY, STAIRS, LIFT AND CAR BOOT
 Hallway: the widths before and after a right-angle turn and the ceiling height, carried level. Stairs: width, headroom, steps and a quarter landing; spiral stairs are not covered. Lift: the door opening and the inside of the cabin. Car boot: the opening and the usable length, width and height inside, for straight loading.
 
@@ -24,7 +27,7 @@ START FROM A TYPICAL SIZE
 Sofas, beds for 140 or 160 cm mattresses, wardrobe, fridge, washing machine, TVs, bike, pushchair: each comes with typical dimensions, or type your own in centimetres or inches.
 
 SHARE THE ANSWER
-Send a check as a picture with its verdict and sizes, plus a link that reopens the same check in the app.
+Send a check as a picture with its verdict and sizes, plus a link that reopens the same check in the app. When it goes through the door, you can also send a short silent video (Android 10 or later).
 
 FREE AND OFFLINE
 Free, with no ads and no account. The app works offline. The 3D room and every check work on phones without AR support, too.

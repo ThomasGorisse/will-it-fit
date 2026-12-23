@@ -1,4 +1,5 @@
-AR: la fotocamera torna dopo una rotazione del telefono o un errore della fotocamera.
-3D: l’inquadratura non cambia quando ruoti il telefono, i mobili restano sullo schermo fino al modello successivo e le transizioni sono più fluide.
-Se una misura del bagagliaio è stimata, il risultato ti dice quale verificare, e TalkBack la legge più chiaramente.
-L’app ora è completa in altre 14 lingue e il risultato ricompare dopo aver scelto un’auto.
+Bloccato per pochi centimetri? Smonta i piedini.
+• Quando solo i piedini fermano un divano, l’app te lo dice e verifica di nuovo senza piedini. Parte da un’altezza comune: misura i tuoi.
+• Il margine, o quel che manca, ora è disegnato a grandezza reale sulla porta.
+• Quando passa, condividi un breve video muto del passaggio, con la risposta (Android 10 o successivo).
+• La ricerca auto raggruppa le generazioni e mostra l’affidabilità di ogni misura del bagagliaio.

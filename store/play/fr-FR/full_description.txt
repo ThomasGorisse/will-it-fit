@@ -11,6 +11,9 @@ Saisissez une seule fois les dimensions de votre porte, couloir, escalier, ascen
 PASSE-T-IL LA PORTE ?
 Saisissez la largeur et la hauteur libres à l'intérieur du cadre. Obtenez le verdict, la marge restante ou le dépassement, et l'orientation de portage en 3D. Le calcul compare six orientations pour un passage droit, sans inclinaison en diagonale.
 
+BLOQUÉ À QUELQUES CENTIMÈTRES PRÈS ? ESSAYEZ SANS LES PIEDS
+Quand seuls les pieds empêchent un canapé de passer, l'app le dit et refait le calcul sans eux, à partir d'une hauteur courante que vous pouvez changer. La marge, ou ce qui manque, se voit en vraie grandeur sur la porte.
+
 COULOIR, ESCALIER, ASCENSEUR ET COFFRE
 Couloir : largeurs avant et après un virage à angle droit et hauteur sous plafond, meuble porté à plat. Escalier : largeur, hauteur de passage, marches et palier quart tournant ; les escaliers en colimaçon ne sont pas pris en charge. Ascenseur : ouverture des portes et intérieur de la cabine. Coffre : ouverture et longueur, largeur et hauteur utiles à l'intérieur, pour un chargement droit.
 
@@ -24,7 +27,7 @@ PARTEZ D'UNE TAILLE COURANTE
 Canapés, lits pour matelas de 140 ou 160 cm, armoire, réfrigérateur, lave-linge, téléviseurs, vélo, poussette : chacun est proposé avec des dimensions courantes, ou saisissez les vôtres en centimètres ou en pouces.
 
 PARTAGEZ LE RÉSULTAT
-Envoyez une vérification sous forme d'image avec le verdict et les dimensions, accompagnée d'un lien qui rouvre la même vérification dans l'application.
+Envoyez une vérification sous forme d'image avec le verdict et les dimensions, accompagnée d'un lien qui rouvre la même vérification dans l'application. Quand ça passe la porte, vous pouvez aussi envoyer un petit film muet (Android 10 et plus).
 
 GRATUIT ET HORS LIGNE
 Gratuit, sans publicité et sans compte. L'application fonctionne hors ligne. La pièce en 3D et toutes les vérifications fonctionnent aussi sur les téléphones sans AR.

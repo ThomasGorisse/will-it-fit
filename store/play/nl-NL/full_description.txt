@@ -11,6 +11,9 @@ Vul één keer de maten van je deur, gang, trap, lift en kofferbak in. Tot je da
 PAST HET DOOR DE DEUR?
 Vul de vrije breedte en hoogte binnen het kozijn in. Krijg een oordeel, de resterende ruimte of hoeveel het te groot is, en de draagrichting in 3D. De controle vergelijkt zes richtingen voor recht door de deur dragen, zonder schuin kantelen.
 
+KOM JE EEN PAAR CENTIMETER TEKORT? PROBEER ZONDER POTEN
+Als alleen de poten een bank tegenhouden, zegt de app dat en controleert opnieuw zonder poten, uitgaande van een gangbare poothoogte die je kunt aanpassen. De speling, of wat je mist, wordt op ware grootte op de deur getekend.
+
 GANG, TRAP, LIFT EN KOFFERBAK
 Gang: de breedtes voor en na een haakse bocht en de plafondhoogte, horizontaal gedragen. Trap: breedte, doorloophoogte, treden en een kwartbordes; wenteltrappen vallen hier niet onder. Lift: de deuropening en de binnenkant van de cabine. Kofferbak: de opening en de bruikbare lengte, breedte en hoogte binnenin, voor recht inladen.
 
@@ -24,7 +27,7 @@ BEGIN MET EEN GANGBARE MAAT
 Banken, bedden voor matrassen van 140 of 160 cm, kledingkast, koelkast, wasmachine, tv's, fiets, kinderwagen: elk item heeft gangbare maten, of vul je eigen maten in centimeters of inches in.
 
 DEEL HET ANTWOORD
-Verstuur een controle als afbeelding met het oordeel en de afmetingen, plus een link die dezelfde controle opnieuw opent in de app.
+Verstuur een controle als afbeelding met het oordeel en de afmetingen, plus een link die dezelfde controle opnieuw opent in de app. Als het door de deur past, kun je ook een korte, stille video sturen (Android 10 of nieuwer).
 
 GRATIS EN OFFLINE
 Gratis, zonder advertenties en zonder account. De app werkt offline. De 3D-kamer en elke controle werken ook op telefoons zonder AR-ondersteuning.

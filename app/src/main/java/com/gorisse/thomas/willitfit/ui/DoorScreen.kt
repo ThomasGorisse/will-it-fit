@@ -494,7 +494,7 @@ internal fun DoorScreen(
     val margin = if (checkEntry) marginCore else "$marginCore · $carryDetail"
     val liftMargin = if (elevator && !checkEntry && liftVerdict.diagonal) " · " + stringResource(R.string.lift_diagonally) else ""
     val objectLine = stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit)) +
-        if (dims.legsOffCm > 0f) " · " + stringResource(R.string.legs_off_note, "${formatNumber(dims.legsOffCm, unit)} ${unit.symbol}") else ""
+        if (dims.legsOffCm > 0f) " · " + stringResource(R.string.legs_off_note, "${formatNumber(dims.legsOffCm, unit)}\u00A0${unit.symbol}") else ""
     val hallLabels = HallLabels(
         width = "${formatNumber(hall.widthCm, unit)} ${unit.symbol}",
         turnWidth = "${formatNumber(hall.turnWidthCm, unit)} ${unit.symbol}",

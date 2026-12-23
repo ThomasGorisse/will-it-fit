@@ -1,4 +1,5 @@
-RA: la cámara vuelve después de girar el celular o de un error de cámara.
-3D: el encuadre se mantiene al girar, los muebles siguen en pantalla hasta que el siguiente modelo está listo y las transiciones son más fluidas.
-Si una medida de la cajuela es estimada, el resultado te dice cuál revisar, y TalkBack la lee con más claridad.
-La app ahora está completa en 14 idiomas más y el resultado vuelve a aparecer al elegir un auto.
+¿Atascado por unos centímetros? Quítale las patas.
+• Cuando solo las patas impiden pasar un sofá, la app te avisa y revisa de nuevo sin las patas. Parte de una altura habitual: mide las tuyas.
+• El margen, o lo que falta, ahora se dibuja a tamaño real en la puerta.
+• Cuando cabe, comparte un video corto sin sonido del paso, con la respuesta (Android 10 o posterior).
+• La búsqueda de autos agrupa generaciones y muestra la confiabilidad de cada medida de la cajuela.

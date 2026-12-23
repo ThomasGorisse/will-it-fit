@@ -1,4 +1,5 @@
-AR : la caméra revient après une rotation du téléphone ou une erreur de caméra.
-3D : le cadrage tient quand vous tournez le téléphone, les meubles restent affichés jusqu’au modèle suivant et les transitions sont plus fluides.
-Si une cote du coffre est estimée, le résultat vous dit laquelle vérifier, et TalkBack la lit plus clairement.
-L’app est désormais entièrement traduite dans 14 langues de plus, et le verdict réapparaît après le choix d’une voiture.
+Bloqué à quelques centimètres près ? Enlevez les pieds.
+• Quand seuls les pieds empêchent un canapé de passer, l’app le dit et refait le calcul sans eux, à partir d’une hauteur courante : mesurez les vôtres.
+• La marge, ou ce qui manque, se voit en vraie grandeur sur la porte.
+• Quand ça passe, partagez un petit film muet du passage, avec la réponse (Android 10 et plus).
+• La recherche de voiture regroupe les générations et indique la fiabilité des cotes.

@@ -1,4 +1,5 @@
-AR: kameraet kommer tilbake når du snur telefonen, eller etter en kamerafeil.
-3D: utsnittet beholdes når du snur, møblene blir værende på skjermen til neste modell er klar, og overgangene er jevnere.
-Er et mål i bagasjerommet anslått, får du vite hvilket du bør sjekke, og TalkBack leser det tydeligere opp.
-Appen er nå helt på norsk (og på 13 andre nye språk), og resultatet vises igjen når du har valgt bil.
+Stoppet av noen få centimeter? Ta av beina.
+• Når bare beina stopper en sofa, sier appen fra og sjekker på nytt uten bein. Den bruker en vanlig høyde: mål dine egne.
+• Klaringen, eller det som mangler, tegnes nå i virkelig størrelse på døren.
+• Når den går gjennom, kan du dele en kort, lydløs film av passeringen med svaret på (Android 10 eller nyere).
+• Bilsøket grupperer generasjoner og viser hvor pålitelig hvert mål i bagasjerommet er.
