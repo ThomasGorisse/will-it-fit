@@ -13,7 +13,7 @@ KOM JE EEN PAAR CENTIMETER TEKORT? PROBEER ZONDER POTEN
 Als alleen de poten een bank tegenhouden, zegt de app dat en controleert opnieuw zonder poten, uitgaande van een gangbare poothoogte die je kunt aanpassen. De speling, of wat je mist, wordt op ware grootte op de deur getekend.
 
 IN DE KOFFERBAK
-Vind je auto tussen meer dan 1.100 modellen op naam of bouwjaar, van de Škoda Octavia tot de Tesla Model Y en de Ford F-150, met gepubliceerde maten van laadopening en kofferbak; elke geschatte waarde is als geschat gemarkeerd. Bekijk de bronlinks en controleer de maten aan je eigen auto. Zie het object erin, dwars over de vloer of met de achterbank neergeklapt, of wachtend achter de auto als het er niet in past.
+Vind je auto tussen meer dan 800 modellen op naam of bouwjaar, van de Škoda Octavia tot de Tesla Model Y en de Ford F-150, met gepubliceerde maten van laadopening en kofferbak; elke geschatte waarde is als geschat gemarkeerd. Bekijk de bronlinks en controleer de maten aan je eigen auto. Zie het object erin, dwars over de vloer of met de achterbank neergeklapt, of wachtend achter de auto als het er niet in past.
 
 DE HOEK OM IN DE GANG, DE TRAP OP, DE LIFT IN
 Een plattegrond van de L-vormige gang toont het object in de hoek waarin het draait. De trapcontrole houdt rekening met de breedte, de vrije hoofdhoogte en de treden, met of zonder kwartbordes; wenteltrappen worden niet ondersteund. De liftcontrole test de deur en de vloer van de liftkooi.

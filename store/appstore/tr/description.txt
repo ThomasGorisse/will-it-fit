@@ -13,7 +13,7 @@ BİRKAÇ SANTİMETRE YÜZÜNDEN Mİ TAKILDI? AYAKSIZ DENEYİN
 Bir koltuğu yalnızca ayakları engelliyorsa uygulama bunu söyler ve ayaksız yeniden kontrol eder; değiştirebileceğiniz yaygın bir ayak yüksekliğiyle başlar. Kalan boşluk veya eksik kısım kapıda gerçek boyutta çizilir.
 
 BAGAJA
-Arabanızı adına veya model yılına göre 1.100'den fazla model arasında bulun: Renault Clio ve Toyota RAV4'ten Tesla Model Y ve Ford F-150'ye kadar, yayımlanmış bagaj ağzı ve bagaj ölçüleriyle. Tahmini her değer tahmini olarak işaretlenir. Kaynak bağlantılarına bakın ve ölçüleri kendi aracınızda doğrulayın. Eşyayı bagajın içinde, tabana çapraz ya da arka koltuklar yatırılmış olarak görün; sığmadığında ise arabanın arkasında beklerken.
+Arabanızı adına veya model yılına göre 800'den fazla model arasında bulun: Renault Clio ve Toyota RAV4'ten Tesla Model Y ve Ford F-150'ye kadar, yayımlanmış bagaj ağzı ve bagaj ölçüleriyle. Tahmini her değer tahmini olarak işaretlenir. Kaynak bağlantılarına bakın ve ölçüleri kendi aracınızda doğrulayın. Eşyayı bagajın içinde, tabana çapraz ya da arka koltuklar yatırılmış olarak görün; sığmadığında ise arabanın arkasında beklerken.
 
 KORİDORUN KÖŞESİNDEN, MERDİVENDEN YUKARI, ASANSÖRE
 L biçimli koridorun planı, eşyayı döndüğü açıyla gösterir. Merdiven kontrolü genişliği, baş yüksekliğini ve basamakları dikkate alır; köşe sahanlığı olsun ya da olmasın. Döner merdivenler kapsanmaz. Asansör kontrolü kapıyı ve kabin tabanını test eder.
