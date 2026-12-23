@@ -59,7 +59,7 @@ internal fun rememberCheckSceneFill(engine: Engine, palette: RoomPalette): Light
         intensity = if (palette.isNight) 900f else DEFAULT_FILL_LIGHT_INTENSITY
     }
 
-
+/** The same, from the pixels covered on the sides and above and below. */
 internal fun visibleViewAspect(viewSize: IntSize, horizontalPx: Float, verticalPx: Float): Float =
     if (viewSize.width > 0 && viewSize.height > 0) {
         (viewSize.width - horizontalPx).coerceAtLeast(viewSize.width * 0.1f) /
