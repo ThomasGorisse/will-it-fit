@@ -29,20 +29,20 @@ final class StageFramingTests: XCTestCase {
   }
   func testDimensionAndViewportChangesFitAllCornersAtTheUsersAngle() {
     let camera = StageCameraPose(eye: [-4, 3, 5], target: [1, 1, 0])
-    let centre = SIMD3<Float>(0, 2, -1), half = SIMD3<Float>(2, 1, 3)
+    let boxes = [StageBox(center: [0, 2, -1], half: [2, 1, 3]), StageBox(center: [1, 0, 0], half: [0.5, 0.5, 4])]
     let back = simd_normalize(camera.eye - camera.target)
     let right = simd_normalize(simd_cross(SIMD3<Float>(0, 1, 0), back))
     let up = simd_cross(back, right)
     for aspect in [Float(0.5), 1.5] {
-      let next = reframeStage(camera: camera, centre: centre, half: half, aspect: aspect, verticalFov: 46)
-      XCTAssertEqual(next.target, centre)
-      XCTAssertLessThan(simd_length(simd_cross(next.eye - centre, back)), 0.0001)
-      for sx in [-1, 1] as [Float] { for sy in [-1, 1] as [Float] { for sz in [-1, 1] as [Float] {
-        let point = centre + SIMD3<Float>(sx, sy, sz) * half - next.eye
+      let next = reframeStage(camera: camera, boxes: boxes, aspect: aspect, verticalFov: 46)
+      XCTAssertLessThan(simd_length(simd_cross(simd_normalize(next.eye - next.target), back)), 0.0001)
+      XCTAssertGreaterThan(simd_dot(next.eye - next.target, back), 0)
+      for box in boxes { for sx in [-1, 1] as [Float] { for sy in [-1, 1] as [Float] { for sz in [-1, 1] as [Float] {
+        let point = box.center + SIMD3<Float>(sx, sy, sz) * box.half - next.eye
         let depth = -simd_dot(point, back)
         XCTAssertLessThanOrEqual(abs(simd_dot(point, right)), depth * tan(46 * .pi / 360) * aspect * 0.88 + 0.0001)
         XCTAssertLessThanOrEqual(abs(simd_dot(point, up)), depth * tan(46 * .pi / 360) * 0.78 + 0.0001)
-      } } }
+      } } } }
     }
   }
   func testReturnFromBehindOrbitsOutsideTheObject() {

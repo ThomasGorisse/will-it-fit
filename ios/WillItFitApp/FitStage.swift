@@ -420,7 +420,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
   private var revision = 0
   private var pendingContent: StageContent?
   private var pendingDark: Bool?
-  private var sceneBounds: (center: SIMD3<Float>, half: SIMD3<Float>)?
+  private var sceneBounds: [StageBox]?
   private var update: Cancellable?
   private var mover: Entity?
   private var path: (start: Float, end: Float, fits: Bool, contact: Float)?
@@ -432,7 +432,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
   private var radius: Float = 1
   private weak var focusObject: Entity?
   private var activeGestures = Set<ObjectIdentifier>()
-  private var pendingFrame: (center: SIMD3<Float>, half: SIMD3<Float>)?
+  private var pendingFrame: [StageBox]?
   private var pendingRecenter = false
   private var closeUp = false
   private var pendingDoubleTap = false
@@ -597,7 +597,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     let palette = StagePalette(dark: dark)
     updateLighting()
     let anchor = AnchorEntity(world: .zero)
-    let bounds: (center: SIMD3<Float>, half: SIMD3<Float>)
+    let bounds: [StageBox]
     mover = nil; path = nil; marginTag = nil
     switch content {
     case let .door(dims, door, verdict, miss): bounds = buildDoor(anchor, dims, door, verdict, palette, miss: miss)
@@ -644,34 +644,23 @@ private final class StageTouchObserver: UIGestureRecognizer {
   /// Front-right and above, a three-quarter view down into the space (Android VIEW_DIRECTION).
   static let viewDirection = simd_normalize(SIMD3<Float>(-0.42, -0.42, -0.8))
 
-  private func frame(_ b: (center: SIMD3<Float>, half: SIMD3<Float>)) {
-    homeTarget = b.center
-    radius = simd_length(b.half)
-    let dir = Self.viewDirection
-    homeYaw = atan2(-dir.x, -dir.z)
-    homePitch = asin(-dir.y)
+  private func frame(_ boxes: [StageBox]) {
     let size = view?.bounds.size ?? CGSize(width: 390, height: 360)
     let aspect = Float(max(size.width, 1) / max(size.height, 1))
-    let vHalf = Self.verticalFov * .pi / 360
-    let hHalf = atan(tan(vHalf) * aspect)
-    // Fit every corner of the box inside 88 % of the width and 78 % of the height.
-    let back = -dir
-    let right = simd_normalize(simd_cross([0, 1, 0], back))
-    let up = simd_cross(back, right)
-    var needed: Float = 0.5
-    for sx in [-1, 1] as [Float] { for sy in [-1, 1] as [Float] { for sz in [-1, 1] as [Float] {
-      let p = SIMD3<Float>(sx, sy, sz) * b.half
-      let x = abs(simd_dot(p, right)), y = abs(simd_dot(p, up)), z = simd_dot(p, back)
-      needed = max(needed, x / (tan(hHalf) * 0.88) + z, y / (tan(vHalf) * 0.78) + z)
-    } } }
-    homeDistance = needed
+    let dir = Self.viewDirection
+    let home = reframeStage(camera: .init(eye: -dir, target: .zero), boxes: boxes,
+                            aspect: aspect, verticalFov: Self.verticalFov)
+    homeTarget = home.target
+    radius = boxes.map { simd_length($0.half) }.max() ?? 1
+    homeYaw = atan2(-dir.x, -dir.z)
+    homePitch = asin(-dir.y)
+    homeDistance = simd_distance(home.eye, home.target)
     closeUp = false
     if !hasFrame {
       hasFrame = true
       setPose(homePose)
     } else {
-      move(to: reframeStage(camera: pose, centre: b.center, half: b.half,
-                            aspect: aspect, verticalFov: Self.verticalFov))
+      move(to: reframeStage(camera: pose, boxes: boxes, aspect: aspect, verticalFov: Self.verticalFov))
     }
   }
   func recenter() {
@@ -789,10 +778,10 @@ private final class StageTouchObserver: UIGestureRecognizer {
   // MARK: Door
 
   private static let wallT: Float = 0.12
-  private static let startGap: Float = 0.55
+  private static let startGap: Float = 0.3
 
   private func buildDoor(_ root: Entity, _ dims: Dimensions, _ door: Door, _ v: DoorVerdict,
-                         _ p: StagePalette, miss: Bool) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
+                         _ p: StagePalette, miss: Bool) -> [StageBox] {
     let across = dims.side(v.carry.across) / 100, up = dims.side(v.carry.up) / 100
     let along = dims.side(v.carry.along) / 100
     let dw = door.widthCm / 100, dh = door.heightCm / 100
@@ -851,7 +840,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     // The limiting clearance, at the same scale as the opening.
     let widthLimit = door.widthCm - dims.side(v.carry.across) <= door.heightCm - dims.side(v.carry.up)
     let gap = max(abs(v.marginCm) / 100, 0.004)
-    let color = v.isTight ? Ink.ui(0xB45309) : v.fits ? Ink.ui(0x059669) : Ink.ui(0xB91C1C)
+    let color = v.isTight || (dims.legsGuessed && v.fits) ? Ink.ui(0xB45309) : v.fits ? Ink.ui(0x059669) : Ink.ui(0xB91C1C)
     let band = clear(color, opacity: 0.45), edge = UnlitMaterial(color: color)
     let bandZ = t / 2 + 0.024
     if widthLimit {
@@ -870,7 +859,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     let tag = Entity()
     // By the band, above a low object; over the lintel when a tall one would go through it.
     let overLintel = !widthLimit || up > dh * 0.72
-    tag.position = overLintel ? [0, dh + 0.18, bandZ + 0.03] : [half, dh * 0.82, bandZ + 0.25]
+    tag.position = overLintel ? [0, dh + 0.18, bandZ + 0.03] : [half - 0.1, dh * 0.82, bandZ + 0.25]
     root.addChild(tag)
     marginTag = tag
     marginValue = v.marginCm
@@ -889,15 +878,18 @@ private final class StageTouchObserver: UIGestureRecognizer {
     mover.position = [sideX, 0, start]
     self.mover = mover
     clock = 0
-    let halfW = max(dw / 2 + 0.06, across / 2 + abs(sideX)), top = max(dh + (overLintel ? 0.3 : 0.06), up)
-    let back = -(t / 2 + 0.015), front = along + Self.startGap
-    return ([0, top / 2, (front + back) / 2], [halfW, top / 2, (front - back) / 2])
+    // The door in its frame, the object's path up to it, and the tag, which turns to the camera.
+    let halfW = max(dw / 2 + 0.06, across / 2 + abs(sideX)), top = dh + 0.06
+    let back = t / 2 + 0.015, front = along + Self.startGap
+    return [.init(center: [0, top / 2, 0], half: [halfW, top / 2, back]),
+            .init(center: [0, up / 2, (front - back) / 2], half: [halfW, up / 2, (front + back) / 2]),
+            .init(center: tag.position, half: [0.23, 0.085, 0.12])]
   }
 
   // MARK: Boot
 
   private func buildBoot(_ root: Entity, _ dims: Dimensions, _ bootIn: Boot, _ v: BootVerdict,
-                         _ p: StagePalette) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
+                         _ p: StagePalette) -> [StageBox] {
     let boot = bootIn.forVerdict(v)
     let w = boot.widthCm / 100, h = boot.heightCm / 100, l = boot.lengthCm / 100
     let ow = boot.openingWidthCm / 100, oh = boot.openingHeightCm / 100
@@ -975,13 +967,13 @@ private final class StageTouchObserver: UIGestureRecognizer {
     object.position = v.fits ? [0, up / 2, -l / 2] : [0, bottom + up / 2, outsideZ]
     root.addChild(object)
     Furniture.shadow(root, footprint: [across, along], at: [0, v.fits ? 0 : bottom, v.fits ? -l / 2 : outsideZ], dark: p.dark)
-    return ([0, (top + bottom) / 2, (front - rear) / 2], [halfW, (top - bottom) / 2, (front + rear) / 2 + 0.06])
+    return [.init(center: [0, (top + bottom) / 2, (front - rear) / 2], half: [halfW, (top - bottom) / 2, (front + rear) / 2 + 0.06])]
   }
 
   // MARK: Lift
 
   private func buildLift(_ root: Entity, _ dims: Dimensions, _ lift: Lift, _ v: LiftVerdict,
-                         _ p: StagePalette, miss: Bool) -> (center: SIMD3<Float>, half: SIMD3<Float>) {
+                         _ p: StagePalette, miss: Bool) -> [StageBox] {
     let w = lift.cabinWidthCm / 100, d = lift.cabinDepthCm / 100, h = lift.cabinHeightCm / 100
     let ow = lift.doorWidthCm / 100, oh = lift.doorHeightCm / 100
     let up = dims.side(v.carry.up) / 100, across = dims.side(v.carry.across) / 100
@@ -1016,6 +1008,6 @@ private final class StageTouchObserver: UIGestureRecognizer {
     Furniture.shadow(root, footprint: [fw, fd], at: [0, v.fits ? 0 : -0.04, v.fits ? -d / 2 : outsideZ], dark: p.dark)
     let halfW = max(w / 2 + 0.1, fw / 2 + 0.05, ow * 1.0)
     let top = max(h, up) + 0.1
-    return ([0, top / 2, (front - d) / 2], [halfW, top / 2, (front + d) / 2 + 0.05])
+    return [.init(center: [0, top / 2, (front - d) / 2], half: [halfW, top / 2, (front + d) / 2 + 0.05])]
   }
 }
