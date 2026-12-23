@@ -46,23 +46,23 @@ for mode in light dark; do
   xcrun simctl ui "$UDID" appearance "$mode"
   case "$LOT" in
     english)
-      screens "$mode" "home door:sofa3 door:sofa2 door:wardrobe boot:washer:ESTATE boot:wardrobe:OCTAVIA boot:bike:ESTATE boot:stroller:ESTATE hall:wardrobe lift:fridge settings measure:sofa3 place:sofa3 myhome-empty myhome"
+      screens "$mode" "legs-offer:sofa3 legs-off:sofa3 legs-off:sofa2 home door:sofa3 door:sofa2 door:wardrobe boot:washer:ESTATE boot:wardrobe:OCTAVIA boot:bike:ESTATE boot:stroller:ESTATE hall:wardrobe lift:fridge settings measure:sofa3 place:sofa3 myhome-empty myhome"
       car_and_card "$mode" ;;
     languages)
       FR=(-AppleLanguages "(fr)" -AppleLocale fr_FR)
       # French: include the secondary AR labels and the share signature.
-      screens "fr-$mode" "home door:sofa3 boot:wardrobe:OCTAVIA hall:wardrobe settings measure:sofa3 place:sofa3 myhome" "${FR[@]}"
+      screens "fr-$mode" "legs-offer:sofa3 legs-off:sofa3 home door:sofa3 boot:wardrobe:OCTAVIA hall:wardrobe settings measure:sofa3 place:sofa3 myhome" "${FR[@]}"
       car_and_card "fr-$mode" "${FR[@]}"
-      screens "de-$mode" "home door:sofa3 myhome" -AppleLanguages "(de)" -AppleLocale de_DE
+      screens "de-$mode" "legs-offer:sofa3 legs-off:sofa3 home door:sofa3 myhome" -AppleLanguages "(de)" -AppleLocale de_DE
       # Inches (US locale): typical sizes and catalogue items open in whole inches, as on Android.
-      screens "in-$mode" "door:sofa3 hall:wardrobe lift:fridge" -AppleLanguages "(en)" -AppleLocale en_US
+      screens "in-$mode" "legs-off:sofa3 door:sofa3 hall:wardrobe lift:fridge" -AppleLanguages "(en)" -AppleLocale en_US
       # Large accessibility text, French: the longest words at the largest usual size.
       xcrun simctl ui "$UDID" content_size accessibility-large
-      screens "large-$mode" "home door:sofa3 myhome" "${FR[@]}"
+      screens "large-$mode" "legs-offer:sofa3 legs-off:sofa3 home door:sofa3 myhome" "${FR[@]}"
       xcrun simctl ui "$UDID" content_size large ;;
     ipad)
       SETTLE=8
-      screens "$mode" "home door:sofa3 boot:bike:ESTATE hall:wardrobe lift:fridge settings measure:sofa3 place:sofa3" ;;
+      screens "$mode" "legs-off:sofa3 home door:sofa3 boot:bike:ESTATE hall:wardrobe lift:fridge settings measure:sofa3 place:sofa3" ;;
     *) echo "unknown lot $LOT" >&2; exit 2 ;;
   esac
 done
