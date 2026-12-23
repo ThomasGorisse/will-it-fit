@@ -15,7 +15,6 @@ import com.gorisse.thomas.willitfit.ui.rememberFinishEditing
 import dev.romainguy.kotlin.math.length
 import dev.romainguy.kotlin.math.lookAt
 import io.github.sceneview.Aabb
-import io.github.sceneview.fitCameraToBounds
 import io.github.sceneview.verticalFovDegreesForFocalLength
 import io.github.sceneview.collision.HitResult
 import io.github.sceneview.createDefaultCameraManipulator
@@ -61,19 +60,53 @@ internal fun doubleTapFraming(camera: Position, home: StagePose, pivot: Position
     return StagePose(target + away * (close / distance), target)
 }
 
+/**
+ * The nearest camera that looks along [direction] and still shows every one of [boxes] whole, with
+ * [widthFill] × [heightFill] of the picture for them. Unlike a fit around the centre of one box, it
+ * leaves no empty side: seen from an angle, the far end of a box takes less room than its near end.
+ * The target is at the depth of the boxes' middle, so an orbit turns around what is on screen.
+ */
+internal fun fitStage(
+    boxes: List<Aabb>, direction: Position, aspect: Float, widthFill: Float = 0.88f, heightFill: Float = 0.78f,
+): StagePose? {
+    val reach = length(direction)
+    if (boxes.isEmpty() || reach < 0.001f || !(aspect > 0f)) return null
+    val f = direction * (1f / reach)
+    val across = kotlin.math.hypot(f.x, f.z)
+    if (across < 0.001f) return null // Straight down: no "up" to frame with.
+    val r = Position(-f.z / across, 0f, f.x / across)
+    val u = Position(r.y * f.z - r.z * f.y, r.z * f.x - r.x * f.z, r.x * f.y - r.y * f.x)
+    val tanHalf = kotlin.math.tan(Math.toRadians(verticalFovDegreesForFocalLength(DEFAULT_FOCAL_LENGTH_MM)) / 2.0).toFloat()
+    val tx = tanHalf * aspect * widthFill
+    val ty = tanHalf * heightFill
+    // On each axis the camera must stay between two lines that meet at the nearest depth allowed.
+    var lowX = Float.NEGATIVE_INFINITY; var highX = Float.POSITIVE_INFINITY
+    var lowY = Float.NEGATIVE_INFINITY; var highY = Float.POSITIVE_INFINITY
+    var near = Float.POSITIVE_INFINITY; var far = Float.NEGATIVE_INFINITY
+    for (box in boxes) for (sx in SIDES) for (sy in SIDES) for (sz in SIDES) {
+        val p = box.center + Position(box.halfExtent.x * sx, box.halfExtent.y * sy, box.halfExtent.z * sz)
+        val x = p.dot(r); val y = p.dot(u); val z = p.dot(f)
+        lowX = maxOf(lowX, x - tx * z); highX = minOf(highX, x + tx * z)
+        lowY = maxOf(lowY, y - ty * z); highY = minOf(highY, y + ty * z)
+        near = minOf(near, z); far = maxOf(far, z)
+    }
+    val depth = minOf((highX - lowX) / (2f * tx), (highY - lowY) / (2f * ty))
+    if (!depth.isFinite() || depth >= near) return null
+    val eye = r * ((lowX + highX) / 2f) + u * ((lowY + highY) / 2f) + f * depth
+    return StagePose(eye, eye + f * ((near + far) / 2f - depth))
+}
+
+private val SIDES = floatArrayOf(-1f, 1f)
+private fun Position.dot(o: Position) = x * o.x + y * o.y + z * o.z
+
 internal fun reframeKeepingAngle(
-    camera: Position, pivot: Position, home: StagePose, bounds: Aabb? = null,
+    camera: Position, pivot: Position, home: StagePose, bounds: List<Aabb> = emptyList(),
     aspect: Float = 1f, widthFill: Float = 0.88f, heightFill: Float = 0.78f,
 ): StagePose {
     val away = camera - pivot
     val distance = length(away)
     if (distance < 0.001f) return home
-    if (bounds != null) {
-        fitCameraToBounds(bounds, direction = -away,
-            verticalFovDegrees = verticalFovDegreesForFocalLength(DEFAULT_FOCAL_LENGTH_MM),
-            aspect = aspect.toDouble(), widthFill = widthFill, heightFill = heightFill,
-        )?.let { return StagePose(it.eye, it.target) }
-    }
+    fitStage(bounds, -away, aspect, widthFill, heightFill)?.let { return it }
     return StagePose(
         home.target + away * (length(home.eye - home.target) / distance), home.target,
     )
@@ -107,7 +140,7 @@ internal class StageCamera(
     private var userView = restored != null
     private val initial = restored ?: home
     private var inner = stock(initial)
-    private var bounds: Aabb? = null
+    private var bounds: List<Aabb> = emptyList()
     private var pivot = initial.target
     var shown = initial
         private set
@@ -141,7 +174,7 @@ internal class StageCamera(
         maxZoomDistanceFactor *= ratio
     }
     fun frame(
-        selectionKey: String, pose: StagePose, radius: Float, focus: Position, bounds: Aabb?,
+        selectionKey: String, pose: StagePose, radius: Float, focus: Position, bounds: List<Aabb>,
         refit: (StagePose) -> StagePose,
     ) {
         val resizedSubject = this.bounds != bounds || this.radius != radius
@@ -255,7 +288,7 @@ internal class StageCamera(
 internal fun rememberStageCamera(
     eye: Position, target: Position, radius: Float, focus: Position = target,
     contentKey: String, selectionKey: String = contentKey,
-    bounds: Aabb? = null, aspect: Float = 1f, widthFill: Float = 0.88f, heightFill: Float = 0.78f,
+    bounds: List<Aabb> = emptyList(), aspect: Float = 1f, widthFill: Float = 0.88f, heightFill: Float = 0.78f,
 ): StageCamera {
     val slop = ViewConfiguration.get(LocalContext.current).scaledTouchSlop.toFloat()
     val home = StagePose(eye, target)

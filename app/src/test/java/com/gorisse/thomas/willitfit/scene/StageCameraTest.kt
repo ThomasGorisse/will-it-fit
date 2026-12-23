@@ -74,8 +74,8 @@ class StageCameraTest {
     @Test fun `a wide object is fitted at the users chosen angle`() {
         val bounds = io.github.sceneview.Aabb(Position(0f, 2f, 0f), Position(3f, 1f, 0.5f))
         val camera = Position(0.1f, 3f, -5f)
-        val next = reframeKeepingAngle(camera, bounds.center, home, bounds, 0.5f)
-        // The SDK centres the framing on the projected extents, so the target stays inside the box, not on its centre.
+        val next = reframeKeepingAngle(camera, bounds.center, home, listOf(bounds), 0.5f)
+        // The fit centres the framing on the projected extents, so the target stays inside the box, not on its centre.
         val off = next.target - bounds.center
         assertTrue(kotlin.math.abs(off.x) <= bounds.halfExtent.x && kotlin.math.abs(off.y) <= bounds.halfExtent.y &&
             kotlin.math.abs(off.z) <= bounds.halfExtent.z)

@@ -3,6 +3,9 @@ package com.gorisse.thomas.willitfit.scene
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -294,6 +297,11 @@ private fun legsDrop(dims: Dimensions, legs: Float): Float = dims.heightCm / 100
 private const val MODEL_LEGS = 0.1149f / 0.85f
 private const val LEGS_MESH = "_wood"
 
+/** How far the legs slide out of the seat before they go, metres of the model. */
+private const val LEGS_SLIDE = 0.3f
+
+private fun ModelNodeImpl.legNodes() = renderableNodes.filter { it.name?.endsWith(LEGS_MESH) == true }
+
 /** The built silhouette's own legs, metres. */
 private const val SILHOUETTE_LEG = 0.08f
 
@@ -455,8 +463,24 @@ private fun SceneScope.DrawModel(
     val legs = if (legsOff) MODEL_LEGS else 0f
     // The stage keeps one instance for the sofa with and without its legs: set both ways, every time.
     var model by remember(instance) { mutableStateOf<ModelNodeImpl?>(null) }
-    if (dims.shape == Shape.SOFA) SideEffect {
-        model?.renderableNodes?.forEach { if (it.name?.endsWith(LEGS_MESH) == true) it.setLayerMask(0x01, if (legsOff) 0x00 else 0x01) }
+    // Taken off while someone looks, they slide out of the seat, then go: how it fits is seen, not only said.
+    var legsLeaving by remember(instance) { mutableStateOf(false) }
+    var legsDrawnOff by remember(instance) { mutableStateOf(legsOff) }
+    if (dims.shape == Shape.SOFA) {
+        if (legsOff != legsDrawnOff) { legsDrawnOff = legsOff; legsLeaving = legsOff }
+        SideEffect { model?.legNodes()?.forEach { it.setLayerMask(0x01, if (legsOff && !legsLeaving) 0x00 else 0x01) } }
+        LaunchedEffect(model, legsLeaving) {
+            val nodes = model?.legNodes().orEmpty()
+            if (!legsLeaving || nodes.isEmpty()) { legsLeaving = false; return@LaunchedEffect }
+            val rest = nodes.map { it.position }
+            fun slide(by: Float) = nodes.forEachIndexed { i, node -> node.position = rest[i] + Position(y = -by) }
+            try {
+                animate(0f, LEGS_SLIDE, animationSpec = tween(500, easing = FastOutSlowInEasing)) { by, _ -> slide(by) }
+            } finally {
+                slide(0f)
+                legsLeaving = false
+            }
+        }
     }
     Node(
         apply = { name = STAGE_OBJECT_NODE },

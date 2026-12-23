@@ -42,7 +42,6 @@ import io.github.sceneview.rememberCameraNode
 import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
 import io.github.sceneview.SceneView
-import io.github.sceneview.fitCameraToBounds
 import io.github.sceneview.material.setColor
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
@@ -52,7 +51,6 @@ import io.github.sceneview.rememberEnvironment
 import io.github.sceneview.rememberEnvironmentLoader
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
-import io.github.sceneview.verticalFovDegreesForFocalLength
 import io.github.sceneview.utils.SurfaceMirrorer
 import kotlin.math.max
 import kotlinx.coroutines.delay
@@ -112,18 +110,15 @@ internal fun DoorScene(
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
     val aspect = visibleViewAspect(viewSize, contentPadding)
     val reach = if (fits == false) across + 2f * sideX else across
-    val above = if (pose != null && tagOverLintel(pose, dh, up)) 0.32f else FRAME_TOP
-    val view = doorView(dw = dw, dh = dh, across = reach, up = up, along = along, aspect = aspect, above = above)
-    val halfW = max(dw / 2f + 0.06f, reach / 2f)
-    val top = max(dh + above, up)
-    val back = -(WALL_THICKNESS / 2f + 0.015f)
-    val front = along + START_GAP
+    // The tag turns to the camera: as deep as it is wide.
+    val tag = pose?.let { Aabb(tagPosition(it, dw, dh, up), Position(TAG_W / 2f, TAG_H / 2f, TAG_W / 4f)) }
+    val view = doorView(dw = dw, dh = dh, across = reach, up = up, along = along, aspect = aspect, tag = tag)
     val manipulator = rememberStageCamera(
         view.eye, view.target,
         contentKey = shown.stageKey(Space.DOOR),
         radius = dev.romainguy.kotlin.math.length(Position(shown.widthCm, shown.heightCm, shown.depthCm)) / 200f,
         focus = carryFocus,
-        bounds = Aabb(Position(0f, top / 2f, (front + back) / 2f), Position(halfW, top / 2f, (front - back) / 2f)),
+        bounds = doorBoxes(dw, dh, reach, up, along, tag),
         aspect = aspect,
     )
     // The margin's tag turns to face this camera.
@@ -265,7 +260,7 @@ internal fun DoorScene(
                         FilmBeat.THROUGH -> {
                             // From where it stands: against the frame once its legs are off, or the start.
                             place(filmZ[0])
-                            delay(350)
+                            delay(650) // The legs slide off first.
                             carry(0f, 1_250)
                             delay(900)
                             carry(endZ, 950)
@@ -334,19 +329,22 @@ private fun SceneScope.MarginBand(
         text = formatSignedMargin(verdict.marginCm, unit),
         // Read across the room, on a phone: the figure fills its tag.
         fontSize = 88f,
-        widthMeters = 0.76f, heightMeters = 0.19f,
-        // By the band, above a low object; over the lintel when a tall one would go through it.
-        position = if (tagOverLintel(verdict, dh, up)) Position(0f, dh + 0.2f, z + 0.03f)
-        else Position(dw / 2f, dh * 0.82f, z + 0.25f),
+        widthMeters = TAG_W, heightMeters = TAG_H,
+        position = tagPosition(verdict, dw, dh, up),
         textColor = Color.White.toArgb(),
         backgroundColor = Color(0xF0171411).toArgb(),
         cameraPositionProvider = cameraPosition,
     )
 }
 
-/** The margin's tag goes above the door when the carried object reaches the height of the tag beside it. */
-private fun tagOverLintel(verdict: DoorVerdict, dh: Float, up: Float) =
-    verdict.limit == DoorLimit.HEIGHT || up > dh * 0.72f
+/** The margin's tag, metres. */
+private const val TAG_W = 0.76f
+private const val TAG_H = 0.19f
+
+/** By the band, above a low object; over the lintel when a tall one would go through the tag. */
+private fun tagPosition(verdict: DoorVerdict, dw: Float, dh: Float, up: Float): Position =
+    if (verdict.limit == DoorLimit.HEIGHT || up > dh * 0.72f) Position(0f, dh + 0.2f, WALL_THICKNESS / 2f + 0.054f)
+    else Position(dw / 2f - 0.2f, dh * 0.82f, WALL_THICKNESS / 2f + 0.274f)
 
 /** Travel along the clear path or up to the point of contact with the door frame. */
 @Composable
@@ -408,25 +406,20 @@ internal data class DoorView(val eye: Position, val target: Position)
  * is [across] wide and [up] high; the frame stands just outside the opening. Room is kept at the
  * top for the back and share buttons.
  */
-internal fun doorView(dw: Float, dh: Float, across: Float, up: Float, along: Float, aspect: Float, above: Float = FRAME_TOP): DoorView {
-    val halfW = max(dw / 2f + 0.06f, across / 2f)
-    val top = max(dh + above, up)
-    val back = -(WALL_THICKNESS / 2f + 0.015f)
+internal fun doorView(dw: Float, dh: Float, across: Float, up: Float, along: Float, aspect: Float, tag: Aabb? = null): DoorView =
+    fitStage(doorBoxes(dw, dh, across, up, along, tag), VIEW_DIRECTION, aspect)?.let { DoorView(it.eye, it.target) }
+        ?: DoorView(eye = Position(2f, 2.5f, along + 4f), target = Position(0f, dh * 0.42f, along * 0.3f))
+
+/** What has to be seen whole: the door in its frame, the object's path up to it, and the margin's tag. */
+internal fun doorBoxes(dw: Float, dh: Float, across: Float, up: Float, along: Float, tag: Aabb? = null): List<Aabb> {
+    val halfW = max(dw / 2f + FRAME_TOP, across / 2f)
+    val back = WALL_THICKNESS / 2f + 0.015f
     val front = along + START_GAP
-    val bounds = Aabb(
-        center = Position(0f, top / 2f, (front + back) / 2f),
-        halfExtent = Position(halfW, top / 2f, (front - back) / 2f),
+    return listOfNotNull(
+        Aabb(Position(0f, (dh + FRAME_TOP) / 2f, 0f), Position(halfW, (dh + FRAME_TOP) / 2f, back)),
+        Aabb(Position(0f, up / 2f, (front - back) / 2f), Position(halfW, up / 2f, (front + back) / 2f)),
+        tag,
     )
-    val fit = fitCameraToBounds(
-        bounds,
-        direction = VIEW_DIRECTION,
-        verticalFovDegrees = verticalFovDegreesForFocalLength(DEFAULT_FOCAL_LENGTH_MM),
-        aspect = aspect.toDouble(),
-        widthFill = 0.88f,
-        heightFill = 0.78f,
-    )
-    return if (fit != null) DoorView(eye = fit.eye, target = fit.target)
-    else DoorView(eye = Position(2f, 2.5f, along + 4f), target = Position(0f, dh * 0.42f, along * 0.3f))
 }
 
 /** Front-right and above, a three-quarter view down into the doorway. */
@@ -436,7 +429,7 @@ internal val VIEW_DIRECTION = Position(-0.42f, -0.42f, -0.8f)
 internal const val DEFAULT_FOCAL_LENGTH_MM = 28.0
 
 /** The gap between the wall and the object's far end where it starts, metres. */
-internal const val START_GAP = 0.55f
+internal const val START_GAP = 0.3f
 
 // Object axes: x = width, y = height, z = depth. Inner rotation first, then the outer yaw.
 // See Carry: each maps (across, up, along) onto world (x, y, z).
