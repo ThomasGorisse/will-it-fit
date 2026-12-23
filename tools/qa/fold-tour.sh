@@ -76,7 +76,7 @@ tap "Partager un petit film"; sleep 3; shot zfold-film-a; sleep 3; shot zfold-fi
 f=$(a "run-as $P ls cache/photos" 2>/dev/null | tr -d '\r' | grep mp4 | tail -1)
 [ -n "$f" ] && adb exec-out "run-as $P cat cache/photos/$f" > "$OUT/zfold-film.mp4"
 a input keyevent KEYCODE_BACK
-for w in "zfold 1968x2184 420" "tablet 2560x1600 320"; do
+for w in "zfold 1968x2184 420" "zfold-turned 2184x1968 420" "pixelfold 2076x2152 420" "tablet 2560x1600 320"; do
   read -r name size dpi <<< "$w"; window "$size" "$dpi"; a am force-stop "$P"
   a am start -W -n "$P/com.gorisse.thomas.willitfit.MainActivity" >/dev/null 2>&1; sleep 11; shot "$name-home"
 done
