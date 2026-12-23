@@ -507,7 +507,11 @@ private struct LegsCard: View {
         }
         if typical {
           let height = formatLength(state.check.legsOffCm, state.check.unit)
-          Text("\(height) is a typical height: measure yours.").font(.footnote)
+          if state.check.legsUsual {
+            Text("\(height) is a typical height: measure yours.").font(.footnote)
+          } else if state.check.legsEstimated, let tone = state.check.verdict?.tone, tone == .fits || tone == .tight {
+            Text("If they are \(height) or taller, the answer is yes.").font(.footnote)
+          }
         }
         Button { state.check.putLegsBack() } label: { TextAction(title: "Put its legs back") }
           .frame(minHeight: 44)

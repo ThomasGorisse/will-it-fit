@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gorisse.thomas.willitfit.R
+import com.gorisse.thomas.willitfit.fit.Legs
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.formatNumber
 
@@ -65,11 +66,12 @@ internal fun LegsOffer(neededCm: Float, unit: LengthUnit, onTakeOff: () -> Unit)
 
 /**
  * The object is checked without its legs: their height, in the colour of an estimate until the
- * person sets their own ([typical]), and the way back.
+ * person sets their own ([guessed]), and the way back. A guess taller than usual is not called
+ * typical: the card says it is [enough] for a yes, or nothing.
  */
 @Composable
 internal fun LegsOffCard(
-    legsCm: Float, rangeCm: ClosedFloatingPointRange<Float>, typical: Boolean, unit: LengthUnit,
+    legsCm: Float, rangeCm: ClosedFloatingPointRange<Float>, guessed: Boolean, enough: Boolean, unit: LengthUnit,
     onChange: (Float) -> Unit, onPutBack: () -> Unit,
 ) {
     val c = StudioTheme.colors
@@ -78,10 +80,10 @@ internal fun LegsOffCard(
     val shown = kotlin.math.round(unit.fromCm(legsCm))
     fun stepped(by: Int) = ((shown + by) * step).takeIf { it >= rangeCm.start - 0.01f && it <= rangeCm.endInclusive + 0.01f }
     Surface(
-        color = if (typical) c.estContainer else c.surfaceHigh,
-        contentColor = if (typical) c.onEstContainer else c.text,
+        color = if (guessed) c.estContainer else c.surfaceHigh,
+        contentColor = if (guessed) c.onEstContainer else c.text,
         shape = StudioTokens.Shape.Md,
-        border = if (typical) BorderStroke(StudioTokens.Elevation.Hairline, c.estBorder) else c.outlineDecorative,
+        border = if (guessed) BorderStroke(StudioTokens.Elevation.Hairline, c.estBorder) else c.outlineDecorative,
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
     ) {
         Column(Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
@@ -114,8 +116,14 @@ internal fun LegsOffCard(
                     }
                 }
             }
-            if (typical) Text(
-                stringResource(R.string.legs_typical, "${formatNumber(legsCm, unit)} ${unit.symbol}"),
+            val note = when {
+                !guessed -> null
+                legsCm == Legs.typicalCm(unit) -> R.string.legs_typical
+                enough -> R.string.legs_offer
+                else -> null
+            }
+            if (note != null) Text(
+                stringResource(note, "${formatNumber(legsCm, unit)} ${unit.symbol}"),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp),
             )

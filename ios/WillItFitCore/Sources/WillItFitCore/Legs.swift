@@ -27,6 +27,14 @@ extension Dimensions {
     return whole
   }
 
+  /// The legs taken off when the person accepts an offer made for `offered`: the usual height when it
+  /// does at least as well, else the one offered, so that the answer is never worse than what was said.
+  public func legsTakenOff(_ offered: Float, unit: LengthUnit) -> Float {
+    // A low object may not be able to lose the typical height.
+    let typical = Legs.typicalCm(unit)
+    return withoutLegs(typical).legsOffCm > 0 ? max(offered, typical) : offered
+  }
+
   public func legsToRemove(unit: LengthUnit = .cm, fits: (Dimensions) -> Bool) -> Float? {
     let whole = standing()
     guard whole.isValid, whole.mayHaveLegs, !fits(whole) else { return nil }

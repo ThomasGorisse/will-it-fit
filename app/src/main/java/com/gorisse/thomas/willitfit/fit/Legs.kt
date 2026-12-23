@@ -28,6 +28,16 @@ fun Dimensions.withoutLegs(cm: Float, guessed: Boolean = false): Dimensions = st
 fun Dimensions.standing(): Dimensions =
     if (legsOffCm == 0f) this else copy(heightCm = heightCm + legsOffCm, legsOffCm = 0f, legsGuessed = false)
 
+/**
+ * The legs taken off when the person accepts an offer made for [offeredCm]: the usual height when it
+ * does at least as well, else the one offered, so that the answer is never worse than what was said.
+ */
+fun Dimensions.legsTakenOff(offeredCm: Float, unit: LengthUnit): Float {
+    // A low object may not be able to lose the typical height.
+    val typical = Legs.typicalCm(unit)
+    return if (withoutLegs(typical).legsOffCm > 0f) maxOf(offeredCm, typical) else offeredCm
+}
+
 /** Objects that may stand on legs that come off: sofas, and what someone typed or shared. */
 val Dimensions.mayHaveLegs: Boolean get() = shape == Shape.SOFA || shape == Shape.BOX
 
