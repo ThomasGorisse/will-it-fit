@@ -200,7 +200,8 @@ final class ShareExtensionTests: XCTestCase {
     XCTAssertEqual(Set(app.home.things.map(\.name)), ["Books", "Chair"])
 
     // Free again: everything reaches the file by itself, beside what the extension kept meanwhile.
-    try PropertyListEncoder().encode(["things": [Thing(name: "Lamp", dims: Preset.washer.dimensions)]])
+    let lamp = try XCTUnwrap(MyThings.keep([], name: "Lamp", dims: Preset.washer.dimensions))
+    try PropertyListEncoder().encode(["things": lamp])
       .write(to: folder.appendingPathComponent("MovingDay.plist"))
     close(held)
     for _ in 0..<50 where (try? file.read().home) == nil { try await Task.sleep(for: .milliseconds(100)) }
