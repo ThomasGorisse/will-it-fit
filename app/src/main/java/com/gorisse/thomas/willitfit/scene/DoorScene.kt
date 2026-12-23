@@ -112,9 +112,10 @@ internal fun DoorScene(
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
     val aspect = visibleViewAspect(viewSize, contentPadding)
     val reach = if (fits == false) across + 2f * sideX else across
-    val view = doorView(dw = dw, dh = dh, across = reach, up = up, along = along, aspect = aspect)
+    val above = if (pose != null && tagOverLintel(pose, dh, up)) 0.32f else FRAME_TOP
+    val view = doorView(dw = dw, dh = dh, across = reach, up = up, along = along, aspect = aspect, above = above)
     val halfW = max(dw / 2f + 0.06f, reach / 2f)
-    val top = max(dh + 0.06f, up)
+    val top = max(dh + above, up)
     val back = -(WALL_THICKNESS / 2f + 0.015f)
     val front = along + START_GAP
     val manipulator = rememberStageCamera(
@@ -334,17 +335,18 @@ private fun SceneScope.MarginBand(
         // Read across the room, on a phone: the figure fills its tag.
         fontSize = 88f,
         widthMeters = 0.76f, heightMeters = 0.19f,
-        // Above the object, inside the frame's own height: always in the picture.
-        position = Position(
-            if (verdict.limit == DoorLimit.WIDTH) dw / 2f else 0f,
-            if (verdict.limit == DoorLimit.WIDTH) max(dh * 0.8f, (up + dh) / 2f).coerceAtMost(dh - 0.14f) else dh - 0.18f,
-            z + 0.25f,
-        ),
+        // By the band, above a low object; over the lintel when a tall one would go through it.
+        position = if (tagOverLintel(verdict, dh, up)) Position(0f, dh + 0.2f, z + 0.03f)
+        else Position(dw / 2f, dh * 0.82f, z + 0.25f),
         textColor = Color.White.toArgb(),
         backgroundColor = Color(0xF0171411).toArgb(),
         cameraPositionProvider = cameraPosition,
     )
 }
+
+/** The margin's tag goes above the door when the carried object reaches the height of the tag beside it. */
+private fun tagOverLintel(verdict: DoorVerdict, dh: Float, up: Float) =
+    verdict.limit == DoorLimit.HEIGHT || up > dh * 0.72f
 
 /** Travel along the clear path or up to the point of contact with the door frame. */
 @Composable
@@ -376,6 +378,9 @@ private fun doorCarryProgress(fits: Boolean) =
 
 private const val WALL_THICKNESS = 0.12f
 
+/** The door's frame above the opening, metres. */
+private const val FRAME_TOP = 0.06f
+
 /** The jamb liners stand this far inside the opening, metres. */
 private const val JAMB_LINER = 0.002f
 
@@ -403,9 +408,9 @@ internal data class DoorView(val eye: Position, val target: Position)
  * is [across] wide and [up] high; the frame stands just outside the opening. Room is kept at the
  * top for the back and share buttons.
  */
-internal fun doorView(dw: Float, dh: Float, across: Float, up: Float, along: Float, aspect: Float): DoorView {
+internal fun doorView(dw: Float, dh: Float, across: Float, up: Float, along: Float, aspect: Float, above: Float = FRAME_TOP): DoorView {
     val halfW = max(dw / 2f + 0.06f, across / 2f)
-    val top = max(dh + 0.06f, up)
+    val top = max(dh + above, up)
     val back = -(WALL_THICKNESS / 2f + 0.015f)
     val front = along + START_GAP
     val bounds = Aabb(
