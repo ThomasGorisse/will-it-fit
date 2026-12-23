@@ -25,6 +25,30 @@ final class LegsStateTests: XCTestCase {
     XCTAssertEqual(check.legsOffCm, 0)
   }
 
+  func testUnitSwitchKeepsTheLegsOff() {
+    var check = CheckViewModel(unit: .cm)
+    check.takeLegsOff()
+    check.setUnit(.inch)
+    XCTAssertEqual(check.legsOffCm, Legs.typicalCm(.inch))
+    XCTAssertTrue(check.legsTypical)
+    check.setUnit(.cm)
+    XCTAssertEqual(check.legsOffCm, 12)
+    check.stepLegs(1)
+    check.setUnit(.inch)
+    XCTAssertEqual(check.legsOffCm, 13)
+    XCTAssertFalse(check.legsTypical)
+  }
+
+  func testGuessTravelsWithTheLink() throws {
+    var check = CheckViewModel()
+    check.takeLegsOff()
+    let link = SharedCheck(dims: try XCTUnwrap(check.carriedObject), space: .door, door: .typical).query()
+    var received = CheckViewModel()
+    received.importCheck(try XCTUnwrap(SharedCheck.parse(link)))
+    XCTAssertTrue(received.legsTypical)
+    XCTAssertTrue(received.legsEstimated)
+  }
+
   func testImportedLegs() throws {
     var check = CheckViewModel()
     check.importCheck(try XCTUnwrap(SharedCheck.parse("o=220x95x73&p=sofa3&legs=12&door=78x200")))

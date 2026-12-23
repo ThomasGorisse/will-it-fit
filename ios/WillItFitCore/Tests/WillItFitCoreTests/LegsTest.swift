@@ -66,6 +66,15 @@ final class LegsTest: XCTestCase {
       checkDoor(older.dims, try XCTUnwrap(older.door)))
   }
 
+  func testGuessedLegsStayAGuessInTheLink() throws {
+    let sent = SharedCheck(dims: sofa.withoutLegs(12, guessed: true), space: .door, door: .typical)
+    XCTAssertEqual(sent.query(), "o=220x95x73&p=sofa3&legs=12&legsGuess=1&door=78x200")
+    XCTAssertTrue(try XCTUnwrap(SharedCheck.parse(sent.query())).dims.legsGuessed)
+    XCTAssertFalse(try XCTUnwrap(SharedCheck.parse("o=220x95x73&legs=12&door=78x200")).dims.legsGuessed)
+    XCTAssertFalse(try XCTUnwrap(SharedCheck.parse("o=220x95x73&legsGuess=1&door=78x200")).dims.legsGuessed)
+    XCTAssertEqual(sent.dims.standing(), sofa)
+  }
+
   func testImpossibleLegs() throws {
     for legs in ["0", "26", "-3", "x", ""] {
       let read = try XCTUnwrap(SharedCheck.parse("o=220x95x73&legs=\(legs)&door=78x200"))

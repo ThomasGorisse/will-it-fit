@@ -16,7 +16,10 @@ extension SharedCheck {
     }
     addSizes("o", [dims.widthCm, dims.depthCm, dims.heightCm])
     if let id = dims.presetId { fields.append("p=" + id) }
-    if dims.legsOffCm > 0 { addSizes("legs", [dims.legsOffCm]) }
+    if dims.legsOffCm > 0 {
+      addSizes("legs", [dims.legsOffCm])
+      if dims.legsGuessed { fields.append("legsGuess=1") }
+    }
     switch space {
     case .door:
       if let d = door { addSizes("door", [d.widthCm, d.heightCm]) }
@@ -72,6 +75,7 @@ extension SharedCheck {
     if let legs = numbers(params["legs"], 1)?.first,
       Legs.rangeCm.contains(legs), dims.heightCm + legs <= Dimensions.maxCm {
       dims.legsOffCm = legs
+      dims.legsGuessed = params["legsGuess"] == "1"
     }
     let standing = dims.standing()
     let preset = Preset.byId(params["p"])

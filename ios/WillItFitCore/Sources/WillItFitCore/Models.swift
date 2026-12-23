@@ -6,8 +6,10 @@ public struct Dimensions: Codable, Equatable, Sendable {
   public var source: DimensionSource
   public var presetId: String?
   public var legsOffCm: Float
+  /// `legsOffCm` is only a typical height that nobody measured: the answer stays a cautious one.
+  public var legsGuessed: Bool
   // Saved things use this wire format independently of the rebuildable home snapshot.
-  private enum CodingKeys: CodingKey { case widthCm, depthCm, heightCm, source, presetId, legsOffCm }
+  private enum CodingKeys: CodingKey { case widthCm, depthCm, heightCm, source, presetId, legsOffCm, legsGuessed }
   public init(from decoder: Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
     self.init(widthCm: try fields.decode(Float.self, forKey: .widthCm),
@@ -15,7 +17,8 @@ public struct Dimensions: Codable, Equatable, Sendable {
       heightCm: try fields.decode(Float.self, forKey: .heightCm),
       source: try fields.decode(DimensionSource.self, forKey: .source),
       presetId: try fields.decodeIfPresent(String.self, forKey: .presetId),
-      legsOffCm: try fields.decodeIfPresent(Float.self, forKey: .legsOffCm) ?? 0)
+      legsOffCm: try fields.decodeIfPresent(Float.self, forKey: .legsOffCm) ?? 0,
+      legsGuessed: try fields.decodeIfPresent(Bool.self, forKey: .legsGuessed) ?? false)
   }
   public func encode(to encoder: Encoder) throws {
     var fields = encoder.container(keyedBy: CodingKeys.self)
@@ -25,10 +28,11 @@ public struct Dimensions: Codable, Equatable, Sendable {
     try fields.encode(source, forKey: .source)
     try fields.encodeIfPresent(presetId, forKey: .presetId)
     if legsOffCm > 0 { try fields.encode(legsOffCm, forKey: .legsOffCm) }
+    if legsGuessed { try fields.encode(true, forKey: .legsGuessed) }
   }
   public init(
     widthCm: Float, depthCm: Float, heightCm: Float, source: DimensionSource = .typed,
-    presetId: String? = nil, legsOffCm: Float = 0
+    presetId: String? = nil, legsOffCm: Float = 0, legsGuessed: Bool = false
   ) {
     self.widthCm = widthCm
     self.depthCm = depthCm
@@ -36,6 +40,7 @@ public struct Dimensions: Codable, Equatable, Sendable {
     self.source = source
     self.presetId = presetId
     self.legsOffCm = legsOffCm
+    self.legsGuessed = legsGuessed
   }
 }
 

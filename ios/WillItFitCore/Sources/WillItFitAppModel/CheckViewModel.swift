@@ -164,10 +164,16 @@ public struct CheckViewModel: Sendable {
   /// shown in the new unit, never rounded.
   public mutating func setUnit(_ unit: LengthUnit) {
     guard unit != self.unit else { return }
+    // The legs stay off: a typical height follows the unit, a measured one is only shown in it.
+    let guessed = legsTypical
+    let legs = guessed && legsOffCm == Legs.typicalCm(self.unit) ? Legs.typicalCm(unit) : legsOffCm
     self.unit = unit
     for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
     restoreStairs(stairMeasurements)
     if let preset { setObject(preset.dimensionsIn(unit)) }
+    let carried = object?.withoutLegs(legs) // None when the object cannot lose that much.
+    legsOffCm = carried?.legsOffCm ?? 0
+    legsTypical = guessed && legsOffCm > 0
   }
   /// After a unit switch: a space still on the typical size of `from` takes the typical size of
   /// the current unit. Anything typed or measured, even if equal, is the caller's to protect.
@@ -205,7 +211,7 @@ public struct CheckViewModel: Sendable {
     name = NSLocalizedString(nameKey, bundle: bundle, comment: "")
     setObject(check.dims.standing())
     legsOffCm = check.dims.legsOffCm
-    legsTypical = false
+    legsTypical = check.dims.legsGuessed
     space = check.space ?? .door
     needsSpaceChoice = check.space == nil
     if let stairs = check.stairs, stairs.isValid {
@@ -234,7 +240,7 @@ public struct CheckViewModel: Sendable {
   }
   public private(set) var legsOffCm: Float = 0
   public private(set) var legsTypical = false
-  public var carriedObject: Dimensions? { object?.withoutLegs(legsOffCm) }
+  public var carriedObject: Dimensions? { object?.withoutLegs(legsOffCm, guessed: legsTypical) }
   public var legsNeeded: Float? {
     guard legsOffCm == 0, let object, verdict != nil else { return nil }
     return object.legsToRemove(unit: unit) {

@@ -14,14 +14,16 @@ extension Dimensions {
     var whole = self
     whole.heightCm += legsOffCm
     whole.legsOffCm = 0
+    whole.legsGuessed = false
     return whole
   }
 
-  public func withoutLegs(_ cm: Float) -> Self {
+  public func withoutLegs(_ cm: Float, guessed: Bool = false) -> Self {
     var whole = standing()
     guard Legs.rangeCm.contains(cm), whole.heightCm - cm >= Self.minCm else { return whole }
     whole.heightCm -= cm
     whole.legsOffCm = cm
+    whole.legsGuessed = guessed
     return whole
   }
 
