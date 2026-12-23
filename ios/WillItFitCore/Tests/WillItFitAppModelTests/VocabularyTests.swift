@@ -104,6 +104,8 @@ final class VocabularyTests: XCTestCase {
     XCTAssertTrue(rows.contains(".multilineTextAlignment(.leading)"))
     XCTAssertFalse(rows.contains(".lineLimit(1)"))
     let strings = try catalogue()
+    // The check takes the legs off itself: nobody is told to type the new height any more.
+    XCTAssertNil(strings["This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again."])
     for language in ["en", "fr", "de", "es", "it", "pt-BR"] {
       let translated = try value(strings, note, language)
       let occurrences = strings.values.filter { entry in
@@ -112,7 +114,8 @@ final class VocabularyTests: XCTestCase {
         return (localized?["stringUnit"] as? [String: Any])?["value"] as? String == translated
       }
       XCTAssertEqual(occurrences.count, 1, language)
-      let hint = try value(strings, "This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again.", language)
+      let hint = try value(strings, "%@ is a typical height: measure yours.", language)
+      XCTAssertTrue(hint.contains("%@"), language)
       XCTAssertFalse(hint.lowercased().contains("tilt"))
     }
   }

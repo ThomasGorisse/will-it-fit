@@ -40,7 +40,7 @@ struct TextAction: View {
   var external = false
   var body: some View {
     HStack(spacing: 4) {
-      Text(title)
+      Text(title).multilineTextAlignment(.leading)
       Image(systemName: external ? "arrow.up.right" : "chevron.right")
         .font(.caption.weight(.semibold))
         .accessibilityHidden(true)

@@ -1,1 +1,5 @@
-Trunk opening heights are now measured from the sill, the edge your load slides over, instead of from the trunk floor. Low sedan and coupe openings are no longer overstated, and more openings are measured instead of estimated. Find your car still covers more than 1,100 cars; every figure shows its source, and estimated ones are marked.
+Blocked by a few centimetres? Take the legs off.
+
+When the legs are all that stops a sofa, the app says so and checks again without them. It starts from a typical leg height: measure yours for a sure answer.
+
+The gap, or what is missing, is now drawn at real size on the door.

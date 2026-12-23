@@ -1,1 +1,5 @@
-Højden på bagagerumsåbningen måles nu fra læssekanten, den kant din last glider over, i stedet for fra bagagerumsgulvet. Lave åbninger på sedaner og coupéer bliver ikke længere overvurderet, og flere åbninger er målt i stedet for anslået. »Find din bil« dækker stadig mere end 1.100 biler; hvert tal viser sin kilde, og anslåede værdier er markeret.
+Blokeret af et par centimeter? Tag benene af.
+
+Når kun benene stopper en sofa, siger appen det og tjekker igen uden ben. Den går ud fra en almindelig højde: mål dine egne for et sikkert svar.
+
+Mellemrummet, eller det der mangler, tegnes nu i virkelig størrelse på døren.

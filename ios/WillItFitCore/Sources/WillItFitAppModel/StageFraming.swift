@@ -38,19 +38,35 @@ public func doubleTapFraming(camera: StageCameraPose, home: StageCameraPose,
   return .init(eye: target + away * (close / distance), target: target)
 }
 
-/// Fits every corner at the user's current angle, without changing that angle.
-public func reframeStage(camera: StageCameraPose, centre: SIMD3<Float>, half: SIMD3<Float>,
-                         aspect: Float, verticalFov: Float) -> StageCameraPose {
-  let back = simd_normalize(camera.eye - camera.target)
-  let right = simd_normalize(simd_cross(SIMD3<Float>(0, 1, 0), back))
-  let up = simd_cross(back, right)
+/// A part of the scene that has to be seen whole.
+public struct StageBox: Equatable {
+  public var center: SIMD3<Float>
+  public var half: SIMD3<Float>
+  public init(center: SIMD3<Float>, half: SIMD3<Float>) { self.center = center; self.half = half }
+}
+
+/// The nearest camera at the current angle that still shows every one of `boxes` whole, in 88 % of
+/// the width and 78 % of the height. Unlike a fit around the centre of one box, it leaves no empty
+/// side: seen from an angle, the far end of a box takes less room than its near end.
+/// The target is at the depth of the boxes' middle, so an orbit turns around what is on screen.
+public func reframeStage(camera: StageCameraPose, boxes: [StageBox], aspect: Float, verticalFov: Float) -> StageCameraPose {
+  let ahead = simd_normalize(camera.target - camera.eye)
+  let right = simd_normalize(simd_cross(ahead, SIMD3<Float>(0, 1, 0)))
+  let up = simd_cross(right, ahead)
   let vertical = tan(verticalFov * .pi / 360)
-  let horizontal = vertical * max(aspect, 0.001)
-  var distance: Float = 0.5
-  for sx in [-1, 1] as [Float] { for sy in [-1, 1] as [Float] { for sz in [-1, 1] as [Float] {
-    let p = SIMD3<Float>(sx, sy, sz) * half
-    distance = max(distance, abs(simd_dot(p, right)) / (horizontal * 0.88) + simd_dot(p, back),
-                   abs(simd_dot(p, up)) / (vertical * 0.78) + simd_dot(p, back))
-  } } }
-  return .init(eye: centre + back * distance, target: centre)
+  let ty = vertical * 0.78, tx = vertical * max(aspect, 0.001) * 0.88
+  // On each axis the camera must stay between two lines that meet at the nearest depth allowed.
+  var lowX = -Float.infinity, highX = Float.infinity, lowY = -Float.infinity, highY = Float.infinity
+  var near = Float.infinity, far = -Float.infinity
+  for box in boxes { for sx in [-1, 1] as [Float] { for sy in [-1, 1] as [Float] { for sz in [-1, 1] as [Float] {
+    let p = box.center + SIMD3<Float>(sx, sy, sz) * box.half
+    let x = simd_dot(p, right), y = simd_dot(p, up), z = simd_dot(p, ahead)
+    lowX = max(lowX, x - tx * z); highX = min(highX, x + tx * z)
+    lowY = max(lowY, y - ty * z); highY = min(highY, y + ty * z)
+    near = min(near, z); far = max(far, z)
+  } } } }
+  let depth = min((highX - lowX) / (2 * tx), (highY - lowY) / (2 * ty), near - 0.05)
+  guard depth.isFinite else { return camera }
+  let eye = right * ((lowX + highX) / 2) + up * ((lowY + highY) / 2) + ahead * depth
+  return .init(eye: eye, target: eye + ahead * ((near + far) / 2 - depth))
 }

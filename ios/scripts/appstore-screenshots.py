@@ -11,7 +11,8 @@ import time
 SIZES = {"iphone-6.9": (1320, 2868), "ipad-13": (2064, 2752)}
 SCREENS = [("1-home", "home"), ("2-door", "door:sofa3"),
            ("3-boot", "boot:wardrobe:OCTAVIA"),
-           ("4-hall", "hall:wardrobe"), ("5-lift", "lift:fridge")]
+           ("4-hall", "hall:wardrobe"), ("5-lift", "lift:fridge"), ("6-legs-offer", "legs-offer:sofa3"),
+           ("7-legs-off", "legs-off:sofa3")]
 LOCALES = {"en-US": ("en", "en_US"), "fr-FR": ("fr", "fr_FR")}
 APP_ID = "com.gorisse.thomas.willitfit"
 

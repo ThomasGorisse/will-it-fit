@@ -1,1 +1,5 @@
-A altura da abertura do porta-malas agora é medida a partir da soleira, a borda por onde a carga desliza, e não do assoalho do porta-malas. Aberturas baixas de sedãs e cupês não são mais superestimadas, e mais aberturas são medidas em vez de estimadas. “Encontrar meu carro” continua cobrindo mais de 1.100 carros; cada número mostra a fonte, e os estimados são indicados.
+Barrado por poucos centímetros? Tire os pés.
+
+Quando só os pés impedem um sofá de passar, o app avisa e verifica de novo sem os pés. Ele parte de uma altura comum: meça os seus para ter uma resposta certa.
+
+A folga, ou o que falta, agora é desenhada em tamanho real na porta.

@@ -1,1 +1,5 @@
-Výška otvoru zavazadlového prostoru se nyní měří od nákladové hrany, přes kterou se náklad nakládá, a ne od podlahy zavazadlového prostoru. Nízké otvory sedanů a kupé už nejsou nadhodnocené a více otvorů je změřeno místo odhadnuto. „Najít moje auto“ stále pokrývá více než 1 100 aut; každá hodnota uvádí svůj zdroj a odhadované hodnoty jsou označeny.
+Chybí jen pár centimetrů? Sundejte nožičky.
+
+Když pohovce brání jen nožičky, aplikace to řekne a znovu ji ověří bez nožiček. Vychází z běžné výšky: změřte ty své, ať máte jistou odpověď.
+
+Rezerva, nebo co chybí, se teď na dveřích vykreslí ve skutečné velikosti.

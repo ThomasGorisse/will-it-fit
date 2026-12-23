@@ -9,6 +9,9 @@ Canapé 2 ou 3 places, lit pour matelas de 140 ou 160 cm, armoire, frigo, lave-l
 PAR LA PORTE
 Saisissez la largeur et la hauteur utiles dans le cadre. Regardez l’objet passer une vraie porte en 3D, dans la bonne position : debout, sur le côté ou sur le dos. S’il est trop grand, il bute contre le cadre et l’app vous dit de combien.
 
+BLOQUÉ À QUELQUES CENTIMÈTRES PRÈS ? ESSAYEZ SANS LES PIEDS
+Quand seuls les pieds empêchent un canapé de passer, l’app le dit et refait le calcul sans eux, à partir d’une hauteur courante que vous pouvez changer. La marge, ou ce qui manque, se voit en vraie grandeur sur la porte.
+
 DANS LE COFFRE
 Retrouvez votre voiture parmi plus de 1 100 modèles, par son nom ou son année, de la Peugeot 308 SW au Tesla Model Y et au Ford F-150, avec les cotes d’ouverture et de coffre publiées ; une cote estimée est signalée comme telle. Consultez les sources et confirmez les cotes sur votre véhicule. L’objet apparaît dans le coffre, en travers ou sièges rabattus, ou attend derrière la voiture quand il ne rentre pas.
 

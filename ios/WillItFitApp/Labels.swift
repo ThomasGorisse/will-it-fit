@@ -37,3 +37,10 @@ extension BootMeasure {
     }
   }
 }
+
+extension LiftField {
+  var verificationLabel: String {
+    let field = MeasureField(rawValue: rawValue)!
+    return String(localized: "Elevator: measure \(field.label)")
+  }
+}

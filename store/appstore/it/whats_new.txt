@@ -1,1 +1,5 @@
-L’altezza dell’apertura del bagagliaio ora si misura dalla soglia, il bordo su cui scivola il carico, e non più dal piano del bagagliaio. Le aperture basse di berline e coupé non sono più sovrastimate, e più aperture sono misurate invece che stimate. «Trova la tua auto» copre sempre più di 1.100 auto; ogni valore indica la fonte e quelli stimati sono segnalati.
+Bloccato per pochi centimetri? Smonta i piedini.
+
+Quando solo i piedini fermano un divano, l’app te lo dice e verifica di nuovo senza piedini. Parte da un’altezza comune: misura i tuoi per una risposta sicura.
+
+Il margine, o quel che manca, ora è disegnato a grandezza reale sulla porta.

@@ -16,6 +16,10 @@ extension SharedCheck {
     }
     addSizes("o", [dims.widthCm, dims.depthCm, dims.heightCm])
     if let id = dims.presetId { fields.append("p=" + id) }
+    if dims.legsOffCm > 0 {
+      addSizes("legs", [dims.legsOffCm])
+      if dims.legsGuessed { fields.append("legsGuess=1") }
+    }
     switch space {
     case .door:
       if let d = door { addSizes("door", [d.widthCm, d.heightCm]) }
@@ -68,16 +72,22 @@ extension SharedCheck {
     guard let o = numbers(params["o"], 3) else { return nil }
     var dims = Dimensions(widthCm: o[0], depthCm: o[1], heightCm: o[2])
     guard dims.isValid else { return nil }
+    if let legs = numbers(params["legs"], 1)?.first,
+      Legs.rangeCm.contains(legs), dims.heightCm + legs <= Dimensions.maxCm {
+      dims.legsOffCm = legs
+      dims.legsGuessed = params["legsGuess"] == "1"
+    }
+    let standing = dims.standing()
     let preset = Preset.byId(params["p"])
     let isPreset =
       preset.map { p in
         LengthUnit.allCases.contains { u in
           let d = p.dimensionsIn(u)
           return abs(d.widthCm - dims.widthCm) < 0.06 && abs(d.depthCm - dims.depthCm) < 0.06
-            && abs(d.heightCm - dims.heightCm) < 0.06
+            && abs(d.heightCm - standing.heightCm) < 0.06
         }
       } ?? false
-    dims.presetId = isPreset ? preset?.id : dims.withMatchingPreset().presetId
+    dims.presetId = isPreset ? preset?.id : standing.withMatchingPreset().presetId
     let unit: LengthUnit = params["u"] == "in" ? .inch : .cm
     if let v = numbers(params["door"], 2) {
       let d = Door(widthCm: v[0], heightCm: v[1])
@@ -113,7 +123,7 @@ extension SharedCheck {
   /// Android accepts the extension atomically, and only for matching legacy fields.
   private static func exactFields(_ params: [String: String]) -> [String: String] {
     guard let payload = params["exact"] else { return [:] }
-    let counts = ["o": 3, "door": 2, "boot": 5, "bootDown": 1, "hall": 3, "lift": 5, "stairs": 5]
+    let counts = ["o": 3, "legs": 1, "door": 2, "boot": 5, "bootDown": 1, "hall": 3, "lift": 5, "stairs": 5]
     var exact: [String: String] = [:]
     for group in payload.components(separatedBy: "~") {
       guard let colon = group.firstIndex(of: ":") else { return [:] }

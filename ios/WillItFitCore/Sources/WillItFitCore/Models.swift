@@ -5,25 +5,42 @@ public struct Dimensions: Codable, Equatable, Sendable {
   public var heightCm: Float
   public var source: DimensionSource
   public var presetId: String?
+  public var legsOffCm: Float
+  /// `legsOffCm` is only a typical height that nobody measured: the answer stays a cautious one.
+  public var legsGuessed: Bool
   // Saved things use this wire format independently of the rebuildable home snapshot.
-  private enum CodingKeys: CodingKey { case widthCm, depthCm, heightCm, source, presetId }
+  private enum CodingKeys: CodingKey { case widthCm, depthCm, heightCm, source, presetId, legsOffCm, legsGuessed }
   public init(from decoder: Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
     self.init(widthCm: try fields.decode(Float.self, forKey: .widthCm),
       depthCm: try fields.decode(Float.self, forKey: .depthCm),
       heightCm: try fields.decode(Float.self, forKey: .heightCm),
       source: try fields.decode(DimensionSource.self, forKey: .source),
-      presetId: try fields.decodeIfPresent(String.self, forKey: .presetId))
+      presetId: try fields.decodeIfPresent(String.self, forKey: .presetId),
+      legsOffCm: try fields.decodeIfPresent(Float.self, forKey: .legsOffCm) ?? 0,
+      legsGuessed: try fields.decodeIfPresent(Bool.self, forKey: .legsGuessed) ?? false)
+  }
+  public func encode(to encoder: Encoder) throws {
+    var fields = encoder.container(keyedBy: CodingKeys.self)
+    try fields.encode(widthCm, forKey: .widthCm)
+    try fields.encode(depthCm, forKey: .depthCm)
+    try fields.encode(heightCm, forKey: .heightCm)
+    try fields.encode(source, forKey: .source)
+    try fields.encodeIfPresent(presetId, forKey: .presetId)
+    if legsOffCm > 0 { try fields.encode(legsOffCm, forKey: .legsOffCm) }
+    if legsGuessed { try fields.encode(true, forKey: .legsGuessed) }
   }
   public init(
     widthCm: Float, depthCm: Float, heightCm: Float, source: DimensionSource = .typed,
-    presetId: String? = nil
+    presetId: String? = nil, legsOffCm: Float = 0, legsGuessed: Bool = false
   ) {
     self.widthCm = widthCm
     self.depthCm = depthCm
     self.heightCm = heightCm
     self.source = source
     self.presetId = presetId
+    self.legsOffCm = legsOffCm
+    self.legsGuessed = legsGuessed
   }
 }
 
@@ -195,13 +212,29 @@ public struct Turn: Codable, Equatable, Sendable {
   }
 }
 
+public enum LiftField: String, Codable, CaseIterable, Sendable {
+  case liftDoorWidth, liftDoorHeight, liftWidth, liftDepth, liftHeight
+
+  var dimension: WritableKeyPath<Lift, Float> {
+    switch self {
+    case .liftDoorWidth: return \.doorWidthCm
+    case .liftDoorHeight: return \.doorHeightCm
+    case .liftWidth: return \.cabinWidthCm
+    case .liftDepth: return \.cabinDepthCm
+    case .liftHeight: return \.cabinHeightCm
+    }
+  }
+}
+
 public struct Pass: Codable, Equatable, Sendable {
   public var fits: Bool
   public var isTight: Bool
   public var marginCm: Float
   public var liftLimit: LiftLimit?
+  public var missing: LiftField?
   public var rearSeatsDown: Bool
-  public init(fits: Bool, isTight: Bool, marginCm: Float, liftLimit: LiftLimit? = nil, rearSeatsDown: Bool = false) {
+  public init(fits: Bool, isTight: Bool, marginCm: Float, liftLimit: LiftLimit? = nil, rearSeatsDown: Bool = false, missing: LiftField? = nil) {
+    self.missing = missing
     self.rearSeatsDown = rearSeatsDown
     self.liftLimit = liftLimit
     self.fits = fits
@@ -216,12 +249,14 @@ public struct Home: Codable, Equatable, Sendable {
   public var boot: Boot
   public var lift: Lift?
   public var stairs: Stairs?
-  public init(door: Door, hall: Hall, boot: Boot, lift: Lift? = nil, stairs: Stairs? = nil) {
+  public var missingLift: [LiftField]?
+  public init(door: Door, hall: Hall, boot: Boot, lift: Lift? = nil, stairs: Stairs? = nil, missingLift: [LiftField]? = nil) {
     self.door = door
     self.hall = hall
     self.boot = boot
     self.lift = lift
     self.stairs = stairs
+    self.missingLift = missingLift
   }
 }
 

@@ -9,6 +9,9 @@ OBJEKT WÄHLEN
 DURCH DIE TÜR
 Gib die lichte Breite und Höhe innerhalb des Rahmens ein. Sieh in 3D, wie das Objekt durch eine echte Tür getragen wird, so wie es gehen sollte: aufrecht, auf der Seite oder auf dem Rücken. Ist es zu groß, stößt es am Rahmen an, und du erfährst, um wie viel.
 
+WEGEN EIN PAAR ZENTIMETERN BLOCKIERT? PROBIER ES OHNE FÜSSE
+Wenn nur die Füße ein Sofa stoppen, sagt es die App und prüft noch einmal ohne sie, ausgehend von einer üblichen Fußhöhe, die du ändern kannst. Der Spielraum – oder was fehlt – wird in Originalgröße an der Tür eingezeichnet.
+
 IN DEN KOFFERRAUM
 Finde dein Auto unter mehr als 1.100 Modellen nach Name oder Baujahr, vom VW Golf über den Tesla Model Y bis zum Ford F-150, mit veröffentlichten Maßen für Ladeöffnung und Kofferraum; jeder geschätzte Wert ist als geschätzt gekennzeichnet. Prüfe die Quellenlinks und bestätige die Maße an deinem eigenen Fahrzeug. Sieh das Objekt im Kofferraum, quer über dem Boden oder bei umgeklappter Rückbank – oder hinter dem Auto wartend, wenn es nicht hineinpasst.
 
