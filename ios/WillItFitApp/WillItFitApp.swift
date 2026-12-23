@@ -1,8 +1,12 @@
 import SwiftUI
 import StoreKit
+import OSLog
 import Observation
 import WillItFitCore
 import WillItFitAppModel
+
+/// What the app does before its first screen, for the log of a launch that stays empty.
+let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "launch")
 
 @MainActor @Observable final class AppState {
   var check: CheckViewModel {
@@ -65,6 +69,8 @@ import WillItFitAppModel
   var linkError: String?
   convenience init() { self.init(defaults: .standard, sharedFile: .appGroup) }
   init(defaults: UserDefaults, sharedFile: SharedHomeFile? = nil) {
+    launchLog.notice("state: start, shared folder \(sharedFile == nil ? "none" : "found", privacy: .public)")
+    defer { launchLog.notice("state: ready") }
     self.defaults = defaults
     review = ReviewPolicy.load(defaults)
     let home = HomeStore(defaults: defaults, sharedFile: sharedFile)
@@ -160,6 +166,7 @@ enum Route: Hashable { case check, measure, place, settings, myHome }
   var body: some Scene {
     WindowGroup {
       RootView().environment(state)
+        .onAppear { launchLog.notice("first screen") }
         .tint(Ink.foreground)
         .onChange(of: scenePhase) { _, phase in
           if phase == .active { state.home.refreshThings() }
