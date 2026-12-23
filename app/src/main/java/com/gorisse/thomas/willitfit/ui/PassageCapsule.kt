@@ -44,15 +44,16 @@ internal fun PassageCapsule(
     modifier: Modifier = Modifier,
 ) {
     val c = StudioTheme.colors
+    val scroll = rememberScrollState()
     StudioSheet(shape = StudioTokens.Shape.Pill, modifier = modifier) {
         Row(
-            Modifier.testTag("answer_tabs").horizontalScroll(rememberScrollState()).selectableGroup().padding(4.dp),
+            Modifier.testTag("answer_tabs").horizontalScroll(scroll).selectableGroup().padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             passages.forEachIndexed { i, passage ->
                 val chosen = selected == i
                 val view = remember { BringIntoViewRequester() }
-                if (chosen) LaunchedEffect(labels) { view.bringIntoView() }
+                if (chosen) LaunchedEffect(labels, scroll.maxValue) { view.bringIntoView() }
                 val fill by animateColorAsState(if (chosen) c.navActivePill else Color.Transparent, label = "passage")
                 val ink = if (chosen) c.inverseOnSurface else c.textSecondary
                 Row(

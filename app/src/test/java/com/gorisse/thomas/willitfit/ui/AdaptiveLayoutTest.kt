@@ -16,6 +16,9 @@ class AdaptiveLayoutTest {
         assertEquals(SceneLayout(368, 12, 24), sceneLayout(999f, 479f))
         assertEquals(SceneLayout(400, 20, 28), sceneLayout(1000f, 800f))
         assertEquals(420, sceneLayout(1280f, 800f).coveredWidth)
+        // A system bar beside the sheet covers the scene too; a phone's bottom sheet covers no width.
+        assertEquals(400, sceneLayout(799f, 830f).copy(endInset = 48).coveredWidth)
+        assertEquals(0, sceneLayout(412f, 915f).copy(endInset = 48).coveredWidth)
         val fold = sceneLayout(750f, 830f)
         assertTrue(fold.sidePane)
         assertEquals(398.dp, fold.stageWidth(750.dp))
