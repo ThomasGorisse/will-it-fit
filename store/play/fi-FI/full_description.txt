@@ -11,6 +11,9 @@ Syötä ovesi, käytäväsi, portaidesi, hissisi ja auton tavaratilan mitat kerr
 MAHTUUKO SE OVESTA?
 Syötä vapaa leveys ja korkeus karmin sisäpuolelta. Saat tuloksen, jäljelle jäävän tilan tai ylityksen määrän sekä kantoasennon 3D-näkymässä. Tarkistus vertailee kuutta asentoa suoralle kululle ilman vinoa kallistamista.
 
+JÄIKÖ MUUTAMASTA SENTTIMETRISTÄ KIINNI? KOKEILE ILMAN JALKOJA
+Kun vain jalat estävät sohvaa mahtumasta, sovellus kertoo sen ja tarkistaa uudelleen ilman niitä käyttäen tavallista jalkojen korkeutta, jota voit muuttaa. Väli, tai puuttuva tila, piirretään todellisessa koossa oveen.
+
 KÄYTÄVÄ, PORTAAT, HISSI JA TAVARATILA
 Käytävä: leveydet ennen suorakulmaista käännöstä ja sen jälkeen sekä huonekorkeus, vaakatasossa kannettuna. Portaat: leveys, vapaa korkeus, askelmat ja suorakulmainen välitasanne; kierreportaita ei ole mukana. Hissi: oviaukko ja korin sisätila. Auton tavaratila: aukko sekä sisäpuolen käyttökelpoinen pituus, leveys ja korkeus suoraa lastausta varten.
 
@@ -24,7 +27,7 @@ ALOITA TYYPILLISESTÄ KOOSTA
 Sohvat, sängyt 140 tai 160 cm patjoille, vaatekaappi, jääkaappi, pesukone, televisiot, polkupyörä, lastenvaunut: jokaisessa on tyypilliset mitat valmiina, tai kirjoita omat mittasi senttimetreinä tai tuumina.
 
 JAA VASTAUS
-Lähetä tarkistus kuvana, jossa näkyvät tulos ja mitat, sekä linkkinä, joka avaa saman tarkistuksen uudelleen sovelluksessa.
+Lähetä tarkistus kuvana, jossa näkyvät tulos ja mitat, sekä linkkinä, joka avaa saman tarkistuksen uudelleen sovelluksessa. Kun se mahtuu ovesta, voit lähettää myös lyhyen äänettömän videon (Android 10 tai uudempi).
 
 ILMAINEN JA ILMAN VERKKOYHTEYTTÄ
 Ilmainen, ei mainoksia eikä tiliä. Sovellus toimii ilman verkkoyhteyttä. 3D-huone ja kaikki tarkistukset toimivat myös puhelimissa ilman AR-tukea.

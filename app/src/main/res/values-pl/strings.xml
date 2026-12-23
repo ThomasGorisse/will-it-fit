@@ -69,7 +69,18 @@
     <string name="door_margin_spare">%1$s zapasu</string>
     <string name="door_share">Udostępnij wynik</string>
     <string name="photo_door">Drzwi · %1$s</string>
-    <string name="door_sofa_hint">Uwzględniamy pełne wymiary sofy. Jeśli odkręcisz nóżki, podaj nową wysokość i sprawdź ponownie.</string>
+    <string name="legs_question">Czy nóżki się odkręcają?</string>
+    <string name="legs_offer">Jeśli mają co najmniej %1$s, odpowiedź brzmi: tak.</string>
+    <string name="legs_check">Sprawdź bez nóżek</string>
+    <string name="legs_yes">Tak, bez nóżek</string>
+    <string name="legs_height">Wysokość nóżek</string>
+    <string name="legs_typical">%1$s to typowa wysokość: zmierz swoje.</string>
+    <string name="legs_put_back">Załóż nóżki z powrotem</string>
+    <string name="legs_lower">Niższe nóżki</string>
+    <string name="legs_higher">Wyższe nóżki</string>
+    <string name="share_film">Udostępnij krótki film</string>
+    <string name="legs_off_note">bez nóżek (%1$s)</string>
+    <string name="share_filming">Nagrywanie wyniku…</string>
 
     <string name="carry_upright">pionowo, przodem do drzwi</string>
     <string name="carry_upright_boot">pionowo, przodem do otworu</string>

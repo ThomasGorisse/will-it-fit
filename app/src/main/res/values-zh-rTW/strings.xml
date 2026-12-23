@@ -69,7 +69,18 @@
     <string name="door_margin_spare">還有 %1$s 的空間</string>
     <string name="door_share">分享結果</string>
     <string name="photo_door">門口 · %1$s</string>
-    <string name="door_sofa_hint">計算時採用沙發的完整尺寸。如果拆下沙發腳，請輸入新的高度再確認一次。</string>
+    <string name="legs_question">腳拆得下來嗎？</string>
+    <string name="legs_offer">如果高度至少 %1$s，拆掉就沒問題。</string>
+    <string name="legs_check">不含腳再確認</string>
+    <string name="legs_yes">可以，拆掉腳就行</string>
+    <string name="legs_height">腳的高度</string>
+    <string name="legs_typical">%1$s 是常見高度，請量一下您的。</string>
+    <string name="legs_put_back">把腳裝回去</string>
+    <string name="legs_lower">腳調矮</string>
+    <string name="legs_higher">腳調高</string>
+    <string name="share_film">分享短片</string>
+    <string name="legs_off_note">不含腳（%1$s）</string>
+    <string name="share_filming">正在拍攝結果…</string>
 
     <string name="carry_upright">直立，正面朝門</string>
     <string name="carry_upright_boot">直立，正面朝開口</string>

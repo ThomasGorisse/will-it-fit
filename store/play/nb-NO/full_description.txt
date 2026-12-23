@@ -11,6 +11,9 @@ Legg inn dør, gang, trapp, heis og bagasjerom én gang. Frem til du gjør det, 
 GÅR DEN GJENNOM DØREN?
 Skriv inn fri bredde og høyde inne i karmen. Få svaret, hvor mye klaring som er igjen eller hvor mye for stor den er, samt bæreretningen i 3D. Sjekken sammenligner seks retninger for rett passering, uten diagonal tipping.
 
+STOPPET AV NOEN FÅ CENTIMETER? PRØV UTEN BEIN
+Når bare beina stopper en sofa, sier appen fra og sjekker på nytt uten dem, med utgangspunkt i en vanlig beinhøyde du kan endre. Klaringen, eller det som mangler, tegnes i virkelig størrelse på døren.
+
 GANG, TRAPP, HEIS OG BAGASJEROM
 Gang: bredden før og etter en rettvinklet sving samt takhøyden, båret vannrett. Trapp: bredde, fri takhøyde, trinn og repos med rett vinkel; vindeltrapper dekkes ikke. Heis: døråpningen og innsiden av kabinen. Bagasjerom: åpningen og brukbar lengde, bredde og høyde inni, for rett innlasting.
 
@@ -24,7 +27,7 @@ START FRA EN VANLIG STØRRELSE
 Sofaer, senger til madrasser på 140 eller 160 cm, garderobeskap, kjøleskap, vaskemaskin, TV-er, sykkel, barnevogn: hver kommer med vanlige mål, eller skriv inn dine egne i centimeter eller tommer.
 
 DEL SVARET
-Send en sjekk som et bilde med svar og mål, pluss en lenke som åpner den samme sjekken igjen i appen.
+Send en sjekk som et bilde med svar og mål, pluss en lenke som åpner den samme sjekken igjen i appen. Når den går gjennom døren, kan du også sende en kort, lydløs film (Android 10 eller nyere).
 
 GRATIS OG OFFLINE
 Gratis, uten reklame og uten konto. Appen fungerer offline. 3D-rommet og hver sjekk fungerer også på telefoner uten AR-støtte.

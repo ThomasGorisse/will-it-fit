@@ -11,6 +11,9 @@ Masukkan ukuran pintu, lorong, tangga, lift, dan bagasi mobil Anda sekali saja. 
 BISA LEWAT PINTU?
 Masukkan lebar dan tinggi bukaan bersih di dalam kusen pintu. Dapatkan hasilnya, sisa ruang atau seberapa besar kelebihannya, serta orientasi membawa dalam 3D. Pemeriksaan ini membandingkan enam orientasi untuk lewat lurus, tanpa dimiringkan secara diagonal.
 
+TERHALANG BEBERAPA SENTIMETER? COBA TANPA KAKI
+Jika hanya kaki yang menghalangi sofa, aplikasi memberi tahu dan memeriksa lagi tanpa kaki, dimulai dari tinggi kaki yang umum dan bisa Anda ubah. Sisa ruang, atau kekurangannya, digambar dalam ukuran asli di pintu.
+
 LORONG, TANGGA, LIFT, DAN BAGASI MOBIL
 Lorong: lebar sebelum dan sesudah belokan siku-siku serta tinggi plafon, dengan benda dibawa mendatar. Tangga: lebar, tinggi ruang kepala, anak tangga, dan bordes siku; tangga spiral tidak dicakup. Lift: bukaan pintu dan bagian dalam kabin. Bagasi mobil: bukaan serta panjang, lebar, dan tinggi bagian dalam yang dapat digunakan untuk memasukkan benda secara lurus.
 
@@ -24,7 +27,7 @@ MULAI DARI UKURAN UMUM
 Sofa, tempat tidur untuk kasur 140 atau 160 cm, lemari pakaian, kulkas, mesin cuci, TV, sepeda, kereta dorong bayi: masing-masing hadir dengan ukuran umum, atau ketik ukuran sendiri dalam sentimeter atau inci.
 
 BAGIKAN JAWABANNYA
-Kirim hasil pemeriksaan sebagai gambar berisi status dan ukurannya, ditambah tautan yang membuka kembali pemeriksaan yang sama di aplikasi.
+Kirim hasil pemeriksaan sebagai gambar berisi status dan ukurannya, ditambah tautan yang membuka kembali pemeriksaan yang sama di aplikasi. Jika bisa melewati pintu, Anda juga bisa mengirim video singkat tanpa suara (Android 10 atau lebih baru).
 
 GRATIS DAN OFFLINE
 Gratis, tanpa iklan dan tanpa akun. Aplikasi bekerja secara offline. Ruang 3D dan semua pemeriksaan juga berfungsi di ponsel tanpa dukungan AR.

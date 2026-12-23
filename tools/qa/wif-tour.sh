@@ -18,6 +18,10 @@ SECONDS=0
 : > "$OUT/coverage.txt"
 report() { echo "$*" | tee -a "$OUT/coverage.txt"; }
 WAIT=${WIF_WAIT:-8}   # seconds for a 3D scene to settle; software GPU on CI is slow
+# Why the app closed, if it did: crashes, "isn't responding", memory kills.
+trap 'adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null
+  adb logcat -d -b events 2>/dev/null | grep -E "am_(crash|anr|kill|proc_died)" | grep -i willitfit > "$OUT/ends.txt"
+  adb logcat -d 2>/dev/null | grep -E "WillItFit|SceneRecorder|MediaCodec|MediaMuxer|AndroidRuntime|DEBUG  *:|ActivityManager.*willitfit" | tail -n 1500 > "$OUT/log.txt"' EXIT
 LINK=https://thomasgorisse.github.io/willitfit/check/
 a() { adb shell "$@"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null && echo "shot $1 (${SECONDS}s)"; }
@@ -234,6 +238,63 @@ a settings put global hide_error_dialogs 1 >/dev/null 2>&1
 a am force-stop "$P"; a pm clear "$P" >/dev/null; sleep 1
 a pm grant "$P" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
+
+# WIF_TOUR=door: only the door's answer (no, without the legs, yes), in ten minutes instead of forty.
+if [ "${WIF_TOUR:-}" = door ]; then
+  D="o=220x95x85&p=sofa3&door=78x200"
+  door_answers() {  # door_answers <name> <locale> <no|yes> <font scale> <"take off" label> <"without legs" answer>
+    a cmd locale set-app-locales "$P" --locales "$2" >/dev/null 2>&1
+    a cmd uimode night "$3" >/dev/null 2>&1
+    a settings put system font_scale "$4" >/dev/null 2>&1
+    a am force-stop "$P"; sleep 1
+    start_check "$D"
+    shot "door-no-$1"
+    if seek_text "$5"; then
+      capture "door-offer-$1" "$5"
+      if tap_text "$5"; then
+        sleep "$WAIT"; seek_text "$6" up
+        capture "door-legs-off-$1" "$6"
+        sleep 3; shot "door-legs-off-$1-later"
+      fi
+    fi
+  }
+  door_answers en-light en-GB no 1.0 "Check without its legs" "Yes, without its legs"
+  door_answers fr-dark fr-FR yes 1.0 "Vérifier sans les pieds" "Oui, sans ses pieds"
+  door_answers fr-light-large fr-FR no 1.5 "Vérifier sans les pieds" "Oui, sans ses pieds"
+  door_answers de-dark-large de-DE yes 1.5 "Ohne Füße prüfen" "Ja, ohne die Füße"
+  a settings put system font_scale 1.0 >/dev/null 2>&1
+  a cmd uimode night no >/dev/null 2>&1
+  a cmd locale set-app-locales "$P" --locales fr-FR >/dev/null 2>&1
+  a am force-stop "$P"; sleep 1
+  film() {  # film <name> <fragment> <answer> <button>: shares the film and keeps the MP4
+    a run-as "$P" rm -rf cache/photos >/dev/null 2>&1
+    a am force-stop "$P"; sleep 1
+    start_check "$2"; capture "film-before-$1" "$3"
+    seek_text "$4" && tap_text "$4" || return 0
+    sleep 2; shot "film-$1-a"; sleep 2; shot "film-$1-b"; sleep 3; shot "film-$1-c"
+    sleep 12; shot "film-$1-share"
+    adb exec-out run-as "$P" sh -c 'cat cache/photos/*.mp4' > "$OUT/film-$1.mp4" 2>/dev/null
+    [ "$(wc -c < "$OUT/film-$1.mp4")" -gt 100000 ] && report "film-$1: $(wc -c < "$OUT/film-$1.mp4") bytes" || report "film-$1: no film"
+    a input keyevent KEYCODE_BACK; sleep 1
+  }
+  film legs-fr "o=220x95x73&p=sofa3&legs=12&door=78x200" "Oui, sans ses pieds" "Partager un petit film"
+  a cmd uimode night yes >/dev/null 2>&1
+  film yes-dark-fr "o=60x60x186&p=fridge&door=78x200" "Oui, ça passe" "Partager un petit film"
+  a cmd uimode night no >/dev/null 2>&1
+  open_check door-yes-fr "o=220x95x85&p=sofa3&door=92x204" "Oui, ça passe"
+  open_check door-tight-fr "o=220x95x85&p=sofa3&door=86x204"
+  open_check door-height-fr "o=60x60x195&door=90x200" "Oui, ça passe"
+  open_check door-too-tall-fr "o=100x100x205&door=110x200"
+  a cmd locale set-app-locales "$P" --locales en-US >/dev/null 2>&1
+  open_check door-link-without-legs-en "o=220x95x73&p=sofa3&legs=12&door=78x200&u=in" "Yes, without its legs"
+  a cmd locale set-app-locales "$P" --locales fr-FR >/dev/null 2>&1
+  for passage in "hall=80x80x240" "lift=80x200x110x230x220" "stairs=80x200x18x25x0" "boot=100x78x230x105x80"; do
+    a am force-stop "$P"; sleep 1
+    open_check "legs-${passage%%=*}-fr" "o=220x95x73&p=sofa3&legs=12&$passage"
+  done
+  a pull /sdcard/wif-ui.xml "$OUT/" >/dev/null 2>&1
+  exit 0
+fi
 
 # First launch: what are you moving, where must it go through.
 a monkey -p "$P" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep "$WAIT"

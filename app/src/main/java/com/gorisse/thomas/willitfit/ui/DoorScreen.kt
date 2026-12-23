@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.icu.text.ListFormatter
+import android.graphics.Bitmap
 import android.os.Build
 import android.Manifest
 import android.app.Activity
@@ -44,6 +45,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -76,6 +78,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -99,6 +102,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -163,7 +167,16 @@ import com.gorisse.thomas.willitfit.fit.checkHall
 import com.gorisse.thomas.willitfit.scene.HallLabels
 import com.gorisse.thomas.willitfit.scene.HallScene
 import com.gorisse.thomas.willitfit.scene.hallPicture
+import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.compose.ui.semantics.liveRegion
+import io.github.sceneview.capture.rememberSceneRecorder
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.gorisse.thomas.willitfit.scene.BootScene
 import com.gorisse.thomas.willitfit.scene.forScene
@@ -174,6 +187,15 @@ import android.graphics.Rect
 import com.gorisse.thomas.willitfit.capture.CARD_SCENE_HEIGHT
 import com.gorisse.thomas.willitfit.capture.CARD_WIDTH
 import com.gorisse.thomas.willitfit.capture.CardVerdict
+import com.gorisse.thomas.willitfit.capture.FILM_CARD_BOTTOM
+import com.gorisse.thomas.willitfit.capture.FILM_CARD_HEIGHT
+import com.gorisse.thomas.willitfit.capture.FILM_CARD_WIDTH
+import com.gorisse.thomas.willitfit.capture.FilmBeat
+import com.gorisse.thomas.willitfit.capture.FilmCard
+import com.gorisse.thomas.willitfit.capture.FilmCardColors
+import com.gorisse.thomas.willitfit.capture.canFilm
+import com.gorisse.thomas.willitfit.capture.film
+import com.gorisse.thomas.willitfit.capture.filmCardPicture
 import com.gorisse.thomas.willitfit.capture.captureScene
 import com.gorisse.thomas.willitfit.capture.savePhoto
 import com.gorisse.thomas.willitfit.capture.sharePhoto
@@ -187,12 +209,14 @@ import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.LengthUnit
-import com.gorisse.thomas.willitfit.fit.Shape
+import com.gorisse.thomas.willitfit.fit.Legs
+import com.gorisse.thomas.willitfit.fit.legsToRemove
+import com.gorisse.thomas.willitfit.fit.standing
+import com.gorisse.thomas.willitfit.fit.withoutLegs
 import com.gorisse.thomas.willitfit.fit.checkDoor
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
-import com.gorisse.thomas.willitfit.fit.shape
 import com.gorisse.thomas.willitfit.scene.DoorModel
 import com.gorisse.thomas.willitfit.scene.DoorScene
 import com.gorisse.thomas.willitfit.scene.RoomPalette
@@ -201,10 +225,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Door and boot checks, with the chosen orientation shown above the measurement sheet. */
+/**
+ * Door and boot checks, with the chosen orientation shown above the measurement sheet.
+ * [whole] is the object on its legs; every passage is checked with it as it is carried.
+ */
 @Composable
 internal fun DoorScreen(
-    dims: Dimensions,
+    whole: Dimensions,
     door: Door,
     unit: LengthUnit,
     spacePrefs: Prefs,
@@ -223,6 +250,12 @@ internal fun DoorScreen(
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { Prefs(context) }
+    // A shared check may come without its legs. Another object, or other sizes, stands on its own again.
+    val sharedObject = shared?.dims?.takeIf { it.standing() == whole.standing() }
+    val sharedLegs = sharedObject?.legsOffCm ?: 0f
+    var legsOff by rememberSaveable(whole) { mutableFloatStateOf(sharedLegs) }
+    var legsTyped by rememberSaveable(whole) { mutableStateOf(sharedLegs > 0f && sharedObject?.legsGuessed != true) }
+    val dims = remember(whole, legsOff, legsTyped) { whole.withoutLegs(legsOff, guessed = !legsTyped) }
     // Keep the persisted space indices: door 0, boot 1, hallway 2, lift 3, stairs 4.
     val savedSpace = { if (spacePrefs.stairsSelected) 4 else if (spacePrefs.liftSelected) 3 else if (spacePrefs.hallway) 2 else if (spacePrefs.carBoot) 1 else 0 }
     var space by remember { mutableIntStateOf(savedSpace()) }
@@ -311,7 +344,14 @@ internal fun DoorScreen(
     var holding by remember { mutableStateOf(false) }
     // The last share whose picture did not come out, and why: a card with Try again.
     var photoFailure by remember { mutableStateOf<PhotoFailure?>(null) }
+    var filmFailed by remember { mutableStateOf(false) }
     var shot by remember { mutableStateOf<Job?>(null) }
+    val recorder = rememberSceneRecorder()
+    // While the film is shot, the part being played and its card; the sheet steps aside.
+    var filmBeat by remember { mutableStateOf<FilmBeat?>(null) }
+    var filmCard by remember { mutableStateOf<Bitmap?>(null) }
+    // The scene stops drawing in the background: a film cut there is dropped, never sent frozen.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (filmBeat != null) shot?.cancel() }
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember(spacePrefs) { SnackbarHostState() }
     var snackbarJob by remember(spacePrefs) { mutableStateOf<Job?>(null) }
@@ -328,6 +368,30 @@ internal fun DoorScreen(
 
     val incomplete = (elevator && missingLift.isNotEmpty()) ||
         (carBoot && (missingBoot.isNotEmpty() || bootVerdict.missing != null))
+    fun fitsHere(carried: Dimensions) = when (space) {
+        1 -> checkCarBoot(carried, boot, missingBoot).fits
+        2 -> checkHall(carried, hall).fits
+        3 -> checkLift(carried, lift, missingLift).fits
+        4 -> checkStairs(carried, stairs).fits
+        else -> checkDoor(carried, door).fits
+    }
+    fun marginHere(carried: Dimensions) = when (space) {
+        1 -> checkCarBoot(carried, boot, missingBoot).marginCm
+        2 -> checkHall(carried, hall).marginCm
+        3 -> checkLift(carried, lift, missingLift).marginCm
+        4 -> checkStairs(carried, stairs).marginCm
+        else -> checkDoor(carried, door).marginCm
+    }
+    val legsKey = listOf(whole, unit, space, door, boot, missingBoot, hall, lift, missingLift, stairs)
+    // A "no" that taking the legs off would change: how tall they must be. Null says nothing more.
+    val legsNeeded = remember(legsKey, legsOff, fieldsValid, incomplete) {
+        if (!fieldsValid || incomplete || legsOff > 0f) null else whole.legsToRemove(unit, ::fitsHere)
+    }
+    // What the offer promises leaves room to spare: legs that only just do would scrape.
+    val legsWithRoom = remember(legsNeeded, legsKey) {
+        legsNeeded?.let { whole.legsToRemove(unit) { carried -> fitsHere(carried) && marginHere(carried) >= DoorVerdict.TIGHT_CM } ?: it }
+    }
+    val savedByLegs = remember(legsKey, legsOff) { legsOff > 0f && !fitsHere(whole) }
     val missingField = when { elevator -> liftVerdict.missing; carBoot -> bootVerdict.missing; else -> null }
     fun usesExample() = when (space) {
         1 -> !spacePrefs.hasBootMeasurements
@@ -358,6 +422,9 @@ internal fun DoorScreen(
             newsOffer = true
         }
     }
+    // A yes that rests on a typical leg height is not a sure one yet: amber, like a tight fit, until it is measured.
+    val estimated = savedByLegs && !legsTyped && verdict.fits
+    val cautious = verdict.isTight || estimated
     val checkEntry = elevator && !liftVerdict.fits && liftVerdict.limit == LiftLimit.ENTRY
     val locale = context.resources.configuration.locales[0]
     val cardText = bootShareText(
@@ -384,6 +451,7 @@ internal fun DoorScreen(
         checkEntry -> R.string.lift_check_entry
         carBoot && bootVerdict.fits && bootVerdict.rearSeatsDown -> R.string.boot_yes_seats_down
         carBoot && bootVerdict.fits && bootVerdict.diagonal -> R.string.boot_yes_diagonal
+        savedByLegs && verdict.fits && !verdict.isTight -> R.string.legs_yes
         // Stopped by the ceiling or the straight width, not the turn: say so in the headline, which
         // said "won't make the turn" over a reason about the ceiling.
         hallway && !hallVerdict.fits && hallVerdict.limit == HallLimit.CEILING -> R.string.hall_no_ceiling
@@ -440,7 +508,8 @@ internal fun DoorScreen(
     ) + if (carBoot && bootVerdict.diagonal) " · " + stringResource(R.string.boot_diagonal_angle, formatNumber(bootVerdict.angleDeg, LengthUnit.CM)) else ""
     val margin = if (checkEntry) marginCore else "$marginCore · $carryDetail"
     val liftMargin = if (elevator && !checkEntry && liftVerdict.diagonal) " · " + stringResource(R.string.lift_diagonally) else ""
-    val objectLine = stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit))
+    val objectLine = stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit)) +
+        if (dims.legsOffCm > 0f) " · " + stringResource(R.string.legs_off_note, "${if (legsTyped) "" else "≈\u00A0"}${formatNumber(dims.legsOffCm, unit)}\u00A0${unit.symbol}") else ""
     val hallLabels = HallLabels(
         width = "${formatNumber(hall.widthCm, unit)} ${unit.symbol}",
         turnWidth = "${formatNumber(hall.turnWidthCm, unit)} ${unit.symbol}",
@@ -491,9 +560,13 @@ internal fun DoorScreen(
 
     Box(Modifier.fillMaxSize()) {
         val sceneModifier = sheet.sceneModifier.fillMaxSize()
+        val filmScale = LocalWindowInfo.current.containerSize.let { minOf(it.width, it.height) } / FILM_CARD_WIDTH.toFloat()
+        // The film of a "yes, without its legs" starts with the "no" it answers.
+        val onItsLegs = savedByLegs && filmBeat != null && filmBeat != FilmBeat.THROUGH
         val scenePadding = PaddingValues(
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
-            bottom = (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
+            bottom = if (filmBeat != null) with(density) { ((FILM_CARD_HEIGHT + FILM_CARD_BOTTOM + 40) * filmScale).toDp() }
+            else (with(density) { sheet.restingHeight.toDp() } - 28.dp).coerceAtLeast(0.dp),
         )
         // Keep the stage bounds in previews and layout tests without starting a Filament surface.
         if (LocalInspectionMode.current) Spacer(sceneModifier)
@@ -517,12 +590,14 @@ internal fun DoorScreen(
             accent = FurnitureFabric, palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else DoorScene(
-            dims = dims, door = door, verdict = verdict.forScene(fieldsValid),
+            dims = if (onItsLegs) whole else dims, door = door, estimated = estimated,
+            verdict = (if (onItsLegs) checkDoor(whole, door) else verdict).forScene(fieldsValid), unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier,
             contentPadding = scenePadding,
             hold = holding, prepared = preparedDoor,
+            film = filmBeat, surfaceMirrorer = recorder.surfaceMirrorer.takeIf { canFilm },
         )
         SceneIconButton(
             onClick = onBack,
@@ -538,6 +613,7 @@ internal fun DoorScreen(
             // capture so the chooser cannot restore that session when our window returns.
             finishEditing()
             photoFailure = null
+            filmFailed = false
             val clickedCheck = shareCheck
             val clickedSheetPx = sheet.restingHeight
             val clickedExample = usesExample()
@@ -586,7 +662,7 @@ internal fun DoorScreen(
                     },
                     save = { bitmap ->
                         val color = WifPalette.Dark.let {
-                            if (checkEntry) it.warning else it.verdictColor(verdict.fits, verdict.isTight)
+                            if (checkEntry) it.warning else it.verdictColor(verdict.fits, cautious)
                         }.toArgb()
                         // The card: the answer, then the margin in large (with how it is carried
                         // through a door; the picture shows how it lies elsewhere), then the sizes.
@@ -597,7 +673,7 @@ internal fun DoorScreen(
                             verdict = when {
                                 checkEntry -> null
                                 !verdict.fits -> CardVerdict.NO
-                                verdict.isTight -> CardVerdict.TIGHT
+                                cautious -> CardVerdict.TIGHT
                                 else -> CardVerdict.FITS
                             },
                             // The boot floats on the screen's wall colour; the door scene is opaque.
@@ -619,7 +695,61 @@ internal fun DoorScreen(
                 }
             }
         }
-        if (showVerdict && !incomplete) SceneIconButton(
+        val tones = StudioTheme.colors
+        val filmColors = { v: CardVerdict ->
+            val (badge, onBadge) = when (v) {
+                CardVerdict.NO -> tones.error.copy(alpha = 0.12f) to tones.error
+                CardVerdict.TIGHT -> tones.estContainer to tones.onEstContainer
+                CardVerdict.FITS -> tones.okContainer to tones.onOkContainer
+            }
+            FilmCardColors(
+                surface = tones.surface.toArgb(), outline = tones.borderSubtle.toArgb(), text = tones.text.toArgb(), muted = tones.textSecondary.toArgb(),
+                verdict = tones.verdictColor(v != CardVerdict.NO, v == CardVerdict.TIGHT).toArgb(), badge = badge.toArgb(), onBadge = onBadge.toArgb(),
+            )
+        }
+        val blockedCard = if (savedByLegs && space == 0) checkDoor(whole, door).let {
+            FilmCard(
+                CardVerdict.NO, stringResource(R.string.door_no),
+                stringResource(it.limit.overLabel(), formatMargin(it.marginCm, unit)), stringResource(it.carry.label()),
+                listOf(stringResource(R.string.door_object, objectName(whole), formatDimensions(whole, unit)), doorLine), signature,
+            )
+        } else null
+        val throughCard = FilmCard(
+            if (cautious) CardVerdict.TIGHT else CardVerdict.FITS, answer, marginCore, carryDetail,
+            listOf(objectLine, doorLine), signature,
+        )
+        val shareFilm: () -> Unit = film@{
+            if (!currentFieldsValid || shot?.isActive == true) return@film
+            finishEditing()
+            photoFailure = null
+            filmFailed = false
+            val link = shareCheck.link(exampleSpace = usesExample())
+            val text = "$answer · $margin\n$objectLine · $doorLine\n$link"
+            shot = scope.launch {
+                val result = try {
+                    val beats = withContext(Dispatchers.Default) {
+                        listOfNotNull(blockedCard?.let { FilmBeat.BLOCKED to it }, FilmBeat.THROUGH to throughCard)
+                            .map { (beat, card) -> beat to filmCardPicture(context, card, filmColors(card.verdict)) }
+                    }
+                    filmCard = beats.first().second
+                    filmBeat = FilmBeat.WAIT
+                    delay(FilmBeat.WAIT.millis)
+                    recorder.film(context, beats) { beat ->
+                        filmCard = beats.first { it.first == beat }.second
+                        filmBeat = beat
+                        delay(beat.millis)
+                    }
+                } finally {
+                    filmBeat = null
+                    filmCard = null
+                }
+                when (result) {
+                    is PhotoResult.Success -> sharePhoto(context, result.value, chooser, text)
+                    is PhotoResult.Failure -> { filmFailed = true; photoFailure = result.reason }
+                }
+            }
+        }
+        if (showVerdict && !incomplete && filmBeat == null) SceneIconButton(
             onClick = share,
             enabled = fieldsValid,
             icon = Icons.Outlined.Share,
@@ -638,7 +768,7 @@ internal fun DoorScreen(
         ) {
             PhotoFailedCard(
                 reason = shownFailure,
-                onRetry = share,
+                onRetry = if (filmFailed) shareFilm else share,
                 onDismiss = { photoFailure = null },
                 retryEnabled = fieldsValid,
             )
@@ -647,6 +777,9 @@ internal fun DoorScreen(
         StudioSheet(
             // Even when the IME lifts the capped sheet, keep the scene buttons clear.
             modifier = Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 72.dp)
+                // Out of sight during the film, for TalkBack too: nothing may change the check being filmed.
+                .graphicsLayer { alpha = if (filmBeat == null) 1f else 0f }
+                .then(if (filmBeat == null) Modifier else Modifier.clearAndSetSemantics { })
                 .formWidth().fillMaxWidth(),
         ) {
             val sheetScroll = rememberScrollState()
@@ -683,12 +816,12 @@ internal fun DoorScreen(
                 }
             }
             val verdictMargin = if (missingField == null) margin + liftMargin else null
-            val verdictHint = if (exampleTitle == null && space == 0 && !verdict.fits && dims.shape == Shape.SOFA) {
-                stringResource(R.string.door_sofa_hint)
-            } else null
+            val legsHint = legsWithRoom?.let {
+                stringResource(R.string.legs_question) + " " + stringResource(R.string.legs_offer, "${formatNumber(it, unit)} ${unit.symbol}")
+            }
             // Never announce the old answer while the 3D surface waits for its neutral frame.
             val verdictText = if (fieldsValid && pickedName == null) {
-                listOfNotNull(exampleTitle, answer, verdictMargin, verdictHint).joinToString(". ")
+                listOfNotNull(exampleTitle, answer, verdictMargin, legsHint).joinToString(". ")
             } else null
             // The merged verdict is the only swipe stop. Announce from the host view so
             // editing below the fold still works when Compose clips the verdict's bounds.
@@ -757,7 +890,7 @@ internal fun DoorScreen(
                 }
                 Column(Modifier.padding(horizontal = 24.dp)) {
                     Text(
-                        stringResource(R.string.door_object, objectName(dims), formatDimensions(dims, unit)),
+                        objectLine,
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
@@ -785,15 +918,44 @@ internal fun DoorScreen(
                         AnimatedVerdict(
                             VerdictContent(
                                 title = answer,
-                                icon = if (needsCheck) Icons.Outlined.Straighten else fitVerdictIcon(verdict.fits, verdict.isTight),
-                                tint = if (needsCheck) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, verdict.isTight),
+                                icon = if (needsCheck) Icons.Outlined.Straighten else fitVerdictIcon(verdict.fits, cautious),
+                                tint = if (needsCheck) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(verdict.fits, cautious),
                                 margin = verdictMargin,
-                                hint = verdictHint,
+                                // The number stands out; how to carry it reads after. A boot's reasons are sentences.
+                                badge = marginCore.takeIf { !needsCheck && !carBoot },
+                                detail = carryDetail + liftMargin,
+                                badgeColors = StudioTheme.colors.run {
+                                    if (!verdict.fits) error.copy(alpha = 0.12f) to error
+                                    else if (cautious) estContainer to onEstContainer
+                                    else okContainer to onOkContainer
+                                },
                             ),
                             modifier = verdictModifier.then(verdictEdges.whole),
                         )
                     }
-                    if (offerAllowed && newsOffer) {
+                    if (legsOff > 0f) LegsOffCard(
+                        legsCm = legsOff,
+                        rangeCm = Legs.RANGE_CM.start..minOf(Legs.RANGE_CM.endInclusive, whole.heightCm - Dimensions.MIN_CM),
+                        typical = !legsTyped,
+                        unit = unit,
+                        onChange = { legsOff = it; legsTyped = true },
+                        onPutBack = { legsOff = 0f; legsTyped = false },
+                    ) else legsNeeded?.let { needed ->
+                        LegsOffer(legsWithRoom ?: needed, unit, onTakeOff = {
+                            finishEditing()
+                            // A low object may not be able to lose the typical height.
+                            val typical = Legs.typicalCm(unit)
+                            legsOff = if (whole.withoutLegs(typical).legsOffCm > 0f) maxOf(needed, typical) else needed
+                            legsTyped = false
+                        })
+                    }
+                    if (canFilm && space == 0 && fieldsValid && !example && verdict.fits) StudioPrimaryButton(
+                        text = stringResource(R.string.share_film),
+                        onClick = shareFilm,
+                        icon = Icons.Outlined.Movie,
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("share_film"),
+                    )
+                    if (offerAllowed && newsOffer && legsOff == 0f) {
                         NewsOfferCard(
                             onShown = { if (!prefs.newsOffered) prefs.newsOffered = true },
                             onYes = { askNews.launch(Manifest.permission.POST_NOTIFICATIONS) },
@@ -1018,6 +1180,26 @@ internal fun DoorScreen(
                     },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth(),
                     icon = Icons.Outlined.Straighten,
+                )
+            }
+        }
+        // The film as it is being shot: what is seen here is what will be sent.
+        filmCard?.let { card ->
+            Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
+            }) {
+                OverMediaSurface(
+                    shape = StudioTokens.Shape.Pill,
+                    modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 16.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                ) {
+                    Text(stringResource(R.string.share_filming), style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                }
+                Image(
+                    bitmap = card.asImageBitmap(), contentDescription = null,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = with(density) { (FILM_CARD_BOTTOM * filmScale).toDp() })
+                        .size(with(density) { (FILM_CARD_WIDTH * filmScale).toDp() }, with(density) { (FILM_CARD_HEIGHT * filmScale).toDp() }),
                 )
             }
         }
@@ -1474,12 +1656,14 @@ private data class VerdictContent(
     val icon: ImageVector,
     val tint: Color,
     val margin: String?,
-    val hint: String?,
+    val badge: String?,
+    val detail: String,
+    val badgeColors: Pair<Color, Color>,
 )
 
 @Composable
 private fun AnimatedVerdict(content: VerdictContent, modifier: Modifier = Modifier) {
-    // An outgoing answer keeps its own mark and advice. Margin-only edits update in place.
+    // An outgoing answer keeps its own mark. Margin-only edits update in place.
     AnimatedContent(
         targetState = content,
         modifier = modifier,
@@ -1494,10 +1678,17 @@ private fun AnimatedVerdict(content: VerdictContent, modifier: Modifier = Modifi
                 Text(shown.title, style = MaterialTheme.typography.headlineSmall)
             }
             Spacer(Modifier.height(4.dp))
-            shown.margin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-            shown.hint?.let {
-                Spacer(Modifier.height(4.dp))
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (shown.badge == null) shown.margin?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            else FlowRow(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(color = shown.badgeColors.first, contentColor = shown.badgeColors.second, shape = RoundedCornerShape(14.dp)) {
+                    Text(shown.badge, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+                Text(shown.detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

@@ -1,4 +1,5 @@
-AR: kamera wraca po obróceniu telefonu lub po błędzie kamery.
-3D: kadr nie zmienia się po obróceniu, meble zostają na ekranie do czasu wczytania kolejnego modelu, a przejścia są płynniejsze.
-Gdy wymiar bagażnika jest szacunkowy, wynik wskazuje, który sprawdzić, a TalkBack czyta go wyraźniej.
-Aplikacja jest teraz w całości po polsku (i w 13 innych nowych językach), a wynik wraca na ekran po wybraniu auta.
+Brakuje kilku centymetrów? Odkręć nóżki.
+• Gdy kanapie przeszkadzają tylko nóżki, aplikacja to zgłasza i sprawdza ponownie bez nóżek. Przyjmuje typową wysokość: zmierz swoje.
+• Zapas, lub to, czego brakuje, rysuje się teraz na drzwiach w rzeczywistym rozmiarze.
+• Gdy przejdzie, udostępnij krótki niemy film z przejścia wraz z odpowiedzią (Android 10 lub nowszy).
+• Wyszukiwanie aut grupuje generacje i pokazuje, jak wiarygodny jest każdy wymiar bagażnika.

@@ -11,6 +11,9 @@ Indtast din dør, gang, trappe, elevator og bilens bagagerum én gang. Indtil du
 KOMMER DEN GENNEM DØREN?
 Indtast den frie bredde og højde inden i karmen. Få et svar, se hvor meget plads der er til overs, eller hvor meget den er for stor, samt bæreretningen i 3D. Tjekket sammenligner seks retninger for lige passage uden diagonal vipning.
 
+BLOKERET AF ET PAR CENTIMETER? PRØV UDEN BEN
+Når kun benene stopper en sofa, siger appen det og tjekker igen uden dem ud fra en almindelig benhøjde, du kan ændre. Mellemrummet, eller det der mangler, tegnes i virkelig størrelse på døren.
+
 GANG, TRAPPE, ELEVATOR OG BAGAGERUM
 Gang: bredden før og efter et retvinklet sving samt loftshøjden, båret vandret. Trappe: bredde, fri højde, trin og et repos med ret vinkel; vindeltrapper er ikke dækket. Elevator: døråbningen og kabinens indre. Bagagerum: åbningen samt brugbar længde, bredde og højde indvendigt ved lige indlæsning.
 
@@ -24,7 +27,7 @@ START FRA EN GÆNGS STØRRELSE
 Sofaer, senge til madrasser på 140 eller 160 cm, garderobeskab, køleskab, vaskemaskine, tv'er, cykel, barnevogn: hver har gængse mål, eller indtast dine egne i centimeter eller tommer.
 
 DEL SVARET
-Send et tjek som et billede med svar og mål plus et link, der genåbner det samme tjek i appen.
+Send et tjek som et billede med svar og mål plus et link, der genåbner det samme tjek i appen. Når den kommer gennem døren, kan du også sende en kort, lydløs film (Android 10 eller nyere).
 
 GRATIS OG OFFLINE
 Gratis, uden reklamer og uden konto. Appen virker offline. 3D-rummet og hvert tjek virker også på telefoner uden AR-understøttelse.

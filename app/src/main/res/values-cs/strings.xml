@@ -69,7 +69,18 @@
     <string name="door_margin_spare">Rezerva %1$s</string>
     <string name="door_share">Sdílet výsledek</string>
     <string name="photo_door">Dveře · %1$s</string>
-    <string name="door_sofa_hint">Počítáme s celými rozměry pohovky. Pokud sundáte nožičky, zadejte novou výšku a výsledek znovu ověřte.</string>
+    <string name="legs_question">Dají se nožičky sundat?</string>
+    <string name="legs_offer">Pokud mají alespoň %1$s, odpověď je ano.</string>
+    <string name="legs_check">Ověřit bez nožiček</string>
+    <string name="legs_yes">Ano, bez nožiček</string>
+    <string name="legs_height">Výška nožiček</string>
+    <string name="legs_typical">%1$s je běžná výška: změřte ty své.</string>
+    <string name="legs_put_back">Vrátit nožičky</string>
+    <string name="legs_lower">Nižší nožičky</string>
+    <string name="legs_higher">Vyšší nožičky</string>
+    <string name="share_film">Sdílet krátký film</string>
+    <string name="legs_off_note">bez nožiček (%1$s)</string>
+    <string name="share_filming">Natáčí se výsledek…</string>
 
     <string name="carry_upright">nastojato, čelem ke dveřím</string>
     <string name="carry_upright_boot">nastojato, čelem k otvoru</string>

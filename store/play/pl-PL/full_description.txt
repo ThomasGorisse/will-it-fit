@@ -11,6 +11,9 @@ Wpisz raz wymiary drzwi, korytarza, schodów, windy i bagażnika samochodu. Zani
 CZY PRZEJDZIE PRZEZ DRZWI?
 Wpisz szerokość i wysokość w świetle ościeżnicy. Otrzymasz wynik, zapas miejsca lub informację, o ile przedmiot jest za duży, oraz ułożenie do przenoszenia w 3D. Sprawdzenie porównuje sześć ułożeń przy przenoszeniu na wprost, bez przechylania po przekątnej.
 
+BRAKUJE KILKU CENTYMETRÓW? SPRÓBUJ BEZ NÓŻEK
+Gdy kanapie przeszkadzają tylko nóżki, aplikacja to zgłasza i sprawdza ponownie bez nich, przyjmując typową wysokość nóżek, którą możesz zmienić. Zapas, lub to, czego brakuje, rysuje się na drzwiach w rzeczywistym rozmiarze.
+
 KORYTARZ, SCHODY, WINDA I BAGAŻNIK
 Korytarz: szerokość przed i za zakrętem pod kątem prostym oraz wysokość sufitu przy przenoszeniu w poziomie. Schody: szerokość, wysokość przejścia, stopnie i spocznik z zakrętem pod kątem prostym; schody kręcone nie są uwzględnione. Winda: otwór drzwiowy i wnętrze kabiny. Bagażnik: otwór oraz użytkowa długość, szerokość i wysokość wewnątrz przy załadunku na wprost.
 
@@ -24,7 +27,7 @@ ZACZNIJ OD TYPOWEGO ROZMIARU
 Kanapy, łóżka pod materace 140 lub 160 cm, szafa, lodówka, pralka, telewizory, rower, wózek dziecięcy: każdy z nich ma typowe wymiary, albo wpisz własne w centymetrach lub calach.
 
 UDOSTĘPNIJ WYNIK
-Wyślij sprawdzenie jako obrazek z wynikiem i wymiarami oraz linkiem, który ponownie otwiera to samo sprawdzenie w aplikacji.
+Wyślij sprawdzenie jako obrazek z wynikiem i wymiarami oraz linkiem, który ponownie otwiera to samo sprawdzenie w aplikacji. Gdy przejdzie przez drzwi, możesz też wysłać krótki niemy film (Android 10 lub nowszy).
 
 ZA DARMO I OFFLINE
 Za darmo, bez reklam i bez konta. Aplikacja działa offline. Pokój 3D i każde sprawdzenie działają też na telefonach bez obsługi AR.

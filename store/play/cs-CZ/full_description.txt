@@ -11,6 +11,9 @@ Zadejte jednou své dveře, chodbu, schody, výtah a kufr auta. Než to udělát
 PROJDE DVEŘMI?
 Zadejte světlou šířku a výšku uvnitř zárubně. Získáte výsledek, zbývající rezervu nebo o kolik je předmět příliš velký, a polohu při přenášení ve 3D. Kontrola porovnává šest poloh pro přímý průchod bez šikmého naklánění.
 
+CHYBÍ JEN PÁR CENTIMETRŮ? ZKUSTE TO BEZ NOŽIČEK
+Když pohovce brání jen nožičky, aplikace to řekne a znovu ji ověří bez nich; vychází z běžné výšky nožiček, kterou můžete změnit. Rezerva, nebo co chybí, se na dveřích vykreslí ve skutečné velikosti.
+
 CHODBA, SCHODY, VÝTAH A KUFR AUTA
 Chodba: šířky před a za pravoúhlou zatáčkou a výška stropu při vodorovném přenášení. Schody: šířka, podchodná výška, stupně a podesta s pravoúhlým otočením; točité schody nejsou zahrnuty. Výtah: dveřní otvor a vnitřek kabiny. Kufr auta: otvor a využitelná délka, šířka a výška uvnitř pro přímé nakládání.
 
@@ -24,7 +27,7 @@ ZAČNĚTE BĚŽNOU VELIKOSTÍ
 Pohovky, postele pro matrace 140 nebo 160 cm, šatní skříň, lednice, pračka, televize, kolo, kočárek: každá položka má běžné rozměry, nebo zadejte vlastní v centimetrech či palcích.
 
 SDÍLEJTE ODPOVĚĎ
-Pošlete kontrolu jako obrázek s výsledkem a rozměry spolu s odkazem, který tutéž kontrolu znovu otevře v aplikaci.
+Pošlete kontrolu jako obrázek s výsledkem a rozměry spolu s odkazem, který tutéž kontrolu znovu otevře v aplikaci. Když dveřmi projde, můžete poslat i krátký němý film (Android 10 a novější).
 
 ZDARMA A OFFLINE
 Zdarma, bez reklam a bez účtu. Aplikace funguje offline. 3D místnost a každá kontrola fungují i na telefonech bez podpory AR.

@@ -1,4 +1,5 @@
-RA: la cámara vuelve tras girar el móvil o tras un error de cámara.
-3D: el encuadre se mantiene al girar, los muebles siguen en pantalla hasta que el siguiente modelo está listo y las transiciones son más fluidas.
-Si una medida del maletero es estimada, el resultado te indica cuál comprobar, y TalkBack la lee con más claridad.
-La app ya está completa en 14 idiomas más y el resultado vuelve a aparecer al elegir un coche.
+¿Atascado por unos centímetros? Quítale las patas.
+• Cuando solo las patas impiden pasar un sofá, la app te avisa y comprueba de nuevo sin las patas. Parte de una altura habitual: mide las tuyas.
+• El margen, o lo que falta, ahora se dibuja a tamaño real en la puerta.
+• Cuando cabe, comparte un vídeo corto sin sonido del paso, con la respuesta (Android 10 o posterior).
+• La búsqueda de coches agrupa generaciones y muestra la fiabilidad de cada medida del maletero.

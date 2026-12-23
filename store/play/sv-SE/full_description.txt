@@ -11,6 +11,9 @@ Fyll i dörr, hall, trappa, hiss och bagageutrymme en gång. Tills du gör det a
 GÅR DEN GENOM DÖRREN?
 Ange den fria bredden och höjden innanför karmen. Få ett besked, kvarvarande marginal eller hur mycket för stor den är, samt bärriktningen i 3D. Kontrollen jämför sex riktningar för rak passage, utan att luta diagonalt.
 
+STOPPAD AV NÅGRA CENTIMETER? PROVA UTAN BEN
+När bara benen stoppar en soffa säger appen det och kontrollerar igen utan dem, med utgångspunkt i en vanlig benhöjd som du kan ändra. Marginalen, eller det som saknas, ritas i verklig storlek på dörren.
+
 HALL, TRAPPA, HISS OCH BAGAGEUTRYMME
 Hall: bredden före och efter en rätvinklig sväng samt takhöjden när föremålet bärs vågrätt. Trappa: bredd, fri takhöjd, trappsteg och vilplan med rät vinkel; spiraltrappor ingår inte. Hiss: dörröppningen och kabinens insida. Bagageutrymme: öppningen samt användbar längd, bredd och höjd invändigt för rak lastning.
 
@@ -24,7 +27,7 @@ BÖRJA MED ETT VANLIGT MÅTT
 Soffor, sängar för 140 eller 160 cm madrasser, garderob, kylskåp, tvättmaskin, TV-apparater, cykel, barnvagn: varje kategori har vanliga mått, eller skriv in egna i centimeter eller tum.
 
 DELA SVARET
-Skicka en kontroll som en bild med besked och mått, samt en länk som öppnar samma kontroll igen i appen.
+Skicka en kontroll som en bild med besked och mått, samt en länk som öppnar samma kontroll igen i appen. När den går genom dörren kan du också skicka en kort, ljudlös film (Android 10 eller senare).
 
 GRATIS OCH OFFLINE
 Gratis, utan annonser och utan konto. Appen fungerar offline. 3D-rummet och alla kontroller fungerar även på telefoner utan AR-stöd.

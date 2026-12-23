@@ -1,4 +1,5 @@
-RA: a câmera volta depois de girar o celular ou de um erro na câmera.
-3D: o enquadramento se mantém ao girar, os móveis ficam na tela até o próximo modelo estar pronto e as transições estão mais suaves.
-Se uma medida do porta-malas for estimada, o resultado mostra qual conferir, e o TalkBack lê tudo com mais clareza.
-O app agora está completo em mais 14 idiomas, e o resultado volta a aparecer depois que você escolhe o carro.
+Barrado por poucos centímetros? Tire os pés.
+• Quando só os pés impedem um sofá de passar, o app avisa e verifica de novo sem os pés. Ele parte de uma altura comum: meça os seus.
+• A folga, ou o que falta, agora é desenhada em tamanho real na porta.
+• Quando passa, compartilhe um vídeo curto e mudo da passagem, com a resposta (Android 10 ou posterior).
+• A busca de carros agrupa gerações e mostra o quanto cada medida do porta-malas é confiável.

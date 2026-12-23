@@ -69,7 +69,18 @@
     <string name="door_margin_spare">%1$s over</string>
     <string name="door_share">Antwoord delen</string>
     <string name="photo_door">Deur · %1$s</string>
-    <string name="door_sofa_hint">We rekenen met de volledige maten van je bank. Haal je de poten eraf? Vul dan de nieuwe hoogte in en controleer opnieuw.</string>
+    <string name="legs_question">Kunnen de poten eraf?</string>
+    <string name="legs_offer">Als ze minstens %1$s hoog zijn, is het antwoord ja.</string>
+    <string name="legs_check">Zonder poten controleren</string>
+    <string name="legs_yes">Ja, zonder de poten</string>
+    <string name="legs_height">Hoogte van de poten</string>
+    <string name="legs_typical">%1$s is een gangbare hoogte: meet die van jou.</string>
+    <string name="legs_put_back">Poten terugzetten</string>
+    <string name="legs_lower">Kortere poten</string>
+    <string name="legs_higher">Hogere poten</string>
+    <string name="share_film">Korte video delen</string>
+    <string name="legs_off_note">zonder poten (%1$s)</string>
+    <string name="share_filming">De video wordt opgenomen…</string>
 
     <string name="carry_upright">rechtop, voorkant naar de deur</string>
     <string name="carry_upright_boot">rechtop, voorkant naar de opening</string>

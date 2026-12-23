@@ -69,7 +69,18 @@
     <string name="door_margin_spare">Запас %1$s</string>
     <string name="door_share">Поделиться результатом</string>
     <string name="photo_door">Дверь · %1$s</string>
-    <string name="door_sofa_hint">В расчёте учтены полные размеры дивана. Если снимете ножки, введите новую высоту и проверьте ещё раз.</string>
+    <string name="legs_question">Ножки снимаются?</string>
+    <string name="legs_offer">Если их высота не меньше %1$s, ответ — да.</string>
+    <string name="legs_check">Проверить без ножек</string>
+    <string name="legs_yes">Да, без ножек</string>
+    <string name="legs_height">Высота ножек</string>
+    <string name="legs_typical">%1$s — обычная высота: измерьте свои.</string>
+    <string name="legs_put_back">Вернуть ножки</string>
+    <string name="legs_lower">Ножки ниже</string>
+    <string name="legs_higher">Ножки выше</string>
+    <string name="share_film">Поделиться коротким видео</string>
+    <string name="legs_off_note">без ножек (%1$s)</string>
+    <string name="share_filming">Снимаем ответ…</string>
 
     <string name="carry_upright">вертикально, передней стороной к двери</string>
     <string name="carry_upright_boot">вертикально, передней стороной к проёму</string>

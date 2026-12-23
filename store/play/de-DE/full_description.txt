@@ -11,6 +11,9 @@ Trage Tür, Flur, Treppe, Aufzug und Kofferraum einmal ein. Bis dahin nutzt die 
 PASST ES DURCH DIE TÜR?
 Gib die lichte Breite und Höhe im Türrahmen ein. Du erhältst ein klares Ergebnis, siehst den verbleibenden Spielraum oder wie viel übersteht, sowie die Tragerichtung in 3D. Die Prüfung vergleicht sechs Ausrichtungen für gerades Hindurchtragen, ohne diagonales Kippen.
 
+WEGEN EIN PAAR ZENTIMETERN BLOCKIERT? PROBIER ES OHNE FÜSSE
+Wenn nur die Füße ein Sofa stoppen, sagt es die App und prüft noch einmal ohne sie, ausgehend von einer üblichen Fußhöhe, die du ändern kannst. Der Spielraum – oder was fehlt – wird in Originalgröße an der Tür eingezeichnet.
+
 FLUR, TREPPE, AUFZUG UND KOFFERRAUM
 Flur: Breiten vor und nach einer rechtwinkligen Kurve sowie die Deckenhöhe bei waagerechtem Tragen. Treppe: Breite, Durchgangshöhe, Stufen und ein Viertelpodest; Wendeltreppen werden nicht abgedeckt. Aufzug: Türöffnung und Innenraum der Kabine. Kofferraum: Öffnung sowie nutzbare Länge, Breite und Höhe im Innenraum für gerades Einladen.
 
@@ -24,7 +27,7 @@ MIT GÄNGIGEN MASSEN STARTEN
 Sofas, Betten für 140- oder 160-cm-Matratzen, Kleiderschrank, Kühlschrank, Waschmaschine, Fernseher, Fahrrad, Kinderwagen: Für alles gibt es gängige Maße – oder gib deine eigenen in Zentimetern oder Zoll ein.
 
 ERGEBNIS TEILEN
-Sende eine Prüfung als Bild mit Ergebnis und Maßen sowie einem Link, der dieselbe Prüfung direkt wieder in der App öffnet.
+Sende eine Prüfung als Bild mit Ergebnis und Maßen sowie einem Link, der dieselbe Prüfung direkt wieder in der App öffnet. Wenn es durch die Tür passt, kannst du auch einen kurzen, stummen Film senden (Android 10 oder neuer).
 
 KOSTENLOS UND OFFLINE
 Kostenlos, ohne Werbung und ohne Konto. Die App funktioniert offline. Der 3D-Raum und alle Prüfungen laufen auch auf Handys ohne AR-Unterstützung.

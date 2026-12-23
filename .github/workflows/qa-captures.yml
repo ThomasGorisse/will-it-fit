@@ -6,6 +6,12 @@ name: QA captures
 # Runs by hand on any ref, and on a pull request that carries the `qa-captures` label.
 on:
   workflow_dispatch:
+    inputs:
+      tour:
+        description: "full: every screen (40 min). door: the door's answers and the check without the legs (15 min)."
+        type: choice
+        options: [full, door]
+        default: full
   pull_request:
     types: [labeled, synchronize]
 
@@ -46,7 +52,7 @@ jobs:
           # The door and the hallway act out the carry: animations stay on.
           disable-animations: false
           # One line per shell: the tour itself lives in the script.
-          script: WIF_WAIT=14 bash tools/qa/ci-tour.sh
+          script: WIF_WAIT=14 WIF_TOUR=${{ inputs.tour }} bash tools/qa/ci-tour.sh
       - uses: actions/upload-artifact@v4
         continue-on-error: true  # storage, never a test result
         if: always()

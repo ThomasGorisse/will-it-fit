@@ -10,6 +10,7 @@ import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.standing
 import com.gorisse.thomas.willitfit.fit.withTape
 
 /** Owns the space being edited by both the keyboard and the AR tape. */
@@ -34,7 +35,7 @@ internal class CheckEditorViewModel(
     val door get() = editedDoor ?: shared?.door ?: spacePrefs.door
 
     fun open(check: SharedCheck) {
-        home.dimensions = check.dims
+        home.dimensions = check.dims.standing()
         val space = check.takeIf { it.space != null }
         if (space != null) home.openWorkingCopy(workingFile, space)
         updateShared(space)

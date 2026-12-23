@@ -11,6 +11,9 @@ Informe uma única vez a sua porta, corredor, escada, elevador e porta-malas. En
 PASSA PELA PORTA?
 Informe a largura e a altura livres por dentro do batente. Receba o veredito, a folga que sobra ou quanto passou do limite e a posição para carregar em 3D. A verificação compara seis posições para passagem em linha reta, sem inclinar na diagonal.
 
+BARRADO POR POUCOS CENTÍMETROS? TENTE SEM OS PÉS
+Quando só os pés impedem um sofá de passar, o app avisa e verifica de novo sem eles, partindo de uma altura comum para os pés que você pode alterar. A folga, ou o que falta, é desenhada em tamanho real na porta.
+
 CORREDOR, ESCADA, ELEVADOR E PORTA-MALAS
 Corredor: as larguras antes e depois de uma curva em ângulo reto e a altura do teto, carregando na horizontal. Escada: largura, altura livre, degraus e patamar em ângulo reto; escadas em caracol não são cobertas. Elevador: abertura da porta e parte interna da cabine. Porta-malas: abertura e comprimento, largura e altura úteis no interior, para carregar em linha reta.
 
@@ -24,7 +27,7 @@ COMECE POR UM TAMANHO HABITUAL
 Sofás, camas para colchões de 140 ou 160 cm, guarda-roupa, geladeira, máquina de lavar, TVs, bicicleta, carrinho de bebê: cada um já vem com dimensões habituais, ou digite as suas em centímetros ou polegadas.
 
 COMPARTILHE A RESPOSTA
-Envie uma verificação como imagem com o veredito e as medidas, mais um link que reabre a mesma verificação no app.
+Envie uma verificação como imagem com o veredito e as medidas, mais um link que reabre a mesma verificação no app. Quando passa pela porta, você também pode enviar um vídeo curto e mudo (Android 10 ou posterior).
 
 GRÁTIS E OFFLINE
 Grátis, sem anúncios e sem conta. O app funciona offline. O cômodo 3D e todas as verificações também funcionam em celulares sem suporte a AR.

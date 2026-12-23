@@ -1,6 +1,8 @@
 package com.gorisse.thomas.willitfit.scene
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -22,16 +24,24 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.gorisse.thomas.willitfit.fit.Carry
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.Door
+import com.gorisse.thomas.willitfit.fit.DoorLimit
 import com.gorisse.thomas.willitfit.fit.DoorVerdict
+import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.formatSignedMargin
+import com.gorisse.thomas.willitfit.capture.FilmBeat
 import com.gorisse.thomas.willitfit.fit.side
+import com.gorisse.thomas.willitfit.fit.standing
+import com.gorisse.thomas.willitfit.ui.WifPalette
+import io.github.sceneview.SceneScope
+import io.github.sceneview.rememberCameraNode
 import io.github.sceneview.rememberRenderInvalidator
 import io.github.sceneview.Aabb
 import io.github.sceneview.SceneView
-import io.github.sceneview.fitCameraToBounds
 import io.github.sceneview.material.setColor
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
@@ -41,8 +51,9 @@ import io.github.sceneview.rememberEnvironment
 import io.github.sceneview.rememberEnvironmentLoader
 import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
-import io.github.sceneview.verticalFovDegreesForFocalLength
+import io.github.sceneview.utils.SurfaceMirrorer
 import kotlin.math.max
+import kotlinx.coroutines.delay
 
 /**
  * A wall with the door opening, and the object carried towards it the way the verdict says.
@@ -54,17 +65,26 @@ internal fun DoorScene(
     dims: Dimensions,
     door: Door,
     verdict: DoorVerdict?,
+    unit: LengthUnit,
     accent: Color,
     palette: RoomPalette,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     hold: Boolean = false,
     prepared: DoorModel? = null,
+    /** The yes rests on a typical height, not a measured one: the band is amber. */
+    estimated: Boolean = false,
+    /** The part of a film to act out, instead of the endless back and forth. */
+    film: FilmBeat? = null,
+    surfaceMirrorer: SurfaceMirrorer? = null,
 ) {
     val engine = prepared?.engine ?: rememberEngine()
     val modelLoader = prepared?.loader ?: rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
-    val furniture = if (prepared != null) prepared.furniture else rememberStageFurniture(modelLoader, dims)
+    val furniture = if (prepared == null) rememberStageFurniture(modelLoader, dims) else prepared.furniture?.let {
+        // Prepared on its legs: the same model does for the object carried without them.
+        if (it.dims.standing() == dims.standing()) it.copy(dims = dims) else it
+    }
     val shown = furniture?.dims ?: dims
     val pose = furniture.displayedVerdict(dims, verdict)
 
@@ -76,29 +96,33 @@ internal fun DoorScene(
     val dh = door.heightCm / 100f
 
     val fits = pose?.fits
-    val progress = if (hold || fits == null) null else key(fits) { doorCarryProgress(fits) }
+    val progress = if (hold || film != null || fits == null) null else key(fits) { doorCarryProgress(fits) }
     val startZ = along / 2f + START_GAP
     val endZ = if (fits == true) -(along / 2f + 0.5f) else WALL_THICKNESS / 2f + along / 2f + 0.005f
+    // Against the left jamb, so the whole margin, or everything too wide, is on one side: the band
+    // drawn there is as wide as the number says.
+    val sideX = if (pose?.limit == DoorLimit.WIDTH) (across - dw) / 2f + (if (pose.fits) JAMB_LINER else 0f) else 0f
     // StageCamera samples this centre on double tap. Only the moving node updates it.
-    val carryFocus = remember(up, along) { Position(0f, up / 2f, startZ) }
+    val carryFocus = remember(up, along, sideX) { Position(sideX, up / 2f, startZ) }
 
     // Frame between the buttons and the resting sheet. Keyboard movement translates the
     // surface without changing this aspect or starting a new camera glide.
     var viewSize by remember { mutableStateOf(IntSize.Zero) }
     val aspect = visibleViewAspect(viewSize, contentPadding)
-    val view = doorView(dw = dw, dh = dh, across = across, up = up, along = along, aspect = aspect)
-    val halfW = max(dw / 2f + 0.06f, across / 2f)
-    val top = max(dh + 0.06f, up)
-    val back = -(WALL_THICKNESS / 2f + 0.015f)
-    val front = along + START_GAP
+    val reach = if (fits == false) across + 2f * sideX else across
+    // The tag turns to the camera: as deep as it is wide.
+    val tag = pose?.let { Aabb(tagPosition(it.limit, dw, dh, up), Position(TAG_W / 2f, TAG_H / 2f, TAG_W / 4f)) }
+    val view = doorView(dw = dw, dh = dh, across = reach, up = up, along = along, aspect = aspect, tag = tag)
     val manipulator = rememberStageCamera(
         view.eye, view.target,
         contentKey = shown.stageKey(Space.DOOR),
         radius = dev.romainguy.kotlin.math.length(Position(shown.widthCm, shown.heightCm, shown.depthCm)) / 200f,
         focus = carryFocus,
-        bounds = Aabb(Position(0f, top / 2f, (front + back) / 2f), Position(halfW, top / 2f, (front - back) / 2f)),
+        bounds = doorBoxes(dw, dh, reach, up, along, tag),
         aspect = aspect,
     )
+    // The margin's tag turns to face this camera.
+    val cameraNode = rememberCameraNode(engine)
     val environmentLoader = rememberEnvironmentLoader(engine)
     val environment = rememberEnvironment(environmentLoader)
     val centres = remember(aspect > 1f) {
@@ -130,6 +154,8 @@ internal fun DoorScene(
             autoCenterContent = false,
             contentPadding = contentPadding,
             cameraManipulator = manipulator,
+            cameraNode = cameraNode,
+            surfaceMirrorer = surfaceMirrorer,
             onGestureListener = stageGestures(manipulator),
             onTouchEvent = { e, hit -> manipulator.touch(e, hit); false },
             environmentLoader = environmentLoader,
@@ -209,13 +235,40 @@ internal fun DoorScene(
             // A light switch beside the frame, at hand height: the scale of a real wall.
             CubeNode(size = Size(0.08f, 0.08f, 0.01f), position = Position(half + cw + 0.16f, 1.1f, t / 2f + 0.005f), materialInstance = frame)
 
+            pose?.let { MarginBand(it, estimated, dw, dh, up, unit, lighting.isNight, cameraPosition = { cameraNode.worldPosition }) }
+
             // The object in the room's own cloth and wood, whatever the answer: in brick, a bed on its
             // side looked like a red-sided prototype box. The answer is the sheet's, and the stop.
             val look = rememberFurnitureLook(accent, roomLit = true)
+            // Where a film left the object, metres: the next beat goes on from there.
+            val filmZ = remember { floatArrayOf(startZ) }
             // Carried: lifted by half its "up" side, turned about its own centre.
-            Node(position = Position(0f, up / 2f, startZ)) {
+            Node(position = Position(sideX, up / 2f, if (film == null) startZ else filmZ[0])) {
                 val carrier = parentNode
-                LaunchedEffect(carrier, progress, up, along, fits) {
+                LaunchedEffect(carrier, film, up, along, fits, sideX) {
+                    if (film == null) { filmZ[0] = startZ; return@LaunchedEffect }
+                    fun place(z: Float) {
+                        filmZ[0] = z
+                        carryFocus.z = z
+                        carrier.position = carryFocus.copy()
+                    }
+                    suspend fun carry(to: Float, millis: Int) =
+                        animate(filmZ[0], to, animationSpec = tween(millis, easing = FastOutSlowInEasing)) { z, _ -> place(z) }
+                    when (film) {
+                        FilmBeat.WAIT -> place(startZ)
+                        FilmBeat.BLOCKED -> { place(startZ); carry(endZ, 1_100) }
+                        FilmBeat.THROUGH -> {
+                            // From where it stands: against the frame once its legs are off, or the start.
+                            place(filmZ[0])
+                            delay(650) // The legs slide off first.
+                            carry(0f, 1_250)
+                            delay(900)
+                            carry(endZ, 950)
+                        }
+                    }
+                }
+                LaunchedEffect(carrier, progress, up, along, fits, sideX, film) {
+                    if (film != null) return@LaunchedEffect
                     // Observe the animation outside composition. Only the carrier's transform
                     // and the double-tap focus move; the rest of the room has no frame input.
                     val heldProgress = when (fits) {
@@ -239,6 +292,64 @@ internal fun DoorScene(
         }
     }
 }
+
+/**
+ * The answer's number, at its real size on the door: the free space in the opening, or the part of
+ * the object that the frame stops. A band the height of the door beside the object, or the width of
+ * the door above it, whichever side decides.
+ */
+@Composable
+private fun SceneScope.MarginBand(
+    verdict: DoorVerdict, estimated: Boolean, dw: Float, dh: Float, up: Float, unit: LengthUnit, night: Boolean, cameraPosition: () -> Position,
+) {
+    val palette = if (night) WifPalette.Dark else WifPalette.Light
+    val color = if (verdict.isTight || (estimated && verdict.fits)) palette.estBorder else palette.verdictColor(verdict.fits, false)
+    val band = remember(materialLoader) { materialLoader.createUnlitColorInstance(color.copy(alpha = 0.45f)) }
+    val edge = remember(materialLoader) { materialLoader.createUnlitColorInstance(color) }
+    SideEffect { band.setColor(color.copy(alpha = 0.45f)); edge.setColor(color) }
+    // Thinner than this, a line still shows where it touches.
+    val gap = max(kotlin.math.abs(verdict.marginCm) / 100f, 0.004f)
+    // Just proud of the casing, clear of its face.
+    val z = WALL_THICKNESS / 2f + 0.024f
+    val line = 0.006f
+    if (verdict.limit == DoorLimit.WIDTH) {
+        val from = if (verdict.fits) dw / 2f - gap else dw / 2f
+        CubeNode(size = Size(gap, dh, 0.002f), position = Position(from + gap / 2f, dh / 2f, z), materialInstance = band, apply = { isShadowCaster = false })
+        for (x in listOf(from, from + gap)) {
+            CubeNode(size = Size(line, dh, 0.004f), position = Position(x, dh / 2f, z), materialInstance = edge, apply = { isShadowCaster = false })
+        }
+    } else {
+        val from = if (verdict.fits) dh - gap else dh
+        CubeNode(size = Size(dw, gap, 0.002f), position = Position(0f, from + gap / 2f, z), materialInstance = band, apply = { isShadowCaster = false })
+        for (y in listOf(from, from + gap)) {
+            CubeNode(size = Size(dw, line, 0.004f), position = Position(0f, y, z), materialInstance = edge, apply = { isShadowCaster = false })
+        }
+    }
+    TextNode(
+        text = formatSignedMargin(verdict.marginCm, unit),
+        // Read across the room, on a phone: the figure fills its tag.
+        fontSize = 88f,
+        widthMeters = TAG_W, heightMeters = TAG_H,
+        position = tagPosition(verdict.limit, dw, dh, up),
+        textColor = Color.White.toArgb(),
+        backgroundColor = Color(0xF0171411).toArgb(),
+        cameraPositionProvider = cameraPosition,
+    )
+}
+
+/** The margin's tag, metres. */
+internal const val TAG_W = 0.76f
+internal const val TAG_H = 0.19f
+private const val TAG_CLEAR = 0.274f
+
+/**
+ * By the band, above a low object; over the lintel, and over the object, when a tall one would go
+ * through the tag. Off the wall by more than half its width turned to the camera would take: any
+ * closer, its far end goes into the wall and the figure loses its unit.
+ */
+internal fun tagPosition(limit: DoorLimit, dw: Float, dh: Float, up: Float): Position =
+    if (limit == DoorLimit.HEIGHT || up > dh * 0.72f) Position(0f, max(dh, up) + 0.2f, WALL_THICKNESS / 2f + TAG_CLEAR)
+    else Position(dw / 2f - 0.2f, dh * 0.82f, WALL_THICKNESS / 2f + TAG_CLEAR)
 
 /** Travel along the clear path or up to the point of contact with the door frame. */
 @Composable
@@ -268,7 +379,13 @@ private fun doorCarryProgress(fits: Boolean) =
         label = "progress",
     )
 
-private const val WALL_THICKNESS = 0.12f
+internal const val WALL_THICKNESS = 0.12f
+
+/** The door's frame above the opening, metres. */
+private const val FRAME_TOP = 0.06f
+
+/** The jamb liners stand this far inside the opening, metres. */
+private const val JAMB_LINER = 0.002f
 
 /**
  * How far the wall and the floor reach, metres: past anything the camera sees, keyboard up. At
@@ -294,25 +411,20 @@ internal data class DoorView(val eye: Position, val target: Position)
  * is [across] wide and [up] high; the frame stands just outside the opening. Room is kept at the
  * top for the back and share buttons.
  */
-internal fun doorView(dw: Float, dh: Float, across: Float, up: Float, along: Float, aspect: Float): DoorView {
-    val halfW = max(dw / 2f + 0.06f, across / 2f)
-    val top = max(dh + 0.06f, up)
-    val back = -(WALL_THICKNESS / 2f + 0.015f)
+internal fun doorView(dw: Float, dh: Float, across: Float, up: Float, along: Float, aspect: Float, tag: Aabb? = null): DoorView =
+    fitStage(doorBoxes(dw, dh, across, up, along, tag), VIEW_DIRECTION, aspect)?.let { DoorView(it.eye, it.target) }
+        ?: DoorView(eye = Position(2f, 2.5f, along + 4f), target = Position(0f, dh * 0.42f, along * 0.3f))
+
+/** What has to be seen whole: the door in its frame, the object's path up to it, and the margin's tag. */
+internal fun doorBoxes(dw: Float, dh: Float, across: Float, up: Float, along: Float, tag: Aabb? = null): List<Aabb> {
+    val halfW = max(dw / 2f + FRAME_TOP, across / 2f)
+    val back = WALL_THICKNESS / 2f + 0.015f
     val front = along + START_GAP
-    val bounds = Aabb(
-        center = Position(0f, top / 2f, (front + back) / 2f),
-        halfExtent = Position(halfW, top / 2f, (front - back) / 2f),
+    return listOfNotNull(
+        Aabb(Position(0f, (dh + FRAME_TOP) / 2f, 0f), Position(halfW, (dh + FRAME_TOP) / 2f, back)),
+        Aabb(Position(0f, up / 2f, (front - back) / 2f), Position(halfW, up / 2f, (front + back) / 2f)),
+        tag,
     )
-    val fit = fitCameraToBounds(
-        bounds,
-        direction = VIEW_DIRECTION,
-        verticalFovDegrees = verticalFovDegreesForFocalLength(DEFAULT_FOCAL_LENGTH_MM),
-        aspect = aspect.toDouble(),
-        widthFill = 0.88f,
-        heightFill = 0.78f,
-    )
-    return if (fit != null) DoorView(eye = fit.eye, target = fit.target)
-    else DoorView(eye = Position(2f, 2.5f, along + 4f), target = Position(0f, dh * 0.42f, along * 0.3f))
 }
 
 /** Front-right and above, a three-quarter view down into the doorway. */
@@ -322,7 +434,7 @@ internal val VIEW_DIRECTION = Position(-0.42f, -0.42f, -0.8f)
 internal const val DEFAULT_FOCAL_LENGTH_MM = 28.0
 
 /** The gap between the wall and the object's far end where it starts, metres. */
-internal const val START_GAP = 0.55f
+internal const val START_GAP = 0.3f
 
 // Object axes: x = width, y = height, z = depth. Inner rotation first, then the outer yaw.
 // See Carry: each maps (across, up, along) onto world (x, y, z).

@@ -69,7 +69,18 @@
     <string name="door_margin_spare">Tilaa jää %1$s</string>
     <string name="door_share">Jaa tulos</string>
     <string name="photo_door">Ovi · %1$s</string>
-    <string name="door_sofa_hint">Laskelma käyttää sohvan ulkomittoja. Jos irrotat jalat, anna uusi korkeus ja tarkista uudelleen.</string>
+    <string name="legs_question">Irtoavatko jalat?</string>
+    <string name="legs_offer">Jos niiden korkeus on vähintään %1$s, vastaus on kyllä.</string>
+    <string name="legs_check">Tarkista ilman jalkoja</string>
+    <string name="legs_yes">Kyllä, ilman jalkoja</string>
+    <string name="legs_height">Jalkojen korkeus</string>
+    <string name="legs_typical">%1$s on tavallinen korkeus: mittaa omasi.</string>
+    <string name="legs_put_back">Laita jalat takaisin</string>
+    <string name="legs_lower">Lyhyemmät jalat</string>
+    <string name="legs_higher">Korkeammat jalat</string>
+    <string name="share_film">Jaa lyhyt video</string>
+    <string name="legs_off_note">ilman jalkoja (%1$s)</string>
+    <string name="share_filming">Kuvataan vastausta…</string>
 
     <string name="carry_upright">pystyssä, etuosa ovea kohti</string>
     <string name="carry_upright_boot">pystyssä, etuosa aukkoa kohti</string>
