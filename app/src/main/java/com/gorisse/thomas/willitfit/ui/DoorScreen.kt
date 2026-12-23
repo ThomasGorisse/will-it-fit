@@ -874,7 +874,8 @@ internal fun DoorScreen(
             shape = if (sidePane) RoundedCornerShape(layout.radius.dp) else StudioTokens.Shape.top(),
         ) {
             val availableHeight = with(density) { (windowSize.height - ime.getBottom(density)).toDp() }
-            val pinHeader = sidePane && availableHeight >= 360.dp && density.fontScale <= 1.3f
+            // In a low window, or with the keyboard up, a pinned answer would leave no room to scroll.
+            val pinHeader = sidePane && availableHeight >= 480.dp && density.fontScale <= 1.3f
             val form = if (sidePane) {
                 val inset = if (dialogIme && !(windowFocused && fieldFocus)) WindowInsets(0, 0, 0, 0) else ime
                 Modifier.fillMaxHeight().windowInsetsPadding(inset).then(
@@ -898,7 +899,7 @@ internal fun DoorScreen(
                 try {
                     // A preset loads its example and a reserve line can appear once the answer
                     // settles: reveal the verdict where the settled sheet puts it.
-                    val reveal = launch { if (!sidePane) sheetScroll.revealSettledVerdict(verdictEdges) }
+                    val reveal = launch { if (!pinHeader) sheetScroll.revealSettledVerdict(verdictEdges) }
                     // The person's drag or fling ends the reveal at once, even while it waits.
                     // Still let the pick reach the announcer.
                     val gesture = launch(start = CoroutineStart.UNDISPATCHED) {
