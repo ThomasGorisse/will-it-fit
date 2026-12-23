@@ -329,11 +329,13 @@ private fun SceneScope.MarginBand(
     }
     TextNode(
         text = formatSignedMargin(verdict.marginCm, unit),
-        widthMeters = 0.46f, heightMeters = 0.17f,
+        // Read across the room, on a phone: the figure fills its tag.
+        fontSize = 88f,
+        widthMeters = 0.76f, heightMeters = 0.19f,
         // Above the object, inside the frame's own height: always in the picture.
         position = Position(
             if (verdict.limit == DoorLimit.WIDTH) dw / 2f else 0f,
-            if (verdict.limit == DoorLimit.WIDTH) max(dh * 0.8f, (up + dh) / 2f).coerceAtMost(dh - 0.1f) else dh - 0.14f,
+            if (verdict.limit == DoorLimit.WIDTH) max(dh * 0.8f, (up + dh) / 2f).coerceAtMost(dh - 0.14f) else dh - 0.18f,
             z + 0.25f,
         ),
         textColor = Color.White.toArgb(),

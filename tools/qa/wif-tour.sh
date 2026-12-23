@@ -18,6 +18,10 @@ SECONDS=0
 : > "$OUT/coverage.txt"
 report() { echo "$*" | tee -a "$OUT/coverage.txt"; }
 WAIT=${WIF_WAIT:-8}   # seconds for a 3D scene to settle; software GPU on CI is slow
+# Why the app closed, if it did: crashes, "isn't responding", memory kills.
+trap 'adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null
+  adb logcat -d -b events 2>/dev/null | grep -E "am_(crash|anr|kill|proc_died)" | grep -i willitfit > "$OUT/ends.txt"
+  adb logcat -d 2>/dev/null | grep -E "WillItFit|SceneRecorder|MediaCodec|MediaMuxer|AndroidRuntime|DEBUG  *:|ActivityManager.*willitfit" | tail -n 1500 > "$OUT/log.txt"' EXIT
 LINK=https://thomasgorisse.github.io/willitfit/check/
 a() { adb shell "$@"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null && echo "shot $1 (${SECONDS}s)"; }
