@@ -51,7 +51,7 @@ for mode in light dark; do
     languages)
       FR=(-AppleLanguages "(fr)" -AppleLocale fr_FR)
       # French: include the secondary AR labels and the share signature.
-      screens "fr-$mode" "legs-offer:sofa3 legs-off:sofa3 home door:sofa3 boot:wardrobe:OCTAVIA hall:wardrobe settings measure:sofa3 place:sofa3 myhome" "${FR[@]}"
+      screens "fr-$mode" "legs-offer:sofa3 legs-off:sofa3 home door:sofa3 door:fridge boot:wardrobe:OCTAVIA hall:wardrobe settings measure:sofa3 place:sofa3 myhome" "${FR[@]}"
       car_and_card "fr-$mode" "${FR[@]}"
       screens "de-$mode" "legs-offer:sofa3 legs-off:sofa3 home door:sofa3 myhome" -AppleLanguages "(de)" -AppleLocale de_DE
       # Inches (US locale): typical sizes and catalogue items open in whole inches, as on Android.

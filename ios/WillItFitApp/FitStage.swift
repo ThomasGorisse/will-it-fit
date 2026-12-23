@@ -392,16 +392,19 @@ private final class StageTouchObserver: UIGestureRecognizer {
     updateMarginTag()
   }
 
+  /// The margin's tag, metres: as on Android, read across the room on a phone.
+  private static let tagSize = SIMD2<Float>(0.76, 0.19)
+
   private func updateMarginTag() {
     guard let tag = marginTag else { return }
     for child in Array(tag.children) { child.removeFromParent() }
-    cube(tag, [0.46, 0.17, 0.003], .zero, UnlitMaterial(color: Ink.ui(0x171411)))
+    cube(tag, [Self.tagSize.x, Self.tagSize.y, 0.003], .zero, UnlitMaterial(color: Ink.ui(0x171411)))
     let mesh = MeshResource.generateText(formatSignedMargin(marginValue, unit),
-      extrusionDepth: 0.001, font: .systemFont(ofSize: 0.10, weight: .semibold),
+      extrusionDepth: 0.001, font: .systemFont(ofSize: 0.13, weight: .semibold),
       containerFrame: .zero, alignment: .center, lineBreakMode: .byClipping)
     let text = ModelEntity(mesh: mesh, materials: [UnlitMaterial(color: .white)])
     let bounds = text.visualBounds(relativeTo: nil)
-    let scale = min(1, 0.42 / max(bounds.extents.x, 0.001))
+    let scale = min(1, (Self.tagSize.x - 0.08) / max(bounds.extents.x, 0.001))
     text.scale = SIMD3<Float>(repeating: scale)
     text.position = [-bounds.center.x * scale, -bounds.center.y * scale, 0.004]
     tag.addChild(text)
@@ -859,7 +862,8 @@ private final class StageTouchObserver: UIGestureRecognizer {
     let tag = Entity()
     // By the band, above a low object; over the lintel when a tall one would go through it.
     let overLintel = !widthLimit || up > dh * 0.72
-    tag.position = overLintel ? [0, dh + 0.18, bandZ + 0.03] : [half - 0.1, dh * 0.82, bandZ + 0.25]
+    // Off the wall: turned to the camera, its far end would go into it.
+    tag.position = overLintel ? [0, max(dh, up) + 0.2, bandZ + 0.25] : [half - 0.2, dh * 0.82, bandZ + 0.25]
     root.addChild(tag)
     marginTag = tag
     marginValue = v.marginCm
@@ -883,7 +887,7 @@ private final class StageTouchObserver: UIGestureRecognizer {
     let back = t / 2 + 0.015, front = along + Self.startGap
     return [.init(center: [0, top / 2, 0], half: [halfW, top / 2, back]),
             .init(center: [0, up / 2, (front - back) / 2], half: [halfW, up / 2, (front + back) / 2]),
-            .init(center: tag.position, half: [0.23, 0.085, 0.12])]
+            .init(center: tag.position, half: [Self.tagSize.x / 2, Self.tagSize.y / 2, Self.tagSize.x / 4])]
   }
 
   // MARK: Boot

@@ -117,7 +117,7 @@ struct CheckView: View {
       let stageHeight = max(260, geo.size.height * 0.42)
       #if DEBUG
       let captureLegs = Demo.arguments["-demo"]?.hasPrefix("legs-") == true
-      let visibleStageHeight = captureLegs ? CGFloat(260) : stageHeight
+      let visibleStageHeight = captureLegs && geo.size.height < 1000 ? CGFloat(260) : stageHeight
       #else
       let visibleStageHeight = stageHeight
       #endif
