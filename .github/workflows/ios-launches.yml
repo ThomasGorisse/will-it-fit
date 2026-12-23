@@ -1,0 +1,54 @@
+name: iOS launches
+
+# How often does the app stay on its launch screen? Hundreds of cold starts in one run (scripts/launches.py).
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ios/launch-*']
+    paths: ['ios/**', '.github/workflows/ios-launches.yml']
+
+concurrency:
+  group: ios-launches-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  launches:
+    name: Launches (${{ matrix.build }})
+    runs-on: macos-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # As close to the store as a simulator gets: Release, with the App Group.
+          - { build: release, configuration: Release, signing: CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=, starts: --boots 20 --home 60 --fresh 10 --lock 4 }
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode and project
+        run: |
+          sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -1)"
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -scheme WillItFit -configuration ${{ matrix.configuration }} \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            ${{ matrix.signing }} | tail -n 60
+      - name: Start it again and again
+        run: |
+          set -o pipefail
+          python3 -u scripts/launches.py "$RUNNER_TEMP/dd/Build/Products/${{ matrix.configuration }}-iphonesimulator/WillItFit.app" \
+            "$RUNNER_TEMP/launches" ${{ matrix.starts }} | tee "$RUNNER_TEMP/launches.txt"
+          sed -n '/^$/,$p' "$RUNNER_TEMP/launches.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          name: launches-${{ matrix.build }}
+          path: ${{ runner.temp }}/launches/
+          retention-days: 7

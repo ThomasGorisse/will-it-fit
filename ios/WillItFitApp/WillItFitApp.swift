@@ -1,8 +1,12 @@
 import SwiftUI
 import StoreKit
+import OSLog
 import Observation
 import WillItFitCore
 import WillItFitAppModel
+
+/// What the app does before its first screen, for the log of a launch that stays empty.
+let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "launch")
 
 @MainActor @Observable final class AppState {
   var check: CheckViewModel {
@@ -65,6 +69,8 @@ import WillItFitAppModel
   var linkError: String?
   convenience init() { self.init(defaults: .standard, sharedFile: .appGroup) }
   init(defaults: UserDefaults, sharedFile: SharedHomeFile? = nil) {
+    launchLog.notice("state: start, shared folder \(sharedFile == nil ? "none" : "found", privacy: .public)")
+    defer { launchLog.notice("state: ready") }
     self.defaults = defaults
     review = ReviewPolicy.load(defaults)
     let home = HomeStore(defaults: defaults, sharedFile: sharedFile)
@@ -90,9 +96,14 @@ import WillItFitAppModel
     check = next
     switchingUnit = false
     defaults.set(unit.rawValue, forKey: "lengthUnit")
+    publishHome()
+  }
+  /// The person's own sizes for the share extension, never a shared check's. Costs nothing when they
+  /// are already there.
+  func publishHome() {
     home.publish(beforeShared.map { original in
       var local = original
-      local.setUnit(unit)
+      local.setUnit(check.unit)
       return local
     } ?? check)
   }
@@ -160,8 +171,10 @@ enum Route: Hashable { case check, measure, place, settings, myHome }
   var body: some Scene {
     WindowGroup {
       RootView().environment(state)
+        .onAppear { launchLog.notice("first screen") }
         .tint(Ink.foreground)
         .onChange(of: scenePhase) { _, phase in
+          state.publishHome()
           if phase == .active { state.home.refreshThings() }
         }
         .onOpenURL { state.receive($0) }

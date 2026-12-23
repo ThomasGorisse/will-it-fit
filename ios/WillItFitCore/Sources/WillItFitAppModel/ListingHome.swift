@@ -111,13 +111,22 @@ public struct SharedHomeFile: Sendable {
     }
   }
 
-  @discardableResult public func update(repairWith legacy: [Thing]? = nil, _ change: (inout Contents) -> Void) throws -> Contents {
+  /// Throws `EWOULDBLOCK` when the other process still holds the file after `patience` seconds: this
+  /// runs on the main thread, and an endless wait at launch left the app on its white launch screen.
+  @discardableResult public func update(repairWith legacy: [Thing]? = nil, patience: TimeInterval = 1,
+    _ change: (inout Contents) -> Void) throws -> Contents {
     // Lock a stable sibling: an atomic plist replacement changes the inode of the data file.
     let fd = open(file.appendingPathExtension("lock").path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
     guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     defer { close(fd) }
-    while flock(fd, LOCK_EX) != 0 {
-      if errno != EINTR { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    let deadline = DispatchTime.now() + patience
+    while flock(fd, LOCK_EX | LOCK_NB) != 0 {
+      let reason = errno
+      if reason == EINTR { continue }
+      guard reason == EWOULDBLOCK, DispatchTime.now() < deadline else {
+        throw POSIXError(POSIXErrorCode(rawValue: reason) ?? .EIO)
+      }
+      usleep(10_000)
     }
     let saved: Contents
     let repaired: Bool

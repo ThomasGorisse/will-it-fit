@@ -179,6 +179,38 @@ final class ShareExtensionTests: XCTestCase {
     XCTAssertEqual(relaunched.home.things.map(\.name), ["Books", "Chair", "Shared"])
   }
 
+  /// The lock has no owner to ask: a launch that waited for it stayed on the white launch screen.
+  @MainActor func testTheAppOpensWhileAnotherProcessHoldsTheSharedFile() async throws {
+    let (defaults, folder) = try temporaryStorage()
+    defaults.set(MyThings.encode([Thing(name: "Box", dims: Preset.washer.dimensions)]), forKey: "myThings")
+    let file = SharedHomeFile(directory: folder)
+    let held = open(folder.appendingPathComponent("MovingDay.plist.lock").path, O_CREAT | O_RDWR, 0o600)
+    XCTAssertEqual(flock(held, LOCK_EX), 0)
+
+    let clock = ContinuousClock()
+    var app: AppState!
+    XCTAssertLessThan(clock.measure { app = AppState(defaults: defaults, sharedFile: file) }, .seconds(1))
+    XCTAssertEqual(app.home.things.map(\.name), ["Box"])
+    XCTAssertNil(try file.read().home)
+    XCTAssertLessThan(clock.measure { app.check.edit(.doorWidth, text: "75 cm") }, .seconds(1))
+    // The list changes on screen at once.
+    XCTAssertTrue(app.home.keep(name: "Chair", dims: Preset.sofa2.dimensions))
+    XCTAssertTrue(app.home.updateThings { MyThings.rename($0, oldName: "Box", name: "Books") })
+    app.home.refreshThings()
+    XCTAssertEqual(Set(app.home.things.map(\.name)), ["Books", "Chair"])
+
+    // Free again: everything reaches the file by itself, beside what the extension kept meanwhile.
+    let lamp = try XCTUnwrap(MyThings.keep([], name: "Lamp", dims: Preset.washer.dimensions))
+    try PropertyListEncoder().encode(["things": lamp])
+      .write(to: folder.appendingPathComponent("MovingDay.plist"))
+    close(held)
+    for _ in 0..<50 where (try? file.read().home) == nil { try await Task.sleep(for: .milliseconds(100)) }
+    XCTAssertEqual(try file.read().home?.home.door.widthCm, 75)
+    XCTAssertEqual(Set(try file.read().things.map(\.name)), ["Books", "Chair", "Lamp"])
+    XCTAssertEqual(app.home.things, try file.read().things)
+    XCTAssertEqual(HomeStore(defaults: defaults).things, app.home.things)
+  }
+
   @MainActor func testOnlyChangesToTheListingSnapshotWriteTheSharedFile() throws {
     let (defaults, folder) = try temporaryStorage()
     let writes = OSAllocatedUnfairLock(initialState: 0)

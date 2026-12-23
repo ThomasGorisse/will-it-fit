@@ -7,9 +7,14 @@ import WillItFitAppModel
   private let defaults: UserDefaults
   private let sharedFile: SharedHomeFile?
   private var lastPublished: ListingHome?
+  /// What the person changed while the other process held the shared file: shown at once, saved as
+  /// soon as the file is free.
+  private var unsaved: [([Thing]) -> [Thing]?] = []
+  private var latest: CheckViewModel?
+  private var retry: Task<Void, Never>?
   private(set) var things: [Thing] {
     didSet {
-      if things != oldValue { defaults.set(MyThings.encode(things), forKey: "myThings") }
+      if unsaved.isEmpty, things != legacyThings { defaults.set(MyThings.encode(things), forKey: "myThings") }
     }
   }
   private(set) var measured: Set<Space> = []
@@ -114,35 +119,68 @@ import WillItFitAppModel
 
   private var legacyThings: [Thing] { MyThings.decode(defaults.string(forKey: "myThings")) }
 
+  /// Never waits for the share extension: this runs before the first screen and on every edit. When
+  /// the file is busy it tries again until the extension has the latest measurements.
   func publish(_ check: CheckViewModel) {
     guard let sharedFile else { return }
+    latest = check
     let snapshot = listingHome(for: check)
-    guard snapshot != lastPublished else { return }
+    guard snapshot != lastPublished || !unsaved.isEmpty else { return }
     do {
-      let contents = try sharedFile.update(repairWith: legacyThings) { $0.publish(snapshot, legacy: legacyThings) }
-      things = contents.things
+      let contents = try sharedFile.update(repairWith: legacyThings, patience: 0) {
+        $0.publish(snapshot, legacy: legacyThings)
+        applyUnsaved(to: &$0)
+      }
+      saved(contents)
       lastPublished = snapshot
     } catch {
-      lastPublished = nil // Retry even if the next edit only changes the name.
+      lastPublished = nil // Retry even if the next edit only changes the name, or when the app comes or goes.
+      if Self.isBusy(error) { tryAgain() }
+    }
+  }
+
+  private static func isBusy(_ error: Error) -> Bool { (error as? POSIXError)?.code == .EAGAIN }
+  private func applyUnsaved(to contents: inout SharedHomeFile.Contents) {
+    for edit in unsaved { if let updated = edit(contents.things) { contents.things = updated } }
+  }
+  private func saved(_ contents: SharedHomeFile.Contents) {
+    unsaved = []
+    things = contents.things
+  }
+  private func tryAgain() {
+    retry?.cancel()
+    retry = Task { [weak self] in
+      try? await Task.sleep(for: .milliseconds(500))
+      guard !Task.isCancelled, let self, let latest = self.latest else { return }
+      self.publish(latest)
     }
   }
 
   func refreshThings() {
-    if let sharedFile, let contents = try? sharedFile.read(), contents.hasMigratedThings { things = contents.things }
+    if unsaved.isEmpty, let sharedFile, let contents = try? sharedFile.read(), contents.hasMigratedThings { things = contents.things }
   }
 
-  @discardableResult func updateThings(_ edit: ([Thing]) -> [Thing]?) -> Bool {
+  /// `edit` may run again later, on the list another process left: it must not read the screen.
+  @discardableResult func updateThings(_ edit: @escaping ([Thing]) -> [Thing]?) -> Bool {
     if let sharedFile {
       var accepted = false
-      guard let contents = try? sharedFile.update({ contents in
-        contents.migrateThings(legacy: legacyThings)
-        if let updated = edit(contents.things) {
-          accepted = true
-          contents.things = updated
-        }
-      }) else { return false }
-      things = contents.things
-      return accepted
+      do {
+        saved(try sharedFile.update(patience: 0.2) { contents in
+          contents.migrateThings(legacy: legacyThings)
+          applyUnsaved(to: &contents)
+          if let updated = edit(contents.things) {
+            accepted = true
+            contents.things = updated
+          }
+        })
+        return accepted
+      } catch {
+        guard Self.isBusy(error), let updated = edit(things) else { return false }
+        unsaved.append(edit)
+        things = updated
+        tryAgain()
+        return true
+      }
     }
     guard let updated = edit(things) else { return false }
     things = updated
