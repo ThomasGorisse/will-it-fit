@@ -111,7 +111,7 @@ internal fun DoorScene(
     val aspect = visibleViewAspect(viewSize, contentPadding)
     val reach = if (fits == false) across + 2f * sideX else across
     // The tag turns to the camera: as deep as it is wide.
-    val tag = pose?.let { Aabb(tagPosition(it, dw, dh, up), Position(TAG_W / 2f, TAG_H / 2f, TAG_W / 4f)) }
+    val tag = pose?.let { Aabb(tagPosition(it.limit, dw, dh, up), Position(TAG_W / 2f, TAG_H / 2f, TAG_W / 4f)) }
     val view = doorView(dw = dw, dh = dh, across = reach, up = up, along = along, aspect = aspect, tag = tag)
     val manipulator = rememberStageCamera(
         view.eye, view.target,
@@ -330,7 +330,7 @@ private fun SceneScope.MarginBand(
         // Read across the room, on a phone: the figure fills its tag.
         fontSize = 88f,
         widthMeters = TAG_W, heightMeters = TAG_H,
-        position = tagPosition(verdict, dw, dh, up),
+        position = tagPosition(verdict.limit, dw, dh, up),
         textColor = Color.White.toArgb(),
         backgroundColor = Color(0xF0171411).toArgb(),
         cameraPositionProvider = cameraPosition,
@@ -338,13 +338,18 @@ private fun SceneScope.MarginBand(
 }
 
 /** The margin's tag, metres. */
-private const val TAG_W = 0.76f
-private const val TAG_H = 0.19f
+internal const val TAG_W = 0.76f
+internal const val TAG_H = 0.19f
+private const val TAG_CLEAR = 0.274f
 
-/** By the band, above a low object; over the lintel when a tall one would go through the tag. */
-private fun tagPosition(verdict: DoorVerdict, dw: Float, dh: Float, up: Float): Position =
-    if (verdict.limit == DoorLimit.HEIGHT || up > dh * 0.72f) Position(0f, dh + 0.2f, WALL_THICKNESS / 2f + 0.054f)
-    else Position(dw / 2f - 0.2f, dh * 0.82f, WALL_THICKNESS / 2f + 0.274f)
+/**
+ * By the band, above a low object; over the lintel, and over the object, when a tall one would go
+ * through the tag. Off the wall by more than half its width turned to the camera would take: any
+ * closer, its far end goes into the wall and the figure loses its unit.
+ */
+internal fun tagPosition(limit: DoorLimit, dw: Float, dh: Float, up: Float): Position =
+    if (limit == DoorLimit.HEIGHT || up > dh * 0.72f) Position(0f, max(dh, up) + 0.2f, WALL_THICKNESS / 2f + TAG_CLEAR)
+    else Position(dw / 2f - 0.2f, dh * 0.82f, WALL_THICKNESS / 2f + TAG_CLEAR)
 
 /** Travel along the clear path or up to the point of contact with the door frame. */
 @Composable
@@ -374,7 +379,7 @@ private fun doorCarryProgress(fits: Boolean) =
         label = "progress",
     )
 
-private const val WALL_THICKNESS = 0.12f
+internal const val WALL_THICKNESS = 0.12f
 
 /** The door's frame above the opening, metres. */
 private const val FRAME_TOP = 0.06f

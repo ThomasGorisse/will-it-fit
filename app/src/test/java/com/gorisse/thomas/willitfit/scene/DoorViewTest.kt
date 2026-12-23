@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.scene
 
+import com.gorisse.thomas.willitfit.fit.DoorLimit
 import io.github.sceneview.math.Position
 import io.github.sceneview.verticalFovDegreesForFocalLength
 import org.junit.Assert.assertTrue
@@ -48,6 +49,20 @@ class DoorViewTest {
         val bottom = project(view, Position(0.39f, 0f, 0f), sheetOnly).second
         val top = project(view, Position(0.39f, 2f, 0f), sheetOnly).second
         assertTrue("door ${(top - bottom) / 2f} of the height", (top - bottom) / 2f > 0.4f)
+    }
+
+    @Test
+    fun `the margin's tag, turned to the camera, stays off the wall and over a tall object`() {
+        // A sofa on its back, a tall box that passes, one higher than the door.
+        for ((limit, up) in listOf(DoorLimit.WIDTH to 0.95f, DoorLimit.HEIGHT to 1.86f, DoorLimit.HEIGHT to 2.3f)) {
+            val tag = tagPosition(limit, dw = 0.78f, dh = 2f, up = up)
+            val view = doorView(dw = 0.78f, dh = 2f, across = 0.6f, up = up, along = 0.6f, aspect = sheetOnly,
+                tag = Aabb(tag, Position(TAG_W / 2f, TAG_H / 2f, TAG_W / 4f)))
+            val toEye = view.eye - tag
+            val depth = TAG_W / 2f * abs(toEye.x) / sqrt(toEye.x * toEye.x + toEye.z * toEye.z)
+            assertTrue("$limit $up: far end at ${tag.z - depth}", tag.z - depth > WALL_THICKNESS / 2f)
+            if (limit == DoorLimit.HEIGHT) assertTrue("over the object", tag.y - TAG_H / 2f > up)
+        }
     }
 
     /** Every corner of the doorway, and of the object's path to it, projects inside the visible area. */
