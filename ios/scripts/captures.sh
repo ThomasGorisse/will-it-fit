@@ -25,19 +25,28 @@ xcrun simctl install "$UDID" "$APP"
 SETTLE=7
 start() {  # start <launch arguments>...
   xcrun simctl terminate "$UDID" "$ID" 2>/dev/null || true
-  xcrun simctl launch "$UDID" "$ID" "$@"
+  PID=$(xcrun simctl launch "$UDID" "$ID" "$@"); echo "$PID"; PID=${PID##*: }
+}
+shot() {  # shot <file>: an empty screen is explained (stack, log), then given 30 s more
+  xcrun simctl io "$UDID" screenshot "$1"
+  python3 "$(dirname "$0")/launches.py" --is-empty "$1" || return 0
+  echo "::warning::$(basename "$1") was still empty after $SETTLE s"
+  sips -s format jpeg "$1" --out "${1%.png}-empty.jpg" > /dev/null
+  sudo sample "$PID" 2 -mayDie -file "${1%.png}-empty-stack.txt" > /dev/null 2>&1 || true
+  xcrun simctl spawn "$UDID" log show --last 1m --info --style compact --predicate 'process == "WillItFit"' > "${1%.png}-empty-log.txt" || true
+  sleep 30; xcrun simctl io "$UDID" screenshot "$1"
 }
 screens() {  # screens <prefix> "<specs>" [launch arguments]...
   local prefix=$1 specs=$2 spec; shift 2
   for spec in $specs; do
     start -demo "$spec" "$@"; sleep "$SETTLE"
-    xcrun simctl io "$UDID" screenshot "$OUT/$prefix-${spec//:/-}.png"
+    shot "$OUT/$prefix-${spec//:/-}.png"
   done
 }
 car_and_card() {  # car_and_card <prefix> [launch arguments]...
   local prefix=$1; shift
   start -demo boot:washer:volkswagen-golf-2012 -demoSearch "golf 2015" "$@"; sleep "$SETTLE"
-  xcrun simctl io "$UDID" screenshot "$OUT/$prefix-find-car.png"
+  shot "$OUT/$prefix-find-car.png"
   start -demo boot:wardrobe:OCTAVIA -demoCard 1 "$@"; sleep 10
   cp "$(xcrun simctl get_app_container "$UDID" "$ID" data)/Documents/card.png" "$OUT/$prefix-share-card.png" || echo "no card"
 }
