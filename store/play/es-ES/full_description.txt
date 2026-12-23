@@ -11,6 +11,9 @@ Introduce una sola vez las medidas de tu puerta, pasillo, escaleras, ascensor y 
 ¿PASA POR LA PUERTA?
 Introduce el ancho y el alto libres por dentro del marco. Obtén el resultado, el margen que sobra o cuánto sobresale, y la orientación para transportarlo en 3D. La comprobación compara seis orientaciones para un paso en línea recta, sin inclinar en diagonal.
 
+¿ATASCADO POR UNOS CENTÍMETROS? PRUEBA SIN LAS PATAS
+Cuando solo las patas impiden pasar un sofá, la app te lo dice y comprueba de nuevo sin ellas, partiendo de una altura habitual que puedes cambiar. El margen, o lo que falta, se dibuja a tamaño real en la puerta.
+
 PASILLO, ESCALERAS, ASCENSOR Y MALETERO
 Pasillo: los anchos antes y después de un giro en ángulo recto y la altura del techo, llevándolo en horizontal. Escaleras: ancho, altura libre de paso, peldaños y un rellano de un cuarto de vuelta; las escaleras de caracol no están incluidas. Ascensor: la abertura de la puerta y el interior de la cabina. Maletero: la abertura y el largo, ancho y alto útiles en el interior, para carga en línea recta.
 
@@ -24,7 +27,7 @@ EMPIEZA POR UNA MEDIDA HABITUAL
 Sofás, camas para colchones de 140 o 160 cm, armario, nevera, lavadora, televisores, bicicleta, carrito de bebé: cada uno incluye medidas habituales, o introduce las tuyas en centímetros o pulgadas.
 
 COMPARTE EL RESULTADO
-Envía una comprobación como imagen con el resultado y las medidas, junto con un enlace que vuelve a abrir la misma comprobación en la app.
+Envía una comprobación como imagen con el resultado y las medidas, junto con un enlace que vuelve a abrir la misma comprobación en la app. Cuando pasa por la puerta, también puedes enviar un vídeo corto sin sonido (Android 10 o posterior).
 
 GRATIS Y SIN CONEXIÓN
 Gratis, sin anuncios y sin cuenta. La app funciona sin conexión. La habitación en 3D y todas las comprobaciones funcionan también en móviles sin soporte para AR.

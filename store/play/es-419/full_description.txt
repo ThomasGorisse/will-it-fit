@@ -11,6 +11,9 @@ Ingresa una sola vez las medidas de tu puerta, pasillo, escaleras, elevador y ca
 ¿PASA POR LA PUERTA?
 Ingresa el ancho y la altura libres por dentro del marco. Obtén el resultado, el espacio que sobra o cuánto excede, y la orientación para cargarlo en 3D. La comprobación compara seis orientaciones para un paso en línea recta, sin inclinar en diagonal.
 
+¿ATASCADO POR UNOS CENTÍMETROS? PRUEBA SIN LAS PATAS
+Cuando solo las patas impiden pasar un sofá, la app te avisa y revisa de nuevo sin ellas, partiendo de una altura habitual que puedes cambiar. El margen, o lo que falta, se dibuja a tamaño real en la puerta.
+
 PASILLO, ESCALERAS, ELEVADOR Y CAJUELA DEL AUTO
 Pasillo: el ancho antes y después de una vuelta en ángulo recto y la altura del techo, cargándolo nivelado. Escaleras: ancho, altura libre, escalones y un descanso de un cuarto de vuelta; no cubre escaleras de caracol. Elevador: la abertura de la puerta y el interior de la cabina. Cajuela del auto: la abertura y el largo, ancho y alto útiles del interior, para carga en línea recta.
 
@@ -24,7 +27,7 @@ EMPIEZA CON UNA MEDIDA HABITUAL
 Sofás, camas para colchones de 140 o 160 cm, clóset, refrigerador, lavadora, televisores, bicicleta, carriola: cada uno trae medidas habituales, o escribe las tuyas en centímetros o pulgadas.
 
 COMPARTE EL RESULTADO
-Envía una comprobación como imagen con su resultado y medidas, más un enlace que vuelve a abrir la misma comprobación en la app.
+Envía una comprobación como imagen con su resultado y medidas, más un enlace que vuelve a abrir la misma comprobación en la app. Cuando pasa por la puerta, también puedes enviar un video corto sin sonido (Android 10 o posterior).
 
 GRATIS Y SIN CONEXIÓN
 Gratis, sin anuncios y sin cuenta. La app funciona sin conexión. El cuarto en 3D y todas las comprobaciones también funcionan en celulares sin soporte para AR.

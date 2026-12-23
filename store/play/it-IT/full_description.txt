@@ -11,6 +11,9 @@ Inserisci una sola volta porta, corridoio, scale, ascensore e bagagliaio dell'au
 PASSA DALLA PORTA?
 Inserisci larghezza e altezza libere all'interno del telaio. Ottieni il verdetto, lo spazio residuo o di quanto eccede, e l'orientamento di trasporto in 3D. La verifica confronta sei orientamenti per un passaggio dritto, senza inclinazione diagonale.
 
+BLOCCATO PER POCHI CENTIMETRI? PROVA SENZA I PIEDINI
+Quando solo i piedini fermano un divano, l'app te lo dice e verifica di nuovo senza, partendo da un'altezza comune dei piedini che puoi cambiare. Il margine, o quel che manca, è disegnato a grandezza reale sulla porta.
+
 CORRIDOIO, SCALE, ASCENSORE E BAGAGLIAIO
 Corridoio: le larghezze prima e dopo una svolta ad angolo retto e l'altezza del soffitto, trasportando l'oggetto in piano. Scale: larghezza, altezza libera, gradini e pianerottolo a un quarto di giro; le scale a chiocciola non sono incluse. Ascensore: apertura delle porte e interno della cabina. Bagagliaio: apertura e lunghezza, larghezza e altezza utili all'interno, per un carico dritto.
 
@@ -24,7 +27,7 @@ PARTI DA UNA MISURA TIPICA
 Divani, letti per materassi da 140 o 160 cm, armadio, frigorifero, lavatrice, TV, bicicletta, passeggino: ognuno ha dimensioni tipiche già pronte, oppure inserisci le tue in centimetri o pollici.
 
 CONDIVIDI LA RISPOSTA
-Invia una verifica come immagine con verdetto e misure, più un link che riapre la stessa verifica nell'app.
+Invia una verifica come immagine con verdetto e misure, più un link che riapre la stessa verifica nell'app. Quando passa dalla porta, puoi anche inviare un breve video muto (Android 10 o successivo).
 
 GRATIS E OFFLINE
 Gratis, senza pubblicità e senza account. L'app funziona offline. La stanza 3D e tutte le verifiche funzionano anche sui telefoni senza supporto AR.

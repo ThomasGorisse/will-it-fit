@@ -50,7 +50,7 @@ PHONE_RADIUS = round(PHONE_WIDTH * 0.07)
 # once had dark ink on a dark ground). Slide 7 is the art slide: its ivory scrim takes dark ink too.
 IVORY_SLIDES = (3, 5)
 ART_SLIDE = 7
-VERMILION = "#C7411F"
+VERMILION = "#C64220"
 GRAPHITE = "#2B2622"
 IVORY = "#F7F3EE"
 INK = "#1C1B1F"

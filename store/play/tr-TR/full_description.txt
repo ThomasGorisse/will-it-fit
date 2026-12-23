@@ -11,6 +11,9 @@ Kapı, koridor, merdiven, asansör ve araba bagajı ölçülerinizi bir kez giri
 KAPIDAN GEÇER Mİ?
 Kasa içindeki net genişlik ve yüksekliği girin. Sonucu, kalan boşluğu veya ne kadar büyük geldiğini ve 3D taşıma yönünü görün. Kontrol, çapraz eğmeden düz geçiş için altı yönü karşılaştırır.
 
+BİRKAÇ SANTİMETRE YÜZÜNDEN Mİ TAKILDI? AYAKSIZ DENEYİN
+Bir koltuğu yalnızca ayakları engelliyorsa uygulama bunu söyler ve ayaksız yeniden kontrol eder; değiştirebileceğiniz yaygın bir ayak yüksekliğiyle başlar. Kalan boşluk veya eksik kısım kapıda gerçek boyutta çizilir.
+
 KORİDOR, MERDİVEN, ASANSÖR VE BAGAJ
 Koridor: dik açılı dönüş öncesi ve sonrası genişlikler ile yatay taşırken tavan yüksekliği. Merdiven: genişlik, baş mesafesi, basamaklar ve dik açılı sahanlık; döner merdivenler kapsam dışındadır. Asansör: kapı açıklığı ve kabin içi. Araba bagajı: açıklık ve düz yükleme için iç kısımdaki kullanılabilir uzunluk, genişlik ve yükseklik.
 
@@ -24,7 +27,7 @@ YAYGIN BİR ÖLÇÜYLE BAŞLAYIN
 Koltuklar, 140 veya 160 cm yataklar için karyolalar, gardırop, buzdolabı, çamaşır makinesi, televizyonlar, bisiklet, bebek arabası: her biri yaygın ölçülerle gelir ya da kendi ölçülerinizi santimetre veya inç olarak yazabilirsiniz.
 
 CEVABI PAYLAŞIN
-Bir kontrolü sonucu ve ölçüleriyle birlikte görsel olarak, ayrıca aynı kontrolü uygulamada yeniden açan bir bağlantıyla gönderin.
+Bir kontrolü sonucu ve ölçüleriyle birlikte görsel olarak, ayrıca aynı kontrolü uygulamada yeniden açan bir bağlantıyla gönderin. Kapıdan geçtiğinde kısa, sessiz bir film de gönderebilirsiniz (Android 10 veya üzeri).
 
 ÜCRETSİZ VE ÇEVRİMDIŞI
 Ücretsiz, reklamsız ve hesapsız. Uygulama çevrimdışı çalışır. 3D oda ve tüm kontroller AR desteği olmayan telefonlarda da çalışır.
