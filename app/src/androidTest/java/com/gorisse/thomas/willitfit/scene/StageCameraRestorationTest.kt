@@ -32,7 +32,7 @@ class StageCameraRestorationTest {
     private val compose = createComposeRule()
     @get:Rule val rules = instrumentedTestRule(compose)
     private val home = StagePose(Position(2f, 3f, 6f), Position(0f, 1f, 0f))
-    private val bounds = Aabb(home.target, Position(1f))
+    private val bounds = listOf(Aabb(home.target, Position(1f)))
     private val sofa = Preset.SOFA_3.dimensions
 
     @Before fun loadManipulator() {
