@@ -14,7 +14,7 @@
     },
     "8-hall": {
       "headline": "Will it make\nthe turn?",
-      "subline": "The hallway turn, checked in 3D."
+      "subline": "The hallway turn, drawn to scale."
     },
     "9-lift": {
       "headline": "Lift or stairs?\nCheck the cabin.",
@@ -26,7 +26,7 @@
     },
     "11-listing": {
       "headline": "Found it online?\nWill it fit at home?",
-      "subline": "Share the listing: door, hall, lift, car."
+      "subline": "Share the listing: door, hallway, elevator, car."
     },
     "12-legs": {
       "headline": "Blocked by 7 cm?\nTake the legs off.",
@@ -56,7 +56,7 @@
     },
     "8-hall": {
       "headline": "Ça passe\nle virage ?",
-      "subline": "Le virage du couloir, vérifié en 3D."
+      "subline": "Le virage du couloir, dessiné à l’échelle."
     },
     "9-lift": {
       "headline": "Ascenseur ou escalier ?\nVérifiez la cabine.",
@@ -98,7 +98,7 @@
     },
     "8-hall": {
       "headline": "Passt es\num die Ecke?",
-      "subline": "Die Flurkurve, in 3D geprüft."
+      "subline": "Die Flurkurve, maßstabsgetreu gezeichnet."
     },
     "9-lift": {
       "headline": "Aufzug oder Treppe?\nPrüfe die Kabine.",
@@ -140,7 +140,7 @@
     },
     "8-hall": {
       "headline": "¿Pasará\nla esquina?",
-      "subline": "El giro del pasillo, comprobado en 3D."
+      "subline": "El giro del pasillo, dibujado a escala."
     },
     "9-lift": {
       "headline": "¿Ascensor o escaleras?\nMide la cabina.",
@@ -182,7 +182,7 @@
     },
     "8-hall": {
       "headline": "Riesce a\ngirare l’angolo?",
-      "subline": "La svolta del corridoio, verificata in 3D."
+      "subline": "La svolta del corridoio, disegnata in scala."
     },
     "9-lift": {
       "headline": "Ascensore o scale?\nControlla la cabina.",
@@ -224,7 +224,7 @@
     },
     "8-hall": {
       "headline": "Passa\nna curva?",
-      "subline": "A curva do corredor, conferida em 3D."
+      "subline": "A curva do corredor, desenhada em escala."
     },
     "9-lift": {
       "headline": "Elevador ou escada?\nConfira a cabine.",
