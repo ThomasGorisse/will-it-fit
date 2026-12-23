@@ -99,7 +99,7 @@ let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "lau
     publishHome()
   }
   /// The person's own sizes for the share extension, never a shared check's. Costs nothing when they
-  /// are already there; otherwise it makes up for a try that found the file busy.
+  /// are already there.
   func publishHome() {
     home.publish(beforeShared.map { original in
       var local = original

@@ -46,7 +46,7 @@ struct MyHomeView: View {
     .alert("Rename or delete", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
       TextField("Object name", text: $renamed)
       Button("Rename") {
-        if let editing { state.home.updateThings { MyThings.rename($0, oldName: editing, name: renamed) } }
+        if let editing { state.home.updateThings { [renamed] in MyThings.rename($0, oldName: editing, name: renamed) } }
         editing = nil
       }.disabled(!MyThings.canName(state.home.things, renamed, exceptName: editing))
       Button("Delete", role: .destructive) {
@@ -142,10 +142,10 @@ struct MyHomeView: View {
       }
       if state.home.things.count >= MyThings.max { Text("Your list is full (30 objects).").font(.footnote) }
       Button("Keep") {
-        if canAdd, let dims = state.check.object, state.home.updateThings({ latest in
-          let title = MyThings.proposedName(latest, typedName: name, defaultName: state.check.name)
+        if canAdd, let dims = state.check.object, state.home.updateThings({ [name, defaultName = state.check.name] latest in
+          let title = MyThings.proposedName(latest, typedName: name, defaultName: defaultName)
           guard latest.count < MyThings.max, MyThings.canName(latest, title),
-            !MyThings.alreadyKept(latest, typedName: name, defaultName: state.check.name, dims: dims) else { return nil }
+            !MyThings.alreadyKept(latest, typedName: name, defaultName: defaultName, dims: dims) else { return nil }
           return MyThings.add(latest, Thing(name: title, dims: dims))
         }) {
           name = ""

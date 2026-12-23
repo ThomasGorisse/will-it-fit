@@ -13,7 +13,7 @@
 An empty screen is kept with its picture, the main thread's stack (`sample`) and the log, then
 watched for 40 s to see whether it ends. Results: launches.csv, and a summary on stdout.
 """
-import argparse, collections, csv, fcntl, json, pathlib, struct, subprocess, sys, tempfile, time
+import argparse, collections, csv, fcntl, json, os, pathlib, struct, subprocess, sys, tempfile, time
 
 ID = "com.gorisse.thomas.willitfit"
 GROUP = "group.com.gorisse.thomas.willitfit"
@@ -68,6 +68,10 @@ def picture():
     simctl("io", UDID, "screenshot", "--type=bmp", str(path))
     return path, plain(path)
 
+def running(pid):  # a simulator's app is a process of this Mac
+    try: os.kill(pid, 0); return True
+    except ProcessLookupError: return False
+
 def evidence(name, pid, path):
     subprocess.run(["sips", "-s", "format", "jpeg", str(path), "--out", str(args.out / f"{name}.jpg")], capture_output=True)
     subprocess.run(["sudo", "sample", str(pid), "2", "-mayDie", "-file", str(args.out / f"{name}-stack.txt")], capture_output=True)
@@ -90,6 +94,7 @@ def launch(kind, n, screen):
     while True:
         path, share = picture()
         at = time.monotonic() - launched
+        if not running(pid): break  # crashed: what is on screen is the home screen, not the app
         if not empty(share): drawn = at; break
         if at >= LOOK: break
         time.sleep(.2)
@@ -98,11 +103,12 @@ def launch(kind, n, screen):
         name = f"{kind}-{n:03d}-empty"
         print(f"EMPTY {name} {screen} after {looked:.1f} s", flush=True)
         evidence(name, pid, path)
-        while time.monotonic() - launched < WATCH:
+        while running(pid) and time.monotonic() - launched < WATCH:
             _, share = picture()
             if not empty(share): ended = time.monotonic() - launched; break
             time.sleep(.5)
-        print("  ended after %.1f s" % ended if ended else f"  still empty after {WATCH:.0f} s", flush=True)
+        print("  ended after %.1f s" % ended if ended else f"  still empty after {WATCH:.0f} s" if running(pid)
+              else "  the app is no longer running", flush=True)
     table.writerow([kind, n, screen, *("" if v is None else f"{v:.2f}" for v in (launched - began, looked, drawn, ended))])
     return drawn, looked, ended
 

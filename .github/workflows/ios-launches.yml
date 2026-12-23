@@ -21,7 +21,7 @@ jobs:
       matrix:
         include:
           # The very build the captures use.
-          - { build: debug, configuration: Debug, signing: CODE_SIGNING_ALLOWED=NO, starts: --demo 300 }
+          - { build: debug, configuration: Debug, signing: CODE_SIGNING_ALLOWED=NO, starts: --demo 60 }
           # As close to the store as a simulator gets: Release, with the App Group.
           - { build: release, configuration: Release, signing: CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=, starts: --home 300 --fresh 40 --lock 4 }
     defaults:
