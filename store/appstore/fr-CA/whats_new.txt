@@ -1,1 +1,5 @@
-La hauteur d’ouverture du coffre se mesure désormais depuis le seuil, le rebord sur lequel glisse votre chargement, et non plus depuis le plancher. Les ouvertures basses des berlines et des coupés ne sont plus surestimées, et davantage d’ouvertures sont mesurées au lieu d’être estimées. Trouver ma voiture couvre toujours plus de 1 100 voitures ; chaque chiffre indique sa source, et les valeurs estimées sont signalées.
+Bloqué à quelques centimètres près ? Enlevez les pieds.
+
+Quand seuls les pieds empêchent un canapé de passer, l’app le dit et refait le calcul sans eux. Elle part d’une hauteur courante : mesurez les vôtres pour une réponse sûre.
+
+La marge, ou ce qui manque, se voit maintenant en vraie grandeur sur la porte.

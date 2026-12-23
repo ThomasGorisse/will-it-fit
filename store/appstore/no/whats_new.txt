@@ -1,1 +1,5 @@
-Høyden på bagasjeromsåpningen måles nå fra lastekanten, kanten lasten glir over, i stedet for fra bagasjeromsgulvet. Lave åpninger på sedaner og kupeer blir ikke lenger overvurdert, og flere åpninger er målt i stedet for anslått. «Finn bilen din» dekker fortsatt mer enn 1 100 biler; hvert tall viser kilden, og anslåtte verdier er merket.
+Stoppet av noen få centimeter? Ta av beina.
+
+Når bare beina stopper en sofa, sier appen fra og sjekker på nytt uten bein. Den bruker en vanlig høyde: mål dine egne for et sikkert svar.
+
+Klaringen, eller det som mangler, tegnes nå i virkelig størrelse på døren.

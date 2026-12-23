@@ -1,1 +1,5 @@
-Die Höhe der Kofferraumöffnung wird jetzt ab der Ladekante gemessen, über die deine Ladung rutscht, statt ab dem Kofferraumboden. Niedrige Öffnungen von Limousinen und Coupés werden nicht mehr zu hoch angegeben, und mehr Öffnungen sind gemessen statt geschätzt. „Mein Auto finden“ umfasst weiterhin mehr als 1.100 Autos; jeder Wert zeigt seine Quelle, und geschätzte Werte sind gekennzeichnet.
+Wegen ein paar Zentimetern blockiert? Nimm die Füße ab.
+
+Wenn nur die Füße ein Sofa stoppen, sagt es die App und prüft noch einmal ohne Füße. Sie geht von einer üblichen Höhe aus: Miss deine nach für eine sichere Antwort.
+
+Der Spielraum – oder was fehlt – wird jetzt in Originalgröße an der Tür eingezeichnet.
