@@ -43,11 +43,11 @@ class DoorViewTest {
 
     @Test
     fun `the door is large enough to read the margin on it`() {
-        // Seen from 5 m to keep a box as high as the door around the whole path, it took 20 % of the width.
+        // With one box as high as the door around the whole path, it took a third of the height.
         val view = doorView(dw = 0.78f, dh = 2f, across = 0.85f, up = 0.95f, along = 2.2f, aspect = sheetOnly)
-        val left = project(view, Position(-0.39f, 0f, 0f), sheetOnly).first
-        val right = project(view, Position(0.39f, 0f, 0f), sheetOnly).first
-        assertTrue("door ${(right - left) / 2f} of the width", (right - left) / 2f > 0.22f)
+        val bottom = project(view, Position(0.39f, 0f, 0f), sheetOnly).second
+        val top = project(view, Position(0.39f, 2f, 0f), sheetOnly).second
+        assertTrue("door ${(top - bottom) / 2f} of the height", (top - bottom) / 2f > 0.4f)
     }
 
     /** Every corner of the doorway, and of the object's path to it, projects inside the visible area. */
