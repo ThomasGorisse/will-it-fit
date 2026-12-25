@@ -1,5 +1,6 @@
 package com.gorisse.thomas.willitfit.data
 
+import androidx.lifecycle.SavedStateHandle
 import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.BootMeasure
 import com.gorisse.thomas.willitfit.fit.BootOrigin
@@ -9,34 +10,20 @@ import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.Hall
 import com.gorisse.thomas.willitfit.fit.LengthUnit
-import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.TapeTarget
-import androidx.lifecycle.SavedStateHandle
 import com.gorisse.thomas.willitfit.fit.checkDoor
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class TakeCheckTest {
-    private class Store : CheckStore {
-        override var dimensions = Preset.SOFA_3.dimensions
-        override var door = Door(83f, 201f)
-        override var boot = Boot.ESTATE
-        override var hall = Hall(95f, 92f, 250f)
-        override var stairs = Stairs.TYPICAL
-        override var stairsSelected = false
-        override var lift = Lift.TYPICAL
-        override var liftSelected = false
-        override var carBoot = false
-        override var hallway = false
-    }
-
+class OpenCheckTest {
     private val fridge = Dimensions(60f, 65f, 185f)
 
     @Test fun changingUnitsWithTheTapeOpenRefreshesOnlyExamples() {
@@ -66,11 +53,21 @@ class TakeCheckTest {
             Space.STAIRS to SharedCheck(fridge, Space.STAIRS, stairs = Stairs.TYPICAL.copy(widthCm = 90f)),
             Space.LIFT to SharedCheck(fridge, Space.LIFT, lift = Lift.TYPICAL.copy(doorWidthCm = 70f)),
         )
+        val home = Prefs(MemoryPreferences(), MemoryPreferences()).apply {
+            unit = LengthUnit.CM
+            door = Door(83f, 201f)
+            hall = Hall(95f, 92f, 250f)
+            boot = Boot.ESTATE
+            lift = Lift.TYPICAL
+            stairs = Stairs.TYPICAL
+        }
+        val original = home.savedHome()
+        val editor = CheckEditorViewModel(home, MemoryPreferences(), SavedStateHandle())
         for ((space, check) in sender) {
-            val store = Store()
-            val own = listOf(store.door, store.boot, store.hall, store.lift, store.stairs)
-            store.takeCheck(check)
-            assertEquals("$space link", own, listOf(store.door, store.boot, store.hall, store.lift, store.stairs))
+            editor.open(check)
+            assertEquals(fridge, home.dimensions)
+            assertEquals(space, editor.spacePrefs.selectedSpace)
+            assertEquals("$space link", original, home.savedHome())
         }
     }
 
@@ -159,16 +156,5 @@ class TakeCheckTest {
         editor.editDoor(editor.door.copy(widthCm = 90f))
         val saved = Prefs(file, MemoryPreferences())
         assertEquals(10f, checkDoor(saved.dimensions, saved.savedHome().door).marginCm, 0f)
-    }
-
-    @Test fun aSharedCheckOpensItsObjectAndSpace() {
-        val store = Store()
-        store.takeCheck(SharedCheck(fridge, Space.LIFT, lift = Lift.TYPICAL.copy(doorWidthCm = 70f)))
-        assertEquals(fridge, store.dimensions)
-        assertTrue(store.liftSelected)
-        store.takeCheck(SharedCheck(fridge, Space.STAIRS, stairs = Stairs.TYPICAL))
-        assertTrue(store.stairsSelected && !store.liftSelected)
-        store.takeCheck(SharedCheck(fridge, Space.BOOT, boot = Boot.ESTATE))
-        assertTrue(store.carBoot && !store.stairsSelected && !store.liftSelected && !store.hallway)
     }
 }

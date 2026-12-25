@@ -28,6 +28,7 @@ import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.cm
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.savedStairs
+import com.gorisse.thomas.willitfit.fit.standing
 import com.gorisse.thomas.willitfit.fit.withMatchingPreset
 import java.time.LocalDate
 import java.util.Locale
@@ -37,7 +38,7 @@ class Prefs internal constructor(
     private val p: SharedPreferences,
     // Separate file, excluded from cloud backup and device transfer.
     private val moving: SharedPreferences,
-) : CheckStore {
+) {
     constructor(context: Context) : this(
         context.getSharedPreferences("will_it_fit", Context.MODE_PRIVATE),
         context.getSharedPreferences("moving_day", Context.MODE_PRIVATE),
@@ -58,7 +59,20 @@ class Prefs internal constructor(
             putString(KEY_UNIT, unit.name)
         }
         return Prefs(file, moving).also { draft ->
-            draft.takeCheck(check)
+            draft.dimensions = check.dims.standing()
+            when (check.space) {
+                Space.LIFT -> {
+                    draft.stairsSelected = false
+                    draft.liftSelected = true
+                }
+                Space.HALL -> {
+                    draft.stairsSelected = false
+                    draft.liftSelected = false
+                    draft.hallway = true
+                }
+                Space.DOOR, Space.BOOT, Space.STAIRS -> draft.selectedSpace = check.space
+                null -> Unit
+            }
             check.lift?.let { draft.lift = it }
             check.boot?.let { draft.saveBoot(it, example = false, carId = check.bootPresetId) }
         }
@@ -91,7 +105,7 @@ class Prefs internal constructor(
             ?: LengthUnit.defaultFor(Locale.getDefault())
         set(value) = p.edit().putString(KEY_UNIT, value.name).apply()
 
-    override var dimensions: Dimensions
+    var dimensions: Dimensions
         get() {
             val u = unit
             if (!p.contains("w")) return Preset.DEFAULT.dimensionsIn(u)
@@ -120,7 +134,7 @@ class Prefs internal constructor(
         get() = MyThings.decode(runCatching { p.getString(KEY_MY_THINGS, null) }.getOrNull())
         set(value) = p.edit().putString(KEY_MY_THINGS, MyThings.encode(value)).apply()
 
-    override var door: Door
+    var door: Door
         get() {
             val typical = Door.typicalFor(unit)
             return Door(p.getFloat("door_w", typical.widthCm), p.getFloat("door_h", typical.heightCm))
@@ -147,19 +161,19 @@ class Prefs internal constructor(
             hallway = value == Space.HALL
         }
 
-    override var carBoot: Boolean
+    var carBoot: Boolean
         get() = p.getBoolean("car_boot", false)
         set(value) = p.edit().putBoolean("car_boot", value).apply()
 
     /** The hallway turn was the last space checked; it wins over [carBoot]. */
-    override var hallway: Boolean
+    var hallway: Boolean
         get() = p.getBoolean("hallway", false)
         set(value) = p.edit().putBoolean("hallway", value).apply()
 
     /** The person typed a hallway in. Until then it is the typical one. */
     val hallTyped: Boolean get() = p.contains("hall_w")
 
-    override var hall: Hall
+    var hall: Hall
         get() {
             val typical = Hall.typicalFor(unit)
             return Hall(
@@ -170,7 +184,7 @@ class Prefs internal constructor(
         set(h) = p.edit().putFloat("hall_w", h.widthCm).putFloat("hall_t", h.turnWidthCm)
             .putFloat("hall_c", h.ceilingCm).apply()
 
-    override var stairsSelected: Boolean
+    var stairsSelected: Boolean
         get() = p.getBoolean("stairs_selected", false)
         set(value) = p.edit { putBoolean("stairs_selected", value) }
 
@@ -178,7 +192,7 @@ class Prefs internal constructor(
     val stairsTyped: Boolean get() = readStairs().measured
 
     /** Only stairs that can be checked are kept: a half-typed step stays in its field. */
-    override var stairs: Stairs
+    var stairs: Stairs
         get() = readStairs().stairs
         set(value) {
             if (!value.isValid) return
@@ -197,11 +211,11 @@ class Prefs internal constructor(
         )
     }
 
-    override var liftSelected: Boolean
+    var liftSelected: Boolean
         get() = p.getBoolean("lift_selected", false)
         set(value) = p.edit { putBoolean("lift_selected", value) }
 
-    override fun setLiftField(target: TapeTarget, cm: Float) {
+    fun setLiftField(target: TapeTarget, cm: Float) {
         val key = liftKeys[target] ?: return
         if (cm in Dimensions.RANGE_CM) p.edit { putFloat(key, cm) }
     }
@@ -216,7 +230,7 @@ class Prefs internal constructor(
             stairs.takeIf { stairsTyped }, missingLift = missing, missingBoot = missingBootFields)
     }
 
-    override var lift: Lift
+    var lift: Lift
         get() = readLift()
         set(value) {
             if (!value.isValid) return
@@ -340,7 +354,7 @@ class Prefs internal constructor(
         }
     }
 
-    override var boot: Boot
+    var boot: Boot
         get() = readBoot()
         set(value) = saveBoot(value, example = false)
 
@@ -387,7 +401,7 @@ class Prefs internal constructor(
         putBoolean("boot_example", false)
     }
 
-    override fun setBootField(target: TapeTarget, cm: Float, base: Boot, measuredByAr: Boolean) {
+    fun setBootField(target: TapeTarget, cm: Float, measuredByAr: Boolean = false) {
         val key = bootKeys[target] ?: return
         if (cm !in Dimensions.RANGE_CM) return
         p.edit {

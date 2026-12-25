@@ -71,13 +71,12 @@ fun SharedCheck.edited(
 )
 
 /** Store only in the active editor: a received check has its own private space store. */
-internal fun CheckStore.editDoor(shown: SharedCheck?, value: Door): SharedCheck? {
+internal fun Prefs.editDoor(shown: SharedCheck?, value: Door): SharedCheck? {
     if (value.isValid) door = value
     return shown?.edited(door = value)
 }
 
-/** The hallway field callback, shared by the editor and its keyboard-to-tape regression test. */
-internal fun CheckStore.editHallField(
+internal fun Prefs.editHallField(
     current: Hall, index: Int, cm: Float, shown: SharedCheck?, onSharedEdit: (SharedCheck) -> Unit,
 ): Hall {
     val updated = current.withTape(TapeTarget.HALL[index], cm)
@@ -86,18 +85,10 @@ internal fun CheckStore.editHallField(
     return updated
 }
 
-/**
- * A length from the tape, for the boot, hallway, lift or stairs: it lands on the space as it is
- * on screen, [shown]'s copy when a shared check brought that space, the saved one otherwise. So
- * it comes on top of what was typed before it, never on the link as it first opened.
- *
- * The saved home takes it as it takes a typed size: the space as edited is saved, stairs only
- * when they can be checked. Returns the check to go on showing. The door and the object are the
- * screen's own state and are not handled here.
- */
-fun CheckStore.takeTape(shown: SharedCheck?, set: TapeSet, target: TapeTarget, cm: Float): SharedCheck? = when (set) {
+/** Apply the tape on top of the last edit. Only the passage brought by the link travels with it. */
+internal fun Prefs.takeTape(shown: SharedCheck?, set: TapeSet, target: TapeTarget, cm: Float): SharedCheck? = when (set) {
     TapeSet.BOOT -> {
-        setBootField(target, cm, shown?.boot ?: boot, measuredByAr = true)
+        setBootField(target, cm, measuredByAr = true)
         shown?.edited(boot = boot)
     }
     TapeSet.HALL -> (shown?.hall ?: hall).withTape(target, cm).let { hall = it; shown?.edited(hall = it) }
