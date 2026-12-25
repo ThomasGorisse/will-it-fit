@@ -759,7 +759,6 @@ class FindCarTest {
                     onQueryChange = {},
                     labels = emptyMap(),
                     saved = golf,
-                    selectedId = golf.id,
                     unit = LengthUnit.CM,
                     onDismiss = {},
                     onEnterMeasurements = {},

@@ -203,7 +203,7 @@ class CarCatalogueTest {
             assertTrue(car.id, car.model.isNotBlank())
             val cov = car.coverage
             assertEquals(car.id, BootMeasure.entries.size, cov.total)
-            assertEquals(car.id, cov.total, cov.published + cov.estimated + cov.unknown)
+            assertEquals(car.id, cov.total, cov.published + cov.estimated + cov.missing)
         }
         val golf7 = CarCatalogue.byId("volkswagen-golf-2012")!!
         assertEquals(CarBody.HATCHBACK, golf7.body)
@@ -212,7 +212,6 @@ class CarCatalogueTest {
         assertEquals(0, golf7.coverage.estimated)
         assertEquals(1, golf7.coverage.missing)
         assertEquals(0, golf7.coverage.yours)
-        assertEquals(1, golf7.coverage.nonPublished)
         assertFalse(golf7.coverage.allPublished)
 
         val golfEstate = CarCatalogue.byId("volkswagen-golf-estate-2013")!!
@@ -220,7 +219,6 @@ class CarCatalogueTest {
         assertEquals(6, golfEstate.coverage.published)
         assertEquals(0, golfEstate.coverage.estimated)
         assertEquals(0, golfEstate.coverage.missing)
-        assertEquals(0, golfEstate.coverage.nonPublished)
         assertTrue(golfEstate.coverage.allPublished)
 
         val tonale = CarCatalogue.byId("alfa-romeo-tonale-2022")!!
@@ -278,20 +276,12 @@ class CarCatalogueTest {
         assertTrue(emptyGroups.dropLast(1).none { it.generic })
     }
 
-    @Test fun preloadAsyncLoadsCatalogueOnBackgroundThread() {
+    @Test fun repeatedPreloadRequestsQueueOneLoadAndReturnBeforeReadingTheCatalogue() {
         CarCatalogue.resetForTest()
+        val pending = mutableListOf<Runnable>()
+        repeat(2) { CarCatalogue.preloadAsync { task -> pending += task } }
         assertFalse(CarCatalogue.isLoaded)
-        val latch = java.util.concurrent.CountDownLatch(1)
-        var loaderThreadName: String? = null
-        CarCatalogue.preloadAsync { task ->
-            Thread({
-                loaderThreadName = Thread.currentThread().name
-                task.run()
-                latch.countDown()
-            }, "test-catalogue-bg").start()
-        }
-        assertTrue("background preload timed out", latch.await(5, java.util.concurrent.TimeUnit.SECONDS))
-        assertEquals("test-catalogue-bg", loaderThreadName)
+        pending.single().run()
         assertTrue(CarCatalogue.isLoaded)
         assertTrue(CarCatalogue.cars.size >= 400)
     }

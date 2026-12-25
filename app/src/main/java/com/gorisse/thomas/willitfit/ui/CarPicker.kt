@@ -109,7 +109,6 @@ internal fun BootPresetPicker(
         onQueryChange = { query = it },
         labels = labels,
         saved = saved,
-        selectedId = selected?.id,
         unit = unit,
         onDismiss = { expanded = false },
         onEnterMeasurements = {
@@ -129,7 +128,6 @@ internal fun FullScreenCarSearchSheet(
     onQueryChange: (String) -> Unit,
     labels: Map<String, String>,
     saved: BootCar,
-    selectedId: String?,
     unit: LengthUnit,
     onDismiss: () -> Unit,
     onEnterMeasurements: () -> Unit,
@@ -179,13 +177,8 @@ internal fun FullScreenCarSearchSheet(
             CarCatalogue.groupResults(matches, genericGroupTitle = genericTitle, presetNames = labels)
         }
         val entryById = remember(matches) { matches.associateBy { it.id } }
-        val currentRowId = remember(catalogueReady, saved, selectedId) {
-            when {
-                selectedId == null -> "saved"
-                !catalogueReady -> selectedId
-                saved.id == "saved" || saved != CarCatalogue.byId(saved.id) -> "saved"
-                else -> selectedId
-            }
+        val currentRowId = remember(catalogueReady, saved) {
+            if (catalogueReady) CarCatalogue.rowId(saved) else saved.id
         }
         val withoutYearQuery = remember(catalogueReady, query) {
             if (catalogueReady) CarCatalogue.withoutYear(query) else null
@@ -358,7 +351,7 @@ private fun BootCar.toVehicleRowData(
             rowTitle = presetLabels[preset.id] ?: name
             rowSubtitle = mark
         }
-        id == "saved" && sources.isEmpty() && make.isBlank() -> {
+        isManualEntry -> {
             rowTitle = name
             rowSubtitle = when {
                 yours.isNotEmpty() -> stringResource(R.string.boot_yours)
@@ -379,7 +372,7 @@ private fun BootCar.toVehicleRowData(
     }
     val (reliabilityLabel, reliabilityTone) = when {
         generic -> stringResource(R.string.boot_catalogue_to_confirm) to ReliabilityTone.NEUTRAL
-        id == "saved" && sources.isEmpty() && make.isBlank() -> null to ReliabilityTone.NEUTRAL
+        isManualEntry -> null to ReliabilityTone.NEUTRAL
         else -> {
             val cov = coverage
             when {

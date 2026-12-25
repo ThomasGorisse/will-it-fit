@@ -32,12 +32,10 @@ enum class CarBody(val jsonKey: String) {
 data class BootCoverage(
     val published: Int,
     val estimated: Int,
-    val unknown: Int,
+    val missing: Int,
     val yours: Int = 0,
-    val total: Int = BootMeasure.entries.size,
 ) {
-    val missing: Int get() = unknown
-    val nonPublished: Int get() = (total - published).coerceAtLeast(0)
+    val total: Int get() = BootMeasure.entries.size
     val allPublished: Boolean get() = published >= total
 }
 
@@ -93,6 +91,7 @@ data class BootCar(
     }.toMap()
     val sources: List<CarSource> = (catalogueSources.values + sourceByMeasure.values).distinct()
     val title: String get() = listOf(name, years).filter { it.isNotBlank() }.joinToString(" · ")
+    internal val isManualEntry get() = id == "saved" && sources.isEmpty() && make.isBlank()
     val coverage: BootCoverage
         get() {
             var published = 0
@@ -107,7 +106,7 @@ data class BootCar(
                     else -> missing++
                 }
             }
-            return BootCoverage(published = published, estimated = est, unknown = missing, yours = own)
+            return BootCoverage(published = published, estimated = est, missing = missing, yours = own)
         }
 
     /** Opening width × height formatted to 1 decimal in [unit]; uses "—" for unknown catalogue sides. */
@@ -212,50 +211,31 @@ object CarCatalogue {
         genericGroupTitle: String = "Generic templates",
         presetNames: Map<String, String> = emptyMap(),
     ): List<VehicleGroup> {
-        if (matches.isEmpty()) return emptyList()
-        val buckets = LinkedHashMap<String, MutableList<BootCar>>()
-        val meta = LinkedHashMap<String, Pair<String, CarBody?>>()
-        val genericEntries = mutableListOf<BootCar>()
-        for (car in matches) {
-            if (car.preset?.generic == true) {
-                genericEntries += car
-                continue
+        val (templates, vehicles) = matches.partition { it.preset?.generic == true }
+        val groups = vehicles.groupBy { car ->
+            if (car.isManualEntry && car.preset == null) "saved"
+            else "${normalize(car.groupTitle(presetNames))}|${car.groupBody?.name.orEmpty()}"
+        }
+        // groupBy preserves the search order, including the first spelling of a model's name.
+        return buildList {
+            for ((key, entries) in groups) {
+                val first = entries.first()
+                val body = if (key == "saved") null else first.groupBody
+                add(VehicleGroup("group:$key", first.groupTitle(presetNames), body, entries))
             }
-            val (key, title, body) = groupIdentity(car, presetNames)
-            buckets.getOrPut(key) {
-                meta[key] = title to body
-                mutableListOf()
-            }.add(car)
+            if (templates.isNotEmpty()) {
+                add(VehicleGroup("group:generic", genericGroupTitle, null, templates, generic = true))
+            }
         }
-        val result = ArrayList<VehicleGroup>(buckets.size + if (genericEntries.isNotEmpty()) 1 else 0)
-        for ((key, entries) in buckets) {
-            val (title, body) = meta.getValue(key)
-            result += VehicleGroup(id = "group:$key", title = title, body = body, entries = entries)
-        }
-        if (genericEntries.isNotEmpty()) {
-            result += VehicleGroup(
-                id = "group:generic",
-                title = genericGroupTitle,
-                body = null,
-                entries = genericEntries,
-                generic = true,
-            )
-        }
-        return result
     }
 
-    private fun groupIdentity(car: BootCar, presetNames: Map<String, String>): Triple<String, String, CarBody?> {
-        if (car.id == "saved" && car.preset == null && car.sources.isEmpty() && car.make.isBlank()) {
-            return Triple("saved", car.name, null)
-        }
-        val preset = car.preset
-        val title = when {
-            preset != null -> presetGroupName(preset) ?: presetNames[preset.id]?.substringBefore(" · ")?.substringBefore(" (")?.trim() ?: car.name
-            else -> car.name
-        }
-        val body = car.body ?: preset?.let(::presetBody)
-        val key = "${normalize(title)}|${body?.name.orEmpty()}"
-        return Triple(key, title, body)
+    private val BootCar.groupBody get() = body ?: preset?.let(::presetBody)
+
+    private fun BootCar.groupTitle(presetNames: Map<String, String>): String {
+        val preset = this.preset ?: return name
+        return presetGroupName(preset)
+            ?: presetNames[preset.id]?.substringBefore(" · ")?.substringBefore(" (")?.trim()
+            ?: name
     }
 
     private fun presetGroupName(preset: BootPreset): String? = when (preset) {
@@ -362,6 +342,10 @@ object CarCatalogue {
         } else "$before $after".trim()
     }
 
+    /** A personal edit and its factory original must remain independently selectable. */
+    internal fun rowId(car: BootCar): String =
+        if (car.id == "saved" || car != byId(car.id)) "saved" else car.id
+
     /** All tokens must match. A year matches the generation's inclusive range. */
     fun search(query: String, presetNames: Map<String, String> = emptyMap(), saved: BootCar? = null): List<BootCar> {
         val tokens = normalize(query).split(' ').filter { it.isNotBlank() }.map { when (it) {
@@ -373,7 +357,7 @@ object CarCatalogue {
         } }
         if (tokens.isEmpty()) {
             // An edited or outdated selection must leave the original available for re-selection.
-            val first = saved?.let { if (it.id == "saved" || it == byId(it.id)) it else it.copy(id = "saved") }
+            val first = saved?.let { if (rowId(it) == it.id) it else it.copy(id = "saved") }
             return (listOfNotNull(first) + presets + cars).distinctBy { it.id }
         }
         // A partial year denotes a range, e.g. 201 → 2010..2019. Parse once per keystroke.
@@ -419,7 +403,7 @@ object CarCatalogue {
                 .thenBy { it.first.title })
             .map { it.first }
         // An edited catalogue selection stays findable while filtering, right before its factory original.
-        val edited = saved?.takeIf { it.id != "saved" && it != byId(it.id) } ?: return ranked
+        val edited = saved?.takeIf { rowId(it) != it.id } ?: return ranked
         val original = ranked.indexOfFirst { it.id == edited.id }
         return if (original < 0) ranked
         else ranked.take(original) + edited.copy(id = "saved") + ranked.drop(original)
