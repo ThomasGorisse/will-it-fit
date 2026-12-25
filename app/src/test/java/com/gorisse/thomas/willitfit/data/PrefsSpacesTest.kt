@@ -34,6 +34,27 @@ class PrefsSpacesTest {
     private val cube = Dimensions(70f, 70f, 70f)
     private val invalid = listOf(0f, 1001f, Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)
 
+    @Test fun changingPassageReplacesAnyPreviousSelectionAfterReopening() {
+        for (previous in Space.entries) {
+            for (next in Space.entries) {
+                open().selectedSpace = previous
+                open().selectedSpace = next
+                assertEquals(next, open().selectedSpace)
+            }
+        }
+    }
+
+    @Test fun olderSelectionsMayHaveSeveralFlagsSet() {
+        assertEquals(Space.DOOR, open().selectedSpace)
+        for ((key, expected) in listOf(
+            "car_boot" to Space.BOOT, "hallway" to Space.HALL,
+            "lift_selected" to Space.LIFT, "stairs_selected" to Space.STAIRS,
+        )) {
+            file.edit().putBoolean(key, true).apply()
+            assertEquals(expected, open().selectedSpace)
+        }
+    }
+
     @Test fun importedWasherStaysMetricWhenReopenedInInches() {
         val prefs = open(LengthUnit.INCH)
         val listed = sizesFromText("60 × 60 × 85 cm", prefs.unit)!!.applyTo(prefs.dimensions)

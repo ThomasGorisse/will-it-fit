@@ -90,7 +90,7 @@ class IncomingIntentTest {
     }
 
     @Test fun `news and reminder destinations survive parsing`() {
-        listOf(News.OPEN_DOOR, News.OPEN_BOOT, News.OPEN_HALL, News.OPEN_LIFT, News.OPEN_STAIRS,
+        listOf("door", "boot", "hall", "lift", "stairs",
             News.OPEN_TAPE, News.OPEN_MY_HOME, MovingDayReminder.OPEN_MY_HOME).forEach {
             assertEquals(IncomingIntent.Note(it), parse(null, mapOf(News.EXTRA_OPEN to it)))
         }
@@ -98,7 +98,7 @@ class IncomingIntentTest {
     }
 
     @Test fun `fragment takes precedence over query and valid links take precedence over notes`() {
-        val result = parse(Intent.ACTION_VIEW, mapOf(News.EXTRA_OPEN to News.OPEN_BOOT),
+        val result = parse(Intent.ACTION_VIEW, mapOf(News.EXTRA_OPEN to Space.BOOT.key),
             SharedCheck.LINK_BASE + "?o=100x80x60#o=200x90x85&door=80x204") as IncomingIntent.Check
         assertEquals(200f, result.check.dims.widthCm, 0f)
         assertEquals(Space.DOOR, result.check.space)

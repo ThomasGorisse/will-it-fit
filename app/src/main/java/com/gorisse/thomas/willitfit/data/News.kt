@@ -22,6 +22,7 @@ import androidx.work.workDataOf
 import com.gorisse.thomas.willitfit.LOG_TAG
 import com.gorisse.thomas.willitfit.MainActivity
 import com.gorisse.thomas.willitfit.R
+import com.gorisse.thomas.willitfit.fit.Space
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 
@@ -32,13 +33,8 @@ import java.util.concurrent.TimeUnit
  */
 object News {
     const val CHANNEL = "news"
-    /** Which screen a note opens: [OPEN_DOOR], [OPEN_BOOT], [OPEN_HALL], [OPEN_LIFT], [OPEN_STAIRS], [OPEN_TAPE] or [OPEN_MY_HOME]. */
+    /** A [Space.key], [OPEN_TAPE] or [OPEN_MY_HOME]. */
     const val EXTRA_OPEN = "com.gorisse.thomas.willitfit.extra.OPEN"
-    const val OPEN_DOOR = "door"
-    const val OPEN_BOOT = "boot"
-    const val OPEN_STAIRS = "stairs"
-    const val OPEN_LIFT = "lift"
-    const val OPEN_HALL = "hall"
     const val OPEN_TAPE = "tape"
     const val OPEN_MY_HOME = "home"
     private const val NOTIFICATION_ID = 1
@@ -117,7 +113,7 @@ object News {
                 context.getString(R.string.whats_new_title), context.getString(R.string.whats_new_body),
                 context.getString(R.string.whats_new_open),
             )
-            NewsKind.REMINDER -> Triple(context.getString(R.string.reminder_title), context.getString(R.string.reminder_body), OPEN_DOOR)
+            NewsKind.REMINDER -> Triple(context.getString(R.string.reminder_title), context.getString(R.string.reminder_body), Space.DOOR.key)
         }
         if (title.isBlank() || body.isBlank()) return false
         if (Build.VERSION.SDK_INT >= 33 &&

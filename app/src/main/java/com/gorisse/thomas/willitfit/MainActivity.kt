@@ -191,7 +191,7 @@ class MainActivity : ComponentActivity() {
                                     // flash before Door); openIncoming then fills it in.
                                     opening is IncomingIntent.Note && opening.destination == MovingDayReminder.OPEN_MY_HOME -> Route.MY_HOME
                                     opening is IncomingIntent.Size || (opening is IncomingIntent.Check && opening.check.space != null) ||
-                                        (opening is IncomingIntent.Note && opening.destination == News.OPEN_DOOR) -> Route.DOOR
+                                        (opening is IncomingIntent.Note && opening.destination == Space.DOOR.key) -> Route.DOOR
                                     opening != null -> Route.HOME
                                     !prefs.onboardingDone && !early -> Route.START
                                     else -> Route.HOME
@@ -229,8 +229,7 @@ class MainActivity : ComponentActivity() {
                         // Start loading once the object is chosen. Only the door consumes this
                         // instance; the AR camera and the other scenes own their own resources.
                         val preparingDoor = route == Route.ONBOARD_SPACES ||
-                            (route == Route.DOOR && !spacePrefs.carBoot && !spacePrefs.hallway &&
-                                !spacePrefs.liftSelected && !spacePrefs.stairsSelected)
+                            (route == Route.DOOR && spacePrefs.selectedSpace == Space.DOOR)
                         val doorModel = if (preparingDoor) rememberDoorModel(dims) else null
                         val doorFields = rememberSaveableStateHolder()
                         // The legs belong to the current personal object, even while Home or
@@ -301,29 +300,22 @@ class MainActivity : ComponentActivity() {
                             tapeRevisions["$set/$target"] ?: 0
                         // A space opened from My home goes back there.
                         var doorFromMyHome by rememberSaveable { mutableStateOf(false) }
-                        /** Space indices stay in Prefs so the check and tape agree. */
-                        fun selectSpace(space: Space) {
-                            val selected = editor.spacePrefs
-                            selected.stairsSelected = space == Space.STAIRS
-                            selected.liftSelected = space == Space.LIFT
-                            selected.hallway = space == Space.HALL
-                            selected.carBoot = space == Space.BOOT
-                        }
                         /** The check for one space, with the object in it. */
                         fun openSpaceCheck(space: Space) {
-                            selectSpace(space); doorRevision++
+                            editor.spacePrefs.selectedSpace = space
+                            doorRevision++
                             doorVerdictSeen = false; route = Route.DOOR
                         }
-                        /** One of the home's spaces (0 door, 1 boot, 2 hall, 3 lift, 4 stairs), with the object in it. */
-                        fun openSpace(space: Int, fromMyHome: Boolean) {
-                            prefs.stairsSelected = space == 4
-                            prefs.liftSelected = space == 3; prefs.carBoot = space == 1; prefs.hallway = space == 2
-                            doorVerdictSeen = false; doorFromMyHome = fromMyHome; route = Route.DOOR
+                        fun openSpace(space: Space, fromMyHome: Boolean) {
+                            prefs.selectedSpace = space
+                            doorVerdictSeen = false
+                            doorFromMyHome = fromMyHome
+                            route = Route.DOOR
                         }
                         /** Closing or skipping welcome always gives the door answer first. */
                         fun finishWelcome() {
                             prefs.onboardingDone = true
-                            selectSpace(Space.DOOR)
+                            editor.spacePrefs.selectedSpace = Space.DOOR
                             doorFromMyHome = false; doorRevision++
                             route = Route.DOOR
                         }
@@ -356,19 +348,13 @@ class MainActivity : ComponentActivity() {
                                 is IncomingIntent.Note -> {
                                     editor.close()
                                     route = Route.HOME
-                                    val space = when (opening.destination) {
-                                        News.OPEN_DOOR -> Space.DOOR
-                                        News.OPEN_HALL -> Space.HALL
-                                        News.OPEN_BOOT -> Space.BOOT
-                                        News.OPEN_STAIRS -> Space.STAIRS
-                                        News.OPEN_LIFT -> Space.LIFT
-                                        else -> null
-                                    }
+                                    val space = Space.entries.firstOrNull { it.key == opening.destination }
                                     when {
                                         opening.destination == MovingDayReminder.OPEN_MY_HOME ||
                                             opening.destination == News.OPEN_MY_HOME -> route = Route.MY_HOME
                                         opening.destination == News.OPEN_TAPE -> {
-                                            selectSpace(Space.DOOR); measureSet = TapeSet.DOOR
+                                            editor.spacePrefs.selectedSpace = Space.DOOR
+                                            measureSet = TapeSet.DOOR
                                             if (arAvailable) route = Route.MEASURE
                                         }
                                         space != null -> openSpaceCheck(space)
@@ -412,7 +398,7 @@ class MainActivity : ComponentActivity() {
                             typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.hasBootMeasurements, prefs.stairsTyped),
                             onSee = { space ->
                                 listingOpen = false
-                                openSpace(when (space) { Space.BOOT -> 1; Space.HALL -> 2; Space.LIFT -> 3; Space.STAIRS -> 4; Space.DOOR -> 0 }, fromMyHome = false)
+                                openSpace(space, fromMyHome = false)
                             },
                             onKeep = { name ->
                                 MyThings.keep(things, name, dims)?.let { things = it; prefs.myThings = it }

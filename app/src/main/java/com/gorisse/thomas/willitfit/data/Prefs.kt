@@ -12,24 +12,25 @@ import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.BootProvenance
 import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.CarSource
-import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
-import com.gorisse.thomas.willitfit.fit.Stairs
-import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Hall
+import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.SavedStairs
+import com.gorisse.thomas.willitfit.fit.SharedCheck
+import com.gorisse.thomas.willitfit.fit.Space
+import com.gorisse.thomas.willitfit.fit.Stairs
+import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.cm
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.savedStairs
 import com.gorisse.thomas.willitfit.fit.withMatchingPreset
-import com.gorisse.thomas.willitfit.fit.Home
-import com.gorisse.thomas.willitfit.fit.TapeTarget
-import java.util.Locale
 import java.time.LocalDate
+import java.util.Locale
 
 /** The last object, recent sizes, the spaces and the unit. On the phone only; nothing leaves it. */
 class Prefs internal constructor(
@@ -129,6 +130,22 @@ class Prefs internal constructor(
 
     /** The person typed a door in. Until then the door is the typical one for the unit. */
     val doorTyped: Boolean get() = p.contains("door_w")
+
+    /** Older checks can leave multiple flags set. Read them in their original priority order. */
+    var selectedSpace: Space
+        get() = when {
+            stairsSelected -> Space.STAIRS
+            liftSelected -> Space.LIFT
+            hallway -> Space.HALL
+            carBoot -> Space.BOOT
+            else -> Space.DOOR
+        }
+        set(value) {
+            stairsSelected = value == Space.STAIRS
+            liftSelected = value == Space.LIFT
+            carBoot = value == Space.BOOT
+            hallway = value == Space.HALL
+        }
 
     override var carBoot: Boolean
         get() = p.getBoolean("car_boot", false)

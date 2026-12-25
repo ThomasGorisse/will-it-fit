@@ -7,11 +7,21 @@ import androidx.compose.ui.res.stringResource
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.fit.BootCar
 import com.gorisse.thomas.willitfit.fit.BootMeasure
+import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.CarBody
 import com.gorisse.thomas.willitfit.fit.Carry
-import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Preset
+import com.gorisse.thomas.willitfit.fit.Space
+
+@StringRes
+internal fun Space.label(): Int = when (this) {
+    Space.DOOR -> R.string.space_door
+    Space.HALL -> R.string.space_hall
+    Space.LIFT -> R.string.space_lift
+    Space.STAIRS -> R.string.space_stairs
+    Space.BOOT -> R.string.space_boot
+}
 
 @StringRes
 fun CarBody.label(): Int = when (this) {

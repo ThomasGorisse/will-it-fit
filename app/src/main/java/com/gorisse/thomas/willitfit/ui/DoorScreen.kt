@@ -249,22 +249,20 @@ internal fun DoorScreen(
     var legsOff by legsOffState
     var legsTyped by legsTypedState
     val dims = remember(whole, legsOff, legsTyped) { whole.withoutLegs(legsOff, guessed = !legsTyped) }
-    // Keep the persisted space indices: door 0, boot 1, hallway 2, lift 3, stairs 4.
-    val savedSpace = { if (spacePrefs.stairsSelected) 4 else if (spacePrefs.liftSelected) 3 else if (spacePrefs.hallway) 2 else if (spacePrefs.carBoot) 1 else 0 }
-    var space by remember { mutableIntStateOf(savedSpace()) }
-    val staircase = space == 4
+    var space by remember { mutableStateOf(spacePrefs.selectedSpace) }
+    val staircase = space == Space.STAIRS
     // A typed stairs is saved only when it can be checked (Prefs), and a shared check follows it.
     val saveStairs: (Stairs) -> Unit = { spacePrefs.stairs = it; shared?.edited(stairs = it)?.let(onSharedEdit) }
     var stairs by remember { mutableStateOf(shared?.stairs ?: spacePrefs.stairs) }
     var stairsFlightValid by remember(space) { mutableStateOf(true) }
     var stairsStepValid by remember(space) { mutableStateOf(true) }
     val stairsVerdict = remember(dims, stairs) { checkStairs(dims, stairs) }
-    val elevator = space == 3
+    val elevator = space == Space.LIFT
     var lift by remember { mutableStateOf(shared?.lift ?: spacePrefs.lift) }
     var missingLift by remember { mutableStateOf(spacePrefs.missingLiftFields) }
     val liftVerdict = remember(dims, lift, missingLift) { checkLift(dims, lift, missingLift) }
-    val carBoot = space == 1
-    val hallway = space == 2
+    val carBoot = space == Space.BOOT
+    val hallway = space == Space.HALL
     var hall by remember { mutableStateOf(shared?.hall ?: spacePrefs.hall) }
     var hallValid by remember(space) { mutableStateOf(true) }
     var boot by remember(spacePrefs) { mutableStateOf(spacePrefs.boot) }
@@ -373,18 +371,18 @@ internal fun DoorScreen(
     val incomplete = (elevator && missingLift.isNotEmpty()) ||
         (carBoot && (missingBoot.isNotEmpty() || bootVerdict.missing != null))
     fun fitsHere(carried: Dimensions) = when (space) {
-        1 -> checkCarBoot(carried, boot, missingBoot).fits
-        2 -> checkHall(carried, hall).fits
-        3 -> checkLift(carried, lift, missingLift).fits
-        4 -> checkStairs(carried, stairs).fits
-        else -> checkDoor(carried, door).fits
+        Space.BOOT -> checkCarBoot(carried, boot, missingBoot).fits
+        Space.HALL -> checkHall(carried, hall).fits
+        Space.LIFT -> checkLift(carried, lift, missingLift).fits
+        Space.STAIRS -> checkStairs(carried, stairs).fits
+        Space.DOOR -> checkDoor(carried, door).fits
     }
     fun marginHere(carried: Dimensions) = when (space) {
-        1 -> checkCarBoot(carried, boot, missingBoot).marginCm
-        2 -> checkHall(carried, hall).marginCm
-        3 -> checkLift(carried, lift, missingLift).marginCm
-        4 -> checkStairs(carried, stairs).marginCm
-        else -> checkDoor(carried, door).marginCm
+        Space.BOOT -> checkCarBoot(carried, boot, missingBoot).marginCm
+        Space.HALL -> checkHall(carried, hall).marginCm
+        Space.LIFT -> checkLift(carried, lift, missingLift).marginCm
+        Space.STAIRS -> checkStairs(carried, stairs).marginCm
+        Space.DOOR -> checkDoor(carried, door).marginCm
     }
     val legsKey = listOf(whole, unit, space, door, boot, missingBoot, hall, lift, missingLift, stairs)
     // A "no" that taking the legs off would change: how tall they must be. Null says nothing more.
@@ -398,11 +396,11 @@ internal fun DoorScreen(
     val savedByLegs = remember(legsKey, legsOff) { legsOff > 0f && !fitsHere(whole) }
     val missingField = when { elevator -> liftVerdict.missing; carBoot -> bootVerdict.missing; else -> null }
     fun usesExample() = when (space) {
-        1 -> !spacePrefs.hasBootMeasurements
-        2 -> shared?.hall == null && !spacePrefs.hallTyped
-        3 -> !spacePrefs.hasLiftMeasurements
-        4 -> shared?.stairs == null && !spacePrefs.stairsTyped
-        else -> shared?.door == null && !spacePrefs.doorTyped
+        Space.BOOT -> !spacePrefs.hasBootMeasurements
+        Space.HALL -> shared?.hall == null && !spacePrefs.hallTyped
+        Space.LIFT -> !spacePrefs.hasLiftMeasurements
+        Space.STAIRS -> shared?.stairs == null && !spacePrefs.stairsTyped
+        Space.DOOR -> shared?.door == null && !spacePrefs.doorTyped
     }
     var example by remember(spacePrefs, space, shared?.space) { mutableStateOf(usesExample()) }
     DisposableEffect(spacePrefs, space, shared?.space) {
@@ -505,7 +503,7 @@ internal fun DoorScreen(
     val carryDetail = stringResource(
         // In a boot the object faces the opening, in a hallway the way you walk, not a door.
         when {
-            verdict.carry != Carry.UPRIGHT || space == 0 || elevator -> verdict.carry.label()
+            verdict.carry != Carry.UPRIGHT || space == Space.DOOR || elevator -> verdict.carry.label()
             carBoot -> R.string.carry_upright_boot
             else -> R.string.carry_upright_hall
         },
@@ -541,13 +539,12 @@ internal fun DoorScreen(
     ) else null
     val signature = stringResource(R.string.photo_signature)
     // The link opens the same check for whoever receives it, in the app or on its page.
-    val shareSpace = space
-    val shareCheck = when (shareSpace) {
-        1 -> SharedCheck(dims, Space.BOOT, boot = boot, unit = unit, bootPresetId = selectedCar?.id)
-        4 -> SharedCheck(dims, Space.STAIRS, stairs = stairs, unit = unit)
-        3 -> SharedCheck(dims, Space.LIFT, lift = lift, unit = unit)
-        2 -> SharedCheck(dims, Space.HALL, hall = hall, unit = unit)
-        else -> SharedCheck(dims, Space.DOOR, door = door, unit = unit)
+    val shareCheck = when (space) {
+        Space.BOOT -> SharedCheck(dims, Space.BOOT, boot = boot, unit = unit, bootPresetId = selectedCar?.id)
+        Space.STAIRS -> SharedCheck(dims, Space.STAIRS, stairs = stairs, unit = unit)
+        Space.LIFT -> SharedCheck(dims, Space.LIFT, lift = lift, unit = unit)
+        Space.HALL -> SharedCheck(dims, Space.HALL, hall = hall, unit = unit)
+        Space.DOOR -> SharedCheck(dims, Space.DOOR, door = door, unit = unit)
     }
     val currentShareCheck by rememberUpdatedState(shareCheck)
     val currentFieldsValid by rememberUpdatedState(fieldsValid && !incomplete)
@@ -638,11 +635,11 @@ internal fun DoorScreen(
                 // Space editors are mutable state and may change before recomposition updates
                 // currentShareCheck. Freeze neither their live fields nor the selected space.
                 val live = when (space) {
-                    1 -> currentShareCheck.copy(space = Space.BOOT, boot = boot)
-                    2 -> currentShareCheck.copy(space = Space.HALL, hall = hall)
-                    3 -> currentShareCheck.copy(space = Space.LIFT, lift = lift)
-                    4 -> currentShareCheck.copy(space = Space.STAIRS, stairs = stairs)
-                    else -> currentShareCheck.copy(space = Space.DOOR)
+                    Space.BOOT -> currentShareCheck.copy(space = Space.BOOT, boot = boot)
+                    Space.HALL -> currentShareCheck.copy(space = Space.HALL, hall = hall)
+                    Space.LIFT -> currentShareCheck.copy(space = Space.LIFT, lift = lift)
+                    Space.STAIRS -> currentShareCheck.copy(space = Space.STAIRS, stairs = stairs)
+                    Space.DOOR -> currentShareCheck.copy(space = Space.DOOR)
                 }
                 val unchanged = isShareCurrent(clickedCheck, currentShareCheck, live, currentFieldsValid)
                 if (!unchanged || usesExample() != clickedExample) throw CancellationException("The shared check changed")
@@ -727,7 +724,7 @@ internal fun DoorScreen(
                 verdict = tones.verdictColor(v != CardVerdict.NO, v == CardVerdict.TIGHT).toArgb(), badge = badge.toArgb(), onBadge = onBadge.toArgb(),
             )
         }
-        val blockedCard = if (savedByLegs && space == 0) checkDoor(whole, door).let {
+        val blockedCard = if (savedByLegs && space == Space.DOOR) checkDoor(whole, door).let {
             FilmCard(
                 CardVerdict.NO, stringResource(R.string.door_no),
                 stringResource(it.limit.overLabel(), formatMargin(it.marginCm, unit)), stringResource(it.carry.label()),
@@ -797,15 +794,12 @@ internal fun DoorScreen(
             )
         }
 
-        val passages = listOf(Space.DOOR, Space.BOOT, Space.HALL, Space.LIFT, Space.STAIRS)
+        val passages = Space.entries
         val labels = passages.map { stringResource(it.label()) }
-        val pickPassage = { i: Int ->
+        val pickPassage = { passage: Space ->
             dismissFactoryRestoreSnackbar()
-            space = i
-            spacePrefs.stairsSelected = i == 4
-            spacePrefs.liftSelected = i == 3
-            spacePrefs.carBoot = i == 1
-            spacePrefs.hallway = i == 2
+            space = passage
+            spacePrefs.selectedSpace = passage
             photoFailure = null
         }
         val passageTabs: @Composable () -> Unit = {
@@ -815,21 +809,22 @@ internal fun DoorScreen(
             val scrollTabs = density.fontScale > 1f
             val tabScroll = rememberScrollState()
             LaunchedEffect(space, scrollTabs, tabScroll.maxValue) {
-                if (scrollTabs) tabScroll.animateScrollTo(tabScroll.maxValue * space / 4)
+                if (scrollTabs) tabScroll.animateScrollTo(tabScroll.maxValue * passages.indexOf(space) / passages.lastIndex)
             }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("answer_tabs").then(if (scrollTabs) Modifier.horizontalScroll(tabScroll) else Modifier).padding(horizontal = 8.dp).padding(bottom = 12.dp)) {
-                labels.forEachIndexed { i, label ->
+                passages.forEachIndexed { i, passage ->
+                    val selected = space == passage
                     SegmentedButton(
-                        selected = space == i,
-                        onClick = { pickPassage(i) },
-                        shape = SegmentedButtonDefaults.itemShape(i, 5),
+                        selected = selected,
+                        onClick = { pickPassage(passage) },
+                        shape = SegmentedButtonDefaults.itemShape(i, passages.size),
                         colors = studioSegmentedColors(),
-                        border = studioSegmentedBorder(selected = space == i),
+                        border = studioSegmentedBorder(selected = selected),
                         icon = {},
                         contentPadding = PaddingValues(horizontal = 8.dp),
                         label = {
                             val style = MaterialTheme.typography.labelMedium
-                            Text(label, maxLines = 1, softWrap = false, style = style,
+                            Text(labels[i], maxLines = 1, softWrap = false, style = style,
                                 autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize))
                         },
                     )
@@ -954,7 +949,13 @@ internal fun DoorScreen(
                     Spacer(Modifier.height(8.dp))
                     if (!showVerdict) {
                         Text(
-                            stringResource(when (space) { 4 -> R.string.stairs_enter; 3 -> R.string.lift_enter; 1 -> R.string.boot_enter; 2 -> R.string.hall_enter; else -> R.string.door_enter }),
+                            stringResource(when (space) {
+                                Space.DOOR -> R.string.door_enter
+                                Space.BOOT -> R.string.boot_enter
+                                Space.HALL -> R.string.hall_enter
+                                Space.LIFT -> R.string.lift_enter
+                                Space.STAIRS -> R.string.stairs_enter
+                            }),
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         Spacer(Modifier.height(4.dp))
@@ -1003,7 +1004,7 @@ internal fun DoorScreen(
                                 legsTyped = false
                             })
                         }
-                        if (canFilm && space == 0 && fieldsValid && !example && verdict.fits) StudioPrimaryButton(
+                        if (canFilm && space == Space.DOOR && fieldsValid && !example && verdict.fits) StudioPrimaryButton(
                             text = stringResource(R.string.share_film),
                             onClick = shareFilm,
                             icon = Icons.Outlined.Movie,
@@ -1216,20 +1217,20 @@ internal fun DoorScreen(
                     }
                     if (arAvailable) StudioSecondaryButton(
                         text = stringResource(when (space) {
-                            1 -> R.string.boot_measure
-                            2 -> R.string.hall_measure
-                            4 -> R.string.stairs_measure
-                            3 -> R.string.lift_measure
-                            else -> R.string.door_measure
+                            Space.BOOT -> R.string.boot_measure
+                            Space.HALL -> R.string.hall_measure
+                            Space.STAIRS -> R.string.stairs_measure
+                            Space.LIFT -> R.string.lift_measure
+                            Space.DOOR -> R.string.door_measure
                         }),
                         onClick = {
                             dismissFactoryRestoreSnackbar()
                             onMeasure(when (space) {
-                                1 -> TapeSet.BOOT
-                                2 -> TapeSet.HALL
-                                4 -> TapeSet.STAIRS
-                                3 -> TapeSet.LIFT
-                                else -> TapeSet.DOOR
+                                Space.BOOT -> TapeSet.BOOT
+                                Space.HALL -> TapeSet.HALL
+                                Space.STAIRS -> TapeSet.STAIRS
+                                Space.LIFT -> TapeSet.LIFT
+                                Space.DOOR -> TapeSet.DOOR
                             })
                         },
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth(),
@@ -1386,12 +1387,12 @@ private fun AnimatedVerdict(content: VerdictContent, modifier: Modifier = Modifi
     }
 }
 
-private fun answerFor(space: Int, fits: Boolean, tight: Boolean): Int = when (space) {
-    1 -> if (!fits) R.string.boot_no else if (tight) R.string.boot_tight else R.string.boot_yes
-    4 -> if (!fits) R.string.stairs_no else if (tight) R.string.stairs_tight else R.string.stairs_yes
-    3 -> if (!fits) R.string.lift_no else if (tight) R.string.lift_tight else R.string.lift_yes
-    2 -> if (!fits) R.string.hall_no else if (tight) R.string.hall_tight else R.string.hall_yes
-    else -> if (!fits) R.string.door_no else if (tight) R.string.door_tight else R.string.door_yes
+private fun answerFor(space: Space, fits: Boolean, tight: Boolean): Int = when (space) {
+    Space.BOOT -> if (!fits) R.string.boot_no else if (tight) R.string.boot_tight else R.string.boot_yes
+    Space.STAIRS -> if (!fits) R.string.stairs_no else if (tight) R.string.stairs_tight else R.string.stairs_yes
+    Space.LIFT -> if (!fits) R.string.lift_no else if (tight) R.string.lift_tight else R.string.lift_yes
+    Space.HALL -> if (!fits) R.string.hall_no else if (tight) R.string.hall_tight else R.string.hall_yes
+    Space.DOOR -> if (!fits) R.string.door_no else if (tight) R.string.door_tight else R.string.door_yes
 }
 
 private fun LiftLimit.label(): Int = when (this) {

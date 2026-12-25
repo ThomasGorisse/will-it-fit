@@ -106,7 +106,7 @@ fun MyHomeScreen(
     onRemove: (Thing) -> Unit,
     onRename: (Thing, String) -> Unit,
     onPick: (Dimensions) -> Unit,
-    onSpace: (Int) -> Unit,
+    onSpace: (Space) -> Unit,
     onBack: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -173,7 +173,7 @@ fun MyHomeScreen(
                 SpaceItem(
                     Space.DOOR.icon(), stringResource(Space.DOOR.label()),
                     "${formatNumber(home.door.widthCm, unit)} × ${formatLength(home.door.heightCm, unit)}",
-                    typed.door, onClick = { onSpace(0) },
+                    typed.door, onClick = { onSpace(Space.DOOR) },
                 )
                 SpaceItem(
                     Space.HALL.icon(), stringResource(Space.HALL.label()),
@@ -181,7 +181,7 @@ fun MyHomeScreen(
                         R.string.home_my_hall_sizes,
                         formatLength(home.hall.widthCm, unit), formatLength(home.hall.turnWidthCm, unit),
                     ),
-                    typed.hall, onClick = { onSpace(2) },
+                    typed.hall, onClick = { onSpace(Space.HALL) },
                 )
                 SpaceItem(
                     Space.BOOT.icon(), stringResource(Space.BOOT.label()),
@@ -190,7 +190,7 @@ fun MyHomeScreen(
                         R.string.home_my_boot_sizes,
                         "${formatNumber(home.boot.openingWidthCm, unit)} × ${formatLength(home.boot.openingHeightCm, unit)}",
                     ),
-                    typed.boot, onClick = { onSpace(1) },
+                    typed.boot, onClick = { onSpace(Space.BOOT) },
                 )
 
                 SpaceItem(
@@ -199,13 +199,13 @@ fun MyHomeScreen(
                     else (home.lift ?: Lift.typicalFor(unit)).let {
                         "${formatNumber(it.cabinWidthCm, unit)} × ${formatNumber(it.cabinDepthCm, unit)} × ${formatLength(it.cabinHeightCm, unit)}"
                     },
-                    home.lift != null, onClick = { onSpace(3) },
+                    home.lift != null, onClick = { onSpace(Space.LIFT) },
                 )
                 SpaceItem(
                     Space.STAIRS.icon(), stringResource(Space.STAIRS.label()),
                     (home.stairs ?: Staircase.typicalFor(unit)).let {
                         "${formatNumber(it.widthCm, unit)} × ${formatLength(it.headroomCm, unit)}"
-                    }, typed.stairs, onClick = { onSpace(4) },
+                    }, typed.stairs, onClick = { onSpace(Space.STAIRS) },
                 )
                 Spacer(Modifier.height(8.dp))
                 SectionTitle(stringResource(R.string.home_my_moving_day))
