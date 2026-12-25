@@ -89,8 +89,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The primary button (component 3): a 52 dp pill in the accent, the label in `Card` 16 sp/600.
- * One per screen. Disabled reads as a quiet stone pill with a hairline, never a washed-out teal.
+ * The primary action uses the accent while enabled.
  * [overMedia] uses the existing night pair over the camera in either app theme.
  */
 @Composable
@@ -111,7 +110,7 @@ fun StudioPrimaryButton(
             contentColor = if (overMedia) WifPalette.Dark.onAccent else c.onAccent,
             disabledContainerColor = c.disabledContainer, disabledContentColor = c.disabledContent,
         ),
-        border = if (enabled) null else c.hairline,
+        border = if (enabled) null else c.outlineDecorative,
     )
 }
 
@@ -190,10 +189,10 @@ private fun RowScope.ButtonContent(text: String, icon: ImageVector?, style: Text
     Text(text, style = style, textAlign = TextAlign.Center)
 }
 
-/** The sheet's grab handle (component 5): 36 × 4 dp, a pill in the hairline colour, 10 dp from the top. */
+/** Grab handle for a bottom sheet. */
 @Composable
-fun SheetHandle(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().padding(top = StudioTokens.Component.SheetHandleTopMargin), contentAlignment = Alignment.Center) {
+fun SheetHandle() {
+    Box(Modifier.fillMaxWidth().padding(top = StudioTokens.Component.SheetHandleTopMargin), contentAlignment = Alignment.Center) {
         Box(
             Modifier
                 .size(StudioTokens.Component.SheetHandleWidth, StudioTokens.Component.SheetHandleHeight)
@@ -202,10 +201,7 @@ fun SheetHandle(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * The modal sheet's surface (component 5): opaque `surface`, 28 dp top corners, a 1 dp hairline on
- * its edge and the modal elevation. [shape] lets a side pane round its start corners instead.
- */
+/** Side panes override [shape] to round the exposed corners. */
 @Composable
 fun StudioSheet(
     modifier: Modifier = Modifier,
@@ -277,17 +273,9 @@ fun studioSegmentedColors(): androidx.compose.material3.SegmentedButtonColors {
 
 /** Useful 1.5 dp outline on inactive segments (>= 3:1 WCAG 1.4.11), matching fields and buttons. */
 @Composable
-fun studioSegmentedBorder(selected: Boolean, enabled: Boolean = true): BorderStroke {
+fun studioSegmentedBorder(selected: Boolean): BorderStroke {
     val c = StudioTheme.colors
-    val color = when {
-        !enabled -> c.borderSubtle
-        selected -> c.inverseSurface
-        else -> c.borderField
-    }
-    return androidx.compose.material3.SegmentedButtonDefaults.borderStroke(
-        color = color,
-        width = StudioTokens.Elevation.UsefulOutline,
-    )
+    return if (selected) BorderStroke(StudioTokens.Elevation.UsefulOutline, c.inverseSurface) else c.outlineUseful
 }
 
 /** Shared outlined field colours: >= 3:1 useful border when idle, neutral strong border on focus. */
@@ -314,36 +302,27 @@ fun studioOutlinedTextFieldColors(): TextFieldColors {
 }
 
 /**
- * Shared Material 3 outlined field with a 1.5 dp useful outline ([StudioTokens.Elevation.UsefulOutline])
- * when inactive (>= 3:1 WCAG 1.4.11) and a 2 dp border when focused.
+ * Single-line input for measurements and names. The custom container keeps the idle
+ * outline at 1.5 dp and reserves half a line above it for the floating label.
  */
 @Composable
 fun StudioOutlinedTextField(
     value: String,
     onValueChange: (String) -> Unit,
+    label: @Composable () -> Unit,
+    keyboardOptions: KeyboardOptions,
+    keyboardActions: KeyboardActions,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    readOnly: Boolean = false,
-    textStyle: TextStyle = LocalTextStyle.current,
-    label: @Composable (() -> Unit)? = null,
     placeholder: @Composable (() -> Unit)? = null,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null,
-    prefix: @Composable (() -> Unit)? = null,
     suffix: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
     isError: Boolean = false,
     visualTransformation: VisualTransformation = VisualTransformation.None,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
-    singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    minLines: Int = 1,
-    interactionSource: MutableInteractionSource? = null,
-    shape: Shape = OutlinedTextFieldDefaults.shape,
     colors: TextFieldColors = studioOutlinedTextFieldColors(),
 ) {
-    val source = interactionSource ?: remember { MutableInteractionSource() }
+    val source = remember { MutableInteractionSource() }
+    val textStyle = LocalTextStyle.current
     val focused by source.collectIsFocusedAsState()
     val textColor = textStyle.color.takeOrElse {
         when {
@@ -355,15 +334,11 @@ fun StudioOutlinedTextField(
     }
     val mergedTextStyle = textStyle.merge(TextStyle(color = textColor))
     val defaultError = stringResource(androidx.compose.ui.R.string.default_error_message)
-    val labelTopPadding = if (label != null) {
-        val lineHeight = MaterialTheme.typography.bodySmall.lineHeight
-        with(LocalDensity.current) { if (lineHeight.isSp) (lineHeight / 2).toDp() else 8.dp }
-    } else 0.dp
+    val lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+    val labelTopPadding = with(LocalDensity.current) { if (lineHeight.isSp) (lineHeight / 2).toDp() else 8.dp }
     val fieldModifier = modifier
-        .then(
-            if (label != null) Modifier.semantics(mergeDescendants = true) {}.padding(top = labelTopPadding)
-            else Modifier,
-        )
+        .semantics(mergeDescendants = true) {}
+        .padding(top = labelTopPadding)
         .semantics { if (isError) error(defaultError) }
         .defaultMinSize(
             minWidth = OutlinedTextFieldDefaults.MinWidth,
@@ -376,16 +351,13 @@ fun StudioOutlinedTextField(
             modifier = fieldModifier,
             onValueChange = onValueChange,
             enabled = enabled,
-            readOnly = readOnly,
             textStyle = mergedTextStyle,
             cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
             visualTransformation = visualTransformation,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             interactionSource = source,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
+            singleLine = true,
             decorationBox = { innerTextField ->
                 OutlinedTextFieldDefaults.DecorationBox(
                     value = value,
@@ -393,12 +365,9 @@ fun StudioOutlinedTextField(
                     innerTextField = innerTextField,
                     placeholder = placeholder,
                     label = label,
-                    leadingIcon = leadingIcon,
-                    trailingIcon = trailingIcon,
-                    prefix = prefix,
                     suffix = suffix,
                     supportingText = supportingText,
-                    singleLine = singleLine,
+                    singleLine = true,
                     enabled = enabled,
                     isError = isError,
                     interactionSource = source,
@@ -409,7 +378,7 @@ fun StudioOutlinedTextField(
                             isError = isError,
                             interactionSource = source,
                             colors = colors,
-                            shape = shape,
+                            shape = OutlinedTextFieldDefaults.shape,
                             focusedBorderThickness = StudioTokens.Elevation.SelectedBorder,
                             unfocusedBorderThickness = StudioTokens.Elevation.UsefulOutline,
                         )
@@ -433,16 +402,6 @@ fun studioSwitchColors(): androidx.compose.material3.SwitchColors {
         uncheckedBorderColor = c.textSecondary,
         uncheckedThumbColor = c.textSecondary,
         uncheckedIconColor = c.surfaceHigh,
-    )
-}
-
-/** A radio inside a selected choice card is ink on inverse, rather than a second brand accent. */
-@Composable
-fun studioRadioColors(): androidx.compose.material3.RadioButtonColors {
-    val c = StudioTheme.colors
-    return androidx.compose.material3.RadioButtonDefaults.colors(
-        selectedColor = c.inverseOnSurface,
-        unselectedColor = c.textSecondary,
     )
 }
 

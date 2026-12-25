@@ -2,7 +2,6 @@ package com.gorisse.thomas.willitfit.ui
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -24,39 +23,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
-/**
- * Socle de tokens partagé entre ARMV, Will It Fit et SceneView Demo (copie WIF : seule [WifPalette]).
- * Source : profile-private `plans/design-system-2026/da-commune/Tokens.kt` (29/11/2026).
- *
- * Aucune dépendance externe hors Jetpack Compose (UI, Animation, Foundation, Material 3).
- * Toutes les valeurs correspondent 1:1 à `DA_COMMUNE.md`.
- */
 @Immutable
 object StudioTokens {
 
-    /** Grille stricte multiple de 4 dp. */
     object Space {
         val Xs: Dp = 4.dp
         val Sm: Dp = 8.dp
         val Md: Dp = 12.dp
         val Gutter: Dp = 16.dp
-        val Lg: Dp = 24.dp
         val TouchMin: Dp = 48.dp
     }
 
-    /** Quatre rayons + Pill, avec calcul concentrique pour les formes imbriquées. */
     object Radius {
         val Xs: Dp = 8.dp
         val Sm: Dp = 12.dp
         val Md: Dp = 20.dp
         val Lg: Dp = 28.dp
-        val Pill: Dp = 9999.dp
 
         /** Rayon concentrique d'un élément placé avec un [padding] dans un conteneur de rayon [outer]. */
         fun inner(outer: Dp, padding: Dp): Dp = (outer - padding).coerceAtLeast(4.dp)
     }
 
-    /** Formes prêtes à l'emploi et mapping Material 3. */
     object Shape {
         val Xs: RoundedCornerShape = RoundedCornerShape(Radius.Xs)
         val Sm: RoundedCornerShape = RoundedCornerShape(Radius.Sm)
@@ -189,7 +176,6 @@ object StudioTokens {
         const val StandardMs: Int = 240
         const val EnterMs: Int = 300
         const val ExitMs: Int = 180
-        const val CameraMs: Int = 550
 
         const val SettleDamping: Float = 0.82f
         const val SettleStiffness: Float = 420f
@@ -209,9 +195,6 @@ object StudioTokens {
 
         fun <T> exit(motionEnabled: Boolean = true): FiniteAnimationSpec<T> =
             if (motionEnabled) tween(ExitMs, easing = EaseExit) else snap()
-
-        fun <T> camera(motionEnabled: Boolean = true): TweenSpec<T> =
-            tween(if (motionEnabled) CameraMs else 0, easing = EaseEnter)
 
         fun <T> settle(motionEnabled: Boolean = true): FiniteAnimationSpec<T> =
             if (motionEnabled) spring(SettleDamping, SettleStiffness) else snap()
@@ -296,7 +279,6 @@ data class StudioColorScheme(
     /** Compatibility aliases for existing call sites. */
     val background: Color get() = canvas
     val text: Color get() = textPrimary
-    val border: Color get() = borderSubtle
 
     /** Attention uses the existing secondary ink, with a warning glyph, never the brand. */
     val warning: Color get() = textSecondary
@@ -313,12 +295,6 @@ data class StudioColorScheme(
 
     /** Purely decorative 1 dp divider/hairline for cards and separators. */
     val outlineDecorative: BorderStroke get() = BorderStroke(StudioTokens.Elevation.Hairline, borderSubtle)
-
-    /** A control edge must remain visible against both its fill and its surrounding surface. */
-    val controlBorder: BorderStroke get() = outlineUseful
-
-    /** Bordure plate 1 dp pour les cartes en flux. */
-    val hairline: BorderStroke get() = outlineDecorative
 
     /** Paire inverse neutre : un choix sélectionné ne prend jamais la couleur de marque. */
     val inverseSurface: Color get() = textPrimary

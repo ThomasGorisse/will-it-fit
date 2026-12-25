@@ -26,7 +26,7 @@ class BrandRoleContrastTest {
             assertEquals(c.surface, material.onPrimary)
             assertEquals(c.text, material.onPrimaryContainer)
             assertEquals(c.textSecondary, material.tertiary)
-            val edge = (c.controlBorder.brush as SolidColor).value
+            val edge = (c.outlineUseful.brush as SolidColor).value
             listOf(c.background, c.surface, c.surfaceHigh).forEach { background ->
                 assertContrast(c.text, background, 4.5, "strong text (dark=$dark)")
                 assertContrast(c.textSecondary, background, 4.5, "secondary text (dark=$dark)")

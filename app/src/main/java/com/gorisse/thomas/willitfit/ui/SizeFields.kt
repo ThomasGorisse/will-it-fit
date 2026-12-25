@@ -125,7 +125,6 @@ fun LengthFields(
                 )
             },
             suffix = { Text(unit.symbol) },
-            singleLine = true,
             isError = error,
             supportingText = if (error && range != null) {
                 { Text(rangeText(range, unit).withDecimalSeparator(locale)) }
