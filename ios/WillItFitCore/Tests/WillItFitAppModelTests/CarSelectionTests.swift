@@ -31,9 +31,9 @@ final class CarSelectionTests: XCTestCase {
     XCTAssertEqual(check.selectedCarPreset, .golf)
   }
 
-  func testImportedMeasurementsDoNotSelectThePreviousTypicalCar() {
+  func testImportedMeasurementsReplaceTheCatalogueCarWithoutSelectingAPreset() throws {
     var check = CheckViewModel()
-    check.car = .city
+    check.selectCar(try XCTUnwrap(CarCatalogue.search("golf 2015").first))
     let boot = Boot(openingWidthCm: 103, openingHeightCm: 78, lengthCm: 95, widthCm: 100, heightCm: 65)
     check.importCheck(SharedCheck(dims: Preset.sofa3.dimensions, space: .boot, boot: boot))
     XCTAssertEqual(check.boot, boot)

@@ -210,7 +210,10 @@ public struct CheckViewModel: Sendable {
     preset = nil; importedPresetId = check.dims.presetId
     if let profile = check.bootPreset, profile.boot == check.boot { car = profile }
     else if let profile = CarCatalogue.car(check.catalogueCarID), profile.boot == check.boot { selectCar(profile) }
-    else { catalogueCarID = nil; importedBoot = check.boot }
+    else {
+      importedBoot = check.boot
+      if importedBoot != nil { catalogueCarID = nil }
+    }
     let nameKey = Preset.byId(importedPresetId)?.title ?? "Shared item"
     name = NSLocalizedString(nameKey, bundle: bundle, comment: "")
     setObject(check.dims.standing())
