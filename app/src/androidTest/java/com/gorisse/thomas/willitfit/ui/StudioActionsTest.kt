@@ -4,10 +4,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
@@ -17,6 +17,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.fit.LengthUnit
@@ -45,7 +46,7 @@ class StudioActionsTest {
             }
         }
         compose.waitForIdle()
-        assertTrue(compose.onNodeWithText("Continue").containsColor(palette.accent))
+        compose.onNodeWithText("Continue").assertBackground(palette.accent)
         compose.onNodeWithText("Wait").assertIsNotEnabled()
         for (label in listOf("Wait", "Edit", "Skip")) {
             assertFalse(label, compose.onNodeWithText(label).containsColor(palette.accent))
@@ -70,21 +71,31 @@ class StudioActionsTest {
         }
         val cm = compose.onNodeWithText(context.getString(R.string.unit_cm))
         val inch = compose.onNodeWithText(context.getString(R.string.unit_in))
-        cm.assertIsSelected()
-        inch.assertIsNotSelected().performClick()
-        cm.assertIsNotSelected()
-        inch.assertIsSelected()
-        assertTrue(inch.containsColor(palette.inverseSurface))
+        cm.assertIsSelected().assertBackground(palette.inverseSurface)
+        inch.assertIsNotSelected().assertBackground(palette.surface)
+        // Activate without a touch ripple tinting the captured background.
+        inch.performSemanticsAction(SemanticsActions.OnClick)
+        cm.assertIsNotSelected().assertBackground(palette.surface)
+        inch.assertIsSelected().assertBackground(palette.inverseSurface)
         assertFalse(inch.containsColor(palette.accent))
         compose.onNodeWithText(context.getString(R.string.settings_privacy_policy)).performScrollTo().performClick()
         compose.runOnIdle { assertEquals(listOf(PRIVACY_POLICY_URL), opened) }
     }
 
+    private fun SemanticsNodeInteraction.assertBackground(color: Color) {
+        val pixels = captureToImage().toPixelMap()
+        // Exclude the outline and rounded ends. Allow room for the label and check mark.
+        val xs = pixels.width / 4 until pixels.width * 3 / 4
+        val ys = pixels.height / 4 until pixels.height * 3 / 4
+        val matching = ys.sumOf { y -> xs.count { x -> pixels[x, y] == color } }
+        val total = xs.count() * ys.count()
+        assertTrue("Expected a $color background, matched $matching of $total interior pixels", matching > total / 2)
+    }
+
     private fun SemanticsNodeInteraction.containsColor(color: Color): Boolean {
         val pixels = captureToImage().toPixelMap()
-        val expected = color.toArgb()
         return (0 until pixels.height).any { y ->
-            (0 until pixels.width).any { x -> pixels[x, y].toArgb() == expected }
+            (0 until pixels.width).any { x -> pixels[x, y] == color }
         }
     }
 }
