@@ -97,6 +97,7 @@ public struct CheckViewModel: Sendable {
   public var car: BootPreset = .estate { didSet { importedBoot = nil; catalogueCarID = nil } }
   public private(set) var importedBoot: Boot?
   public private(set) var catalogueCarID: String?
+  public var selectedCarPreset: BootPreset? { importedBoot == nil && catalogueCarID == nil ? car : nil }
   public var catalogueCar: CatalogueCar? { CarCatalogue.car(catalogueCarID) }
   public mutating func selectCar(_ profile: CatalogueCar) {
     importedBoot = nil; catalogueCarID = profile.id
