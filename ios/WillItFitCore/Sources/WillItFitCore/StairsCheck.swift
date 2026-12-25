@@ -21,8 +21,6 @@ extension Stairs {
   }
 }
 
-extension StairsVerdict { public var isTight: Bool { fits && marginCm < DoorVerdict.tightCm } }
-
 /// The object rests on the step noses along the flight and is carried level around a landing.
 public func checkStairs(_ obj: Dimensions, _ stairs: Stairs) -> StairsVerdict {
   guard obj.isValid && stairs.isValid else {
@@ -31,7 +29,7 @@ public func checkStairs(_ obj: Dimensions, _ stairs: Stairs) -> StairsVerdict {
   let pitch = stairs.pitchDeg
   let clearance = stairs.headroomCm * Float(cos(Double(pitch) * (Double.pi / 180)))
   let headroom = stairs.turn ? min(clearance, stairs.headroomCm) : clearance
-  let all: [(verdict: StairsVerdict, missing: Double)] = Carry.allCases.map { carry in
+  return bestIndoorCarry { carry in
     let across = obj.side(carry.across)
     let widthGap = stairs.widthCm - across
     let headGap = headroom - obj.side(carry.up)
@@ -47,12 +45,4 @@ public func checkStairs(_ obj: Dimensions, _ stairs: Stairs) -> StairsVerdict {
       fits: margin >= 0, carry: carry, marginCm: margin, limit: limit,
       pitchDeg: pitch, turnAngleDeg: landing?.angleDeg ?? 0), missing)
   }
-  let fitting = all.map(\.verdict).filter(\.fits)
-  if let best = fitting.min(by: { preferred($0.carry, $0.marginCm, $1.carry, $1.marginCm) }) {
-    return best
-  }
-  return all.sorted {
-    if $0.missing != $1.missing { return $0.missing > $1.missing }
-    return $0.verdict.carry.ordinal < $1.verdict.carry.ordinal
-  }.first!.verdict
 }

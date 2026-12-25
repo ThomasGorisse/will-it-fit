@@ -18,8 +18,8 @@ final class SwiftParityTest: XCTestCase {
 
   func testKotlinFloatOrderingAndNaNMinimum() {
     eq(-1, kotlinCompare(-0.0, 0.0))
-    eq(1, kotlinCompare(.nan, .infinity))
-    eq(0, kotlinCompare(.nan, -.nan))
+    eq(1, kotlinCompare(Float.nan, .infinity))
+    eq(0, kotlinCompare(Float.nan, -.nan))
     XCTAssertTrue(kotlinMin(1, .nan).isNaN)
     XCTAssertTrue(kotlinMin(.nan, 1).isNaN)
     eq(FloatingPointSign.minus, kotlinMin(0, -0.0).sign)
