@@ -388,7 +388,7 @@ internal fun DoorScreen(
         snackbarHostState.currentSnackbarData?.dismiss()
     }
     val measurer = rememberTextMeasurer()
-    val planObject = if (dark) Palette2026.PlanObjectDark else Palette2026.PlanObjectLight
+    val planObject = if (dark) SceneColors.PlanObjectDark else SceneColors.PlanObjectLight
     val bootBackground = (if (dark) RoomPalette.FitNight else RoomPalette.FitDay).wall.toArgb()
 
     val incomplete = (elevator && missingLift.isNotEmpty()) ||
@@ -744,7 +744,7 @@ internal fun DoorScreen(
                 CardVerdict.FITS -> tones.okContainer to tones.onOkContainer
             }
             FilmCardColors(
-                surface = tones.surface.toArgb(), outline = tones.borderSubtle.toArgb(), text = tones.text.toArgb(), muted = tones.textSecondary.toArgb(),
+                surface = tones.surface.toArgb(), outline = tones.borderSubtle.toArgb(), text = tones.textPrimary.toArgb(), muted = tones.textSecondary.toArgb(),
                 verdict = tones.verdictColor(v != CardVerdict.NO, v == CardVerdict.TIGHT).toArgb(), badge = badge.toArgb(), onBadge = onBadge.toArgb(),
             )
         }
@@ -874,7 +874,7 @@ internal fun DoorScreen(
                 .graphicsLayer { alpha = if (filmBeat == null) 1f else 0f }
                 .then(if (filmBeat == null) Modifier else Modifier.clearAndSetSemantics { })
                 .testTag("answer_sheet"),
-            shape = if (sidePane) RoundedCornerShape(layout.radius.dp) else StudioTokens.Shape.top(),
+            shape = if (sidePane) RoundedCornerShape(layout.radius.dp) else StudioTokens.Shape.Top,
         ) {
             val availableHeight = with(density) { (windowSize.height - ime.getBottom(density)).toDp() }
             // In a low window, or with the keyboard up, a pinned answer would leave no room to scroll.

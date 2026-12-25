@@ -54,7 +54,7 @@ internal fun PassageCapsule(
                 val chosen = selected == i
                 val view = remember { BringIntoViewRequester() }
                 if (chosen) LaunchedEffect(labels, scroll.maxValue) { view.bringIntoView() }
-                val fill by animateColorAsState(if (chosen) c.navActivePill else Color.Transparent, label = "passage")
+                val fill by animateColorAsState(if (chosen) c.inverseSurface else Color.Transparent, label = "passage")
                 val ink = if (chosen) c.inverseOnSurface else c.textSecondary
                 Row(
                     Modifier.bringIntoViewRequester(view).clip(StudioTokens.Shape.Pill).background(fill)

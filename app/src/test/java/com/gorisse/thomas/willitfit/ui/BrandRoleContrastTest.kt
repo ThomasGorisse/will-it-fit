@@ -24,15 +24,15 @@ class BrandRoleContrastTest {
             val material = c.toMaterialColorScheme(dark)
             // Defaults cannot leak brand into text buttons, field focus or progress.
             assertNotEquals(c.accent, material.primary)
-            assertEquals(c.text, material.primary)
+            assertEquals(c.textPrimary, material.primary)
             assertEquals(c.surface, material.onPrimary)
-            assertEquals(c.text, material.onPrimaryContainer)
+            assertEquals(c.textPrimary, material.onPrimaryContainer)
             assertEquals(c.textSecondary, material.tertiary)
             assertEquals(c.inverseSurface, material.inverseSurface)
             assertEquals(c.inverseOnSurface, material.inverseOnSurface)
             val edge = (c.outlineUseful.brush as SolidColor).value
-            listOf(c.background, c.surface, c.surfaceHigh).forEach { background ->
-                assertContrast(c.text, background, 4.5, "strong text (dark=$dark)")
+            listOf(c.canvas, c.surface, c.surfaceHigh).forEach { background ->
+                assertContrast(c.textPrimary, background, 4.5, "strong text (dark=$dark)")
                 assertContrast(c.textSecondary, background, 4.5, "secondary text (dark=$dark)")
                 assertContrast(edge, background, 3.0, "secondary control edge (dark=$dark)")
                 assertContrast(c.warning, background, 3.0, "attention icon (dark=$dark)")
@@ -78,12 +78,11 @@ class BrandRoleContrastTest {
         for (c in listOf(WifPalette.Light, WifPalette.Dark)) {
             val edge = (c.selectedBorder.brush as SolidColor).value
             assertNotEquals(c.accent, c.inverseSurface)
-            for (background in listOf(c.background, c.surface, c.surfaceHigh)) {
+            for (background in listOf(c.canvas, c.surface, c.surfaceHigh)) {
                 assertContrast(edge, background, 3.0, "selection outline")
-                assertContrast(c.navActivePill, background, 3.0, "active segment")
+                assertContrast(c.inverseSurface, background, 3.0, "active segment")
             }
             assertContrast(c.inverseOnSurface, c.inverseSurface, 4.5, "selected text")
-            assertContrast(c.inverseOnSurface, c.navActivePill, 4.5, "selected tab")
             assertContrast(c.textSecondary, c.surfaceHigh, 3.0, "unchecked switch")
         }
     }
@@ -110,8 +109,8 @@ class BrandRoleContrastTest {
                 assertContrast(ArOverlay.Success, background, 3.0, "surface-found icon")
             }
         }
-        assertContrast(WifPalette.Dark.background, ArOverlay.Success, 3.0, "surface-found check ink")
-        assertContrast(WifPalette.Dark.background, ArOverlay.Content, 3.0, "tape point / white ring")
+        assertContrast(WifPalette.Dark.canvas, ArOverlay.Success, 3.0, "surface-found check ink")
+        assertContrast(WifPalette.Dark.canvas, ArOverlay.Content, 3.0, "tape point / white ring")
         assertContrast(WifPalette.Dark.onAccent, WifPalette.Dark.accent, 4.5, "overlay main action")
     }
 

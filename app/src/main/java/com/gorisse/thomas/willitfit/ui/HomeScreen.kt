@@ -143,7 +143,7 @@ fun HomeScreen(
                 Modifier.align(Alignment.BottomCenter).statusBarsPadding().formWidth()
                     .fillMaxWidth()
             },
-            shape = if (sidePane) RoundedCornerShape(layout.radius.dp) else StudioTokens.Shape.top(),
+            shape = if (sidePane) RoundedCornerShape(layout.radius.dp) else StudioTokens.Shape.Top,
         ) {
             val form = if (sidePane) {
                 Modifier.imePadding().verticalScroll(scroll)

@@ -17,8 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -27,34 +25,25 @@ import androidx.compose.ui.unit.sp
 object StudioTokens {
 
     object Space {
-        val Xs: Dp = 4.dp
-        val Sm: Dp = 8.dp
-        val Md: Dp = 12.dp
-        val Gutter: Dp = 16.dp
-        val TouchMin: Dp = 48.dp
+        val Xs = 4.dp
+        val Sm = 8.dp
+        val Md = 12.dp
+        val Gutter = 16.dp
+        val TouchMin = 48.dp
     }
 
-    object Radius {
-        val Xs: Dp = 8.dp
-        val Sm: Dp = 12.dp
-        val Md: Dp = 20.dp
-        val Lg: Dp = 28.dp
-
-        /** Rayon concentrique d'un élément placé avec un [padding] dans un conteneur de rayon [outer]. */
-        fun inner(outer: Dp, padding: Dp): Dp = (outer - padding).coerceAtLeast(4.dp)
-    }
+    private val LargeRadius = 28.dp
 
     object Shape {
-        val Xs: RoundedCornerShape = RoundedCornerShape(Radius.Xs)
-        val Sm: RoundedCornerShape = RoundedCornerShape(Radius.Sm)
-        val Md: RoundedCornerShape = RoundedCornerShape(Radius.Md)
-        val Lg: RoundedCornerShape = RoundedCornerShape(Radius.Lg)
-        val Pill: RoundedCornerShape = RoundedCornerShape(percent = 50)
+        val Xs = RoundedCornerShape(8.dp)
+        val Sm = RoundedCornerShape(12.dp)
+        val Md = RoundedCornerShape(20.dp)
+        val Lg = RoundedCornerShape(LargeRadius)
+        val Pill = RoundedCornerShape(percent = 50)
 
-        fun top(radius: Dp = Radius.Lg): RoundedCornerShape =
-            RoundedCornerShape(topStart = radius, topEnd = radius)
+        val Top = RoundedCornerShape(topStart = LargeRadius, topEnd = LargeRadius)
 
-        fun materialShapes(): Shapes = Shapes(
+        val Material = Shapes(
             extraSmall = Xs,
             small = Sm,
             medium = Md,
@@ -63,114 +52,56 @@ object StudioTokens {
         )
     }
 
-    /**
-     * Élévation : les cartes en flux sont plates et séparées par saut tonal + filet [Hairline].
-     * Seules les surfaces flottantes portent une ombre.
-     */
+    /** Only floating controls and sheets cast shadows. */
     object Elevation {
-        val Floating: Dp = 6.dp
-        val Modal: Dp = 12.dp
-        val Hairline: Dp = 1.dp
-        val UsefulOutline: Dp = 1.5.dp
-        val SelectedBorder: Dp = 2.dp
+        val Floating = 6.dp
+        val Modal = 12.dp
+        val Hairline = 1.dp
+        val UsefulOutline = 1.5.dp
+        val SelectedBorder = 2.dp
     }
 
-    /**
-     * Échelle typographique à 6 rôles.
-     * Passer les [FontFamily] `Inter` et `JetBrainsMono` de l'app à [materialTypography] ;
-     * les valeurs par défaut (`SansSerif` / `Monospace`) permettent la compilation autonome.
-     */
     object Type {
-        const val TabularNumerals: String = "tnum"
-
-        fun display(sans: FontFamily = FontFamily.SansSerif): TextStyle = TextStyle(
-            fontFamily = sans,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 28.sp,
-            lineHeight = 34.sp,
-            letterSpacing = (-0.02).em,
+        private fun sans(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
+            fontFamily = FontFamily.SansSerif,
+            fontWeight = weight,
+            fontSize = size.sp,
+            lineHeight = line.sp,
+            letterSpacing = tracking.em,
         )
 
-        fun title(sans: FontFamily = FontFamily.SansSerif): TextStyle = TextStyle(
-            fontFamily = sans,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 20.sp,
-            lineHeight = 26.sp,
-            letterSpacing = (-0.015).em,
-        )
-
-        fun card(sans: FontFamily = FontFamily.SansSerif): TextStyle = TextStyle(
-            fontFamily = sans,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 16.sp,
-            lineHeight = 22.sp,
-            letterSpacing = 0.em,
-        )
-
-        fun body(sans: FontFamily = FontFamily.SansSerif): TextStyle = TextStyle(
-            fontFamily = sans,
-            fontWeight = FontWeight.Normal,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
-            letterSpacing = 0.em,
-        )
-
-        fun label(sans: FontFamily = FontFamily.SansSerif): TextStyle = TextStyle(
-            fontFamily = sans,
-            fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-            letterSpacing = 0.em,
-        )
-
-        fun metricMono(mono: FontFamily = FontFamily.Monospace): TextStyle = TextStyle(
-            fontFamily = mono,
+        val Card = sans(16, 22, FontWeight.SemiBold)
+        val Body = sans(14, 20, FontWeight.Normal)
+        val Label = sans(13, 18, FontWeight.Medium)
+        val MetricMono = TextStyle(
+            fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
             lineHeight = 16.sp,
             letterSpacing = 0.02.em,
-            fontFeatureSettings = TabularNumerals,
+            fontFeatureSettings = "tnum",
         )
 
-        val Card: TextStyle = card()
-        val Body: TextStyle = body()
-        val Label: TextStyle = label()
-        val MetricMono: TextStyle = metricMono()
+        // Tabular figures keep the text still as a measurement changes.
+        private fun TextStyle.tabular() = copy(fontFeatureSettings = "tnum")
 
-        fun materialTypography(
-            sans: FontFamily = FontFamily.SansSerif,
-            mono: FontFamily = FontFamily.Monospace,
-        ): Typography {
-            val d = display(sans)
-            val t = title(sans)
-            val c = card(sans)
-            val b = body(sans)
-            val l = label(sans)
-            val m = metricMono(mono)
-            return Typography(
-                displayLarge = d,
-                displayMedium = d,
-                displaySmall = d,
-                headlineLarge = t,
-                headlineMedium = t,
-                headlineSmall = t,
-                titleLarge = t,
-                titleMedium = c,
-                titleSmall = c,
-                bodyLarge = b,
-                bodyMedium = b,
-                bodySmall = l,
-                labelLarge = c,
-                labelMedium = l,
-                labelSmall = m,
+        val Material = run {
+            val display = sans(28, 34, FontWeight.SemiBold, -0.02).tabular()
+            val title = sans(20, 26, FontWeight.SemiBold, -0.015).tabular()
+            val card = Card.tabular()
+            val body = Body.tabular()
+            val label = Label.tabular()
+            Typography(
+                displayLarge = display, displayMedium = display, displaySmall = display,
+                headlineLarge = title, headlineMedium = title, headlineSmall = title,
+                titleLarge = title, titleMedium = card, titleSmall = card,
+                bodyLarge = body, bodyMedium = body, bodySmall = label,
+                labelLarge = card, labelMedium = label, labelSmall = MetricMono,
             )
         }
     }
 
-    /**
-     * Motion unifiée : ressorts pour le spatial (interruptibles au doigt), tweens pour alpha/couleur.
-     * Zéro overshoot. Passer `motionEnabled = false` pour `reduce-motion` / QA → [snap].
-     */
+    /** Camera coaching can skip motion without skipping a state. */
     object Motion {
         const val FastMs: Int = 150
         const val StandardMs: Int = 240
@@ -180,9 +111,9 @@ object StudioTokens {
         const val SettleDamping: Float = 0.82f
         const val SettleStiffness: Float = 420f
 
-        val EaseStandard: CubicBezierEasing = CubicBezierEasing(0.20f, 0.00f, 0.00f, 1.00f)
-        val EaseEnter: CubicBezierEasing = CubicBezierEasing(0.05f, 0.70f, 0.10f, 1.00f)
-        val EaseExit: CubicBezierEasing = CubicBezierEasing(0.30f, 0.00f, 0.80f, 0.15f)
+        val EaseStandard = CubicBezierEasing(0.20f, 0.00f, 0.00f, 1.00f)
+        val EaseEnter = CubicBezierEasing(0.05f, 0.70f, 0.10f, 1.00f)
+        val EaseExit = CubicBezierEasing(0.30f, 0.00f, 0.80f, 0.15f)
 
         fun <T> fast(motionEnabled: Boolean = true): FiniteAnimationSpec<T> =
             if (motionEnabled) tween(FastMs, easing = EaseStandard) else snap()
@@ -200,57 +131,38 @@ object StudioTokens {
             if (motionEnabled) spring(SettleDamping, SettleStiffness) else snap()
     }
 
-    /**
-     * Chrome sur flux caméra AR ou scène 3D (indépendant du thème clair/sombre).
-     * Double bordure [EdgeInner] + [EdgeOuter] pour garantir ≥ 3:1 de nuit comme sur mur blanc.
-     */
+    /** A light inner edge and a dark outer edge work over both bright and dark camera frames. */
     object OverMedia {
-        /** Voile strictement confiné à l'inset de la barre d'état. */
-        val StatusBarScrim: Color = Color(0x99000000)
-
-        /** Filet interne 1 dp blanc 36 % (lisible sur scène sombre). */
-        val EdgeInner: Color = Color(0x5CFFFFFF)
-
-        /** Halo externe 1 dp noir 75 % (lisible sur mur blanc). */
-        val EdgeOuter: Color = Color(0xBF000000)
-
-        val EdgeWidth: Dp = 1.dp
-        val Content: Color = Color(0xFFFFFFFF)
-        val ContentMuted: Color = Color(0xB8FFFFFF)
+        val StatusBarScrim = Color(0x99000000)
+        val EdgeInner = Color(0x5CFFFFFF)
+        val EdgeOuter = Color(0xBF000000)
+        val EdgeWidth = 1.dp
+        val Content = Color(0xFFFFFFFF)
+        val ContentMuted = Color(0xB8FFFFFF)
     }
 
-    /** Dimensions exactes des composants partagés. */
     object Component {
-        // Chip de mesure (« 1:1 62 × 54 cm »)
-        val MeasureChipHeight: Dp = 32.dp
-        val MeasureChipPaddingH: Dp = 12.dp
-        val MeasureChipDotSize: Dp = 6.dp
+        val MeasureChipHeight = 32.dp
+        val MeasureChipPaddingH = 12.dp
+        val MeasureChipDotSize = 6.dp
 
-        // Bouton primaire
-        val PrimaryButtonHeight: Dp = 52.dp
-        val PrimaryButtonPaddingH: Dp = 24.dp
-        val PrimaryButtonIconSize: Dp = 18.dp
+        val PrimaryButtonHeight = 52.dp
+        val PrimaryButtonPaddingH = 24.dp
+        val PrimaryButtonIconSize = 18.dp
 
-        // Feuille modale
-        val SheetRadius: Dp = Radius.Lg
-        val SheetHandleWidth: Dp = 36.dp
-        val SheetHandleHeight: Dp = 4.dp
-        val SheetHandleTopMargin: Dp = 10.dp
+        val SheetHandleWidth = 36.dp
+        val SheetHandleHeight = 4.dp
+        val SheetHandleTopMargin = 10.dp
 
-        // Barre d'outils AR
-        val ArDockHeight: Dp = 60.dp
-        val ArDockPadding: Dp = 6.dp
-        val ArDockRadius: Dp = Radius.Lg
-        val ArDockItemSize: Dp = Space.TouchMin
-        val ArDockItemRadius: Dp = Radius.inner(Radius.Lg, 6.dp) // 22 dp concentrique
-        val ArDockIconSize: Dp = 22.dp
+        val ArDockHeight = 60.dp
+        val ArDockPadding = 6.dp
+        val ArDockRadius = LargeRadius
+        val ArDockItemSize = Space.TouchMin
+        val ArDockItemRadius = ArDockRadius - ArDockPadding
+        val ArDockIconSize = 22.dp
     }
 }
 
-/**
- * Palette sémantique complète d'une app du studio.
- * Chaque couple texte/fond et accent/sur-accent est vérifié WCAG AA (≥ 5.0:1).
- */
 @Immutable
 data class StudioColorScheme(
     val canvas: Color,
@@ -276,10 +188,6 @@ data class StudioColorScheme(
     val onEstContainer: Color,
     val error: Color,
 ) {
-    /** Compatibility aliases for existing call sites. */
-    val background: Color get() = canvas
-    val text: Color get() = textPrimary
-
     /** Attention uses the existing secondary ink, with a warning glyph, never the brand. */
     val warning: Color get() = textSecondary
 
@@ -296,37 +204,28 @@ data class StudioColorScheme(
     /** Purely decorative 1 dp divider/hairline for cards and separators. */
     val outlineDecorative: BorderStroke get() = BorderStroke(StudioTokens.Elevation.Hairline, borderSubtle)
 
-    /** Paire inverse neutre : un choix sélectionné ne prend jamais la couleur de marque. */
+    /** Selected controls invert the neutral surface and text colours. */
     val inverseSurface: Color get() = textPrimary
     val inverseOnSurface: Color get() = surface
-
-    /** Bordure d'état sélectionné 2 dp, contrastée avec la surface non sélectionnée. */
     val selectedBorder: BorderStroke get() = BorderStroke(StudioTokens.Elevation.SelectedBorder, inverseSurface)
 
-    /** Indicateur actif uniquement, jamais le fond de tout un élément de navigation. */
-    val navActivePill: Color get() = inverseSurface
-
-    /** État désactivé lisible (≥ 6.0:1 sur [surfaceHigh]). */
     val disabledContainer: Color get() = surfaceHigh
     val disabledContent: Color get() = textSecondary
 
-    /**
-     * Material defaults are neutral: text links, focused fields and progress are not brand actions.
-     * Shared brand components ([StudioPrimaryButton], [FindCarEntryCard]) alone own terracotta.
-     * Selection keeps its inverse pair.
-     */
-    fun toMaterialColorScheme(isDark: Boolean): ColorScheme = if (isDark) {
-        darkColorScheme(
-            primary = textPrimary,
+    /** Keep Material controls neutral. Primary actions opt into the accent explicitly. */
+    fun toMaterialColorScheme(isDark: Boolean): ColorScheme {
+        val defaults = if (isDark) darkColorScheme(primary = textPrimary) else lightColorScheme(primary = textPrimary)
+        val secondaryInk = if (isDark) canvas else surface
+        return defaults.copy(
             onPrimary = surface,
             primaryContainer = surfaceHigh,
             onPrimaryContainer = textPrimary,
             secondary = textSecondary,
-            onSecondary = canvas,
+            onSecondary = secondaryInk,
             secondaryContainer = surfaceHigh,
             onSecondaryContainer = textPrimary,
             tertiary = textSecondary,
-            onTertiary = canvas,
+            onTertiary = secondaryInk,
             background = canvas,
             onBackground = textPrimary,
             surface = canvas,
@@ -335,59 +234,23 @@ data class StudioColorScheme(
             inverseOnSurface = inverseOnSurface,
             surfaceVariant = surfaceHigh,
             onSurfaceVariant = textSecondary,
-            surfaceContainerLowest = canvas,
-            surfaceContainerLow = surface,
+            surfaceContainerLowest = if (isDark) canvas else surface,
+            surfaceContainerLow = if (isDark) surface else canvas,
             surfaceContainer = surface,
             surfaceContainerHigh = surfaceHigh,
             surfaceContainerHighest = surfaceHighest,
             outline = borderField,
             outlineVariant = borderSubtle,
             error = error,
-            onError = canvas,
-            scrim = Color.Black,
-        )
-    } else {
-        lightColorScheme(
-            primary = textPrimary,
-            onPrimary = surface,
-            primaryContainer = surfaceHigh,
-            onPrimaryContainer = textPrimary,
-            secondary = textSecondary,
-            onSecondary = surface,
-            secondaryContainer = surfaceHigh,
-            onSecondaryContainer = textPrimary,
-            tertiary = textSecondary,
-            onTertiary = surface,
-            background = canvas,
-            onBackground = textPrimary,
-            surface = canvas,
-            onSurface = textPrimary,
-            inverseSurface = inverseSurface,
-            inverseOnSurface = inverseOnSurface,
-            surfaceVariant = surfaceHigh,
-            onSurfaceVariant = textSecondary,
-            surfaceContainerLowest = surface,
-            surfaceContainerLow = canvas,
-            surfaceContainer = surface,
-            surfaceContainerHigh = surfaceHigh,
-            surfaceContainerHighest = surfaceHighest,
-            outline = borderField,
-            outlineVariant = borderSubtle,
-            error = error,
-            onError = Color.White,
+            onError = if (isDark) canvas else Color.White,
             scrim = Color.Black,
         )
     }
 }
 
-/**
- * Palette Will It Fit — Matière : Papier studio chaud / Obsidienne chaude + Terracotta.
- * Marque inchangée (`#C64220` en clair, `#E5714F` en sombre), contours utiles >= 3:1 (`borderField`)
- * séparés des filets décoratifs (`borderSubtle`). Le succès reste en Émeraude.
- */
 @Immutable
 object WifPalette {
-    val Dark: StudioColorScheme = StudioColorScheme(
+    val Dark = StudioColorScheme(
         canvas = Color(0xFF0A0808),
         surface = Color(0xFF161212),
         surfaceHigh = Color(0xFF201A19),
@@ -403,7 +266,7 @@ object WifPalette {
         accentOnBg = Color(0xFFE5714F), // 5.56:1 / surfaceHigh
         brandContainer = Color(0xFF3A1B13),
         onBrandContainer = Color(0xFFFFB59E), // 9.18:1 / brandContainer
-        success = Color(0xFF34D399), // Emerald DA
+        success = Color(0xFF34D399),
         okContainer = Color(0xFF0E2920),
         onOkContainer = Color(0xFF6EE7B7), // 10.15:1 / okContainer
         estContainer = Color(0xFF2D2212),
@@ -412,7 +275,7 @@ object WifPalette {
         error = Color(0xFFF87171),
     )
 
-    val Light: StudioColorScheme = StudioColorScheme(
+    val Light = StudioColorScheme(
         canvas = Color(0xFFF7F3EE),
         surface = Color(0xFFFFFFFF),
         surfaceHigh = Color(0xFFF5F0EB),

@@ -1,6 +1,6 @@
 package com.gorisse.thomas.willitfit.scene
 
-import com.gorisse.thomas.willitfit.ui.Palette2026
+import com.gorisse.thomas.willitfit.ui.SceneColors
 import com.gorisse.thomas.willitfit.ui.WifPalette
 
 import androidx.compose.runtime.key
@@ -95,13 +95,13 @@ data class RoomPalette(
          * day, warm basalt by night, instead of the cream and brown taupe the home room keeps.
          */
         val FitDay = Day.copy(
-            wall = Palette2026.StageLight, floor = Color(0xFFCFCBC2), skirting = Palette2026.WarmStone,
-            planWall = Palette2026.WarmStone, planLine = Color(0xFF8C867C), planInk = Color(0xFF191816),
+            wall = SceneColors.StageLight, floor = Color(0xFFCFCBC2), skirting = WifPalette.Light.canvas,
+            planWall = WifPalette.Light.canvas, planLine = Color(0xFF8C867C), planInk = Color(0xFF191816),
             ground = Color(0xFFC9C5BC),
         )
         val FitNight = Night.copy(
-            wall = Palette2026.StageDark, floor = Color(0xFF4E4A44), skirting = Color(0xFF726C64),
-            planWall = Color(0xFF1E1C19), planLine = Palette2026.DeepGraphite, planInk = Color(0xFFF3F0EA),
+            wall = SceneColors.StageDark, floor = Color(0xFF4E4A44), skirting = Color(0xFF726C64),
+            planWall = Color(0xFF1E1C19), planLine = WifPalette.Dark.canvas, planInk = Color(0xFFF3F0EA),
             ground = Color(0xFF3E3A35),
         )
     }
@@ -342,7 +342,7 @@ fun RoomScene(
                         size = shown.toSize(), labels = visible.toSize(),
                         format = { formatLength(it * 100f, unit) },
                         lineColor = Color.White,
-                        labelText = tags.text, labelBackground = tags.surface.copy(alpha = 0.95f),
+                        labelText = tags.textPrimary, labelBackground = tags.surface.copy(alpha = 0.95f),
                         labelScale = labelScale,
                         facing = { cameraNode.worldPosition },
                         heightOffset = 0.2f,

@@ -407,7 +407,7 @@ private fun TapeOverlay(
     }
 }
 
-private val TapePoint = WifPalette.Dark.background
+private val TapePoint = WifPalette.Dark.canvas
 
 /** What the bottom of the tape shows: its controls, the measured card, or nothing (card on top). */
 private enum class TapeDock { Controls, Card, Empty }

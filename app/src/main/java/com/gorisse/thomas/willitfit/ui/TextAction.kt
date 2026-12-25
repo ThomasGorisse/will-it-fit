@@ -45,7 +45,7 @@ fun TextAction(
     shape: Shape = ButtonDefaults.textShape,
     inset: Boolean = false,
 ) {
-    val ink = if (overMedia) WifPalette.Dark.text else StudioTheme.colors.text
+    val ink = if (overMedia) WifPalette.Dark.textPrimary else StudioTheme.colors.textPrimary
     // Inset wrapping references so a tall pill cannot clip their first and last lines.
     // Other actions stay flush with the text column above them.
     TextButton(
@@ -75,7 +75,7 @@ internal fun ArCoreNotice.linkedText(ink: Color, onOpen: (String) -> Unit): Anno
 
 @Composable
 internal fun ArCoreNoticeText(onOpen: (String) -> Unit) {
-    val ink = StudioTheme.colors.text
+    val ink = StudioTheme.colors.textPrimary
     Text(ArCoreNotice.linkedText(ink, onOpen), inlineContent = ArCoreNotice.links.indices.associate { index ->
         // Centre a 1 em arrow over a narrower slot to keep the following punctuation close.
         "external-$index" to InlineTextContent(Placeholder(0.75.em, 1.em, PlaceholderVerticalAlign.TextCenter)) {

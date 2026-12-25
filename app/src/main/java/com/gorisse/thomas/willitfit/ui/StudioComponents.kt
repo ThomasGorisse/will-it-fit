@@ -136,7 +136,7 @@ fun StudioSecondaryButton(
         contentPadding = if (compact) PaddingValues(horizontal = 10.dp, vertical = 6.dp) else StudioButtonPadding,
         textStyle = if (compact) StudioTokens.Type.Label else StudioTokens.Type.Card,
         colors = ButtonDefaults.buttonColors(
-            containerColor = c.surfaceHigh, contentColor = c.text,
+            containerColor = c.surfaceHigh, contentColor = c.textPrimary,
             disabledContainerColor = c.disabledContainer, disabledContentColor = c.disabledContent,
         ),
         border = if (enabled) c.outlineUseful else c.outlineDecorative,
@@ -205,14 +205,14 @@ fun SheetHandle() {
 @Composable
 fun StudioSheet(
     modifier: Modifier = Modifier,
-    shape: Shape = StudioTokens.Shape.top(StudioTokens.Component.SheetRadius),
+    shape: Shape,
     content: @Composable () -> Unit,
 ) {
     val c = StudioTheme.colors
     Surface(
         modifier = modifier,
         color = c.surface,
-        contentColor = c.text,
+        contentColor = c.textPrimary,
         shape = shape,
         border = c.outlineDecorative,
         shadowElevation = StudioTokens.Elevation.Modal,
@@ -238,7 +238,7 @@ fun SceneIconButton(
         enabled = enabled,
         shape = androidx.compose.foundation.shape.CircleShape,
         color = c.surface,
-        contentColor = c.text,
+        contentColor = c.textPrimary,
         border = c.outlineUseful,
         shadowElevation = StudioTokens.Elevation.Floating,
         modifier = modifier.size(StudioTokens.Space.TouchMin),
@@ -253,7 +253,7 @@ fun studioSelectionCardColors(selected: Boolean, unselectedContainer: Color = St
     val c = StudioTheme.colors
     return androidx.compose.material3.CardDefaults.cardColors(
         containerColor = if (selected) c.inverseSurface else unselectedContainer,
-        contentColor = if (selected) c.inverseOnSurface else c.text,
+        contentColor = if (selected) c.inverseOnSurface else c.textPrimary,
     )
 }
 
@@ -262,7 +262,7 @@ fun studioSelectionCardColors(selected: Boolean, unselectedContainer: Color = St
 fun studioSegmentedColors(): androidx.compose.material3.SegmentedButtonColors {
     val c = StudioTheme.colors
     return androidx.compose.material3.SegmentedButtonDefaults.colors(
-        activeContainerColor = c.navActivePill,
+        activeContainerColor = c.inverseSurface,
         activeContentColor = c.inverseOnSurface,
         activeBorderColor = c.inverseSurface,
         inactiveContainerColor = c.surface,
