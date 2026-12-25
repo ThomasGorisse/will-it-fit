@@ -7,24 +7,10 @@ extension Dimensions {
   public func sortedCm() -> [Float] {
     [widthCm, depthCm, heightCm].sorted { kotlinCompare($0, $1) < 0 }
   }
-  public func withWidth(_ cm: Float) -> Self {
-    var d = self
-    d.widthCm = cm
-    d.source = .typed
-    return d
-  }
-  public func withDepth(_ cm: Float) -> Self {
-    var d = self
-    d.depthCm = cm
-    d.source = .typed
-    return d
-  }
-  public func withHeight(_ cm: Float) -> Self {
-    var d = self
-    d.heightCm = cm
-    d.source = .typed
-    return d
-  }
+  public func withWidth(_ cm: Float) -> Self { withTape(.width, cm) }
+  public func withDepth(_ cm: Float) -> Self { withTape(.depth, cm) }
+  public func withHeight(_ cm: Float) -> Self { withTape(.height, cm) }
+
   public func side(_ side: Side) -> Float {
     switch side {
     case .width: return widthCm

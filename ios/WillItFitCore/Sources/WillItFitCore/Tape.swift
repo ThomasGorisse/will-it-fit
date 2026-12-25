@@ -26,17 +26,12 @@ extension Dimensions {
   public func withTape(_ target: TapeTarget, _ cm: Float) -> Self {
     var value = self
     switch target {
-    case .width:
-      value.widthCm = cm
-      value.source = .typed
-    case .depth:
-      value.depthCm = cm
-      value.source = .typed
-    case .height:
-      value.heightCm = cm
-      value.source = .typed
-    default: break
+    case .width: value.widthCm = cm
+    case .depth: value.depthCm = cm
+    case .height: value.heightCm = cm
+    default: return self
     }
+    value.source = .typed
     return value
   }
 }
