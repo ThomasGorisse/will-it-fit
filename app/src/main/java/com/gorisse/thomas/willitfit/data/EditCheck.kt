@@ -1,6 +1,7 @@
 package com.gorisse.thomas.willitfit.data
 
 import com.gorisse.thomas.willitfit.fit.Boot
+import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.Hall
 import com.gorisse.thomas.willitfit.fit.Lift
@@ -12,26 +13,14 @@ import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.withTape
 import kotlin.math.roundToInt
 
-/**
- * A shared check on screen is one working copy: it starts as the link's sizes and takes every
- * change after that, typed or taped, in the order they come. Nothing goes back to the link.
- *
- * [query] names the copy across a recreation of the activity, [edited] is the same copy in
- * memory. [edited] counts only while it is the check [query] names: once the person leaves the
- * check, or opens another, it is no longer shown. Links retain three decimal places. The
- * [exact] ([exactSizes]) sidecar remains alongside the query in saved activity state.
- */
-fun shownCheck(query: String?, edited: SharedCheck?, exact: String? = null): SharedCheck? =
-    edited?.takeIf { query != null && it.query() == query } ?: SharedCheck.parse(query)?.withExactSizes(exact)
+/** The first element is a complete link. Older activities saved exact measurements separately. */
+internal fun restoreEditorState(state: List<String>): SharedCheck? {
+    val check = SharedCheck.parse(state.firstOrNull()) ?: return null
+    val sizes = state.getOrNull(1) ?: return check
+    return check.restoreLegacySizes(sizes)
+}
 
-/** Save the current opening and its exact values together, replacing both on the next intent. */
-internal fun SharedCheck.editorState() = listOf(query())
-
-internal fun restoreEditorState(state: List<String>): SharedCheck? =
-    shownCheck(state.firstOrNull(), null, state.getOrNull(1))
-
-/** The sizes of the space the check brought, at full precision, to save next to its query. */
-fun SharedCheck.exactSizes(): String? = when (space) {
+private fun SharedCheck.spaceSizes(): List<Float>? = when (space) {
     Space.DOOR -> door?.let { listOf(it.widthCm, it.heightCm) }
     Space.BOOT -> boot?.let {
         listOf(it.openingWidthCm, it.openingHeightCm, it.lengthCm, it.widthCm, it.heightCm) + listOfNotNull(it.seatsDownLengthCm)
@@ -40,41 +29,29 @@ fun SharedCheck.exactSizes(): String? = when (space) {
     Space.LIFT -> lift?.let { listOf(it.doorWidthCm, it.doorHeightCm, it.cabinWidthCm, it.cabinDepthCm, it.cabinHeightCm) }
     Space.STAIRS -> stairs?.let { listOf(it.widthCm, it.headroomCm, it.riseCm, it.goingCm) }
     null -> null
-}?.joinToString(";") { it.toString() }
+}
 
-/**
- * This check with its space at the precision of [sizes]. Only sizes that are this check's own
- * are taken: they must be valid and serialize to the same link, or to the previous version
- * of that link (centimetres rounded to the tenth).
- */
-fun SharedCheck.withExactSizes(sizes: String?): SharedCheck {
-    val v = sizes?.split(';')?.map { it.toFloatOrNull() ?: return this } ?: return this
+/** An older record must match this passage at link precision or at the original tenth of a cm. */
+private fun SharedCheck.restoreLegacySizes(sizes: String): SharedCheck {
+    val stored = spaceSizes() ?: return this
+    val cm = sizes.split(';').map { it.toFloatOrNull() ?: return this }
+    if (cm.size != stored.size || cm.any { it !in Dimensions.RANGE_CM }) return this
+
     val exact = when (space) {
-        Space.DOOR -> if (door != null && v.size == 2) copy(door = Door(v[0], v[1])) else this
-        Space.BOOT -> boot?.takeIf { v.size == if (it.seatsDownLengthCm != null) 6 else 5 }
-            ?.let { copy(boot = Boot(v[0], v[1], v[2], v[3], v[4], v.getOrNull(5))) } ?: this
-        Space.HALL -> if (hall != null && v.size == 3) copy(hall = Hall(v[0], v[1], v[2])) else this
-        Space.LIFT -> if (lift != null && v.size == 5) copy(lift = Lift(v[0], v[1], v[2], v[3], v[4])) else this
-        Space.STAIRS -> stairs?.takeIf { v.size == 4 }?.let { copy(stairs = Stairs(v[0], v[1], v[2], v[3], it.turn)) } ?: this
-        null -> this
+        Space.DOOR -> copy(door = Door(cm[0], cm[1]))
+        Space.BOOT -> copy(boot = Boot(cm[0], cm[1], cm[2], cm[3], cm[4], cm.getOrNull(5)))
+        Space.HALL -> copy(hall = Hall(cm[0], cm[1], cm[2]))
+        Space.LIFT -> copy(lift = Lift(cm[0], cm[1], cm[2], cm[3], cm[4]))
+        Space.STAIRS -> {
+            val flight = Stairs(cm[0], cm[1], cm[2], cm[3], stairs?.turn ?: return this)
+            if (!flight.isValid) return this
+            copy(stairs = flight)
+        }
+        null -> return this
     }
-    val valid = when (space) {
-        Space.DOOR -> exact.door?.isValid
-        Space.BOOT -> exact.boot?.isValid
-        Space.HALL -> exact.hall?.isValid
-        Space.LIFT -> exact.lift?.isValid
-        Space.STAIRS -> exact.stairs?.isValid
-        null -> false
-    } == true
-    if (!valid) return this
-    // Only the space has a sidecar. Compare the old rounded sizes field by field; unrelated
-    // sizes, NaN and malformed values cannot sneak in through a general distance tolerance.
-    val rounded = exact.exactSizes()?.split(';')?.map { (it.toFloat() * 10f).roundToInt() }
-    val stored = exactSizes()?.split(';')?.map { it.toFloat() }
-    val legacy = rounded != null && stored != null && rounded.size == stored.size &&
-        rounded.zip(stored).all { (tenth, cm) -> tenth / 10f == cm }
     fun SharedCheck.roundedFields() = query().split('&').filterNot { it.startsWith("exact=") }
-    return exact.takeIf { it.roundedFields() == roundedFields() || legacy } ?: this
+    val matchesTenths = cm.indices.all { (cm[it] * 10f).roundToInt() / 10f == stored[it] }
+    return if (matchesTenths || exact.roundedFields() == roundedFields()) exact else this
 }
 
 /**
