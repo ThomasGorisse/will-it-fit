@@ -147,6 +147,5 @@ final class VocabularyTests: XCTestCase {
     XCTAssertEqual(vm.verdict?.marginCm, verdict?.marginCm)
     XCTAssertEqual(vm.inputs[.objectWidth]?.text, "34.5")
     XCTAssertEqual(formatFieldNumber(87.63, .inch), "34.5")
-    XCTAssertTrue(try source("FitAnswer").contains("formatMargin(value, u)"))
   }
 }

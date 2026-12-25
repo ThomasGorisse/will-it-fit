@@ -80,11 +80,17 @@ final class AppModelTests: XCTestCase {
     XCTAssertEqual(model.object, shared.dims)
     XCTAssertEqual(model.inputs[.hallWidth]?.cm, 91.4)
   }
-  func testVerdictMappingAndTightBoundary() {
-    XCTAssertEqual(VerdictPresentation(fits: true, marginCm: 2, carry: .upright).tone, .fits)
-    XCTAssertEqual(VerdictPresentation(fits: true, marginCm: 0, carry: .upright).tone, .tight)
-    XCTAssertEqual(VerdictPresentation(fits: false, marginCm: -1, carry: .upright).tone, .fails)
+  func testDoorGoesFromRoomyToTightToBlockedAsItNarrows() {
+    var model = CheckViewModel(unit: .cm)
+    for field in MeasureField.object { model.setCm(field, 80) }
+    model.setCm(.doorWidth, 82)
+    XCTAssertEqual(model.verdict?.tone, .fits)
+    model.setCm(.doorWidth, 80)
+    XCTAssertEqual(model.verdict?.tone, .tight)
+    model.setCm(.doorWidth, 79)
+    XCTAssertEqual(model.verdict?.tone, .fails)
   }
+
   func testLiftEntryHeadlineSurvivesAUnitSwitch() {
     var model = CheckViewModel(unit: .inch)
     model.space = .lift

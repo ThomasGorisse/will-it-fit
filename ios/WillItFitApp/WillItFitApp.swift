@@ -32,8 +32,8 @@ let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "lau
     let space = check.space
     guard isExample(space) else { return nil }
     var description = space.label
-    if space == .door, let width = check.inputs[.doorWidth]?.cm, let height = check.inputs[.doorHeight]?.cm {
-      description += " · " + formatWidthHeight(width, height, check.unit)
+    if space == .door, let door = check.door {
+      description += " · " + formatWidthHeight(door.widthCm, door.heightCm, check.unit)
     }
     if space == .stairs {
       let flight = check.restoredStairs.stairs
