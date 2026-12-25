@@ -67,15 +67,13 @@ fun savedStairs(
 enum class StairsLimit { WIDTH, HEADROOM, TURN }
 
 data class StairsVerdict(
-    val fits: Boolean,
-    val carry: Carry,
-    val marginCm: Float,
+    override val fits: Boolean,
+    override val carry: Carry,
+    override val marginCm: Float,
     val limit: StairsLimit,
     val pitchDeg: Float,
     val turnAngleDeg: Float,
-) {
-    val isTight: Boolean get() = fits && marginCm < DoorVerdict.TIGHT_CM
-}
+) : CarryVerdict
 
 /** Resting on the step noses, tilted along the flight; carried level around a landing. */
 fun checkStairs(obj: Dimensions, stairs: Stairs): StairsVerdict {
@@ -83,7 +81,7 @@ fun checkStairs(obj: Dimensions, stairs: Stairs): StairsVerdict {
     if (!obj.isValid || !stairs.isValid) return StairsVerdict(false, Carry.entries.first(), 0f, StairsLimit.WIDTH, 0f, 0f)
     val pitch = stairs.pitchDeg
     val clearance = stairs.headroomCm * cos(Math.toRadians(pitch.toDouble())).toFloat()
-    val all = Carry.entries.map { carry ->
+    return bestIndoorCarry { carry ->
         val across = obj.side(carry.across)
         val widthGap = stairs.widthCm - across
         val headGap = minOf(clearance, if (stairs.turn) stairs.headroomCm else clearance) - obj.side(carry.up)
@@ -99,10 +97,4 @@ fun checkStairs(obj: Dimensions, stairs: Stairs): StairsVerdict {
             .sumOf { minOf(it, 0f).toDouble() }
         StairsVerdict(margin >= 0f, carry, margin, limit, pitch, landing?.angleDeg ?: 0f) to missing
     }
-    val fitting = all.map { it.first }.filter { it.fits }
-    return if (fitting.isNotEmpty()) fitting.sortedWith(
-        compareByDescending<StairsVerdict> { it.carry.isUpright }.thenByDescending { it.marginCm }.thenBy { it.carry.ordinal },
-    ).first() else all.sortedWith(
-        compareByDescending<Pair<StairsVerdict, Double>> { it.second }.thenBy { it.first.carry.ordinal },
-    ).first().first
 }
