@@ -62,104 +62,52 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.gorisse.thomas.willitfit.R
+import com.gorisse.thomas.willitfit.fit.BootCar
+import com.gorisse.thomas.willitfit.fit.BootCoverage
+import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.VehicleGroup
+import java.util.Locale
 
-/**
- * Boot catalogue entry point in the boot sheet:
- * - when no vehicle is active ([selectedTitle] is null), a tonal terracotta card inviting search;
- * - once a vehicle is active, a neutral card showing the model and a tonal terracotta "Change" action.
- * Both states open the car picker with a touch target of at least 48 dp.
- */
+/** Once a car is selected the same action offers to change it. */
 @Composable
-fun FindCarEntryCard(
-    title: String,
-    subtitle: String,
-    changeLabel: String,
+internal fun FindCarEntryCard(
     selectedTitle: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = StudioTheme.colors
-    if (selectedTitle == null) {
-        Surface(
-            onClick = onClick,
-            shape = RoundedCornerShape(16.dp),
-            color = c.brandContainer,
-            contentColor = c.onBrandContainer,
-            border = BorderStroke(StudioTokens.Elevation.UsefulOutline, c.accent),
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(min = StudioTokens.Space.TouchMin)
-                .semantics { role = Role.Button },
+    val hasCar = selectedTitle != null
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = if (hasCar) c.surfaceHigh else c.brandContainer,
+        contentColor = if (hasCar) c.textPrimary else c.onBrandContainer,
+        border = if (hasCar) c.outlineUseful else BorderStroke(StudioTokens.Elevation.UsefulOutline, c.accent),
+        modifier = modifier.fillMaxWidth().heightIn(min = StudioTokens.Space.TouchMin).semantics { role = Role.Button },
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = if (hasCar) 8.dp else 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .background(c.accent, StudioTokens.Shape.Sm),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.DirectionsCar,
-                        contentDescription = null,
-                        tint = c.onAccent,
-                        modifier = Modifier.size(20.dp),
-                    )
+            if (selectedTitle == null) {
+                Box(Modifier.size(38.dp).background(c.accent, StudioTokens.Shape.Sm), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.DirectionsCar, null, Modifier.size(20.dp), tint = c.onAccent)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        style = StudioTokens.Type.Card,
-                        color = c.onBrandContainer,
-                    )
+                    Text(stringResource(R.string.boot_catalogue_search), style = StudioTokens.Type.Card, color = c.onBrandContainer)
                     Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = subtitle,
-                        style = StudioTokens.Type.Label,
-                        color = c.textSecondary,
-                    )
+                    Text(stringResource(R.string.boot_find_car_subtitle), style = StudioTokens.Type.Label, color = c.textSecondary)
                 }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = c.onBrandContainer,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
-    } else {
-        Surface(
-            onClick = onClick,
-            shape = RoundedCornerShape(16.dp),
-            color = c.surfaceHigh,
-            contentColor = c.textPrimary,
-            border = c.outlineUseful,
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(min = StudioTokens.Space.TouchMin)
-                .semantics { role = Role.Button },
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = selectedTitle,
-                    style = StudioTokens.Type.Card,
-                    color = c.textPrimary,
-                    modifier = Modifier.weight(1f),
-                )
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(22.dp), tint = c.onBrandContainer)
+            } else {
+                Text(selectedTitle, Modifier.weight(1f), style = StudioTokens.Type.Card, color = c.textPrimary)
                 Box(
-                    modifier = Modifier.defaultMinSize(
-                        minWidth = StudioTokens.Space.TouchMin,
-                        minHeight = StudioTokens.Space.TouchMin,
-                    ),
+                    modifier = Modifier.defaultMinSize(StudioTokens.Space.TouchMin, StudioTokens.Space.TouchMin),
                     contentAlignment = Alignment.Center,
                 ) {
                     Surface(
@@ -169,7 +117,7 @@ fun FindCarEntryCard(
                         border = BorderStroke(StudioTokens.Elevation.Hairline, c.accent),
                     ) {
                         Text(
-                            text = changeLabel,
+                            text = stringResource(R.string.boot_car_change),
                             style = StudioTokens.Type.Label.copy(fontWeight = FontWeight.SemiBold),
                             color = c.onBrandContainer,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -182,12 +130,10 @@ fun FindCarEntryCard(
 }
 
 /** Dashed rounded outline for generic templates and unconfirmed states (API 28+ hardware-safe). */
-fun Modifier.dashedRoundedBorder(
+private fun Modifier.dashedRoundedBorder(
     strokeWidth: Dp,
     color: Color,
     cornerRadius: Dp,
-    dashLength: Dp = 6.dp,
-    gapLength: Dp = 4.dp,
 ): Modifier = drawWithContent {
     drawContent()
     val strokePx = strokeWidth.toPx()
@@ -200,7 +146,7 @@ fun Modifier.dashedRoundedBorder(
         cornerRadius = CornerRadius(radius, radius),
         style = Stroke(
             width = strokePx,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dashLength.toPx(), gapLength.toPx()), 0f),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()), 0f),
         ),
     )
 }
@@ -211,7 +157,7 @@ fun Modifier.dashedRoundedBorder(
  * TalkBack and tests always identify the field.
  */
 @Composable
-fun StudioCarSearchField(
+internal fun CarSearchField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
@@ -295,9 +241,8 @@ fun StudioCarSearchField(
 /** Result count summary with an optional quick "Without year" shortcut, wrapping cleanly at 2.0x text. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CarSearchMetaBar(
+internal fun CarSearchMetaBar(
     summary: String,
-    withoutYearLabel: String?,
     onWithoutYear: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -313,7 +258,7 @@ fun CarSearchMetaBar(
             style = StudioTokens.Type.Label,
             color = c.textSecondary,
         )
-        if (withoutYearLabel != null && onWithoutYear != null) {
+        if (onWithoutYear != null) {
             Surface(
                 onClick = onWithoutYear,
                 shape = StudioTokens.Shape.Pill,
@@ -323,7 +268,7 @@ fun CarSearchMetaBar(
                 modifier = Modifier.semantics { role = Role.Button },
             ) {
                 Text(
-                    text = withoutYearLabel,
+                    text = stringResource(R.string.boot_catalogue_without_year_short),
                     style = StudioTokens.Type.Label.copy(fontWeight = FontWeight.SemiBold),
                     color = c.onBrandContainer,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -333,36 +278,25 @@ fun CarSearchMetaBar(
     }
 }
 
-enum class ReliabilityTone { PUBLISHED, ESTIMATED, NEUTRAL }
-
-@androidx.compose.runtime.Immutable
-data class VehicleRowData(
-    val id: String,
-    val title: String,
-    val subtitle: String? = null,
-    val openingPreview: String? = null,
-    val reliabilityLabel: String? = null,
-    val reliabilityTone: ReliabilityTone = ReliabilityTone.NEUTRAL,
-    val selected: Boolean = false,
-    val testTag: String = "find_car_row_$id",
-)
-
-/**
- * Grouped vehicle search results card: model + body style header, then one full-width selectable row
- * per generation (>= 64 dp touch height, zero inline external links). When [generic] is true, uses
- * a dashed outline to visually separate generic planning templates at the bottom of the list.
- */
+/** Keep a model's generations together. Generic templates use a dashed outline. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun VehicleGroupCard(
-    title: String,
-    badgeLabel: String?,
-    rows: List<VehicleRowData>,
-    onPick: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    generic: Boolean = false,
+internal fun VehicleGroupCard(
+    group: VehicleGroup,
+    currentRowId: String,
+    unit: LengthUnit,
+    locale: Locale,
+    presetLabels: Map<String, String>,
+    onPick: (BootCar) -> Unit,
 ) {
     val c = StudioTheme.colors
+    val generic = group.generic
+    val badgeLabel = when {
+        generic -> "~ " + stringResource(R.string.boot_estimated)
+        group.body != null -> stringResource(group.body.label())
+        else -> null
+    }
+    val modifier = if (generic) Modifier.testTag("find_car_generic_group") else Modifier
     val shape = RoundedCornerShape(16.dp)
     val cardModifier = modifier
         .fillMaxWidth()
@@ -391,7 +325,7 @@ fun VehicleGroupCard(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = title,
+                text = group.title,
                 style = StudioTokens.Type.Label.copy(fontWeight = FontWeight.Bold),
                 color = c.textPrimary,
                 modifier = Modifier.padding(end = 8.dp),
@@ -415,34 +349,73 @@ fun VehicleGroupCard(
                 }
             }
         }
-        HorizontalDivider(thickness = StudioTokens.Elevation.Hairline, color = c.borderSubtle)
-        rows.forEachIndexed { index, row ->
-            if (index > 0) {
-                HorizontalDivider(thickness = StudioTokens.Elevation.Hairline, color = c.borderSubtle)
-            }
-            VehicleGenerationRow(row = row, onClick = { onPick(row.id) })
+        for (car in group.entries) {
+            HorizontalDivider(thickness = StudioTokens.Elevation.Hairline, color = c.borderSubtle)
+            VehicleGenerationRow(car, car.id == currentRowId, generic, unit, locale, presetLabels) { onPick(car) }
         }
     }
+}
+
+@Composable
+private fun BootCar.rowTitle(generic: Boolean, labels: Map<String, String>): Pair<String, String?> {
+    val own = if (yours.isNotEmpty()) stringResource(R.string.boot_yours) else null
+    return when {
+        generic -> {
+            val reference = stringResource(R.string.boot_catalogue_reference)
+            (labels[preset?.id ?: id] ?: name) to listOfNotNull(reference, own).joinToString(" · ")
+        }
+        preset != null -> (labels[preset.id] ?: name) to own
+        isManualEntry -> {
+            val note = own ?: if (boot.fallback.isNotEmpty()) stringResource(R.string.boot_unverified) else null
+            name to note
+        }
+        else -> model.ifBlank { name } to listOfNotNull(years.takeIf { it.isNotBlank() }, own).joinToString(" · ")
+    }
+}
+
+private enum class ReliabilityTone { PUBLISHED, ESTIMATED, NEUTRAL }
+
+@Composable
+private fun BootCoverage.badge(): Pair<String, ReliabilityTone>? = when {
+    allPublished -> stringResource(R.string.boot_coverage_published, published, total) to ReliabilityTone.PUBLISHED
+    estimated > 0 && missing > 0 ->
+        "~ " + stringResource(R.string.boot_coverage_estimated_missing, published, total, estimated, missing) to ReliabilityTone.ESTIMATED
+    estimated > 0 -> "~ " + stringResource(R.string.boot_coverage_estimated, published, total, estimated) to ReliabilityTone.ESTIMATED
+    missing > 0 -> stringResource(R.string.boot_coverage_missing, published, total, missing) to ReliabilityTone.NEUTRAL
+    published > 0 -> stringResource(R.string.boot_coverage_published, published, total) to ReliabilityTone.NEUTRAL
+    else -> null
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VehicleGenerationRow(
-    row: VehicleRowData,
+    car: BootCar,
+    isCurrent: Boolean,
+    generic: Boolean,
+    unit: LengthUnit,
+    locale: Locale,
+    presetLabels: Map<String, String>,
     onClick: () -> Unit,
 ) {
     val c = StudioTheme.colors
+    val (title, subtitle) = car.rowTitle(generic, presetLabels)
+    val opening = car.openingPreviewDimensions(unit, locale)?.let { stringResource(R.string.home_my_boot_sizes, it) }
+    val reliability = when {
+        generic -> stringResource(R.string.boot_catalogue_to_confirm) to ReliabilityTone.NEUTRAL
+        car.isManualEntry -> null
+        else -> car.coverage.badge()
+    }
     Surface(
         onClick = onClick,
-        color = if (row.selected) c.surfaceHigh else c.surface,
+        color = if (isCurrent) c.surfaceHigh else c.surface,
         contentColor = c.textPrimary,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .testTag(row.testTag)
+            .testTag("find_car_row_${car.id}")
             .semantics {
                 role = Role.Button
-                selected = row.selected
+                selected = isCurrent
             },
     ) {
         Row(
@@ -459,24 +432,24 @@ private fun VehicleGenerationRow(
                 Text(
                     text = buildAnnotatedString {
                         withStyle(SpanStyle(color = c.textPrimary, fontWeight = FontWeight.SemiBold)) {
-                            append(row.title)
+                            append(title)
                         }
-                        if (!row.subtitle.isNullOrBlank()) {
+                        if (!subtitle.isNullOrBlank()) {
                             withStyle(SpanStyle(color = c.textSecondary, fontWeight = FontWeight.Normal)) {
                                 append(" · ")
-                                append(row.subtitle)
+                                append(subtitle)
                             }
                         }
                     },
                     style = StudioTokens.Type.Body,
                 )
-                if (row.openingPreview != null || row.reliabilityLabel != null) {
+                if (opening != null || reliability != null) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
-                        row.openingPreview?.let { preview ->
+                        opening?.let { preview ->
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
                                 color = c.surfaceHigh,
@@ -491,8 +464,8 @@ private fun VehicleGenerationRow(
                                 )
                             }
                         }
-                        row.reliabilityLabel?.let { badge ->
-                            val (bg, ink, border) = when (row.reliabilityTone) {
+                        reliability?.let { (badge, tone) ->
+                            val (bg, ink, border) = when (tone) {
                                 ReliabilityTone.PUBLISHED -> Triple(c.okContainer, c.onOkContainer, c.success)
                                 ReliabilityTone.ESTIMATED -> Triple(c.estContainer, c.onEstContainer, c.estBorder)
                                 ReliabilityTone.NEUTRAL -> Triple(c.surfaceHigh, c.textSecondary, c.borderField)
@@ -515,30 +488,21 @@ private fun VehicleGenerationRow(
                 }
             }
             Icon(
-                imageVector = if (row.selected) Icons.Outlined.Check else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                imageVector = if (isCurrent) Icons.Outlined.Check else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 contentDescription = null,
-                tint = if (row.selected) c.textPrimary else c.textSecondary,
+                tint = if (isCurrent) c.textPrimary else c.textSecondary,
                 modifier = Modifier.size(20.dp),
             )
         }
     }
 }
 
-/**
- * Dead-end-free fallback actions when a car search returns 0 matches:
- * optional "Try without the year" (tonal terracotta), "Clear", and "Enter my measurements".
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EmptySearchActions(
-    message: String,
-    withoutYearLabel: String?,
-    clearLabel: String,
-    manualLabel: String,
+internal fun EmptySearchActions(
     onWithoutYear: (() -> Unit)?,
     onClear: () -> Unit,
     onEnterMeasurements: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val c = StudioTheme.colors
     Surface(
@@ -546,87 +510,38 @@ fun EmptySearchActions(
         color = c.surface,
         contentColor = c.textPrimary,
         border = BorderStroke(StudioTokens.Elevation.Hairline, c.borderField),
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = message,
-                style = StudioTokens.Type.Body,
-                color = c.textSecondary,
-            )
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.boot_catalogue_empty), style = StudioTokens.Type.Body, color = c.textSecondary)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (withoutYearLabel != null && onWithoutYear != null) {
-                    Surface(
-                        onClick = onWithoutYear,
-                        shape = StudioTokens.Shape.Pill,
-                        color = c.brandContainer,
-                        contentColor = c.onBrandContainer,
-                        border = BorderStroke(StudioTokens.Elevation.UsefulOutline, c.accent),
-                        modifier = Modifier
-                            .heightIn(min = StudioTokens.Space.TouchMin)
-                            .semantics { role = Role.Button },
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                        ) {
-                            Text(
-                                text = withoutYearLabel,
-                                style = StudioTokens.Type.Label.copy(fontWeight = FontWeight.SemiBold),
-                                color = c.onBrandContainer,
-                            )
-                        }
-                    }
+                if (onWithoutYear != null) {
+                    SearchAction(stringResource(R.string.boot_catalogue_without_year), onWithoutYear, highlighted = true)
                 }
-                Surface(
-                    onClick = onClear,
-                    shape = StudioTokens.Shape.Pill,
-                    color = c.surfaceHigh,
-                    contentColor = c.textPrimary,
-                    border = c.outlineUseful,
-                    modifier = Modifier
-                        .heightIn(min = StudioTokens.Space.TouchMin)
-                        .semantics { role = Role.Button },
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    ) {
-                        Text(
-                            text = clearLabel,
-                            style = StudioTokens.Type.Label.copy(fontWeight = FontWeight.SemiBold),
-                            color = c.textPrimary,
-                        )
-                    }
-                }
-                Surface(
-                    onClick = onEnterMeasurements,
-                    shape = StudioTokens.Shape.Pill,
-                    color = c.surfaceHigh,
-                    contentColor = c.textPrimary,
-                    border = c.outlineUseful,
-                    modifier = Modifier
-                        .heightIn(min = StudioTokens.Space.TouchMin)
-                        .semantics { role = Role.Button },
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    ) {
-                        Text(
-                            text = manualLabel,
-                            style = StudioTokens.Type.Label.copy(fontWeight = FontWeight.SemiBold),
-                            color = c.textPrimary,
-                        )
-                    }
-                }
+                SearchAction(stringResource(R.string.boot_catalogue_clear), onClear)
+                SearchAction(stringResource(R.string.boot_catalogue_manual), onEnterMeasurements)
             }
+        }
+    }
+}
+
+@Composable
+private fun SearchAction(label: String, onClick: () -> Unit, highlighted: Boolean = false) {
+    val c = StudioTheme.colors
+    val ink = if (highlighted) c.onBrandContainer else c.textPrimary
+    Surface(
+        onClick = onClick,
+        shape = StudioTokens.Shape.Pill,
+        color = if (highlighted) c.brandContainer else c.surfaceHigh,
+        contentColor = ink,
+        border = if (highlighted) BorderStroke(StudioTokens.Elevation.UsefulOutline, c.accent) else c.outlineUseful,
+        modifier = Modifier.heightIn(min = StudioTokens.Space.TouchMin).semantics { role = Role.Button },
+    ) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+            Text(label, style = StudioTokens.Type.Label.copy(fontWeight = FontWeight.SemiBold), color = ink)
         }
     }
 }

@@ -64,7 +64,6 @@ import com.gorisse.thomas.willitfit.fit.BootCar
 import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.LengthUnit
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -77,9 +76,6 @@ internal fun BootPresetPicker(
     onEnterMeasurements: () -> Unit,
     onPick: (BootCar) -> Unit,
 ) {
-    // Keep the caller's handler for the selected car's source actions in the boot sheet.
-    val uriHandler = LocalUriHandler.current
-    val onOpenSource: (String) -> Unit = { uriHandler.openUri(it) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val labels = BootPreset.entries.associate { it.id to stringResource(it.label()) }
@@ -89,9 +85,6 @@ internal fun BootPresetPicker(
     }
     Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
         FindCarEntryCard(
-            title = stringResource(R.string.boot_catalogue_search),
-            subtitle = stringResource(R.string.boot_find_car_subtitle),
-            changeLabel = stringResource(R.string.boot_car_change),
             selectedTitle = selected?.displayName(),
             onClick = { expanded = true },
             modifier = Modifier.testTag("find_car_entry"),
@@ -102,7 +95,7 @@ internal fun BootPresetPicker(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp),
         )
-        selected?.let { CarSources(it, onOpenSource, numbered = it.sources.size > 1) }
+        selected?.let { CarSources(it) }
     }
     if (expanded) FullScreenCarSearchSheet(
         query = query,
@@ -134,8 +127,7 @@ internal fun FullScreenCarSearchSheet(
     onPick: (BootCar) -> Unit,
     safeDrawingInsets: WindowInsets = WindowInsets.safeDrawing,
 ) {
-    val context = LocalContext.current
-    val locale = context.resources.configuration.locales[0]
+    val locale = LocalContext.current.resources.configuration.locales[0]
     val dark = isSystemInDarkTheme()
     val c = StudioTheme.colors
     var catalogueReady by remember { mutableStateOf(CarCatalogue.isLoaded) }
@@ -176,13 +168,12 @@ internal fun FullScreenCarSearchSheet(
         val groups = remember(matches, genericTitle, labels) {
             CarCatalogue.groupResults(matches, genericGroupTitle = genericTitle, presetNames = labels)
         }
-        val entryById = remember(matches) { matches.associateBy { it.id } }
         val currentRowId = remember(catalogueReady, saved) {
             if (catalogueReady) CarCatalogue.rowId(saved) else saved.id
         }
-        val withoutYearQuery = remember(catalogueReady, query) {
+        val retryWithoutYear = remember(catalogueReady, query) {
             if (catalogueReady) CarCatalogue.withoutYear(query) else null
-        }
+        }?.let { retry -> { onQueryChange(retry) } }
         val horizontalSafeInsets = safeDrawingInsets.only(WindowInsetsSides.Horizontal)
         Box(
             modifier = Modifier
@@ -228,7 +219,7 @@ internal fun FullScreenCarSearchSheet(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    StudioCarSearchField(
+                    CarSearchField(
                         value = query,
                         onValueChange = onQueryChange,
                         label = stringResource(R.string.boot_catalogue_search),
@@ -242,10 +233,7 @@ internal fun FullScreenCarSearchSheet(
                                 matches.size,
                                 matches.size,
                             ),
-                            withoutYearLabel = withoutYearQuery?.let {
-                                stringResource(R.string.boot_catalogue_without_year_short)
-                            },
-                            onWithoutYear = withoutYearQuery?.let { retry -> { onQueryChange(retry) } },
+                            onWithoutYear = retryWithoutYear,
                             modifier = Modifier.padding(start = 12.dp),
                         )
                     }
@@ -278,13 +266,7 @@ internal fun FullScreenCarSearchSheet(
                             if (groups.isEmpty()) {
                                 item(key = "empty", contentType = "empty") {
                                     EmptySearchActions(
-                                        message = stringResource(R.string.boot_catalogue_empty),
-                                        withoutYearLabel = withoutYearQuery?.let {
-                                            stringResource(R.string.boot_catalogue_without_year)
-                                        },
-                                        clearLabel = stringResource(R.string.boot_catalogue_clear),
-                                        manualLabel = stringResource(R.string.boot_catalogue_manual),
-                                        onWithoutYear = withoutYearQuery?.let { retry -> { onQueryChange(retry) } },
+                                        onWithoutYear = retryWithoutYear,
                                         onClear = { onQueryChange("") },
                                         onEnterMeasurements = onEnterMeasurements,
                                     )
@@ -295,28 +277,7 @@ internal fun FullScreenCarSearchSheet(
                                     key = { it.id },
                                     contentType = { if (it.generic) "generic_group" else "vehicle_group" },
                                 ) { group ->
-                                    val badgeLabel = when {
-                                        group.generic -> "~ " + stringResource(R.string.boot_estimated)
-                                        group.body != null -> stringResource(group.body.label())
-                                        else -> null
-                                    }
-                                    val rows = group.entries.map { entry ->
-                                        entry.toVehicleRowData(
-                                            unit = unit,
-                                            locale = locale,
-                                            isCurrent = entry.id == currentRowId,
-                                            generic = group.generic,
-                                            presetLabels = labels,
-                                        )
-                                    }
-                                    VehicleGroupCard(
-                                        title = group.title,
-                                        badgeLabel = badgeLabel,
-                                        rows = rows,
-                                        onPick = { id -> entryById[id]?.let(onPick) },
-                                        generic = group.generic,
-                                        modifier = if (group.generic) Modifier.testTag("find_car_generic_group") else Modifier,
-                                    )
+                                    VehicleGroupCard(group, currentRowId, unit, locale, labels, onPick)
                                 }
                             }
                         }
@@ -328,90 +289,12 @@ internal fun FullScreenCarSearchSheet(
 }
 
 @Composable
-private fun BootCar.toVehicleRowData(
-    unit: LengthUnit,
-    locale: Locale,
-    isCurrent: Boolean,
-    generic: Boolean,
-    presetLabels: Map<String, String>,
-): VehicleRowData {
-    val rowTitle: String
-    val rowSubtitle: String?
-    when {
-        generic -> {
-            rowTitle = presetLabels[preset?.id ?: id] ?: name
-            rowSubtitle = if (yours.isNotEmpty()) {
-                "${stringResource(R.string.boot_catalogue_reference)} · ${stringResource(R.string.boot_yours)}"
-            } else {
-                stringResource(R.string.boot_catalogue_reference)
-            }
-        }
-        preset != null -> {
-            val mark = if (yours.isNotEmpty()) stringResource(R.string.boot_yours) else null
-            rowTitle = presetLabels[preset.id] ?: name
-            rowSubtitle = mark
-        }
-        isManualEntry -> {
-            rowTitle = name
-            rowSubtitle = when {
-                yours.isNotEmpty() -> stringResource(R.string.boot_yours)
-                boot.fallback.isNotEmpty() -> stringResource(R.string.boot_unverified)
-                else -> null
-            }
-        }
-        else -> {
-            rowTitle = model.ifBlank { name }
-            val extra = if (yours.isNotEmpty()) stringResource(R.string.boot_yours) else null
-            rowSubtitle = listOfNotNull(years.takeIf { it.isNotBlank() }, extra)
-                .joinToString(" · ")
-                .takeIf { it.isNotBlank() }
-        }
-    }
-    val openingPreview = openingPreviewDimensions(unit, locale)?.let { dimsText ->
-        stringResource(R.string.home_my_boot_sizes, dimsText)
-    }
-    val (reliabilityLabel, reliabilityTone) = when {
-        generic -> stringResource(R.string.boot_catalogue_to_confirm) to ReliabilityTone.NEUTRAL
-        isManualEntry -> null to ReliabilityTone.NEUTRAL
-        else -> {
-            val cov = coverage
-            when {
-                cov.allPublished ->
-                    stringResource(R.string.boot_coverage_published, cov.published, cov.total) to ReliabilityTone.PUBLISHED
-                cov.estimated > 0 && cov.missing > 0 ->
-                    "~ " + stringResource(
-                        R.string.boot_coverage_estimated_missing,
-                        cov.published,
-                        cov.total,
-                        cov.estimated,
-                        cov.missing,
-                    ) to ReliabilityTone.ESTIMATED
-                cov.estimated > 0 ->
-                    "~ " + stringResource(R.string.boot_coverage_estimated, cov.published, cov.total, cov.estimated) to ReliabilityTone.ESTIMATED
-                cov.missing > 0 ->
-                    stringResource(R.string.boot_coverage_missing, cov.published, cov.total, cov.missing) to ReliabilityTone.NEUTRAL
-                cov.published > 0 ->
-                    stringResource(R.string.boot_coverage_published, cov.published, cov.total) to ReliabilityTone.NEUTRAL
-                else -> null to ReliabilityTone.NEUTRAL
-            }
-        }
-    }
-    return VehicleRowData(
-        id = id,
-        title = rowTitle,
-        subtitle = rowSubtitle,
-        openingPreview = openingPreview,
-        reliabilityLabel = reliabilityLabel,
-        reliabilityTone = reliabilityTone,
-        selected = isCurrent,
-    )
-}
-
-@Composable
-private fun CarSources(car: BootCar, onOpenSource: (String) -> Unit, numbered: Boolean = false) {
+private fun CarSources(car: BootCar) {
+    val uriHandler = LocalUriHandler.current
+    val numbered = car.sources.size > 1
     car.sources.forEachIndexed { index, source ->
         TextAction(text = if (numbered) "[${index + 1}] ${source.name}" else source.name, external = true, inset = true,
-            onClick = { onOpenSource(source.url) },
+            onClick = { uriHandler.openUri(source.url) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("car_source:${car.id}:${source.url}"))
     }
 }
