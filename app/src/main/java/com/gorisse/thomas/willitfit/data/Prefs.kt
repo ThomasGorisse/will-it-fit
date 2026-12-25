@@ -57,22 +57,10 @@ class Prefs internal constructor(
                 }
             }
             putString(KEY_UNIT, unit.name)
+            check.space?.let { putSelectedSpace(it, draft = true) }
         }
         return Prefs(file, moving).also { draft ->
             draft.dimensions = check.dims.standing()
-            when (check.space) {
-                Space.LIFT -> {
-                    draft.stairsSelected = false
-                    draft.liftSelected = true
-                }
-                Space.HALL -> {
-                    draft.stairsSelected = false
-                    draft.liftSelected = false
-                    draft.hallway = true
-                }
-                Space.DOOR, Space.BOOT, Space.STAIRS -> draft.selectedSpace = check.space
-                null -> Unit
-            }
             check.lift?.let { draft.lift = it }
             check.boot?.let { draft.saveBoot(it, example = false, carId = check.bootPresetId) }
         }
@@ -145,30 +133,17 @@ class Prefs internal constructor(
     /** The person typed a door in. Until then the door is the typical one for the unit. */
     val doorTyped: Boolean get() = p.contains("door_w")
 
-    /** Older checks can leave multiple flags set. Read them in their original priority order. */
     var selectedSpace: Space
-        get() = when {
-            stairsSelected -> Space.STAIRS
-            liftSelected -> Space.LIFT
-            hallway -> Space.HALL
-            carBoot -> Space.BOOT
-            else -> Space.DOOR
-        }
-        set(value) {
-            stairsSelected = value == Space.STAIRS
-            liftSelected = value == Space.LIFT
-            carBoot = value == Space.BOOT
-            hallway = value == Space.HALL
-        }
+        get() = spaceKeys.entries.firstOrNull { (_, key) -> p.getBoolean(key, false) }?.key ?: Space.DOOR
+        set(value) = p.edit { putSelectedSpace(value, draft = false) }
 
-    var carBoot: Boolean
-        get() = p.getBoolean("car_boot", false)
-        set(value) = p.edit().putBoolean("car_boot", value).apply()
-
-    /** The hallway turn was the last space checked; it wins over [carBoot]. */
-    var hallway: Boolean
-        get() = p.getBoolean("hallway", false)
-        set(value) = p.edit().putBoolean("hallway", value).apply()
+    private fun SharedPreferences.Editor.putSelectedSpace(space: Space, draft: Boolean) {
+        for ((passage, key) in spaceKeys) {
+            putBoolean(key, space == passage)
+            // Lift and hallway drafts omit lower-priority flags from the working file.
+            if (draft && space == passage && (space == Space.LIFT || space == Space.HALL)) break
+        }
+    }
 
     /** The person typed a hallway in. Until then it is the typical one. */
     val hallTyped: Boolean get() = p.contains("hall_w")
@@ -183,10 +158,6 @@ class Prefs internal constructor(
         }
         set(h) = p.edit().putFloat("hall_w", h.widthCm).putFloat("hall_t", h.turnWidthCm)
             .putFloat("hall_c", h.ceilingCm).apply()
-
-    var stairsSelected: Boolean
-        get() = p.getBoolean("stairs_selected", false)
-        set(value) = p.edit { putBoolean("stairs_selected", value) }
 
     /** The person measured their stairs: a width and a headroom that stand (see [savedStairs]). */
     val stairsTyped: Boolean get() = readStairs().measured
@@ -210,10 +181,6 @@ class Prefs internal constructor(
             p.getBoolean("stairs_turn", false), Stairs.typicalFor(unit),
         )
     }
-
-    var liftSelected: Boolean
-        get() = p.getBoolean("lift_selected", false)
-        set(value) = p.edit { putBoolean("lift_selected", value) }
 
     fun setLiftField(target: TapeTarget, cm: Float) {
         val key = liftKeys[target] ?: return
@@ -572,6 +539,11 @@ class Prefs internal constructor(
         set(value) = p.edit { putString("onboarding_spaces", value.joinToString(",")) }
 
     private companion object {
+        // Several flags can be set in older files. The first true flag selects the passage.
+        val spaceKeys = mapOf(
+            Space.STAIRS to "stairs_selected", Space.LIFT to "lift_selected",
+            Space.HALL to "hallway", Space.BOOT to "car_boot",
+        )
         val unknown = BootProvenance(BootOrigin.UNKNOWN)
         const val FOLDED_CONFIRMED = "boot_down_confirmed"
         val bootKeys = mapOf(

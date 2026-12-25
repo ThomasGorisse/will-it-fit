@@ -32,10 +32,7 @@ class IncomingCheckTest {
         prefs.dimensions = Dimensions(50f, 50f, 50f)
         prefs.door = Door(70f, 200f)
         prefs.myThings = listOf(Thing("Cube", cube))
-        prefs.stairsSelected = false
-        prefs.liftSelected = false
-        prefs.hallway = false
-        prefs.carBoot = false
+        prefs.selectedSpace = Space.DOOR
         val launch = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<MainActivity>(launch).use { activity ->

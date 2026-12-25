@@ -90,7 +90,7 @@ class FindCarTest {
         file.edit().clear().commit()
         return Prefs(file, file).apply {
             unit = LengthUnit.CM
-            carBoot = true
+            selectedSpace = Space.BOOT
             chooseCar(CarCatalogue.byId(BootPreset.ESTATE.id)!!)
             lift = Lift.TYPICAL
         }
@@ -648,7 +648,7 @@ class FindCarTest {
         file.edit().clear().commit()
         val prefs = Prefs(file, file).apply {
             unit = LengthUnit.CM
-            carBoot = true
+            selectedSpace = Space.BOOT
             chooseCar(golf)
         }
         try {
@@ -719,7 +719,7 @@ class FindCarTest {
         file.edit().clear().commit()
         val prefs = Prefs(file, file).apply {
             unit = LengthUnit.CM
-            carBoot = true
+            selectedSpace = Space.BOOT
             chooseCar(golf)
             setBootField(TapeTarget.BOOT_WIDTH, 90f)
         }
@@ -788,7 +788,7 @@ class FindCarTest {
         file.edit().clear().commit()
         val prefs = Prefs(file, file).apply {
             unit = LengthUnit.CM
-            carBoot = true
+            selectedSpace = Space.BOOT
             chooseCar(golf)
             setBootField(TapeTarget.BOOT_OPENING_WIDTH, 111f)
             setBootField(TapeTarget.BOOT_WIDTH, 102.5f, measuredByAr = true)

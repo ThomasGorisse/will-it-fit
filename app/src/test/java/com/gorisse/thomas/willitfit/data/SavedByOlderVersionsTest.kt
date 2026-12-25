@@ -117,10 +117,7 @@ class SavedByOlderVersionsTest(private val version: String) {
         val hall = if (version == "3.0.2") Hall.typicalFor(LengthUnit.CM) else Hall(91.4f, 103.71f, 241.2f)
         assertEquals(hall, prefs.hall)
         assertEquals(version != "3.0.2", prefs.hallTyped)
-        assertEquals(version != "3.0.2", prefs.hallway)
-        assertFalse(prefs.carBoot)
-        assertFalse(prefs.liftSelected)
-        assertFalse(prefs.stairsSelected)
+        assertEquals(if (version == "3.0.2") Space.DOOR else Space.HALL, prefs.selectedSpace)
 
         val hasStairs = version in listOf("3.3.0", "3.6.3", "3.7.6", "3.7.7")
         // The invalid 3.3.0 rise is repaired for checking; its raw value must survive.
