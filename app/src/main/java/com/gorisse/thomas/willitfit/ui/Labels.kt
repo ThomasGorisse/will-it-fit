@@ -139,3 +139,12 @@ fun BootCar?.measureLabel(
     }
     return name + reference + if (status != null) " · $status" else ""
 }
+
+@StringRes
+internal fun BootPreset?.provenanceLabel(): Int = when {
+    this == null -> R.string.boot_preset_custom
+    generic -> R.string.boot_preset_typical
+    this == BootPreset.F150 -> R.string.boot_source_bed
+    this == BootPreset.VAN_6M3 -> R.string.boot_source_van
+    else -> R.string.boot_source_ridc
+}

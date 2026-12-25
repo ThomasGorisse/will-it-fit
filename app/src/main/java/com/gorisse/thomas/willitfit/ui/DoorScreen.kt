@@ -1,48 +1,28 @@
 package com.gorisse.thomas.willitfit.ui
 
-import android.graphics.drawable.ColorDrawable
-import android.view.WindowManager
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.core.view.WindowCompat
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.util.Locale
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.ime
-import androidx.compose.ui.focus.onFocusChanged
-import com.gorisse.thomas.willitfit.data.NewsPolicy
-import com.gorisse.thomas.willitfit.data.News
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.foundation.layout.Arrangement
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.rememberLauncherForActivityResult
-import android.icu.text.ListFormatter
-import android.graphics.Bitmap
-import android.os.Build
 import android.Manifest
 import android.app.Activity
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.togetherWith
+import android.graphics.Bitmap
+import android.icu.text.ListFormatter
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -50,24 +30,39 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -76,119 +71,61 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material.icons.outlined.Straighten
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import com.gorisse.thomas.willitfit.fit.BootShareLabels
-import com.gorisse.thomas.willitfit.fit.bootDetail
-import com.gorisse.thomas.willitfit.fit.bootPhotoDimensions
-import com.gorisse.thomas.willitfit.fit.bootShareText
-import com.gorisse.thomas.willitfit.fit.estimatesToCheck
-import com.gorisse.thomas.willitfit.fit.shareProvenance
-import com.gorisse.thomas.willitfit.capture.saveBootShareCard
-import androidx.compose.runtime.key
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.interaction.DragInteraction
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onPlaced
-import kotlin.math.roundToInt
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.gorisse.thomas.willitfit.data.Prefs
-import com.gorisse.thomas.willitfit.fit.TapeTarget
-import com.gorisse.thomas.willitfit.fit.withTape
-import com.gorisse.thomas.willitfit.fit.TapeSet
-import com.gorisse.thomas.willitfit.fit.Boot
-import com.gorisse.thomas.willitfit.fit.BootCar
-import com.gorisse.thomas.willitfit.fit.BootMeasure
-import com.gorisse.thomas.willitfit.fit.CarCatalogue
-import com.gorisse.thomas.willitfit.fit.BootPreset
-import com.gorisse.thomas.willitfit.fit.checkCarBoot
-import com.gorisse.thomas.willitfit.fit.forVerdict
-import com.gorisse.thomas.willitfit.fit.Lift
-import com.gorisse.thomas.willitfit.fit.StairsLimit
-import com.gorisse.thomas.willitfit.fit.checkStairs
-import com.gorisse.thomas.willitfit.scene.StairsScene
-import androidx.compose.material3.Switch
-import com.gorisse.thomas.willitfit.fit.LiftLimit
-import com.gorisse.thomas.willitfit.fit.checkLift
-import com.gorisse.thomas.willitfit.scene.LiftScene
-import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.foundation.horizontalScroll
-import com.gorisse.thomas.willitfit.fit.Carry
-import com.gorisse.thomas.willitfit.fit.BootLimit
-import com.gorisse.thomas.willitfit.fit.DoorVerdict
-import com.gorisse.thomas.willitfit.fit.HallLimit
-import com.gorisse.thomas.willitfit.fit.checkHall
-import com.gorisse.thomas.willitfit.scene.HallLabels
-import com.gorisse.thomas.willitfit.scene.HallScene
-import com.gorisse.thomas.willitfit.scene.hallPicture
-import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.compose.ui.semantics.liveRegion
-import io.github.sceneview.capture.rememberSceneRecorder
-import androidx.compose.ui.text.rememberTextMeasurer
-import com.gorisse.thomas.willitfit.scene.BootScene
-import com.gorisse.thomas.willitfit.scene.forScene
 import com.gorisse.thomas.willitfit.R
-import com.gorisse.thomas.willitfit.capture.PhotoFailure
-import com.gorisse.thomas.willitfit.capture.PhotoResult
 import com.gorisse.thomas.willitfit.capture.CARD_SCENE_HEIGHT
 import com.gorisse.thomas.willitfit.capture.CARD_WIDTH
 import com.gorisse.thomas.willitfit.capture.CardVerdict
@@ -198,40 +135,82 @@ import com.gorisse.thomas.willitfit.capture.FILM_CARD_WIDTH
 import com.gorisse.thomas.willitfit.capture.FilmBeat
 import com.gorisse.thomas.willitfit.capture.FilmCard
 import com.gorisse.thomas.willitfit.capture.FilmCardColors
+import com.gorisse.thomas.willitfit.capture.PhotoFailure
+import com.gorisse.thomas.willitfit.capture.PhotoResult
 import com.gorisse.thomas.willitfit.capture.canFilm
+import com.gorisse.thomas.willitfit.capture.captureScene
 import com.gorisse.thomas.willitfit.capture.film
 import com.gorisse.thomas.willitfit.capture.filmCardPicture
-import com.gorisse.thomas.willitfit.capture.captureScene
-import com.gorisse.thomas.willitfit.capture.scenePhotoCrop
 import com.gorisse.thomas.willitfit.capture.portraitFilmWidth
+import com.gorisse.thomas.willitfit.capture.saveBootShareCard
 import com.gorisse.thomas.willitfit.capture.savePhoto
+import com.gorisse.thomas.willitfit.capture.scenePhotoCrop
 import com.gorisse.thomas.willitfit.capture.sharePhoto
 import com.gorisse.thomas.willitfit.capture.takePhoto
-import com.gorisse.thomas.willitfit.scene.FurnitureFabric
-import com.gorisse.thomas.willitfit.fit.Dimensions
-import com.gorisse.thomas.willitfit.fit.Door
+import com.gorisse.thomas.willitfit.data.News
+import com.gorisse.thomas.willitfit.data.NewsPolicy
+import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.data.editHallField
 import com.gorisse.thomas.willitfit.data.edited
-import com.gorisse.thomas.willitfit.fit.SharedCheck
-import com.gorisse.thomas.willitfit.fit.Stairs
-import com.gorisse.thomas.willitfit.fit.Space
-import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.BootCar
+import com.gorisse.thomas.willitfit.fit.BootLimit
+import com.gorisse.thomas.willitfit.fit.BootMeasure
+import com.gorisse.thomas.willitfit.fit.BootPreset
+import com.gorisse.thomas.willitfit.fit.BootShareLabels
+import com.gorisse.thomas.willitfit.fit.CarCatalogue
+import com.gorisse.thomas.willitfit.fit.Carry
+import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Door
+import com.gorisse.thomas.willitfit.fit.DoorVerdict
+import com.gorisse.thomas.willitfit.fit.HallLimit
 import com.gorisse.thomas.willitfit.fit.Legs
-import com.gorisse.thomas.willitfit.fit.legsTakenOff
-import com.gorisse.thomas.willitfit.fit.legsToRemove
-import com.gorisse.thomas.willitfit.fit.standing
-import com.gorisse.thomas.willitfit.fit.withoutLegs
+import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.LiftLimit
+import com.gorisse.thomas.willitfit.fit.SharedCheck
+import com.gorisse.thomas.willitfit.fit.Space
+import com.gorisse.thomas.willitfit.fit.Stairs
+import com.gorisse.thomas.willitfit.fit.TapeSet
+import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.bootDetail
+import com.gorisse.thomas.willitfit.fit.bootPhotoDimensions
+import com.gorisse.thomas.willitfit.fit.bootShareText
+import com.gorisse.thomas.willitfit.fit.checkCarBoot
 import com.gorisse.thomas.willitfit.fit.checkDoor
+import com.gorisse.thomas.willitfit.fit.checkHall
+import com.gorisse.thomas.willitfit.fit.checkLift
+import com.gorisse.thomas.willitfit.fit.checkStairs
+import com.gorisse.thomas.willitfit.fit.estimatesToCheck
+import com.gorisse.thomas.willitfit.fit.forVerdict
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
+import com.gorisse.thomas.willitfit.fit.legsTakenOff
+import com.gorisse.thomas.willitfit.fit.legsToRemove
+import com.gorisse.thomas.willitfit.fit.shareProvenance
+import com.gorisse.thomas.willitfit.fit.standing
+import com.gorisse.thomas.willitfit.fit.withTape
+import com.gorisse.thomas.willitfit.fit.withoutLegs
+import com.gorisse.thomas.willitfit.scene.BootScene
 import com.gorisse.thomas.willitfit.scene.DoorModel
 import com.gorisse.thomas.willitfit.scene.DoorScene
+import com.gorisse.thomas.willitfit.scene.FurnitureFabric
+import com.gorisse.thomas.willitfit.scene.HallLabels
+import com.gorisse.thomas.willitfit.scene.HallScene
+import com.gorisse.thomas.willitfit.scene.LiftScene
 import com.gorisse.thomas.willitfit.scene.RoomPalette
+import com.gorisse.thomas.willitfit.scene.StairsScene
+import com.gorisse.thomas.willitfit.scene.forScene
+import com.gorisse.thomas.willitfit.scene.hallPicture
+import io.github.sceneview.capture.rememberSceneRecorder
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Door and boot checks, with the chosen orientation shown above the measurement sheet.
@@ -1299,369 +1278,6 @@ internal fun DoorScreen(
             )
         }
     }
-}
-
-@Composable
-internal fun BootPresetPicker(
-    boot: Boot,
-    selected: BootCar? = CarCatalogue.presets.firstOrNull { it.boot == boot }
-        ?: if (CarCatalogue.isLoaded) CarCatalogue.matching(boot) else null,
-    unit: LengthUnit = LengthUnit.CM,
-    onEnterMeasurements: () -> Unit,
-    onPick: (BootCar) -> Unit,
-) {
-    // Keep the caller's handler for the selected car's source actions in the boot sheet.
-    val uriHandler = LocalUriHandler.current
-    val onOpenSource: (String) -> Unit = { uriHandler.openUri(it) }
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
-    val labels = BootPreset.entries.associate { it.id to stringResource(it.label()) }
-    val savedName = stringResource(R.string.boot_share_custom)
-    val saved = remember(boot, selected, savedName) {
-        selected ?: BootCar("saved", savedName, "", boot, emptySet(), emptyMap())
-    }
-    Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
-        FindCarEntryCard(
-            title = stringResource(R.string.boot_catalogue_search),
-            subtitle = stringResource(R.string.boot_find_car_subtitle),
-            changeLabel = stringResource(R.string.boot_car_change),
-            selectedTitle = selected?.displayName(),
-            onClick = { expanded = true },
-            modifier = Modifier.testTag("find_car_entry"),
-        )
-        if (selected == null || (selected.preset != null && selected.yours.isEmpty())) Text(
-            stringResource(selected?.preset.provenanceLabel()),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp),
-        )
-        selected?.let { CarSources(it, onOpenSource, numbered = it.sources.size > 1) }
-    }
-    if (expanded) FullScreenCarSearchSheet(
-        query = query,
-        onQueryChange = { query = it },
-        labels = labels,
-        saved = saved,
-        selectedId = selected?.id,
-        unit = unit,
-        onDismiss = { expanded = false },
-        onEnterMeasurements = {
-            expanded = false
-            onEnterMeasurements()
-        },
-        onPick = { entry ->
-            expanded = false
-            onPick(entry)
-        },
-    )
-}
-
-@Composable
-internal fun FullScreenCarSearchSheet(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    labels: Map<String, String>,
-    saved: BootCar,
-    selectedId: String?,
-    unit: LengthUnit,
-    onDismiss: () -> Unit,
-    onEnterMeasurements: () -> Unit,
-    onPick: (BootCar) -> Unit,
-    safeDrawingInsets: WindowInsets = WindowInsets.safeDrawing,
-) {
-    val context = LocalContext.current
-    val locale = context.resources.configuration.locales[0]
-    val dark = isSystemInDarkTheme()
-    val c = StudioTheme.colors
-    var catalogueReady by remember { mutableStateOf(CarCatalogue.isLoaded) }
-    LaunchedEffect(Unit) {
-        if (!catalogueReady) {
-            withContext(Dispatchers.IO) { CarCatalogue.ensureLoaded() }
-            catalogueReady = true
-        }
-    }
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            dismissOnBackPress = true,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
-    ) {
-        val view = LocalView.current
-        val window = (view.parent as? DialogWindowProvider)?.window
-        // Disable window exit animations so choosing a car never leaves a fading results layer.
-        SideEffect {
-            window?.apply {
-                setWindowAnimations(0)
-                setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
-                setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
-                setDimAmount(0f)
-                WindowCompat.getInsetsController(this, view).apply {
-                    isAppearanceLightStatusBars = !dark
-                    isAppearanceLightNavigationBars = !dark
-                }
-            }
-        }
-        val genericTitle = stringResource(R.string.boot_catalogue_generic_group)
-        val matches = remember(catalogueReady, query, labels, saved) {
-            if (catalogueReady) CarCatalogue.search(query, labels, saved) else emptyList()
-        }
-        val groups = remember(matches, genericTitle, labels) {
-            CarCatalogue.groupResults(matches, genericGroupTitle = genericTitle, presetNames = labels)
-        }
-        val entryById = remember(matches) { matches.associateBy { it.id } }
-        val currentRowId = remember(catalogueReady, saved, selectedId) {
-            when {
-                selectedId == null -> "saved"
-                !catalogueReady -> selectedId
-                saved.id == "saved" || saved != CarCatalogue.byId(saved.id) -> "saved"
-                else -> selectedId
-            }
-        }
-        val withoutYearQuery = remember(catalogueReady, query) {
-            if (catalogueReady) CarCatalogue.withoutYear(query) else null
-        }
-        val horizontalSafeInsets = safeDrawingInsets.only(WindowInsetsSides.Horizontal)
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(c.canvas)
-                .imePadding()
-                .testTag("find_car_backdrop"),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 640.dp),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(c.surface)
-                        .statusBarsPadding()
-                        .windowInsetsPadding(horizontalSafeInsets)
-                        .padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.size(StudioTokens.Space.TouchMin),
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = stringResource(R.string.action_back),
-                                tint = c.textPrimary,
-                            )
-                        }
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.boot_catalogue_search),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = c.textPrimary,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    StudioCarSearchField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        label = stringResource(R.string.boot_catalogue_search),
-                        clearLabel = stringResource(R.string.boot_catalogue_clear),
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
-                    if (catalogueReady && query.isNotBlank() && matches.isNotEmpty()) {
-                        CarSearchMetaBar(
-                            summary = pluralStringResource(
-                                R.plurals.boot_catalogue_results_count,
-                                matches.size,
-                                matches.size,
-                            ),
-                            withoutYearLabel = withoutYearQuery?.let {
-                                stringResource(R.string.boot_catalogue_without_year_short)
-                            },
-                            onWithoutYear = withoutYearQuery?.let { retry -> { onQueryChange(retry) } },
-                            modifier = Modifier.padding(start = 12.dp),
-                        )
-                    }
-                }
-                HorizontalDivider(thickness = StudioTokens.Elevation.Hairline, color = c.borderSubtle)
-                if (!catalogueReady) {
-                    Box(
-                        Modifier.fillMaxSize().windowInsetsPadding(horizontalSafeInsets),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator(color = c.textSecondary)
-                    }
-                } else {
-                    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-                    // Reset scroll position whenever the query changes.
-                    key(query) {
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .windowInsetsPadding(horizontalSafeInsets)
-                                .testTag("find_car_list"),
-                            contentPadding = PaddingValues(
-                                start = 16.dp,
-                                end = 16.dp,
-                                top = 12.dp,
-                                bottom = 24.dp + navBottom,
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            if (groups.isEmpty()) {
-                                item(key = "empty", contentType = "empty") {
-                                    EmptySearchActions(
-                                        message = stringResource(R.string.boot_catalogue_empty),
-                                        withoutYearLabel = withoutYearQuery?.let {
-                                            stringResource(R.string.boot_catalogue_without_year)
-                                        },
-                                        clearLabel = stringResource(R.string.boot_catalogue_clear),
-                                        manualLabel = stringResource(R.string.boot_catalogue_manual),
-                                        onWithoutYear = withoutYearQuery?.let { retry -> { onQueryChange(retry) } },
-                                        onClear = { onQueryChange("") },
-                                        onEnterMeasurements = onEnterMeasurements,
-                                    )
-                                }
-                            } else {
-                                items(
-                                    items = groups,
-                                    key = { it.id },
-                                    contentType = { if (it.generic) "generic_group" else "vehicle_group" },
-                                ) { group ->
-                                    val badgeLabel = when {
-                                        group.generic -> "~ " + stringResource(R.string.boot_estimated)
-                                        group.body != null -> stringResource(group.body.label())
-                                        else -> null
-                                    }
-                                    val rows = group.entries.map { entry ->
-                                        entry.toVehicleRowData(
-                                            unit = unit,
-                                            locale = locale,
-                                            isCurrent = entry.id == currentRowId,
-                                            generic = group.generic,
-                                            presetLabels = labels,
-                                        )
-                                    }
-                                    VehicleGroupCard(
-                                        title = group.title,
-                                        badgeLabel = badgeLabel,
-                                        rows = rows,
-                                        onPick = { id -> entryById[id]?.let(onPick) },
-                                        generic = group.generic,
-                                        modifier = if (group.generic) Modifier.testTag("find_car_generic_group") else Modifier,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BootCar.toVehicleRowData(
-    unit: LengthUnit,
-    locale: Locale,
-    isCurrent: Boolean,
-    generic: Boolean,
-    presetLabels: Map<String, String>,
-): VehicleRowData {
-    val rowTitle: String
-    val rowSubtitle: String?
-    when {
-        generic -> {
-            rowTitle = presetLabels[preset?.id ?: id] ?: name
-            rowSubtitle = if (yours.isNotEmpty()) {
-                "${stringResource(R.string.boot_catalogue_reference)} · ${stringResource(R.string.boot_yours)}"
-            } else {
-                stringResource(R.string.boot_catalogue_reference)
-            }
-        }
-        preset != null -> {
-            val mark = if (yours.isNotEmpty()) stringResource(R.string.boot_yours) else null
-            rowTitle = presetLabels[preset.id] ?: name
-            rowSubtitle = mark
-        }
-        id == "saved" && sources.isEmpty() && make.isBlank() -> {
-            rowTitle = name
-            rowSubtitle = when {
-                yours.isNotEmpty() -> stringResource(R.string.boot_yours)
-                boot.fallback.isNotEmpty() -> stringResource(R.string.boot_unverified)
-                else -> null
-            }
-        }
-        else -> {
-            rowTitle = model.ifBlank { name }
-            val extra = if (yours.isNotEmpty()) stringResource(R.string.boot_yours) else null
-            rowSubtitle = listOfNotNull(years.takeIf { it.isNotBlank() }, extra)
-                .joinToString(" · ")
-                .takeIf { it.isNotBlank() }
-        }
-    }
-    val openingPreview = openingPreviewDimensions(unit, locale)?.let { dimsText ->
-        stringResource(R.string.home_my_boot_sizes, dimsText)
-    }
-    val (reliabilityLabel, reliabilityTone) = when {
-        generic -> stringResource(R.string.boot_catalogue_to_confirm) to ReliabilityTone.NEUTRAL
-        id == "saved" && sources.isEmpty() && make.isBlank() -> null to ReliabilityTone.NEUTRAL
-        else -> {
-            val cov = coverage
-            when {
-                cov.allPublished ->
-                    stringResource(R.string.boot_coverage_published, cov.published, cov.total) to ReliabilityTone.PUBLISHED
-                cov.estimated > 0 && cov.missing > 0 ->
-                    "~ " + stringResource(
-                        R.string.boot_coverage_estimated_missing,
-                        cov.published,
-                        cov.total,
-                        cov.estimated,
-                        cov.missing,
-                    ) to ReliabilityTone.ESTIMATED
-                cov.estimated > 0 ->
-                    "~ " + stringResource(R.string.boot_coverage_estimated, cov.published, cov.total, cov.estimated) to ReliabilityTone.ESTIMATED
-                cov.missing > 0 ->
-                    stringResource(R.string.boot_coverage_missing, cov.published, cov.total, cov.missing) to ReliabilityTone.NEUTRAL
-                cov.published > 0 ->
-                    stringResource(R.string.boot_coverage_published, cov.published, cov.total) to ReliabilityTone.NEUTRAL
-                else -> null to ReliabilityTone.NEUTRAL
-            }
-        }
-    }
-    return VehicleRowData(
-        id = id,
-        title = rowTitle,
-        subtitle = rowSubtitle,
-        openingPreview = openingPreview,
-        reliabilityLabel = reliabilityLabel,
-        reliabilityTone = reliabilityTone,
-        selected = isCurrent,
-    )
-}
-
-@Composable
-private fun CarSources(car: BootCar, onOpenSource: (String) -> Unit, numbered: Boolean = false) {
-    car.sources.forEachIndexed { index, source ->
-        TextAction(text = if (numbered) "[${index + 1}] ${source.name}" else source.name, external = true, inset = true,
-            onClick = { onOpenSource(source.url) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("car_source:${car.id}:${source.url}"))
-    }
-}
-
-private fun BootPreset?.provenanceLabel(): Int = when {
-    this == null -> R.string.boot_preset_custom
-    generic -> R.string.boot_preset_typical
-    this == BootPreset.F150 -> R.string.boot_source_bed
-    this == BootPreset.VAN_6M3 -> R.string.boot_source_van
-    else -> R.string.boot_source_ridc
 }
 
 /**
