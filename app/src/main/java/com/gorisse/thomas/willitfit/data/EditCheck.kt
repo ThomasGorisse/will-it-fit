@@ -55,10 +55,8 @@ private fun SharedCheck.restoreLegacySizes(sizes: String): SharedCheck {
 }
 
 /**
- * The check with a space the person changed. Only the space the link brought is a copy to keep
- * up to date: the others are shown from the saved home, and are edited there. A space that
- * cannot be checked is not taken: a link would not carry it, and the check would open without
- * its space after a recreation.
+ * Keep the linked passage's last valid sizes so the saved query still parses after recreation.
+ * Changes to other passages stay in the editor's private draft.
  */
 fun SharedCheck.edited(
     door: Door? = null, boot: Boot? = null, hall: Hall? = null, lift: Lift? = null, stairs: Stairs? = null,

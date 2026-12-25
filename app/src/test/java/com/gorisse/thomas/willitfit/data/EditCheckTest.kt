@@ -198,13 +198,21 @@ class EditCheckTest {
         assertEquals(original, home.savedHome())
     }
 
-    @Test fun aSpaceTheLinkDidNotBringIsTheSavedOne() {
-        val store = home()
-        // A hallway link is open, the person tapes their own boot: the link's copy is left alone.
-        val shown = store.takeTape(link, TapeSet.BOOT, TapeTarget.BOOT_LENGTH, 120f)
-        assertEquals(link, shown)
-        assertEquals(Boot.ESTATE.copy(lengthCm = 120f), store.boot)
-        assertEquals(link, link.edited(boot = Boot.ESTATE, door = Door(70f, 200f)))
+    @Test fun tapingTheBootFromAHallwayLinkOnlyChangesTheDraft() {
+        val home = home()
+        val saved = home.boot
+        val editor = CheckEditorViewModel(home, MemoryPreferences(), SavedStateHandle())
+        editor.open(link)
+        editor.spacePrefs.selectedSpace = Space.BOOT
+        assertEquals(saved, editor.spacePrefs.boot)
+
+        editor.tapeSpace(TapeSet.BOOT, TapeTarget.BOOT_LENGTH, 120f)
+        assertEquals(saved.copy(lengthCm = 120f), editor.spacePrefs.boot)
+        assertEquals(link, editor.shared)
+        assertEquals(saved, home.boot)
+
+        editor.close()
+        assertEquals(saved, editor.spacePrefs.boot)
     }
 
     @Test fun withoutASharedCheckTheTapeEditsTheSavedHome() {
