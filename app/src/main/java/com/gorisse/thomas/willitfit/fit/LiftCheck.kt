@@ -16,8 +16,7 @@ data class Lift(
     val cabinHeightCm: Float,
 ) {
     val isValid: Boolean
-        get() = listOf(doorWidthCm, doorHeightCm, cabinWidthCm, cabinDepthCm, cabinHeightCm)
-            .all { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+        get() = validLengths(doorWidthCm, doorHeightCm, cabinWidthCm, cabinDepthCm, cabinHeightCm)
 
     companion object {
         // Residential example, not an accessibility minimum: EN 81-70 type 2 is 110 × 140 cm.

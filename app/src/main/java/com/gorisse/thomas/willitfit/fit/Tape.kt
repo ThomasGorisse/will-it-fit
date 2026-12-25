@@ -43,7 +43,7 @@ fun tapeCm(a: TapePoint, b: TapePoint): Float {
  * rounded to the millimetre. Below 1 cm the two points are the same point (a double tap).
  */
 fun usableTapeCm(cm: Float): Float? =
-    cm.takeIf { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+    cm.takeIf { it in Dimensions.RANGE_CM }
         ?.let { Math.round(it * 10f) / 10f }
 
 /** Updates only the named object side. */

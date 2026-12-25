@@ -3,7 +3,7 @@ package com.gorisse.thomas.willitfit.fit
 /** The clear opening of a door, frame to frame, in centimetres. */
 data class Door(val widthCm: Float, val heightCm: Float) {
     val isValid: Boolean
-        get() = listOf(widthCm, heightCm).all { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+        get() = validLengths(widthCm, heightCm)
 
     companion object {
         /** A common interior door in Europe: 83 cm leaf, about 78 × 200 cm of clear opening. */

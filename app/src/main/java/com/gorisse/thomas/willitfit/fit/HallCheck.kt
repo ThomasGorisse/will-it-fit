@@ -11,7 +11,7 @@ import kotlin.math.sin
  */
 data class Hall(val widthCm: Float, val turnWidthCm: Float, val ceilingCm: Float) {
     val isValid: Boolean
-        get() = listOf(widthCm, turnWidthCm, ceilingCm).all { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+        get() = validLengths(widthCm, turnWidthCm, ceilingCm)
 
     companion object {
         /** A common hallway in Europe: 90 cm wall to wall, 2.40 m under the ceiling. */

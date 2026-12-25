@@ -16,8 +16,8 @@ data class Boot(
     val fallback: Set<TapeTarget> = emptySet(),
 ) {
     val isValid: Boolean
-        get() = listOfNotNull(openingWidthCm, openingHeightCm, lengthCm, widthCm, heightCm, seatsDownLengthCm)
-            .all { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+        get() = validLengths(openingWidthCm, openingHeightCm, lengthCm, widthCm, heightCm) &&
+            (seatsDownLengthCm == null || seatsDownLengthCm in Dimensions.RANGE_CM)
 
     companion object {
         val ESTATE = Boot(108f, 80f, 103f, 104f, 68f)

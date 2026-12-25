@@ -16,9 +16,8 @@ data class Stairs(
     val goingCm: Float,
     val turn: Boolean,
 ) {
-    val isValid: Boolean get() = listOf(widthCm, headroomCm, riseCm, goingCm)
-        .all { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM } &&
-        riseCm in RISE_CM && goingCm in GOING_CM
+    val isValid: Boolean
+        get() = validLengths(widthCm, headroomCm) && riseCm in RISE_CM && goingCm in GOING_CM
     val pitchDeg: Float get() = Math.toDegrees(atan((riseCm / goingCm).toDouble())).toFloat()
 
     companion object {
@@ -54,18 +53,14 @@ fun savedStairs(
     if (widthCm == null) return SavedStairs(typical, measured = false)
     val stored = Stairs(widthCm, headroomCm ?: typical.headroomCm, riseCm ?: typical.riseCm, goingCm ?: typical.goingCm, turn)
     if (stored.isValid) return SavedStairs(stored, measured = true)
-    fun length(cm: Float, fallback: Float) =
-        cm.takeIf { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM } ?: fallback
-    val flightStands = length(stored.widthCm, Float.NaN) == stored.widthCm && length(stored.headroomCm, Float.NaN) == stored.headroomCm
     return SavedStairs(
-        Stairs(
-            widthCm = length(stored.widthCm, typical.widthCm),
-            headroomCm = length(stored.headroomCm, typical.headroomCm),
+        stored.copy(
+            widthCm = stored.widthCm.takeIf { it in Dimensions.RANGE_CM } ?: typical.widthCm,
+            headroomCm = stored.headroomCm.takeIf { it in Dimensions.RANGE_CM } ?: typical.headroomCm,
             riseCm = stored.riseCm.takeIf { it in Stairs.RISE_CM } ?: typical.riseCm,
             goingCm = stored.goingCm.takeIf { it in Stairs.GOING_CM } ?: typical.goingCm,
-            turn = turn,
         ),
-        measured = flightStands,
+        measured = validLengths(stored.widthCm, stored.headroomCm),
     )
 }
 

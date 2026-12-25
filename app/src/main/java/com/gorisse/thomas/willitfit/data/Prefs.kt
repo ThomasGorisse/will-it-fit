@@ -186,7 +186,7 @@ class Prefs internal constructor(
 
     override fun setLiftField(target: TapeTarget, cm: Float) {
         val key = liftKeys[target] ?: return
-        if (cm in Dimensions.MIN_CM..Dimensions.MAX_CM) p.edit { putFloat(key, cm) }
+        if (cm in Dimensions.RANGE_CM) p.edit { putFloat(key, cm) }
     }
 
     val hasLiftMeasurements: Boolean get() = missingLiftFields.size < liftKeys.size
@@ -372,7 +372,7 @@ class Prefs internal constructor(
 
     override fun setBootField(target: TapeTarget, cm: Float, base: Boot, measuredByAr: Boolean) {
         val key = bootKeys[target] ?: return
-        if (cm !in Dimensions.MIN_CM..Dimensions.MAX_CM) return
+        if (cm !in Dimensions.RANGE_CM) return
         p.edit {
             confirmField(target, if (measuredByAr) BootOrigin.MEASURED_AR else BootOrigin.TYPED)
             putFloat(key, cm)
@@ -461,7 +461,7 @@ class Prefs internal constructor(
     /** Keep every usable stored field when repairing data written by an older version. */
     private fun storedLength(key: String): Float? =
         if (p.contains(key)) p.getFloat(key, 0f)
-            .takeIf { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+            .takeIf { it in Dimensions.RANGE_CM }
         else null
 
     fun useExampleBoot() {
