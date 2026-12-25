@@ -159,6 +159,7 @@ import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.BootShareLabels
 import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.Carry
+import com.gorisse.thomas.willitfit.fit.CarryVerdict
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.DoorVerdict
@@ -295,13 +296,14 @@ internal fun DoorScreen(
     val foldedLength = spacePrefs.foldedLengthForEditor
     val foldedRange = spacePrefs.foldedLengthRange
     val bootVerdict = remember(dims, boot, missingBoot) { checkCarBoot(dims, boot, missingBoot) }
-    val hallVerdict = checkHall(dims, hall)
-    val verdict = when {
-        staircase -> DoorVerdict(stairsVerdict.fits, stairsVerdict.carry, stairsVerdict.marginCm)
-        elevator -> DoorVerdict(liftVerdict.fits, liftVerdict.carry, liftVerdict.marginCm)
-        carBoot -> DoorVerdict(bootVerdict.fits, bootVerdict.carry, bootVerdict.marginCm)
-        hallway -> DoorVerdict(hallVerdict.fits, hallVerdict.carry, hallVerdict.marginCm)
-        else -> checkDoor(dims, door)
+    val hallVerdict = remember(dims, hall) { checkHall(dims, hall) }
+    val doorVerdict = remember(dims, door) { checkDoor(dims, door) }
+    val verdict: CarryVerdict = when (space) {
+        Space.DOOR -> doorVerdict
+        Space.BOOT -> bootVerdict
+        Space.HALL -> hallVerdict
+        Space.LIFT -> liftVerdict
+        Space.STAIRS -> stairsVerdict
     }
     val scheme = MaterialTheme.colorScheme
     val dark = isSystemInDarkTheme()
@@ -370,30 +372,28 @@ internal fun DoorScreen(
 
     val incomplete = (elevator && missingLift.isNotEmpty()) ||
         (carBoot && (missingBoot.isNotEmpty() || bootVerdict.missing != null))
-    fun fitsHere(carried: Dimensions) = when (space) {
-        Space.BOOT -> checkCarBoot(carried, boot, missingBoot).fits
-        Space.HALL -> checkHall(carried, hall).fits
-        Space.LIFT -> checkLift(carried, lift, missingLift).fits
-        Space.STAIRS -> checkStairs(carried, stairs).fits
-        Space.DOOR -> checkDoor(carried, door).fits
-    }
-    fun marginHere(carried: Dimensions) = when (space) {
-        Space.BOOT -> checkCarBoot(carried, boot, missingBoot).marginCm
-        Space.HALL -> checkHall(carried, hall).marginCm
-        Space.LIFT -> checkLift(carried, lift, missingLift).marginCm
-        Space.STAIRS -> checkStairs(carried, stairs).marginCm
-        Space.DOOR -> checkDoor(carried, door).marginCm
+    fun checkHere(carried: Dimensions): CarryVerdict = when (space) {
+        Space.DOOR -> checkDoor(carried, door)
+        Space.BOOT -> checkCarBoot(carried, boot, missingBoot)
+        Space.HALL -> checkHall(carried, hall)
+        Space.LIFT -> checkLift(carried, lift, missingLift)
+        Space.STAIRS -> checkStairs(carried, stairs)
     }
     val legsKey = listOf(whole, unit, space, door, boot, missingBoot, hall, lift, missingLift, stairs)
     // A "no" that taking the legs off would change: how tall they must be. Null says nothing more.
     val legsNeeded = remember(legsKey, legsOff, fieldsValid, incomplete) {
-        if (!fieldsValid || incomplete || legsOff > 0f) null else whole.legsToRemove(unit, ::fitsHere)
+        if (!fieldsValid || incomplete || legsOff > 0f) null else whole.legsToRemove(unit) { checkHere(it).fits }
     }
     // What is offered, and then taken off, leaves room to spare: legs that only just do would scrape.
     val legsOffered = remember(legsNeeded, legsKey) {
-        legsNeeded?.let { whole.legsToRemove(unit) { carried -> fitsHere(carried) && marginHere(carried) >= DoorVerdict.TIGHT_CM } ?: it }
+        legsNeeded?.let { needed ->
+            whole.legsToRemove(unit) { carried ->
+                val result = checkHere(carried)
+                result.fits && result.marginCm >= DoorVerdict.TIGHT_CM
+            } ?: needed
+        }
     }
-    val savedByLegs = remember(legsKey, legsOff) { legsOff > 0f && !fitsHere(whole) }
+    val savedByLegs = remember(legsKey, legsOff) { legsOff > 0f && !checkHere(whole).fits }
     val missingField = when { elevator -> liftVerdict.missing; carBoot -> bootVerdict.missing; else -> null }
     fun usesExample() = when (space) {
         Space.BOOT -> !spacePrefs.hasBootMeasurements
@@ -418,7 +418,10 @@ internal fun DoorScreen(
         returningSession, personalFit = fieldsValid && !incomplete && !example && verdict.fits,
         editing = fieldFocus || imeOpen,
     )
-    LaunchedEffect(offerAllowed, space, verdict) {
+    LaunchedEffect(
+        offerAllowed, space, verdict.fits, verdict.carry, verdict.marginCm,
+        doorVerdict.limit.takeIf { space == Space.DOOR },
+    ) {
         if (offerAllowed && Build.VERSION.SDK_INT >= 33 && !prefs.newsOffered && !prefs.newsOn) {
             delay(1_200)
             newsOffer = true
@@ -497,7 +500,7 @@ internal fun DoorScreen(
             ).joinToString(" · ")
         }
     } else stringResource(
-        if (verdict.fits) R.string.door_margin_spare else verdict.limit.overLabel(),
+        if (verdict.fits) R.string.door_margin_spare else doorVerdict.limit.overLabel(),
         formatMargin(verdict.marginCm, unit),
     )
     val carryDetail = stringResource(
@@ -601,7 +604,7 @@ internal fun DoorScreen(
             modifier = sceneModifier, contentPadding = scenePadding,
         ) else DoorScene(
             dims = if (onItsLegs) whole else dims, door = door, estimated = estimated,
-            verdict = (if (onItsLegs) checkDoor(whole, door) else verdict).forScene(fieldsValid), unit = unit,
+            verdict = (if (onItsLegs) checkDoor(whole, door) else doorVerdict).forScene(fieldsValid), unit = unit,
             accent = FurnitureFabric,
             palette = if (dark) RoomPalette.FitNight else RoomPalette.FitDay,
             modifier = sceneModifier,
