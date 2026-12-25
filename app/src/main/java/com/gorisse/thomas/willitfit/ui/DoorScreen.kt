@@ -873,7 +873,7 @@ internal fun DoorScreen(
             val pickedName = currentPick?.displayName()
             // Only a pick moves the sheet. Include the car even if the answer is unchanged.
             LaunchedEffect(currentPick, windowFocused) {
-                if (pickedName == null || currentPick == null || !windowFocused) return@LaunchedEffect
+                if (pickedName == null || !windowFocused) return@LaunchedEffect
                 // A pick is consumed once, even if focus is lost mid-scroll: regaining focus must not
                 // scroll again or announce a stale car. A newer pick is never cleared by an older one.
                 try {

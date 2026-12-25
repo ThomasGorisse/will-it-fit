@@ -46,8 +46,7 @@ class BootTranslationsTest {
 
     @Test fun estimateAndMeasurementLabelsCoverEveryPlayLocale() {
         val resources = resourceRoot()
-        val locales = resources.absoluteFile.parentFile.parentFile.parentFile.parentFile
-            .resolve("store/play/locales.json").readText()
+        val locales = playListings().resolve("locales.json").readText()
         val keys = listOf(
             "boot_verify_estimate", "boot_to_check", "boot_length_seats_down",
             "boot_estimated", "boot_unverified", "boot_yours", "boot_opening", "boot_inside",
@@ -100,8 +99,12 @@ class BootTranslationsTest {
     }
 }
 
-internal fun resourceRoot(): File = listOf(File("src/main/res"), File("app/src/main/res"))
-    .firstOrNull { File(it, "values/strings.xml").isFile } ?: error("Cannot locate app resource sources")
+private val repositoryRoot = listOf(File("."), File("..")).firstOrNull {
+    it.resolve("app/src/main/res/values/strings.xml").isFile
+} ?: error("Cannot locate app resource sources")
+
+internal fun resourceRoot(): File = repositoryRoot.resolve("app/src/main/res")
+internal fun playListings(): File = repositoryRoot.resolve("store/play")
 
 private fun valueElements(folder: File): List<Element> =
     folder.listFiles()!!.filter { it.extension == "xml" }.flatMap(::resourceElements)
