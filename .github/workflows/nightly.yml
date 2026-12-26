@@ -116,7 +116,7 @@ jobs:
   # One Mac for everything: GitHub sometimes never gives a second one its machine.
   ios:
     if: contains(fromJSON('["", "all", "ios"]'), inputs.part || '')
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 75
     defaults:
       run:
