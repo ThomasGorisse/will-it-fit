@@ -337,8 +337,8 @@ example_tour() {  # example_tour <mode> <locale> <night> <example> <listing answ
   # The second pass finds the cube already kept.
   dump_ui; ui has "$7" || tap_text "$6"
   a input keyevent KEYCODE_BACK; sleep 1
-  tap_text "$8"; sleep 2
-  seek_text "$4"; capture "example-my-home-$1" "Moving cube" "$4"
+  # Capture waits for the screen; a search would give up on the one still leaving.
+  tap_text "$8"; capture "example-my-home-$1" "Moving cube" "$4"
 }
 example_tour en-light en-GB no "Example · Door, Hallway" "It gets in" "Keep for moving day" "Kept in My home" "My home"
 example_tour fr-dark fr-FR yes "Exemple · Porte, Couloir" "Ça passe" "Garder pour le déménagement" "Gardé dans Mon logement" "Mon logement"
