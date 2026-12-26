@@ -74,6 +74,7 @@ shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS --receiver-reg
 adb("install", "-r", APK)
 adb("logcat", "-c")
 shell(f"am start -W -n {ID}/.MainActivity")
+shell("input keyevent KEYCODE_HOME")  # One-off proof: the home screen covers the app.
 
 tap(wait("onboarding_next_1"))
 tap(wait("onboarding_next_2"))
