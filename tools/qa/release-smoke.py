@@ -21,11 +21,11 @@ def adb(*args, check=True):
 def shell(command, **k): return adb("shell", command, **k).decode(errors="replace")
 
 
-def nodes():
-    """What the app shows; nothing while the screen is still moving."""
+def nodes(package=ID):
+    """What the app shows, or everything on screen; nothing while the screen is still moving."""
     xml = shell("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && cat /sdcard/ui.xml", check=False)
     if "<hierarchy" not in xml: return []
-    return [n for n in ET.fromstring(xml[xml.index("<hierarchy"):]).iter("node") if n.get("package") == ID]
+    return [n for n in ET.fromstring(xml[xml.index("<hierarchy"):]).iter("node") if package in (None, n.get("package"))]
 
 
 def words(node): return " ".join(filter(None, (n.get("text") or n.get("content-desc") for n in node.iter("node"))))
@@ -54,6 +54,8 @@ def wait(tag, ok=words, seconds=90):
     (OUT / f"{step:02}-{tag}{'' if found is not None else '-missing'}.png").write_bytes(adb("exec-out", "screencap", "-p"))
     if found is None:
         print("\n".join(logs()))
+        front = sorted({n.get("package") for n in nodes(None)})
+        if ID not in front: sys.exit(f"::error::{tag} never came: the app is not on screen, {front} is")
         sys.exit(f"::error::{tag} never came. On screen: {sorted({n.get('resource-id') for n in seen} - {''})}")
     print(f"{found.get('resource-id')}: {words(found)}")
     return found

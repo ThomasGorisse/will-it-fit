@@ -1,24 +1,16 @@
 #!/usr/bin/env bash
 # Real screens in both themes, at normal and large type: they caught untranslated car names and
-# clipped sizes (#258). An overloaded Mac has taken three minutes to draw; still empty after four is a defect.
+# clipped sizes (#258). launches.py fails a picture that is empty or does not show the app.
 set -euo pipefail
 app=$1 out=$2 device=$3
-id=com.gorisse.thomas.willitfit
 mkdir -p "$out"
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$app"
 
 capture() {
-  local name=$1 demo=$2 deadline=$((SECONDS + 240))
+  local name=$1 demo=$2
   shift 2
-  xcrun simctl terminate "$device" "$id" 2>/dev/null || true
-  xcrun simctl launch "$device" "$id" -demo "$demo" "$@"
-  until ((SECONDS > deadline)); do
-    sleep 7
-    xcrun simctl io "$device" screenshot "$out/$name.png" || continue
-    if python3 "$(dirname "$0")/launches.py" --check-picture "$out/$name.png"; then return 0; fi
-  done
-  return 1
+  python3 "$(dirname "$0")/launches.py" --capture "$device" "$out/$name.png" -demo "$demo" "$@"
 }
 
 for mode in light dark; do
