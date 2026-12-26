@@ -16,7 +16,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -152,7 +151,6 @@ import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.data.editHallField
 import com.gorisse.thomas.willitfit.data.edited
 import com.gorisse.thomas.willitfit.fit.BootCar
-import com.gorisse.thomas.willitfit.fit.BootLimit
 import com.gorisse.thomas.willitfit.fit.BootMeasure
 import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.BootShareLabels
@@ -162,7 +160,6 @@ import com.gorisse.thomas.willitfit.fit.CarryVerdict
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.DoorVerdict
-import com.gorisse.thomas.willitfit.fit.HallLimit
 import com.gorisse.thomas.willitfit.fit.Legs
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.LiftLimit
@@ -171,6 +168,7 @@ import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.tapeSet
 import com.gorisse.thomas.willitfit.fit.bootDetail
 import com.gorisse.thomas.willitfit.fit.bootPhotoDimensions
 import com.gorisse.thomas.willitfit.fit.bootShareText
@@ -372,7 +370,6 @@ internal fun DoorScreen(
     }
     val measurer = rememberTextMeasurer()
     val planObject = if (dark) SceneColors.PlanObjectDark else SceneColors.PlanObjectLight
-    val bootBackground = (if (dark) RoomPalette.FitNight else RoomPalette.FitDay).wall.toArgb()
 
     val incomplete = (elevator && missingLift.isNotEmpty()) ||
         (carBoot && (missingBoot.isNotEmpty() || bootVerdict.missing != null))
@@ -459,18 +456,7 @@ internal fun DoorScreen(
         ),
         locale,
     )
-    val answerId = when {
-        missingField != null -> missingField.label()
-        checkEntry -> R.string.lift_check_entry
-        carBoot && bootVerdict.fits && bootVerdict.rearSeatsDown -> R.string.boot_yes_seats_down
-        carBoot && bootVerdict.fits && bootVerdict.diagonal -> R.string.boot_yes_diagonal
-        savedByLegs && verdict.fits && !verdict.isTight -> R.string.legs_yes
-        // Stopped by the ceiling or the straight width, not the turn: say so in the headline, which
-        // said "won't make the turn" over a reason about the ceiling.
-        hallway && !hallVerdict.fits && hallVerdict.limit == HallLimit.CEILING -> R.string.hall_no_ceiling
-        hallway && !hallVerdict.fits && hallVerdict.limit == HallLimit.WIDTH -> R.string.hall_no_width
-        else -> answerFor(space, verdict.fits, verdict.isTight)
-    }
+    val answerId = verdictAnswerId(space, verdict, missingField, checkEntry, savedByLegs)
     val answer = when {
         carBoot && missingField != null -> stringResource(R.string.boot_to_check, stringResource(answerId))
         missingField != null -> stringResource(answerId) + " ?"
@@ -700,10 +686,7 @@ internal fun DoorScreen(
                                 cautious -> CardVerdict.TIGHT
                                 else -> CardVerdict.FITS
                             },
-                            // The boot floats on the screen's wall colour; the door scene is opaque.
-                            background = if (carBoot) bootBackground else null,
-                            // The scene shows above the sheet: the rest is behind it. The hallway
-                            // plan is drawn for the card, whole.
+                            // The hallway plan is drawn for the card, whole.
                             crop = if (hallway) null else scenePhotoCrop(
                                 bitmap.width, bitmap.height,
                                 end = if (clickedSidePane) clickedCoveredPx else 0,
@@ -726,11 +709,7 @@ internal fun DoorScreen(
         }
         val tones = StudioTheme.colors
         val filmColors = { v: CardVerdict ->
-            val (badge, onBadge) = when (v) {
-                CardVerdict.NO -> tones.error.copy(alpha = 0.12f) to tones.error
-                CardVerdict.TIGHT -> tones.estContainer to tones.onEstContainer
-                CardVerdict.FITS -> tones.okContainer to tones.onOkContainer
-            }
+            val (badge, onBadge) = tones.verdictBadgeColors(v != CardVerdict.NO, v == CardVerdict.TIGHT)
             FilmCardColors(
                 surface = tones.surface.toArgb(), outline = tones.borderSubtle.toArgb(), text = tones.textPrimary.toArgb(), muted = tones.textSecondary.toArgb(),
                 verdict = tones.verdictColor(v != CardVerdict.NO, v == CardVerdict.TIGHT).toArgb(), badge = badge.toArgb(), onBadge = onBadge.toArgb(),
@@ -962,13 +941,7 @@ internal fun DoorScreen(
                     Spacer(Modifier.height(8.dp))
                     if (!showVerdict) {
                         Text(
-                            stringResource(when (space) {
-                                Space.DOOR -> R.string.door_enter
-                                Space.BOOT -> R.string.boot_enter
-                                Space.HALL -> R.string.hall_enter
-                                Space.LIFT -> R.string.lift_enter
-                                Space.STAIRS -> R.string.stairs_enter
-                            }),
+                            stringResource(space.enterPrompt()),
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         Spacer(Modifier.height(4.dp))
@@ -990,11 +963,7 @@ internal fun DoorScreen(
                                 // The number stands out; how to carry it reads after. A boot's reasons are sentences.
                                 badge = marginCore.takeIf { !needsCheck && !carBoot },
                                 detail = carryDetail + liftMargin,
-                                badgeColors = StudioTheme.colors.run {
-                                    if (!verdict.fits) error.copy(alpha = 0.12f) to error
-                                    else if (cautious) estContainer to onEstContainer
-                                    else okContainer to onOkContainer
-                                },
+                                badgeColors = StudioTheme.colors.verdictBadgeColors(verdict.fits, cautious),
                             ),
                             modifier = verdictModifier.then(verdictEdges.whole).testTag("answer_verdict"),
                         )
@@ -1228,22 +1197,10 @@ internal fun DoorScreen(
                         }
                     }
                     if (arAvailable) StudioSecondaryButton(
-                        text = stringResource(when (space) {
-                            Space.BOOT -> R.string.boot_measure
-                            Space.HALL -> R.string.hall_measure
-                            Space.STAIRS -> R.string.stairs_measure
-                            Space.LIFT -> R.string.lift_measure
-                            Space.DOOR -> R.string.door_measure
-                        }),
+                        text = stringResource(space.measurePrompt()),
                         onClick = {
                             dismissFactoryRestoreSnackbar()
-                            onMeasure(when (space) {
-                                Space.BOOT -> TapeSet.BOOT
-                                Space.HALL -> TapeSet.HALL
-                                Space.STAIRS -> TapeSet.STAIRS
-                                Space.LIFT -> TapeSet.LIFT
-                                Space.DOOR -> TapeSet.DOOR
-                            })
+                            onMeasure(space.tapeSet)
                         },
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp).fillMaxWidth(),
                         icon = Icons.Outlined.Straighten,
@@ -1397,36 +1354,6 @@ private fun AnimatedVerdict(content: VerdictContent, modifier: Modifier = Modifi
             }
         }
     }
-}
-
-private fun answerFor(space: Space, fits: Boolean, tight: Boolean): Int = when (space) {
-    Space.BOOT -> if (!fits) R.string.boot_no else if (tight) R.string.boot_tight else R.string.boot_yes
-    Space.STAIRS -> if (!fits) R.string.stairs_no else if (tight) R.string.stairs_tight else R.string.stairs_yes
-    Space.LIFT -> if (!fits) R.string.lift_no else if (tight) R.string.lift_tight else R.string.lift_yes
-    Space.HALL -> if (!fits) R.string.hall_no else if (tight) R.string.hall_tight else R.string.hall_yes
-    Space.DOOR -> if (!fits) R.string.door_no else if (tight) R.string.door_tight else R.string.door_yes
-}
-
-private fun LiftLimit.label(): Int = when (this) {
-    LiftLimit.ENTRY -> R.string.lift_limit_entry
-    LiftLimit.DOOR_WIDTH -> R.string.lift_limit_door_width
-    LiftLimit.DOOR_HEIGHT -> R.string.lift_limit_door_height
-    LiftLimit.CABIN_FLOOR -> R.string.lift_limit_floor
-    LiftLimit.CABIN_HEIGHT -> R.string.lift_limit_height
-}
-
-private fun HallLimit.label(): Int = when (this) {
-    HallLimit.WIDTH -> R.string.hall_limit_width
-    HallLimit.TURN -> R.string.hall_limit_turn
-    HallLimit.CEILING -> R.string.hall_limit_ceiling
-}
-
-private fun BootLimit.label(): Int = when (this) {
-    BootLimit.OPENING_WIDTH -> R.string.boot_limit_opening_width
-    BootLimit.OPENING_HEIGHT -> R.string.boot_limit_opening_height
-    BootLimit.LENGTH -> R.string.boot_limit_length
-    BootLimit.WIDTH -> R.string.boot_limit_width
-    BootLimit.HEIGHT -> R.string.boot_limit_height
 }
 
 /** "Get a note when new checks arrive?": shown once, under a first "yes". */
