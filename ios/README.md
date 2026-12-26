@@ -10,18 +10,38 @@ Bundle ID: `com.gorisse.thomas.willitfit`. Display name: **Will It Fit**.
 builds and CI must run XcodeGen first. `WillItFitApp/Info.plist` and the commented
 associated-domains entitlement are retained as reviewable app configuration.
 
-Build, test and capture App Store screenshots through the [iOS workflow](../.github/workflows/ios.yml).
-Core tests also run locally: `cd ios/WillItFitCore && swift test`.
+Ready PRs run `verdict` on Linux. It checks Swift syntax and runs the portable package
+tests when the package, shared catalogue or test vectors change. The [nightly run](../.github/workflows/nightly.yml)
+on `main` uses Xcode for the full suite, including App Groups, localization and camera
+framing. Run [iOS](../.github/workflows/ios.yml) manually for screenshots of a specific revision.
+To run the package locally, use `cd ios/WillItFitCore && swift test`.
 
 ## TestFlight and App Store
 
-Follow [`store/appstore/ASC_CHECKLIST.md`](../store/appstore/ASC_CHECKLIST.md).
-The marketing version is `MARKETING_VERSION` in `project.yml` (3.3.1 submitted on 2026-12-09). After the app
-record exists, `ASC_KEY_ID=… ASC_ISSUER_ID=… bash ios/scripts/testflight.sh` from the
-repository root validates the listing, generates the project, archives and uploads
-with a timestamp build number. Never print or copy the private key.
+Run [TestFlight](../.github/workflows/app-store.yml) from `main` with the full
+`source_sha` of a commit on that branch. It validates the listing, signs and checks
+one archive, then uploads it to App Store Connect for TestFlight processing.
+It does not submit for review. The version comes from `MARKETING_VERSION` in
+`project.yml`. The build number follows the local script's Paris timestamp.
 
-CI publishes `appstore-screenshots` with five shots for each of en-US/fr-FR on
+Restrict the `testflight` environment to `main`, without required reviewers.
+Use these environment secrets.
+
+| Secret | Value |
+| --- | --- |
+| `IOS_BUILD_CERTIFICATE_BASE64` | Base64 of the Apple Distribution .p12 with its private key |
+| `IOS_BUILD_CERTIFICATE_PASSWORD` | Password for the .p12 |
+| `IOS_PROVISIONING_PROFILE_BASE64` | Base64 of the App Store profile for `com.gorisse.thomas.willitfit` |
+| `IOS_SHARE_PROVISIONING_PROFILE_BASE64` | Base64 of the App Store profile for `com.gorisse.thomas.willitfit.ShareExtension` |
+| `APP_STORE_CONNECT_KEY_ID` | Key ID for an App Store Connect team key with upload access |
+| `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID for the key |
+| `APP_STORE_CONNECT_API_KEY` | Complete .p8 text, including line breaks |
+
+Both profiles must include the distribution certificate and the shared App Group
+`group.com.gorisse.thomas.willitfit`. The local `ios/scripts/testflight.sh` still uses
+automatic signing. See the [listing checklist](../store/appstore/ASC_CHECKLIST.md).
+
+CI publishes `appstore-screenshots` with seven shots for each of en-US/fr-FR on
 `iphone-6.9` (1320 × 2868) and `ipad-13` (2064 × 2752), light theme, status bar 9:41.
 `ios/scripts/appstore-screenshots.py` refuses to boot simulators outside GitHub Actions
 and rejects missing or incorrectly sized PNGs. The Release archive also validates

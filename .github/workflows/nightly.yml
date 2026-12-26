@@ -1,0 +1,139 @@
+name: Nightly
+on:
+  schedule:
+    - cron: '27 2 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [tests, captures, ar]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      # Use the bench setup directly. A missing measurement must fail the job.
+      - uses: actions/checkout@v6
+        if: matrix.suite == 'ar'
+        with:
+          repository: sceneview/sceneview
+          ref: 71a5a75072a880e3e0c909d5c97e0163847cff41
+          path: bench
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.claude/scripts/ar-emulator-prepare.sh
+            /.claude/scripts/sideload-arcore.sh
+            /samples/android-demo/src/debug/assets/ar-recordings/bundled-pixel9-sample.mp4
+      - name: Put the replay in the debug APK
+        if: matrix.suite == 'ar'
+        run: |
+          mkdir -p app/src/debug/assets/ar
+          cp bench/samples/android-demo/src/debug/assets/ar-recordings/bundled-pixel9-sample.mp4 app/src/debug/assets/ar/ar.mp4
+      - name: Build for the emulator and enable KVM
+        run: |
+          ./gradlew :app:assembleDebug -PqaAbi=x86_64 --console=plain
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Unit tests and UI test APK
+        if: matrix.suite == 'tests'
+        run: |
+          ./gradlew :app:testDebugUnitTest --rerun :app:assembleDebugAndroidTest -PqaAbi=x86_64 --console=plain
+          python3 .github/check-tests.py app/build/test-results/testDebugUnitTest
+      - name: UI tests, recreation and process death
+        if: matrix.suite == 'tests'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          # A system dialog can take focus during first launch (#207).
+          script: >-
+            adb shell settings put global hide_error_dialogs 1 &&
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS --receiver-registered-only &&
+            adb shell am wait-for-broadcast-barrier &&
+            adb shell svc power stayon true &&
+            adb shell wm dismiss-keyguard &&
+            ./gradlew :app:connectedDebugAndroidTest -PqaAbi=x86_64 --console=plain &&
+            python3 .github/check-tests.py app/build/outputs/androidTest-results/connected &&
+            APK=app/build/outputs/apk/debug/app-debug.apk python3 tools/qa/process-death.py
+      - name: Capture the Android tour
+        if: matrix.suite == 'captures'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SORTIE: qa-out
+          APK: app/build/outputs/apk/debug/app-debug.apk
+          WIF_WAIT: 14
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 4096M
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: adb shell svc power stayon true && bash tools/qa/wif-tour.sh
+      - name: Place a model on a recorded floor
+        if: matrix.suite == 'ar'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          APK_DIR: app/build/outputs/apk/debug
+          AR_OUT: qa-out
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu guest -camera-back virtualscene -camera-front emulated -no-snapshot -noaudio -no-boot-anim -memory 6144
+          script: bash bench/.claude/scripts/ar-emulator-prepare.sh "$AR_OUT" && bash tools/qa/ar-emulator.sh
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.suite != 'tests'
+        with:
+          name: android-${{ matrix.suite }}
+          path: qa-out/
+          if-no-files-found: error
+          retention-days: 2
+
+  ios:
+    uses: ./.github/workflows/ios.yml
+
+  report:
+    needs: [android, ios]
+    if: always() && (needs.android.result != 'success' || needs.ios.result != 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the nightly issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULTS: "Android ${{ needs.android.result }}, iOS ${{ needs.ios.result }}"
+        run: |
+          title='Nightly checks failed on main'
+          body="$RESULTS at $GITHUB_SHA. [View the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          issue=$(gh issue list -R "$GITHUB_REPOSITORY" --search "in:title \"$title\"" --state open \
+            --json number,title --jq '.[] | select(.title == "Nightly checks failed on main") | .number' | head -1)
+          if [ -n "$issue" ]; then
+            gh issue comment -R "$GITHUB_REPOSITORY" "$issue" --body "$body"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi

@@ -26,20 +26,18 @@ below remain the manual fallback if the key lacks the rights.
 
 ## Before opening Connect (agent / release operator)
 
-- The PR's **iOS** workflow must be green, including **Unsigned Release archive** and
-  **App Store screenshots**. Download `appstore-screenshots` from that same run and
-  inspect the 20 images for layout, translated text and complete 3D rendering.
-  The older `ios-captures` artifact is additional QA, not the listing upload set.
+- The nightly run checks the unsigned archive and captures the App Store images.
+  For another revision, run **iOS** manually. The `appstore-screenshots` artifact
+  has 28 images. The separate `ios-captures` artifact is for visual checks.
 - Publish the iOS section in `privacy-policy-ios.html` at the existing
   `https://thomasgorisse.github.io/willitfit/privacy/` page in the website repository.
   Keep the Android policy under its own heading; update the page's Android-only
   introduction to identify both platforms. This is agent work, not an ASC task for Thomas.
   **Submission gate:** the live page currently only describes Android/Google services;
   the iOS policy is prepared here but has not been deployed by this branch.
-- Check the shared Mac has at least 8 GiB free before upload; it had only 6.8 GiB
-  during preparation. Xcode must already be signed in to team `5G3DZ3TH45` and the
-  existing API key must have access to this app. Never paste a private key into ASC,
-  a terminal command, a PR, or this repository.
+- [TestFlight on GitHub](../../ios/README.md#testflight-and-app-store) archives the selected
+  commit and uploads it. For the local fallback only, the Mac needs 8 GiB free and
+  Xcode signed in to team `5G3DZ3TH45`.
 
 ## 1. Apps → + → New App (Thomas; this unlocks the upload)
 
@@ -126,8 +124,8 @@ Select English (U.S.), then add/select French (France). For each language:
 
 | Field | Source / value |
 | --- | --- |
-| iPhone 6.9-inch screenshots | Artifact `iphone-6.9/<locale>/1-home.png` through `5-lift.png`, in numeric order (1320 × 2868) |
-| iPad 13-inch screenshots | Artifact `ipad-13/<locale>/1-home.png` through `5-lift.png`, in numeric order (2064 × 2752) |
+| iPhone 6.9-inch screenshots | Artifact `iphone-6.9/<locale>/1-home.png` through `7-legs-off.png`, in numeric order (1320 × 2868) |
+| iPad 13-inch screenshots | Artifact `ipad-13/<locale>/1-home.png` through `7-legs-off.png`, in numeric order (2064 × 2752) |
 | Promotional text | `<locale>/promotional_text.txt` |
 | Description | `<locale>/description.txt` |
 | Keywords | `<locale>/keywords.txt` (paste one line without the final newline) |

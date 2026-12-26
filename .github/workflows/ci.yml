@@ -1,95 +1,78 @@
 name: CI
-
-# Build and unit tests. No deployment, no secrets.
 on:
-  push:
-    branches: [main]
   pull_request:
-  # A manual run also keeps the debug APK (see below).
-  workflow_dispatch:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
+  workflow_dispatch: # Keep a phone APK on request.
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+  verdict:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the patch and select tests
+        id: files
+        run: python3 .github/changes.py
+
+      - name: Check workflows
+        if: steps.files.outputs.workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - name: Play listing
+        if: steps.files.outputs.play
+        run: python3 store/play/check.py
+      - name: App Store listing and bundle metadata
+        if: steps.files.outputs.appstore
+        run: python3 store/appstore/check.py
+      - name: Swift syntax
+        if: steps.files.outputs.syntax
+        run: git ls-files -z 'ios/*.swift' | xargs -0 swiftc -frontend -parse
+      - name: iOS translations
+        if: steps.files.outputs.translations
+        run: python3 ios/scripts/check-localizations.py
+      - name: Safari sharing
+        if: steps.files.outputs.share
+        run: |
+          node --test-reporter=tap ios/scripts/test-share-page.cjs | tee "$RUNNER_TEMP/share.tap"
+          grep -E '^# pass [1-9][0-9]*$' "$RUNNER_TEMP/share.tap"
+      - name: Swift package tests
+        if: steps.files.outputs.swift
+        run: |
+          cmp catalogue/cars.json ios/WillItFitCore/Sources/WillItFitCore/Resources/cars.json
+          swift test --package-path ios/WillItFitCore -c release --disable-swift-testing | tee "$RUNNER_TEMP/swift.log"
+          grep -cE "^Test Case .* passed " "$RUNNER_TEMP/swift.log"
+
+      - uses: actions/setup-java@v5
+        if: steps.files.outputs.android
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest --console=plain
-      - name: Debug APK
-        run: ./gradlew :app:assembleDebug --console=plain
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true  # storage, never a test result
-        if: failure()
-        with:
-          name: test-reports
-          path: app/build/reports/tests/
-          if-no-files-found: ignore
-          # Read only when a run fails, so a green run stores nothing. The release AAB comes from bundle.yml.
-          retention-days: 1
-      # The debug APK is 30 MB: kept only when asked (manual run, or a PR labelled `apk`) or when
-      # the build fails, so artifact storage stays under the account's quota.
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true  # storage, never a test result
-        if: failure() || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'apk')
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.files.outputs.android
+      - name: Android unit tests and affected APKs
+        if: steps.files.outputs.android
+        env:
+          APK_TASK: ${{ steps.files.outputs.apk }}
+        run: |
+          ./gradlew :app:testDebugUnitTest --rerun ${APK_TASK:+"$APK_TASK"} --console=plain
+          python3 .github/check-tests.py app/build/test-results/testDebugUnitTest
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: will-it-fit-debug
           path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 2
-
-  first-launch:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Build the app and UI tests for the CI emulator
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -PqaAbi=x86_64 --console=plain
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: First launch, activity recreation and scene loading
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
-          # A launcher or System UI ANR can own window focus while Compose still sees the
-          # verdict (#207). As in the QA tour, prevent new error dialogs on this disposable
-          # AVD. Close any already shown at boot and drain queued broadcasts before testing.
-          script: >-
-            adb shell settings put global hide_error_dialogs 1 &&
-            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS --receiver-registered-only &&
-            adb shell am wait-for-broadcast-barrier &&
-            adb shell svc power stayon true &&
-            adb shell wm dismiss-keyguard &&
-            ./gradlew :app:connectedDebugAndroidTest -PqaAbi=x86_64
-            -Pandroid.testInstrumentationRunnerArguments.class=com.gorisse.thomas.willitfit.ui.ArCameraHostTest,com.gorisse.thomas.willitfit.ui.FindCarTest,com.gorisse.thomas.willitfit.ui.FirstLaunchTest,com.gorisse.thomas.willitfit.ui.NothingIsLostTest,com.gorisse.thomas.willitfit.ui.StudioActionsTest,com.gorisse.thomas.willitfit.ui.SceneSheetLayoutTest#everyPassageReservesTheSceneAndScrollsToTheLastActionAtLargeType,com.gorisse.thomas.willitfit.ui.SceneSheetLayoutTest#foldedWindowPlacesAnswerAndPassagesAroundTheStage,com.gorisse.thomas.willitfit.scene.SceneCoverTest,com.gorisse.thomas.willitfit.scene.FurnitureSwapTest,com.gorisse.thomas.willitfit.scene.SceneIdleTest,com.gorisse.thomas.willitfit.scene.StageCameraRestorationTest,com.gorisse.thomas.willitfit.ui.CheckEditorTest#firstDoorIsAnExampleUntilEditedAndStaysPersonalAcrossRecreation,com.gorisse.thomas.willitfit.ui.CheckEditorTest#aLinkedAndAPickedCarArePersonalWhileTheExampleIsLabelled,com.gorisse.thomas.willitfit.ui.CheckEditorTest#anOfferOutsideTheViewportCanStillBeShownOnTheNextVisit,com.gorisse.thomas.willitfit.ui.CheckEditorTest#aPersonalBootWithoutAFoldedMeasurementCanAddOne,com.gorisse.thomas.willitfit.ui.CheckEditorTest#clearingInteriorBootWidthImmediatelyDisablesSharing
-            --console=plain &&
-            APK=app/build/outputs/apk/debug/app-debug.apk python3 tools/qa/process-death.py
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true  # storage, never a test result
-        if: failure()
-        with:
-          name: first-launch-test-reports
-          path: app/build/reports/androidTests/
-          if-no-files-found: ignore
-          retention-days: 1

@@ -1,158 +1,91 @@
 name: iOS
-
-# The iOS app: core package tests, then the app built and its full test suite run on a simulator.
-# No signing, no secrets, no upload.
 on:
-  push:
-    branches: [main]
-    paths: ['catalogue/cars.json', 'ios/**', 'store/appstore/**', 'testdata/**', '.github/workflows/ios.yml']
-  pull_request:
-    paths: ['catalogue/cars.json', 'ios/**', 'store/appstore/**', 'testdata/**', '.github/workflows/ios.yml']
-  workflow_dispatch:
+  workflow_call:
+  workflow_dispatch: # Get App Store screenshots for a specific revision.
 
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ios
+    shell: bash
 
 jobs:
-  ios:
+  simulator:
     runs-on: macos-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: ios
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - name: Safari page preprocessing tests
-        run: node scripts/test-share-page.cjs
-      - name: Xcode
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &project
+        name: Generate the project
         run: |
           sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -1)"
           xcodebuild -version
-      - name: Core package tests
+          brew install xcodegen
+          xcodegen generate
+      # The scheme includes the package tests as well as the app and extension tests.
+      - name: Run the full suite
         run: |
           cmp ../catalogue/cars.json WillItFitCore/Sources/WillItFitCore/Resources/cars.json
           python3 scripts/check-localizations.py
-          python3 scripts/check-brand-actions.py
-          python3 ../store/appstore/check.py
-          swift test --package-path WillItFitCore
-      - name: Generate the project
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for r in sorted(devices, reverse=True) if "iOS" in r
+                     for d in devices[r] if d["name"].startswith("iPhone")))')
+          xcodebuild test -quiet -scheme WillItFit -destination "id=$device" \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult" |
+            python3 -c 'import json, sys
+          count = json.load(sys.stdin)["passedTests"]
+          print(f"{count} tests passed")
+          sys.exit(count == 0)'
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          echo "APP=$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/WillItFit.app" >> "$GITHUB_ENV"
+      - name: Check car names, large type and dark mode
         run: |
-          brew install xcodegen
-          xcodegen generate
-      - name: Build and test on a simulator
-        run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in sorted(d.items(), reverse=True) if 'iOS' in r for x in l if x['name'].startswith('iPhone')))")
-          echo "Simulator $UDID"
-          set -o pipefail
-          xcodebuild test -scheme WillItFit -destination "id=$UDID" \
-            CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/test.log" 2>&1 \
-            || { grep -E ": error: |error: -\[" "$RUNNER_TEMP/test.log" | head -40; tail -n 120 "$RUNNER_TEMP/test.log"; exit 1; }
-          tail -n 120 "$RUNNER_TEMP/test.log"
-      # The app the tests ran, for the capture jobs: built once.
-      - name: Pack the demo app
-        run: ditto -c -k --keepParent "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/WillItFit.app" "$RUNNER_TEMP/WillItFit.app.zip"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios-demo-app
-          path: ${{ runner.temp }}/WillItFit.app.zip
-          retention-days: 1
-
-  # In one job with the tests, the captures ran past its 45 minutes (main, 15/12): three lots, side by side.
-  captures:
-    name: Captures (${{ matrix.lot }})
-    needs: ios
-    runs-on: macos-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        lot: [english, languages, ipad]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: ios-demo-app
-          path: ${{ runner.temp }}/app
-      - name: Capture
-        run: |
-          ditto -x -k "$RUNNER_TEMP/app/WillItFit.app.zip" "$RUNNER_TEMP/app"
-          ios/scripts/captures.sh "$RUNNER_TEMP/app/WillItFit.app" "$RUNNER_TEMP/captures" "${{ matrix.lot }}"
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true  # storage, never a test result
+          scripts/captures.sh "$APP" "$RUNNER_TEMP/captures" "$DEVICE"
+          xcrun simctl shutdown "$DEVICE"
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: ios-captures-${{ matrix.lot }}
+          name: ios-captures
           path: ${{ runner.temp }}/captures/
-          if-no-files-found: ignore
-          retention-days: 2
-
-  release:
-    name: Unsigned Release archive
-    runs-on: macos-latest
-    timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: ios
-    steps:
-      - uses: actions/checkout@v4
-      - name: Xcode and project
-        run: |
-          sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -1)"
-          xcodebuild -version
-          brew install xcodegen
-          xcodegen generate
-      - name: Archive Release for iOS without signing
-        run: |
-          set -o pipefail
-          xcodebuild archive -scheme WillItFit -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/WillItFit.xcarchive" \
-            -derivedDataPath "$RUNNER_TEMP/release-dd" \
-            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/release-archive.log" | tail -n 120
-          python3 scripts/check-release.py "$RUNNER_TEMP/WillItFit.xcarchive/Products/Applications/WillItFit.app"
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true  # storage, never a test result
-        if: always()
-        with:
-          name: ios-release-validation
-          path: ${{ runner.temp }}/release-archive.log
           if-no-files-found: error
           retention-days: 2
-
-  appstore:
-    name: App Store screenshots
-    runs-on: macos-latest
-    timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: ios
-    steps:
-      - uses: actions/checkout@v4
-      - name: Xcode and project
-        run: |
-          sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -1)"
-          xcodebuild -version
-          brew install xcodegen
-          xcodegen generate
-      - name: Build the demo app for both simulator families
-        run: |
-          set -o pipefail
-          xcodebuild build -scheme WillItFit -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/screenshots-dd" CODE_SIGNING_ALLOWED=NO | tail -n 120
-      - name: Capture and validate both sizes and languages
-        run: |
-          python3 scripts/appstore-screenshots.py \
-            "$RUNNER_TEMP/screenshots-dd/Build/Products/Debug-iphonesimulator/WillItFit.app" \
-            "$RUNNER_TEMP/appstore-screenshots"
-      # The listing upload set stays unscaled PNG (App Store rule), so it is not compressed: it is
-      # validated on every run and kept only from main or a manual run, for a week.
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true  # storage, never a test result
-        if: github.event_name != 'pull_request'
+      - name: Capture and validate App Store screenshots from the same build
+        run: python3 scripts/appstore-screenshots.py "$APP" "$RUNNER_TEMP/appstore-screenshots"
+      - uses: actions/upload-artifact@v7
         with:
           name: appstore-screenshots
           path: ${{ runner.temp }}/appstore-screenshots/
           if-no-files-found: error
           retention-days: 7
+
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - *checkout
+      - *project
+      - name: Validate the unsigned iPhone archive
+        run: |
+          xcodebuild archive -quiet -scheme WillItFit -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/WillItFit.xcarchive" CODE_SIGNING_ALLOWED=NO
+          python3 scripts/check-release.py "$RUNNER_TEMP/WillItFit.xcarchive/Products/Applications/WillItFit.app"
+      - name: Cold starts, new installs and a busy share extension
+        run: |
+          xcodebuild build -quiet -scheme WillItFit -configuration Release -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
+          python3 -u scripts/launches.py "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/WillItFit.app" \
+            "$RUNNER_TEMP/launches" --home 20 --fresh 4 --lock 4
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ios-launches
+          path: ${{ runner.temp }}/launches/
+          retention-days: 2

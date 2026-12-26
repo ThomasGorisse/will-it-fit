@@ -1,0 +1,124 @@
+name: TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Full commit SHA from main to archive and upload to TestFlight
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    environment: testflight
+    defaults:
+      run:
+        shell: bash
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the release commit and listing
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main && "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] ||
+            { echo "::error::Run from main and supply a full commit SHA"; exit 1; }
+          git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"
+          git checkout --detach "$SOURCE_SHA"
+          python3 ../store/appstore/check.py
+          sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -1)"
+          xcodebuild -version
+          brew install xcodegen
+
+      - name: Sign the app and share extension, check the archive and upload it once
+        env:
+          CERTIFICATE: ${{ secrets.IOS_BUILD_CERTIFICATE_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_BUILD_CERTIFICATE_PASSWORD }}
+          APP_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          SHARE_PROFILE: ${{ secrets.IOS_SHARE_PROVISIONING_PROFILE_BASE64 }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: |
+          set -euo pipefail
+          for name in CERTIFICATE CERT_PASSWORD APP_PROFILE SHARE_PROFILE KEY_ID ISSUER_ID API_KEY; do
+            [ -n "${!name}" ] || { echo "::error::Missing $name in testflight"; exit 1; }
+          done
+          # Keep credentials out of subprocess environments, including Xcode build phases.
+          export -n CERTIFICATE CERT_PASSWORD APP_PROFILE SHARE_PROFILE KEY_ID ISSUER_ID API_KEY
+          umask 077
+          dir=$(mktemp -d "$RUNNER_TEMP/signing.XXXXXX")
+          chain="$dir/signing.keychain-db"
+          profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          cleanup() {
+            security delete-keychain "$chain" 2>/dev/null || true
+            rm -f "$dir"/* "$profiles/${app:-unused}.mobileprovision" "$profiles/${share:-unused}.mobileprovision"
+          }
+          trap cleanup EXIT
+          password=$(openssl rand -hex 32)
+          security create-keychain -p "$password" "$chain"
+          security set-keychain-settings -lut 3600 "$chain"
+          security unlock-keychain -p "$password" "$chain"
+          security list-keychains -d user -s "$chain"
+          printf '%s' "$CERTIFICATE" | base64 -D > "$dir/distribution.p12"
+          security import "$dir/distribution.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$chain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$chain" >/dev/null
+
+          mkdir -p "$profiles"
+          install_profile() {
+            local file="$dir/$1.mobileprovision"
+            printf '%s' "${!1}" | base64 -D > "$file"
+            uuid=$(security cms -D -i "$file" | plutil -extract UUID raw -o - -)
+            [[ "$uuid" =~ ^[0-9A-Fa-f-]{36}$ ]]
+            cp "$file" "$profiles/$uuid.mobileprovision"
+          }
+          install_profile APP_PROFILE
+          app=$uuid
+          install_profile SHARE_PROFILE
+          share=$uuid
+          unset CERTIFICATE CERT_PASSWORD APP_PROFILE SHARE_PROFILE
+          # Keep local automatic signing. Set a different profile for each target here.
+          cat > signing.yml <<YAML
+          include: [project.yml]
+          targets:
+            WillItFit:
+              settings:
+                base:
+                  PROVISIONING_PROFILE_SPECIFIER: "$app"
+            ShareExtension:
+              settings:
+                base:
+                  PROVISIONING_PROFILE_SPECIFIER: "$share"
+          YAML
+          xcodegen generate --spec signing.yml
+          build=$(TZ=Europe/Paris date +%Y%m%d%H%M)
+          archive="$RUNNER_TEMP/WillItFit.xcarchive"
+          xcodebuild archive -quiet -scheme WillItFit -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$archive" CURRENT_PROJECT_VERSION="$build" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution"
+          python3 scripts/check-release.py "$archive/Products/Applications/WillItFit.app"
+
+          options="$dir/export.plist"
+          cp scripts/ExportOptions.plist "$options"
+          id=com.gorisse.thomas.willitfit
+          /usr/libexec/PlistBuddy -c 'Set :signingStyle manual' -c 'Add :provisioningProfiles dict' \
+            -c "Add :provisioningProfiles:$id string $app" -c "Add :provisioningProfiles:$id.ShareExtension string $share" "$options"
+          key="$dir/AuthKey_$KEY_ID.p8"
+          printf '%s\n' "$API_KEY" > "$key"
+          unset API_KEY
+          # Xcode needs Apple's rsync when exporting.
+          PATH=/usr/bin:/bin:/usr/sbin:/sbin xcodebuild -exportArchive -archivePath "$archive" \
+            -exportOptionsPlist "$options" -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+          echo "Uploaded $(git rev-parse HEAD) to TestFlight as build $build" >> "$GITHUB_STEP_SUMMARY"
