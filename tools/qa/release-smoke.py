@@ -79,8 +79,7 @@ tap(wait("answer_tab_boot"))
 entry = wait("find_car_entry")
 unanswered = wait("answer_verdict")
 tap(entry)
-# Any car of the catalogue. The "saved" row is what the fields already hold, nothing yet.
-tap(wait("find_car_row_", lambda row: not row.get("resource-id").endswith("_saved")))
+tap(wait("find_car_row_"))
 wait("find_car_entry", lambda now: words(now) not in ("", words(entry)))
 wait("answer_verdict", lambda now: words(now) not in ("", words(unanswered)))
 

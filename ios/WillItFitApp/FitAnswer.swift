@@ -125,7 +125,7 @@ extension CheckViewModel {
         detail: "\(margin) · \(limit) · \(v.carry.phrase)\(v.diagonal ? String(localized: ", across the floor") : "")",
         stage: .lift(object, lift, v, miss: !isExample && !v.fits), hall: nil)
     case .boot:
-      let boot = self.boot
+      guard let boot else { return nil }
       let v = checkCarBoot(object, boot)
       let tone = VerdictPresentation(v).tone
       let headline: String

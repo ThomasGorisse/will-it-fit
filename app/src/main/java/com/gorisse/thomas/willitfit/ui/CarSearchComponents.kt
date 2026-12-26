@@ -283,7 +283,7 @@ internal fun CarSearchMetaBar(
 @Composable
 internal fun VehicleGroupCard(
     group: VehicleGroup,
-    currentRowId: String,
+    currentRowId: String?,
     unit: LengthUnit,
     locale: Locale,
     presetLabels: Map<String, String>,

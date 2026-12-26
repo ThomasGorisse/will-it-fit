@@ -94,7 +94,8 @@ public struct CheckViewModel: Sendable {
       if oldValue == .stairs, space != .stairs { restoreStairs(stairMeasurements) }
     }
   }
-  public var car: BootPreset = .estate { didSet { importedBoot = nil; catalogueCarID = nil } }
+  /// Nil until the person, or the link they opened, names a car: no answer on a car nobody chose.
+  public var car: BootPreset? { didSet { importedBoot = nil; catalogueCarID = nil } }
   public private(set) var importedBoot: Boot?
   public private(set) var catalogueCarID: String?
   public var selectedCarPreset: BootPreset? { importedBoot == nil && catalogueCarID == nil ? car : nil }
@@ -102,7 +103,7 @@ public struct CheckViewModel: Sendable {
   public mutating func selectCar(_ profile: CatalogueCar) {
     importedBoot = nil; catalogueCarID = profile.id
   }
-  public var boot: Boot { importedBoot ?? catalogueCar?.boot ?? car.boot }
+  public var boot: Boot? { importedBoot ?? catalogueCar?.boot ?? car?.boot }
   public init(unit: LengthUnit = .cm) {
     self.unit = unit
     for (field, value) in Self.defaults(unit) { inputs[field] = LengthInput(cm: value, unit: unit) }
@@ -347,7 +348,7 @@ public struct CheckViewModel: Sendable {
     case .door: return door.map { VerdictPresentation(checkDoor(object, $0)) }
     case .hall: return hall.map { VerdictPresentation(checkHall(object, $0)) }
     case .stairs: return stairs.map { VerdictPresentation(checkStairs(object, $0)) }
-    case .boot: return VerdictPresentation(checkCarBoot(object, boot))
+    case .boot: return boot.map { VerdictPresentation(checkCarBoot(object, $0)) }
     case .lift: return lift.map { VerdictPresentation(checkLift(object, $0)) }
     }
   }

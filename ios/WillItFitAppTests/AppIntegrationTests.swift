@@ -191,7 +191,7 @@ import WillItFitAppModel
     state.receive(try XCTUnwrap(URL(string: link)))
     XCTAssertEqual(state.check.carLabel, "Ford F-150")
     XCTAssertNil(state.check.importedBoot)
-    XCTAssertNotNil(state.check.car.sourceUrl)
+    XCTAssertNotNil(state.check.car?.sourceUrl)
     XCTAssertEqual(try XCTUnwrap(state.check.verdict).marginCm, -0.024, accuracy: 0.00001)
     let card = ShareImage.card(image: UIImage(), answer: try XCTUnwrap(state.check.answer()),
       unit: .cm, bootPreset: state.check.car)
