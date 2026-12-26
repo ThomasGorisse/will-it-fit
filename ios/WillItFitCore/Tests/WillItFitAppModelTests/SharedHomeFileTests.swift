@@ -23,6 +23,8 @@ final class SharedHomeFileTests: XCTestCase {
     let verdict = saved.verdict(for: item.dimensions)
     XCTAssertEqual(verdict.worst, .door)
     XCTAssertEqual(verdict.blockedAt?.1.marginCm, -5)
+    XCTAssertFalse(verdict.isExample)
+    XCTAssertTrue(saved.verdict(for: Preset.washer.dimensions).isExample) // Its hallway is a typical one.
     try file.update { $0.things = MyThings.keep($0.things, name: item.name, dims: item.dimensions)! }
     XCTAssertEqual(try file.read().things, [Thing(name: "Box", dims: item.dimensions)])
   }

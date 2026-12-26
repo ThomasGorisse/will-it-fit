@@ -3,7 +3,7 @@ import WillItFitCore
 
 #if DEBUG
 /// Opens a screen at launch for CI captures: `-demo <space>:<preset>[:<car>]` (space home, door,
-/// boot, hall, lift, stairs, settings, measure, place) and `-demoCard 1` to render the share card into Documents/card.png.
+/// boot, hall, lift, stairs, listing, settings, measure, place) and `-demoCard 1` to render the share card into Documents/card.png.
 /// Debug builds only.
 enum Demo {
   static var arguments: [String: String] {
@@ -49,6 +49,8 @@ enum Demo {
       let preset = parts.count > 1 ? Preset.byId(parts[1]) ?? .sofa3 : .sofa3
       let check = SharedCheck(dims: preset.dimensions, space: .stairs, stairs: .typical)
       if let url = URL(string: check.link()) { state.receive(url) }
+    case "listing":
+      if let object = state.check.object, let url = SellerItem(dimensions: object, name: state.check.name).url { state.receive(url) }
     case "settings": state.path = [.settings]
     case "measure": state.path = [.check, .measure]
     case "place": state.path = [.check, .place]

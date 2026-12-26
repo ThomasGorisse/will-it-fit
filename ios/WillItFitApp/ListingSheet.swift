@@ -37,15 +37,17 @@ struct ListingHeading: View {
 struct AnswerView<Content: View>: View {
   let headline: String
   let tone: VerdictTone
-  var isExample = false
+  /// Sizes nobody gave are named first, without the colour of a yes or a no.
+  var exampleTitle: String? = nil
   @ViewBuilder var content: Content
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .firstTextBaseline, spacing: 12) {
-        Image(systemName: isExample ? "ruler" : tone.symbol)
-          .font(.title.weight(.medium)).foregroundStyle(isExample ? Ink.muted : Ink.verdict(tone))
-        Text(verbatim: headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
+        Image(systemName: exampleTitle == nil ? tone.symbol : "ruler")
+          .font(.title.weight(.medium)).foregroundStyle(exampleTitle == nil ? Ink.verdict(tone) : Ink.muted)
+        Text(verbatim: exampleTitle ?? headline).font(.title2.weight(.semibold)).accessibilityIdentifier("verdict")
       }
+      if exampleTitle != nil { Text(verbatim: headline) }
       content
     }
   }
@@ -67,7 +69,7 @@ struct ListingSheet: View {
     if showsHeading {
       ListingHeading(name: title, dimensions: item.dimensions, unit: home.unit)
     }
-    AnswerView(headline: headline(verdict), tone: tone(verdict)) {
+    AnswerView(headline: headline(verdict), tone: tone(verdict), exampleTitle: verdict.exampleTitle) {
       ForEach(verdict.passes, id: \.0) { space, pass in
         let seats = pass.rearSeatsDown ? " · " + String(localized: "Fits with rear seats down") : ""
         Label {
@@ -75,7 +77,8 @@ struct ListingSheet: View {
             space.label + " " + formatSignedMargin(pass.marginCm, home.unit, over: !pass.fits) + seats)
         } icon: {
           let tone: VerdictTone = pass.needsCheck ? .checkEntry : !pass.fits ? .fails : pass.isTight ? .tight : .fits
-          Image(systemName: tone.symbol).foregroundStyle(Ink.verdict(tone))
+          let typical = verdict.typical.contains(space)
+          Image(systemName: typical ? "ruler" : tone.symbol).foregroundStyle(typical ? Ink.muted : Ink.verdict(tone))
         }.font(.subheadline).monospacedDigit()
           .accessibilityLabel(Text(verbatim: description(space, pass) + seats))
       }
