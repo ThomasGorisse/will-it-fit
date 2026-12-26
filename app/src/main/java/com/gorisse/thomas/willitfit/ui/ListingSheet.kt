@@ -70,7 +70,7 @@ fun ListingSheet(
     onDismiss: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val verdict = homeVerdict(movingDay(dims, home), typed.boot)
+    val verdict = homeVerdict(movingDay(dims, home), typed.boot, typed.typicalEntry)
     val title = name ?: objectName(dims)
     val kept = MyThings.contains(things, title, dims)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -95,29 +95,38 @@ fun ListingSheet(
             val blocked = verdict.blockedAt
             val pending = verdict.toVerify?.second
             val checkEntry = pending != null
+            val answer = when {
+                blocked != null -> stringResource(
+                    R.string.home_my_pass_no, stringResource(blocked.first.label()), formatMargin(blocked.second.marginCm, unit),
+                )
+                pending != null -> pending.verificationText()
+                verdict.tight -> stringResource(R.string.listing_tight)
+                else -> stringResource(R.string.listing_gets_in)
+            }
+            // Sizes nobody gave are named first, without the colour of a yes or a no.
+            val exampleTitle = verdict.exampleTitle()
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { heading() }) {
                 Icon(
-                    if (checkEntry) Icons.Outlined.Straighten else fitVerdictIcon(blocked == null, verdict.tight), null, Modifier.size(28.dp),
-                    tint = if (checkEntry) StudioTheme.colors.warning else StudioTheme.colors.verdictColor(blocked == null, verdict.tight),
+                    if (checkEntry || exampleTitle != null) Icons.Outlined.Straighten else fitVerdictIcon(blocked == null, verdict.tight),
+                    null, Modifier.size(28.dp),
+                    tint = when {
+                        exampleTitle != null -> scheme.onSurfaceVariant
+                        checkEntry -> StudioTheme.colors.warning
+                        else -> StudioTheme.colors.verdictColor(blocked == null, verdict.tight)
+                    },
                 )
                 Spacer(Modifier.width(10.dp))
-                Text(
-                    when {
-                        blocked != null -> stringResource(
-                            R.string.home_my_pass_no, stringResource(blocked.first.label()), formatMargin(blocked.second.marginCm, unit),
-                        )
-                        pending != null -> pending.verificationText()
-                        verdict.tight -> stringResource(R.string.listing_tight)
-                        else -> stringResource(R.string.listing_gets_in)
-                    },
-                    style = MaterialTheme.typography.headlineSmall,
-                )
+                Text(exampleTitle ?: answer, style = MaterialTheme.typography.headlineSmall)
+            }
+            if (exampleTitle != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(answer, style = MaterialTheme.typography.bodyLarge)
             }
             Spacer(Modifier.height(12.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                verdict.passes.forEach { (space, pass) -> PassChip(space.icon(), stringResource(space.label()), pass, unit) }
+                verdict.passes.forEach { (space, pass) -> PassChip(space.icon(), stringResource(space.label()), pass, unit, space in verdict.typical) }
             }
-            if (!typed.door || !typed.hall) {
+            if (verdict.typical.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
                 Text(
                     stringResource(R.string.listing_typical),

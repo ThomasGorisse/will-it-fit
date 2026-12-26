@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -69,6 +70,7 @@ import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.MyThings
 import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.Home
+import com.gorisse.thomas.willitfit.fit.HomeVerdict
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Stairs as Staircase
 import com.gorisse.thomas.willitfit.fit.LengthUnit
@@ -80,6 +82,7 @@ import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatSignedMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
+import com.gorisse.thomas.willitfit.fit.homeVerdict
 import com.gorisse.thomas.willitfit.fit.movingDay
 
 import kotlinx.coroutines.Dispatchers
@@ -87,7 +90,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /** Which of the home's spaces the person measured; the others are the typical ones. */
-data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, val stairs: Boolean = false)
+data class HomeTyped(val door: Boolean, val hall: Boolean, val boot: Boolean, val stairs: Boolean = false) {
+    /** The way in that nobody measured yet, tried at its usual size. */
+    val typicalEntry: Set<Space> get() = setOfNotNull(Space.DOOR.takeUnless { door }, Space.HALL.takeUnless { hall })
+}
 
 /**
  * "My home": the front door, the hallway and the car, typed once in the checks, and the person's
@@ -135,7 +141,7 @@ fun MyHomeScreen(
         stringResource(R.string.space_hall),
         stringResource(R.string.space_boot),
         bootTyped = typed.boot, lift = stringResource(R.string.space_lift), stairs = stringResource(R.string.space_stairs),
-        seatsDown = stringResource(R.string.boot_yes_seats_down),
+        seatsDown = stringResource(R.string.boot_yes_seats_down), typical = typed.typicalEntry,
     )
     var editingName by rememberSaveable { mutableStateOf<String?>(null) }
     val editing = things.firstOrNull { it.name == editingName }
@@ -211,7 +217,12 @@ fun MyHomeScreen(
                 if (things.isNotEmpty()) {
                     MovingDayDateRow()
                     val inCount = rows.count { it.second.getsIn }
-                    if (answersReady) Text(
+                    if (typed.typicalEntry.isNotEmpty()) Text(
+                        stringResource(R.string.listing_typical),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                    ) else if (answersReady) Text(
                         stringResource(R.string.home_my_summary, inCount, things.size),
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
@@ -229,12 +240,12 @@ fun MyHomeScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     cards.forEach { (thing, row) ->
-                        ThingCard(thing, unit, if (row == null) emptyList() else listOfNotNull(
-                            Triple(Space.DOOR.icon(), stringResource(Space.DOOR.label()), row.door),
-                            Triple(Space.HALL.icon(), stringResource(Space.HALL.label()), row.hall),
-                            row.lift?.let { Triple(Space.LIFT.icon(), stringResource(Space.LIFT.label()), it) },
-                            row.stairs?.let { Triple(Space.STAIRS.icon(), stringResource(Space.STAIRS.label()), it) },
-                            if (typed.boot) Triple(Space.BOOT.icon(), stringResource(Space.BOOT.label()), row.boot) else null,
+                        ThingCard(thing, unit, row?.let { homeVerdict(it, typed.boot, typed.typicalEntry) }, if (row == null) emptyList() else listOfNotNull(
+                            Space.DOOR to row.door,
+                            Space.HALL to row.hall,
+                            row.lift?.let { Space.LIFT to it },
+                            row.stairs?.let { Space.STAIRS to it },
+                            if (typed.boot) Space.BOOT to row.boot else null,
                         ), onClick = { onPick(thing) }, onRemove = { onRemove(thing) },
                             onLongClick = { editingName = thing.name })
                     }
@@ -280,7 +291,8 @@ private fun SpaceItem(icon: ImageVector, name: String, sizes: String, typed: Boo
 private fun ThingCard(
     thing: Thing,
     unit: LengthUnit,
-    passes: List<Triple<ImageVector, String, Pass>>,
+    verdict: HomeVerdict?,
+    passes: List<Pair<Space, Pass>>,
     onClick: () -> Unit,
     onRemove: () -> Unit,
     onLongClick: () -> Unit,
@@ -316,9 +328,15 @@ private fun ThingCard(
                     color = scheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
+                verdict?.exampleTitle()?.let {
+                    Text(it, style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (passes.isEmpty()) androidx.compose.material3.LinearProgressIndicator()
-                    passes.forEach { (icon, name, pass) -> PassChip(icon, name, pass, unit) }
+                    passes.forEach { (space, pass) ->
+                        PassChip(space.icon(), stringResource(space.label()), pass, unit, space in verdict?.typical.orEmpty())
+                    }
                 }
             }
             IconButton(onClick = onRemove) {
@@ -326,6 +344,14 @@ private fun ThingCard(
             }
         }
     }
+}
+
+/** As on the check screen, sizes nobody gave are named as an example. */
+@Composable
+internal fun HomeVerdict.exampleTitle(): String? {
+    if (!isExample) return null
+    val spaces = passes.map { it.first }.filter { it in typical }.map { stringResource(it.label()) }
+    return stringResource(R.string.result_example, spaces.joinToString(", "))
 }
 
 @Composable
@@ -337,7 +363,7 @@ internal fun passMarginText(pass: Pass, unit: LengthUnit): String =
     formatSignedMargin(pass.marginCm, unit, over = !pass.fits)
 
 @Composable
-internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthUnit) {
+internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthUnit, typical: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
     if (pass.needsCheck) {
         Text(pass.verificationText(), style = MaterialTheme.typography.labelLarge)
@@ -345,22 +371,23 @@ internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthU
     }
     val margin = formatMargin(pass.marginCm, unit)
     val condition = if (pass.rearSeatsDown) " · " + stringResource(R.string.boot_yes_seats_down) else ""
-    val said = stringResource(
+    val answer = stringResource(
         if (!pass.fits) R.string.home_my_pass_no else if (pass.isTight) R.string.home_my_pass_tight else R.string.home_my_pass_yes,
         name, margin,
     ) + condition
+    val said = if (typical) stringResource(R.string.result_example, answer) else answer
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clearAndSetSemantics { contentDescription = said }) {
         Icon(icon, null, Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
         Spacer(Modifier.width(4.dp))
         Icon(
-            fitVerdictIcon(pass.fits, pass.isTight), null, Modifier.size(18.dp),
-            tint = StudioTheme.colors.verdictColor(pass.fits, pass.isTight),
+            if (typical) Icons.Outlined.Straighten else fitVerdictIcon(pass.fits, pass.isTight), null, Modifier.size(18.dp),
+            tint = if (typical) scheme.onSurfaceVariant else StudioTheme.colors.verdictColor(pass.fits, pass.isTight),
         )
         Spacer(Modifier.width(2.dp))
         Text(
             passMarginText(pass, unit) + condition,
             style = MaterialTheme.typography.labelLarge,
-            color = if (pass.fits) scheme.onSurface else scheme.error,
+            color = if (pass.fits || typical) scheme.onSurface else scheme.error,
         )
     }
 }

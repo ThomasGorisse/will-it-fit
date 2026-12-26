@@ -33,7 +33,8 @@ fun movingDayReminderText(
         if (blocker != null) counts[blocker] = (counts[blocker] ?: 0) + 1
         else verdict.toVerify?.let { checks += verify(it.second) }
     }
-    if (counts.isEmpty() && checks.isEmpty() && measured.isNotEmpty()) return allFit(things.size)
+    // Everything goes through a door and a hallway: until both are measured, nothing is said to fit.
+    if (counts.isEmpty() && checks.isEmpty() && Space.DOOR in measured && Space.HALL in measured) return allFit(things.size)
     return (listOf(total(things.size)) + counts.map { (space, count) -> blocked(count, space) } + checks)
         .joinToString(" · ")
 }

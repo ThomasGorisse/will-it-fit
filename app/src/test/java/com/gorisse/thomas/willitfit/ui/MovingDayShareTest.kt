@@ -10,6 +10,7 @@ import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.MovingDayRow
 import com.gorisse.thomas.willitfit.fit.Pass
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatSignedMargin
 import com.gorisse.thomas.willitfit.fit.movingDay
@@ -34,6 +35,14 @@ class MovingDayShareTest {
         assertTrue(text.contains("Ascenseur ?"))
         assertTrue(!text.contains("Ascenseur ✗"))
         assertTrue(!text.contains("Ascenseur ? +0"))
+    }
+
+    @Test fun aDoorOrHallwayNobodyMeasuredIsAQuestion() {
+        val things = listOf(Thing("Box", Dimensions(40f, 30f, 20f)) to row)
+        fun text(vararg typical: Space) = movingDayChecklist(things, LengthUnit.CM, "Porte", "Couloir", "Coffre", false,
+            typical = typical.toSet())
+        assertTrue(text(Space.DOOR, Space.HALL).contains("· Porte ? · Couloir ?"))
+        assertTrue(text(Space.HALL).contains("· Porte ✓ +4 cm · Couloir ?"))
     }
 
     @Test fun foldedSeatsStayInTheLocalizedChecklist() {

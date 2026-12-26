@@ -46,6 +46,20 @@ class ListingVerdictTest {
         assertEquals(Space.LIFT, tight.worst)
     }
 
+    @Test fun sizesNobodyGaveMakeAnExample() {
+        val blocked = Pass(false, false, -3f)
+        val row = MovingDayRow(door = clear, hall = clear, boot = clear)
+        val entry = setOf(Space.DOOR, Space.HALL)
+        assertFalse(homeVerdict(row, false).isExample)
+        assertTrue(homeVerdict(row, false, entry).isExample)
+        assertTrue(homeVerdict(row, false, setOf(Space.HALL)).isExample)
+        assertTrue(homeVerdict(row.copy(door = blocked), false, entry).isExample)
+        // A measured space that blocks is a plain no, wherever the usual sizes stop it first.
+        val stairs = homeVerdict(row.copy(door = blocked, stairs = blocked), false, entry)
+        assertEquals(Space.STAIRS, stairs.blockedAt?.first)
+        assertFalse(stairs.isExample)
+    }
+
     @Test fun onlyAnUnsuccessfulEntryLimitNeedsChecking() {
         val tight = homeVerdict(MovingDayRow(clear, clear, clear,
             lift = Pass(true, true, 0f, LiftLimit.ENTRY)), false)
