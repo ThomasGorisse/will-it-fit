@@ -362,8 +362,8 @@ hall_side() {  # hall_side <mode> <locale> <night> <Home's spaces button> <hallw
   tap_text "$4"; sleep "$WAIT"
   tap_text "$5"; sleep 2
   # The second pass finds the width already saved.
-  dump_ui; ui has "$7" || { seek_text "$6" && set_field "$6" 100; }
-  seek_text "$7" up; capture "hall-side-$1" "$7"
+  if [ "$1" = en-light ]; then seek_text "$6" && set_field "$6" 100; seek_text "$7" up; fi
+  capture "hall-side-$1" "$7"
 }
 hall_side en-light en-GB no "Door, Hallway, Stairs, Lift, Car boot?" Hallway Width "Example · width after the turn"
 hall_side fr-dark fr-FR yes "Porte, Couloir, Escalier, Ascenseur, Coffre ?" Couloir Largeur "Exemple · largeur après le virage"
