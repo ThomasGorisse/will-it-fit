@@ -1,1 +1,2 @@
-Ilman jalkoja tallennettu huonekalu avautuu nyt myös ilman jalkoja.
+Jos et ole vielä mitannut käytävääsi kokonaan, sovellus ei enää anna varmaa kyllä-vastausta, vaan kertoo puuttuvan mitan, jos se voi muuttaa vastausta.
+Jaettu ilmoitus ja muuttopäivän lista kertovat nyt, jos oveasi tai käytävääsi ei ole vielä mitattu.

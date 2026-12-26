@@ -1,1 +1,2 @@
-Nábytek uložený bez nožiček se teď i znovu otevře bez nožiček.
+Pokud jste chodbu ještě nezměřili celou, aplikace už neodpoví jasným „ano“: řekne, který rozměr chybí, když může odpověď změnit.
+Sdílený inzerát i seznam na den stěhování teď řeknou, když dveře nebo chodba ještě nejsou změřené.

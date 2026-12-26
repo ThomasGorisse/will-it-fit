@@ -1,1 +1,2 @@
-Un meuble enregistré sans ses pieds se rouvre maintenant sans ses pieds.
+Si vous n’avez pas fini de mesurer votre couloir, l’app ne vous donne plus un oui ferme : elle nomme la cote qui manque dès qu’elle peut changer la réponse.
+Une annonce partagée et la liste du déménagement le disent maintenant quand votre porte ou votre couloir n’est pas encore mesuré.

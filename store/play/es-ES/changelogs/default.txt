@@ -1,1 +1,2 @@
-Un mueble guardado sin patas ahora se vuelve a abrir sin patas.
+Si no has terminado de medir tu pasillo, la app ya no te da un sí rotundo: te dice qué medida falta siempre que pueda cambiar la respuesta.
+Un anuncio compartido y la lista de la mudanza avisan ahora cuando tu puerta o tu pasillo aún no están medidos.

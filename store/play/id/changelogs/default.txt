@@ -1,1 +1,2 @@
-Furnitur yang Anda simpan tanpa kaki kini terbuka kembali tanpa kaki.
+Jika Anda belum selesai mengukur lorong, aplikasi tidak lagi memberi jawaban ya yang pasti: aplikasi menyebutkan ukuran yang kurang jika ukuran itu bisa mengubah jawabannya.
+Iklan yang dibagikan dan daftar hari pindahan kini memberi tahu jika pintu atau lorong Anda belum diukur.

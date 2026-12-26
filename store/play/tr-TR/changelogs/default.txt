@@ -1,1 +1,2 @@
-Ayakları çıkarılmış olarak kaydettiğiniz mobilya artık yine ayaksız açılıyor.
+Koridorunuzu ölçmeyi bitirmediyseniz uygulama artık kesin bir evet demiyor: yanıtı değiştirebilecek eksik ölçünün hangisi olduğunu söylüyor.
+Paylaşılan ilan ve taşınma günü listesi, kapınız veya koridorunuz henüz ölçülmediyse artık bunu söylüyor.
