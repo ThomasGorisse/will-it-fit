@@ -129,6 +129,8 @@ class CheckEditorTest {
         fun example(side: Int) = compose.onNodeWithText(context.getString(R.string.result_example, context.getString(side)))
         type(R.string.hall_width, "100")
         example(R.string.tape_side_hall_turn_width).assertExists()
+        // Typed over the 90 shown, as a keyboard does it: one figure, then the other.
+        type(R.string.hall_turn, "9")
         type(R.string.hall_turn, "90")
         example(R.string.tape_side_hall_ceiling).assertExists()
         type(R.string.hall_turn, "83")
