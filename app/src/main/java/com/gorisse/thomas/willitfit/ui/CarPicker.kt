@@ -53,6 +53,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -180,6 +182,8 @@ internal fun FullScreenCarSearchSheet(
                 .fillMaxSize()
                 .background(c.canvas)
                 .imePadding()
+                // A dialog does not inherit this from the activity.
+                .semantics { testTagsAsResourceId = true }
                 .testTag("find_car_backdrop"),
             contentAlignment = Alignment.TopCenter,
         ) {
