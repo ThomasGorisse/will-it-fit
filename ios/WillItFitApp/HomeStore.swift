@@ -19,6 +19,8 @@ import WillItFitAppModel
   }
   private(set) var measured: Set<Space> = []
   private var sizes: [String: Float] = [:]
+  /// The sides of the hallway typed or measured. Up to 3.5.1 one side saved the three.
+  private var givenHall: [MeasureField] = []
   private(set) var catalogueCarID: String?
   var catalogueCar: CatalogueCar? { CarCatalogue.car(catalogueCarID) }
   var hasCar: Bool { car != nil || catalogueCar != nil }
@@ -29,11 +31,13 @@ import WillItFitAppModel
     things = MyThings.decode(defaults.string(forKey: "myThings"))
     if let data = defaults.data(forKey: "homeSizes"), let saved = try? JSONDecoder().decode([String: Float].self, from: data) { sizes = saved }
     measured = Set((defaults.stringArray(forKey: "homeMeasured") ?? []).compactMap(Space.init(rawValue:)))
+    givenHall = (defaults.stringArray(forKey: "homeGivenHall") ?? []).compactMap(MeasureField.init(rawValue:))
     car = defaults.string(forKey: "homeCar").flatMap(BootPreset.init(rawValue:))
     catalogueCarID = defaults.string(forKey: "homeCatalogueCar")
   }
   func restore(_ check: inout CheckViewModel) {
     for (key, cm) in sizes { if let field = MeasureField(rawValue: key) { check.setCm(field, cm) } }
+    givenHall.forEach { check.markGiven($0) }
     let raw = defaults.dictionary(forKey: "homeStairs") ?? [:]
     func length(_ key: String) -> Float? {
       guard let cm = raw[key] as? Float else { return nil }
@@ -77,6 +81,10 @@ import WillItFitAppModel
         for field in MeasureField.space(space) {
           if space != .lift || new.inputs[field]?.isMeasured == true { sizes[field.rawValue] = new.inputs[field]?.cm }
         }
+      }
+      if edited.contains(.hall) {
+        givenHall = MeasureField.space(.hall).filter { new.inputs[$0]?.isMeasured == true }
+        defaults.set(givenHall.map(\.rawValue), forKey: "homeGivenHall")
       }
       defaults.set(try? JSONEncoder().encode(sizes), forKey: "homeSizes")
       defaults.set(measured.map(\.rawValue), forKey: "homeMeasured")
@@ -204,6 +212,7 @@ import WillItFitAppModel
       stairs: flight.measured ? flight.stairs : nil,
       missingLift: measured.contains(.lift) ? LiftField.allCases.filter { field in
         MeasureField(rawValue: field.rawValue).flatMap { saved.inputs[$0] }?.isMeasured != true
-      } : nil)
+      } : nil,
+      missingHall: measured.contains(.hall) ? saved.missingHall : nil)
   }
 }

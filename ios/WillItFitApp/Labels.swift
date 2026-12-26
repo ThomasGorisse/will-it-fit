@@ -44,3 +44,13 @@ extension LiftField {
     return String(localized: "Elevator: measure \(field.label)")
   }
 }
+
+extension HallField {
+  var label: String { MeasureField(rawValue: rawValue)!.label }
+  var verificationLabel: String { "\(Space.hall.label) · \(label) ?" }
+}
+
+extension Pass {
+  /// The side to give before this space has an answer.
+  var verificationLabel: String? { missing?.verificationLabel ?? missingHall?.verificationLabel }
+}

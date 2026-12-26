@@ -124,11 +124,14 @@ private struct SharedCheckAnswer: View {
     } else {
       model.importCheck(shared)
     }
+    // A hallway measured in part: the side its answer still rests on.
+    let side = shared.space == nil && space == .hall ? hallSideToGive(shared.dims, home.home.hall, home.missingHall) : nil
+    let example = typical ? Space.door.label : side?.label
     return Page {
       ThingHeading(name: model.name, dimensions: shared.dims, unit: home.unit) { EmptyView() }
-      if let answer = model.answer(isExample: typical) {
+      if let answer = model.answer(isExample: example != nil) {
         AnswerView(headline: answer.headline, tone: answer.tone,
-          exampleTitle: typical ? String(localized: "Example · \(Space.door.label)") : nil) {
+          exampleTitle: example.map { String(localized: "Example · \($0)") }) {
           Text(verbatim: answer.detail).monospacedDigit()
         }
       }

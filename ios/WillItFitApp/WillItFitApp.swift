@@ -23,14 +23,19 @@ let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "lau
   /// A shared check is a working copy, including manual/AR edits, never a saved home.
   private var beforeShared: CheckViewModel?
   private var sharedMeasurements: Set<Space> = []
-  private func isExample(_ space: Space) -> Bool {
+  /// Nobody measured this space: it shows the usual size, which follows the unit.
+  private func isTypical(_ space: Space) -> Bool {
     if space == .stairs { return !check.restoredStairs.measured }
     if space == .lift { return !MeasureField.space(.lift).allSatisfy { check.inputs[$0]?.isMeasured == true } }
     return space != .boot && !home.measured.contains(space) && !sharedMeasurements.contains(space)
   }
   var exampleTitle: String? {
     let space = check.space
-    guard isExample(space) else { return nil }
+    guard isTypical(space) else {
+      // A measured hallway can still rest on a usual size nobody gave: the one that decides is named.
+      guard space == .hall, let object = check.carriedObject, let hall = check.hall else { return nil }
+      return hallSideToGive(object, hall, check.missingHall).map { String(localized: "Example · \($0.label)") }
+    }
     var description = space.label
     if space == .door, let door = check.door {
       description += " · " + formatWidthHeight(door.widthCm, door.heightCm, check.unit)
@@ -89,7 +94,7 @@ let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "lau
     next.setUnit(unit)
     // Spaces never measured still show the typical size, which follows the unit (30 × 80 in, not
     // 30.7 × 78.7). It is not a measurement: My home keeps calling them typical.
-    for space in [Space.door, .hall, .lift] where isExample(space) {
+    for space in [Space.door, .hall, .lift] where isTypical(space) {
       next.followTypical(space, from: from)
     }
     switchingUnit = true

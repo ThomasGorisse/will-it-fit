@@ -170,6 +170,24 @@ final class SharedHomeFileTests: XCTestCase {
     XCTAssertNil(legacy.verdict(for: cube).blockedAt)
   }
 
+  func testAHallwayOfWhichOnlyTheWidthIsKnownAsksForTheTurnInAListing() {
+    let sofa = Preset.sofa3.dimensions
+    func hall(_ missing: [HallField]?, measured: Set<Space> = [.door, .hall]) -> HomeVerdict {
+      ListingHome(home: Home(door: Door(widthCm: 200, heightCm: 230),
+        hall: Hall(widthCm: 100, turnWidthCm: 90, ceilingCm: 240), boot: .estate, missingHall: missing),
+        unit: .cm, current: sofa, includesCar: false, measured: measured).verdict(for: sofa)
+    }
+    XCTAssertEqual(hall([.hallTurn, .hallHeight]).toVerify?.1.missingHall, .hallTurn)
+    // Written before the sides were recorded: a usual size may never have been given.
+    XCTAssertEqual(hall(nil).toVerify?.1.missingHall, .hallTurn)
+    XCTAssertNil(hall([]).toVerify)
+    XCTAssertNil(hall([]).blockedAt)
+    // Never measured at all: the whole hallway stays an example.
+    XCTAssertTrue(hall(nil, measured: [.door]).isExample)
+    XCTAssertNil(hallSideToGive(Preset.washer.dimensions, Hall(widthCm: 100, turnWidthCm: 90, ceilingCm: 240),
+      [.hallTurn, .hallHeight]))
+  }
+
   func testHostRepairsPartiallyUnreadableListAndRetainsReadableKeeps() throws {
     let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)

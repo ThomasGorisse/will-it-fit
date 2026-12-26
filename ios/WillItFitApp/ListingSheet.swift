@@ -109,7 +109,7 @@ struct ListingSheet: View {
   }
 
   private func description(_ space: Space, _ pass: Pass) -> String {
-    if let missing = pass.missing { return missing.verificationLabel }
+    if let missing = pass.verificationLabel { return missing }
     if pass.needsEntryCheck { return String(localized: "Check the elevator entrance") }
     let margin = formatMargin(pass.marginCm, home.unit)
     if !pass.fits { return String(localized: "\(space.label): blocked, \(margin) too big") }

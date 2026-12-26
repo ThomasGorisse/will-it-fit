@@ -226,15 +226,30 @@ public enum LiftField: String, Codable, CaseIterable, Sendable {
   }
 }
 
+public enum HallField: String, Codable, CaseIterable, Sendable {
+  case hallWidth, hallTurn, hallHeight
+
+  var dimension: WritableKeyPath<Hall, Float> {
+    switch self {
+    case .hallWidth: return \.widthCm
+    case .hallTurn: return \.turnWidthCm
+    case .hallHeight: return \.ceilingCm
+    }
+  }
+}
+
 public struct Pass: Codable, Equatable, Sendable {
   public var fits: Bool
   public var isTight: Bool
   public var marginCm: Float
   public var liftLimit: LiftLimit?
   public var missing: LiftField?
+  public var missingHall: HallField?
   public var rearSeatsDown: Bool
-  public init(fits: Bool, isTight: Bool, marginCm: Float, liftLimit: LiftLimit? = nil, rearSeatsDown: Bool = false, missing: LiftField? = nil) {
+  public init(fits: Bool, isTight: Bool, marginCm: Float, liftLimit: LiftLimit? = nil, rearSeatsDown: Bool = false,
+    missing: LiftField? = nil, missingHall: HallField? = nil) {
     self.missing = missing
+    self.missingHall = missingHall
     self.rearSeatsDown = rearSeatsDown
     self.liftLimit = liftLimit
     self.fits = fits
@@ -250,13 +265,16 @@ public struct Home: Codable, Equatable, Sendable {
   public var lift: Lift?
   public var stairs: Stairs?
   public var missingLift: [LiftField]?
-  public init(door: Door, hall: Hall, boot: Boot, lift: Lift? = nil, stairs: Stairs? = nil, missingLift: [LiftField]? = nil) {
+  public var missingHall: [HallField]?
+  public init(door: Door, hall: Hall, boot: Boot, lift: Lift? = nil, stairs: Stairs? = nil,
+    missingLift: [LiftField]? = nil, missingHall: [HallField]? = nil) {
     self.door = door
     self.hall = hall
     self.boot = boot
     self.lift = lift
     self.stairs = stairs
     self.missingLift = missingLift
+    self.missingHall = missingHall
   }
 }
 

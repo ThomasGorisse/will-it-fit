@@ -89,6 +89,55 @@ import WillItFitCore
     }
   }
 
+  func testAHallwayWithOnlyItsWidthTypedIsNotAnAnswerForASofa() throws {
+    let suite = "HallSides-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.open(.sofa3)
+    state.check.space = .hall
+    state.check.edit(.hallWidth, text: "100")
+    XCTAssertTrue(state.home.keep(name: "Sofa", dims: Preset.sofa3.dimensions))
+    func asks(_ state: AppState) -> Bool? { state.home.rows(for: state.check).first?.1.hall.needsCheck }
+    for home in [state, AppState(defaults: defaults)] {
+      home.check.space = .hall
+      XCTAssertEqual(home.exampleTitle, "Example · Width after turn")
+      XCTAssertEqual(asks(home), true)
+    }
+    // Typing the usual size confirms it. The sofa stands on its end, so the ceiling counts too.
+    state.check.edit(.hallTurn, text: "90")
+    XCTAssertEqual(state.exampleTitle, "Example · Ceiling height")
+    state.check.edit(.hallHeight, text: "240")
+    for home in [state, AppState(defaults: defaults)] {
+      home.check.space = .hall
+      XCTAssertNil(home.exampleTitle)
+      XCTAssertEqual(asks(home), false)
+      XCTAssertNotEqual(home.check.answer()?.tone, .fails)
+    }
+    // The turn is into an ordinary room, through its door.
+    state.check.edit(.hallTurn, text: "83")
+    XCTAssertNil(state.exampleTitle)
+    XCTAssertEqual(state.check.answer()?.tone, .fails)
+  }
+
+  func testAReceivedHallwayIsWhollyGivenAndAnObjectAloneIsNot() throws {
+    let suite = "ReceivedHall-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    let sofa = "220x95x85"
+    state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=\(sofa)&hall=100x90x240")))
+    XCTAssertNil(state.exampleTitle)
+    state.receive(try XCTUnwrap(URL(string: SharedCheck.linkBase + "#o=\(sofa)")))
+    state.check.space = .hall
+    state.check.edit(.hallWidth, text: "100")
+    XCTAssertEqual(state.exampleTitle, "Example · Width after turn")
+    state.path = []
+    XCTAssertTrue(state.home.measured.isEmpty)
+  }
+
   func testReopenedLegEstimateKeepsTheDoorAndCannotPromiseAFitWithFoldedSeats() throws {
     let suite = "SavedLegs-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

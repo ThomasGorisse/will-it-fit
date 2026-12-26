@@ -21,6 +21,7 @@ for mode in light dark; do
   capture "no-car-$mode" boot:sofa3 "${fr[@]}"
   capture "listing-$mode" listing:washer "${fr[@]}"
   capture "moving-$mode" myhome "${fr[@]}"
+  capture "hall-side-$mode" hall-side:sofa3 "${fr[@]}"
   capture "legs-$mode" legs-off:sofa3 -AppleLanguages "(de)" -AppleLocale de_DE
   xcrun simctl ui "$device" content_size accessibility-large
   capture "home-$mode" home "${fr[@]}"
