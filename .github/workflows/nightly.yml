@@ -142,6 +142,7 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           print(next(d["udid"] for r in sorted(devices, reverse=True) if "iOS" in r
                      for d in devices[r] if d["name"].startswith("iPhone")))')
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcodebuild test -quiet -scheme WillItFit -destination "id=$device" \
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult" |
@@ -149,7 +150,6 @@ jobs:
           count = json.load(sys.stdin)["passedTests"]
           print(f"{count} tests passed")
           sys.exit(count == 0)'
-          echo "DEVICE=$device" >> "$GITHUB_ENV"
       - name: Check car names, large type and dark mode
         if: always()
         run: scripts/captures.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/WillItFit.app" "$RUNNER_TEMP/captures" "$DEVICE"
