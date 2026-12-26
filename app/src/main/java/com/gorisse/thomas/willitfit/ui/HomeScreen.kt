@@ -99,6 +99,7 @@ fun HomeScreen(
     onMeasure: () -> Unit = {},
     onMyHome: () -> Unit = {},
     recentSizes: List<Dimensions> = emptyList(),
+    onPick: (Dimensions) -> Unit = onDims,
 ) {
     val density = LocalDensity.current
     val configuration = LocalConfiguration.current
@@ -206,7 +207,7 @@ fun HomeScreen(
                     onValidChange = { fieldsValid = it },
                 )
                 Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
-                PresetRow(dims, unit, compact, recentSizes, onPick = { edit = null; onDims(it) })
+                PresetRow(dims, unit, compact, recentSizes, onPick = { edit = null; onPick(it) })
                 Spacer(Modifier.height(if (compact) 10.dp else 14.dp))
                 // The two answers, stacked at the bottom where the thumb rests.
                 Column(

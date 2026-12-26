@@ -93,6 +93,15 @@ class SavedByOlderVersionsTest(private val version: String) {
         assertEquals(expected, file.all)
         assertEquals(dates, moving.all)
 
+        // Taking off the chair's legs adds one optional line. The old reader still gets 81.4 cm.
+        val chair = Thing(extra.name, extra.dims, 12f, legsGuessed = true)
+        reopened.myThings = MyThings.add(reopened.myThings, chair)
+        val oldLines = expected.getValue("my_things_v1").toString()
+        val stored = checkNotNull(file.getString("my_things_v1", null))
+        assertEquals(oldLines + "\nlegs:Another+chair:51.2,62.3,81.4:12.0:guess", stored)
+        assertEquals(oldLines.lines(), stored.lines().filter { it.indexOf('|') > 0 })
+        assertPersonalValues(Prefs(file, moving), things + chair, review)
+
         if (version == "3.6.3") {
             // Completing the remaining fields must not make the older, explicitly entered
             // folded measurement suddenly look like a copied example.

@@ -151,10 +151,28 @@ let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "lau
     check.selectCar(profile)
     if beforeShared == nil { home.selectCar(profile); home.publish(check) }
   }
+  /// My home checks an explicit name for collisions. The answer screen can choose a free suffix.
+  func keepCurrent(typedName: String? = nil) -> Bool {
+    guard let dims = check.object, dims.isValid else { return false }
+    let legs = check.savedLegs, defaultName = check.name
+    if let typedName {
+      guard home.updateThings({ latest in
+        let title = MyThings.proposedName(latest, typedName: typedName, defaultName: defaultName)
+        guard latest.count < MyThings.max, MyThings.canName(latest, title),
+          !MyThings.alreadyKept(latest, typedName: typedName, defaultName: defaultName, dims: dims, legs: legs) else { return nil }
+        return MyThings.add(latest, Thing(name: title, dims: dims, legs: legs))
+      }) else { return false }
+      if let saved = home.things.last { check.name = saved.name }
+    } else {
+      guard home.keep(name: defaultName, dims: dims, legs: legs),
+        let saved = MyThings.keptThing(home.things, name: defaultName, dims: dims, legs: legs) else { return false }
+      check.name = saved.name
+    }
+    check.confirmObject()
+    return true
+  }
   func open(_ thing: Thing, in space: Space) {
-    check.importCheck(SharedCheck(dims: thing.dims))
-    check.name = thing.name
-    check.space = space
+    check.open(thing, in: space)
     path.append(.check)
   }
   func open(_ preset: Preset) {

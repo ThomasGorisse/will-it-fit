@@ -84,8 +84,8 @@ public struct CheckViewModel: Sendable {
   public private(set) var stairMeasurements = StairMeasurements()
   public var restoredStairs: SavedStairs { stairMeasurements.restored(in: unit) }
   public var name = "3-seat sofa"
-  public var preset: Preset? = .sofa3 { didSet { putLegsBack() } }
-  // A shared preset keeps its shape/name but remains typed, so unit switches never round it.
+  public private(set) var preset: Preset? = .sofa3
+  // Saved and shared objects keep their shape but their exact sizes no longer follow the catalogue.
   private var importedPresetId: String?
   public private(set) var needsSpaceChoice = false
   public var space: Space = .door {
@@ -131,15 +131,29 @@ public struct CheckViewModel: Sendable {
       .liftWidth: lift.cabinWidthCm, .liftDepth: lift.cabinDepthCm, .liftHeight: lift.cabinHeightCm]
   }
   public mutating func edit(_ field: MeasureField, text: String) {
-    inputs[field]?.edit(text, unit: unit, range: field.stepRange, tracksMeasurement: MeasureField.space(.lift).contains(field))
+    let previous = inputs[field]?.cm
+    let tracksMeasurement = [Space.door, .hall, .lift].contains { MeasureField.space($0).contains(field) }
+    inputs[field]?.edit(text, unit: unit, range: field.stepRange, tracksMeasurement: tracksMeasurement)
     if let cm = inputs[field]?.cm { updateStairDimension(field, cm: cm) }
-    if MeasureField.object.contains(field) { preset = nil; importedPresetId = nil }
+    if MeasureField.object.contains(field) {
+      confirmObject()
+      if inputs[field]?.cm != previous { importedPresetId = nil; putLegsBack() }
+    }
+  }
+  /// Saving or confirming a catalogue size fixes its centimetres without rewriting the input text.
+  public mutating func confirmObject() {
+    guard let preset else { return }
+    importedPresetId = preset.id
+    self.preset = nil
   }
   public mutating func setCm(_ field: MeasureField, _ cm: Float, measured: Bool = false) {
     guard let rounded = usableTapeCm(cm) else { return }
     let value = measured ? rounded : cm
     guard field.stepRange?.contains(value) != false else { return }
-    if MeasureField.object.contains(field) { putLegsBack() }
+    if MeasureField.object.contains(field) {
+      if measured { confirmObject() }
+      if inputs[field]?.cm != value { putLegsBack() }
+    }
     inputs[field] = LengthInput(cm: value, unit: unit, isMeasured: measured || MeasureField.space(.lift).contains(field))
     updateStairDimension(field, cm: value)
   }
@@ -164,20 +178,13 @@ public struct CheckViewModel: Sendable {
       }
     }
   }
-  /// A catalogue item follows the unit (whole inches, as on Android); every other value is only
-  /// shown in the new unit, never rounded.
+  /// Only untouched catalogue sizes follow the unit. Confirmed sizes and legs stay exact.
   public mutating func setUnit(_ unit: LengthUnit) {
     guard unit != self.unit else { return }
-    // The legs stay off: a typical height follows the unit, a measured one is only shown in it.
-    let guessed = legsTypical
-    let legs = guessed && legsOffCm == Legs.typicalCm(self.unit) ? Legs.typicalCm(unit) : legsOffCm
     self.unit = unit
     for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
     restoreStairs(stairMeasurements)
     if let preset { setObject(preset.dimensionsIn(unit)) }
-    let carried = object?.withoutLegs(legs) // None when the object cannot lose that much.
-    legsOffCm = carried?.legsOffCm ?? 0
-    legsTypical = guessed && legsOffCm > 0
   }
   /// After a unit switch: a space still on the typical size of `from` takes the typical size of
   /// the current unit. Anything typed or measured, even if equal, is the caller's to protect.
@@ -190,13 +197,23 @@ public struct CheckViewModel: Sendable {
       }
       return
     }
-    guard fields.allSatisfy({ inputs[$0]?.cm != nil && inputs[$0]?.cm == before[$0] }) else { return }
+    guard fields.allSatisfy({ inputs[$0]?.isMeasured == false && inputs[$0]?.cm == before[$0] }) else { return }
     for field in fields { if let cm = after[field] { inputs[field] = LengthInput(cm: cm, unit: unit) } }
   }
   public mutating func select(_ preset: Preset) {
     importedPresetId = nil
     self.preset = preset; name = preset.title
     setObject(preset.dimensionsIn(unit))
+  }
+  /// A saved object changes only what is being carried. Leave the passage inputs as typed.
+  public mutating func open(_ thing: Thing, in space: Space) {
+    preset = nil
+    importedPresetId = thing.dims.presetId
+    name = thing.name
+    setObject(thing.dims)
+    legsOffCm = thing.legs?.cm ?? 0
+    legsTypical = thing.legs?.guessed ?? false
+    self.space = space
   }
   public mutating func importItem(_ item: SellerItem) {
     importedPresetId = nil; importedBoot = nil
@@ -238,6 +255,7 @@ public struct CheckViewModel: Sendable {
     }
   }
   private mutating func setObject(_ d: Dimensions) {
+    putLegsBack()
     setCm(.objectWidth, d.widthCm); setCm(.objectDepth, d.depthCm); setCm(.objectHeight, d.heightCm)
   }
   public var object: Dimensions? {
@@ -267,6 +285,7 @@ public struct CheckViewModel: Sendable {
 
   public private(set) var legsOffCm: Float = 0
   public private(set) var legsTypical = false
+  public var savedLegs: SavedLegs? { object.flatMap { SavedLegs(legsOffCm, guessed: legsTypical, for: $0) } }
   public var carriedObject: Dimensions? { object?.withoutLegs(legsOffCm, guessed: legsTypical) }
   public var legsNeeded: Float? {
     guard legsOffCm == 0, let object, verdict != nil else { return nil }
@@ -291,6 +310,7 @@ public struct CheckViewModel: Sendable {
   }
   public mutating func takeLegsOff() {
     guard let offered = legsWithRoom, let object else { return }
+    confirmObject()
     legsOffCm = object.legsTakenOff(offered, unit: unit)
     legsTypical = true
   }

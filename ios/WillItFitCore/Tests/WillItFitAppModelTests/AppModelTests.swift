@@ -177,6 +177,17 @@ final class AppModelTests: XCTestCase {
     XCTAssertEqual(model.inputs[.objectDepth]?.text, "95")
     XCTAssertEqual(try XCTUnwrap(model.inputs[.doorWidth]?.cm), 95)
   }
+  func testConfirmedTypicalMeasurementsStayInCentimetres() {
+    var model = CheckViewModel(unit: .inch)
+    model.edit(.doorWidth, text: "30.0")
+    model.edit(.doorHeight, text: "80.0")
+    model.edit(.hallTurn, text: "36,0")
+    model.setUnit(.cm)
+    model.followTypical(.door, from: .inch)
+    model.followTypical(.hall, from: .inch)
+    XCTAssertEqual(model.door, .typicalInch)
+    XCTAssertEqual(model.hall, .typicalInch)
+  }
   func testAPresetPickedInInchesIsWholeInches() {
     var model = CheckViewModel(unit: .inch)
     for p in Preset.allCases {

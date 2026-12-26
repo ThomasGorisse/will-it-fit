@@ -2,6 +2,9 @@ package com.gorisse.thomas.willitfit.data
 
 import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.Dimensions
+import com.gorisse.thomas.willitfit.fit.Door
+import com.gorisse.thomas.willitfit.fit.checkDoor
+import com.gorisse.thomas.willitfit.fit.withoutLegs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,6 +12,38 @@ import org.junit.Test
 
 class MyThingsTest {
     private val sofa = Dimensions(220f, 95f, 85f, presetId = "sofa3")
+
+    @Test fun onlyTheEditorTakesOffTheSavedLegsAndAGuessStaysAGuess() {
+        val standing = Thing("Sofa", sofa)
+        val guessed = Thing("Sofa", sofa, 12.34567f, legsGuessed = true)
+        val measured = Thing("Sofa", sofa, 12.34567f, legsGuessed = false)
+        val saved = MyThings.add(emptyList(), guessed)
+        assertTrue(MyThings.contains(saved, guessed))
+        assertFalse(MyThings.contains(saved, standing))
+        assertFalse(MyThings.contains(saved, measured))
+        val renamed = MyThings.rename(saved, "Sofa", "Sofa | 2")
+        val restored = MyThings.decode(MyThings.encode(renamed + measured))
+        assertEquals(renamed + measured, restored)
+        for (thing in restored) {
+            assertEquals(sofa, thing.dims)
+            assertFalse(checkDoor(thing.dims, Door(78f, 200f)).fits)
+            val legs = checkNotNull(thing.legs)
+            val carried = thing.dims.withoutLegs(legs.cm, legs.guessed)
+            assertEquals(thing == renamed.single(), carried.legsGuessed)
+            assertTrue(checkDoor(carried, Door(78f, 200f)).fits)
+            assertFalse(checkDoor(carried, Door(72.654f, 200f)).fits)
+        }
+    }
+
+    @Test fun badOrDetachedLegsLeaveTheWholeObject() {
+        val whole = Thing("Box", Dimensions(20f, 30f, 10f))
+        for (record in listOf("5:unknown", "NaN:measured", "26:guess", "-1:guess", "5", "10:measured")) {
+            val text = "Box|20,30,10\nlegs:Box:20,30,10:$record\nOther|20,30,10"
+            assertEquals(listOf(whole, whole.copy(name = "Other")), MyThings.decode(text))
+        }
+        assertEquals(whole, MyThings.decode("Box|20,30,10\nlegs:Other:20,30,10:5:measured").single())
+        assertEquals(whole, MyThings.decode("Box|20,30,10\nlegs:Box:20,30,40:5:measured").single())
+    }
 
     @Test fun namesWithSeparatorsSurviveTheRoundTrip() {
         val things = listOf(Thing("Grandma's sofa | big, old\none", sofa), Thing("Frigo", Dimensions(60f, 66f, 186f)))

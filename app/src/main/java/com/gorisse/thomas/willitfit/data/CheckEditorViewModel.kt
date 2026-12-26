@@ -34,9 +34,10 @@ internal class CheckEditorViewModel(
     private var editedDoor by mutableStateOf<Door?>(null)
     val door get() = editedDoor ?: shared?.door ?: spacePrefs.door
 
-    fun open(check: SharedCheck) {
-        home.dimensions = check.dims.standing()
+    fun open(check: SharedCheck, current: CurrentObject = CurrentObject(home)) {
         val space = check.takeIf { it.space != null }
+        // A linked passage has its own leg controls. An object alone becomes the personal selection.
+        current.select(if (space == null) check.dims else check.dims.standing())
         if (space != null) home.openWorkingCopy(workingFile, space)
         updateShared(space)
         editedDoor = null

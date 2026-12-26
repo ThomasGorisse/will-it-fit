@@ -50,11 +50,11 @@ extension CheckViewModel {
   func answer(isExample: Bool = false) -> FitAnswer? {
     guard var result = carriedAnswer(isExample: isExample) else { return nil }
     if savedByLegs, result.tone == .fits {
+      if legsEstimated { result.tone = .tight }
       if case let .boot(_, _, verdict) = result.stage, verdict.rearSeatsDown || verdict.diagonal {
         return result
       }
       result.headline = String(localized: "Yes, without its legs")
-      if legsEstimated { result.tone = .tight }
     }
     return result
   }

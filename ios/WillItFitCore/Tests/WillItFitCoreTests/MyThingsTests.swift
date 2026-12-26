@@ -4,6 +4,34 @@ import XCTest
 final class MyThingsTests: XCTestCase {
   let sofa = Dimensions(widthCm: 220, depthCm: 95, heightCm: 85, presetId: "sofa3")
   let box = Dimensions(widthCm: 20, depthCm: 30, heightCm: 40)
+  func testLegsRoundTripWithoutShorteningTheLegacyObject() throws {
+    struct Legacy: Codable { let name: String; let dims: Dimensions }
+    let legs = try XCTUnwrap(SavedLegs(12.34567, guessed: true, for: sofa))
+    let saved = MyThings.rename([Thing(name: "Old", dims: sofa, legs: legs)], oldName: "Old", name: "Sofa")
+    let line = "Sofa|220.0,95.0,85.0,sofa3"
+    let text = MyThings.encode(saved)
+    XCTAssertEqual(text, line + "\nlegs:Sofa:220.0,95.0,85.0,sofa3:12.34567:guess")
+    XCTAssertEqual(MyThings.decode(text), saved)
+    XCTAssertEqual(MyThings.decode(line), [Thing(name: "Sofa", dims: sofa)])
+    let data = try PropertyListEncoder().encode(saved)
+    XCTAssertEqual(try PropertyListDecoder().decode([Thing].self, from: data), saved)
+    let old = try PropertyListDecoder().decode([Legacy].self, from: data)
+    XCTAssertEqual(old.first?.dims, sofa)
+    let legacyData = try PropertyListEncoder().encode(old)
+    XCTAssertEqual(try PropertyListDecoder().decode([Thing].self, from: legacyData), MyThings.decode(line))
+  }
+
+  func testBadOrDetachedLegsLeaveTheWholeObject() {
+    for record in ["5:unknown", "nan:measured", "26:guess", "-1:guess", "5", "10:measured"] {
+      let text = "Box|20,30,10\nlegs:Box:20,30,10:\(record)\nOther|20,30,40"
+      let saved = MyThings.decode(text)
+      XCTAssertEqual(saved.map(\.dims.heightCm), [10, 40])
+      XCTAssertTrue(saved.allSatisfy { $0.legs == nil })
+    }
+    XCTAssertNil(MyThings.decode("Box|20,30,40\nlegs:Other:20,30,40:12:measured").first?.legs)
+    XCTAssertNil(MyThings.decode("Box|20,30,40\nlegs:Box:20,30,50:12:measured").first?.legs)
+  }
+
   func testOnlyGeneratedSuffixesIdentifyAnAlreadyKeptThing() throws {
     for suffix in [" (01)", " (1)", " (32)", " (2)"] {
       let named = "Table" + suffix

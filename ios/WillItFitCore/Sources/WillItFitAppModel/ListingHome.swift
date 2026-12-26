@@ -94,9 +94,9 @@ public struct SharedHomeFile: Sendable {
 
     // Both lists are already saved. Capacity only limits the next new Keep.
     fileprivate mutating func mergeKeeps(_ kept: [Thing]) {
-      for thing in kept where !MyThings.contains(things, name: thing.name, dims: thing.dims) {
+      for thing in kept where !MyThings.contains(things, name: thing.name, dims: thing.dims, legs: thing.legs) {
         let name = MyThings.suggestedName(things, name: thing.name)
-        things.append(Thing(name: name, dims: thing.dims))
+        things.append(Thing(name: name, dims: thing.dims, legs: thing.legs))
       }
     }
   }

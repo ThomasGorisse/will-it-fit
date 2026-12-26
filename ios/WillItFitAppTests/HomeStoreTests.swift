@@ -4,6 +4,114 @@ import WillItFitAppModel
 import WillItFitCore
 
 @MainActor final class HomeStoreTests: XCTestCase {
+  func testQuickSaveShowsTheNameThatReopensTheSameSofa() throws {
+    let suite = "QuickSave-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.open(.sofa3)
+    state.check.edit(.doorWidth, text: "78")
+    state.check.takeLegsOff()
+    state.check.stepLegs(1)
+    XCTAssertEqual(state.check.verdict?.marginCm, 6)
+    XCTAssertTrue(state.keepCurrent(typedName: "Salon"))
+    state.check.putLegsBack()
+    XCTAssertTrue(state.keepCurrent())
+    XCTAssertEqual(state.check.name, "Salon (2)")
+    let displayed = try XCTUnwrap(state.home.things.first { $0.name == state.check.name })
+    state.open(displayed, in: .door)
+    XCTAssertEqual(state.check.verdict?.marginCm, -7)
+
+    // Saving the same variant again must find it even when it is no longer last.
+    XCTAssertTrue(state.home.keep(name: "Other", dims: Preset.washer.dimensions))
+    state.open(try XCTUnwrap(state.home.things.first), in: .door)
+    XCTAssertEqual(state.check.verdict?.marginCm, 6)
+    state.check.putLegsBack()
+    XCTAssertTrue(state.keepCurrent())
+    XCTAssertEqual(state.check.name, "Salon (2)")
+    XCTAssertEqual(state.home.things.count, 3)
+  }
+
+  func testKeepingTheCurrentSofaLocksItsSizesBeforeReopening() throws {
+    let suite = "KeepCurrent-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.open(.sofa3)
+    state.check.edit(.doorWidth, text: "71,5")
+    state.check.edit(.doorHeight, text: "200")
+    state.check.takeLegsOff()
+    state.check.stepLegs(-3)
+    XCTAssertEqual(state.check.verdict?.marginCm, -0.5)
+    XCTAssertTrue(state.keepCurrent())
+    let saved = try XCTUnwrap(state.home.things.first)
+    state.setUnit(.inch)
+    XCTAssertEqual(state.check.object, saved.dims)
+    XCTAssertEqual(state.check.savedLegs, saved.legs)
+    XCTAssertEqual(state.check.carriedObject?.heightCm, 72)
+    XCTAssertEqual(state.check.verdict?.marginCm, -0.5)
+
+    state.setUnit(.cm)
+    state.open(.sofa3)
+    XCTAssertFalse(state.keepCurrent(typedName: saved.name))
+    XCTAssertEqual(state.check.preset, .sofa3)
+    state.check.takeLegsOff()
+    XCTAssertTrue(state.keepCurrent(typedName: "Living room"))
+    state.setUnit(.inch)
+    XCTAssertEqual(state.check.name, "Living room")
+    XCTAssertEqual(state.check.object, saved.dims)
+    XCTAssertEqual(state.check.savedLegs, state.home.things.last?.legs)
+    XCTAssertTrue(state.check.legsTypical)
+  }
+
+  func testPastingTheDisplayedDoorAndHallCountsAsMeasuringThem() throws {
+    let suite = "TypedExamples-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.inch)
+    state.check.edit(.doorWidth, text: "30.0")
+    state.check.edit(.doorHeight, text: "80.0")
+    state.check.edit(.hallWidth, text: "36.0")
+    let cube = Dimensions(widthCm: 77, depthCm: 77, heightCm: 77)
+    XCTAssertTrue(state.home.keep(name: "Cube", dims: cube))
+    state.open(try XCTUnwrap(state.home.things.first), in: .door)
+    XCTAssertNil(state.exampleTitle)
+    XCTAssertEqual(state.check.verdict?.tone, .fails)
+    state.setUnit(.cm)
+    XCTAssertEqual(state.check.verdict?.tone, .fails)
+    for home in [state, AppState(defaults: defaults)] {
+      XCTAssertEqual(home.home.measured, [.door, .hall])
+      XCTAssertEqual(home.check.door, .typicalInch)
+      XCTAssertEqual(home.check.hall, .typicalInch)
+    }
+  }
+
+  func testReopenedLegEstimateKeepsTheDoorAndCannotPromiseAFitWithFoldedSeats() throws {
+    let suite = "SavedLegs-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.selectCar(.estate)
+    state.check.select(.sofa2)
+    state.check.edit(.objectHeight, text: "77")
+    state.check.edit(.doorWidth, text: "72,51")
+    state.check.takeLegsOff()
+    XCTAssertTrue(state.home.keep(name: "Sofa", dims: try XCTUnwrap(state.check.object), legs: state.check.savedLegs))
+
+    let restored = AppState(defaults: defaults)
+    let (thing, row) = try XCTUnwrap(restored.home.rows(for: restored.check).first)
+    XCTAssertFalse(row.door.fits)
+    XCTAssertFalse(row.boot.fits)
+    restored.open(thing, in: .boot)
+    XCTAssertEqual(restored.check.door, state.check.door)
+    XCTAssertTrue(restored.check.legsEstimated)
+    XCTAssertEqual(restored.check.answer()?.tone, .tight)
+  }
+
   func testPartialLiftRequiresCabinWidthAcrossUnitsAndRelaunch() throws {
     let suite = "PartialLift-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

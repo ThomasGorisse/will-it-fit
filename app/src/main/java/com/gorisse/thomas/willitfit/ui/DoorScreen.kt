@@ -78,8 +78,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableFloatState
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -147,6 +145,7 @@ import com.gorisse.thomas.willitfit.capture.savePhoto
 import com.gorisse.thomas.willitfit.capture.scenePhotoCrop
 import com.gorisse.thomas.willitfit.capture.sharePhoto
 import com.gorisse.thomas.willitfit.capture.takePhoto
+import com.gorisse.thomas.willitfit.data.CurrentObject
 import com.gorisse.thomas.willitfit.data.News
 import com.gorisse.thomas.willitfit.data.NewsPolicy
 import com.gorisse.thomas.willitfit.data.Prefs
@@ -235,20 +234,24 @@ internal fun DoorScreen(
     onSharedEdit: (SharedCheck) -> Unit = {},
     preparedDoor: DoorModel? = null,
     returningSession: Boolean = false,
-    personalLegsOff: MutableFloatState? = null,
-    personalLegsTyped: MutableState<Boolean>? = null,
+    personalObject: CurrentObject? = null,
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { Prefs(context) }
     // A shared check may come without its legs. Another object, or other sizes, stands on its own again.
     val sharedObject = shared?.dims?.takeIf { it.standing() == whole.standing() }
     val sharedLegs = sharedObject?.legsOffCm ?: 0f
-    val legsOffState: MutableFloatState = personalLegsOff ?: rememberSaveable(whole) { mutableFloatStateOf(sharedLegs) }
-    val legsTypedState: MutableState<Boolean> = personalLegsTyped ?: rememberSaveable(whole) {
+    var draftLegsOff by rememberSaveable(whole) { mutableFloatStateOf(sharedLegs) }
+    var draftLegsTyped by rememberSaveable(whole) {
         mutableStateOf(sharedLegs > 0f && sharedObject?.legsGuessed != true)
     }
-    var legsOff by legsOffState
-    var legsTyped by legsTypedState
+    val legsOff = personalObject?.legsOffCm ?: draftLegsOff
+    val legsTyped = personalObject?.legsTyped ?: draftLegsTyped
+    fun setLegs(cm: Float, typed: Boolean) {
+        if (personalObject != null) return personalObject.setLegs(cm, typed)
+        draftLegsOff = cm
+        draftLegsTyped = typed
+    }
     val dims = remember(whole, legsOff, legsTyped) { whole.withoutLegs(legsOff, guessed = !legsTyped) }
     var space by remember { mutableStateOf(spacePrefs.selectedSpace) }
     val staircase = space == Space.STAIRS
@@ -998,13 +1001,12 @@ internal fun DoorScreen(
                             guessed = !legsTyped,
                             enough = estimated,
                             unit = unit,
-                            onChange = { legsOff = it; legsTyped = true },
-                            onPutBack = { legsOff = 0f; legsTyped = false },
+                            onChange = { setLegs(it, typed = true) },
+                            onPutBack = { setLegs(0f, typed = false) },
                         ) else legsOffered?.let { offered ->
                             LegsOffer(offered, unit, onTakeOff = {
                                 finishEditing()
-                                legsOff = whole.legsTakenOff(offered, unit)
-                                legsTyped = false
+                                setLegs(whole.legsTakenOff(offered, unit), typed = false)
                             })
                         }
                         if (canFilm && space == Space.DOOR && fieldsValid && !example && verdict.fits) StudioPrimaryButton(
