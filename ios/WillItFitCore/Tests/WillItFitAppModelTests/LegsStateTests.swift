@@ -109,18 +109,44 @@ final class LegsStateTests: XCTestCase {
     XCTAssertFalse(check.legsUsual)
   }
 
-  func testUnitSwitchKeepsTheLegsOff() {
-    var check = CheckViewModel(unit: .cm)
-    check.takeLegsOff()
-    check.setUnit(.inch)
-    XCTAssertEqual(check.legsOffCm, Legs.typicalCm(.inch))
-    XCTAssertTrue(check.legsTypical)
-    check.setUnit(.cm)
-    XCTAssertEqual(check.legsOffCm, 12)
-    check.stepLegs(1)
-    check.setUnit(.inch)
-    XCTAssertEqual(check.legsOffCm, 13)
-    XCTAssertFalse(check.legsTypical)
+  func testChangingUnitsBeforeSavingKeepsTheSameNoWithEstimatedOrMeasuredLegs() throws {
+    for guessed in [true, false] {
+      var check = CheckViewModel(unit: .cm)
+      check.takeLegsOff()
+      if !guessed { check.stepLegs(1) }
+      check.edit(.doorWidth, text: "71.5")
+      let sofa = try XCTUnwrap(check.object)
+      func checkNo() {
+        XCTAssertEqual(check.object, sofa)
+        XCTAssertEqual(check.legsOffCm, guessed ? 12 : 13)
+        XCTAssertEqual(check.legsTypical, guessed)
+        XCTAssertEqual(check.verdict?.marginCm, guessed ? -1.5 : -0.5)
+        XCTAssertEqual(check.verdict?.tone, .fails)
+      }
+      checkNo()
+      check.setUnit(.inch)
+      checkNo()
+      let inches = try XCTUnwrap(check.object)
+      let saved = try XCTUnwrap(MyThings.keep([], name: "Sofa", dims: inches, legs: check.savedLegs))
+      check.setUnit(.cm)
+      check.open(try XCTUnwrap(saved.first), in: .door)
+      checkNo()
+    }
+  }
+
+  func testSharedObjectTheSizeOfABedKeepsItsRemovedLegs() throws {
+    var check = CheckViewModel()
+    check.importCheck(try XCTUnwrap(SharedCheck.parse("o=150x205x76&legs=19&legsGuess=1")))
+    check.space = .door
+    check.edit(.doorWidth, text: "78")
+    XCTAssertEqual(check.verdict?.marginCm, 2)
+    let whole = try XCTUnwrap(check.object)
+    let saved = try XCTUnwrap(MyThings.keep([], name: "Desk", dims: whole, legs: check.savedLegs))
+    check.open(try XCTUnwrap(MyThings.decode(MyThings.encode(saved)).first), in: .door)
+    XCTAssertNil(check.object?.presetId)
+    XCTAssertEqual(check.legsOffCm, 19)
+    XCTAssertTrue(check.legsEstimated)
+    XCTAssertEqual(check.verdict?.marginCm, 2)
   }
 
   func testGuessTravelsWithTheLink() throws {

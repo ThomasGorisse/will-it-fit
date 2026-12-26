@@ -87,7 +87,13 @@ extension SharedCheck {
             && abs(d.heightCm - standing.heightCm) < 0.06
         }
       } ?? false
-    dims.presetId = isPreset ? preset?.id : standing.withMatchingPreset().presetId
+    if isPreset {
+      dims.presetId = preset?.id
+    } else {
+      // A size match cannot turn an object with removable legs into a bed, for example.
+      let match = standing.withMatchingPreset()
+      if dims.legsOffCm == 0 || match.mayHaveLegs { dims.presetId = match.presetId }
+    }
     let unit: LengthUnit = params["u"] == "in" ? .inch : .cm
     if let v = numbers(params["door"], 2) {
       let d = Door(widthCm: v[0], heightCm: v[1])

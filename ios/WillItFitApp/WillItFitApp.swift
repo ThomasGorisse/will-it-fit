@@ -163,8 +163,10 @@ let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "lau
         return MyThings.add(latest, Thing(name: title, dims: dims, legs: legs))
       }) else { return false }
       if let saved = home.things.last { check.name = saved.name }
-    } else if !home.keep(name: defaultName, dims: dims, legs: legs) {
-      return false
+    } else {
+      guard home.keep(name: defaultName, dims: dims, legs: legs),
+        let saved = MyThings.keptThing(home.things, name: defaultName, dims: dims, legs: legs) else { return false }
+      check.name = saved.name
     }
     check.confirmObject()
     return true

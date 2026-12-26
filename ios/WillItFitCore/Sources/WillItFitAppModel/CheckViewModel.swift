@@ -178,21 +178,13 @@ public struct CheckViewModel: Sendable {
       }
     }
   }
-  /// A catalogue item follows the unit (whole inches, as on Android); every other value is only
-  /// shown in the new unit, never rounded.
+  /// Only untouched catalogue sizes follow the unit. Confirmed sizes and legs stay exact.
   public mutating func setUnit(_ unit: LengthUnit) {
     guard unit != self.unit else { return }
-    // Only catalogue sizes follow the unit. On a saved sofa, turning 12 cm into 5 in
-    // would take off an extra 7 mm and could change a no into a yes.
-    let guessed = legsTypical
-    let legs = preset != nil && guessed && legsOffCm == Legs.typicalCm(self.unit) ? Legs.typicalCm(unit) : legsOffCm
     self.unit = unit
     for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
     restoreStairs(stairMeasurements)
     if let preset { setObject(preset.dimensionsIn(unit)) }
-    let carried = object?.withoutLegs(legs) // None when the object cannot lose that much.
-    legsOffCm = carried?.legsOffCm ?? 0
-    legsTypical = guessed && legsOffCm > 0
   }
   /// After a unit switch: a space still on the typical size of `from` takes the typical size of
   /// the current unit. Anything typed or measured, even if equal, is the caller's to protect.
@@ -318,6 +310,7 @@ public struct CheckViewModel: Sendable {
   }
   public mutating func takeLegsOff() {
     guard let offered = legsWithRoom, let object else { return }
+    confirmObject()
     legsOffCm = object.legsTakenOff(offered, unit: unit)
     legsTypical = true
   }

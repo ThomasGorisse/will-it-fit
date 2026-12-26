@@ -4,6 +4,35 @@ import WillItFitAppModel
 import WillItFitCore
 
 @MainActor final class HomeStoreTests: XCTestCase {
+  func testQuickSaveShowsTheNameThatReopensTheSameSofa() throws {
+    let suite = "QuickSave-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.open(.sofa3)
+    state.check.edit(.doorWidth, text: "78")
+    state.check.takeLegsOff()
+    state.check.stepLegs(1)
+    XCTAssertEqual(state.check.verdict?.marginCm, 6)
+    XCTAssertTrue(state.keepCurrent(typedName: "Salon"))
+    state.check.putLegsBack()
+    XCTAssertTrue(state.keepCurrent())
+    XCTAssertEqual(state.check.name, "Salon (2)")
+    let displayed = try XCTUnwrap(state.home.things.first { $0.name == state.check.name })
+    state.open(displayed, in: .door)
+    XCTAssertEqual(state.check.verdict?.marginCm, -7)
+
+    // Saving the same variant again must find it even when it is no longer last.
+    XCTAssertTrue(state.home.keep(name: "Other", dims: Preset.washer.dimensions))
+    state.open(try XCTUnwrap(state.home.things.first), in: .door)
+    XCTAssertEqual(state.check.verdict?.marginCm, 6)
+    state.check.putLegsBack()
+    XCTAssertTrue(state.keepCurrent())
+    XCTAssertEqual(state.check.name, "Salon (2)")
+    XCTAssertEqual(state.home.things.count, 3)
+  }
+
   func testKeepingTheCurrentSofaLocksItsSizesBeforeReopening() throws {
     let suite = "KeepCurrent-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
@@ -26,9 +55,9 @@ import WillItFitCore
 
     state.setUnit(.cm)
     state.open(.sofa3)
-    state.check.takeLegsOff()
     XCTAssertFalse(state.keepCurrent(typedName: saved.name))
     XCTAssertEqual(state.check.preset, .sofa3)
+    state.check.takeLegsOff()
     XCTAssertTrue(state.keepCurrent(typedName: "Living room"))
     state.setUnit(.inch)
     XCTAssertEqual(state.check.name, "Living room")

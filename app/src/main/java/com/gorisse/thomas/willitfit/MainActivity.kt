@@ -464,8 +464,7 @@ class MainActivity : ComponentActivity() {
                                     route = Route.MEASURE
                                 },
                                 shared = shared,
-                                personalLegsOff = personalLegsOff.takeIf { shared == null },
-                                personalLegsTyped = personalLegsTyped.takeIf { shared == null },
+                                personalObject = current.takeIf { shared == null },
                             ) } }
                             Route.MEASURE -> MeasureScreen(
                                 unit = unit,

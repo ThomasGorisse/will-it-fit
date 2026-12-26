@@ -107,10 +107,9 @@ data class SharedCheck(
             val isPreset = preset != null && LengthUnit.entries.map { preset.dimensionsIn(it) }.any {
                 near(it.widthCm, typed.widthCm) && near(it.depthCm, typed.depthCm) && near(it.heightCm, typed.heightCm)
             }
-            // Its name only, and always one: as PRESET, or nameless sizes that happen to be a
-            // preset's, the receiver's unit would round them again (87 in is not 220 cm) and the
-            // check would no longer be the one that was sent.
-            val name = if (preset != null && isPreset) preset.id else typed.withMatchingPreset().presetId
+            // Keep the sent sizes in any unit. An inferred shape must also allow the removed legs.
+            val name = if (preset != null && isPreset) preset.id
+                else typed.withMatchingPreset().takeIf { legs == null || it.mayHaveLegs }?.presetId
             val dims = carried.copy(presetId = name, legsOffCm = legs ?: 0f, legsGuessed = legs != null && params["legsGuess"] == "1")
             val unit = if (params["u"] == "in") LengthUnit.INCH else LengthUnit.CM
             numbers(params["door"], 2)?.let { Door(it[0], it[1]) }?.takeIf { it.isValid }?.let {

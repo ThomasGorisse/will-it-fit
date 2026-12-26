@@ -13,13 +13,17 @@ import com.gorisse.thomas.willitfit.fit.Dimensions
 internal class CurrentObject(
     private val prefs: Prefs,
     private val name: MutableState<String?> = mutableStateOf(null),
-    val legsOff: MutableFloatState = mutableFloatStateOf(0f),
-    val legsTyped: MutableState<Boolean> = mutableStateOf(false),
+    legsOff: MutableFloatState = mutableFloatStateOf(0f),
+    legsTyped: MutableState<Boolean> = mutableStateOf(false),
 ) {
     var dims by mutableStateOf(prefs.dimensions)
         private set
+    var legsOffCm by legsOff
+        private set
+    var legsTyped by legsTyped
+        private set
 
-    fun thing(defaultName: String) = Thing(name.value ?: defaultName, dims, legsOff.floatValue, !legsTyped.value)
+    fun thing(defaultName: String) = Thing(name.value ?: defaultName, dims, legsOffCm, !legsTyped)
 
     fun select(dims: Dimensions) = select(Thing("", dims))
 
@@ -28,8 +32,15 @@ internal class CurrentObject(
         dims = thing.dims
         if (dims.isValid) prefs.dimensions = dims
         name.value = thing.name.ifEmpty { null }
-        legsOff.floatValue = thing.legs?.cm ?: 0f
-        legsTyped.value = thing.legs?.guessed == false
+        legsOffCm = thing.legs?.cm ?: 0f
+        legsTyped = thing.legs?.guessed == false
+    }
+
+    fun setLegs(cm: Float, typed: Boolean) {
+        // Accepting the removal confirms the standing size even when the leg height is a guess.
+        if (cm > 0f && dims.source == DimensionSource.PRESET) edit(dims.copy(source = DimensionSource.TYPED))
+        legsOffCm = cm
+        legsTyped = typed
     }
 
     fun edit(whole: Dimensions) {

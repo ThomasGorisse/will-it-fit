@@ -53,11 +53,15 @@ public enum MyThings {
     else if result.count < limit { result.append(entry) }
     return result
   }
-  /// Keep different ways of carrying the same object distinct, including guesses.
   public static func contains(_ things: [Thing], name: String, dims: Dimensions, legs: SavedLegs? = nil) -> Bool {
+    keptThing(things, name: name, dims: dims, legs: legs) != nil
+  }
+  /// Return the actual saved name, including any suffix, for this way of carrying the object.
+  public static func keptThing(_ things: [Thing], name: String, dims: Dimensions, legs: SavedLegs? = nil) -> Thing? {
     let name = cleanName(name)
     let candidate = Thing(name: name, dims: dims, legs: legs)
-    return candidate.dims.isValid && !name.isEmpty && things.contains {
+    guard candidate.dims.isValid, !name.isEmpty else { return nil }
+    return things.first {
       named(cleanName($0.name), name) && $0.legs == candidate.legs && $0.dims.widthCm == candidate.dims.widthCm
         && $0.dims.depthCm == candidate.dims.depthCm && $0.dims.heightCm == candidate.dims.heightCm
     }
