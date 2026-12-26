@@ -87,107 +87,13 @@ jobs:
           "$tools/apksigner" sign --ks smoke.p12 --ks-pass pass:changeit --out release.apk aligned.apk
           "$tools/apksigner" verify release.apk
 
-      - name: Enable KVM and prepare the smoke test
+      - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-          cat > "$RUNNER_TEMP/smoke.sh" <<'SMOKE'
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          mkdir captures
-          pkg=com.gorisse.thomas.willitfit
-          adb shell settings put global hide_error_dialogs 1
-          adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS --receiver-registered-only
-          adb shell am wait-for-broadcast-barrier
-          adb shell svc power stayon true
-          adb shell wm dismiss-keyguard
-          adb install -r release.apk
-          # The UID still identifies a startup crash after the process has died or restarted.
-          uid=$(adb shell pm list packages -U "$pkg" | awk -v app="package:$pkg" '$1 == app {print $2}')
-          [[ "$uid" =~ ^uid:[0-9]+$ ]] || { echo "::error::Cannot identify $pkg"; exit 1; }
-          adb logcat -c
-          status=0
-          adb shell am start -W -n "$pkg/.MainActivity" || status=1
-          sleep 8
-
-          python3 - "$pkg" <<'PY' || status=1
-          import re, subprocess, sys, time
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-
-          def adb(*args):
-              return subprocess.check_output(["adb", *map(str, args)], timeout=15)
-
-          def capture(name):
-              try:
-                  Path(f"captures/{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
-              except subprocess.SubprocessError as error:
-                  print(f"::warning::{error}")
-
-          found = []
-
-          def tap(name, *labels, scroll=False):
-              for attempt in range(4 if scroll else 2):
-                  try:
-                      xml = adb("shell", "uiautomator dump /sdcard/ui.xml >/dev/null && cat /sdcard/ui.xml")
-                      swipe = None
-                      for node in ET.fromstring(xml).iter("node"):
-                          if node.get("package") != sys.argv[1]:
-                              continue
-                          bounds = re.findall(r"\d+", node.get("bounds", ""))
-                          if len(bounds) != 4:
-                              continue
-                          left, top, right, bottom = map(int, bounds)
-                          if right <= left or bottom <= top:
-                              continue
-                          x = (left + right) // 2
-                          if any(node.get(key) in labels for key in ("text", "content-desc")):
-                              capture(name)
-                              adb("shell", "input", "tap", x, (top + bottom) // 2)
-                              time.sleep(1)
-                              found.append(name)
-                              return
-                          if node.get("scrollable") == "true":
-                              inset = (bottom - top) // 5
-                              swipe = (x, bottom - inset, x, top + inset)
-                      if scroll and swipe and attempt < 3:
-                          adb("shell", "input", "swipe", *swipe, 350)
-                  except (ET.ParseError, subprocess.SubprocessError) as error:
-                      print(error)
-                  time.sleep(1)
-              print(f"::notice::Could not find {labels}, continuing the crash check")
-              capture(name + "-missing")
-
-          tap("01-object", "Continue")
-          tap("02-passages", "Continue", "Door, Hallway, Stairs, Elevator, Car trunk?",
-              "Door, Hallway, Stairs, Lift, Car boot?")
-          time.sleep(6)
-          tap("03-boot", "Car trunk", "Car boot")
-          tap("04-picker", "Choose a car trunk preset", "Choose a car boot preset", scroll=True)
-          tap("05-preset", "City car")
-          time.sleep(8)
-          capture("06-verdict")
-          # A green run must have reached the app's own screens, not a system or licence dialog.
-          if not found:
-              print("::error::The app's screens were never reached (licence dialog or blank screen)")
-              sys.exit(1)
-          PY
-
-          if ! pid=$(adb shell pidof "$pkg") || [ -z "$pid" ]; then
-            echo "::error::$pkg is no longer running"
-            status=1
-          fi
-          adb logcat -d --uid="${uid#uid:}" > captures/logcat.txt
-          if grep -E 'FATAL EXCEPTION|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError' captures/logcat.txt; then
-            echo "::error::Crash or linkage error in $pkg"
-            status=1
-          fi
-          exit "$status"
-          SMOKE
-
-      - name: Launch the release APK and try a car boot check
+      - name: Open the release APK, choose a car, read the answer
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -195,7 +101,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -wipe-data -noaudio -no-boot-anim
-          script: bash "$RUNNER_TEMP/smoke.sh"
+          script: python3 -u tools/qa/release-smoke.py "$RUNNER_TEMP/release.apk" "$RUNNER_TEMP/captures"
 
       - uses: actions/upload-artifact@v4
         if: always()

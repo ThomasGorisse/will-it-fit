@@ -823,6 +823,7 @@ internal fun DoorScreen(
                     SegmentedButton(
                         selected = selected,
                         onClick = { pickPassage(passage) },
+                        modifier = Modifier.testTag("answer_tab_${passage.key}"),
                         shape = SegmentedButtonDefaults.itemShape(i, passages.size),
                         colors = studioSegmentedColors(),
                         border = studioSegmentedBorder(selected = selected),

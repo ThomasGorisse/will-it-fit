@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -110,7 +111,7 @@ fun OnboardingScreen(step: Int, selectedPreset: String?, spaces: Set<String>, on
             StudioPrimaryButton(
                 text = stringResource(R.string.onboarding_next),
                 onClick = onNext, enabled = canContinue,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).testTag("onboarding_next_$step"),
             )
         }
     }

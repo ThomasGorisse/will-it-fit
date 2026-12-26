@@ -18,6 +18,9 @@ import io.github.sceneview.ar.replay.ARReplayProbe
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import android.widget.Toast
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -180,7 +183,8 @@ class MainActivity : ComponentActivity() {
                         applySystemBars()
                     }
                 }) {
-                    Surface(color = MaterialTheme.colorScheme.surface) {
+                    // Test tags as resource ids: tools/qa/release-smoke.py finds the release's screens by them.
+                    Surface(Modifier.semantics { testTagsAsResourceId = true }, color = MaterialTheme.colorScheme.surface) {
                         val context = LocalContext.current
                         val arAvailable = remember {
                             runCatching { !ArCoreApk.getInstance().checkAvailability(context).isUnsupported }.getOrDefault(false)
