@@ -190,6 +190,10 @@ enum Route: Hashable { case check, measure, place, settings, myHome }
     WindowGroup {
       RootView().environment(state)
         .onAppear { launchLog.notice("first screen") }
+        // ios/scripts/launches.py reads this: a picture alone cannot tell the app from the home screen.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+          launchLog.notice("scene: \(phase == .active ? "in front" : "behind", privacy: .public)")
+        }
         .tint(Ink.foreground)
         .onChange(of: scenePhase) { _, phase in
           state.publishHome()
