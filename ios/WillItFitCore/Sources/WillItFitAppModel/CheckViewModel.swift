@@ -168,9 +168,10 @@ public struct CheckViewModel: Sendable {
   /// shown in the new unit, never rounded.
   public mutating func setUnit(_ unit: LengthUnit) {
     guard unit != self.unit else { return }
-    // The legs stay off: a typical height follows the unit, a measured one is only shown in it.
+    // Only catalogue sizes follow the unit. On a saved sofa, turning 12 cm into 5 in
+    // would take off an extra 7 mm and could change a no into a yes.
     let guessed = legsTypical
-    let legs = guessed && legsOffCm == Legs.typicalCm(self.unit) ? Legs.typicalCm(unit) : legsOffCm
+    let legs = preset != nil && guessed && legsOffCm == Legs.typicalCm(self.unit) ? Legs.typicalCm(unit) : legsOffCm
     self.unit = unit
     for field in MeasureField.allCases { inputs[field]?.displayUnit(unit) }
     restoreStairs(stairMeasurements)
@@ -197,6 +198,16 @@ public struct CheckViewModel: Sendable {
     importedPresetId = nil
     self.preset = preset; name = preset.title
     setObject(preset.dimensionsIn(unit))
+  }
+  /// A saved object changes only what is being carried. Leave the passage inputs as typed.
+  public mutating func open(_ thing: Thing, in space: Space) {
+    preset = nil
+    importedPresetId = thing.dims.presetId
+    name = thing.name
+    setObject(thing.dims)
+    legsOffCm = thing.legs?.cm ?? 0
+    legsTypical = thing.legs?.guessed ?? false
+    self.space = space
   }
   public mutating func importItem(_ item: SellerItem) {
     importedPresetId = nil; importedBoot = nil
@@ -267,6 +278,7 @@ public struct CheckViewModel: Sendable {
 
   public private(set) var legsOffCm: Float = 0
   public private(set) var legsTypical = false
+  public var savedLegs: SavedLegs? { object.flatMap { SavedLegs(legsOffCm, guessed: legsTypical, for: $0) } }
   public var carriedObject: Dimensions? { object?.withoutLegs(legsOffCm, guessed: legsTypical) }
   public var legsNeeded: Float? {
     guard legsOffCm == 0, let object, verdict != nil else { return nil }

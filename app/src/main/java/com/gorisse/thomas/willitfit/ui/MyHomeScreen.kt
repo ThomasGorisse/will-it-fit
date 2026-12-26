@@ -68,7 +68,6 @@ import androidx.compose.ui.unit.dp
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.MyThings
 import com.gorisse.thomas.willitfit.data.Thing
-import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Stairs as Staircase
@@ -100,12 +99,12 @@ fun MyHomeScreen(
     answers: MyHomeVerdicts,
     typed: HomeTyped,
     things: List<Thing>,
-    current: Dimensions,
+    current: Thing,
     unit: LengthUnit,
     onAdd: (Thing) -> Unit,
     onRemove: (Thing) -> Unit,
     onRename: (Thing, String) -> Unit,
-    onPick: (Dimensions) -> Unit,
+    onPick: (Thing) -> Unit,
     onSpace: (Space) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -236,7 +235,7 @@ fun MyHomeScreen(
                             row.lift?.let { Triple(Space.LIFT.icon(), stringResource(Space.LIFT.label()), it) },
                             row.stairs?.let { Triple(Space.STAIRS.icon(), stringResource(Space.STAIRS.label()), it) },
                             if (typed.boot) Triple(Space.BOOT.icon(), stringResource(Space.BOOT.label()), row.boot) else null,
-                        ), onClick = { onPick(thing.dims) }, onRemove = { onRemove(thing) },
+                        ), onClick = { onPick(thing) }, onRemove = { onRemove(thing) },
                             onLongClick = { editingName = thing.name })
                     }
                 }
@@ -367,15 +366,15 @@ internal fun PassChip(icon: ImageVector, name: String, pass: Pass, unit: LengthU
 }
 
 @Composable
-private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>, onAdd: (Thing) -> Unit) {
-    var name by rememberSaveable(current.widthCm, current.depthCm, current.heightCm) { mutableStateOf("") }
+private fun AddThing(current: Thing, unit: LengthUnit, things: List<Thing>, onAdd: (Thing) -> Unit) {
+    var name by rememberSaveable(current.dims) { mutableStateOf("") }
     val full = things.size >= MyThings.MAX
     // With nothing typed, the object on screen may already be in the list: say so, add nothing.
-    val alreadyKept = MyThings.cleanName(name).isEmpty() && MyThings.contains(things, objectName(current), current)
-    val proposed = if (alreadyKept) objectName(current) else MyThings.proposedName(things, name, defaultName = objectName(current))
+    val alreadyKept = MyThings.cleanName(name).isEmpty() && MyThings.contains(things, current)
+    val proposed = if (alreadyKept) current.name else MyThings.proposedName(things, name, defaultName = current.name)
     val conflict = MyThings.hasNameConflict(things, name)
     val unique = MyThings.canName(things, proposed)
-    val canAdd = !full && current.isValid && unique && !alreadyKept
+    val canAdd = !full && current.dims.isValid && unique && !alreadyKept
     val bringIntoView = remember { BringIntoViewRequester() }
     var focused by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
@@ -384,10 +383,10 @@ private fun AddThing(current: Dimensions, unit: LengthUnit, things: List<Thing>,
         if (focused) bringIntoView.bringIntoView()
     }
     val add = {
-        if (canAdd) { onAdd(Thing(proposed, current)); name = "" }
+        if (canAdd) { onAdd(current.copy(name = proposed)); name = "" }
     }
     Text(
-        stringResource(R.string.home_my_add_title, formatDimensions(current, unit)),
+        stringResource(R.string.home_my_add_title, formatDimensions(current.dims, unit)),
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
     )

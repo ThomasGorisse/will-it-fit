@@ -186,8 +186,8 @@ import WillItFitAppModel
     things = updated
     return true
   }
-  @discardableResult func keep(name: String, dims: Dimensions) -> Bool {
-    updateThings { MyThings.keep($0, name: name, dims: dims) }
+  @discardableResult func keep(name: String, dims: Dimensions, legs: SavedLegs? = nil) -> Bool {
+    updateThings { MyThings.keep($0, name: name, dims: dims, legs: legs) }
   }
   /// Saved valid measurements remain usable while an input is temporarily empty in the editor.
   func home(for check: CheckViewModel) -> Home {

@@ -1,9 +1,33 @@
 import Foundation
 
+/// Only the editor can explain a fit that depends on taking the legs off.
+/// The checklist and older apps always see the full standing height in `dims`.
+public struct SavedLegs: Codable, Equatable, Sendable {
+  public let cm: Float
+  public let guessed: Bool
+  public init?(_ cm: Float, guessed: Bool, for dims: Dimensions) {
+    guard dims.mayHaveLegs, dims.withoutLegs(cm).legsOffCm > 0 else { return nil }
+    self.cm = cm
+    self.guessed = guessed
+  }
+}
+
 public struct Thing: Codable, Equatable, Sendable {
   public var name: String
   public var dims: Dimensions
-  public init(name: String, dims: Dimensions) { self.name = name; self.dims = dims.standing() }
+  public let legs: SavedLegs?
+  public init(name: String, dims: Dimensions, legs: SavedLegs? = nil) {
+    self.name = name
+    self.dims = dims.standing()
+    self.legs = SavedLegs(legs?.cm ?? dims.legsOffCm, guessed: legs?.guessed ?? dims.legsGuessed, for: self.dims)
+  }
+
+  public init(from decoder: Decoder) throws {
+    let fields = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(name: try fields.decode(String.self, forKey: .name),
+      dims: try fields.decode(Dimensions.self, forKey: .dims),
+      legs: try? fields.decode(SavedLegs.self, forKey: .legs))
+  }
 }
 
 /// The person's moving-day list. No network or account is involved.
@@ -22,18 +46,20 @@ public enum MyThings {
     let name = cleanName(thing.name)
     guard !name.isEmpty, thing.dims.isValid else { return things }
     var result = things
-    var dims = thing.dims.standing(); dims.source = .typed
-    let entry = Thing(name: name, dims: dims)
+    var entry = thing
+    entry.name = name
+    entry.dims.source = .typed
     if let i = result.firstIndex(where: { same($0.name, name) }) { result[i] = entry }
     else if result.count < limit { result.append(entry) }
     return result
   }
-  /// Identity for a saved object ignores provenance, but requires all three exact sides.
-  public static func contains(_ things: [Thing], name: String, dims: Dimensions) -> Bool {
+  /// Keep different ways of carrying the same object distinct, including guesses.
+  public static func contains(_ things: [Thing], name: String, dims: Dimensions, legs: SavedLegs? = nil) -> Bool {
     let name = cleanName(name)
-    return dims.isValid && !name.isEmpty && things.contains {
-      named(cleanName($0.name), name) && $0.dims.widthCm == dims.widthCm
-        && $0.dims.depthCm == dims.depthCm && $0.dims.heightCm == dims.heightCm
+    let candidate = Thing(name: name, dims: dims, legs: legs)
+    return candidate.dims.isValid && !name.isEmpty && things.contains {
+      named(cleanName($0.name), name) && $0.legs == candidate.legs && $0.dims.widthCm == candidate.dims.widthCm
+        && $0.dims.depthCm == candidate.dims.depthCm && $0.dims.heightCm == candidate.dims.heightCm
     }
   }
   /// The saved name is this name, or exactly the free name keep() builds from it: the name
@@ -46,12 +72,12 @@ public enum MyThings {
       tag == " (\(n))" else { return false }
     return same(saved, String(name.prefix(maxName - tag.count)).trimmingCharacters(in: .whitespaces) + tag)
   }
-  public static func keep(_ things: [Thing], name: String, dims: Dimensions) -> [Thing]? {
+  public static func keep(_ things: [Thing], name: String, dims: Dimensions, legs: SavedLegs? = nil) -> [Thing]? {
     let base = cleanName(name)
-    guard dims.isValid, !base.isEmpty else { return nil }
-    if contains(things, name: base, dims: dims) { return things }
+    guard dims.isValid, dims.standing().isValid, !base.isEmpty else { return nil }
+    if contains(things, name: base, dims: dims, legs: legs) { return things }
     guard things.count < max else { return nil }
-    return add(things, Thing(name: suggestedName(things, name: base), dims: dims))
+    return add(things, Thing(name: suggestedName(things, name: base), dims: dims, legs: legs))
   }
   /// A default name must never replace another thing, even when shortened for a suffix.
   public static func suggestedName(_ things: [Thing], name: String) -> String {
@@ -71,9 +97,10 @@ public enum MyThings {
   }
   /// With nothing typed, the object on screen may already be in the list under its default name:
   /// the screen says so and adds nothing.
-  public static func alreadyKept(_ things: [Thing], typedName: String, defaultName: String, dims: Dimensions?) -> Bool {
+  public static func alreadyKept(_ things: [Thing], typedName: String, defaultName: String, dims: Dimensions?,
+    legs: SavedLegs? = nil) -> Bool {
     guard let dims, cleanName(typedName).isEmpty else { return false }
-    return contains(things, name: defaultName, dims: dims)
+    return contains(things, name: defaultName, dims: dims, legs: legs)
   }
   public static func hasNameConflict(_ things: [Thing], typedName: String) -> Bool {
     !cleanName(typedName).isEmpty && !canName(things, typedName)
@@ -84,28 +111,41 @@ public enum MyThings {
   }
   public static func rename(_ things: [Thing], oldName: String, name: String) -> [Thing] {
     guard canName(things, name, exceptName: oldName) else { return things }
-    return things.map { $0.name == oldName ? Thing(name: cleanName(name), dims: $0.dims) : $0 }
+    return things.map { $0.name == oldName ? Thing(name: cleanName(name), dims: $0.dims, legs: $0.legs) : $0 }
   }
   public static func remove(_ things: [Thing], name: String) -> [Thing] { things.filter { $0.name != name } }
   public static func encode(_ things: [Thing]) -> String {
     let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._*"))
-    return things.map {
-      let name = $0.name.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
-      let d = $0.dims.standing()
-      return name + "|\(d.widthCm),\(d.depthCm),\(d.heightCm)" + (d.presetId.map { ",\($0)" } ?? "")
+    return things.map { thing in
+      let name = thing.name.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
+      let d = thing.dims
+      let sides = "\(d.widthCm),\(d.depthCm),\(d.heightCm)" + (d.presetId.map { ",\($0)" } ?? "")
+      let line = "\(name)|\(sides)"
+      guard let legs = thing.legs else { return line }
+      // Old readers skip lines without a bar. Bind the extra line to this exact object.
+      return line + "\nlegs:\(name):\(sides):\(legs.cm):\(legs.guessed ? "guess" : "measured")"
     }.joined(separator: "\n")
   }
   public static func decode(_ stored: String?) -> [Thing] {
     var things: [Thing] = []
-    for line in (stored ?? "").components(separatedBy: .newlines) {
+    let lines = (stored ?? "").components(separatedBy: .newlines)
+    for (index, line) in lines.enumerated() {
       let parts = line.components(separatedBy: "|")
       guard parts.count == 2, let name = parts[0].replacingOccurrences(of: "+", with: " ").removingPercentEncoding else { continue }
       let sides = parts[1].components(separatedBy: ",")
       guard (3...4).contains(sides.count), let w = Float(sides[0]), let d = Float(sides[1]), let h = Float(sides[2]) else { continue }
       let preset = sides.count == 4 && Preset.byId(sides[3]) != nil ? sides[3] : nil
+      let dims = Dimensions(widthCm: w, depthCm: d, heightCm: h, presetId: preset)
+      var legs: SavedLegs?
+      if index + 1 < lines.count {
+        let fields = lines[index + 1].components(separatedBy: ":")
+        if fields.count == 5, fields[0] == "legs", fields[1] == parts[0], fields[2] == parts[1],
+          let cm = Float(fields[3]), fields[4] == "guess" || fields[4] == "measured" {
+          legs = SavedLegs(cm, guessed: fields[4] == "guess", for: dims)
+        }
+      }
       // Migration can merge two saved lists past the limit for new objects.
-      let thing = Thing(name: name, dims: Dimensions(widthCm: w, depthCm: d, heightCm: h, presetId: preset))
-      things = adding(thing, to: things, limit: .max)
+      things = adding(Thing(name: name, dims: dims, legs: legs), to: things, limit: .max)
     }
     return things
   }

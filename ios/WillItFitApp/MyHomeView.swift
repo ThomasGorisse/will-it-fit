@@ -13,7 +13,8 @@ struct MyHomeView: View {
   }
   /// With nothing typed, the object on screen may already be in the list: say so, add nothing.
   private var alreadyKept: Bool {
-    MyThings.alreadyKept(state.home.things, typedName: name, defaultName: state.check.name, dims: state.check.object)
+    MyThings.alreadyKept(state.home.things, typedName: name, defaultName: state.check.name,
+      dims: state.check.object, legs: state.check.savedLegs)
   }
   private var proposedName: String {
     alreadyKept ? MyThings.cleanName(state.check.name)
@@ -142,11 +143,12 @@ struct MyHomeView: View {
       }
       if state.home.things.count >= MyThings.max { Text("Your list is full (30 objects).").font(.footnote) }
       Button("Keep") {
+        let legs = state.check.savedLegs
         if canAdd, let dims = state.check.object, state.home.updateThings({ [name, defaultName = state.check.name] latest in
           let title = MyThings.proposedName(latest, typedName: name, defaultName: defaultName)
           guard latest.count < MyThings.max, MyThings.canName(latest, title),
-            !MyThings.alreadyKept(latest, typedName: name, defaultName: defaultName, dims: dims) else { return nil }
-          return MyThings.add(latest, Thing(name: title, dims: dims))
+            !MyThings.alreadyKept(latest, typedName: name, defaultName: defaultName, dims: dims, legs: legs) else { return nil }
+          return MyThings.add(latest, Thing(name: title, dims: dims, legs: legs))
         }) {
           name = ""
         }

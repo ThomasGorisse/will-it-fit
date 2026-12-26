@@ -4,6 +4,29 @@ import WillItFitAppModel
 import WillItFitCore
 
 @MainActor final class HomeStoreTests: XCTestCase {
+  func testReopenedLegEstimateKeepsTheDoorAndCannotPromiseAFitWithFoldedSeats() throws {
+    let suite = "SavedLegs-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.selectCar(.estate)
+    state.check.select(.sofa2)
+    state.check.edit(.objectHeight, text: "77")
+    state.check.edit(.doorWidth, text: "72,51")
+    state.check.takeLegsOff()
+    XCTAssertTrue(state.home.keep(name: "Sofa", dims: try XCTUnwrap(state.check.object), legs: state.check.savedLegs))
+
+    let restored = AppState(defaults: defaults)
+    let (thing, row) = try XCTUnwrap(restored.home.rows(for: restored.check).first)
+    XCTAssertFalse(row.door.fits)
+    XCTAssertFalse(row.boot.fits)
+    restored.open(thing, in: .boot)
+    XCTAssertEqual(restored.check.door, state.check.door)
+    XCTAssertTrue(restored.check.legsEstimated)
+    XCTAssertEqual(restored.check.answer()?.tone, .tight)
+  }
+
   func testPartialLiftRequiresCabinWidthAcrossUnitsAndRelaunch() throws {
     let suite = "PartialLift-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

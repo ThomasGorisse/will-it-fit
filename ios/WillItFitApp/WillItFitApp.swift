@@ -152,9 +152,7 @@ let launchLog = Logger(subsystem: "com.gorisse.thomas.willitfit", category: "lau
     if beforeShared == nil { home.selectCar(profile); home.publish(check) }
   }
   func open(_ thing: Thing, in space: Space) {
-    check.importCheck(SharedCheck(dims: thing.dims))
-    check.name = thing.name
-    check.space = space
+    check.open(thing, in: space)
     path.append(.check)
   }
   func open(_ preset: Preset) {

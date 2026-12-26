@@ -3,6 +3,42 @@ import WillItFitCore
 import WillItFitAppModel
 
 final class LegsStateTests: XCTestCase {
+  func testReopeningThingsKeepsTheDoorAndOnlyTheirOwnLegs() throws {
+    var check = CheckViewModel()
+    check.edit(.doorWidth, text: "78,401")
+    check.edit(.doorHeight, text: "203.71 cm")
+    let door = check.inputs.filter { MeasureField.space(.door).contains($0.key) }
+    let whole = try XCTUnwrap(check.object)
+    let standing = [Thing(name: "Sofa", dims: whole)]
+    check.takeLegsOff()
+    let guessed = try XCTUnwrap(MyThings.keep(standing, name: "Sofa", dims: whole, legs: check.savedLegs))
+    check.stepLegs(1)
+    let measured = try XCTUnwrap(MyThings.keep(guessed, name: "Sofa", dims: whole, legs: check.savedLegs))
+    let saved = MyThings.decode(MyThings.encode(measured))
+    XCTAssertEqual(saved.count, 3)
+    for (thing, cm) in zip(saved.reversed(), [Float(13), 12, 0]) {
+      check.open(thing, in: .door)
+      XCTAssertEqual(check.inputs.filter { MeasureField.space(.door).contains($0.key) }, door)
+      XCTAssertEqual(check.name, thing.name)
+      XCTAssertEqual(check.object?.heightCm, 85)
+      XCTAssertEqual(check.legsOffCm, cm)
+      XCTAssertEqual(check.legsEstimated, cm == 12)
+      XCTAssertEqual(check.carriedObject?.heightCm, 85 - cm)
+      XCTAssertEqual(check.verdict?.tone, cm == 0 ? .fails : .fits)
+      XCTAssertTrue(MyThings.contains(saved, name: "Sofa", dims: whole, legs: check.savedLegs))
+    }
+    for thing in saved.suffix(2) {
+      let cm = try XCTUnwrap(thing.legs).cm
+      check.setUnit(.cm)
+      check.edit(.doorWidth, text: "\(85 - cm - 0.001)")
+      check.open(thing, in: .door)
+      XCTAssertEqual(check.verdict?.tone, .fails)
+      check.setUnit(.inch)
+      XCTAssertEqual(check.legsOffCm, cm)
+      XCTAssertEqual(check.verdict?.tone, .fails)
+    }
+  }
+
   func testCarriedVerdictAndStandingObject() {
     var check = CheckViewModel()
     XCTAssertEqual(check.legsNeeded, 7)
