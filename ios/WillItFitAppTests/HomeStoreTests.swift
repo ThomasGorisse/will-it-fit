@@ -224,6 +224,11 @@ import WillItFitCore
     }
     state.check.space = .boot
     XCTAssertNil(state.exampleTitle)
+    XCTAssertNil(state.check.answer())
+    state.selectCar(.estate)
+    let restored = AppState(defaults: defaults)
+    restored.check.space = .boot
+    XCTAssertNotNil(restored.check.answer())
   }
 
   func testReceivedDoorCheckShowsTheSendersVerdictEvenInANewHome() throws {

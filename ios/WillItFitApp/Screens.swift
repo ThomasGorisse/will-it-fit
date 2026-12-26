@@ -115,6 +115,9 @@ struct CheckView: View {
     .navigationTitle(state.check.checkTitle).navigationBarTitleDisplayMode(.inline)
   }
 
+  /// Nothing to answer or draw yet: the screen is the list of cars.
+  private var choosingCar: Bool { state.check.space == .boot && state.check.boot == nil }
+
   private var checkContent: some View {
     GeometryReader { geo in
       let answer = state.check.answer(isExample: state.exampleTitle != nil)
@@ -126,7 +129,7 @@ struct CheckView: View {
       let visibleStageHeight = stageHeight
       #endif
       VStack(spacing: 0) {
-        if state.check.space != .stairs {
+        if state.check.space != .stairs, !choosingCar {
           Group {
             if let hall = answer?.hall {
               HallPlan(object: hall.0, hall: hall.1, verdict: hall.2, unit: state.check.unit, name: state.check.name, isExample: state.exampleTitle != nil)
@@ -202,7 +205,7 @@ struct CheckView: View {
         }
         if let answer { CheckAnswerView(answer: answer, exampleTitle: state.exampleTitle) }
         else if state.check.space == .stairs { Text("Enter the stairs sizes").foregroundStyle(Ink.muted) }
-        else { Text("Complete valid sizes to see the answer.").foregroundStyle(Ink.muted) }
+        else if !choosingCar { Text("Complete valid sizes to see the answer.").foregroundStyle(Ink.muted) }
         if state.check.legsOffCm > 0 || state.check.legsNeeded != nil {
           LegsCard()
         }

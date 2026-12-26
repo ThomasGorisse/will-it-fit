@@ -3,6 +3,14 @@ import WillItFitCore
 @testable import WillItFitAppModel
 
 final class CarSelectionTests: XCTestCase {
+  func testACarNobodyChoseGetsNoAnswer() {
+    var check = CheckViewModel()
+    check.space = .boot
+    XCTAssertNil(check.verdict)
+    check.car = .estate
+    XCTAssertNotNil(check.verdict)
+  }
+
   func testPickingCarFillsEveryFigureAndSwitchingPresetClearsCatalogue() throws {
     let car = try XCTUnwrap(CarCatalogue.search("golf 2015").first)
     var check = CheckViewModel()
@@ -11,11 +19,11 @@ final class CarSelectionTests: XCTestCase {
     check.selectCar(car)
     XCTAssertNil(check.selectedCarPreset)
     XCTAssertEqual(check.boot, car.boot)
-    XCTAssertEqual(check.boot.openingWidthCm, 101.9)
-    XCTAssertEqual(check.boot.openingHeightCm, 54.4)
-    XCTAssertEqual(check.boot.lengthCm, 74.5)
-    XCTAssertEqual(check.boot.widthCm, 101.3)
-    XCTAssertEqual(check.boot.seatsDownLengthCm, 151)
+    XCTAssertEqual(check.boot?.openingWidthCm, 101.9)
+    XCTAssertEqual(check.boot?.openingHeightCm, 54.4)
+    XCTAssertEqual(check.boot?.lengthCm, 74.5)
+    XCTAssertEqual(check.boot?.widthCm, 101.3)
+    XCTAssertEqual(check.boot?.seatsDownLengthCm, 151)
     XCTAssertTrue(car.estimated.contains(.height))
     XCTAssertEqual(check.catalogueCar?.estimated, car.estimated)
     let shared = SharedCheck(dims: Dimensions(widthCm: 40, depthCm: 50, heightCm: 60),

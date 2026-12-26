@@ -126,6 +126,7 @@ final class AppModelTests: XCTestCase {
   func testEverySpaceUsesCoreVerdict() throws {
     var model = CheckViewModel()
     model.select(.washer)
+    model.car = .estate
     let object = try XCTUnwrap(model.object)
     for space in Space.allCases {
       model.space = space

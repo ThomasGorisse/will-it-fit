@@ -32,29 +32,28 @@ struct CarPicker: View {
           }
         }.padding(.vertical, 4)
       }.frame(maxHeight: 230).accessibilityIdentifier("carPicker")
-      Text(state.check.carLabel).font(.headline)
-      estimate
-      let b = state.check.boot
-      let u = state.check.unit
-      Text("Opening \(formatLength(b.openingWidthCm, u)) × \(formatLength(b.openingHeightCm, u))")
-        .monospacedDigit()
-      Text(verbatim: String(localized: "Inside \(formatLength(b.lengthCm, u)) long × \(formatLength(b.widthCm, u)) wide × \(formatLength(b.heightCm, u)) high")
-           + (b.seatsDownLengthCm.map { String(localized: " · \(formatLength($0, u)) seats down") } ?? ""))
-        .monospacedDigit().foregroundStyle(Ink.muted)
+      if let b = state.check.boot {
+        let u = state.check.unit
+        Text(state.check.carLabel).font(.headline)
+        estimate
+        Text("Opening \(formatLength(b.openingWidthCm, u)) × \(formatLength(b.openingHeightCm, u))")
+          .monospacedDigit()
+        Text(verbatim: String(localized: "Inside \(formatLength(b.lengthCm, u)) long × \(formatLength(b.widthCm, u)) wide × \(formatLength(b.heightCm, u)) high")
+             + (b.seatsDownLengthCm.map { String(localized: " · \(formatLength($0, u)) seats down") } ?? ""))
+          .monospacedDigit().foregroundStyle(Ink.muted)
+      }
       // The source, read as text and aligned like the rest; the link stays short.
-      if state.check.importedBoot == nil {
-        if let car = state.check.catalogueCar {
-          ForEach(car.sources, id: \.url) { source in
-            if let url = URL(string: source.url) {
-              Link(source.source, destination: url).font(.footnote)
-            }
+      if let car = state.check.catalogueCar {
+        ForEach(car.sources, id: \.url) { source in
+          if let url = URL(string: source.url) {
+            Link(source.source, destination: url).font(.footnote)
           }
-        } else {
-          Text(state.check.car.provenance).font(.footnote).foregroundStyle(Ink.muted)
-            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-          if let source = state.check.car.sourceUrl, let url = URL(string: source) {
-            Link(destination: url) { TextAction(title: "Where these sizes come from", external: true) }.font(.footnote.weight(.semibold))
-          }
+        }
+      } else if let car = state.check.selectedCarPreset {
+        Text(car.provenance).font(.footnote).foregroundStyle(Ink.muted)
+          .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        if let source = car.sourceUrl, let url = URL(string: source) {
+          Link(destination: url) { TextAction(title: "Where these sizes come from", external: true) }.font(.footnote.weight(.semibold))
         }
       }
       UnitPicker()
@@ -111,5 +110,5 @@ extension BootPreset {
 }
 
 extension CheckViewModel {
-  var carLabel: String { importedBoot == nil ? (catalogueCar?.title ?? car.label) : String(localized: "Car trunk") }
+  var carLabel: String { catalogueCar?.title ?? selectedCarPreset?.label ?? String(localized: "Car trunk") }
 }

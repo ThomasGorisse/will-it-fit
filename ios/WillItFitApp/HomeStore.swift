@@ -197,7 +197,7 @@ import WillItFitAppModel
     return Home(
       door: saved.door ?? .typicalFor(check.unit),
       hall: saved.hall ?? .typicalFor(check.unit),
-      boot: saved.boot,
+      boot: saved.boot ?? BootPreset.estate.boot,
       lift: measured.contains(.lift) ? saved.lift : nil,
       stairs: flight.measured ? flight.stairs : nil,
       missingLift: measured.contains(.lift) ? LiftField.allCases.filter { field in

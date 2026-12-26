@@ -1027,7 +1027,7 @@ internal fun DoorScreen(
                     Spacer(Modifier.height(16.dp))
                     Column(Modifier.onFocusChanged { fieldFocus = it.hasFocus }.focusGroup()) {
                         // Keep the search query when a pick replaces the keyed measurement drafts.
-                        if (carBoot) BootPresetPicker(boot, selectedCar, unit = unit, onEnterMeasurements = {
+                        if (carBoot) BootPresetPicker(boot, selectedCar, unit = unit, missing = missingBoot, onEnterMeasurements = {
                             scope.launch { openingTarget.bringIntoView() }
                         }, onPick = { preset ->
                             val restoreSnapshot = spacePrefs.factoryRestoreSnapshot(preset)

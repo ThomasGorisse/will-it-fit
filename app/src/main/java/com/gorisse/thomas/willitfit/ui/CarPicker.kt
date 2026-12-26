@@ -66,6 +66,7 @@ import com.gorisse.thomas.willitfit.fit.BootCar
 import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.TapeTarget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -75,6 +76,8 @@ internal fun BootPresetPicker(
     selected: BootCar? = CarCatalogue.presets.firstOrNull { it.boot == boot }
         ?: if (CarCatalogue.isLoaded) CarCatalogue.matching(boot) else null,
     unit: LengthUnit = LengthUnit.CM,
+    /** The sides of [boot] nobody measured: the example's, never to be shown as theirs. */
+    missing: Set<TapeTarget> = emptySet(),
     onEnterMeasurements: () -> Unit,
     onPick: (BootCar) -> Unit,
 ) {
@@ -82,8 +85,9 @@ internal fun BootPresetPicker(
     var query by rememberSaveable { mutableStateOf("") }
     val labels = BootPreset.entries.associate { it.id to stringResource(it.label()) }
     val savedName = stringResource(R.string.boot_share_custom)
-    val saved = remember(boot, selected, savedName) {
-        selected ?: BootCar("saved", savedName, "", boot, emptySet(), emptyMap())
+    val saved = remember(boot, missing, selected, savedName) {
+        selected ?: if (missing.containsAll(TapeTarget.BOOT)) null
+        else BootCar("saved", savedName, "", boot.copy(fallback = boot.fallback + missing), emptySet(), emptyMap())
     }
     Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp)) {
         FindCarEntryCard(
@@ -91,7 +95,7 @@ internal fun BootPresetPicker(
             onClick = { expanded = true },
             modifier = Modifier.testTag("find_car_entry"),
         )
-        if (selected == null || (selected.preset != null && selected.yours.isEmpty())) Text(
+        if (saved != null && (selected == null || (selected.preset != null && selected.yours.isEmpty()))) Text(
             stringResource(selected?.preset.provenanceLabel()),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -122,7 +126,7 @@ internal fun FullScreenCarSearchSheet(
     query: String,
     onQueryChange: (String) -> Unit,
     labels: Map<String, String>,
-    saved: BootCar,
+    saved: BootCar?,
     unit: LengthUnit,
     onDismiss: () -> Unit,
     onEnterMeasurements: () -> Unit,
@@ -171,7 +175,7 @@ internal fun FullScreenCarSearchSheet(
             CarCatalogue.groupResults(matches, genericGroupTitle = genericTitle, presetNames = labels)
         }
         val currentRowId = remember(catalogueReady, saved) {
-            if (catalogueReady) CarCatalogue.rowId(saved) else saved.id
+            if (catalogueReady) saved?.let(CarCatalogue::rowId) else saved?.id
         }
         val retryWithoutYear = remember(catalogueReady, query) {
             if (catalogueReady) CarCatalogue.withoutYear(query) else null
