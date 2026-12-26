@@ -1,5 +1,7 @@
-Blocked by a few centimeters? Take the legs off.
+Your car first.
 
-When the legs are all that stops a sofa, the app says so and checks again without them. It starts from a typical leg height: measure yours for a sure answer.
+The car trunk check used to answer for a Peugeot 308 SW until you picked your own car. It now asks for your car, then answers. If you checked a trunk without choosing a car, check it again.
 
-The gap, or what is missing, is now drawn at real size on the door.
+A shared listing and the moving day list now say so when your door or hallway is not measured yet.
+
+Furniture saved without its legs opens again without its legs. And when only the legs stop a sofa, the app says so and checks again without them.
