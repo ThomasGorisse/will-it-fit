@@ -111,6 +111,18 @@ jobs:
           # key's, to compare.
           keytool -printcert -jarfile "out/$BASE.aab" | grep -m1 'SHA256:' | sed 's/^ */Upload certificate /' | tee -a "$GITHUB_STEP_SUMMARY"
           echo "aab=out/$BASE.aab" >> "$GITHUB_OUTPUT"
+          # Going to production refuses a bundle that is not, byte for byte, the one built from this commit.
+          code=${BASE##*-vc}
+          printf '{"produit":"wif-android","commit":"%s","code":%s,"sha256":"%s","run":%s}\n' \
+            "$GITHUB_SHA" "$code" "$(sha256sum "out/$BASE.aab" | cut -d' ' -f1)" "$GITHUB_RUN_ID" | tee fabrication.json
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        # A full artifact quota loses the file, not its contents: the step above prints them.
+        continue-on-error: true
+        if: steps.sign.outputs.aab != ''
+        with:
+          name: fabrication-wif-android-${{ steps.sign.outputs.code }}
+          path: fabrication.json
       - uses: actions/upload-artifact@v4
         # A full artifact quota must not stop signing or sending: the AAB is used from disk.
         continue-on-error: true
