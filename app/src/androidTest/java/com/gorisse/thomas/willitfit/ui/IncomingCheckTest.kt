@@ -79,6 +79,34 @@ class IncomingCheckTest {
         }
     }
 
+    @Test fun aHomeNobodyMeasuredGivesAnExampleForAListingAndOnMovingDay() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = context.getSharedPreferences("will_it_fit", Context.MODE_PRIVATE)
+        val prefs = Prefs(context)
+        prefs.onboardingDone = true
+        prefs.referrerRead = true
+        prefs.unit = LengthUnit.CM
+        prefs.myThings = emptyList()
+        file.edit().apply { file.all.keys.filter { it.startsWith("door_") || it.startsWith("hall_") }.forEach(::remove) }
+            .remove("lift_dw").remove("stairs_w").apply()
+        val listing = Intent(Intent.ACTION_SEND, null, context, MainActivity::class.java)
+            .setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Cube 60 x 60 x 60 cm")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val example = hasText(context.getString(R.string.result_example,
+            context.getString(R.string.space_door) + ", " + context.getString(R.string.space_hall)))
+        ActivityScenario.launch<MainActivity>(listing).use {
+            compose.await(hasText(context.getString(R.string.listing_from)))
+            compose.await(example)
+            compose.await(hasText(context.getString(R.string.listing_gets_in)))
+            tap(hasText(context.getString(R.string.listing_keep)))
+        }
+        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)).use {
+            tap(hasContentDescription(context.getString(R.string.home_my_title)))
+            compose.await(example)
+        }
+    }
+
     @Test fun listingShowsABlockFromASingleMeasuredLiftWidth() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val file = context.getSharedPreferences("will_it_fit", Context.MODE_PRIVATE)
