@@ -57,6 +57,30 @@ public func checkHall(_ obj: Dimensions, _ hall: Hall) -> HallVerdict {
   }
 }
 
+extension Hall {
+  /// The sides at a usual size, in either unit: nobody may have given them.
+  public var usualSides: [HallField] {
+    HallField.allCases.filter { side in
+      LengthUnit.allCases.contains { Self.typicalFor($0)[keyPath: side.dimension] == self[keyPath: side.dimension] }
+    }
+  }
+}
+
+/// The side among `missing`, those nobody gave, that decides the answer. Nil when the answer stands
+/// whatever they are: a yes that holds in the smallest hallway, a no that no size would change.
+public func hallSideToGive(_ obj: Dimensions, _ hall: Hall, _ missing: [HallField]) -> HallField? {
+  guard let first = missing.first else { return nil }
+  let fits = checkHall(obj, hall).fits
+  func decide(_ sides: [HallField]) -> Bool {
+    var other = hall
+    // Smaller than in almost any home: a narrow door after the turn, a cellar or attic ceiling.
+    for side in sides { other[keyPath: side.dimension] = !fits ? Dimensions.maxCm : side == .hallHeight ? 200 : 60 }
+    return checkHall(obj, other).fits != fits
+  }
+  guard decide(missing) else { return nil }
+  return missing.first { decide([$0]) } ?? first
+}
+
 /// Four corners in centimetres, y down: outer walls x = 0 and y = 0, inner corner
 /// (widthCm, turnWidthCm). Matches Android's hallPlan and the constraints of `turn`.
 public func hallFootprint(_ dims: Dimensions, _ hall: Hall, _ verdict: HallVerdict) -> [SIMD2<Float>] {

@@ -33,8 +33,15 @@ public struct ListingHome: Codable, Equatable, Sendable {
     return Space.allCases.filter(spaces.contains)
   }
 
+  /// Older snapshots did not record which sides of the hallway had been given.
+  public var missingHall: [HallField] {
+    measuredSpaces.contains(.hall) ? home.missingHall ?? home.hall.usualSides : []
+  }
+
   public func verdict(for dims: Dimensions) -> HomeVerdict {
-    homeVerdict(movingDay(dims, home), bootTyped: includesCar,
+    var home = home
+    home.missingHall = missingHall
+    return homeVerdict(movingDay(dims, home), bootTyped: includesCar,
       typical: Set([Space.door, .hall]).subtracting(measuredSpaces))
   }
 }

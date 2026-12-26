@@ -38,7 +38,7 @@ public enum MeasureField: String, CaseIterable, Sendable {
 public struct LengthInput: Equatable, Sendable {
   public private(set) var text: String
   public private(set) var cm: Float?
-  public private(set) var isMeasured: Bool
+  public fileprivate(set) var isMeasured: Bool
   public init(cm: Float, unit: LengthUnit, isMeasured: Bool = false, displayText: String? = nil) {
     self.isMeasured = isMeasured
     self.cm = cm
@@ -158,6 +158,14 @@ public struct CheckViewModel: Sendable {
     inputs[field] = LengthInput(cm: value, unit: unit, isMeasured: measured || MeasureField.space(.lift).contains(field))
     updateStairDimension(field, cm: value)
   }
+  /// A size given on an earlier launch, or by the sender of a check.
+  public mutating func markGiven(_ field: MeasureField) { inputs[field]?.isMeasured = true }
+  /// The sides of the hallway still at their usual size, that nobody gave.
+  public var missingHall: [HallField] {
+    (hall?.usualSides ?? []).filter { side in
+      MeasureField(rawValue: side.rawValue).flatMap { inputs[$0] }?.isMeasured != true
+    }
+  }
   private mutating func updateStairDimension(_ field: MeasureField, cm: Float) {
     guard let dimension = field.stairDimension else { return }
     var flight = restoredStairs.stairs
@@ -249,6 +257,7 @@ public struct CheckViewModel: Sendable {
     }
     if let hall = check.hall {
       setCm(.hallWidth, hall.widthCm); setCm(.hallTurn, hall.turnWidthCm); setCm(.hallHeight, hall.ceilingCm)
+      MeasureField.space(.hall).forEach { markGiven($0) }
     }
     if let lift = check.lift {
       setCm(.liftDoorWidth, lift.doorWidthCm); setCm(.liftDoorHeight, lift.doorHeightCm)

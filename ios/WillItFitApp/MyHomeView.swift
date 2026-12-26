@@ -79,6 +79,9 @@ struct MyHomeView: View {
                 Text(state.home.bootLabel).font(.caption).foregroundStyle(Ink.muted)
               } else if space == .lift, let missing = state.home.home(for: state.check).missingLift?.first {
                 Text(missing.verificationLabel).font(.caption).foregroundStyle(Ink.muted)
+              } else if space == .hall, let missing = state.home.home(for: state.check).missingHall?.first(where: { $0 != .hallHeight }) {
+                // The line above gives the width and the turn, not the ceiling.
+                Text(verbatim: missing.label + " ?").font(.caption).foregroundStyle(Ink.muted)
               } else if space == .stairs ? !state.check.restoredStairs.measured : !state.home.measured.contains(space) {
                 Text("Typical, not measured").font(.caption).foregroundStyle(Ink.muted)
               }
@@ -134,7 +137,7 @@ struct MyHomeView: View {
       return (String(localized: "Blocked at \(place)"), "xmark.circle", .fails)
     }
     if let pass = verdict.toVerify?.1 {
-      return (pass.missing?.verificationLabel ?? String(localized: "Check the elevator entrance."),
+      return (pass.verificationLabel ?? String(localized: "Check the elevator entrance."),
         "questionmark.circle", .checkEntry)
     }
     return verdict.tight ? (String(localized: "A tight fit."), "exclamationmark.circle", .tight)

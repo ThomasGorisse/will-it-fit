@@ -6,7 +6,7 @@ extension Pass {
 
   /// The cabin fits, but the landing manoeuvre has not been established.
   public var needsEntryCheck: Bool { !fits && liftLimit == .entry && missing == nil }
-  public var needsCheck: Bool { needsEntryCheck || missing != nil }
+  public var needsCheck: Bool { needsEntryCheck || missing != nil || missingHall != nil }
 }
 extension MovingDayRow {
   public var getsIn: Bool { door.fits && hall.fits && lift?.fits != false && stairs?.fits != false }
@@ -25,7 +25,9 @@ public func movingDay(_ obj: Dimensions, _ home: Home) -> MovingDayRow {
   }
   return MovingDayRow(
     door: Pass(checkDoor(obj, home.door)),
-    hall: Pass(checkHall(obj, home.hall)),
+    hall: hallSideToGive(obj, home.hall, home.missingHall ?? []).map {
+      Pass(fits: false, isTight: false, marginCm: 0, missingHall: $0)
+    } ?? Pass(checkHall(obj, home.hall)),
     boot: Pass(boot, rearSeatsDown: boot.rearSeatsDown),
     lift: liftPass,
     stairs: home.stairs.map { Pass(checkStairs(obj, $0)) })

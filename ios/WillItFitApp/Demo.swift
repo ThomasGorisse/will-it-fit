@@ -43,6 +43,11 @@ enum Demo {
       state.path = [.check]
     case "boot": state.check.space = .boot; state.path = [.check]
     case "hall": state.check.space = .hall; state.path = [.check]
+    case "hall-side":
+      // Only the width typed, in the working copy of a received object: nothing is saved.
+      let object = parts.count > 1 ? Preset.byId(parts[1]) ?? .sofa3 : .sofa3
+      if let url = URL(string: SharedCheck(dims: object.dimensions).link()) { state.receive(url) }
+      state.check.space = .hall; state.check.setCm(.hallWidth, 100, measured: true)
     case "lift": state.check.space = .lift; state.path = [.check]
     case "stairs":
       // A shared working copy keeps captures independent of the person's measurements and unit.
