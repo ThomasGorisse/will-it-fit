@@ -115,6 +115,26 @@ class CheckEditorTest {
         }
     }
 
+    @Test fun aHallwayNamesTheSideNobodyGaveUntilItIsTyped() {
+        val file = context.getSharedPreferences("hall_sides_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply { unit = LengthUnit.CM; selectedSpace = Space.HALL }
+        compose.setContent {
+            WithoutScene {
+                DoorScreen(Preset.SOFA_3.dimensions, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
+            }
+        }
+        fun type(label: Int, text: String) = compose.onNode(hasSetTextAction() and hasText(context.getString(label)))
+            .performScrollTo().performTextReplacement(text)
+        fun example(side: Int) = compose.onNodeWithText(context.getString(R.string.result_example, context.getString(side)))
+        type(R.string.hall_width, "100")
+        example(R.string.tape_side_hall_turn_width).assertExists()
+        type(R.string.hall_turn, "90")
+        example(R.string.tape_side_hall_ceiling).assertExists()
+        type(R.string.hall_turn, "83")
+        compose.onNodeWithText(context.getString(R.string.result_enter_yours)).assertDoesNotExist()
+    }
+
     @Test fun foldedLengthKeepsItsDraftUntilItReachesTheNormalLength() {
         val link = SharedCheck(Dimensions(135f, 35f, 40f), Space.BOOT, boot = BootPreset.CLIO.boot)
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)

@@ -353,6 +353,20 @@ open_check 12-stairs-fr "$O&stairs=90x200x18x25x1" "Non, ça ne monte pas"
 open_check 13-hall-fr "$O&hall=90x90x240" "Non, ça ne passe pas le virage"
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 
+# Only the hallway's width is typed: the answer names the side it still rests on.
+hall_side() {  # hall_side <mode> <locale> <night> <Home's spaces button> <hallway tab> <width label> <example>
+  a cmd locale set-app-locales "$P" --locales "$2" >/dev/null 2>&1
+  a cmd uimode night "$3" >/dev/null 2>&1
+  a am force-stop "$P"; sleep 1
+  start_check "$O"
+  tap_text "$4"; sleep "$WAIT"
+  tap_text "$5"; sleep 2
+  seek_text "$6" && set_field "$6" 100
+  seek_text "$7" up; capture "hall-side-$1" "$7"
+}
+hall_side en-light en-GB no "Door, Hallway, Stairs, Lift, Car boot?" Hallway Width "Example · width after the turn"
+hall_side fr-dark fr-FR yes "Porte, Couloir, Escalier, Ascenseur, Coffre ?" Couloir Largeur "Exemple · largeur après le virage"
+
 for mode in en-light fr-dark; do text_action_tour "$mode"; done
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 a cmd uimode night no >/dev/null 2>&1

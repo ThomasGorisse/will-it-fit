@@ -28,6 +28,7 @@ import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.cm
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.savedStairs
+import com.gorisse.thomas.willitfit.fit.side
 import com.gorisse.thomas.willitfit.fit.standing
 import com.gorisse.thomas.willitfit.fit.withMatchingPreset
 import java.time.LocalDate
@@ -148,6 +149,27 @@ class Prefs internal constructor(
     /** The person typed a hallway in. Until then it is the typical one. */
     val hallTyped: Boolean get() = p.contains("hall_w")
 
+    private val givenHallFields get() = p.getString("hall_given", null).orEmpty().split(',').toSet()
+
+    /**
+     * The sides of a typed hallway still at their usual size. Up to 3.8.1 one typed side saved all
+     * three: a usual size saved then may never have been measured.
+     */
+    internal val missingHallFields: Set<TapeTarget> get() {
+        if (!hallTyped) return emptySet()
+        val given = givenHallFields
+        val usual = LengthUnit.entries.map(Hall::typicalFor)
+        return TapeTarget.HALL.filterTo(linkedSetOf()) { side ->
+            side.name !in given && usual.any { it.side(side) == hall.side(side) }
+        }
+    }
+
+    /** [value] with one side just typed or measured, even at the size it already had. */
+    fun setHallField(value: Hall, side: TapeTarget) {
+        hall = value
+        p.edit { putString("hall_given", (givenHallFields + side.name - "").joinToString(",")) }
+    }
+
     var hall: Hall
         get() {
             val typical = Hall.typicalFor(unit)
@@ -194,7 +216,8 @@ class Prefs internal constructor(
     internal fun savedHome(): Home {
         val missing = missingLiftFields
         return Home(door, hall, boot, lift.takeIf { missing.size < liftKeys.size },
-            stairs.takeIf { stairsTyped }, missingLift = missing, missingBoot = missingBootFields)
+            stairs.takeIf { stairsTyped }, missingLift = missing, missingBoot = missingBootFields,
+            missingHall = missingHallFields)
     }
 
     var lift: Lift

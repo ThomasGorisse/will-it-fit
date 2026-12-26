@@ -78,7 +78,7 @@ internal fun Prefs.editHallField(
     current: Hall, index: Int, cm: Float, shown: SharedCheck?, onSharedEdit: (SharedCheck) -> Unit,
 ): Hall {
     val updated = current.withTape(TapeTarget.HALL[index], cm)
-    hall = updated
+    setHallField(updated, TapeTarget.HALL[index])
     shown?.edited(hall = updated)?.let(onSharedEdit)
     return updated
 }
@@ -89,7 +89,7 @@ internal fun Prefs.takeTape(shown: SharedCheck?, set: TapeSet, target: TapeTarge
         setBootField(target, cm, measuredByAr = true)
         shown?.edited(boot = boot)
     }
-    TapeSet.HALL -> (shown?.hall ?: hall).withTape(target, cm).let { hall = it; shown?.edited(hall = it) }
+    TapeSet.HALL -> (shown?.hall ?: hall).withTape(target, cm).let { setHallField(it, target); shown?.edited(hall = it) }
     TapeSet.LIFT -> shown?.lift?.withTape(target, cm)?.let { lift = it; shown.edited(lift = it) }
         ?: run { setLiftField(target, cm); shown }
     TapeSet.STAIRS -> (shown?.stairs ?: stairs).withTape(target, cm).let {

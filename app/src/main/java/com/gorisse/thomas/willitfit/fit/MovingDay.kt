@@ -10,7 +10,8 @@ data class Pass(val fits: Boolean, val isTight: Boolean, val marginCm: Float, va
 
 /** The home's spaces; lifts and stairs are included only once measured. */
 data class Home(val door: Door, val hall: Hall, val boot: Boot, val lift: Lift? = null, val stairs: Stairs? = null,
-    val missingLift: Set<TapeTarget> = emptySet(), val missingBoot: Set<TapeTarget> = emptySet())
+    val missingLift: Set<TapeTarget> = emptySet(), val missingBoot: Set<TapeTarget> = emptySet(),
+    val missingHall: Set<TapeTarget> = emptySet())
 
 /** One object against every space of the home. */
 data class MovingDayRow(val door: Pass, val hall: Pass, val boot: Pass, val lift: Pass? = null, val stairs: Pass? = null) {
@@ -20,7 +21,8 @@ data class MovingDayRow(val door: Pass, val hall: Pass, val boot: Pass, val lift
 
 fun movingDay(obj: Dimensions, home: Home): MovingDayRow = MovingDayRow(
     door = checkDoor(obj, home.door).let { Pass(it.fits, it.isTight, it.marginCm) },
-    hall = checkHall(obj, home.hall).let { Pass(it.fits, it.isTight, it.marginCm) },
+    hall = hallSideToGive(obj, home.hall, home.missingHall)?.let { Pass(false, false, 0f, missing = it) }
+        ?: checkHall(obj, home.hall).let { Pass(it.fits, it.isTight, it.marginCm) },
     lift = home.lift?.let { checkLift(obj, it, home.missingLift) }?.let { Pass(it.fits, it.isTight, it.marginCm, it.limit, missing = it.missing) },
     stairs = home.stairs?.let { checkStairs(obj, it) }?.let { Pass(it.fits, it.isTight, it.marginCm) },
     boot = checkCarBoot(obj, home.boot, home.missingBoot).let {

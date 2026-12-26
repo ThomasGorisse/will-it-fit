@@ -19,6 +19,7 @@ import com.gorisse.thomas.willitfit.fit.checkDoor
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.sizesFromText
 import com.gorisse.thomas.willitfit.fit.Hall
+import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.homeVerdict
 import com.gorisse.thomas.willitfit.fit.movingDay
@@ -53,6 +54,20 @@ class PrefsSpacesTest {
             file.edit().putBoolean(key, true).apply()
             assertEquals(expected, open().selectedSpace)
         }
+    }
+
+    @Test fun aUsualHallwaySizeSavedByAnOlderVersionMayNeverHaveBeenGiven() {
+        assertEquals(emptySet<TapeTarget>(), open().missingHallFields)
+        // Up to 3.8.1, typing the width alone saved the three sides.
+        file.edit().putFloat("hall_w", 100f).putFloat("hall_t", 90f).putFloat("hall_c", 240f).apply()
+        assertEquals(setOf(TapeTarget.HALL_TURN_WIDTH, TapeTarget.HALL_CEILING), open().missingHallFields)
+        // The usual size of the other unit too, and only until it is typed.
+        file.edit().putFloat("hall_t", 36 * LengthUnit.CM_PER_INCH).apply()
+        assertEquals(setOf(TapeTarget.HALL_TURN_WIDTH, TapeTarget.HALL_CEILING), open().missingHallFields)
+        open().run { setHallField(hall, TapeTarget.HALL_TURN_WIDTH) }
+        assertEquals(setOf(TapeTarget.HALL_CEILING), open().missingHallFields)
+        assertEquals(setOf(TapeTarget.HALL_CEILING), open()
+            .openWorkingCopy(MemoryPreferences(), SharedCheck(cube, Space.DOOR, door = Door(80f, 200f))).missingHallFields)
     }
 
     @Test fun importedWasherStaysMetricWhenReopenedInInches() {

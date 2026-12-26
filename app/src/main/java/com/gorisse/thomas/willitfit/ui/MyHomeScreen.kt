@@ -75,6 +75,7 @@ import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Pass
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.Space
+import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatLength
 import com.gorisse.thomas.willitfit.fit.formatMargin
@@ -176,7 +177,8 @@ fun MyHomeScreen(
                 )
                 SpaceItem(
                     Space.HALL.icon(), stringResource(Space.HALL.label()),
-                    stringResource(
+                    // The line gives the width and the turn: a side nobody gave is asked for, as for the lift.
+                    home.missingHall.firstOrNull { it != TapeTarget.HALL_CEILING }?.let { stringResource(it.label()) + " ?" } ?: stringResource(
                         R.string.home_my_hall_sizes,
                         formatLength(home.hall.widthCm, unit), formatLength(home.hall.turnWidthCm, unit),
                     ),
