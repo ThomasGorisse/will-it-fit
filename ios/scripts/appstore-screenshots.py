@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 import subprocess
 import time
+from launches import check_picture
 
 SIZES = {"iphone-6.9": (1320, 2868), "ipad-13": (2064, 2752)}
 SCREENS = [("1-home", "home"), ("2-door", "door:sofa3"),
@@ -88,7 +89,9 @@ def main():
                     sim("launch", udid, APP_ID, "-demo", demo,
                         "-AppleLanguages", f"({language})", "-AppleLocale", region)
                     time.sleep(8)  # Allow RealityKit assets and the launch transition to settle.
-                    sim("io", udid, "screenshot", "--type=png", out / (name + ".png"))
+                    picture = out / (name + ".png")
+                    sim("io", udid, "screenshot", "--type=png", picture)
+                    check_picture(picture)
         finally:
             sim("terminate", udid, APP_ID, check=False)
             sim("shutdown", udid, check=False)

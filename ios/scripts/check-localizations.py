@@ -35,6 +35,8 @@ def main():
     errors = []
     for filename in ("Localizable.xcstrings", "InfoPlist.xcstrings"):
         catalogue = json.loads((IOS / "WillItFitApp" / filename).read_text())
+        if not catalogue["strings"]:
+            errors.append(f"{filename}: no strings to check")
         for key, entry in catalogue["strings"].items():
             localizations = entry.get("localizations", {})
             reference = dict(units(localizations.get("en", {})))

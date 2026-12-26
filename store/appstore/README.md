@@ -30,15 +30,14 @@ Unicode normalization, comma-separated keywords without spaces or name-word repe
 and source bundle compliance (camera en/fr, encryption, privacy, iPad, optional AR,
 unchanged opaque 1024 icon). A single terminal LF is excluded from pasted text.
 
-CI's **App Store screenshots** job publishes `appstore-screenshots` with five native,
-unscaled light-theme PNGs per device/locale, status bar 9:41:
+The nightly run and manual **iOS** workflow produce `appstore-screenshots` with seven
+native, unscaled light-theme PNGs per device and locale. The status bar shows 9:41.
 
-- `iphone-6.9/{en-US,fr-FR}/{1-home,2-door,3-boot,4-hall,5-lift}.png`: 1320 × 2868.
-- `ipad-13/{en-US,fr-FR}/{1-home,2-door,3-boot,4-hall,5-lift}.png`: 2064 × 2752.
+- `iphone-6.9/{en-US,fr-FR}/{1-home,2-door,3-boot,4-hall,5-lift,6-legs-offer,7-legs-off}.png` at 1320 × 2868.
+- `ipad-13/{en-US,fr-FR}/{1-home,2-door,3-boot,4-hall,5-lift,6-legs-offer,7-legs-off}.png` at 2064 × 2752.
 
 Any missing file or wrong size fails capture and prevents publishing this artifact.
-Inspect the successful artifact before pasting. `ios-captures` retains extra light/dark
-QA shots and 1080 × 1920 share cards; those cards are not App Store screenshots.
+The separate `ios-captures` artifact covers light and dark mode, the car picker and large type.
 
 App privacy is **Data Not Collected**: no login, analytics or app network requests;
 camera processing stays local and sharing requires a user-selected destination.

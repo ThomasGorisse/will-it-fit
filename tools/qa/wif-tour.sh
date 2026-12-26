@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A filmed tour of Will It Fit (debug build, com.gorisse.thomas.willitfit.debug), recorded in 180s parts.
+# Tour of Will It Fit (debug build, com.gorisse.thomas.willitfit.debug).
 # First launch (onboarding, two pages), then every passage opened from a shared check link, the way
 # a friend's link opens it: door, car boot, hallway turn, lift, stairs. Then the evening (dark)
 # view and French, then the brand-colour screens. Each screen is a PNG in $SORTIE, named
@@ -7,7 +7,7 @@
 #
 # WIF_TOUR_FULL=1 adds the longer brand-colour/moving-day tour, for a real phone such as the Pixel 4a bench:
 #   ANDROID_SERIAL=… APK=… SORTIE=… WIF_TOUR_FULL=1 bash tools/qa/wif-tour.sh
-# Run by .github/workflows/qa-captures.yml (GitHub emulator) and by the pro machine's channel
+# Run by .github/workflows/nightly.yml (GitHub emulator) and by the pro machine's channel
 # (profile-private machine-pro.sh --scenario tools/qa/wif-tour.sh): both set ANDROID_SERIAL, APK
 # and SORTIE. Taps aim at a text (uiautomator dump), not at coordinates; a step it cannot find is
 # logged and the tour goes on.
@@ -51,7 +51,7 @@ def visible(node):
     x1, y1, x2, y2 = bounds(node)
     return x2 > x1 and y2 > y1
 def matches(node):
-    return any(want == v or want in v.split(", ") for v in
+    return any(want in v.splitlines() or want in v.split(", ") for v in
                (node.get("text", ""), node.get("content-desc", "")))
 if mode == "scroll":
     # Derive the swipe from the actual vertical scroll container, never a screen position.
@@ -122,10 +122,10 @@ set_field() {  # set_field <semantic label> <ASCII value>
   a input keyevent KEYCODE_BACK; sleep 1
 }
 capture() {  # capture <name> <required visible label>...
-  local name=$1 missing=0 label try; shift
+  local name=$1 missing=0 label; shift
   # The CI emulator renders 3D in software: the app can answer late and Android shows "isn't responding".
   # Be patient: tap Wait and look again, up to about a minute, before calling a label missing.
-  for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  for _ in {1..12}; do
     dump_ui
     if ui has "Wait" && ui has "Close app"; then
       dismiss_anr; sleep 5; continue
@@ -176,13 +176,19 @@ share_listing() {  # share_listing <cube side in cm>
 # Skip uses TextAction on both welcome pages. Capture each in all four combinations before
 # finishing onboarding; changing the app locale recreates the activity and preserves its step.
 welcome_variants() {  # welcome_variants <page>
-  local page=$1 mode locale night skip
+  local page=$1 mode locale night skip title
   for mode in en-light en-dark fr-light fr-dark; do
     case "$mode" in fr-*) locale=fr-FR; skip=Passer ;; *) locale=en-GB; skip=Skip ;; esac
+    case "$locale/$page" in
+      fr-FR/object) title="Que déplacez-vous ?" ;;
+      fr-FR/spaces) title="Par où faut-il passer ?" ;;
+      en-GB/object) title="What are you moving?" ;;
+      en-GB/spaces) title="Where must it go through?" ;;
+    esac
     case "$mode" in *-dark) night=yes ;; *) night=no ;; esac
     a cmd locale set-app-locales "$P" --locales "$locale" >/dev/null 2>&1
     a cmd uimode night "$night" >/dev/null 2>&1; sleep 2
-    capture "text-welcome-$page-$mode" "$skip"
+    capture "text-welcome-$page-$mode" "$skip" "$title"
   done
   a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
   a cmd uimode night no >/dev/null 2>&1; sleep 2
@@ -191,12 +197,12 @@ welcome_variants() {  # welcome_variants <page>
 # Mandatory CI coverage, independent of WIF_TOUR_FULL (which adds the longer moving-day tour).
 # Existing screens only. Never open external pages: the proof is the app's links and glyphs.
 text_action_tour() {  # text_action_tour <en-light|en-dark|fr-light|fr-dark>
-  local mode=$1 locale night edit choose close example back settings units privacy
+  local mode=$1 locale night edit choose back settings units privacy
   case "$mode" in
-    fr-*) locale=fr-FR; edit='Changer d’objet ou de dimensions'; choose='Choisir un coffre prédéfini'
-          close=Fermer; example='Break compact'; back=Retour; settings=Réglages; units=Unités; privacy='Politique de confidentialité' ;;
-    *) locale=en-GB; edit='Change object or sizes'; choose='Choose a car boot preset'
-       close=Close; example='Estate car'; back=Back; settings=Settings; units=Units; privacy='Privacy policy' ;;
+    fr-*) locale=fr-FR; edit="Changer d’objet ou de dimensions"; choose='Trouver ma voiture'
+          back=Retour; settings=Réglages; units=Unités; privacy='Politique de confidentialité' ;;
+    *) locale=en-GB; edit='Change object or sizes'; choose='Find your car'
+       back=Back; settings=Settings; units=Units; privacy='Privacy policy' ;;
   esac
   case "$mode" in *-dark) night=yes ;; *) night=no ;; esac
   a cmd locale set-app-locales "$P" --locales "$locale" >/dev/null 2>&1
@@ -208,11 +214,10 @@ text_action_tour() {  # text_action_tour <en-light|en-dark|fr-light|fr-dark>
   if seek_text "$choose"; then
     capture "text-boot-selector-$mode" "$choose"
     if tap_text "$choose"; then
-      capture "text-boot-catalogue-$mode" "$choose" "$close"
-      tap_text "$close"; sleep 1
+      capture "text-boot-catalogue-$mode" "$choose" "$back"
+      tap_text "$back"; sleep 1
     fi
   fi
-  if seek_text "$example"; then capture "text-boot-example-$mode" "$example"; fi
   # The same action returns to Home; it must still be reachable after scrolling the fields.
   if seek_text "$edit" up && tap_text "$edit"; then
     sleep "$WAIT"
@@ -230,7 +235,9 @@ text_action_tour() {  # text_action_tour <en-light|en-dark|fr-light|fr-dark>
   fi
 }
 
-[ -n "${APK:-}" ] && [ -f "$APK" ] && adb install -r "$APK" >/dev/null && echo "installed $APK"
+if [ -n "${APK:-}" ]; then
+  adb install -r "$APK" || exit 1
+fi
 a cmd uimode night no >/dev/null 2>&1
 # The hosted emulator is slow enough that system_server, the launcher or the app trip "isn't responding"
 # and the dialog hides the screen being captured. Hide those dialogs for the tour (emulator setting).
@@ -274,7 +281,11 @@ if [ "${WIF_TOUR:-}" = door ]; then
     sleep 2; shot "film-$1-a"; sleep 2; shot "film-$1-b"; sleep 3; shot "film-$1-c"
     sleep 12; shot "film-$1-share"
     adb exec-out run-as "$P" sh -c 'cat cache/photos/*.mp4' > "$OUT/film-$1.mp4" 2>/dev/null
-    [ "$(wc -c < "$OUT/film-$1.mp4")" -gt 100000 ] && report "film-$1: $(wc -c < "$OUT/film-$1.mp4") bytes" || report "film-$1: no film"
+    if [ "$(wc -c < "$OUT/film-$1.mp4")" -gt 100000 ]; then
+      report "film-$1: $(wc -c < "$OUT/film-$1.mp4") bytes"
+    else
+      report "film-$1: no film"
+    fi
     a input keyevent KEYCODE_BACK; sleep 1
   }
   film legs-fr "o=220x95x73&p=sofa3&legs=12&door=78x200" "Oui, sans ses pieds" "Partager un petit film"
@@ -341,7 +352,7 @@ a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 for mode in en-light en-dark fr-light fr-dark; do text_action_tour "$mode"; done
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 a cmd uimode night no >/dev/null 2>&1
-report "Text actions: welcome, boot check/navigation, preset capsule, catalogue, example capsule and Settings in English/French, light/dark. Missing labels above mean missing proof."
+report "Checked welcome, boot navigation, car search and Settings in English and French in both themes."
 report "Not covered: AR status-card Back requires a live AR tracking failure."
 
 # The screens of the brand-colour motif (home with an object, verdicts, catalogue, listing, My home, Settings).
@@ -422,9 +433,19 @@ if tap_text "Settings"; then
 fi
 fi
 
-report "Tour elapsed: ${SECONDS}s (CI records up to twelve 180s parts, stopping with the tour)."
-[ "$SECONDS" -le 2160 ] || report "WARNING: tour exceeded the 2160s video window; inspect timings in tour.log."
+report "Tour elapsed: ${SECONDS}s."
 
 # Did it crash?
 adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null
 [ -s "$OUT/crash.txt" ] && echo "CRASH BUFFER NOT EMPTY" || echo "crash buffer empty"
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+  # A screenshot of the launcher does not prove that the app opened.
+  for mode in en-light en-dark fr-light fr-dark; do
+    for screen in welcome-object welcome-spaces boot-navigation boot-catalogue; do
+      file="text-$screen-$mode"
+      grep -Fxq "$file: captured" "$OUT/coverage.txt" && [ -s "$OUT/$file.png" ] ||
+        { echo "Missing app screen $file" >&2; exit 1; }
+    done
+  done
+  if grep -Fq "$P" "$OUT/crash.txt"; then exit 1; fi
+fi
