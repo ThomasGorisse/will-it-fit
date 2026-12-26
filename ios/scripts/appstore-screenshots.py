@@ -7,7 +7,7 @@ from pathlib import Path
 import struct
 import subprocess
 import time
-from launches import check_picture
+from launches import check_picture, launch
 
 SIZES = {"iphone-6.9": (1320, 2868), "ipad-13": (2064, 2752)}
 SCREENS = [("1-home", "home"), ("2-door", "door:sofa3"),
@@ -85,9 +85,8 @@ def main():
                 out = args.output / family / locale
                 out.mkdir(parents=True, exist_ok=True)
                 for name, demo in SCREENS:
-                    sim("terminate", udid, APP_ID, check=False)
-                    sim("launch", udid, APP_ID, "-demo", demo,
-                        "-AppleLanguages", f"({language})", "-AppleLocale", region)
+                    launch(udid, args.output, f"{family}-{locale}-{name}", "-demo", demo,
+                           "-AppleLanguages", f"({language})", "-AppleLocale", region)
                     time.sleep(8)  # Allow RealityKit assets and the launch transition to settle.
                     picture = out / (name + ".png")
                     sim("io", udid, "screenshot", "--type=png", picture)
@@ -95,6 +94,7 @@ def main():
         finally:
             sim("terminate", udid, APP_ID, check=False)
             sim("shutdown", udid, check=False)
+    (args.output / "screen.bmp").unlink()
     validate(args.output)
 
 

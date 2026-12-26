@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The App Store set covers light mode on iPhone and iPad. These views caught
-# untranslated car names and clipped sizes at large type (#258).
+# Real screens in both themes, at normal and large type: they caught untranslated car names and
+# clipped sizes (#258). An overloaded Mac has taken three minutes to draw; still empty after four is a defect.
 set -euo pipefail
 app=$1 out=$2 device=$3
 id=com.gorisse.thomas.willitfit
@@ -9,17 +9,14 @@ xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$app"
 
 capture() {
-  local name=$1 demo=$2
+  local name=$1 demo=$2 deadline=$((SECONDS + 240))
   shift 2
   xcrun simctl terminate "$device" "$id" 2>/dev/null || true
   xcrun simctl launch "$device" "$id" -demo "$demo" "$@"
-  sleep 7
-  for attempt in 1 2; do
-    xcrun simctl io "$device" screenshot "$out/$name.png"
-    if python3 "$(dirname "$0")/launches.py" --check-picture "$out/$name.png"; then
-      return 0
-    fi
-    if [ "$attempt" = 1 ]; then sleep 30; fi
+  until ((SECONDS > deadline)); do
+    sleep 7
+    xcrun simctl io "$device" screenshot "$out/$name.png" || continue
+    if python3 "$(dirname "$0")/launches.py" --check-picture "$out/$name.png"; then return 0; fi
   done
   return 1
 }

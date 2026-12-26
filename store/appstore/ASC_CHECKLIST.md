@@ -26,9 +26,8 @@ below remain the manual fallback if the key lacks the rights.
 
 ## Before opening Connect (agent / release operator)
 
-- The nightly run checks the unsigned archive and captures the App Store images.
-  For another revision, run **iOS** manually. The `appstore-screenshots` artifact
-  has 28 images. The separate `ios-captures` artifact is for visual checks.
+- The nightly run checks the unsigned archive. Run **App Store screenshots** on the
+  release revision for the store images: its `appstore-screenshots` artifact has 28.
 - Publish the iOS section in `privacy-policy-ios.html` at the existing
   `https://thomasgorisse.github.io/willitfit/privacy/` page in the website repository.
   Keep the Android policy under its own heading; update the page's Android-only

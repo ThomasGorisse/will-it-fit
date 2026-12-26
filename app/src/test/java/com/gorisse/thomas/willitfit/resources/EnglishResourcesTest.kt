@@ -2,22 +2,27 @@ package com.gorisse.thomas.willitfit.resources
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
 
-class AmericanEnglishResourcesTest {
-    @Test fun americanEnglishKeepsDefaultNamesAttributesQuantitiesAndPlaceholders() {
+/**
+ * American English is the default, as on iPhone. Android gives a British phone the American folder rather
+ * than the default one, so British English needs its own; EnglishByCountryTest checks what a phone shows.
+ */
+class EnglishResourcesTest {
+    @Test fun britishEnglishKeepsDefaultNamesAttributesQuantitiesAndPlaceholders() {
         val defaults = entries(File(resourceRoot(), "values/strings.xml"))
-        val american = entries(File(resourceRoot(), "values-en-rUS/strings.xml"))
-        assertEquals(defaults.filterValues { it.getAttribute("translatable") != "false" }.keys, american.keys)
-        american.forEach { (name, us) ->
-            assertTrue("Unknown US resource: $name", name in defaults)
-            val uk = defaults.getValue(name)
-            assertEquals("$name resource type", uk.tagName, us.tagName)
-            assertEquals("$name attributes", attributes(uk), attributes(us))
-            val original = variants(uk)
-            val localized = variants(us)
+        val british = entries(File(resourceRoot(), "values-en-rGB/strings.xml"))
+        assertFalse("A US folder would win in every English-speaking country", File(resourceRoot(), "values-en-rUS").exists())
+        assertEquals(defaults.filterValues { it.getAttribute("translatable") != "false" }.keys, british.keys)
+        british.forEach { (name, uk) ->
+            val us = defaults.getValue(name)
+            assertEquals("$name resource type", us.tagName, uk.tagName)
+            assertEquals("$name attributes", attributes(us), attributes(uk))
+            val original = variants(us)
+            val localized = variants(uk)
             assertEquals("$name plural quantities", original.keys, localized.keys)
             original.forEach { (quantity, text) ->
                 val value = localized.getValue(quantity)
@@ -26,9 +31,6 @@ class AmericanEnglishResourcesTest {
                 assertEquals("$name/$quantity escapes", escapes(text), escapes(value))
             }
         }
-        assertEquals("Car trunk", american.getValue("space_boot").textContent)
-        assertEquals("Elevator", american.getValue("space_lift").textContent)
-        assertEquals("Door", american.getValue("space_door").textContent)
     }
 
     @Test fun americanPlayListingStaysWithinCharacterLimits() {

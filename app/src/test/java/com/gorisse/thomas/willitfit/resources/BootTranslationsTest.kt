@@ -61,8 +61,9 @@ class BootTranslationsTest {
             val tag = tags.getString(i)
             val folder = when (tag) {
                 "id" -> "values-in"
-                "en-US", "pt-BR", "zh-TW" -> "values-" + tag.replace("-", "-r")
-                else -> if (tag.startsWith("en-")) "values" else "values-" + tag.substringBefore('-')
+                "en-US" -> "values"
+                "pt-BR", "zh-TW" -> "values-" + tag.replace("-", "-r")
+                else -> if (tag.startsWith("en-")) "values-en-rGB" else "values-" + tag.substringBefore('-')
             }
             val strings = readStrings(File(resources, folder))
             for (key in keys) {

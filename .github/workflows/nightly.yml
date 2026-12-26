@@ -2,18 +2,25 @@ name: Nightly
 on:
   schedule:
     - cron: '27 2 * * *'
+  workflow_dispatch: # Try a fix on its branch, one part at a time.
+    inputs:
+      part:
+        type: choice
+        options: [all, tests, captures, ar, ios]
+        default: all
 
 permissions:
   contents: read
 
 jobs:
   android:
+    if: inputs.part != 'ios'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        suite: [tests, captures, ar]
+        suite: ${{ fromJSON(contains(fromJSON('["tests", "captures", "ar"]'), inputs.part) && format('["{0}"]', inputs.part) || '["tests", "captures", "ar"]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -61,23 +68,13 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
-          # A system dialog can take focus during first launch (#207).
-          script: >-
-            adb shell settings put global hide_error_dialogs 1 &&
-            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS --receiver-registered-only &&
-            adb shell am wait-for-broadcast-barrier &&
-            adb shell svc power stayon true &&
-            adb shell wm dismiss-keyguard &&
-            ./gradlew :app:connectedDebugAndroidTest -PqaAbi=x86_64 --console=plain &&
-            python3 .github/check-tests.py app/build/outputs/androidTest-results/connected &&
-            APK=app/build/outputs/apk/debug/app-debug.apk python3 tools/qa/process-death.py
+          script: tools/qa/ui-tests.sh
       - name: Capture the Android tour
         if: matrix.suite == 'captures'
         uses: reactivecircus/android-emulator-runner@v2
         env:
           SORTIE: qa-out
           APK: app/build/outputs/apk/debug/app-debug.apk
-          WIF_WAIT: 14
         with:
           api-level: 34
           target: google_apis
@@ -88,7 +85,10 @@ jobs:
           disk-size: 4096M
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: false
-          script: adb shell svc power stayon true && bash tools/qa/wif-tour.sh
+          # A quarter of the pixels, same layout: at full size the software renderer hangs and Android closes the app.
+          script: >-
+            adb shell wm size 540x1200 && adb shell wm density 210 &&
+            adb shell svc power stayon true && bash tools/qa/wif-tour.sh
       - name: Place a model on a recorded floor
         if: matrix.suite == 'ar'
         uses: reactivecircus/android-emulator-runner@v2
@@ -104,32 +104,100 @@ jobs:
           emulator-options: -no-window -gpu guest -camera-back virtualscene -camera-front emulated -no-snapshot -noaudio -no-boot-anim -memory 6144
           script: bash bench/.claude/scripts/ar-emulator-prepare.sh "$AR_OUT" && bash tools/qa/ar-emulator.sh
       - uses: actions/upload-artifact@v7
-        if: always() && matrix.suite != 'tests'
+        if: always() && (matrix.suite != 'tests' || failure())
         with:
           name: android-${{ matrix.suite }}
-          path: qa-out/
+          path: |
+            qa-out/
+            app/build/reports/androidTests/
           if-no-files-found: error
           retention-days: 2
 
+  # One Mac for everything: GitHub sometimes never gives a second one its machine.
   ios:
-    uses: ./.github/workflows/ios.yml
+    if: contains(fromJSON('["", "all", "ios"]'), inputs.part || '')
+    runs-on: macos-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: ios
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Generate the project
+        run: |
+          sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort -V | tail -1)"
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+      # The scheme includes the package tests as well as the app and extension tests.
+      - name: Run the full suite
+        run: |
+          cmp ../catalogue/cars.json WillItFitCore/Sources/WillItFitCore/Resources/cars.json
+          python3 scripts/check-localizations.py
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for r in sorted(devices, reverse=True) if "iOS" in r
+                     for d in devices[r] if d["name"].startswith("iPhone")))')
+          xcodebuild test -quiet -scheme WillItFit -destination "id=$device" \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult" |
+            python3 -c 'import json, sys
+          count = json.load(sys.stdin)["passedTests"]
+          print(f"{count} tests passed")
+          sys.exit(count == 0)'
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+      - name: Check car names, large type and dark mode
+        run: scripts/captures.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/WillItFit.app" "$RUNNER_TEMP/captures" "$DEVICE"
+      - name: Validate the unsigned iPhone archive
+        run: |
+          xcodebuild archive -quiet -scheme WillItFit -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/WillItFit.xcarchive" CODE_SIGNING_ALLOWED=NO
+          python3 scripts/check-release.py "$RUNNER_TEMP/WillItFit.xcarchive/Products/Applications/WillItFit.app"
+      - name: Cold starts, new installs and a busy share extension
+        run: |
+          xcodebuild build -quiet -scheme WillItFit -configuration Release -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
+          python3 -u scripts/launches.py "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/WillItFit.app" \
+            "$RUNNER_TEMP/launches" --home 5 --fresh 2 --lock 2
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios
+          path: |
+            ${{ runner.temp }}/captures/
+            ${{ runner.temp }}/launches/
+          if-no-files-found: error
+          retention-days: 2
 
   report:
     needs: [android, ios]
-    if: always() && (needs.android.result != 'success' || needs.ios.result != 'success')
+    if: >-
+      github.event_name == 'schedule' && !cancelled() &&
+      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
+      actions: read
       issues: write
     steps:
       - name: Open or update the nightly issue
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RESULTS: "Android ${{ needs.android.result }}, iOS ${{ needs.ios.result }}"
         run: |
+          set -euo pipefail
+          # What failed, by name. A job GitHub never gave a machine says nothing about the app.
+          failed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[]
+            | select((.runner_id // 0) != 0 and (.conclusion | IN("failure", "cancelled", "timed_out")))
+            | "- \(.name): \([.steps[] | select(.conclusion | IN("failure", "cancelled", "timed_out")) | .name] | first)"')
+          [ -n "$failed" ] || exit 0
           title='Nightly checks failed on main'
-          body="$RESULTS at $GITHUB_SHA. [View the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          body=$(printf '%s\n\nAt %s. [View the run](%s).' "$failed" "$GITHUB_SHA" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
           issue=$(gh issue list -R "$GITHUB_REPOSITORY" --search "in:title \"$title\"" --state open \
             --json number,title --jq '.[] | select(.title == "Nightly checks failed on main") | .number' | head -1)
           if [ -n "$issue" ]; then

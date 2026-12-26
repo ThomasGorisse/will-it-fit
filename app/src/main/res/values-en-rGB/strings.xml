@@ -92,21 +92,21 @@
 
     <string name="settings_title">Settings</string>
     <string name="settings_units">Units</string>
-    <string name="unit_cm">Centimeters</string>
+    <string name="unit_cm">Centimetres</string>
     <string name="unit_in">Inches</string>
     <string name="settings_privacy_title">Privacy</string>
     <string name="settings_privacy">Works offline. No account, no ads. The app itself sends nothing: it keeps on your phone only your sizes, your spaces, the things you name and your unit, and takes a photo only when you ask, for you to share or save. In AR, Google Play Services for AR collects an identifier, performance and diagnostic data, and which AR features are used; see Google\'s notice below.</string>
     <string name="settings_privacy_policy">Privacy policy</string>
-    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_licenses">Open-source licences</string>
     <string name="settings_licenses_body">Built with SceneView, Google Filament, Jetpack Compose and Material 3 (Apache 2.0), and ARCore (Google APIs Terms of Service).</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %1$s</string>
 
     <string name="action_measure">Measure with AR</string>
     <string name="door_measure">Measure the door with AR</string>
-    <string name="boot_measure">Measure the car trunk with AR</string>
+    <string name="boot_measure">Measure the car boot with AR</string>
     <string name="hall_measure">Measure the hallway with AR</string>
-    <string name="lift_measure">Measure the elevator with AR</string>
+    <string name="lift_measure">Measure the lift with AR</string>
     <string name="tape_title">AR tape</string>
 
     <string name="tape_searching">Move the phone slowly so it finds the surfaces</string>
@@ -119,7 +119,7 @@
     <string name="tape_again">Measure again</string>
     <string name="tape_use_as">Use as %1$s</string>
     <string name="tape_set">Set as %1$s: %2$s</string>
-    <string name="tape_accuracy">AR can be a few centimeters off. For a tight fit, check with a tape measure.</string>
+    <string name="tape_accuracy">AR can be a few centimetres off. For a tight fit, check with a tape measure.</string>
 
     <string name="tape_side_width">width</string>
     <string name="tape_side_depth">depth</string>
@@ -128,9 +128,9 @@
     <string name="tape_side_door_height">door height</string>
     <string name="tape_side_boot_opening_width">opening width</string>
     <string name="tape_side_boot_opening_height">opening height</string>
-    <string name="tape_side_boot_length">car trunk length</string>
-    <string name="tape_side_boot_width">car trunk width</string>
-    <string name="tape_side_boot_height">car trunk height</string>
+    <string name="tape_side_boot_length">car boot length</string>
+    <string name="tape_side_boot_width">car boot width</string>
+    <string name="tape_side_boot_height">car boot height</string>
     <string name="tape_side_hall_width">hallway width</string>
     <string name="tape_side_hall_turn_width">width after the turn</string>
     <string name="tape_side_hall_ceiling">ceiling</string>
@@ -143,19 +143,19 @@
     <string name="link_opened">The check you were sent is open, with its sizes.</string>
 
     <string name="space_door">Door</string>
-    <string name="space_boot">Car trunk</string>
+    <string name="space_boot">Car boot</string>
     <string name="boot_verify_estimate">Check the estimate · %1$s</string>
     <string name="boot_to_check">To check · %1$s</string>
     <string name="boot_yours">yours</string>
     <string name="boot_unverified">unverified</string>
-    <string name="boot_enter">Enter the car trunk\'s size</string>
+    <string name="boot_enter">Enter the car boot\'s size</string>
     <string name="boot_preset_city">City car</string>
     <string name="boot_preset_compact">Compact hatchback</string>
-    <string name="boot_preset_estate">Station wagon</string>
+    <string name="boot_preset_estate">Estate car</string>
     <string name="boot_preset_suv">SUV</string>
     <string name="boot_preset_van">Cargo van</string>
     <string name="boot_preset_typical">Estimated planning values. Measure your own car to confirm.</string>
-    <string name="boot_preset_custom">Your car trunk measurements. Choose a preset to start again.</string>
+    <string name="boot_preset_custom">Your car boot measurements. Choose a preset to start again.</string>
     <string name="boot_length_seats_down">Floor length · rear seats down</string>
 
     <string name="boot_yes_seats_down">Fits with rear seats down</string>
@@ -164,28 +164,28 @@
     <string name="boot_change_object">Change object or sizes</string>
     <string name="boot_3d_help">Opening inside the seals; floor width between wheel arches; length with seats up; usable height to shelf or roof. Rear seats stay up when possible. A diagonal uses one fixed angle through the opening. Check the sill, roof slope and folded seat steps in your car.</string>
 
-    <string name="boot_yes">Yes, it fits in the car trunk</string>
-    <string name="boot_tight">Yes, but it\'s tight in the car trunk</string>
-    <string name="boot_no">No, it won\'t fit in the car trunk</string>
-    <string name="boot_opening">Car trunk opening</string>
-    <string name="boot_inside">Inside the car trunk</string>
+    <string name="boot_yes">Yes, it fits in the car boot</string>
+    <string name="boot_tight">Yes, but it\'s tight in the car boot</string>
+    <string name="boot_no">No, it won\'t fit in the car boot</string>
+    <string name="boot_opening">Car boot opening</string>
+    <string name="boot_inside">Inside the car boot</string>
     <string name="boot_width">Width</string>
     <string name="boot_height">Height</string>
     <string name="boot_length">Length</string>
-    <string name="boot_example">Station wagon</string>
-    <string name="boot_example_help">Using the station wagon example until you enter your own measurements.</string>
+    <string name="boot_example">Estate car</string>
+    <string name="boot_example_help">Using the estate car example until you enter your own measurements.</string>
     <string name="boot_margin_spare">%1$s to spare · %2$s</string>
     <string name="boot_limit_opening_width">opening width</string>
     <string name="boot_limit_opening_height">opening height</string>
-    <string name="boot_limit_length">car trunk length</string>
-    <string name="boot_limit_width">car trunk width</string>
-    <string name="boot_limit_height">car trunk height</string>
+    <string name="boot_limit_length">car boot length</string>
+    <string name="boot_limit_width">car boot width</string>
+    <string name="boot_limit_height">car boot height</string>
 
-    <string name="boot_over_opening_width">%1$s too wide for the car trunk opening</string>
-    <string name="boot_over_opening_height">%1$s too tall for the car trunk opening</string>
-    <string name="boot_over_length">%1$s too long for the car trunk</string>
-    <string name="boot_over_width">%1$s too wide for the car trunk</string>
-    <string name="boot_over_height">%1$s too tall for the car trunk</string>
+    <string name="boot_over_opening_width">%1$s too wide for the car boot opening</string>
+    <string name="boot_over_opening_height">%1$s too tall for the car boot opening</string>
+    <string name="boot_over_length">%1$s too long for the car boot</string>
+    <string name="boot_over_width">%1$s too wide for the car boot</string>
+    <string name="boot_over_height">%1$s too tall for the car boot</string>
     <string name="photo_boot">Opening %1$s · inside %2$s</string>
 
     <string name="space_hall">Hallway</string>
@@ -218,7 +218,7 @@
     <string name="reminder_title">Eyeing a new sofa?</string>
     <string name="reminder_body">Check it fits your door before it\'s delivered.</string>
     <string name="whats_new_title">New: share a listing, get the answer</string>
-    <string name="whats_new_body">Share a furniture listing to Will It Fit: it says at once if it gets through your door, hallway, stairs and elevator, and into your car trunk.</string>
+    <string name="whats_new_body">Share a furniture listing to Will It Fit: it says at once if it gets through your door, hallway, stairs and lift, and into your car boot.</string>
 
     <string name="home_my_title">My home</string>
     <string name="home_my_spaces">Your spaces</string>
@@ -226,7 +226,7 @@
     <string name="home_my_boot_sizes">Opening %1$s</string>
     <string name="home_my_moving_day">Moving day</string>
     <string name="home_my_summary">Into your home: %1$d of %2$d</string>
-    <string name="home_my_empty">Name your things once: on moving day, each one gets its answer for the door, the hallway, the elevator, the stairs and the car trunk.</string>
+    <string name="home_my_empty">Name your things once: on moving day, each one gets its answer for the door, the hallway, the lift, the stairs and the car boot.</string>
     <string name="home_my_not_measured">%1$s · typical, not measured</string>
 
     <string name="home_my_edit">Edit</string>
@@ -245,26 +245,26 @@
     <string name="home_my_name_taken">You already have a thing with this name.</string>
     <string name="home_my_share">Share moving day</string>
 
-    <string name="space_lift">Elevator</string>
-    <string name="lift_enter">Will it fit in the elevator?</string>
-    <string name="lift_yes">Yes, it fits in the elevator</string>
+    <string name="space_lift">Lift</string>
+    <string name="lift_enter">Will it fit in the lift?</string>
+    <string name="lift_yes">Yes, it fits in the lift</string>
     <string name="lift_tight">Yes, but it is a tight fit</string>
-    <string name="lift_no">No, it won\'t fit in the elevator</string>
+    <string name="lift_no">No, it won\'t fit in the lift</string>
     <string name="lift_opening">Door opening</string>
     <string name="lift_inside">Inside the cabin</string>
     <string name="lift_depth">Depth</string>
     <string name="lift_help">Measure the clear opening and the inside of the cabin. The check assumes an open lobby and a level carry.</string>
-    <string name="lift_example_help">Using a typical elevator until you enter yours</string>
+    <string name="lift_example_help">Using a typical lift until you enter yours</string>
     <string name="lift_limit_door_width">door width</string>
     <string name="lift_limit_door_height">door height</string>
 
-    <string name="lift_check_entry">Check the elevator entrance</string>
-    <string name="lift_inside_only">It fits inside the cabin. Check the space to maneuver through the door.</string>
-    <string name="lift_limit_entry">space to maneuver</string>
+    <string name="lift_check_entry">Check the lift entrance</string>
+    <string name="lift_inside_only">It fits inside the cabin. Check the space to manoeuvre through the door.</string>
+    <string name="lift_limit_entry">space to manoeuvre</string>
     <string name="lift_limit_floor">cabin floor</string>
     <string name="lift_limit_height">cabin height</string>
     <string name="lift_diagonally">diagonally</string>
-    <string name="photo_lift">Elevator %1$s · cabin %2$s</string>
+    <string name="photo_lift">Lift %1$s · cabin %2$s</string>
 
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_object">What are you moving?</string>
@@ -287,15 +287,15 @@
     <string name="boot_source_bed">Published Ford bed dimensions · opening estimated. Below bed rails, tailgate closed; check load restraint and weight limits.</string>
     <string name="boot_source_van">Published Renault dimensions · opening height estimated. Check your own van.</string>
 
-    <string name="boot_share_chooser">Share the car trunk check</string>
-    <string name="boot_share_custom">Your car trunk</string>
-    <string name="boot_share_custom_inline">your car trunk</string>
+    <string name="boot_share_chooser">Share the car boot check</string>
+    <string name="boot_share_custom">Your car boot</string>
+    <string name="boot_share_custom_inline">your car boot</string>
     <string name="boot_share_city_inline">a city car</string>
     <string name="boot_share_compact_inline">a compact hatchback</string>
-    <string name="boot_share_estate_inline">a station wagon</string>
+    <string name="boot_share_estate_inline">an estate car</string>
     <string name="boot_share_suv_inline">an SUV</string>
     <string name="boot_share_van_inline">a cargo van</string>
-    <string name="boot_share_measurements">Your car trunk measurements</string>
+    <string name="boot_share_measurements">Your car boot measurements</string>
 
     <string name="boot_just">Fits, just</string>
     <string name="boot_just_seats_down">Fits, just — seats down</string>
@@ -357,11 +357,11 @@
     <string name="ar_back_to_check">Enter dimensions</string>
     <string name="door_over_width">%1$s too wide for the door</string>
     <string name="door_over_height">%1$s too tall for the door</string>
-    <string name="lift_over_door_width">%1$s too wide for the elevator door</string>
-    <string name="lift_over_door_height">%1$s too tall for the elevator door</string>
+    <string name="lift_over_door_width">%1$s too wide for the lift door</string>
+    <string name="lift_over_door_height">%1$s too tall for the lift door</string>
     <string name="lift_over_floor">%1$s too big for the cabin floor</string>
     <string name="lift_over_height">%1$s too tall for the cabin</string>
-    <string name="lift_over_entry">%1$s short of room to enter the elevator</string>
+    <string name="lift_over_entry">%1$s short of room to enter the lift</string>
 
     <string name="listing_gets_in">It gets in</string>
     <string name="listing_tight">It gets in, but only just</string>
@@ -399,16 +399,16 @@
         <item quantity="other">%1$d won\'t pass the hallway</item>
     </plurals>
     <plurals name="moving_day_blocked_lift">
-        <item quantity="one">%1$d won\'t pass the elevator</item>
-        <item quantity="other">%1$d won\'t pass the elevator</item>
+        <item quantity="one">%1$d won\'t pass the lift</item>
+        <item quantity="other">%1$d won\'t pass the lift</item>
     </plurals>
     <plurals name="moving_day_blocked_stairs">
         <item quantity="one">%1$d won\'t pass the stairs</item>
         <item quantity="other">%1$d won\'t pass the stairs</item>
     </plurals>
     <plurals name="moving_day_blocked_boot">
-        <item quantity="one">%1$d won\'t fit in the car trunk</item>
-        <item quantity="other">%1$d won\'t fit in the car trunk</item>
+        <item quantity="one">%1$d won\'t fit in the car boot</item>
+        <item quantity="other">%1$d won\'t fit in the car boot</item>
     </plurals>
 
     <string name="result_example">Example · %1$s</string>
@@ -417,12 +417,12 @@
     <string name="ar_offline_detail">Your phone is offline. You can still enter the dimensions yourself.</string>
     <string name="boot_estimated">estimated</string>
     <string name="car_body_hatchback">Hatchback</string>
-    <string name="car_body_estate">Station wagon</string>
+    <string name="car_body_estate">Estate</string>
     <string name="car_body_suv">SUV</string>
-    <string name="car_body_sedan">Sedan</string>
-    <string name="car_body_mpv">Minivan</string>
+    <string name="car_body_sedan">Saloon</string>
+    <string name="car_body_mpv">MPV</string>
     <string name="car_body_van">Van</string>
-    <string name="car_body_coupe">Coupe</string>
+    <string name="car_body_coupe">Coupé</string>
     <string name="car_body_pickup">Pickup</string>
     <string name="boot_coverage_published">%1$d/%2$d published</string>
     <string name="boot_coverage_estimated">%1$d/%2$d · %3$d est.</string>

@@ -26,7 +26,7 @@ class StairFieldsTest {
         val unit = mutableStateOf(LengthUnit.CM)
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
-            WillItFitTheme {
+            WithoutScene {
                 DoorScreen(link.dims, draft.door, unit.value, draft, onDoor = {}, onBack = {},
                     shared = link)
             }

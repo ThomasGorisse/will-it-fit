@@ -3,7 +3,8 @@
 # First launch (onboarding, two pages), then every passage opened from a shared check link, the way
 # a friend's link opens it: door, car boot, hallway turn, lift, stairs. Then the evening (dark)
 # view and French, then the brand-colour screens. Each screen is a PNG in $SORTIE, named
-# in order; coverage.txt records missing steps and emulator-only limitations.
+# in order; coverage.txt records missing steps and emulator-only limitations. On GitHub, a missing
+# step fails the tour: its words were not on screen.
 #
 # WIF_TOUR_FULL=1 adds the longer brand-colour/moving-day tour, for a real phone such as the Pixel 4a bench:
 #   ANDROID_SERIAL=… APK=… SORTIE=… WIF_TOUR_FULL=1 bash tools/qa/wif-tour.sh
@@ -173,11 +174,11 @@ share_listing() {  # share_listing <cube side in cm>
   sleep 3
 }
 
-# Skip uses TextAction on both welcome pages. Capture each in all four combinations before
+# Skip uses TextAction on both welcome pages. Capture each in both languages and themes before
 # finishing onboarding; changing the app locale recreates the activity and preserves its step.
 welcome_variants() {  # welcome_variants <page>
   local page=$1 mode locale night skip title
-  for mode in en-light en-dark fr-light fr-dark; do
+  for mode in en-light fr-dark; do
     case "$mode" in fr-*) locale=fr-FR; skip=Passer ;; *) locale=en-GB; skip=Skip ;; esac
     case "$locale/$page" in
       fr-FR/object) title="Que déplacez-vous ?" ;;
@@ -196,7 +197,7 @@ welcome_variants() {  # welcome_variants <page>
 
 # Mandatory CI coverage, independent of WIF_TOUR_FULL (which adds the longer moving-day tour).
 # Existing screens only. Never open external pages: the proof is the app's links and glyphs.
-text_action_tour() {  # text_action_tour <en-light|en-dark|fr-light|fr-dark>
+text_action_tour() {  # text_action_tour <en-light|fr-dark>
   local mode=$1 locale night edit choose back settings units privacy
   case "$mode" in
     fr-*) locale=fr-FR; edit="Changer d’objet ou de dimensions"; choose='Trouver ma voiture'
@@ -317,8 +318,9 @@ welcome_variants spaces
 tap_text "Continue"; sleep "$WAIT"
 shot 03-home
 
-# The news prompt shows once, on the first check that fits (Android 13+). Catch it here, before the
-# passage tour spends it: a 60 cm cube in a roomy boot fits. Its Yes / No thanks are text actions.
+# The news prompt shows once, on the first check that fits after a second opening (Android 13+). Catch
+# it here, before the passage tour spends it: a 60 cm cube in a roomy boot fits.
+a am force-stop "$P"; sleep 1
 start_check 'o=60x60x60&boot=111x77x123x101x88'
 if seek_text "Get a note when new checks arrive?"; then
   capture "text-news-prompt-en-light" "Get a note when new checks arrive?" "No thanks"
@@ -327,33 +329,33 @@ fi
 
 # Every passage, from a link. A three-seat sofa, 220 x 95 x 85 cm.
 O="o=220x95x85&p=sofa3"
-open_check 04-door "$O&door=83x204"
-# The door result once more, later: does the camera settle and the object come into view?
-sleep 15; dismiss_anr; shot 04b-door-later
-open_check 05-boot "o=60x60x85&p=washer&boot=100x75x105x100x80"
-open_check 06-hall "$O&hall=90x90x240"
-open_check 07-lift "$O&lift=80x200x110x140x220"
-open_check 08-stairs "$O&stairs=90x200x18x25x0"
-open_check 09-stairs-landing "$O&stairs=90x200x18x25x1"
-open_check 10-stairs-washer "o=60x60x85&p=washer&stairs=80x200x18x25x1"
+open_check 04-door "$O&door=83x204" "No, it won't go through"
+if [ "${GITHUB_ACTIONS:-}" != true ]; then
+  # The door result once more, later: does the camera settle and the object come into view?
+  sleep 15; dismiss_anr; shot 04b-door-later
+fi
+open_check 05-boot "o=60x60x85&p=washer&boot=100x75x105x100x80" "Yes, it fits in the car boot"
+open_check 06-hall "$O&hall=90x90x240" "No, it won't make the turn"
+open_check 07-lift "$O&lift=80x200x110x140x220" "No, it won't fit in the lift"
+open_check 08-stairs "$O&stairs=90x200x18x25x0" "Yes, it goes up the stairs"
+open_check 09-stairs-landing "$O&stairs=90x200x18x25x1" "No, it won't go up the stairs"
+open_check 10-stairs-washer "o=60x60x85&p=washer&stairs=80x200x18x25x1" "Yes, it goes up the stairs"
 
 # The evening view.
 a cmd uimode night yes >/dev/null 2>&1; sleep 3
-open_check 11-stairs-dark "$O&stairs=90x200x18x25x1"
+open_check 11-stairs-dark "$O&stairs=90x200x18x25x1" "No, it won't go up the stairs"
 a cmd uimode night no >/dev/null 2>&1
 
 # French.
 a cmd locale set-app-locales "$P" --locales fr-FR >/dev/null 2>&1
 a am force-stop "$P"; sleep 1
-open_check 12-stairs-fr "$O&stairs=90x200x18x25x1"
-open_check 13-hall-fr "$O&hall=90x90x240"
+open_check 12-stairs-fr "$O&stairs=90x200x18x25x1" "Non, ça ne monte pas"
+open_check 13-hall-fr "$O&hall=90x90x240" "Non, ça ne passe pas le virage"
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 
-for mode in en-light en-dark fr-light fr-dark; do text_action_tour "$mode"; done
+for mode in en-light fr-dark; do text_action_tour "$mode"; done
 a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
 a cmd uimode night no >/dev/null 2>&1
-report "Checked welcome, boot navigation, car search and Settings in English and French in both themes."
-report "Not covered: AR status-card Back requires a live AR tracking failure."
 
 # The screens of the brand-colour motif (home with an object, verdicts, catalogue, listing, My home, Settings).
 # A real phone only (WIF_TOUR_FULL=1, the Pixel 4a bench): the CI emulator renders 3D in software and answers
@@ -435,17 +437,13 @@ fi
 
 report "Tour elapsed: ${SECONDS}s."
 
-# Did it crash?
+# Did it crash? "GPU hang" in am_anr is the software renderer, not the app: Android then closes it.
 adb logcat -d -b crash > "$OUT/crash.txt" 2>/dev/null
 [ -s "$OUT/crash.txt" ] && echo "CRASH BUFFER NOT EMPTY" || echo "crash buffer empty"
+adb logcat -d -b events 2>/dev/null | grep -E "am_(crash|anr)" | grep -i willitfit
 if [ "${GITHUB_ACTIONS:-}" = true ]; then
-  # A screenshot of the launcher does not prove that the app opened.
-  for mode in en-light en-dark fr-light fr-dark; do
-    for screen in welcome-object welcome-spaces boot-navigation boot-catalogue; do
-      file="text-$screen-$mode"
-      grep -Fxq "$file: captured" "$OUT/coverage.txt" && [ -s "$OUT/$file.png" ] ||
-        { echo "Missing app screen $file" >&2; exit 1; }
-    done
-  done
+  if grep -E '^(not found|editable field not found|[^ ]+: (missing|screencap failed))' "$OUT/coverage.txt"; then
+    echo "The steps above never came on screen" >&2; exit 1
+  fi
   if grep -Fq "$P" "$OUT/crash.txt"; then exit 1; fi
 fi

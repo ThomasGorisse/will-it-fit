@@ -89,13 +89,7 @@ class NothingIsLostTest {
 
     private fun frame() = compose.mainClock.advanceTimeByFrame()
 
-    private fun await(matcher: SemanticsMatcher): SemanticsNodeInteraction {
-        compose.waitUntil("semantics: $matcher", 15_000) {
-            frame()
-            compose.onAllNodes(matcher).fetchSemanticsNodes().size == 1
-        }
-        return compose.onNode(matcher)
-    }
+    private fun await(matcher: SemanticsMatcher) = compose.await(matcher)
 
     private fun selectSpace(space: Space) {
         expected = expected + mapOf(

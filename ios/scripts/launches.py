@@ -12,6 +12,8 @@ import sys
 import tempfile
 import time
 
+# GitHub's Macs draw in two seconds or, overloaded, in up to 185. An app that waits for ever never draws.
+LIMIT = 240
 APP = "com.gorisse.thomas.willitfit"
 GROUP = "group.com.gorisse.thomas.willitfit"
 
@@ -44,12 +46,12 @@ def simctl(*args, check=True):
     return subprocess.run(["xcrun", "simctl", *args], check=check, stdout=subprocess.PIPE, text=True).stdout.strip()
 
 
-def launch(device, out, name):
+def launch(device, out, name, *arguments):
+    """Start the app and return once it has drawn a screen."""
     simctl("terminate", device, APP, check=False)
-    pid = int(simctl("launch", device, APP).rsplit(":", 1)[1])
+    pid = int(simctl("launch", device, APP, *arguments).rsplit(":", 1)[1])
     start = time.monotonic()
     picture = out / "screen.bmp"
-    sampled = False
     time.sleep(1)  # Let the transition from the home screen finish before sampling.
     while True:
         simctl("io", device, "screenshot", "--type=bmp", str(picture))
@@ -59,18 +61,16 @@ def launch(device, out, name):
         except ProcessLookupError:
             break
         if not blank(picture):
-            print(f"{name} drew a screen after {elapsed:.1f}s")
+            print(f"{name} drew a screen after {elapsed:.1f}s", flush=True)
             return
-        if elapsed >= 40:
-            break
-        if elapsed >= 7 and not sampled:
+        if elapsed >= LIMIT:
             subprocess.run(["sudo", "sample", str(pid), "2", "-mayDie", "-file", out / f"{name}-stack.txt"])
-            sampled = True
+            break
         time.sleep(.5)
-    log = simctl("spawn", device, "log", "show", "--last", "2m", "--style", "compact",
+    log = simctl("spawn", device, "log", "show", "--last", "5m", "--style", "compact",
                  "--predicate", 'process == "WillItFit"', check=False)
     (out / f"{name}-log.txt").write_text(log)
-    sys.exit(f"{name}: the app exited or stayed blank for 40 seconds")
+    sys.exit(f"{name}: the app exited or stayed blank for {LIMIT} seconds")
 
 
 def main():

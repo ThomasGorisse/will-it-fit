@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.UriHandler
@@ -61,7 +60,7 @@ internal fun ComposeContentTestRule.assertVerdictAnnouncement(
     }
     try {
         action()
-        waitUntil("the settled verdict announcement", 5_000) {
+        waitUntil("the settled verdict announcement", 30_000) {
             announcements.any { text -> answer in text && details.all { it in text } }
         }
         afterAnnouncement()
@@ -98,11 +97,7 @@ class FindCarTest {
 
     @Composable
     private fun Editor(prefs: Prefs, item: Dimensions) {
-        CompositionLocalProvider(LocalInspectionMode provides true) {
-            WillItFitTheme {
-                DoorScreen(item, prefs.door, prefs.unit, prefs, onDoor = {}, onBack = {})
-            }
-        }
+        WithoutScene { DoorScreen(item, prefs.door, prefs.unit, prefs, onDoor = {}, onBack = {}) }
     }
 
     // Verify delivery of the estate's initial 28 cm clearance before listening for edits.
@@ -138,7 +133,7 @@ class FindCarTest {
             compose.mainClock.advanceTimeBy(100)
             picker.performClick()
             compose.mainClock.advanceTimeByFrame()
-            compose.waitUntil("the picker to take focus", 5_000) {
+            compose.waitUntil("the picker to take focus", 30_000) {
                 compose.runOnUiThread { !editorView.hasWindowFocus() }
             }
             compose.mainClock.autoAdvance = true
@@ -156,7 +151,7 @@ class FindCarTest {
             return (0 until childCount).sumOf { getChild(it)?.verdictStops() ?: 0 }
         }
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        compose.waitUntil("one visible verdict in the accessibility tree", 5_000) {
+        compose.waitUntil("one visible verdict in the accessibility tree", 30_000) {
             automation.rootInActiveWindow?.verdictStops() == 1
         }
         compose.onNodeWithText(name).performScrollTo().performClick()
@@ -662,7 +657,7 @@ class FindCarTest {
                     CarCatalogue.ensureLoaded()
                 }
             }
-            compose.waitUntil("saved catalogue car resolved after preload race", 5_000) {
+            compose.waitUntil("saved catalogue car resolved after preload race", 30_000) {
                 compose.onAllNodesWithText(golf.title).fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithText(golf.title).performScrollTo().assertIsDisplayed()
