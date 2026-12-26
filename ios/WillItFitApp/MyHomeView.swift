@@ -98,7 +98,11 @@ struct MyHomeView: View {
         Text("Name your things once: on moving day, each one gets its answer for the door, the hallway, the elevator, the stairs and the car trunk.")
           .foregroundStyle(Ink.muted).accessibilityIdentifier("emptyHome")
       } else {
-        Text("Into your home: \(rows.filter { $0.1.getsIn }.count) of \(rows.count)").font(.headline)
+        if state.home.typicalEntry.isEmpty {
+          Text("Into your home: \(rows.filter { $0.1.getsIn }.count) of \(rows.count)").font(.headline)
+        } else {
+          Text("Door and hallway at typical sizes until you measure yours in My home.").foregroundStyle(Ink.muted)
+        }
         ForEach(rows, id: \.0.name) { thing, row in
           let verdict = state.home.verdict(row)
           VStack(alignment: .leading, spacing: 6) {
@@ -107,18 +111,12 @@ struct MyHomeView: View {
                 Image(systemName: "pencil").accessibilityLabel("Rename or delete")
               }
             }.buttonStyle(.plain)
-            if let blocked = verdict.blockedAt {
-              Label { Text("Blocked at \(blocked.0 == .boot ? state.home.bootLabel : blocked.0.label)") } icon: { Image(systemName: "xmark.circle") }
-                .foregroundStyle(Ink.verdict(.fails))
-            } else if let missing = verdict.toVerify?.1.missing {
-              Label(missing.verificationLabel, systemImage: "questionmark.circle")
-                .foregroundStyle(Ink.verdict(.checkEntry))
-            } else if verdict.needsEntryCheck {
-              Label("Check the elevator entrance.", systemImage: "questionmark.circle")
-                .foregroundStyle(Ink.verdict(.checkEntry))
+            let result = answer(verdict)
+            if let example = verdict.exampleTitle {
+              Label(example, systemImage: "ruler").foregroundStyle(Ink.muted)
+              Text(verbatim: result.text)
             } else {
-              Label(verdict.tight ? String(localized: "A tight fit.") : String(localized: "It fits."), systemImage: verdict.tight ? "exclamationmark.circle" : "checkmark.circle")
-                .foregroundStyle(Ink.verdict(verdict.tight ? .tight : .fits))
+              Label(result.text, systemImage: result.symbol).foregroundStyle(Ink.verdict(result.tone))
             }
             Button { state.open(thing, in: verdict.worst) } label: {
               TextAction(title: "See it in 3D: \(verdict.worst.label)")
@@ -129,6 +127,18 @@ struct MyHomeView: View {
         }
       }
     }
+  }
+  private func answer(_ verdict: HomeVerdict) -> (text: String, symbol: String, tone: VerdictTone) {
+    if let blocked = verdict.blockedAt {
+      let place = blocked.0 == .boot ? state.home.bootLabel : blocked.0.label
+      return (String(localized: "Blocked at \(place)"), "xmark.circle", .fails)
+    }
+    if let pass = verdict.toVerify?.1 {
+      return (pass.missing?.verificationLabel ?? String(localized: "Check the elevator entrance."),
+        "questionmark.circle", .checkEntry)
+    }
+    return verdict.tight ? (String(localized: "A tight fit."), "exclamationmark.circle", .tight)
+      : (String(localized: "It fits."), "checkmark.circle", .fits)
   }
   private var addThing: some View {
     VStack(alignment: .leading, spacing: 12) {

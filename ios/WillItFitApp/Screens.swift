@@ -300,8 +300,7 @@ struct CheckAnswerView: View {
   let answer: FitAnswer
   let exampleTitle: String?
   var body: some View {
-    AnswerView(headline: exampleTitle ?? answer.headline, tone: answer.tone, isExample: exampleTitle != nil) {
-      if exampleTitle != nil { Text(verbatim: answer.headline) }
+    AnswerView(headline: answer.headline, tone: answer.tone, exampleTitle: exampleTitle) {
       Text(verbatim: answer.detail).font(.body).monospacedDigit()
       if exampleTitle != nil {
         Text("Enter your own measurements in the fields below.").foregroundStyle(Ink.muted)

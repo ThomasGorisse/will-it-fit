@@ -45,6 +45,18 @@ final class HomeVerdictTests: XCTestCase {
     XCTAssertFalse(tight.tight)
     XCTAssertEqual(tight.worst, .lift)
   }
+  func testSizesNobodyGaveMakeAnExample() {
+    let row = MovingDayRow(door: clear, hall: clear, boot: clear)
+    XCTAssertFalse(homeVerdict(row, bootTyped: false).isExample)
+    XCTAssertTrue(homeVerdict(row, bootTyped: false, typical: [.hall]).isExample)
+    let blocked = Pass(fits: false, isTight: false, marginCm: -3)
+    let shut = MovingDayRow(door: blocked, hall: blocked, boot: clear)
+    XCTAssertTrue(homeVerdict(shut, bootTyped: false, typical: [.door, .hall]).isExample)
+    // A measured space in the way is a real no, whatever the other one is.
+    let measuredHall = homeVerdict(shut, bootTyped: false, typical: [.door])
+    XCTAssertEqual(measuredHall.blockedAt?.0, .hall)
+    XCTAssertFalse(measuredHall.isExample)
+  }
   func testOnlyAnUnsuccessfulEntryLimitNeedsChecking() {
     let tight = homeVerdict(MovingDayRow(door: clear, hall: clear, boot: clear,
       lift: Pass(fits: true, isTight: true, marginCm: 0, liftLimit: .entry)), bootTyped: false)

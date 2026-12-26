@@ -351,6 +351,20 @@ import WillItFitCore
     XCTAssertEqual(AppState(defaults: defaults).home.car, .clio)
   }
 
+  func testMovingDayGivesNoAnswerForADoorNobodyMeasured() throws {
+    let suite = "MovingDayTypical-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    XCTAssertTrue(state.home.keep(name: "Washer", dims: Preset.washer.dimensions))
+    var sent: String { state.home.checklist(for: state.check) }
+    XCTAssertFalse(sent.contains("✓"), sent)
+    state.check.edit(.doorWidth, text: "90")
+    XCTAssertTrue(sent.contains(Space.door.label + " ✓"), sent)
+    XCTAssertTrue(sent.contains(Space.hall.label + " ?"), sent)
+  }
+
   func testMovingDayUsesTheSavedStairsForTheKeptSofa() throws {
     let suite = "MovingDayStairs-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

@@ -30,6 +30,15 @@ extension VerdictTone {
   }
 }
 
+extension HomeVerdict {
+  /// As on the check screen, sizes nobody gave are named as an example.
+  var exampleTitle: String? {
+    guard isExample else { return nil }
+    let spaces = passes.map(\.0).filter(typical.contains).map(\.label).joined(separator: ", ")
+    return String(localized: "Example · \(spaces)")
+  }
+}
+
 extension Carry {
   /// Android's carry phrase ("on its side, turned").
   var phrase: String {

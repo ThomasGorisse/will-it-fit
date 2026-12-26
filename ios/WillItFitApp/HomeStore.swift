@@ -101,7 +101,9 @@ import WillItFitAppModel
     guard let car else { return Space.boot.label }
     return "\(car.label) · " + String(localized: "Profile estimate")
   }
-  func verdict(_ row: MovingDayRow) -> HomeVerdict { homeVerdict(row, bootTyped: hasCar) }
+  /// The way in that nobody measured yet, tried at its usual size.
+  var typicalEntry: Set<Space> { Set([Space.door, .hall]).subtracting(measured) }
+  func verdict(_ row: MovingDayRow) -> HomeVerdict { homeVerdict(row, bootTyped: hasCar, typical: typicalEntry) }
   func rows(for check: CheckViewModel) -> [(Thing, MovingDayRow)] {
     let saved = home(for: check)
     return orderMovingDay(things.map { ($0, movingDay($0.dims, saved)) }, bootTyped: hasCar)
@@ -109,7 +111,7 @@ import WillItFitAppModel
   func checklist(for check: CheckViewModel) -> String {
     movingDayChecklist(rows(for: check), unit: check.unit, door: Space.door.label, turn: Space.hall.label,
       car: bootLabel, bootTyped: hasCar, lift: Space.lift.label, stairs: Space.stairs.label,
-      seatsDown: String(localized: " · rear seats down"))
+      seatsDown: String(localized: " · rear seats down"), typical: typicalEntry)
   }
   func listingHome(for check: CheckViewModel) -> ListingHome {
     ListingHome(home: home(for: check), unit: check.unit,
