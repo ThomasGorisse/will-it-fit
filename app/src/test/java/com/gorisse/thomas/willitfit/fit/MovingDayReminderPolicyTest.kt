@@ -75,6 +75,11 @@ class MovingDayReminderPolicyTest {
         assertEquals("All 1 things fit", text(listOf(thing), clearHome))
     }
 
+    @Test fun `nothing is said to fit through a door or hallway nobody measured`() {
+        assertEquals("1 things", text(listOf(thing), clearHome, setOf(Space.STAIRS)))
+        assertEquals("1 things", text(listOf(thing), clearHome, setOf(Space.DOOR, Space.BOOT)))
+    }
+
     @Test fun `first measured blocking space counts each thing once`() {
         val home = clearHome.copy(door = Door(40f, 200f), hall = Hall(40f, 40f, 200f),
             stairs = Stairs.TYPICAL.copy(widthCm = 40f))

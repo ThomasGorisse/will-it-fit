@@ -4,9 +4,21 @@ package com.gorisse.thomas.willitfit.fit
  * A listing someone shared to the app, answered for their whole home at once: every space on the
  * way in, in the order it is met, then the car when its boot was measured (a separate trip).
  */
-data class HomeVerdict(val passes: List<Pair<Space, Pass>>) {
-    /** A certain blockage takes priority over an unverified lift entrance anywhere on the route. */
-    val blockedAt: Pair<Space, Pass>? get() = passes.firstOrNull { !it.second.fits && !it.second.needsCheck }
+data class HomeVerdict(
+    val passes: List<Pair<Space, Pass>>,
+    /** Spaces nobody measured, tried at their usual size. */
+    val typical: Set<Space> = emptySet(),
+) {
+    /**
+     * A certain blockage takes priority over an unverified lift entrance anywhere on the route, and a
+     * measured space over a typical one.
+     */
+    val blockedAt: Pair<Space, Pass>? get() = passes.filter { !it.second.fits && !it.second.needsCheck }
+        .let { blocked -> blocked.firstOrNull { it.first !in typical } ?: blocked.firstOrNull() }
+
+    /** The answer rests on sizes nobody gave: neither a yes nor a no. */
+    val isExample: Boolean get() = blockedAt?.let { it.first in typical }
+        ?: (toVerify == null && passes.any { it.first in typical })
 
     /** No certain blockage, but entering the lift still needs checking. */
     val needsEntryCheck: Boolean get() = blockedAt == null && passes.any { it.second.needsEntryCheck }
@@ -23,7 +35,7 @@ data class HomeVerdict(val passes: List<Pair<Space, Pass>>) {
         ?: Space.DOOR
 }
 
-fun homeVerdict(row: MovingDayRow, bootTyped: Boolean): HomeVerdict = HomeVerdict(
+fun homeVerdict(row: MovingDayRow, bootTyped: Boolean, typical: Set<Space> = emptySet()): HomeVerdict = HomeVerdict(
     listOfNotNull(
         Space.DOOR to row.door,
         row.stairs?.let { Space.STAIRS to it },
@@ -31,6 +43,7 @@ fun homeVerdict(row: MovingDayRow, bootTyped: Boolean): HomeVerdict = HomeVerdic
         Space.HALL to row.hall,
         if (bootTyped) Space.BOOT to row.boot else null,
     ),
+    typical,
 )
 
 /**

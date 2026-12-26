@@ -327,6 +327,24 @@ if seek_text "Get a note when new checks arrive?"; then
   tap_text "No thanks"; sleep 1
 fi
 
+# Nobody measured this home yet: a listing and moving day give an example, not an answer.
+example_tour() {  # example_tour <mode> <locale> <night> <example> <listing answer> <keep label> <kept label> <My home>
+  a cmd locale set-app-locales "$P" --locales "$2" >/dev/null 2>&1
+  a cmd uimode night "$3" >/dev/null 2>&1
+  a am force-stop "$P"; sleep 1
+  share_listing 60
+  capture "example-listing-$1" "$4" "$5"
+  # The second pass finds the cube already kept.
+  dump_ui; ui has "$7" || tap_text "$6"
+  a input keyevent KEYCODE_BACK; sleep 1
+  # Capture waits for the screen; a search would give up on the one still leaving.
+  tap_text "$8"; capture "example-my-home-$1" "Moving cube" "$4"
+}
+example_tour en-light en-GB no "Example · Door, Hallway" "It gets in" "Keep for moving day" "Kept in My home" "My home"
+example_tour fr-dark fr-FR yes "Exemple · Porte, Couloir" "Ça passe" "Garder pour le déménagement" "Gardé dans Mon logement" "Mon logement"
+a cmd locale set-app-locales "$P" --locales en-GB >/dev/null 2>&1
+a cmd uimode night no >/dev/null 2>&1
+
 # Every passage, from a link. A three-seat sofa, 220 x 95 x 85 cm.
 O="o=220x95x85&p=sofa3"
 open_check 04-door "$O&door=83x204" "No, it won't go through"
