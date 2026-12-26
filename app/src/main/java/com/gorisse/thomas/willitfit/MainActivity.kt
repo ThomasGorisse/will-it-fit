@@ -50,6 +50,7 @@ import com.android.installreferrer.api.InstallReferrerStateListener
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.ar.core.ArCoreApk
 import com.gorisse.thomas.willitfit.data.CheckEditorViewModel
+import com.gorisse.thomas.willitfit.data.CurrentObject
 import com.gorisse.thomas.willitfit.data.MovingDayReminder
 import com.gorisse.thomas.willitfit.ui.OnboardingScreen
 import com.gorisse.thomas.willitfit.data.News
@@ -57,14 +58,10 @@ import com.gorisse.thomas.willitfit.data.publishSizeShortcuts
 import com.gorisse.thomas.willitfit.data.RecentSizes
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.data.ReviewPolicy
-import com.gorisse.thomas.willitfit.data.SavedLegs
-import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.DimensionSource
-import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.TapeSet
-import com.gorisse.thomas.willitfit.fit.standing
 import com.gorisse.thomas.willitfit.fit.withTape
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.formatDimensions
@@ -225,7 +222,11 @@ class MainActivity : ComponentActivity() {
                         // A locale change in AR can switch the default unit. Prefs rounds only
                         // untouched presets to that unit and keeps typed and taped sides exact.
                         var unit by remember(LocalConfiguration.current.locales) { mutableStateOf(prefs.unit) }
-                        var dims by remember(unit) { mutableStateOf(prefs.dimensions) }
+                        val selectedName = rememberSaveable { mutableStateOf<String?>(null) }
+                        val personalLegsOff = rememberSaveable { mutableFloatStateOf(0f) }
+                        val personalLegsTyped = rememberSaveable { mutableStateOf(false) }
+                        val current = remember(unit) { CurrentObject(prefs, selectedName, personalLegsOff, personalLegsTyped) }
+                        val dims = current.dims
                         // My home and the listing verdict share the saved list, reloaded on recreation.
                         var things by remember { mutableStateOf(prefs.myThings) }
                         val shared = editor.shared
@@ -236,17 +237,6 @@ class MainActivity : ComponentActivity() {
                             (route == Route.DOOR && spacePrefs.selectedSpace == Space.DOOR)
                         val doorModel = if (preparingDoor) rememberDoorModel(dims) else null
                         val doorFields = rememberSaveableStateHolder()
-                        // The legs belong to the current personal object, even while Home or
-                        // Settings is on screen. Changing the object or opening a new check resets them.
-                        val personalLegsOff = rememberSaveable(doorRevision) { mutableFloatStateOf(0f) }
-                        val personalLegsTyped = rememberSaveable(doorRevision) { mutableStateOf(false) }
-                        fun selectObject(whole: Dimensions, legs: SavedLegs? = null) {
-                            dims = whole
-                            if (whole.isValid) prefs.dimensions = whole
-                            // Two saved objects can have identical sides and different legs.
-                            personalLegsOff.floatValue = legs?.cm ?: 0f
-                            personalLegsTyped.value = legs?.guessed == false
-                        }
                         // A listing with its three sides is answered for the whole home at once.
                         var listingOpen by rememberSaveable { mutableStateOf(false) }
                         var listingTitle by rememberSaveable { mutableStateOf<String?>(null) }
@@ -256,11 +246,12 @@ class MainActivity : ComponentActivity() {
                             val message = if (found == null) {
                                 getString(R.string.text_sizes_none)
                             } else {
-                                selectObject(found.applyTo(dims))
-                                if (found.count == 3 && dims.isValid) {
+                                val sizes = found.applyTo(current.dims)
+                                current.select(sizes)
+                                if (found.count == 3 && sizes.isValid) {
                                     listingTitle = runCatching { listingName(incoming) }.getOrNull(); listingOpen = true
                                     null
-                                } else getString(R.string.text_sizes_found, formatDimensions(dims, unit))
+                                } else getString(R.string.text_sizes_found, formatDimensions(sizes, unit))
                             }
                             message?.let { Toast.makeText(this@MainActivity, it, Toast.LENGTH_LONG).show() }
                         }
@@ -331,8 +322,7 @@ class MainActivity : ComponentActivity() {
                         fun openCheck(check: SharedCheck) {
                             prefs.onboardingDone = true
                             listingOpen = false
-                            editor.open(check)
-                            dims = check.dims.standing()
+                            editor.open(check, current)
                             doorFromMyHome = false; doorVerdictSeen = false; doorRevision++
                             route = if (check.space != null) Route.DOOR else Route.HOME
                             Toast.makeText(this@MainActivity, R.string.link_opened, Toast.LENGTH_LONG).show()
@@ -350,7 +340,7 @@ class MainActivity : ComponentActivity() {
                                 }
                                 is IncomingIntent.Size -> {
                                     editor.close()
-                                    selectObject(opening.dimensions)
+                                    current.select(opening.dimensions)
                                     opening.shortcutId?.let { ShortcutManagerCompat.reportShortcutUsed(this@MainActivity, it) }
                                     doorRevision++; route = Route.DOOR
                                 }
@@ -422,7 +412,7 @@ class MainActivity : ComponentActivity() {
                                 selectedPreset = selectedPreset, spaces = chosenSpaces.toSet(),
                                 onPreset = { preset ->
                                     selectedPreset = preset?.id
-                                    selectObject(preset?.dimensionsIn(unit) ?: dims.copy(source = DimensionSource.TYPED, presetId = null))
+                                    current.select(preset?.dimensionsIn(unit) ?: dims.copy(source = DimensionSource.TYPED, presetId = null))
                                 },
                                 onSpaces = { chosenSpaces = it.toList(); prefs.onboardingSpaces = it },
                                 onNext = {
@@ -440,7 +430,7 @@ class MainActivity : ComponentActivity() {
                             Route.HOME -> HomeScreen(
                                 tapeRevisions = TapeSet.OBJECT.targets.map { tapeRevision(TapeSet.OBJECT, it) },
                                 dims = dims, unit = unit, arAvailable = arAvailable, recentSizes = recentSizes,
-                                onDims = { selectObject(it) },
+                                onDims = current::edit, onPick = current::select,
                                 onAr = { route = Route.AR },
                                 onDoor = {
                                     doorVerdictSeen = false; doorFromMyHome = false
@@ -485,7 +475,7 @@ class MainActivity : ComponentActivity() {
                                         put("$measureSet/$target", tapeRevision(measureSet, target) + 1)
                                     }
                                     if (measureSet == TapeSet.OBJECT) {
-                                        selectObject(dims.withTape(target, cm))
+                                        current.edit(current.dims.withTape(target, cm))
                                     } else editor.tapeSpace(measureSet, target, cm)
                                 },
                                 onBack = { route = if (measureSet != TapeSet.OBJECT) Route.DOOR else Route.HOME },
@@ -496,15 +486,16 @@ class MainActivity : ComponentActivity() {
                                     home = prefs.savedHome(),
                                     typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.hasBootMeasurements, prefs.stairsTyped),
                                     things = things,
-                                    current = Thing(objectName(dims), dims, personalLegsOff.floatValue, legsGuessed = !personalLegsTyped.value),
+                                    current = current.thing(objectName(dims)),
                                     unit = unit,
-                                    onAdd = { things = MyThings.add(things, it); prefs.myThings = things },
+                                    onAdd = { things = current.add(things, it) },
                                     onRemove = { things = MyThings.remove(things, it.name); prefs.myThings = things },
                                     onRename = { thing, name ->
                                         things = MyThings.rename(things, thing.name, name); prefs.myThings = things
+                                        current.rename(thing.name, name)
                                     },
                                     onPick = {
-                                        selectObject(it.dims, it.legs)
+                                        current.select(it)
                                         route = Route.HOME
                                     },
                                     onSpace = { openSpace(it, fromMyHome = true) },

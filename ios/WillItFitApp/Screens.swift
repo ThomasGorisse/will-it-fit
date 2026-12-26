@@ -304,9 +304,7 @@ struct CheckAnswerView: View {
         Text("Enter your own measurements in the fields below.").foregroundStyle(Ink.muted)
       }
       Button {
-        if let object = state.check.object {
-          full = !state.home.keep(name: state.check.name, dims: object, legs: state.check.savedLegs)
-        }
+        full = !state.keepCurrent()
       } label: { TextAction(title: kept ? "Kept for moving day" : "Keep for moving day") }
         .accessibilityIdentifier("keepForMovingDay")
         .disabled(state.check.object?.isValid != true || MyThings.cleanName(state.check.name).isEmpty)

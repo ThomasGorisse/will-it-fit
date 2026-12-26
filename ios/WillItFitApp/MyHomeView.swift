@@ -143,15 +143,7 @@ struct MyHomeView: View {
       }
       if state.home.things.count >= MyThings.max { Text("Your list is full (30 objects).").font(.footnote) }
       Button("Keep") {
-        let legs = state.check.savedLegs
-        if canAdd, let dims = state.check.object, state.home.updateThings({ [name, defaultName = state.check.name] latest in
-          let title = MyThings.proposedName(latest, typedName: name, defaultName: defaultName)
-          guard latest.count < MyThings.max, MyThings.canName(latest, title),
-            !MyThings.alreadyKept(latest, typedName: name, defaultName: defaultName, dims: dims, legs: legs) else { return nil }
-          return MyThings.add(latest, Thing(name: title, dims: dims, legs: legs))
-        }) {
-          name = ""
-        }
+        if canAdd, state.keepCurrent(typedName: name) { name = "" }
       }.buttonStyle(PrimaryAction()).disabled(!canAdd).accessibilityIdentifier("addThing")
       Text("On this device only.").font(.footnote).foregroundStyle(Ink.muted)
     }

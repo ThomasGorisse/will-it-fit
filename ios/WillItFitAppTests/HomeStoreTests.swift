@@ -4,6 +4,62 @@ import WillItFitAppModel
 import WillItFitCore
 
 @MainActor final class HomeStoreTests: XCTestCase {
+  func testKeepingTheCurrentSofaLocksItsSizesBeforeReopening() throws {
+    let suite = "KeepCurrent-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.cm)
+    state.open(.sofa3)
+    state.check.edit(.doorWidth, text: "71,5")
+    state.check.edit(.doorHeight, text: "200")
+    state.check.takeLegsOff()
+    state.check.stepLegs(-3)
+    XCTAssertEqual(state.check.verdict?.marginCm, -0.5)
+    XCTAssertTrue(state.keepCurrent())
+    let saved = try XCTUnwrap(state.home.things.first)
+    state.setUnit(.inch)
+    XCTAssertEqual(state.check.object, saved.dims)
+    XCTAssertEqual(state.check.savedLegs, saved.legs)
+    XCTAssertEqual(state.check.carriedObject?.heightCm, 72)
+    XCTAssertEqual(state.check.verdict?.marginCm, -0.5)
+
+    state.setUnit(.cm)
+    state.open(.sofa3)
+    state.check.takeLegsOff()
+    XCTAssertFalse(state.keepCurrent(typedName: saved.name))
+    XCTAssertEqual(state.check.preset, .sofa3)
+    XCTAssertTrue(state.keepCurrent(typedName: "Living room"))
+    state.setUnit(.inch)
+    XCTAssertEqual(state.check.name, "Living room")
+    XCTAssertEqual(state.check.object, saved.dims)
+    XCTAssertEqual(state.check.savedLegs, state.home.things.last?.legs)
+    XCTAssertTrue(state.check.legsTypical)
+  }
+
+  func testPastingTheDisplayedDoorAndHallCountsAsMeasuringThem() throws {
+    let suite = "TypedExamples-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    state.setUnit(.inch)
+    state.check.edit(.doorWidth, text: "30.0")
+    state.check.edit(.doorHeight, text: "80.0")
+    state.check.edit(.hallWidth, text: "36.0")
+    let cube = Dimensions(widthCm: 77, depthCm: 77, heightCm: 77)
+    XCTAssertTrue(state.home.keep(name: "Cube", dims: cube))
+    state.open(try XCTUnwrap(state.home.things.first), in: .door)
+    XCTAssertNil(state.exampleTitle)
+    XCTAssertEqual(state.check.verdict?.tone, .fails)
+    state.setUnit(.cm)
+    XCTAssertEqual(state.check.verdict?.tone, .fails)
+    for home in [state, AppState(defaults: defaults)] {
+      XCTAssertEqual(home.home.measured, [.door, .hall])
+      XCTAssertEqual(home.check.door, .typicalInch)
+      XCTAssertEqual(home.check.hall, .typicalInch)
+    }
+  }
+
   func testReopenedLegEstimateKeepsTheDoorAndCannotPromiseAFitWithFoldedSeats() throws {
     let suite = "SavedLegs-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

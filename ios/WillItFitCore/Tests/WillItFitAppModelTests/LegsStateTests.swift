@@ -3,6 +3,39 @@ import WillItFitCore
 import WillItFitAppModel
 
 final class LegsStateTests: XCTestCase {
+  func testConfirmedCatalogueSofaCannotShrinkIntoTheDoorInInches() {
+    var check = CheckViewModel()
+    check.takeLegsOff()
+    check.stepLegs(1)
+    check.edit(.doorWidth, text: "71.5")
+    check.confirmObject()
+    let before = check.carriedObject
+    XCTAssertEqual(check.verdict?.marginCm, -0.5)
+    check.setUnit(.inch)
+    XCTAssertEqual(check.carriedObject, before)
+    XCTAssertEqual(check.verdict?.marginCm, -0.5)
+  }
+
+  func testConfirmingASideKeepsTheLegsButPickingAnotherSofaResetsThem() throws {
+    var check = CheckViewModel()
+    let sofa = try XCTUnwrap(check.object)
+    let saved = Thing(name: "Sofa", dims: sofa.withoutLegs(13))
+    check.open(saved, in: .door)
+    XCTAssertEqual(check.verdict?.marginCm, 6)
+    check.edit(.objectWidth, text: "220,0")
+    XCTAssertEqual(check.inputs[.objectWidth]?.text, "220,0")
+    XCTAssertEqual(check.object?.presetId, sofa.presetId)
+    XCTAssertEqual(check.savedLegs, saved.legs)
+    XCTAssertEqual(check.verdict?.marginCm, 6)
+    check.setCm(.objectHeight, 85, measured: true)
+    XCTAssertEqual(check.savedLegs, saved.legs)
+    check.open(Thing(name: "Other", dims: sofa), in: .door)
+    XCTAssertEqual(check.verdict?.marginCm, -7)
+    check.open(saved, in: .door)
+    check.select(.sofa3)
+    XCTAssertNil(check.savedLegs)
+  }
+
   func testReopeningThingsKeepsTheDoorAndOnlyTheirOwnLegs() throws {
     var check = CheckViewModel()
     check.edit(.doorWidth, text: "78,401")
