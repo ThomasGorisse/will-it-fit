@@ -127,7 +127,8 @@ private struct SharedCheckAnswer: View {
     return Page {
       ThingHeading(name: model.name, dimensions: shared.dims, unit: home.unit) { EmptyView() }
       if let answer = model.answer(isExample: typical) {
-        AnswerView(headline: answer.headline, tone: answer.tone) {
+        AnswerView(headline: answer.headline, tone: answer.tone,
+          exampleTitle: typical ? String(localized: "Example · \(Space.door.label)") : nil) {
           Text(verbatim: answer.detail).monospacedDigit()
         }
       }
