@@ -1,1 +1,2 @@
-Un mobile salvato senza piedini ora si riapre senza piedini.
+Se non hai finito di misurare il corridoio, l’app non ti dà più un sì sicuro: indica la misura mancante quando può cambiare la risposta.
+Un annuncio condiviso e l’elenco per il trasloco ora lo dicono quando la tua porta o il tuo corridoio non sono ancora misurati.

@@ -1,1 +1,2 @@
-Um móvel salvo sem os pés agora reabre sem os pés.
+Se você ainda não terminou de medir o corredor, o app não dá mais um sim definitivo: ele indica a medida que falta sempre que ela pode mudar a resposta.
+Um anúncio compartilhado e a lista da mudança agora avisam quando sua porta ou seu corredor ainda não foi medido.

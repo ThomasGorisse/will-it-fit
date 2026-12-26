@@ -1,1 +1,2 @@
-Et møbel du lagrer uten bein, åpnes nå også uten bein.
+Hvis du ikke er ferdig med å måle gangen, gir appen deg ikke lenger et klart ja: den sier hvilket mål som mangler når det kan endre svaret.
+En delt annonse og listen til flyttedagen sier nå fra når døren eller gangen din ikke er målt ennå.

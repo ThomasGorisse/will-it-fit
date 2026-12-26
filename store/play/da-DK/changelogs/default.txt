@@ -1,1 +1,2 @@
-Et møbel, som du gemmer uden ben, åbner nu også uden ben.
+Hvis du ikke er færdig med at måle din gang, giver appen dig ikke længere et klart ja: den siger, hvilket mål der mangler, når det kan ændre svaret.
+En delt annonce og listen til flyttedagen siger nu til, når din dør eller gang ikke er målt endnu.

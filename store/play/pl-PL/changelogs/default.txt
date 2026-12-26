@@ -1,1 +1,2 @@
-Mebel zapisany bez nóżek teraz otwiera się ponownie bez nóżek.
+Jeśli korytarz nie jest jeszcze w pełni zmierzony, aplikacja nie odpowiada już stanowczym „tak”: podaje brakujący wymiar, gdy może on zmienić odpowiedź.
+Udostępnione ogłoszenie i lista na dzień przeprowadzki informują teraz, gdy drzwi lub korytarz nie są jeszcze zmierzone.

@@ -1,1 +1,2 @@
-En möbel som du sparar utan ben öppnas nu också utan ben.
+Om du inte har mätt klart hallen ger appen dig inte längre ett säkert ja: den säger vilket mått som saknas när det kan ändra svaret.
+En delad annons och listan för flyttdagen säger nu till när din dörr eller hall inte är uppmätt än.

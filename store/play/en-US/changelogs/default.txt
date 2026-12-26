@@ -1,1 +1,2 @@
-Furniture you save with its legs off now stays that way when you reopen it.
+If you have not finished measuring your hallway, the app no longer gives you a firm yes: it names the missing size whenever that size could change the answer.
+A shared listing and the moving day list now say so when your door or hallway is not measured yet.
