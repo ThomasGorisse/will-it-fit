@@ -1,5 +1,1 @@
-Jäikö muutamasta senttimetristä kiinni? Irrota jalat.
-• Kun vain jalat estävät sohvaa mahtumasta, sovellus kertoo sen ja tarkistaa uudelleen ilman jalkoja. Se käyttää tavallista korkeutta: mittaa omasi.
-• Väli, tai puuttuva tila, piirretään nyt todellisessa koossa oveen.
-• Kun se mahtuu, jaa lyhyt äänetön video läpikulusta vastauksen kera (Android 10 tai uudempi).
-• Autohaku ryhmittelee sukupolvet ja näyttää, kuinka luotettava kukin tavaratilan mitta on.
+Ilman jalkoja tallennettu huonekalu avautuu nyt myös ilman jalkoja.

@@ -1,5 +1,1 @@
-Brakuje kilku centymetrów? Odkręć nóżki.
-• Gdy kanapie przeszkadzają tylko nóżki, aplikacja to zgłasza i sprawdza ponownie bez nóżek. Przyjmuje typową wysokość: zmierz swoje.
-• Zapas, lub to, czego brakuje, rysuje się teraz na drzwiach w rzeczywistym rozmiarze.
-• Gdy przejdzie, udostępnij krótki niemy film z przejścia wraz z odpowiedzią (Android 10 lub nowszy).
-• Wyszukiwanie aut grupuje generacje i pokazuje, jak wiarygodny jest każdy wymiar bagażnika.
+Mebel zapisany bez nóżek teraz otwiera się ponownie bez nóżek.

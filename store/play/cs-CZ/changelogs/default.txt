@@ -1,5 +1,1 @@
-Chybí jen pár centimetrů? Sundejte nožičky.
-• Když pohovce brání jen nožičky, aplikace to řekne a ověří ji bez nožiček. Vychází z běžné výšky: změřte ty své.
-• Rezerva, nebo co chybí, se teď na dveřích vykreslí ve skutečné velikosti.
-• Když to vyjde, sdílejte krátký němý film z průchodu i s odpovědí (Android 10 a novější).
-• Vyhledávání aut seskupuje generace a ukazuje, jak spolehlivý je každý rozměr kufru.
+Nábytek uložený bez nožiček se teď i znovu otevře bez nožiček.

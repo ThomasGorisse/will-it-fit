@@ -1,5 +1,1 @@
-¿Atascado por unos centímetros? Quítale las patas.
-• Cuando solo las patas impiden pasar un sofá, la app te avisa y comprueba de nuevo sin las patas. Parte de una altura habitual: mide las tuyas.
-• El margen, o lo que falta, ahora se dibuja a tamaño real en la puerta.
-• Cuando cabe, comparte un vídeo corto sin sonido del paso, con la respuesta (Android 10 o posterior).
-• La búsqueda de coches agrupa generaciones y muestra la fiabilidad de cada medida del maletero.
+Un mueble guardado sin patas ahora se vuelve a abrir sin patas.
