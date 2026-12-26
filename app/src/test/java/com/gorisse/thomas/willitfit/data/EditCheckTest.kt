@@ -9,12 +9,14 @@ import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.Hall
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Lift
+import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.checkLift
+import com.gorisse.thomas.willitfit.fit.movingDay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -45,6 +47,24 @@ class EditCheckTest {
         shown = store.takeTape(shown, TapeSet.HALL, TapeTarget.HALL_TURN_WIDTH, 88f)
         assertEquals(Hall(85f, 88f, 251.3f), shown?.hall)
         assertEquals(Hall(85f, 88f, 251.3f), store.hall)
+    }
+
+    @Test fun aHallwayWithOnlyItsWidthTypedIsNotAnAnswerForASofa() {
+        val prefs = Prefs(MemoryPreferences(), MemoryPreferences()).apply { unit = LengthUnit.CM }
+        fun type(index: Int, cm: Float) = prefs.editHallField(prefs.hall, index, cm, null) {}
+        fun answer(obj: Preset) = movingDay(obj.dimensions, prefs.savedHome()).hall
+        type(0, 100f)
+        assertEquals(TapeTarget.HALL_TURN_WIDTH, answer(Preset.SOFA_3).missing)
+        // A washing machine goes through the narrowest door after the turn: nothing to ask.
+        assertTrue(answer(Preset.WASHER).fits)
+        // Typing the usual size confirms it. The sofa stands on its end, so the ceiling counts too.
+        type(1, 90f)
+        assertEquals(TapeTarget.HALL_CEILING, answer(Preset.SOFA_3).missing)
+        type(2, 240f)
+        assertTrue(answer(Preset.SOFA_3).fits)
+        // The turn is into an ordinary room, through its door.
+        type(1, 83f)
+        assertEquals(false to null, answer(Preset.SOFA_3).let { it.fits to it.missing })
     }
 
     @Test fun theWorkingCopySurvivesARecreationOfTheActivity() {

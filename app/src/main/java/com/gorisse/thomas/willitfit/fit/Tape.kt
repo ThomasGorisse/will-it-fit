@@ -88,6 +88,12 @@ fun Hall.withTape(target: TapeTarget, cm: Float): Hall {
     }
 }
 
+fun Hall.side(target: TapeTarget): Float = when (target) {
+    TapeTarget.HALL_WIDTH -> widthCm
+    TapeTarget.HALL_TURN_WIDTH -> turnWidthCm
+    else -> ceilingCm
+}
+
 /** Door targets describe the lift opening too. */
 fun Lift.withTape(target: TapeTarget, cm: Float): Lift {
     if (usableTapeCm(cm) == null) return this

@@ -107,3 +107,20 @@ fun checkHall(obj: Dimensions, hall: Hall): HallVerdict {
         HallVerdict(margin >= 0f, carry, margin, limit, turn.angleDeg) to missing
     }
 }
+
+/** Smaller than in almost any home: a narrow door after the turn, a cellar or attic ceiling. */
+private fun Hall.withSmallest(side: TapeTarget): Hall = withTape(side, if (side == TapeTarget.HALL_CEILING) 200f else 60f)
+
+/**
+ * The side among [missing], those nobody gave, that decides the answer. Null when the answer stands
+ * whatever they are: a yes that holds in the smallest hallway, a no that no size would change.
+ */
+fun hallSideToGive(obj: Dimensions, hall: Hall, missing: Set<TapeTarget>): TapeTarget? {
+    if (missing.isEmpty()) return null
+    val fits = checkHall(obj, hall).fits
+    fun decide(sides: Collection<TapeTarget>) = fits != checkHall(obj, sides.fold(hall) { h, side ->
+        if (fits) h.withSmallest(side) else h.withTape(side, Dimensions.MAX_CM)
+    }).fits
+    if (!decide(missing)) return null
+    return missing.firstOrNull { decide(listOf(it)) } ?: missing.first()
+}

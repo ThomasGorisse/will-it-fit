@@ -184,6 +184,7 @@ import com.gorisse.thomas.willitfit.fit.forVerdict
 import com.gorisse.thomas.willitfit.fit.formatDimensions
 import com.gorisse.thomas.willitfit.fit.formatMargin
 import com.gorisse.thomas.willitfit.fit.formatNumber
+import com.gorisse.thomas.willitfit.fit.hallSideToGive
 import com.gorisse.thomas.willitfit.fit.legsTakenOff
 import com.gorisse.thomas.willitfit.fit.legsToRemove
 import com.gorisse.thomas.willitfit.fit.shareProvenance
@@ -398,16 +399,20 @@ internal fun DoorScreen(
     }
     val savedByLegs = remember(legsKey, legsOff) { legsOff > 0f && !checkHere(whole).fits }
     val missingField = when { elevator -> liftVerdict.missing; carBoot -> bootVerdict.missing; else -> null }
+    // A typed hallway can still rest on a usual size nobody gave: the one that decides is named.
+    fun hallSide() = if (hallway && shared?.hall == null)
+        hallSideToGive(dims, spacePrefs.hall, spacePrefs.missingHallFields) else null
     fun usesExample() = when (space) {
         Space.BOOT -> !spacePrefs.hasBootMeasurements
-        Space.HALL -> shared?.hall == null && !spacePrefs.hallTyped
+        Space.HALL -> shared?.hall == null && (!spacePrefs.hallTyped || hallSide() != null)
         Space.LIFT -> !spacePrefs.hasLiftMeasurements
         Space.STAIRS -> shared?.stairs == null && !spacePrefs.stairsTyped
         Space.DOOR -> shared?.door == null && !spacePrefs.doorTyped
     }
-    var example by remember(spacePrefs, space, shared?.space) { mutableStateOf(usesExample()) }
-    DisposableEffect(spacePrefs, space, shared?.space) {
-        val unsubscribe = spacePrefs.observeEdits { example = usesExample() }
+    var example by remember(spacePrefs, space, shared?.space, dims) { mutableStateOf(usesExample()) }
+    var sideToGive by remember(spacePrefs, space, shared?.space, dims) { mutableStateOf(hallSide()) }
+    DisposableEffect(spacePrefs, space, shared?.space, dims) {
+        val unsubscribe = spacePrefs.observeEdits { example = usesExample(); sideToGive = hallSide() }
         onDispose(unsubscribe)
     }
     var fieldFocus by remember { mutableStateOf(false) }
@@ -541,7 +546,8 @@ internal fun DoorScreen(
         R.string.photo_door, "${formatNumber(door.widthCm, unit)} × ${formatNumber(door.heightCm, unit)} ${unit.symbol}",
     )
     val exampleTitle = if (example && missingField == null) stringResource(
-        R.string.result_example, if (carBoot) stringResource(R.string.space_boot) + " · " + doorLine else doorLine,
+        R.string.result_example, sideToGive?.let { stringResource(it.label()) }
+            ?: if (carBoot) stringResource(R.string.space_boot) + " · " + doorLine else doorLine,
     ) else null
     val signature = stringResource(R.string.photo_signature)
     // The link opens the same check for whoever receives it, in the app or on its page.
