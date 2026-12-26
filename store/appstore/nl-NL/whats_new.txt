@@ -1,5 +1,7 @@
-Kom je een paar centimeter tekort? Haal de poten eraf.
+Eerst je auto.
 
-Als alleen de poten een bank tegenhouden, zegt de app dat en controleert opnieuw zonder poten. Die gaat uit van een gangbare hoogte: meet die van jou voor een zeker antwoord.
+De kofferbakcontrole antwoordde voor een Peugeot 308 SW tot je je eigen auto koos. Nu vraagt de app eerst naar je auto en antwoordt dan pas. Heb je een kofferbak gecontroleerd zonder een auto te kiezen, controleer hem dan opnieuw.
 
-De speling, of wat je mist, wordt nu op ware grootte op de deur getekend.
+Een gedeelde advertentie en de lijst voor de verhuisdag zeggen het nu als je deur of gang nog niet gemeten is.
+
+Een meubel dat je zonder poten bewaart, gaat weer open zonder poten. En als alleen de poten een bank tegenhouden, zegt de app dat en controleert opnieuw zonder poten.

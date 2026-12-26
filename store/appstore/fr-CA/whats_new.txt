@@ -1,5 +1,7 @@
-Bloqué à quelques centimètres près ? Enlevez les pieds.
+D’abord votre voiture.
 
-Quand seuls les pieds empêchent un canapé de passer, l’app le dit et refait le calcul sans eux. Elle part d’une hauteur courante : mesurez les vôtres pour une réponse sûre.
+Le contrôle du coffre répondait pour une Peugeot 308 SW tant que vous n’aviez pas choisi votre voiture. Il vous demande maintenant laquelle, puis il répond. Si vous avez vérifié un coffre sans choisir de voiture, recommencez.
 
-La marge, ou ce qui manque, se voit maintenant en vraie grandeur sur la porte.
+Une annonce partagée et la liste du déménagement le disent maintenant quand votre porte ou votre couloir n’est pas encore mesuré.
+
+Un meuble enregistré sans ses pieds se rouvre sans ses pieds. Et quand seuls les pieds empêchent un canapé de passer, l’app le dit et refait le calcul sans eux.
