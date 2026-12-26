@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -105,6 +107,33 @@ class FindCarTest {
         compose.assertVerdictAnnouncement(context.getString(R.string.boot_yes), "28 cm") {
             compose.setContent(content)
         }
+    }
+
+    @Test fun onlyMeasuredSizesAreCalledTheirs() {
+        val file = context.getSharedPreferences("find_car_editor_test", Context.MODE_PRIVATE)
+        file.edit().clear().commit()
+        val prefs = Prefs(file, file).apply { unit = LengthUnit.CM; selectedSpace = Space.BOOT }
+        val launch = mutableIntStateOf(0)
+        compose.setContent { key(launch.intValue) { Editor(prefs, Dimensions(40f, 40f, 40f)) } }
+        val toCheck = context.getString(R.string.boot_to_check, context.getString(TapeTarget.BOOT_OPENING_WIDTH.label()))
+        val theirs = compose.onNodeWithText(context.getString(R.string.boot_preset_custom))
+        val saved = compose.onNodeWithTag("find_car_row_saved")
+        fun openPicker() {
+            compose.onNodeWithTag("find_car_entry").performScrollTo().performClick()
+            compose.waitUntil("the cars", 30_000) {
+                compose.onAllNodesWithTag("find_car_row_${BootPreset.ESTATE.id}").fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        compose.onNodeWithText(toCheck, useUnmergedTree = true).assertExists()
+        theirs.assertDoesNotExist()
+        openPicker()
+        saved.assertDoesNotExist()
+
+        prefs.setBootField(TapeTarget.BOOT_OPENING_WIDTH, 100f)
+        compose.runOnIdle { launch.intValue++ }
+        theirs.assertExists()
+        openPicker()
+        compose.onNodeWithText("100 × — cm", substring = true, useUnmergedTree = true).assertExists()
     }
 
     @Test fun pickingByTouchReturnsToTheVerdictAndAnnouncesEvenAnUnchangedYes() {

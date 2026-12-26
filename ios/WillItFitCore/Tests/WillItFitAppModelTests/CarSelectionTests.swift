@@ -3,6 +3,14 @@ import WillItFitCore
 @testable import WillItFitAppModel
 
 final class CarSelectionTests: XCTestCase {
+  func testACarNobodyChoseGetsNoAnswer() {
+    var check = CheckViewModel()
+    check.space = .boot
+    XCTAssertNil(check.verdict)
+    check.car = .estate
+    XCTAssertNotNil(check.verdict)
+  }
+
   func testPickingCarFillsEveryFigureAndSwitchingPresetClearsCatalogue() throws {
     let car = try XCTUnwrap(CarCatalogue.search("golf 2015").first)
     var check = CheckViewModel()
