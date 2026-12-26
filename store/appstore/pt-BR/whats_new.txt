@@ -1,5 +1,7 @@
-Barrado por poucos centímetros? Tire os pés.
+Primeiro, o seu carro.
 
-Quando só os pés impedem um sofá de passar, o app avisa e verifica de novo sem os pés. Ele parte de uma altura comum: meça os seus para ter uma resposta certa.
+A verificação do porta-malas respondia para um Peugeot 308 SW até você escolher o seu carro. Agora ela pergunta primeiro qual é o seu carro e só depois responde. Se você verificou um porta-malas sem escolher um carro, verifique de novo.
 
-A folga, ou o que falta, agora é desenhada em tamanho real na porta.
+Um anúncio compartilhado e a lista da mudança agora avisam quando sua porta ou seu corredor ainda não foi medido.
+
+Um móvel guardado sem os pés abre de novo sem os pés. E quando só os pés impedem um sofá de passar, o app avisa e verifica de novo sem eles.

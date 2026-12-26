@@ -1,5 +1,7 @@
-Stoppad av några centimeter? Ta av benen.
+Din bil först.
 
-När bara benen stoppar en soffa säger appen det och kontrollerar igen utan ben. Den utgår från en vanlig höjd: mät dina egna för ett säkert svar.
+Kontrollen av bagageutrymmet svarade för en Peugeot 308 SW tills du valde din egen bil. Nu frågar den först efter din bil och svarar sedan. Har du kontrollerat ett bagageutrymme utan att välja bil, kontrollera det igen.
 
-Marginalen, eller det som saknas, ritas nu i verklig storlek på dörren.
+En delad annons och listan för flyttdagen säger nu till när din dörr eller hall inte är uppmätt än.
+
+En möbel som sparats utan ben öppnas igen utan ben. Och när bara benen stoppar en soffa säger appen det och kontrollerar igen utan dem.

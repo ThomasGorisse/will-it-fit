@@ -1,5 +1,7 @@
-Brakuje kilku centymetrów? Odkręć nóżki.
+Najpierw Twój samochód.
 
-Gdy kanapie przeszkadzają tylko nóżki, aplikacja to zgłasza i sprawdza ponownie bez nóżek. Przyjmuje typową wysokość: zmierz swoje, aby mieć pewną odpowiedź.
+Sprawdzanie bagażnika odpowiadało dla Peugeota 308 SW, dopóki nie wybrano innego samochodu. Teraz aplikacja najpierw pyta o samochód, a potem odpowiada. Jeśli bagażnik był sprawdzany bez wyboru samochodu, sprawdź go jeszcze raz.
 
-Zapas, lub to, czego brakuje, rysuje się teraz na drzwiach w rzeczywistym rozmiarze.
+Udostępnione ogłoszenie i lista na dzień przeprowadzki informują teraz, gdy drzwi lub korytarz nie są jeszcze zmierzone.
+
+Mebel zapisany bez nóżek otwiera się ponownie bez nóżek. A gdy kanapie przeszkadzają tylko nóżki, aplikacja to zgłasza i sprawdza ponownie bez nich.

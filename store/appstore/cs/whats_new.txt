@@ -1,5 +1,7 @@
-Chybí jen pár centimetrů? Sundejte nožičky.
+Nejdřív vaše auto.
 
-Když pohovce brání jen nožičky, aplikace to řekne a znovu ji ověří bez nožiček. Vychází z běžné výšky: změřte ty své, ať máte jistou odpověď.
+Kontrola kufru dosud odpovídala za Peugeot 308 SW, dokud jste nevybrali své auto. Teď se nejdřív zeptá na auto a teprve pak odpoví. Pokud jste kufr kontrolovali bez výběru auta, zkontrolujte ho znovu.
 
-Rezerva, nebo co chybí, se teď na dveřích vykreslí ve skutečné velikosti.
+Sdílený inzerát i seznam na den stěhování teď řeknou, když dveře nebo chodba ještě nejsou změřené.
+
+Nábytek uložený bez nožiček se znovu otevře bez nožiček. A když pohovce brání jen nožičky, aplikace to řekne a znovu ji ověří bez nich.

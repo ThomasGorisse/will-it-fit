@@ -1,5 +1,7 @@
-Jäikö muutamasta senttimetristä kiinni? Irrota jalat.
+Ensin autosi.
 
-Kun vain jalat estävät sohvaa mahtumasta, sovellus kertoo sen ja tarkistaa uudelleen ilman jalkoja. Se käyttää tavallista korkeutta: mittaa omasi varmaa vastausta varten.
+Tavaratilan tarkistus vastasi Peugeot 308 SW:n mittojen mukaan, kunnes valitsit oman autosi. Nyt se kysyy ensin autosi ja vastaa vasta sitten. Jos tarkistit tavaratilan valitsematta autoa, tarkista se uudelleen.
 
-Väli, tai puuttuva tila, piirretään nyt todellisessa koossa oveen.
+Jaettu ilmoitus ja muuttopäivän lista kertovat nyt, jos oveasi tai käytävääsi ei ole vielä mitattu.
+
+Ilman jalkoja tallennettu huonekalu avautuu taas ilman jalkoja. Ja kun vain jalat estävät sohvaa mahtumasta, sovellus kertoo sen ja tarkistaa uudelleen ilman niitä.
