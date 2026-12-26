@@ -32,8 +32,7 @@ class AmericanEnglishResourcesTest {
     }
 
     @Test fun americanPlayListingStaysWithinCharacterLimits() {
-        val root = resourceRoot().absoluteFile.parentFile.parentFile.parentFile.parentFile
-        val listing = File(root, "store/play/en-US")
+        val listing = playListings().resolve("en-US")
         mapOf("title.txt" to 30, "short_description.txt" to 80, "full_description.txt" to 4000)
             .forEach { (name, limit) ->
                 val text = File(listing, name).readText()

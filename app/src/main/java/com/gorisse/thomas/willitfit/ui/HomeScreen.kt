@@ -143,7 +143,7 @@ fun HomeScreen(
                 Modifier.align(Alignment.BottomCenter).statusBarsPadding().formWidth()
                     .fillMaxWidth()
             },
-            shape = if (sidePane) RoundedCornerShape(layout.radius.dp) else StudioTokens.Shape.top(),
+            shape = if (sidePane) RoundedCornerShape(layout.radius.dp) else StudioTokens.Shape.Top,
         ) {
             val form = if (sidePane) {
                 Modifier.imePadding().verticalScroll(scroll)
@@ -358,7 +358,7 @@ internal fun PresetCard(
         // rest a flat card on the surface with a 1 dp hairline, no shadow.
         shape = StudioTokens.Shape.Sm,
         colors = studioSelectionCardColors(selected),
-        border = if (selected) studio.selectedBorder else studio.hairline,
+        border = if (selected) studio.selectedBorder else studio.outlineDecorative,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp, start = 10.dp, end = 10.dp),

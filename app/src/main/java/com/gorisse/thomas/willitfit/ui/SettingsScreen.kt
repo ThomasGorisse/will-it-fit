@@ -99,11 +99,7 @@ fun SettingsScreen(
                     supportingContent = {
                         val uriHandler = LocalUriHandler.current
                         // A phone without a browser: the tap does nothing rather than crash the app.
-                        TextAction(
-                            text = ArCoreNotice.TEXT,
-                            links = ArCoreNotice.links.map { TextActionLink(it.start, it.end, it.url) },
-                            onOpen = { url -> runCatching { uriHandler.openUri(url) } },
-                        )
+                        ArCoreNoticeText { url -> runCatching { uriHandler.openUri(url) } }
                     },
                 )
                 ListItem(

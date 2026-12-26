@@ -15,7 +15,6 @@ extension Boot {
   }
 }
 extension BootVerdict {
-  public var isTight: Bool { fits && marginCm < DoorVerdict.tightCm }
   public var diagonal: Bool { angleDeg > 0 && angleDeg < 90 }
 }
 /// Conservative rectangular entry corridor; straight placements win before floor diagonals.
@@ -35,17 +34,14 @@ public func checkBoot(_ obj: Dimensions, _ boot: Boot) -> BootVerdict {
     return BootVerdict(
       fits: margin >= 0, carry: carry, marginCm: margin, limit: limit, angleDeg: angle)
   }
-  func order(_ a: BootVerdict, _ b: BootVerdict) -> Bool {
-    a.marginCm != b.marginCm ? a.marginCm > b.marginCm : a.carry.ordinal < b.carry.ordinal
-  }
-  let straight = Carry.allCases.map { verdict($0) }.sorted(by: order).first!
+  let straight = Carry.allCases.map { verdict($0) }.max { $0.marginCm < $1.marginCm }!
   if straight.fits { return straight }
   let diagonal = Carry.allCases.map { carry -> BootVerdict in
     let (_, angle) = liftFloor(
       obj.side(carry.across), obj.side(carry.along), min(boot.widthCm, boot.openingWidthCm),
       boot.lengthCm)
     return verdict(carry, angle)
-  }.sorted(by: order).first!
+  }.max { $0.marginCm < $1.marginCm }!
   return diagonal.fits ? diagonal : straight
 }
 public func checkCarBoot(_ obj: Dimensions, _ boot: Boot) -> BootVerdict {

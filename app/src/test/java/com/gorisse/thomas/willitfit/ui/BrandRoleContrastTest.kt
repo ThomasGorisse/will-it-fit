@@ -12,23 +12,27 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** WCAG measurements from the live roles: no copied palette constants or Android renderer. */
 class BrandRoleContrastTest {
-    @Test fun migratedTextAndControlEdgesMeetContrastInBothThemes() {
+    @Test fun textAndControlEdgesMeetContrastInBothThemes() {
         listOf(false, true).forEach { dark ->
             val c = WifPalette.forTheme(dark)
             val material = c.toMaterialColorScheme(dark)
             // Defaults cannot leak brand into text buttons, field focus or progress.
-            assertEquals(c.text, material.primary)
+            assertNotEquals(c.accent, material.primary)
+            assertEquals(c.textPrimary, material.primary)
             assertEquals(c.surface, material.onPrimary)
-            assertEquals(c.text, material.onPrimaryContainer)
+            assertEquals(c.textPrimary, material.onPrimaryContainer)
             assertEquals(c.textSecondary, material.tertiary)
-            val edge = (c.controlBorder.brush as SolidColor).value
-            listOf(c.background, c.surface, c.surfaceHigh).forEach { background ->
-                assertContrast(c.text, background, 4.5, "strong text (dark=$dark)")
+            assertEquals(c.inverseSurface, material.inverseSurface)
+            assertEquals(c.inverseOnSurface, material.inverseOnSurface)
+            val edge = (c.outlineUseful.brush as SolidColor).value
+            listOf(c.canvas, c.surface, c.surfaceHigh).forEach { background ->
+                assertContrast(c.textPrimary, background, 4.5, "strong text (dark=$dark)")
                 assertContrast(c.textSecondary, background, 4.5, "secondary text (dark=$dark)")
                 assertContrast(edge, background, 3.0, "secondary control edge (dark=$dark)")
                 assertContrast(c.warning, background, 3.0, "attention icon (dark=$dark)")
@@ -43,10 +47,9 @@ class BrandRoleContrastTest {
         listOf(false, true).forEach { dark ->
             val c = WifPalette.forTheme(dark)
             val material = c.toMaterialColorScheme(dark)
-            assertEquals(StudioTokens.Elevation.UsefulOutline, c.outlineUseful.width)
             assertEquals(1.5.dp, c.outlineUseful.width)
             assertEquals(c.borderField, (c.outlineUseful.brush as SolidColor).value)
-            assertEquals(StudioTokens.Elevation.Hairline, c.outlineDecorative.width)
+            assertEquals(1.dp, c.outlineDecorative.width)
             assertEquals(c.borderSubtle, (c.outlineDecorative.brush as SolidColor).value)
             assertEquals(c.borderField, material.outline)
             assertEquals(c.borderSubtle, material.outlineVariant)
@@ -68,6 +71,19 @@ class BrandRoleContrastTest {
             assertContrast(c.onEstContainer, c.estContainer, 4.5, "estimated badge text (dark=$dark)")
             assertContrast(c.estBorder, c.surface, 3.0, "estimated badge edge on surface (dark=$dark)")
             assertContrast(c.estBorder, c.surfaceHigh, 3.0, "estimated badge edge on surfaceHigh (dark=$dark)")
+        }
+    }
+
+    @Test fun selectionStandsOutFromEverySurfaceAndKeepsItsLabelLegible() {
+        for (c in listOf(WifPalette.Light, WifPalette.Dark)) {
+            val edge = (c.selectedBorder.brush as SolidColor).value
+            assertNotEquals(c.accent, c.inverseSurface)
+            for (background in listOf(c.canvas, c.surface, c.surfaceHigh)) {
+                assertContrast(edge, background, 3.0, "selection outline")
+                assertContrast(c.inverseSurface, background, 3.0, "active segment")
+            }
+            assertContrast(c.inverseOnSurface, c.inverseSurface, 4.5, "selected text")
+            assertContrast(c.textSecondary, c.surfaceHigh, 3.0, "unchecked switch")
         }
     }
 
@@ -93,8 +109,8 @@ class BrandRoleContrastTest {
                 assertContrast(ArOverlay.Success, background, 3.0, "surface-found icon")
             }
         }
-        assertContrast(WifPalette.Dark.background, ArOverlay.Success, 3.0, "surface-found check ink")
-        assertContrast(WifPalette.Dark.background, ArOverlay.Content, 3.0, "tape point / white ring")
+        assertContrast(WifPalette.Dark.canvas, ArOverlay.Success, 3.0, "surface-found check ink")
+        assertContrast(WifPalette.Dark.canvas, ArOverlay.Content, 3.0, "tape point / white ring")
         assertContrast(WifPalette.Dark.onAccent, WifPalette.Dark.accent, 4.5, "overlay main action")
     }
 

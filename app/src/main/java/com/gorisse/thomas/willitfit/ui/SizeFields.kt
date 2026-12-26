@@ -125,7 +125,6 @@ fun LengthFields(
                 )
             },
             suffix = { Text(unit.symbol) },
-            singleLine = true,
             isError = error,
             supportingText = if (error && range != null) {
                 { Text(rangeText(range, unit).withDecimalSeparator(locale)) }
@@ -233,7 +232,7 @@ internal fun fieldDisplay(cm: Float?, unit: LengthUnit, tapeRevision: Int, prese
 /** Display formatting is lossy. Only parse the text when it came from the keyboard. */
 internal fun validField(draft: String?, cm: Float?, unit: LengthUnit, range: ClosedFloatingPointRange<Float>?): Boolean =
     if (draft != null) fieldLength(draft, unit, range) != null
-    else cm == null || (cm in Dimensions.MIN_CM..Dimensions.MAX_CM && (range == null || cm in range))
+    else cm == null || (cm in Dimensions.RANGE_CM && (range == null || cm in range))
 
 /** What a field hands on: a usable length, within the field's own [range] when it has one. */
 fun fieldLength(text: String, unit: LengthUnit, range: ClosedFloatingPointRange<Float>?): Float? =

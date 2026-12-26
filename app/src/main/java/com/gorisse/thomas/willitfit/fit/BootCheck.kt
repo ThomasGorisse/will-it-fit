@@ -16,8 +16,8 @@ data class Boot(
     val fallback: Set<TapeTarget> = emptySet(),
 ) {
     val isValid: Boolean
-        get() = listOfNotNull(openingWidthCm, openingHeightCm, lengthCm, widthCm, heightCm, seatsDownLengthCm)
-            .all { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+        get() = validLengths(openingWidthCm, openingHeightCm, lengthCm, widthCm, heightCm) &&
+            (seatsDownLengthCm == null || seatsDownLengthCm in Dimensions.RANGE_CM)
 
     companion object {
         val ESTATE = Boot(108f, 80f, 103f, 104f, 68f)
@@ -27,12 +27,14 @@ data class Boot(
 enum class BootLimit { OPENING_WIDTH, OPENING_HEIGHT, LENGTH, WIDTH, HEIGHT }
 
 data class BootVerdict(
-    val fits: Boolean, val carry: Carry, val marginCm: Float, val limit: BootLimit,
+    override val fits: Boolean,
+    override val carry: Carry,
+    override val marginCm: Float,
+    val limit: BootLimit,
     val angleDeg: Float = 0f,
     val rearSeatsDown: Boolean = false,
     val missing: TapeTarget? = null,
-) {
-    val isTight: Boolean get() = fits && marginCm < DoorVerdict.TIGHT_CM
+) : CarryVerdict {
     val diagonal: Boolean get() = angleDeg > 0f && angleDeg < 90f
 }
 
@@ -56,15 +58,14 @@ fun checkBoot(obj: Dimensions, boot: Boot): BootVerdict {
         val (limit, margin) = gaps.minBy { it.second }
         return BootVerdict(margin >= 0f, carry, margin, limit, angle)
     }
-    val order = compareByDescending<BootVerdict> { it.marginCm }.thenBy { it.carry.ordinal }
-    val straight = Carry.entries.map { verdict(it) }.sortedWith(order).first()
+    val straight = Carry.entries.map { verdict(it) }.maxBy { it.marginCm }
     if (straight.fits) return straight
     val diagonal = Carry.entries.map { carry ->
         // Reuse the lift's floor search, but constrain its width by the opening as well.
         val (_, angle) = liftFloor(obj.side(carry.across), obj.side(carry.along),
             minOf(boot.widthCm, boot.openingWidthCm), boot.lengthCm)
         verdict(carry, angle)
-    }.sortedWith(order).first()
+    }.maxBy { it.marginCm }
     return if (diagonal.fits) diagonal else straight
 }
 

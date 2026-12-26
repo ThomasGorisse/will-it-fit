@@ -56,10 +56,21 @@ final class FitAnswerTests: XCTestCase {
     guard case .lift = answer.stage else { return XCTFail("a lift stage") }
   }
 
-  func testNoAnswerWithoutTheSpaceSizes() {
-    var vm = model(.wardrobe, .door)
-    vm.edit(.doorWidth, text: "")
-    XCTAssertNil(vm.answer())
+  func testClearingAnyRequiredSpaceFieldHidesTheAnswerUntilRestored() {
+    for space in Space.allCases {
+      for field in MeasureField.space(space) {
+        var vm = model(.wardrobe, space)
+        let before = vm.answer()
+        XCTAssertNotNil(before)
+        let original = vm.inputs[field]
+        vm.edit(field, text: "")
+        XCTAssertNil(vm.answer())
+        XCTAssertNil(vm.verdict)
+        vm.edit(field, text: original?.text ?? "")
+        XCTAssertEqual(vm.answer()?.headline, before?.headline)
+        XCTAssertEqual(vm.answer()?.detail, before?.detail)
+      }
+    }
   }
 
   func testVerdictGlyphsDistinguishSuccessWarningAndFailure() {

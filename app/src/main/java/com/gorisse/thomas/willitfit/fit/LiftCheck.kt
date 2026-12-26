@@ -16,8 +16,7 @@ data class Lift(
     val cabinHeightCm: Float,
 ) {
     val isValid: Boolean
-        get() = listOf(doorWidthCm, doorHeightCm, cabinWidthCm, cabinDepthCm, cabinHeightCm)
-            .all { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+        get() = validLengths(doorWidthCm, doorHeightCm, cabinWidthCm, cabinDepthCm, cabinHeightCm)
 
     companion object {
         // Residential example, not an accessibility minimum: EN 81-70 type 2 is 110 × 140 cm.
@@ -31,16 +30,14 @@ data class Lift(
 enum class LiftLimit { DOOR_WIDTH, DOOR_HEIGHT, CABIN_FLOOR, CABIN_HEIGHT, ENTRY }
 
 data class LiftVerdict(
-    val fits: Boolean,
-    val carry: Carry,
-    val marginCm: Float,
+    override val fits: Boolean,
+    override val carry: Carry,
+    override val marginCm: Float,
     val limit: LiftLimit,
     val diagonal: Boolean,
     val angleDeg: Float = 0f,
     val missing: TapeTarget? = null,
-) {
-    val isTight: Boolean get() = fits && marginCm < DoorVerdict.TIGHT_CM
-}
+) : CarryVerdict
 
 /** Best floor clearance and angle, measured from the object's across side to cabin width. */
 internal fun liftFloor(
@@ -115,7 +112,7 @@ fun checkLift(obj: Dimensions, lift: Lift): LiftVerdict {
     // No require(): the screen checks while the person types, and a check never crashes the app.
     // A half-typed size never fits (a NaN would otherwise lose every comparison and pass).
     if (!obj.isValid || !lift.isValid) return LiftVerdict(false, Carry.entries.first(), 0f, LiftLimit.DOOR_WIDTH, false)
-    val all = Carry.entries.map { carry ->
+    return bestIndoorCarry { carry ->
         val across = obj.side(carry.across)
         val up = obj.side(carry.up)
         val along = obj.side(carry.along)
@@ -134,10 +131,4 @@ fun checkLift(obj: Dimensions, lift: Lift): LiftVerdict {
         LiftVerdict(entry >= 0f, carry, margin, limit, angle > 0f && angle < 90f, angle) to
             gaps.sumOf { minOf(it.second, 0f).toDouble() }
     }
-    val fitting = all.map { it.first }.filter { it.fits }
-    return if (fitting.isNotEmpty()) fitting.sortedWith(
-        compareByDescending<LiftVerdict> { it.carry.isUpright }.thenByDescending { it.marginCm }.thenBy { it.carry.ordinal },
-    ).first() else all.sortedWith(
-        compareByDescending<Pair<LiftVerdict, Double>> { it.second }.thenBy { it.first.carry.ordinal },
-    ).first().first
 }

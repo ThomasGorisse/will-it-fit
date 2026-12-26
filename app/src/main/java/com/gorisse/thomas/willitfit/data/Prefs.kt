@@ -12,31 +12,33 @@ import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.BootProvenance
 import com.gorisse.thomas.willitfit.fit.CarCatalogue
 import com.gorisse.thomas.willitfit.fit.CarSource
-import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.DimensionSource
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
-import com.gorisse.thomas.willitfit.fit.Stairs
-import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Hall
+import com.gorisse.thomas.willitfit.fit.Home
 import com.gorisse.thomas.willitfit.fit.LengthUnit
+import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.SavedStairs
+import com.gorisse.thomas.willitfit.fit.SharedCheck
+import com.gorisse.thomas.willitfit.fit.Space
+import com.gorisse.thomas.willitfit.fit.Stairs
+import com.gorisse.thomas.willitfit.fit.TapeTarget
 import com.gorisse.thomas.willitfit.fit.cm
 import com.gorisse.thomas.willitfit.fit.dimensionsIn
 import com.gorisse.thomas.willitfit.fit.savedStairs
+import com.gorisse.thomas.willitfit.fit.standing
 import com.gorisse.thomas.willitfit.fit.withMatchingPreset
-import com.gorisse.thomas.willitfit.fit.Home
-import com.gorisse.thomas.willitfit.fit.TapeTarget
-import java.util.Locale
 import java.time.LocalDate
+import java.util.Locale
 
 /** The last object, recent sizes, the spaces and the unit. On the phone only; nothing leaves it. */
 class Prefs internal constructor(
     private val p: SharedPreferences,
     // Separate file, excluded from cloud backup and device transfer.
     private val moving: SharedPreferences,
-) : CheckStore {
+) {
     constructor(context: Context) : this(
         context.getSharedPreferences("will_it_fit", Context.MODE_PRIVATE),
         context.getSharedPreferences("moving_day", Context.MODE_PRIVATE),
@@ -55,9 +57,10 @@ class Prefs internal constructor(
                 }
             }
             putString(KEY_UNIT, unit.name)
+            check.space?.let { putSelectedSpace(it, draft = true) }
         }
         return Prefs(file, moving).also { draft ->
-            draft.takeCheck(check)
+            draft.dimensions = check.dims.standing()
             check.lift?.let { draft.lift = it }
             check.boot?.let { draft.saveBoot(it, example = false, carId = check.bootPresetId) }
         }
@@ -90,7 +93,7 @@ class Prefs internal constructor(
             ?: LengthUnit.defaultFor(Locale.getDefault())
         set(value) = p.edit().putString(KEY_UNIT, value.name).apply()
 
-    override var dimensions: Dimensions
+    var dimensions: Dimensions
         get() {
             val u = unit
             if (!p.contains("w")) return Preset.DEFAULT.dimensionsIn(u)
@@ -119,7 +122,7 @@ class Prefs internal constructor(
         get() = MyThings.decode(runCatching { p.getString(KEY_MY_THINGS, null) }.getOrNull())
         set(value) = p.edit().putString(KEY_MY_THINGS, MyThings.encode(value)).apply()
 
-    override var door: Door
+    var door: Door
         get() {
             val typical = Door.typicalFor(unit)
             return Door(p.getFloat("door_w", typical.widthCm), p.getFloat("door_h", typical.heightCm))
@@ -130,19 +133,22 @@ class Prefs internal constructor(
     /** The person typed a door in. Until then the door is the typical one for the unit. */
     val doorTyped: Boolean get() = p.contains("door_w")
 
-    override var carBoot: Boolean
-        get() = p.getBoolean("car_boot", false)
-        set(value) = p.edit().putBoolean("car_boot", value).apply()
+    var selectedSpace: Space
+        get() = spaceKeys.entries.firstOrNull { (_, key) -> p.getBoolean(key, false) }?.key ?: Space.DOOR
+        set(value) = p.edit { putSelectedSpace(value, draft = false) }
 
-    /** The hallway turn was the last space checked; it wins over [carBoot]. */
-    override var hallway: Boolean
-        get() = p.getBoolean("hallway", false)
-        set(value) = p.edit().putBoolean("hallway", value).apply()
+    private fun SharedPreferences.Editor.putSelectedSpace(space: Space, draft: Boolean) {
+        for ((passage, key) in spaceKeys) {
+            putBoolean(key, space == passage)
+            // Lift and hallway drafts omit lower-priority flags from the working file.
+            if (draft && space == passage && (space == Space.LIFT || space == Space.HALL)) break
+        }
+    }
 
     /** The person typed a hallway in. Until then it is the typical one. */
     val hallTyped: Boolean get() = p.contains("hall_w")
 
-    override var hall: Hall
+    var hall: Hall
         get() {
             val typical = Hall.typicalFor(unit)
             return Hall(
@@ -153,15 +159,11 @@ class Prefs internal constructor(
         set(h) = p.edit().putFloat("hall_w", h.widthCm).putFloat("hall_t", h.turnWidthCm)
             .putFloat("hall_c", h.ceilingCm).apply()
 
-    override var stairsSelected: Boolean
-        get() = p.getBoolean("stairs_selected", false)
-        set(value) = p.edit { putBoolean("stairs_selected", value) }
-
     /** The person measured their stairs: a width and a headroom that stand (see [savedStairs]). */
     val stairsTyped: Boolean get() = readStairs().measured
 
     /** Only stairs that can be checked are kept: a half-typed step stays in its field. */
-    override var stairs: Stairs
+    var stairs: Stairs
         get() = readStairs().stairs
         set(value) {
             if (!value.isValid) return
@@ -180,13 +182,9 @@ class Prefs internal constructor(
         )
     }
 
-    override var liftSelected: Boolean
-        get() = p.getBoolean("lift_selected", false)
-        set(value) = p.edit { putBoolean("lift_selected", value) }
-
-    override fun setLiftField(target: TapeTarget, cm: Float) {
+    fun setLiftField(target: TapeTarget, cm: Float) {
         val key = liftKeys[target] ?: return
-        if (cm in Dimensions.MIN_CM..Dimensions.MAX_CM) p.edit { putFloat(key, cm) }
+        if (cm in Dimensions.RANGE_CM) p.edit { putFloat(key, cm) }
     }
 
     val hasLiftMeasurements: Boolean get() = missingLiftFields.size < liftKeys.size
@@ -199,7 +197,7 @@ class Prefs internal constructor(
             stairs.takeIf { stairsTyped }, missingLift = missing, missingBoot = missingBootFields)
     }
 
-    override var lift: Lift
+    var lift: Lift
         get() = readLift()
         set(value) {
             if (!value.isValid) return
@@ -323,7 +321,7 @@ class Prefs internal constructor(
         }
     }
 
-    override var boot: Boot
+    var boot: Boot
         get() = readBoot()
         set(value) = saveBoot(value, example = false)
 
@@ -370,9 +368,9 @@ class Prefs internal constructor(
         putBoolean("boot_example", false)
     }
 
-    override fun setBootField(target: TapeTarget, cm: Float, base: Boot, measuredByAr: Boolean) {
+    fun setBootField(target: TapeTarget, cm: Float, measuredByAr: Boolean = false) {
         val key = bootKeys[target] ?: return
-        if (cm !in Dimensions.MIN_CM..Dimensions.MAX_CM) return
+        if (cm !in Dimensions.RANGE_CM) return
         p.edit {
             confirmField(target, if (measuredByAr) BootOrigin.MEASURED_AR else BootOrigin.TYPED)
             putFloat(key, cm)
@@ -461,7 +459,7 @@ class Prefs internal constructor(
     /** Keep every usable stored field when repairing data written by an older version. */
     private fun storedLength(key: String): Float? =
         if (p.contains(key)) p.getFloat(key, 0f)
-            .takeIf { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+            .takeIf { it in Dimensions.RANGE_CM }
         else null
 
     fun useExampleBoot() {
@@ -541,6 +539,11 @@ class Prefs internal constructor(
         set(value) = p.edit { putString("onboarding_spaces", value.joinToString(",")) }
 
     private companion object {
+        // Several flags can be set in older files. The first true flag selects the passage.
+        val spaceKeys = mapOf(
+            Space.STAIRS to "stairs_selected", Space.LIFT to "lift_selected",
+            Space.HALL to "hallway", Space.BOOT to "car_boot",
+        )
         val unknown = BootProvenance(BootOrigin.UNKNOWN)
         const val FOLDED_CONFIRMED = "boot_down_confirmed"
         val bootKeys = mapOf(

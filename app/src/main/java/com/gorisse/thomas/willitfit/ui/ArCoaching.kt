@@ -161,7 +161,7 @@ fun BoxScope.WifCoachingOverlay(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(20.dp).background(ArOverlay.Success, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Check, null, tint = WifPalette.Dark.background, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Outlined.Check, null, tint = WifPalette.Dark.canvas, modifier = Modifier.size(14.dp))
                     }
                     Spacer(Modifier.width(StudioTokens.Space.Sm))
                     Text(found, style = StudioTokens.Type.Label, color = ArOverlay.Content)

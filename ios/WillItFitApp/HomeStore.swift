@@ -194,15 +194,14 @@ import WillItFitAppModel
     var saved = CheckViewModel(unit: check.unit)
     restore(&saved)
     let flight = saved.restoredStairs
-    func n(_ f: MeasureField) -> Float { saved.inputs[f]!.cm! }
-    return Home(door: Door(widthCm: n(.doorWidth), heightCm: n(.doorHeight)),
-      hall: Hall(widthCm: n(.hallWidth), turnWidthCm: n(.hallTurn), ceilingCm: n(.hallHeight)),
-      boot: catalogueCar?.boot ?? (car ?? .estate).boot,
-      lift: measured.contains(.lift) ? Lift(doorWidthCm: n(.liftDoorWidth), doorHeightCm: n(.liftDoorHeight),
-        cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)) : nil,
+    return Home(
+      door: saved.door ?? .typicalFor(check.unit),
+      hall: saved.hall ?? .typicalFor(check.unit),
+      boot: saved.boot,
+      lift: measured.contains(.lift) ? saved.lift : nil,
       stairs: flight.measured ? flight.stairs : nil,
       missingLift: measured.contains(.lift) ? LiftField.allCases.filter { field in
-        saved.inputs[MeasureField(rawValue: field.rawValue)!]?.isMeasured != true
+        MeasureField(rawValue: field.rawValue).flatMap { saved.inputs[$0] }?.isMeasured != true
       } : nil)
   }
 }

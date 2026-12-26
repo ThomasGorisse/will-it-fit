@@ -119,7 +119,7 @@ data class SharedCheck(
             numbers(params["boot"], 5)?.let {
                 // A malformed optional extension must not discard an otherwise valid old check.
                 val down = numbers(params["bootDown"], 1)?.firstOrNull()
-                    ?.takeIf { cm -> cm in Dimensions.MIN_CM..Dimensions.MAX_CM }
+                    ?.takeIf { cm -> cm in Dimensions.RANGE_CM }
                 Boot(it[0], it[1], it[2], it[3], it[4], down)
             }?.takeIf { it.isValid }?.let { received ->
                 // Restore catalog Float precision only when its sizes serialize to this same link.
@@ -163,7 +163,7 @@ data class SharedCheck(
                 val value = group.substringAfter(':', "")
                 val sizes = numbers(value, count) ?: return emptySet()
                 val lengths = if (key == "stairs") sizes.dropLast(1) else sizes
-                if (lengths.any { it !in Dimensions.MIN_CM..Dimensions.MAX_CM }) return emptySet()
+                if (lengths.any { it !in Dimensions.RANGE_CM }) return emptySet()
                 if (key == "stairs" && sizes.last() !in listOf(0f, 1f)) return emptySet()
                 if (key == "stairs" && !Stairs(sizes[0], sizes[1], sizes[2], sizes[3], false).isValid) return emptySet()
                 if (join(*sizes.toFloatArray()) != params[key]) return emptySet()

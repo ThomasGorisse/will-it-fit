@@ -47,8 +47,6 @@ extension Carry {
 extension CheckViewModel {
   var checkTitle: String { needsSpaceChoice ? String(localized: "Space") : space.label }
 
-  private func cm(_ field: MeasureField) -> Float? { inputs[field]?.cm }
-
   func answer(isExample: Bool = false) -> FitAnswer? {
     guard var result = carriedAnswer(isExample: isExample) else { return nil }
     if savedByLegs, result.tone == .fits {
@@ -63,20 +61,15 @@ extension CheckViewModel {
 
   private func carriedAnswer(isExample: Bool) -> FitAnswer? {
     guard !needsSpaceChoice, let object = carriedObject else { return nil }
-    let u = unit
-    func len(_ value: Float) -> String { formatMargin(value, u) }
-    func tone(_ fits: Bool, _ margin: Float) -> VerdictTone {
-      !fits ? .fails : margin < DoorVerdict.tightCm ? .tight : .fits
-    }
+    func len(_ value: Float) -> String { formatMargin(value, unit) }
     switch space {
     case .door:
-      guard let w = cm(.doorWidth), let h = cm(.doorHeight) else { return nil }
-      let door = Door(widthCm: w, heightCm: h)
+      guard let door else { return nil }
       let v = checkDoor(object, door)
-      let t = tone(v.fits, v.marginCm)
-      let headline = t == .fits ? String(localized: "Yes, it goes through") : t == .tight ? String(localized: "Yes, but it’s tight") : String(localized: "No, it won’t go through")
+      let tone = VerdictPresentation(v).tone
+      let headline = tone == .fits ? String(localized: "Yes, it goes through") : tone == .tight ? String(localized: "Yes, but it’s tight") : String(localized: "No, it won’t go through")
       let margin = v.fits ? String(localized: "\(len(v.marginCm)) to spare") : String(localized: "\(len(v.marginCm)) too big")
-      return FitAnswer(tone: t, headline: headline, detail: "\(margin) · \(v.carry.phrase)",
+      return FitAnswer(tone: tone, headline: headline, detail: "\(margin) · \(v.carry.phrase)",
         stage: .door(object, door, v, miss: !isExample && !v.fits), hall: nil)
     case .stairs:
       guard let v = stairsVerdict else { return nil }
@@ -92,14 +85,13 @@ extension CheckViewModel {
         }
       }
       let how = v.carry == .upright ? String(localized: "upright, facing ahead") : v.carry.phrase
-      return FitAnswer(tone: tone(v.fits, v.marginCm), headline: headline, detail: "\(margin) · \(how)",
+      return FitAnswer(tone: VerdictPresentation(v).tone, headline: headline, detail: "\(margin) · \(how)",
         stage: nil, hall: nil, stairsCheck: SharedCheck(dims: object, space: .stairs, stairs: restoredStairs.stairs, unit: unit))
     case .hall:
-      guard let w = cm(.hallWidth), let turn = cm(.hallTurn), let ceiling = cm(.hallHeight) else { return nil }
-      let hall = Hall(widthCm: w, turnWidthCm: turn, ceilingCm: ceiling)
+      guard let hall else { return nil }
       let v = checkHall(object, hall)
-      let t = tone(v.fits, v.marginCm)
-      let headline = t == .fits ? String(localized: "Yes, it makes the turn") : t == .tight ? String(localized: "Yes, but the turn is tight") : String(localized: "No, it won’t make the turn")
+      let tone = VerdictPresentation(v).tone
+      let headline = tone == .fits ? String(localized: "Yes, it makes the turn") : tone == .tight ? String(localized: "Yes, but the turn is tight") : String(localized: "No, it won’t make the turn")
       let detail: String
       if v.fits {
         let limit = v.limit == .ceiling ? String(localized: "ceiling") : v.limit == .turn ? String(localized: "the turn") : String(localized: "hallway width")
@@ -111,21 +103,17 @@ extension CheckViewModel {
         case .ceiling: detail = String(localized: "\(len(v.marginCm)) too tall for the ceiling")
         }
       }
-      return FitAnswer(tone: t, headline: headline, detail: detail, stage: nil, hall: (object, hall, v))
+      return FitAnswer(tone: tone, headline: headline, detail: detail, stage: nil, hall: (object, hall, v))
     case .lift:
-      guard let dw = cm(.liftDoorWidth), let dh = cm(.liftDoorHeight), let w = cm(.liftWidth),
-        let d = cm(.liftDepth), let h = cm(.liftHeight) else { return nil }
-      let lift = Lift(doorWidthCm: dw, doorHeightCm: dh, cabinWidthCm: w, cabinDepthCm: d, cabinHeightCm: h)
+      guard let lift else { return nil }
       let v = checkLift(object, lift)
-      // The core's third answer: it fits in the cabin, but the turn in through the door depends
-      // on the landing. Neither yes nor no, and no margin.
-      if !v.fits && v.limit == .entry {
+      let tone = VerdictPresentation(v).tone
+      if tone == .checkEntry {
         return FitAnswer(tone: .checkEntry, headline: String(localized: "Check the elevator entrance"),
           detail: String(localized: "It fits inside the cabin. Check the space to maneuver through the door."),
           stage: .lift(object, lift, v, miss: !isExample && !v.fits), hall: nil)
       }
-      let t = tone(v.fits, v.marginCm)
-      let headline = t == .fits ? String(localized: "Yes, it fits in the elevator") : t == .tight ? String(localized: "Yes, but it is a tight fit") : String(localized: "No, it will not fit in the elevator")
+      let headline = tone == .fits ? String(localized: "Yes, it fits in the elevator") : tone == .tight ? String(localized: "Yes, but it is a tight fit") : String(localized: "No, it will not fit in the elevator")
       let limit: String
       switch v.limit {
       case .doorWidth: limit = String(localized: "door width"); case .doorHeight: limit = String(localized: "door height")
@@ -133,20 +121,20 @@ extension CheckViewModel {
       case .cabinFloor: limit = String(localized: "cabin floor"); case .cabinHeight: limit = String(localized: "cabin height")
       }
       let margin = v.fits ? String(localized: "\(len(v.marginCm)) to spare") : String(localized: "\(len(v.marginCm)) too big")
-      return FitAnswer(tone: t, headline: headline,
+      return FitAnswer(tone: tone, headline: headline,
         detail: "\(margin) · \(limit) · \(v.carry.phrase)\(v.diagonal ? String(localized: ", across the floor") : "")",
         stage: .lift(object, lift, v, miss: !isExample && !v.fits), hall: nil)
     case .boot:
       let boot = self.boot
       let v = checkCarBoot(object, boot)
-      let t = tone(v.fits, v.marginCm)
+      let tone = VerdictPresentation(v).tone
       let headline: String
       if v.fits && v.rearSeatsDown {
         headline = String(localized: "Fits with rear seats down")
       } else if v.fits && v.diagonal {
         headline = String(localized: "Fits diagonally")
       } else {
-        headline = t == .fits ? String(localized: "Yes, it fits in the car trunk") : t == .tight ? String(localized: "Yes, but it’s tight in the car trunk") : String(localized: "No, it won’t fit in the car trunk")
+        headline = tone == .fits ? String(localized: "Yes, it fits in the car trunk") : tone == .tight ? String(localized: "Yes, but it’s tight in the car trunk") : String(localized: "No, it won’t fit in the car trunk")
       }
       var how = v.carry.phrase
       if v.diagonal { how += String(localized: ", across the floor") }
@@ -161,7 +149,7 @@ extension CheckViewModel {
         case .height: detail = String(localized: "\(len(v.marginCm)) too tall for the car trunk · \(how)")
         }
       }
-      return FitAnswer(tone: t, headline: headline, detail: detail, stage: .boot(object, boot, v), hall: nil)
+      return FitAnswer(tone: tone, headline: headline, detail: detail, stage: .boot(object, boot, v), hall: nil)
     }
   }
 }

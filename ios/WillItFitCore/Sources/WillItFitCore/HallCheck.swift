@@ -10,7 +10,6 @@ extension Hall {
     unit == .inch ? typicalInch : typical
   }
 }
-extension HallVerdict { public var isTight: Bool { fits && marginCm < DoorVerdict.tightCm } }
 
 /// Rectangular object carried level around two hallways continuing beyond the corner.
 /// Tenth-degree sweep and strict improvement comparison match Kotlin exactly.
@@ -38,7 +37,7 @@ public func turn(_ widthCm: Float, _ turnWidthCm: Float, _ acrossCm: Float) -> T
 }
 public func checkHall(_ obj: Dimensions, _ hall: Hall) -> HallVerdict {
   let narrowest = kotlinMin(hall.widthCm, hall.turnWidthCm)
-  let all: [(HallVerdict, Float)] = Carry.allCases.map { carry in
+  return bestIndoorCarry { carry in
     let across = obj.side(carry.across)
     let along = obj.side(carry.along)
     let widthGap = narrowest - across
@@ -56,18 +55,6 @@ public func checkHall(_ obj: Dimensions, _ hall: Hall) -> HallVerdict {
       missing
     )
   }
-  let fitting = all.map(\.0).filter(\.fits)
-  if !fitting.isEmpty {
-    return fitting.sorted(by: { preferred($0.carry, $0.marginCm, $1.carry, $1.marginCm) }).first!
-  }
-  return all.sorted {
-    kotlinCompare($0.1, $1.1) != 0
-      ? kotlinCompare($0.1, $1.1) > 0 : $0.0.carry.ordinal < $1.0.carry.ordinal
-  }.first!.0
-}
-func preferred(_ a: Carry, _ am: Float, _ b: Carry, _ bm: Float) -> Bool {
-  if a.isUpright != b.isUpright { return a.isUpright }
-  return kotlinCompare(am, bm) != 0 ? kotlinCompare(am, bm) > 0 : a.ordinal < b.ordinal
 }
 
 /// Four corners in centimetres, y down: outer walls x = 0 and y = 0, inner corner

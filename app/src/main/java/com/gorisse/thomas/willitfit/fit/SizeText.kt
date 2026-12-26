@@ -50,7 +50,7 @@ internal fun sizesFromText(text: String, defaultUnit: LengthUnit, visits: Visits
     val sides = arrayOfNulls<Float>(3)
 
     fun put(role: Role, cm: Float) {
-        if (cm !in Dimensions.MIN_CM..Dimensions.MAX_CM) return
+        if (cm !in Dimensions.RANGE_CM) return
         val i = role.index
         if (sides[i] == null) sides[i] = cm
     }
@@ -61,7 +61,7 @@ internal fun sizesFromText(text: String, defaultUnit: LengthUnit, visits: Visits
             val cm = item.cm(three, defaultUnit)
             // Not a number ("1/0"), or a mark that gives no size as a decimal one or as thousands.
             val unreadable = !cm.isFinite() ||
-                (item.num.thousands != null && cm !in Dimensions.MIN_CM..Dimensions.MAX_CM)
+                (item.num.thousands != null && cm !in Dimensions.RANGE_CM)
             if (unreadable) return null
             put(role, cm)
         }

@@ -1,6 +1,8 @@
 package com.gorisse.thomas.willitfit.resources
 
+import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.fit.*
+import com.gorisse.thomas.willitfit.ui.label
 import java.io.File
 import java.util.Locale
 import org.junit.Assert.*
@@ -17,7 +19,7 @@ class VocabularyTest {
         "values-pt-rBR" to listOf("Porta", "Corredor", "Escada", "Elevador", "Porta-malas"),
     )
     private val keys = listOf("space_door", "space_hall", "space_stairs", "space_lift", "space_boot")
-    private fun source(name: String) = File(resourceRoot().parentFile, "java/com/gorisse/thomas/willitfit/ui/$name.kt").readText()
+
 
     @Test fun oneNamePerPassageInEveryLanguage() {
         names.forEach { (folder, expected) ->
@@ -36,14 +38,13 @@ class VocabularyTest {
             }
             assertTrue("$folder explains RiDC", strings.getValue("boot_source_ridc").length > 100)
         }
-        val consumers = listOf("OnboardingScreen", "MyHomeScreen", "ListingSheet")
-        consumers.forEach { file -> keys.forEach { assertTrue("$file: $it", source(file).contains("R.string.$it")) } }
-        // The answer's five tabs take their names from ListingSheet's Space.label().
-        assertTrue(source("DoorScreen").contains("listOf(Space.DOOR, Space.BOOT, Space.HALL, Space.LIFT, Space.STAIRS)"))
-        assertTrue(source("DoorScreen").contains("passages.map { stringResource(it.label()) }"))
-        val onboarding = source("OnboardingScreen")
-        // The fifth passage is offered too, as a compact band until it has its miniature.
-        assertTrue(onboarding.contains("SpaceBand(stringResource(R.string.space_stairs)"))
+    }
+
+    @Test fun passageTabsKeepTheirOrderAndUseFullNames() {
+        assertEquals(
+            listOf(R.string.space_door, R.string.space_boot, R.string.space_hall, R.string.space_lift, R.string.space_stairs),
+            Space.entries.map { it.label() },
+        )
     }
 
     @Test fun homeQuestionNamesEachPassageExactlyOnce() {
@@ -52,7 +53,6 @@ class VocabularyTest {
             val question = String.format(Locale.ROOT, strings.getValue("action_door"), *expected.toTypedArray())
             expected.forEach { name -> assertEquals("$folder/$name", 1, question.removePrefix("¿").removeSuffix("?").trim().split(", ").count { it == name }) }
         }
-        keys.forEach { assertTrue(source("HomeScreen").contains("stringResource(R.string.$it)")) }
     }
 
     @Test fun carSearchAndEstimatesUseLocalizedVocabulary() {

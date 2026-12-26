@@ -76,6 +76,27 @@ import WillItFitCore
     XCTAssertEqual(legacy.check.boot, BootPreset.clio.boot)
   }
 
+  func testOpeningASavedThingIn3DKeepsTheCatalogueCarAndItsVerdict() throws {
+    let suite = "SavedThing-\(UUID().uuidString)"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let state = AppState(defaults: defaults)
+    let golf = try XCTUnwrap(CarCatalogue.search("golf 2015").first)
+    state.selectCar(golf)
+    XCTAssertTrue(state.home.keep(name: "Cube", dims: Dimensions(widthCm: 60, depthCm: 60, heightCm: 60)))
+    let (thing, row) = try XCTUnwrap(state.home.rows(for: state.check).first)
+    let verdict = state.home.verdict(row)
+    XCTAssertEqual(verdict.worst, .boot)
+    XCTAssertEqual(row.boot.marginCm, -5.6, accuracy: 0.001)
+
+    state.open(thing, in: verdict.worst)
+    XCTAssertEqual(state.check.catalogueCarID, golf.id)
+    guard case let .boot(_, boot, result) = state.check.answer()?.stage else { return XCTFail("Expected a car trunk") }
+    XCTAssertEqual(boot, golf.boot)
+    XCTAssertFalse(result.fits)
+    XCTAssertEqual(result.marginCm, row.boot.marginCm)
+  }
+
   func testFirstCheckShowsAnExampleUntilThatSpaceIsEdited() throws {
     let suite = "ExampleCheck-\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

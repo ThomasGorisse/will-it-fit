@@ -40,6 +40,7 @@ import com.gorisse.thomas.willitfit.fit.BootPreset
 import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Lift
 import com.gorisse.thomas.willitfit.fit.Preset
+import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.instrumentedTestRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,7 +58,7 @@ class SceneSheetLayoutTest {
         val prefs = Prefs(file, file).apply {
             unit = LengthUnit.CM
             lift = Lift(120f, 225f, 160f, 250f, 250f)
-            liftSelected = true
+            selectedSpace = Space.LIFT
             boot = BootPreset.PEUGEOT_3008.boot
         }
         val scale = mutableFloatStateOf(1.3f)

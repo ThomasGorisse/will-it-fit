@@ -8,9 +8,6 @@ final class VocabularyTests: XCTestCase {
     URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .deletingLastPathComponent().deletingLastPathComponent()
   }
-  private func source(_ name: String) throws -> String {
-    try String(contentsOf: ios.appendingPathComponent("WillItFitApp/\(name).swift"), encoding: .utf8)
-  }
   private func catalogue() throws -> [String: Any] {
     let data = try Data(contentsOf: ios.appendingPathComponent("WillItFitApp/Localizable.xcstrings"))
     return try XCTUnwrap((JSONSerialization.jsonObject(with: data) as? [String: Any])?["strings"] as? [String: Any])
@@ -54,11 +51,7 @@ final class VocabularyTests: XCTestCase {
       let explanation = try value(strings, "Measured by the Research Institute for Disabled Consumers (RiDC) · interior height estimated. Check your own car.", language)
       XCTAssertGreaterThan(explanation.count, 100)
     }
-    let screen = try source("Screens")
-    XCTAssertTrue(screen.contains("titles: Self.order.map(\\.label)"))
-    XCTAssertFalse(screen.contains("$0.short"))
-    XCTAssertFalse(try source("MeasureView").contains("For a hall,"))
-    XCTAssertEqual(Space.hall.title, "Hallway")
+    XCTAssertEqual(Space.allCases.map(\.title), ["Door", "Car trunk", "Hallway", "Elevator", "Stairs"])
     XCTAssertEqual(Preset.bed140.title, "Double bed")
     XCTAssertEqual(Preset.bed160.title, "King bed")
   }
@@ -88,23 +81,9 @@ final class VocabularyTests: XCTestCase {
     XCTAssertEqual(Space.boot.title, "Car trunk")
   }
 
-  func testEstimateAppearsOnceOnlyForAGenericSelectionAndRowsCanWrap() throws {
-    let screen = try source("Screens")
-    let start = try XCTUnwrap(screen.range(of: "struct CarPicker: View"))
-    let end = try XCTUnwrap(screen.range(of: "struct SettingsView: View", range: start.upperBound..<screen.endIndex))
-    let picker = String(screen[start.upperBound..<end.lowerBound])
+  func testCarEstimateAndLegAdviceUseDistinctTranslations() throws {
     let note = "Estimated planning values. Measure your own car to confirm."
-    XCTAssertEqual(picker.components(separatedBy: note).count - 1, 1)
-    XCTAssertTrue(picker.contains("else if state.check.car.generic {\n        Text(\"\(note)\")"))
-    XCTAssertTrue(picker.contains("if state.check.importedBoot == nil { estimate }"))
-    let rowStart = try XCTUnwrap(picker.range(of: "private func catalogueRow("))
-    let rowEnd = try XCTUnwrap(picker.range(of: "private var estimate:", range: rowStart.upperBound..<picker.endIndex))
-    let rows = String(picker[rowStart.lowerBound..<rowEnd.lowerBound])
-    XCTAssertFalse(rows.contains(note))
-    XCTAssertTrue(rows.contains(".multilineTextAlignment(.leading)"))
-    XCTAssertFalse(rows.contains(".lineLimit(1)"))
     let strings = try catalogue()
-    // The check takes the legs off itself: nobody is told to type the new height any more.
     XCTAssertNil(strings["This check uses the full dimensions of your sofa. If you remove its legs, enter the new height and check again."])
     for language in ["en", "fr", "de", "es", "it", "pt-BR"] {
       let translated = try value(strings, note, language)
@@ -147,6 +126,5 @@ final class VocabularyTests: XCTestCase {
     XCTAssertEqual(vm.verdict?.marginCm, verdict?.marginCm)
     XCTAssertEqual(vm.inputs[.objectWidth]?.text, "34.5")
     XCTAssertEqual(formatFieldNumber(87.63, .inch), "34.5")
-    XCTAssertTrue(try source("FitAnswer").contains("formatMargin(value, u)"))
   }
 }

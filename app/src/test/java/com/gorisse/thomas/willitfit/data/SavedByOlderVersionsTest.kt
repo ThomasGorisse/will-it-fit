@@ -96,9 +96,9 @@ class SavedByOlderVersionsTest(private val version: String) {
         if (version == "3.6.3") {
             // Completing the remaining fields must not make the older, explicitly entered
             // folded measurement suddenly look like a copied example.
-            reopened.setBootField(TapeTarget.BOOT_OPENING_HEIGHT, 80.2f, reopened.boot, measuredByAr = false)
-            reopened.setBootField(TapeTarget.BOOT_WIDTH, 104.4f, reopened.boot, measuredByAr = false)
-            reopened.setBootField(TapeTarget.BOOT_HEIGHT, 69.2f, reopened.boot, measuredByAr = false)
+            reopened.setBootField(TapeTarget.BOOT_OPENING_HEIGHT, 80.2f)
+            reopened.setBootField(TapeTarget.BOOT_WIDTH, 104.4f)
+            reopened.setBootField(TapeTarget.BOOT_HEIGHT, 69.2f)
             val completed = Prefs(file, moving)
             assertEquals(Boot(108.4f, 80.2f, 101.71f, 104.4f, 69.2f, 183.6f), completed.boot)
             assertEquals(183.6f, completed.foldedLengthForEditor)
@@ -117,10 +117,7 @@ class SavedByOlderVersionsTest(private val version: String) {
         val hall = if (version == "3.0.2") Hall.typicalFor(LengthUnit.CM) else Hall(91.4f, 103.71f, 241.2f)
         assertEquals(hall, prefs.hall)
         assertEquals(version != "3.0.2", prefs.hallTyped)
-        assertEquals(version != "3.0.2", prefs.hallway)
-        assertFalse(prefs.carBoot)
-        assertFalse(prefs.liftSelected)
-        assertFalse(prefs.stairsSelected)
+        assertEquals(if (version == "3.0.2") Space.DOOR else Space.HALL, prefs.selectedSpace)
 
         val hasStairs = version in listOf("3.3.0", "3.6.3", "3.7.6", "3.7.7")
         // The invalid 3.3.0 rise is repaired for checking; its raw value must survive.

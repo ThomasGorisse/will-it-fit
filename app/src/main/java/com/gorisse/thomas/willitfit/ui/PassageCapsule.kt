@@ -38,9 +38,9 @@ import com.gorisse.thomas.willitfit.fit.Space
 internal fun PassageCapsule(
     passages: List<Space>,
     labels: List<String>,
-    selected: Int,
+    selected: Space,
     icons: Boolean,
-    onPick: (Int) -> Unit,
+    onPick: (Space) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = StudioTheme.colors
@@ -51,14 +51,14 @@ internal fun PassageCapsule(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             passages.forEachIndexed { i, passage ->
-                val chosen = selected == i
+                val chosen = selected == passage
                 val view = remember { BringIntoViewRequester() }
                 if (chosen) LaunchedEffect(labels, scroll.maxValue) { view.bringIntoView() }
-                val fill by animateColorAsState(if (chosen) c.navActivePill else Color.Transparent, label = "passage")
+                val fill by animateColorAsState(if (chosen) c.inverseSurface else Color.Transparent, label = "passage")
                 val ink = if (chosen) c.inverseOnSurface else c.textSecondary
                 Row(
                     Modifier.bringIntoViewRequester(view).clip(StudioTokens.Shape.Pill).background(fill)
-                        .selectable(selected = chosen, role = Role.RadioButton, onClick = { onPick(i) })
+                        .selectable(selected = chosen, role = Role.RadioButton, onClick = { onPick(passage) })
                         .heightIn(min = 48.dp).padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,

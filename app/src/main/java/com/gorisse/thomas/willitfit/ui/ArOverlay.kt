@@ -206,7 +206,7 @@ fun OverlayShutter(enabled: Boolean, label: String, onClick: () -> Unit, icon: I
         Box(Modifier.padding(6.dp)) {
             Surface(shape = CircleShape, color = white, modifier = Modifier.fillMaxSize()) {
                 if (icon != null) Box(contentAlignment = Alignment.Center) {
-                    Icon(icon, null, tint = WifPalette.Dark.background, modifier = Modifier.size(20.dp))
+                    Icon(icon, null, tint = WifPalette.Dark.canvas, modifier = Modifier.size(20.dp))
                 }
             }
         }

@@ -11,7 +11,7 @@ import kotlin.math.sin
  */
 data class Hall(val widthCm: Float, val turnWidthCm: Float, val ceilingCm: Float) {
     val isValid: Boolean
-        get() = listOf(widthCm, turnWidthCm, ceilingCm).all { it.isFinite() && it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+        get() = validLengths(widthCm, turnWidthCm, ceilingCm)
 
     companion object {
         /** A common hallway in Europe: 90 cm wall to wall, 2.40 m under the ceiling. */
@@ -38,14 +38,12 @@ enum class HallLimit { WIDTH, TURN, CEILING }
  *   0° once it is in. Where the object is drawn.
  */
 data class HallVerdict(
-    val fits: Boolean,
-    val carry: Carry,
-    val marginCm: Float,
+    override val fits: Boolean,
+    override val carry: Carry,
+    override val marginCm: Float,
     val limit: HallLimit,
     val angleDeg: Float,
-) {
-    val isTight: Boolean get() = fits && marginCm < DoorVerdict.TIGHT_CM
-}
+) : CarryVerdict
 
 /** The tightest point of the turn for an object [acrossCm] wide: the longest it can be, and where. */
 data class Turn(val longestCm: Float, val angleDeg: Float)
@@ -91,8 +89,7 @@ fun turn(widthCm: Float, turnWidthCm: Float, acrossCm: Float): Turn {
 fun checkHall(obj: Dimensions, hall: Hall): HallVerdict {
     val narrowest = minOf(hall.widthCm, hall.turnWidthCm)
 
-    // The verdict, and everything it misses by, all added up: what ranks the misses.
-    fun verdict(carry: Carry): Pair<HallVerdict, Float> {
+    return bestIndoorCarry { carry ->
         val across = obj.side(carry.across)
         val along = obj.side(carry.along)
         val widthGap = narrowest - across
@@ -107,20 +104,6 @@ fun checkHall(obj: Dimensions, hall: Hall): HallVerdict {
         )
         val (limit, margin) = gaps.minBy { it.second }
         val missing = listOf(widthGap, ceilingGap, turnGap).sumOf { minOf(it, 0f).toDouble() }.toFloat()
-        return HallVerdict(margin >= 0f, carry, margin, limit, turn.angleDeg) to missing
+        HallVerdict(margin >= 0f, carry, margin, limit, turn.angleDeg) to missing
     }
-
-    val all = Carry.entries.map(::verdict)
-    val fitting = all.map { it.first }.filter { it.fits }
-    if (fitting.isNotEmpty()) {
-        return fitting.sortedWith(
-            compareByDescending<HallVerdict> { it.carry.isUpright }
-                .thenByDescending { it.marginCm }
-                .thenBy { it.carry.ordinal },
-        ).first()
-    }
-    // A miss is as close as all it misses by: 5 cm too wide and 1.5 m too long is not close.
-    return all.sortedWith(
-        compareByDescending<Pair<HallVerdict, Float>> { it.second }.thenBy { it.first.carry.ordinal },
-    ).first().first
 }

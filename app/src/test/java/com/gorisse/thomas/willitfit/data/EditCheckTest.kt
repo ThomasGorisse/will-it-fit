@@ -1,48 +1,40 @@
 package com.gorisse.thomas.willitfit.data
 
+import android.content.Intent
+import androidx.lifecycle.SavedStateHandle
+import com.gorisse.thomas.willitfit.IncomingIntent
 import com.gorisse.thomas.willitfit.fit.Boot
 import com.gorisse.thomas.willitfit.fit.Dimensions
 import com.gorisse.thomas.willitfit.fit.Door
 import com.gorisse.thomas.willitfit.fit.Hall
+import com.gorisse.thomas.willitfit.fit.LengthUnit
 import com.gorisse.thomas.willitfit.fit.Lift
-import com.gorisse.thomas.willitfit.fit.Preset
 import com.gorisse.thomas.willitfit.fit.SharedCheck
 import com.gorisse.thomas.willitfit.fit.Space
 import com.gorisse.thomas.willitfit.fit.Stairs
 import com.gorisse.thomas.willitfit.fit.TapeSet
 import com.gorisse.thomas.willitfit.fit.TapeTarget
+import com.gorisse.thomas.willitfit.fit.checkLift
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
-import androidx.lifecycle.SavedStateHandle
-import android.content.Intent
-import com.gorisse.thomas.willitfit.IncomingIntent
-import com.gorisse.thomas.willitfit.fit.checkLift
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EditCheckTest {
-    private class Store : CheckStore {
-        override var dimensions = Preset.SOFA_3.dimensions
-        override var door = Door(83f, 201f)
-        override var boot = Boot.ESTATE
-        override var hall = Hall(95f, 92f, 250f)
-        override var stairs = Stairs.TYPICAL
-        override var stairsSelected = false
-        override var lift = Lift.TYPICAL
-        override var liftSelected = false
-        override var carBoot = false
-        override var hallway = false
+    private fun home() = Prefs(MemoryPreferences(), MemoryPreferences()).apply {
+        unit = LengthUnit.CM
+        hall = Hall(95f, 92f, 250f)
+        boot = Boot.ESTATE
     }
 
     private val fridge = Dimensions(60f, 65f, 185f)
     private val link = SharedCheck(fridge, Space.HALL, hall = Hall(90f, 90f, 240f))
 
     @Test fun theTapeComesOnTopOfACorrectionTypedAfterTheLinkOpened() {
-        val store = Store()
+        val store = home()
         // A 90 cm hallway opens from a link, its width is corrected to 85 cm, then only the ceiling is taped.
-        var shown: SharedCheck? = shownCheck(link.query(), null)
+        var shown: SharedCheck? = SharedCheck.parse(link.query())
         assertEquals(Hall(90f, 90f, 240f), shown?.hall)
         store.editHallField(shown!!.hall!!, 0, 85f, shown) { shown = it }
         shown = store.takeTape(shown, TapeSet.HALL, TapeTarget.HALL_CEILING, 251.3f)
@@ -56,10 +48,10 @@ class EditCheckTest {
     }
 
     @Test fun theWorkingCopySurvivesARecreationOfTheActivity() {
-        val store = Store()
+        val store = home()
         val typed = link.edited(hall = link.hall!!.copy(widthCm = 85f))
         // Recreated: the copy in memory is gone, the saved query brings the edited check back.
-        val restored = shownCheck(typed.query(), null)
+        val restored = restoreEditorState(listOf(typed.query()))
         assertEquals(Hall(85f, 90f, 240f), restored?.hall)
         val taped = store.takeTape(restored, TapeSet.HALL, TapeTarget.HALL_CEILING, 250f)
         assertEquals(Hall(85f, 90f, 250f), taped?.hall)
@@ -67,18 +59,18 @@ class EditCheckTest {
     }
 
     @Test fun aRecreationKeepsSizesAsTypedNotRoundedToTheLink() {
-        val store = Store()
+        val store = home()
         // The saved state of the earlier editor used a three-decimal query and a sidecar.
         val typedWidth = 85.0904f
         val typed = link.edited(hall = link.hall!!.copy(widthCm = typedWidth))
         val legacyQuery = typed.query().substringBefore("&exact=")
         assertEquals("o=60x65x185&hall=85.09x90x240", legacyQuery)
-        val rounded = shownCheck(legacyQuery, null)!!.hall!!.widthCm
+        val rounded = SharedCheck.parse(legacyQuery)!!.hall!!.widthCm
         assertEquals(85.09f.toRawBits(), rounded.toRawBits())
         assertNotEquals(typedWidth.toRawBits(), rounded.toRawBits())
-        val legacyRestore = restoreEditorState(listOf(legacyQuery, typed.exactSizes()!!))!!
+        val legacyRestore = restoreEditorState(listOf(legacyQuery, "85.0904;90;240"))!!
         assertEquals(typedWidth.toRawBits(), legacyRestore.hall!!.widthCm.toRawBits())
-        val restored = restoreEditorState(typed.editorState())
+        val restored = restoreEditorState(listOf(typed.query()))
         assertEquals(typedWidth.toRawBits(), restored!!.hall!!.widthCm.toRawBits())
         val taped = store.takeTape(restored, TapeSet.HALL, TapeTarget.HALL_CEILING, 250f)
         assertEquals(Hall(typedWidth, 90f, 250f), taped?.hall)
@@ -108,12 +100,13 @@ class EditCheckTest {
 
     @Test fun previousVersionRoundedQueryStillRestoresItsExactSidecar() {
         val query = "o=60x65x185&hall=85.1x90x240"
-        val restored = shownCheck(query, null, "85.09;90.0;240.0")!!
+        fun restore(sizes: String) = restoreEditorState(listOf(query, sizes))!!
+        val restored = restore("85.09;90.0;240.0")
         assertEquals(85.09f, restored.hall!!.widthCm, 0f)
-        assertEquals(restored.hall, shownCheck(restored.query(), null, restored.exactSizes())!!.hall)
-        assertEquals(85.1f, shownCheck(query, null, "85.16;90;240")!!.hall!!.widthCm, 0f)
-        assertEquals(85.1f, shownCheck(query, null, "NaN;90;240")!!.hall!!.widthCm, 0f)
-        assertEquals(85.1f, shownCheck(query, null, "85.09;90;-1")!!.hall!!.widthCm, 0f)
+        assertEquals(restored.hall, restoreEditorState(listOf(restored.query()))!!.hall)
+        assertEquals(85.1f, restore("85.16;90;240").hall!!.widthCm, 0f)
+        assertEquals(85.1f, restore("NaN;90;240").hall!!.widthCm, 0f)
+        assertEquals(85.1f, restore("85.09;90;-1").hall!!.widthCm, 0f)
     }
 
     @Test fun everySpaceComesBackExactAfterARecreation() {
@@ -127,20 +120,30 @@ class EditCheckTest {
             SharedCheck(fridge, Space.STAIRS, stairs = Stairs(33.5f * i, 79.7f * i, 7.3f * i, 10.7f * i, turn = true)),
         )
         for (check in checks) {
-            val restored = shownCheck(check.query(), null, check.exactSizes())!!
+            val restored = restoreEditorState(listOf(check.query()))!!
             assertEquals("${check.space}", check.space, restored.space)
             assertEquals("${check.space}", listOf(check.door, check.boot, check.hall, check.lift, check.stairs),
                 listOf(restored.door, restored.boot, restored.hall, restored.lift, restored.stairs))
         }
     }
 
+    @Test fun olderStatesKeepTheSeatAndLandingOptionsWithPreciseMeasurements() {
+        val boot = restoreEditorState(listOf(
+            "o=60x65x185&boot=100x80x110x115x70&bootDown=176.1", "100;80;110;115;70;176.09",
+        ))
+        assertEquals(Boot(100f, 80f, 110f, 115f, 70f, 176.09f), boot?.boot)
+
+        val query = "o=60x65x185&stairs=90x210x10x25x1"
+        assertEquals(Stairs(90f, 210f, 10.02f, 25f, true),
+            restoreEditorState(listOf(query, "90;210;10.02;25"))?.stairs)
+        assertEquals(Stairs(90f, 210f, 10f, 25f, true),
+            restoreEditorState(listOf(query, "90;210;9.99;25"))?.stairs)
+    }
+
     @Test fun exactSizesOfAnotherCheckOrUnreadableOnesAreNotTaken() {
-        val other = link.edited(hall = Hall(85f, 90f, 240f))
-        assertEquals(link.hall, shownCheck(link.query(), null, other.exactSizes())?.hall)
-        assertEquals(link.hall, shownCheck(link.query(), null, "90;x;240")?.hall)
-        assertEquals(link.hall, shownCheck(link.query(), null, "90;90")?.hall)
-        val door = SharedCheck(fridge, Space.DOOR, door = Door(70f, 200f))
-        assertEquals(link.hall, shownCheck(link.query(), null, door.exactSizes())?.hall)
+        for (invalid in listOf("85;90;240", "90;x;240", "90;90", "70;200")) {
+            assertEquals(link.hall, restoreEditorState(listOf(link.query(), invalid))?.hall)
+        }
     }
 
     @Test fun aSpaceThatCannotBeCheckedNeverEntersTheWorkingCopy() {
@@ -148,54 +151,78 @@ class EditCheckTest {
         val door = SharedCheck(fridge, Space.DOOR, door = Door(70f, 200f))
         val edited = door.edited(door = Door(0f, 200f))
         assertEquals(door, edited)
-        assertEquals(Space.DOOR, shownCheck(edited.query(), null, edited.exactSizes())?.space)
+        assertEquals(Space.DOOR, restoreEditorState(listOf(edited.query()))?.space)
         val stairs = SharedCheck(fridge, Space.STAIRS, stairs = Stairs.TYPICAL)
         assertEquals(stairs, stairs.edited(stairs = Stairs.TYPICAL.copy(riseCm = 9f)))
     }
 
-    @Test fun theCopyInMemoryKeepsSizesAsTypedWhileItIsTheCheckShown() {
-        val exact = link.edited(hall = Hall(33.5f * 2.54f, 90f, 240f))
-        assertSame(exact, shownCheck(exact.query(), exact))
-        // Another check was opened, or this one was left: the old copy is not shown again.
-        assertEquals(link.hall, shownCheck(link.query(), exact)?.hall)
-        assertNull(shownCheck(null, exact))
+    @Test fun closingASharedCheckKeepsItClosedAfterRecreation() {
+        val home = Prefs(MemoryPreferences(), MemoryPreferences())
+        val scratch = MemoryPreferences()
+        val state = SavedStateHandle()
+        val editor = CheckEditorViewModel(home, scratch, state)
+        editor.open(link)
+        editor.tapeSpace(TapeSet.HALL, TapeTarget.HALL_WIDTH, 85.09f)
+        assertEquals(85.09f, editor.shared!!.hall!!.widthCm, 0f)
+        editor.close()
+        assertNull(editor.shared)
+        assertNull(CheckEditorViewModel(home, scratch, state).shared)
     }
 
-    @Test fun everySpaceALinkBringsIsEditedOnItsOwnCopy() {
-        val store = Store()
-        val boot = SharedCheck(fridge, Space.BOOT, boot = Boot.ESTATE.copy(lengthCm = 99f))
-        val bootTaped = store.takeTape(boot.edited(boot = boot.boot!!.copy(widthCm = 101f)), TapeSet.BOOT, TapeTarget.BOOT_HEIGHT, 60f)
-        assertEquals(Boot.ESTATE.copy(lengthCm = 99f, widthCm = 101f, heightCm = 60f), bootTaped?.boot)
-        assertEquals(bootTaped?.boot, store.boot)
+    @Test fun tapingALinkedPassagePreservesTheOtherEditsAndThePersonalHome() {
+        val home = home()
+        val original = home.savedHome()
+        val editor = CheckEditorViewModel(home, MemoryPreferences(), SavedStateHandle())
+        val boot = Boot.ESTATE.copy(lengthCm = 99f)
+        editor.open(SharedCheck(fridge, Space.BOOT, boot = boot))
+        editor.spacePrefs.setBootField(TapeTarget.BOOT_WIDTH, 101f)
+        editor.updateShared(editor.shared!!.edited(boot = editor.spacePrefs.boot))
+        editor.tapeSpace(TapeSet.BOOT, TapeTarget.BOOT_HEIGHT, 60f)
+        assertEquals(boot.copy(widthCm = 101f, heightCm = 60f), editor.shared?.boot)
+        assertEquals(editor.shared?.boot, editor.spacePrefs.boot)
 
-        val lift = SharedCheck(fridge, Space.LIFT, lift = Lift.TYPICAL.copy(doorWidthCm = 70f))
-        val liftTaped = store.takeTape(lift.edited(lift = lift.lift!!.copy(cabinDepthCm = 130f)), TapeSet.LIFT, TapeTarget.CABIN_WIDTH, 105f)
-        assertEquals(Lift.TYPICAL.copy(doorWidthCm = 70f, cabinDepthCm = 130f, cabinWidthCm = 105f), liftTaped?.lift)
-        assertEquals(liftTaped?.lift, store.lift)
+        val lift = Lift.TYPICAL.copy(doorWidthCm = 70f)
+        editor.open(SharedCheck(fridge, Space.LIFT, lift = lift))
+        editor.tapeSpace(TapeSet.LIFT, TapeTarget.CABIN_DEPTH, 130f)
+        editor.tapeSpace(TapeSet.LIFT, TapeTarget.CABIN_WIDTH, 105f)
+        assertEquals(lift.copy(cabinDepthCm = 130f, cabinWidthCm = 105f), editor.shared?.lift)
+        assertEquals(editor.shared?.lift, editor.spacePrefs.lift)
 
-        val stairs = SharedCheck(fridge, Space.STAIRS, stairs = Stairs.TYPICAL.copy(widthCm = 90f))
-        val stairsTaped = store.takeTape(stairs.edited(stairs = stairs.stairs!!.copy(riseCm = 17f)), TapeSet.STAIRS, TapeTarget.STAIRS_HEADROOM, 195f)
-        assertEquals(Stairs.TYPICAL.copy(widthCm = 90f, riseCm = 17f, headroomCm = 195f), stairsTaped?.stairs)
-        assertEquals(stairsTaped?.stairs, store.stairs)
+        val stairs = Stairs.TYPICAL.copy(widthCm = 90f)
+        editor.open(SharedCheck(fridge, Space.STAIRS, stairs = stairs))
+        editor.spacePrefs.stairs = stairs.copy(riseCm = 17f)
+        editor.updateShared(editor.shared!!.edited(stairs = editor.spacePrefs.stairs))
+        editor.tapeSpace(TapeSet.STAIRS, TapeTarget.STAIRS_HEADROOM, 195f)
+        assertEquals(stairs.copy(riseCm = 17f, headroomCm = 195f), editor.shared?.stairs)
+        assertEquals(editor.shared?.stairs, editor.spacePrefs.stairs)
+        assertEquals(original, home.savedHome())
     }
 
-    @Test fun aSpaceTheLinkDidNotBringIsTheSavedOne() {
-        val store = Store()
-        // A hallway link is open, the person tapes their own boot: the link's copy is left alone.
-        val shown = store.takeTape(link, TapeSet.BOOT, TapeTarget.BOOT_LENGTH, 120f)
-        assertEquals(link, shown)
-        assertEquals(Boot.ESTATE.copy(lengthCm = 120f), store.boot)
-        assertEquals(link, link.edited(boot = Boot.ESTATE, door = Door(70f, 200f)))
+    @Test fun tapingTheBootFromAHallwayLinkOnlyChangesTheDraft() {
+        val home = home()
+        val saved = home.boot
+        val editor = CheckEditorViewModel(home, MemoryPreferences(), SavedStateHandle())
+        editor.open(link)
+        editor.spacePrefs.selectedSpace = Space.BOOT
+        assertEquals(saved, editor.spacePrefs.boot)
+
+        editor.tapeSpace(TapeSet.BOOT, TapeTarget.BOOT_LENGTH, 120f)
+        assertEquals(saved.copy(lengthCm = 120f), editor.spacePrefs.boot)
+        assertEquals(link, editor.shared)
+        assertEquals(saved, home.boot)
+
+        editor.close()
+        assertEquals(saved, editor.spacePrefs.boot)
     }
 
     @Test fun withoutASharedCheckTheTapeEditsTheSavedHome() {
-        val store = Store()
+        val store = home()
         assertNull(store.takeTape(null, TapeSet.HALL, TapeTarget.HALL_WIDTH, 87f))
         assertEquals(Hall(87f, 92f, 250f), store.hall)
     }
 
     @Test fun stairsThatCannotBeCheckedAreNotSaved() {
-        val store = Store()
+        val store = home()
         val broken = SharedCheck(fridge, Space.STAIRS, stairs = Stairs.TYPICAL.copy(riseCm = 9f))
         store.takeTape(broken, TapeSet.STAIRS, TapeTarget.STAIRS_WIDTH, 65f)
         assertEquals(Stairs.TYPICAL, store.stairs)
@@ -204,8 +231,10 @@ class EditCheckTest {
     @Test fun theDoorOfADoorLinkFollowsItsEdits() {
         val door = SharedCheck(fridge, Space.DOOR, door = Door(70f, 200f))
         val edited = door.edited(door = Door(72f, 200f))
-        assertEquals(Door(72f, 200f), shownCheck(edited.query(), null)?.door)
-        // The door and the object are the screen's own state: the tape helper leaves them alone.
-        assertSame(edited, Store().takeTape(edited, TapeSet.DOOR, TapeTarget.DOOR_WIDTH, 80f))
+        assertEquals(Door(72f, 200f), restoreEditorState(listOf(edited.query()))?.door)
+        val editor = CheckEditorViewModel(home(), MemoryPreferences(), SavedStateHandle())
+        editor.open(edited)
+        editor.tapeSpace(TapeSet.DOOR, TapeTarget.DOOR_WIDTH, 80f)
+        assertEquals(Door(80f, 200f), editor.shared?.door)
     }
 }

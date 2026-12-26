@@ -5,20 +5,11 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Where a set of dimensions came from. A two-point tape and a room scan will add their own. */
-enum class DimensionSource {
-    /** Typed by the user. */
-    TYPED,
+internal fun validLengths(vararg cm: Float) = cm.all { it in Dimensions.RANGE_CM }
 
-    /** A typical object, picked from the presets. */
-    PRESET,
-    // MEASURED: reserved for the AR tape measure (two points on the floor). Not built in v3.0.
-}
+enum class DimensionSource { TYPED, PRESET }
 
-/**
- * The one "dimensions" class of the app: width (left to right as you face the object), depth
- * (front to back) and height, in centimetres. Every screen reads and writes this type.
- */
+/** Centimetres as seen facing the object, before any rotation for carrying. */
 data class Dimensions(
     val widthCm: Float,
     val depthCm: Float,
@@ -31,7 +22,7 @@ data class Dimensions(
     val legsGuessed: Boolean = false,
 ) {
     val isValid: Boolean
-        get() = listOf(widthCm, depthCm, heightCm).all { it.isFinite() && it in MIN_CM..MAX_CM }
+        get() = validLengths(widthCm, depthCm, heightCm)
 
     fun withWidth(cm: Float) = copy(widthCm = cm, source = DimensionSource.TYPED)
     fun withDepth(cm: Float) = copy(depthCm = cm, source = DimensionSource.TYPED)
@@ -40,6 +31,7 @@ data class Dimensions(
     companion object {
         const val MIN_CM = 1f
         const val MAX_CM = 1000f
+        val RANGE_CM = MIN_CM..MAX_CM
     }
 }
 
@@ -112,7 +104,7 @@ fun formatBootNumber(cm: Float, unit: LengthUnit): String =
  * "0.1" or "5000" parse, but no object or door has that size: the field shows them as errors.
  */
 fun parseUsableLength(text: String, unit: LengthUnit): Float? =
-    parseLength(text, unit)?.takeIf { it in Dimensions.MIN_CM..Dimensions.MAX_CM }
+    parseLength(text, unit)?.takeIf { it in Dimensions.RANGE_CM }
 
 /** "220 cm", "87 in". */
 fun formatLength(cm: Float, unit: LengthUnit): String = "${formatNumber(cm, unit)} ${unit.symbol}"

@@ -85,7 +85,7 @@ class SharedCheckTest {
         assertEquals(check.hall.turnWidthCm, back.hall.turnWidthCm, 0.00051f)
         assertEquals(check.hall.ceilingCm, back.hall.ceilingCm, 0.00051f)
         assertEquals(LengthUnit.INCH, back.unit)
-        assertEquals(36f, LengthUnit.INCH.fromCm(back.hall!!.widthCm), 0.05f)
+        assertEquals(36f, LengthUnit.INCH.fromCm(back.hall.widthCm), 0.05f)
     }
 
     @Test fun aTypedInchDoorRestoresEveryBitAlongsideThe360Door() {

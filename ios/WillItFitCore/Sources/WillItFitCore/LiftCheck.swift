@@ -16,7 +16,6 @@ extension Lift {
     unit == .inch ? typicalInch : typical
   }
 }
-extension LiftVerdict { public var isTight: Bool { fits && marginCm < DoorVerdict.tightCm } }
 
 func liftFloor(_ across: Float, _ along: Float, _ width: Float, _ depth: Float, _ opening: Float = .infinity) -> (Float, Float) {
   func gap(_ deg: Double) -> Float {
@@ -77,7 +76,7 @@ public func checkLift(_ obj: Dimensions, _ lift: Lift) -> LiftVerdict {
     return LiftVerdict(
       fits: false, carry: .upright, marginCm: 0, limit: .doorWidth, diagonal: false)
   }
-  let all: [(LiftVerdict, Double)] = Carry.allCases.map { carry in
+  return bestIndoorCarry { carry in
     let across = obj.side(carry.across)
     let up = obj.side(carry.up)
     let along = obj.side(carry.along)
@@ -99,10 +98,4 @@ public func checkLift(_ obj: Dimensions, _ lift: Lift) -> LiftVerdict {
       gaps.reduce(0.0) { $0 + Double(min($1.1, 0)) }
     )
   }
-  let fitting = all.map(\.0).filter(\.fits)
-  if !fitting.isEmpty {
-    return fitting.sorted(by: { preferred($0.carry, $0.marginCm, $1.carry, $1.marginCm) }).first!
-  }
-  return all.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.carry.ordinal < $1.0.carry.ordinal }.first!
-    .0
 }

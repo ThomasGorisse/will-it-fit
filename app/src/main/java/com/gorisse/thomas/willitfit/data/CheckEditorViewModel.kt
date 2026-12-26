@@ -49,7 +49,7 @@ internal class CheckEditorViewModel(
 
     fun updateShared(check: SharedCheck?) {
         shared = check
-        state["shared"] = check?.let { ArrayList(it.editorState()) }
+        state["shared"] = check?.let { arrayListOf(it.query()) }
     }
 
     fun editDoor(value: Door) {

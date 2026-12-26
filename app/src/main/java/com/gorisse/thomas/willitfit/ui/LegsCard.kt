@@ -41,7 +41,7 @@ import com.gorisse.thomas.willitfit.fit.formatNumber
 internal fun LegsOffer(neededCm: Float, unit: LengthUnit, onTakeOff: () -> Unit) {
     val c = StudioTheme.colors
     Surface(
-        color = c.surfaceHigh, contentColor = c.text, shape = StudioTokens.Shape.Md, border = c.outlineDecorative,
+        color = c.surfaceHigh, contentColor = c.textPrimary, shape = StudioTokens.Shape.Md, border = c.outlineDecorative,
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
     ) {
         Column(Modifier.padding(16.dp)) {
@@ -81,7 +81,7 @@ internal fun LegsOffCard(
     fun stepped(by: Int) = ((shown + by) * step).takeIf { it >= rangeCm.start - 0.01f && it <= rangeCm.endInclusive + 0.01f }
     Surface(
         color = if (guessed) c.estContainer else c.surfaceHigh,
-        contentColor = if (guessed) c.onEstContainer else c.text,
+        contentColor = if (guessed) c.onEstContainer else c.textPrimary,
         shape = StudioTokens.Shape.Md,
         border = if (guessed) BorderStroke(StudioTokens.Elevation.Hairline, c.estBorder) else c.outlineDecorative,
         modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -99,7 +99,7 @@ internal fun LegsOffCard(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(end = 8.dp),
                 )
-                Surface(color = c.surface, contentColor = c.text, shape = StudioTokens.Shape.Pill, border = c.outlineUseful) {
+                Surface(color = c.surface, contentColor = c.textPrimary, shape = StudioTokens.Shape.Pill, border = c.outlineUseful) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { stepped(-1)?.let(onChange) }, enabled = stepped(-1) != null) {
                             Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.legs_lower))

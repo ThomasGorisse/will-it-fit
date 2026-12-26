@@ -71,10 +71,7 @@ class NothingIsLostTest {
             review = ReviewState(9, 2, 1795900000000L, 8)
             onboardingDone = true
             onboardingSpaces = setOf("DOOR", "HALL")
-            carBoot = false
-            hallway = false
-            stairsSelected = false
-            liftSelected = false
+            selectedSpace = Space.DOOR
         }
         expected = file.all
         expectedDates = dates.all

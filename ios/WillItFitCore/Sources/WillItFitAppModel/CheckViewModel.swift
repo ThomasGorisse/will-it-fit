@@ -46,7 +46,6 @@ public struct LengthInput: Equatable, Sendable {
   }
   public mutating func edit(_ text: String, unit: LengthUnit, range: ClosedRange<Float>? = nil, tracksMeasurement: Bool = false) {
     self.text = text
-    isMeasured = false
     cm = parseUsableLength(text, unit).flatMap { value in
       range?.contains(value) == false ? nil : value
     }
@@ -56,8 +55,7 @@ public struct LengthInput: Equatable, Sendable {
     if let cm { text = Self.display(cm, unit) }
   }
   private static func display(_ cm: Float, _ unit: LengthUnit) -> String {
-    // Display rounding never mutates canonical centimetres.
-    // One decimal, as on Android ("40.4 in", "78 cm"); the canonical centimetres keep full precision.
+    // Display rounding leaves the stored centimetres intact.
     String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), unit.fromCm(cm))
       .replacingOccurrences(of: #"\.0$"#, with: "", options: .regularExpression)
   }
@@ -70,7 +68,13 @@ public struct VerdictPresentation: Equatable, Sendable {
   public let carry: Carry
   public init(fits: Bool, marginCm: Float, carry: Carry, checkEntry: Bool = false) {
     tone = checkEntry ? .checkEntry : !fits ? .fails : marginCm < DoorVerdict.tightCm ? .tight : .fits
-    self.marginCm = marginCm; self.carry = carry
+    self.marginCm = marginCm
+    self.carry = carry
+  }
+
+  public init(_ result: some CarryVerdict) {
+    self.init(fits: result.fits, marginCm: result.marginCm, carry: result.carry,
+      checkEntry: !result.fits && (result as? LiftVerdict)?.limit == .entry)
   }
 }
 
@@ -93,6 +97,7 @@ public struct CheckViewModel: Sendable {
   public var car: BootPreset = .estate { didSet { importedBoot = nil; catalogueCarID = nil } }
   public private(set) var importedBoot: Boot?
   public private(set) var catalogueCarID: String?
+  public var selectedCarPreset: BootPreset? { importedBoot == nil && catalogueCarID == nil ? car : nil }
   public var catalogueCar: CatalogueCar? { CarCatalogue.car(catalogueCarID) }
   public mutating func selectCar(_ profile: CatalogueCar) {
     importedBoot = nil; catalogueCarID = profile.id
@@ -127,7 +132,6 @@ public struct CheckViewModel: Sendable {
   }
   public mutating func edit(_ field: MeasureField, text: String) {
     inputs[field]?.edit(text, unit: unit, range: field.stepRange, tracksMeasurement: MeasureField.space(.lift).contains(field))
-    if MeasureField.object.contains(field) { putLegsBack() }
     if let cm = inputs[field]?.cm { updateStairDimension(field, cm: cm) }
     if MeasureField.object.contains(field) { preset = nil; importedPresetId = nil }
   }
@@ -206,7 +210,10 @@ public struct CheckViewModel: Sendable {
     preset = nil; importedPresetId = check.dims.presetId
     if let profile = check.bootPreset, profile.boot == check.boot { car = profile }
     else if let profile = CarCatalogue.car(check.catalogueCarID), profile.boot == check.boot { selectCar(profile) }
-    else { catalogueCarID = nil; importedBoot = check.boot }
+    else {
+      importedBoot = check.boot
+      if importedBoot != nil { catalogueCarID = nil }
+    }
     let nameKey = Preset.byId(importedPresetId)?.title ?? "Shared item"
     name = NSLocalizedString(nameKey, bundle: bundle, comment: "")
     setObject(check.dims.standing())
@@ -238,6 +245,26 @@ public struct CheckViewModel: Sendable {
       let h = inputs[.objectHeight]?.cm else { return nil }
     return Dimensions(widthCm: w, depthCm: d, heightCm: h, source: preset == nil ? .typed : .preset, presetId: preset?.id ?? importedPresetId)
   }
+
+  public var door: Door? {
+    guard let width = inputs[.doorWidth]?.cm, let height = inputs[.doorHeight]?.cm else { return nil }
+    return Door(widthCm: width, heightCm: height)
+  }
+
+  public var hall: Hall? {
+    guard let width = inputs[.hallWidth]?.cm, let turn = inputs[.hallTurn]?.cm,
+      let ceiling = inputs[.hallHeight]?.cm else { return nil }
+    return Hall(widthCm: width, turnWidthCm: turn, ceilingCm: ceiling)
+  }
+
+  public var lift: Lift? {
+    guard let doorWidth = inputs[.liftDoorWidth]?.cm, let doorHeight = inputs[.liftDoorHeight]?.cm,
+      let width = inputs[.liftWidth]?.cm, let depth = inputs[.liftDepth]?.cm,
+      let height = inputs[.liftHeight]?.cm else { return nil }
+    return Lift(doorWidthCm: doorWidth, doorHeightCm: doorHeight,
+      cabinWidthCm: width, cabinDepthCm: depth, cabinHeightCm: height)
+  }
+
   public private(set) var legsOffCm: Float = 0
   public private(set) var legsTypical = false
   public var carriedObject: Dimensions? { object?.withoutLegs(legsOffCm, guessed: legsTypical) }
@@ -281,35 +308,27 @@ public struct CheckViewModel: Sendable {
     legsOffCm = next
     legsTypical = false
   }
+  private var stairs: Stairs? {
+    guard MeasureField.space(.stairs).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
+    return restoredStairs.stairs
+  }
+
   public var stairsVerdict: StairsVerdict? {
     guard space == .stairs, !needsSpaceChoice, let object = carriedObject, object.isValid,
-      MeasureField.space(.stairs).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
-    return checkStairs(object, restoredStairs.stairs)
+      let stairs else { return nil }
+    return checkStairs(object, stairs)
   }
-  public var verdict: VerdictPresentation? {
-    guard let object = carriedObject else { return nil }
-    return verdict(for: object)
-  }
+
+  public var verdict: VerdictPresentation? { carriedObject.flatMap(verdict(for:)) }
+
   private func verdict(for object: Dimensions) -> VerdictPresentation? {
-    guard !needsSpaceChoice, object.isValid, MeasureField.space(space).allSatisfy({ inputs[$0]?.cm != nil }) else { return nil }
-    func n(_ field: MeasureField) -> Float { inputs[field]!.cm! }
+    guard !needsSpaceChoice, object.isValid else { return nil }
     switch space {
-    case .stairs:
-      let v = checkStairs(object, restoredStairs.stairs)
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry)
-    case .door:
-      let v = checkDoor(object, Door(widthCm: n(.doorWidth), heightCm: n(.doorHeight)))
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry)
-    case .hall:
-      let v = checkHall(object, Hall(widthCm: n(.hallWidth), turnWidthCm: n(.hallTurn), ceilingCm: n(.hallHeight)))
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry)
-    case .lift:
-      let v = checkLift(object, Lift(doorWidthCm: n(.liftDoorWidth), doorHeightCm: n(.liftDoorHeight),
-        cabinWidthCm: n(.liftWidth), cabinDepthCm: n(.liftDepth), cabinHeightCm: n(.liftHeight)))
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry, checkEntry: !v.fits && v.limit == .entry)
-    case .boot:
-      let v = checkCarBoot(object, boot)
-      return VerdictPresentation(fits: v.fits, marginCm: v.marginCm, carry: v.carry)
+    case .door: return door.map { VerdictPresentation(checkDoor(object, $0)) }
+    case .hall: return hall.map { VerdictPresentation(checkHall(object, $0)) }
+    case .stairs: return stairs.map { VerdictPresentation(checkStairs(object, $0)) }
+    case .boot: return VerdictPresentation(checkCarBoot(object, boot))
+    case .lift: return lift.map { VerdictPresentation(checkLift(object, $0)) }
     }
   }
 }

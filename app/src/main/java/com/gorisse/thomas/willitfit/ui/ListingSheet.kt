@@ -142,14 +142,6 @@ fun ListingSheet(
     }
 }
 
-internal fun Space.label(): Int = when (this) {
-    Space.DOOR -> R.string.space_door
-    Space.HALL -> R.string.space_hall
-    Space.LIFT -> R.string.space_lift
-    Space.STAIRS -> R.string.space_stairs
-    Space.BOOT -> R.string.space_boot
-}
-
 internal fun Space.icon(): ImageVector = when (this) {
     Space.DOOR -> Icons.Outlined.DoorFront
     Space.HALL -> Icons.Outlined.TurnRight

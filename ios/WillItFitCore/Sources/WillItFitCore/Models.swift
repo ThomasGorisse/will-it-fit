@@ -119,7 +119,7 @@ public struct Boot: Codable, Equatable, Sendable {
   }
 }
 
-public struct DoorVerdict: Codable, Equatable, Sendable {
+public struct DoorVerdict: CarryVerdict, Codable, Equatable, Sendable {
   public var fits: Bool
   public var carry: Carry
   public var marginCm: Float
@@ -130,7 +130,7 @@ public struct DoorVerdict: Codable, Equatable, Sendable {
   }
 }
 
-public struct HallVerdict: Codable, Equatable, Sendable {
+public struct HallVerdict: CarryVerdict, Codable, Equatable, Sendable {
   public var fits: Bool
   public var carry: Carry
   public var marginCm: Float
@@ -145,7 +145,7 @@ public struct HallVerdict: Codable, Equatable, Sendable {
   }
 }
 
-public struct StairsVerdict: Codable, Equatable, Sendable {
+public struct StairsVerdict: CarryVerdict, Codable, Equatable, Sendable {
   public var fits: Bool
   public var carry: Carry
   public var marginCm: Float
@@ -164,7 +164,7 @@ public struct StairsVerdict: Codable, Equatable, Sendable {
   }
 }
 
-public struct LiftVerdict: Codable, Equatable, Sendable {
+public struct LiftVerdict: CarryVerdict, Codable, Equatable, Sendable {
   public var fits: Bool
   public var carry: Carry
   public var marginCm: Float
@@ -183,7 +183,7 @@ public struct LiftVerdict: Codable, Equatable, Sendable {
   }
 }
 
-public struct BootVerdict: Codable, Equatable, Sendable {
+public struct BootVerdict: CarryVerdict, Codable, Equatable, Sendable {
   public var fits: Bool
   public var carry: Carry
   public var marginCm: Float
