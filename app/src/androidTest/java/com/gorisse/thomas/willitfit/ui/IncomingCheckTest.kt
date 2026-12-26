@@ -3,8 +3,10 @@ package com.gorisse.thomas.willitfit.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.MainActivity
@@ -14,12 +16,24 @@ import com.gorisse.thomas.willitfit.data.Thing
 import com.gorisse.thomas.willitfit.fit.*
 import com.gorisse.thomas.willitfit.instrumentedTestRule
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class IncomingCheckTest {
     private val compose = createEmptyComposeRule()
     @get:Rule val rules = instrumentedTestRule(compose)
+
+    // Home and the check draw a live 3D scene, which never lets Compose settle on a software GPU.
+    @Before fun driveTheClock() { compose.mainClock.autoAdvance = false }
+
+    private fun type(field: SemanticsMatcher, text: String) {
+        compose.await(field).performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString(text)) }
+        compose.mainClock.advanceTimeByFrame()
+    }
+
+    private fun tap(matcher: SemanticsMatcher) =
+        compose.await(matcher and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
 
     @Test fun objectLinkReceivedOnHomeKeepsTheNextDoorEditInMyHome() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -36,27 +50,32 @@ class IncomingCheckTest {
         val launch = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<MainActivity>(launch).use { activity ->
-            val checkSpaces = compose.onNodeWithText(context.getString(R.string.action_door,
+            val checkSpaces = hasText(context.getString(R.string.action_door,
                 context.getString(R.string.space_door), context.getString(R.string.space_hall),
                 context.getString(R.string.space_stairs), context.getString(R.string.space_lift),
                 context.getString(R.string.space_boot)))
-            checkSpaces.assertExists()
+            compose.await(checkSpaces)
             activity.onActivity {
                 it.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SharedCheck.LINK_BASE + "#o=80x80x80"),
                     context, MainActivity::class.java))
             }
-            compose.waitUntil("the incoming object to replace the home dimensions", 5_000) { prefs.dimensions == cube }
-            checkSpaces.performScrollTo().performClick()
-            compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.door_width)))
-                .performScrollTo().performTextReplacement("90")
-            compose.onNodeWithContentDescription(context.getString(R.string.action_back)).performClick()
-            compose.onNodeWithContentDescription(context.getString(R.string.home_my_title)).performClick()
+            compose.waitUntil("the incoming object to replace the home dimensions", 30_000) {
+                compose.mainClock.advanceTimeByFrame()
+                prefs.dimensions == cube
+            }
+            tap(checkSpaces)
+            type(hasSetTextAction() and hasText(context.getString(R.string.door_width)), "90")
+            tap(hasContentDescription(context.getString(R.string.action_back)))
+            tap(hasContentDescription(context.getString(R.string.home_my_title)))
             val pass = context.getString(R.string.home_my_pass_yes, context.getString(R.string.space_door),
                 formatMargin(10f, LengthUnit.CM))
-            compose.waitUntil("My home to show '$pass'", 10_000) {
+            compose.waitUntil("My home to show '$pass'", 30_000) {
+                compose.mainClock.advanceTimeByFrame()
                 compose.onAllNodesWithContentDescription(pass, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
             assertEquals(Door(90f, 200f), Prefs(context).door)
+            // The scenario only follows an activity that still holds the intent it was launched with.
+            activity.onActivity { it.intent = launch }
         }
     }
 
@@ -75,10 +94,9 @@ class IncomingCheckTest {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<MainActivity>(listing).use {
             val lift = context.getString(R.string.space_lift)
-            compose.onNodeWithText(context.getString(R.string.listing_from)).assertExists()
-            compose.onNodeWithText(context.getString(R.string.home_my_pass_no, lift, formatMargin(-5f, LengthUnit.CM)))
-                .assertExists()
-            compose.onNodeWithText(context.getString(R.string.listing_see, lift)).assertExists()
+            compose.await(hasText(context.getString(R.string.listing_from)))
+            compose.await(hasText(context.getString(R.string.home_my_pass_no, lift, formatMargin(-5f, LengthUnit.CM))))
+            compose.await(hasText(context.getString(R.string.listing_see, lift)))
         }
     }
 
@@ -88,22 +106,20 @@ class IncomingCheckTest {
         fun opening() = Intent(Intent.ACTION_VIEW, Uri.parse(url), context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<MainActivity>(opening()).use { activity ->
+            val tight = hasText(context.getString(R.string.lift_tight))
+            val blocked = hasText(context.getString(R.string.lift_no))
             for (rotate in listOf(false, true)) {
-                val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.tape_side_door_width)))
-                width.performScrollTo().performTextReplacement("80.04cm")
-                compose.onNodeWithText(context.getString(R.string.lift_tight)).assertExists()
+                type(hasSetTextAction() and hasText(context.getString(R.string.tape_side_door_width)), "80.04cm")
+                compose.await(tight, replaced = blocked)
                 if (rotate) {
                     activity.recreate()
-                    compose.onNodeWithText(context.getString(R.string.lift_tight)).assertExists()
+                    compose.await(tight, replaced = blocked)
                 }
                 activity.onActivity { it.startActivity(opening()) }
-                val blocked = context.getString(R.string.lift_no)
-                compose.waitUntil("the new lift intent to show '$blocked' (rotate=$rotate)", 5_000) {
-                    compose.onAllNodesWithText(blocked).fetchSemanticsNodes().isNotEmpty()
-                }
+                compose.await(blocked, replaced = tight)
                 if (rotate) {
                     activity.recreate()
-                    compose.onNodeWithText(blocked).assertExists()
+                    compose.await(blocked, replaced = tight)
                 }
             }
         }

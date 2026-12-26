@@ -11,12 +11,13 @@ import org.junit.Test
 /** Product vocabulary shared by onboarding, selectors, My home, shares and notifications. */
 class VocabularyTest {
     private val names = linkedMapOf(
-        "values" to listOf("Door", "Hallway", "Stairs", "Lift", "Car boot"),
+        "values" to listOf("Door", "Hallway", "Stairs", "Elevator", "Car trunk"),
         "values-fr" to listOf("Porte", "Couloir", "Escalier", "Ascenseur", "Coffre"),
         "values-de" to listOf("Tür", "Flur", "Treppe", "Aufzug", "Kofferraum"),
         "values-es" to listOf("Puerta", "Pasillo", "Escalera", "Ascensor", "Maletero"),
         "values-it" to listOf("Porta", "Corridoio", "Scale", "Ascensore", "Bagagliaio"),
         "values-pt-rBR" to listOf("Porta", "Corredor", "Escada", "Elevador", "Porta-malas"),
+        "values-en-rGB" to listOf("Door", "Hallway", "Stairs", "Lift", "Car boot"),
     )
     private val keys = listOf("space_door", "space_hall", "space_stairs", "space_lift", "space_boot")
 

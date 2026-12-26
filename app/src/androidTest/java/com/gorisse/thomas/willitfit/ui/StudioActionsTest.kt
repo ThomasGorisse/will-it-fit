@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -82,8 +83,14 @@ class StudioActionsTest {
         compose.runOnIdle { assertEquals(listOf(PRIVACY_POLICY_URL), opened) }
     }
 
+    /** CI's software GPU can miss a copy of the window: that says nothing about the colors in it. */
+    private fun SemanticsNodeInteraction.pixels(): PixelMap {
+        repeat(9) { runCatching { return captureToImage().toPixelMap() } }
+        return captureToImage().toPixelMap()
+    }
+
     private fun SemanticsNodeInteraction.assertBackground(color: Color) {
-        val pixels = captureToImage().toPixelMap()
+        val pixels = pixels()
         // Exclude the outline and rounded ends. Allow room for the label and check mark.
         val xs = pixels.width / 4 until pixels.width * 3 / 4
         val ys = pixels.height / 4 until pixels.height * 3 / 4
@@ -93,7 +100,7 @@ class StudioActionsTest {
     }
 
     private fun SemanticsNodeInteraction.containsColor(color: Color): Boolean {
-        val pixels = captureToImage().toPixelMap()
+        val pixels = pixels()
         return (0 until pixels.height).any { y ->
             (0 until pixels.width).any { x -> pixels[x, y] == color }
         }

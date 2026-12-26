@@ -13,7 +13,7 @@ associated-domains entitlement are retained as reviewable app configuration.
 Ready PRs run `verdict` on Linux. It checks Swift syntax and runs the portable package
 tests when the package, shared catalogue or test vectors change. The [nightly run](../.github/workflows/nightly.yml)
 on `main` uses Xcode for the full suite, including App Groups, localization and camera
-framing. Run [iOS](../.github/workflows/ios.yml) manually for screenshots of a specific revision.
+framing. Run [App Store screenshots](../.github/workflows/ios.yml) manually for the pictures of a specific revision.
 To run the package locally, use `cd ios/WillItFitCore && swift test`.
 
 ## TestFlight and App Store
@@ -41,7 +41,7 @@ Both profiles must include the distribution certificate and the shared App Group
 `group.com.gorisse.thomas.willitfit`. The local `ios/scripts/testflight.sh` still uses
 automatic signing. See the [listing checklist](../store/appstore/ASC_CHECKLIST.md).
 
-CI publishes `appstore-screenshots` with seven shots for each of en-US/fr-FR on
+That manual run publishes `appstore-screenshots` with seven shots for each of en-US/fr-FR on
 `iphone-6.9` (1320 × 2868) and `ipad-13` (2064 × 2752), light theme, status bar 9:41.
 `ios/scripts/appstore-screenshots.py` refuses to boot simulators outside GitHub Actions
 and rejects missing or incorrectly sized PNGs. The Release archive also validates

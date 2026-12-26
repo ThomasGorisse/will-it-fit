@@ -102,7 +102,7 @@ class CheckEditorTest {
         val draft = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
         var shown = link
         compose.setContent {
-            WillItFitTheme {
+            WithoutScene {
                 DoorScreen(link.dims, draft.door, LengthUnit.CM, draft, onDoor = {}, onBack = {},
                     shared = link, onSharedEdit = { shown = it })
             }
@@ -119,7 +119,7 @@ class CheckEditorTest {
         val link = SharedCheck(Dimensions(135f, 35f, 40f), Space.BOOT, boot = BootPreset.CLIO.boot)
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
         compose.setContent {
-            WillItFitTheme {
+            WithoutScene {
                 DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
             }
         }
@@ -208,7 +208,7 @@ class CheckEditorTest {
         val prefs = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
-            WillItFitTheme {
+            WithoutScene {
                 DoorScreen(link.dims, prefs.door, LengthUnit.CM, prefs, onDoor = {}, onBack = {})
             }
         }

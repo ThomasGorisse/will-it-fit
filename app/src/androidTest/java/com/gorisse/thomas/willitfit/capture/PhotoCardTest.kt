@@ -50,7 +50,7 @@ class PhotoCardTest {
                 assertEquals(CARD_WIDTH, photo.width)
                 assertEquals(CARD_HEIGHT, photo.height)
                 // The picture on top, the card's dark ground below it.
-                assertTrue("no picture on top ($tag)", android.graphics.Color.luminance(photo.getPixel(540, 400)) > 0.3f)
+                assertTrue("no picture on top ($tag)", android.graphics.Color.luminance(photo.getPixel(540, 200)) > 0.3f)
                 val ground = photo.getPixel(60, photo.height - 40)
                 assertTrue("no card at the bottom ($tag)", android.graphics.Color.luminance(ground) < 0.1f)
                 file.copyTo(File(keep, "$tag-${preset.name.lowercase()}.jpg"), overwrite = true)
