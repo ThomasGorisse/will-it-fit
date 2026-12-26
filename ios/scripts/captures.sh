@@ -27,6 +27,8 @@ for mode in light dark; do
   capture "cars-$mode" boot:washer:volkswagen-golf-2012 -demoSearch "golf 2015" "${fr[@]}"
   capture "presets-$mode" boot:washer:ESTATE "${fr[@]}"
   capture "no-car-$mode" boot:sofa3 "${fr[@]}"
+  capture "listing-$mode" listing:washer "${fr[@]}"
+  capture "moving-$mode" myhome "${fr[@]}"
   capture "legs-$mode" legs-off:sofa3 -AppleLanguages "(de)" -AppleLocale de_DE
   xcrun simctl ui "$device" content_size accessibility-large
   capture "home-$mode" home "${fr[@]}"

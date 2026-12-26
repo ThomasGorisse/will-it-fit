@@ -34,7 +34,8 @@ public struct ListingHome: Codable, Equatable, Sendable {
   }
 
   public func verdict(for dims: Dimensions) -> HomeVerdict {
-    homeVerdict(movingDay(dims, home), bootTyped: includesCar)
+    homeVerdict(movingDay(dims, home), bootTyped: includesCar,
+      typical: Set([Space.door, .hall]).subtracting(measuredSpaces))
   }
 }
 
