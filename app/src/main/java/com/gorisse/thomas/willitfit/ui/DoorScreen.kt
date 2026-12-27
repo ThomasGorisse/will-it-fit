@@ -511,18 +511,18 @@ private fun PassageFields(
                 tapeRevisions = TapeTarget.STAIRS.map { tapeRevision(TapeSet.STAIRS, it) },
                 labels = listOf(stringResource(R.string.stairs_width), stringResource(R.string.stairs_headroom)),
                 values = listOf(stairs.widthCm, stairs.headroomCm), unit = unit,
-                onChange = { i, cm -> state.editStairs(if (i == 0) stairs.copy(widthCm = cm) else stairs.copy(headroomCm = cm)) },
+                onChange = { i, cm -> state.editStairs { if (i == 0) copy(widthCm = cm) else copy(headroomCm = cm) } },
                 modifier = Modifier.padding(horizontal = 16.dp), onValidChange = { state.setGroupValid(0, it) },
             )
             LengthFields(
                 labels = listOf(stringResource(R.string.stairs_rise), stringResource(R.string.stairs_going)),
                 values = listOf(stairs.riseCm, stairs.goingCm), unit = unit, ranges = listOf(Stairs.RISE_CM, Stairs.GOING_CM),
-                onChange = { i, cm -> state.editStairs(if (i == 0) stairs.copy(riseCm = cm) else stairs.copy(goingCm = cm)) },
+                onChange = { i, cm -> state.editStairs { if (i == 0) copy(riseCm = cm) else copy(goingCm = cm) } },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp), onValidChange = { state.setGroupValid(1, it) },
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.stairs_turn), Modifier.weight(1f))
-                Switch(checked = stairs.turn, colors = studioSwitchColors(), onCheckedChange = { state.editStairs(stairs.copy(turn = it)) })
+                Switch(checked = stairs.turn, colors = studioSwitchColors(), onCheckedChange = { state.editStairs { copy(turn = it) } })
             }
             FieldHelp(stringResource(R.string.stairs_help), Modifier.padding(horizontal = 24.dp))
         }

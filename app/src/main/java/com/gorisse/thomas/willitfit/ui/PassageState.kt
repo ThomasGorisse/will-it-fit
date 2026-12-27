@@ -62,8 +62,9 @@ internal class PassageStore(
     val spacePrefs: Prefs,
     shared: SharedCheck?,
     private val bootFieldsRevisionState: MutableIntState,
-    private val draftLegsOffState: MutableFloatState,
-    private val draftLegsTypedState: MutableState<Boolean>,
+    // Another object, or its sizes in another unit, brings new drafts to this same store.
+    var draftLegsOff: MutableFloatState,
+    var draftLegsTyped: MutableState<Boolean>,
 ) {
     var space by mutableStateOf(spacePrefs.selectedSpace); private set
     var stairs by mutableStateOf(shared?.stairs ?: spacePrefs.stairs); private set
@@ -123,8 +124,8 @@ internal class PassageStore(
 
     fun setLegs(cm: Float, typed: Boolean) {
         if (personalObject != null) return personalObject!!.setLegs(cm, typed)
-        draftLegsOffState.floatValue = cm
-        draftLegsTypedState.value = typed
+        draftLegsOff.floatValue = cm
+        draftLegsTyped.value = typed
     }
 
     fun takeLegsOff(offeredCm: Float) = setLegs(whole.legsTakenOff(offeredCm, unit), typed = false)
@@ -136,7 +137,9 @@ internal class PassageStore(
         missingLift = spacePrefs.missingLiftFields
         shared?.edited(lift = updated)?.let(onSharedEdit)
     }
-    fun editStairs(updated: Stairs) {
+    /** From the live stairs: the screen may not have shown the previous edit yet. */
+    fun editStairs(edit: Stairs.() -> Stairs) {
+        val updated = stairs.edit()
         stairs = updated
         // Typed stairs are saved only when they can be checked, and a shared check follows them.
         spacePrefs.stairs = updated
@@ -217,7 +220,7 @@ internal data class PassageState(
     fun editDoor(updated: Door) = store.editDoor(updated)
     fun editHall(index: Int, cm: Float) = store.editHall(index, cm)
     fun editLift(target: TapeTarget, cm: Float) = store.editLift(target, cm)
-    fun editStairs(updated: Stairs) = store.editStairs(updated)
+    fun editStairs(edit: Stairs.() -> Stairs) = store.editStairs(edit)
     fun editBootField(target: TapeTarget, cm: Float) = store.editBootField(target, cm)
     fun editFoldedLength(cm: Float) = store.editFoldedLength(cm)
     fun pickCar(preset: BootCar): BootSnapshot? = store.pickCar(preset)
@@ -265,6 +268,8 @@ internal fun rememberPassageState(
     store.dims = dims
     store.shared = shared
     store.personalObject = personalObject
+    store.draftLegsOff = draftLegsOff
+    store.draftLegsTyped = draftLegsTyped
     store.onDoor = onDoor
     store.onSharedEdit = onSharedEdit
 
