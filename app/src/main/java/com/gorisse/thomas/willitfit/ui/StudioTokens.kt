@@ -198,6 +198,13 @@ data class StudioColorScheme(
         else -> success
     }
 
+    /** Badge container and ink for a verdict chip or video overlay card. */
+    fun verdictBadgeColors(fits: Boolean, tight: Boolean): Pair<Color, Color> = when {
+        !fits -> error.copy(alpha = 0.12f) to error
+        tight -> estContainer to onEstContainer
+        else -> okContainer to onOkContainer
+    }
+
     /** Useful control outline (1.5 dp, >= 3:1 WCAG 1.4.11) on inactive fields, segments and buttons. */
     val outlineUseful: BorderStroke get() = BorderStroke(StudioTokens.Elevation.UsefulOutline, borderField)
 

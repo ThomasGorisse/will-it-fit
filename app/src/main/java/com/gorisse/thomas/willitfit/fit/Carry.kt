@@ -25,7 +25,7 @@ fun Dimensions.side(side: Side): Float = when (side) {
     Side.HEIGHT -> heightCm
 }
 
-interface CarryVerdict {
+sealed interface CarryVerdict {
     val fits: Boolean
     val carry: Carry
     val marginCm: Float

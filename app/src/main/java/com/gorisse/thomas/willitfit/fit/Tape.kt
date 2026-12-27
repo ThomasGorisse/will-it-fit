@@ -27,6 +27,15 @@ enum class TapeSet(val targets: List<TapeTarget>) {
     HALL(TapeTarget.HALL), LIFT(TapeTarget.LIFT), STAIRS(TapeTarget.STAIRS),
 }
 
+internal val Space.tapeSet: TapeSet
+    get() = when (this) {
+        Space.DOOR -> TapeSet.DOOR
+        Space.BOOT -> TapeSet.BOOT
+        Space.HALL -> TapeSet.HALL
+        Space.LIFT -> TapeSet.LIFT
+        Space.STAIRS -> TapeSet.STAIRS
+    }
+
 /** A point in the AR world, in metres. */
 data class TapePoint(val x: Float, val y: Float, val z: Float)
 

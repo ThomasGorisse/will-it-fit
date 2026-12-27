@@ -304,14 +304,10 @@ class MainActivity : ComponentActivity() {
                             tapeRevisions["$set/$target"] ?: 0
                         // A space opened from My home goes back there.
                         var doorFromMyHome by rememberSaveable { mutableStateOf(false) }
-                        /** The check for one space, with the object in it. */
-                        fun openSpaceCheck(space: Space) {
-                            editor.spacePrefs.selectedSpace = space
-                            doorRevision++
-                            doorVerdictSeen = false; route = Route.DOOR
-                        }
-                        fun openSpace(space: Space, fromMyHome: Boolean) {
-                            prefs.selectedSpace = space
+                        /** Opens the door/passages screen, optionally switching space or resetting field drafts. */
+                        fun openDoor(space: Space? = null, fromMyHome: Boolean = false, resetFields: Boolean = false, targetPrefs: Prefs = prefs) {
+                            if (space != null) targetPrefs.selectedSpace = space
+                            if (resetFields) doorRevision++
                             doorVerdictSeen = false
                             doorFromMyHome = fromMyHome
                             route = Route.DOOR
@@ -319,9 +315,7 @@ class MainActivity : ComponentActivity() {
                         /** Closing or skipping welcome always gives the door answer first. */
                         fun finishWelcome() {
                             prefs.onboardingDone = true
-                            editor.spacePrefs.selectedSpace = Space.DOOR
-                            doorFromMyHome = false; doorRevision++
-                            route = Route.DOOR
+                            openDoor(Space.DOOR, resetFields = true, targetPrefs = editor.spacePrefs)
                         }
                         fun openCheck(check: SharedCheck) {
                             prefs.onboardingDone = true
@@ -346,7 +340,7 @@ class MainActivity : ComponentActivity() {
                                     editor.close()
                                     current.select(opening.dimensions)
                                     opening.shortcutId?.let { ShortcutManagerCompat.reportShortcutUsed(this@MainActivity, it) }
-                                    doorRevision++; route = Route.DOOR
+                                    openDoor(resetFields = true)
                                 }
                                 is IncomingIntent.Note -> {
                                     editor.close()
@@ -360,7 +354,7 @@ class MainActivity : ComponentActivity() {
                                             measureSet = TapeSet.DOOR
                                             if (arAvailable) route = Route.MEASURE
                                         }
-                                        space != null -> openSpaceCheck(space)
+                                        space != null -> openDoor(space, resetFields = true, targetPrefs = editor.spacePrefs)
                                     }
                                 }
                             }
@@ -401,7 +395,7 @@ class MainActivity : ComponentActivity() {
                             typed = HomeTyped(prefs.doorTyped, prefs.hallTyped, prefs.hasBootMeasurements, prefs.stairsTyped),
                             onSee = { space ->
                                 listingOpen = false
-                                openSpace(space, fromMyHome = false)
+                                openDoor(space)
                             },
                             onKeep = { name ->
                                 MyThings.keep(things, name, dims)?.let { things = it; prefs.myThings = it }
@@ -425,7 +419,7 @@ class MainActivity : ComponentActivity() {
                                         val space = chosenSpaces.firstNotNullOfOrNull { name ->
                                             Space.entries.firstOrNull { it.name == name && it != Space.DOOR }
                                         } ?: Space.DOOR
-                                        openSpaceCheck(space)
+                                        openDoor(space, resetFields = true, targetPrefs = editor.spacePrefs)
                                     }
                                 },
                                 onSkip = { finishWelcome() },
@@ -436,10 +430,7 @@ class MainActivity : ComponentActivity() {
                                 dims = dims, unit = unit, arAvailable = arAvailable, recentSizes = recentSizes,
                                 onDims = current::edit, onPick = current::select,
                                 onAr = { route = Route.AR },
-                                onDoor = {
-                                    doorVerdictSeen = false; doorFromMyHome = false
-                                    route = Route.DOOR
-                                },
+                                onDoor = { openDoor() },
                                 onSettings = { route = Route.SETTINGS },
                                 onMyHome = { route = Route.MY_HOME },
                                 onMeasure = {
@@ -501,7 +492,7 @@ class MainActivity : ComponentActivity() {
                                         current.select(it)
                                         route = Route.HOME
                                     },
-                                    onSpace = { openSpace(it, fromMyHome = true) },
+                                    onSpace = { openDoor(it, fromMyHome = true) },
                                     onBack = { route = Route.HOME },
                                 )
                             }

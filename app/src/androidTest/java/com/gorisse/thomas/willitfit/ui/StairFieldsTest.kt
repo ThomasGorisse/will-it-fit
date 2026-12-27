@@ -2,15 +2,18 @@ package com.gorisse.thomas.willitfit.ui
 
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.platform.app.InstrumentationRegistry
 import com.gorisse.thomas.willitfit.R
 import com.gorisse.thomas.willitfit.data.Prefs
 import com.gorisse.thomas.willitfit.fit.*
 import com.gorisse.thomas.willitfit.instrumentedTestRule
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -42,5 +45,24 @@ class StairFieldsTest {
         assertValidSteps()
         restoration.emulateSavedInstanceStateRestore()
         assertValidSteps()
+    }
+
+    @Test fun twoEditsBeforeTheNextFrameBothCount() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val stairs = Stairs.TYPICAL
+        val link = SharedCheck(Dimensions(40f, 40f, 40f), Space.STAIRS, stairs = stairs)
+        val draft = Prefs(context).openWorkingCopy(context.getSharedPreferences("step_test", Context.MODE_PRIVATE), link)
+        compose.setContent {
+            WithoutScene {
+                DoorScreen(link.dims, draft.door, LengthUnit.CM, draft, onDoor = {}, onBack = {}, shared = link)
+            }
+        }
+        val width = compose.onNode(hasSetTextAction() and hasText(context.getString(R.string.stairs_width))).fetchSemanticsNode()
+        val turn = compose.onNode(isToggleable()).fetchSemanticsNode()
+        compose.runOnUiThread {
+            width.config[SemanticsActions.SetText].action!!(AnnotatedString("60"))
+            turn.config[SemanticsActions.OnClick].action!!()
+        }
+        compose.runOnIdle { assertEquals(stairs.copy(widthCm = 60f, turn = !stairs.turn), draft.stairs) }
     }
 }
