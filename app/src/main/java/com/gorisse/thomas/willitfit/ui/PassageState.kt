@@ -99,6 +99,7 @@ internal class PassageStore(
         Space.STAIRS -> checkStairs(carried, stairs)
     }
 
+    /** The one check to share: shown by the screen, and read again here before the picture leaves. */
     fun liveShareCheck(): SharedCheck = when (space) {
         Space.BOOT -> SharedCheck(dims, Space.BOOT, boot = boot, unit = unit, bootPresetId = selectedCar?.id)
         Space.STAIRS -> SharedCheck(dims, Space.STAIRS, stairs = stairs, unit = unit)
@@ -173,7 +174,6 @@ internal data class PassageState(
     val selectedCar: BootCar?,
     val missingBoot: Set<TapeTarget>,
     val bootFieldsRevision: Int,
-    val invalidMask: Int,
     val bootVerdictRendered: Boolean,
     val whole: Dimensions,
     val door: Door,
@@ -188,30 +188,16 @@ internal data class PassageState(
     val savedByLegs: Boolean,
     val example: Boolean,
     val sideToGive: TapeTarget?,
+    val fieldsValid: Boolean,
+    val incomplete: Boolean,
+    val shareCheck: SharedCheck,
 ) {
-    val fieldsValid: Boolean
-        get() = invalidMask == 0 && when (space) {
-            Space.BOOT -> (foldedLength == null || foldedLength in foldedRange) && boot.isValid && dims.isValid
-            Space.STAIRS -> stairs.isValid && dims.isValid
-            Space.DOOR, Space.HALL, Space.LIFT -> true
-        }
     val bootSceneVerdict: BootVerdict? get() = (verdict as? BootVerdict)?.forScene(fieldsValid)
     val shownBoot: Boot get() = bootSceneVerdict?.let { boot.forVerdict(it) } ?: boot
     // The SurfaceView can still show the last answer after an edit. Keep visual cues together until
     // SceneView submits the neutral frame; actions read live validity.
     val showVerdict: Boolean get() = fieldsValid || (space == Space.BOOT && bootVerdictRendered)
-    val incomplete: Boolean
-        get() = (space == Space.LIFT && missingLift.isNotEmpty()) ||
-            (space == Space.BOOT && (missingBoot.isNotEmpty() || (verdict as? BootVerdict)?.missing != null))
     val missingField: TapeTarget? get() = (verdict as? LiftVerdict)?.missing ?: (verdict as? BootVerdict)?.missing
-    val shareCheck: SharedCheck
-        get() = when (space) {
-            Space.BOOT -> SharedCheck(dims, Space.BOOT, boot = boot, unit = unit, bootPresetId = selectedCar?.id)
-            Space.STAIRS -> SharedCheck(dims, Space.STAIRS, stairs = stairs, unit = unit)
-            Space.LIFT -> SharedCheck(dims, Space.LIFT, lift = lift, unit = unit)
-            Space.HALL -> SharedCheck(dims, Space.HALL, hall = hall, unit = unit)
-            Space.DOOR -> SharedCheck(dims, Space.DOOR, door = door, unit = unit)
-        }
 
     fun selectSpace(passage: Space) = store.selectSpace(passage)
     fun setGroupValid(group: Int, valid: Boolean) = store.setGroupValid(group, valid)
@@ -281,14 +267,11 @@ internal fun rememberPassageState(
     val missingLift = store.missingLift
     val stairs = store.stairs
     val selectedCar = store.selectedCar
-    val invalidMask = store.invalidMask
     val bootVerdictRendered = store.bootVerdictRendered
     val foldedLength = spacePrefs.foldedLengthForEditor
     val foldedRange = spacePrefs.foldedLengthRange
 
-    val incomplete = (space == Space.LIFT && missingLift.isNotEmpty()) ||
-        (space == Space.BOOT && missingBoot.isNotEmpty())
-    val fieldsValid = invalidMask == 0 && when (space) {
+    val fieldsValid = store.invalidMask == 0 && when (space) {
         Space.BOOT -> (foldedLength == null || foldedLength in foldedRange) && boot.isValid && dims.isValid
         Space.STAIRS -> stairs.isValid && dims.isValid
         Space.DOOR, Space.HALL, Space.LIFT -> true
@@ -297,11 +280,12 @@ internal fun rememberPassageState(
     val verdict = remember(space, dims, door, boot, missingBoot, hall, lift, missingLift, stairs) {
         store.checkSpace(dims)
     }
-    val verdictIncomplete = incomplete || (verdict as? BootVerdict)?.missing != null
+    val incomplete = (space == Space.LIFT && missingLift.isNotEmpty()) ||
+        (space == Space.BOOT && (missingBoot.isNotEmpty() || (verdict as? BootVerdict)?.missing != null))
     val legsKey = listOf(whole, unit, space, door, boot, missingBoot, hall, lift, missingLift, stairs)
     // A "no" that taking the legs off would change: how tall they must be. Null says nothing more.
-    val legsNeeded = remember(legsKey, legsOff, fieldsValid, verdictIncomplete) {
-        if (!fieldsValid || verdictIncomplete || legsOff > 0f) null
+    val legsNeeded = remember(legsKey, legsOff, fieldsValid, incomplete) {
+        if (!fieldsValid || incomplete || legsOff > 0f) null
         else whole.legsToRemove(unit) { store.checkSpace(it).fits }
     }
     // What is offered, and then taken off, leaves room to spare: legs that only just do would scrape.
@@ -323,7 +307,8 @@ internal fun rememberPassageState(
     }
     return PassageState(
         store, space, stairs, lift, missingLift, hall, boot, selectedCar, missingBoot,
-        bootFieldsRevision.intValue, invalidMask, bootVerdictRendered, whole, door, unit, dims,
+        bootFieldsRevision.intValue, bootVerdictRendered, whole, door, unit, dims,
         legsOff, legsTyped, foldedLength, foldedRange, verdict, legsOffered, savedByLegs, example, sideToGive,
+        fieldsValid, incomplete, shareCheck = store.liveShareCheck(),
     )
 }
