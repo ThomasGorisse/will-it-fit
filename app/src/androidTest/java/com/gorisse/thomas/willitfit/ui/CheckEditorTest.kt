@@ -115,6 +115,22 @@ class CheckEditorTest {
         }
     }
 
+    @Test fun legsStillComeOffALinkedSofaOnceTheLanguageChangesItsUnit() {
+        val link = SharedCheck(Preset.SOFA_3.dimensions, Space.DOOR, door = Door(78f, 204f))
+        val draft = Prefs(context).openWorkingCopy(context.getSharedPreferences("editor_test", Context.MODE_PRIVATE), link)
+        val unit = mutableStateOf(LengthUnit.CM)
+        compose.setContent {
+            WithoutScene {
+                // A preset is resized to the unit: the same screen now checks another object.
+                DoorScreen(Preset.SOFA_3.dimensionsIn(unit.value), link.door!!, unit.value, draft, onDoor = {}, onBack = {},
+                    shared = link)
+            }
+        }
+        compose.runOnIdle { unit.value = LengthUnit.INCH }
+        compose.onNodeWithTag("legs_off").performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.legs_put_back)).assertExists()
+    }
+
     @Test fun aHallwayNamesTheSideNobodyGaveUntilItIsTyped() {
         val file = context.getSharedPreferences("hall_sides_test", Context.MODE_PRIVATE)
         file.edit().clear().commit()
